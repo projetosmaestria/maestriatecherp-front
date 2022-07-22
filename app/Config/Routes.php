@@ -1,0 +1,108 @@
+<?php
+
+namespace Config;
+
+// Create a new instance of our RouteCollection class.
+$routes = Services::routes();
+
+// Load the system's routing file first, so that the app and ENVIRONMENT
+// can override as needed.
+if (file_exists(SYSTEMPATH . 'Config/Routes.php')) {
+    require SYSTEMPATH . 'Config/Routes.php';
+}
+
+/*
+ * --------------------------------------------------------------------
+ * Router Setup
+ * --------------------------------------------------------------------
+ */
+$routes->setDefaultNamespace('App\Controllers');
+$routes->setDefaultController('Dashboard');
+$routes->setDefaultMethod('index');
+$routes->setTranslateURIDashes(false);
+$routes->set404Override();
+$routes->setAutoRoute(true);
+
+/*
+ * --------------------------------------------------------------------
+ * Route Definitions
+ * --------------------------------------------------------------------
+ */
+
+// We get a performance increase by specifying the default
+// route since we don't have to scan directories.
+
+$routes->group('', ['filter'=>'auth'], function($routes) {
+    $routes->get('/', 'Dashboard::index');
+    $routes->group('dashboard', function($routes) {
+        $routes->get('', 'Dashboard::index');
+        $routes->post('api_get', 'Dashboard::api_get');
+    });
+    $routes->group('products', function($routes) {
+        $routes->get('', 'Products::index');
+        $routes->get('type', 'Products::type');
+        $routes->get('create_simple', 'Products::create_simple');
+        $routes->get('create_configurable', 'Products::create_configurable');
+        $routes->post('api_get', 'Products::api_get');
+        $routes->post('api_get_subgrupos', 'Products::api_get_subgrupos');
+        $routes->post('api_get_caracgrade', 'Products::api_get_caracgrade');
+        $routes->post('api_get_foto', 'Products::api_get_foto');
+        $routes->post('api_post', 'Products::api_post');
+        $routes->post('upload_img', 'Products::upload_img');
+        $routes->post('delete_img', 'Products::delete_img');
+        $routes->get('edit_simple/(:num)', 'Products::edit_simple/$1');
+        $routes->get('edit_configurable/(:num)', 'Products::edit_configurable/$1');
+        $routes->get('mass', 'Products::mass');
+        $routes->get('download_planilha', 'Products::download_planilha');
+        $routes->post('upload_planilha', 'Products::upload_planilha');
+    });
+    $routes->group('sales', function($routes) {
+        $routes->get('', 'Sales::index');
+        $routes->get('stock', 'Sales::stock');
+        $routes->post('api_get', 'Sales::api_get');
+        $routes->get('details/(:num)', 'Sales::details/$1');
+        $routes->get('tag/(:num)', 'Sales::tag/$1');
+    });
+    $routes->group('purchases', function($routes) {
+        $routes->get('', 'Purchases::index');
+        $routes->post('api_get', 'Purchases::api_get');
+        $routes->get('details/(:num)', 'Purchases::details/$1');
+    });
+    $routes->group('costs_center', function($routes) {
+        $routes->get('', 'CostsCenter::index');
+        $routes->get('create', 'CostsCenter::create');
+        $routes->get('update', 'CostsCenter::update');
+        $routes->post('api_get', 'CostsCenter::api_get');
+        $routes->post('api_post', 'CostsCenter::api_post');
+        $routes->get('edit/(:num)', 'CostsCenter::edit/$1');
+        $routes->get('download_planilha', 'CostsCenter::download_planilha');
+        $routes->post('upload_planilha', 'CostsCenter::upload_planilha');
+    });
+    $routes->group('users', function($routes) {
+        $routes->get('profile', 'Users::profile');
+    });
+    $routes->group('configs', function($routes) {
+        $routes->get('api_get_categorias', 'Configs::api_get_categorias');
+    });
+});
+
+$routes->group('', ['filter'=>'logged'], function($routes) {
+    $routes->get('auth', 'Auth::index');
+});
+
+/*
+ * --------------------------------------------------------------------
+ * Additional Routing
+ * --------------------------------------------------------------------
+ *
+ * There will often be times that you need additional routing and you
+ * need it to be able to override any defaults in this file. Environment
+ * based routes is one such time. require() additional route files here
+ * to make that happen.
+ *
+ * You will have access to the $routes object within that file without
+ * needing to reload it.
+ */
+if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
+    require APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php';
+}
