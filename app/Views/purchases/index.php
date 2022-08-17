@@ -29,12 +29,6 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <!-- <div class="input-group">
-                      <div class="input-group-prepend">
-                      <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
-                      </div>
-                      <input type="text" class="form-control" placeholder="Buscar..." id="datatable_search_query">
-                    </div> -->
                   </div>
                   <div class="d-flex align-items-center buttons-grade">
                     <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">

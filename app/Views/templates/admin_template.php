@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TrilarDropshipping | <?= $pagetitle ?></title>
+  <link rel="icon" href="../../xkey-05.png">
+  <title>SAX ERP | <?= $pagetitle ?></title>
 
   <!-- Google Font: Source Sans Pro -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -68,8 +69,8 @@
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="<?= base_url() ?>" class="brand-link">
-      <img src="<?= base_url() ?>/dist/img/trilarLogo.png" alt="Trilar" class="brand-image img-circle elevation-3" style="opacity: .8">
-      <span class="brand-text font-weight-light"><b>Trilar</b>Dropshipping</span>
+      <img src="<?= base_url() ?>/dist/img/xkey-05.png" alt="Trilar" class="brand-image img-squad elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light"><b>SAX</b> | <?= $pagetitle ?></span>
     </a>
 
     <!-- Sidebar -->
@@ -96,7 +97,7 @@
     <strong>Copyright &copy; <?= date('Y') ?>.</strong>
     All rights reserved.
     <div class="float-right d-none d-sm-inline-block">
-      <b>Trilar</b>
+      <b>XKEY STI</b>
     </div>
   </footer>
 </div>

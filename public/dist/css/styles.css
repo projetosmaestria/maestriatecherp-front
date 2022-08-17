@@ -1,5 +1,5 @@
 :root {
-  --blue: #cd2028;
+  --blue: #516480;
   --indigo: #6610f2;
   --purple: #6f42c1;
   --pink: #e83e8c;
@@ -12,7 +12,7 @@
   --white: #fff;
   --gray: #6c757d;
   --gray-dark: #343a40;
-  --primary: #cd2028;
+  --primary: #516480;
   --secondary: #6c757d;
   --success: #28a745;
   --info: #17a2b8;
@@ -29,63 +29,63 @@
 
 .btn-primary {
   color: #fff;
-  background-color: #cd2028;
-  border-color: #cd2028;
+  background-color: #516480;
+  border-color: #6E86A9;
   box-shadow: none;
 }
 
 .btn-primary:hover {
   color: #fff;
-  background-color: #cd2028;
-  border-color: #ac1119;
+  background-color: #6E86A9;
+  border-color: #516480;
 }
 
 .btn-primary:focus, .btn-primary.focus {
   color: #fff;
-  background-color: #cd2028;
-  border-color: #ac1119;
+  background-color: #516480;
+  border-color: #6E86A9;
   box-shadow: 0 0 0 0 rgba(38, 143, 255, 0.5);
 }
 
 .btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active,
 .show > .btn-primary.dropdown-toggle {
   color: #fff;
-  background-color: #ac1119;
-  border-color: #ac1119;
+  background-color: #6E86A9;
+  border-color: #6E86A9;
 }
 
 .icheck-primary > input:first-child:checked + input[type="hidden"] + label::before, .icheck-primary > input:first-child:checked + label::before {
-  background-color: #cd2028;
-  border-color: #cd2028;
+  background-color: #516480;
+  border-color: #6E86A9;
 }
 .icheck-primary > input:first-child:not(:checked):not(:disabled):hover + input[type="hidden"] + label::before, .icheck-primary > input:first-child:not(:checked):not(:disabled):hover + label::before {
-  border-color: #cd2028;
+  border-color: #516480;
 }
 .icheck-primary > input:first-child:not(:checked):not(:disabled):focus + input[type="hidden"] + label::before, .icheck-primary > input:first-child:not(:checked):not(:disabled):focus + label::before {
-  border-color: #cd2028;
+  border-color: #516480;
 }
 
 .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active, .sidebar-light-primary .nav-sidebar > .nav-item > .nav-link.active {
-  background-color: #cd2028;
+  background-color: #516480;
   color: #fff;
 }
 
 a {
-  color: #cd2028;
+  color: #516480;
   text-decoration: none;
   background-color: transparent;
 }
 
 a:hover {
-  color: #ac1119;
+  color: #6E86A9;
   text-decoration: none;
 }
 
 .page-item.active .page-link {
   z-index: 3;
   color: #fff;
-  background-color: #cd2028;
-  border-color: #cd2028;
+  background-color: #516480;
+  border-color: #516480;
 }
 
 .page-link {
@@ -94,14 +94,14 @@ a:hover {
   padding: .5rem .75rem;
   margin-left: -1px;
   line-height: 1.25;
-  color: #cd2028;
+  color: #516480;
   background-color: #fff;
   border: 1px solid #dee2e6;
 }
 
 .page-link:hover {
   z-index: 2;
-  color: #ac1119;
+  color: #6E86A9;
   text-decoration: none;
   background-color: #e9ecef;
   border-color: #dee2e6;
@@ -151,18 +151,18 @@ div.dataTables_wrapper div.dataTables_processing {
 }
 
 .card-primary:not(.card-outline) > .card-header {
-  background-color: #cd2028;
+  background-color: #516480;
 }
 
 .dropdown-item.active, .dropdown-item:active {
   color: #fff;
   text-decoration: none;
-  background-color: #cd2028;
+  background-color: #516480;
 }
 
 .select2-container--default .select2-selection--multiple .select2-selection__choice {
-  background-color: #cd2028;
-  border-color: #ac1119;
+  background-color: #516480;
+  border-color: #6E86A9;
   color: #fff;
   padding: 0 10px;
   margin-top: .31rem;
@@ -175,7 +175,7 @@ div.dataTables_wrapper div.dataTables_processing {
 }
 
 .btn-link:hover {
-  color: #ac1119;
+  color: #6E86A9;
   text-decoration: none;
 }
 
@@ -217,5 +217,5 @@ div.dataTables_wrapper div.dataTables_processing {
   border-radius: 1em;
 }
 .active .bs-stepper-pedidos {
-  background-color: #cd2028;
+  background-color: #516480;
 }

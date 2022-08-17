@@ -3,7 +3,7 @@
 
 <div class="login-box">
   <div class="login-logo">
-    <a href="<?= base_url() ?>"><b>Trilar</b>Dropshipping</a>
+    <a href="<?= base_url() ?>"> Sax Web 3.0</a>
   </div>
   <!-- /.login-logo -->
   <div class="card">

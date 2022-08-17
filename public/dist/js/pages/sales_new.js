@@ -5,6 +5,142 @@ document.addEventListener('DOMContentLoaded', function () {
     window.stepper = new Stepper(document.querySelector('.bs-stepper'))
 });
 
+var dt_list;
+$(document).ready(function() {
+      $('.select2').select2({
+            language: {
+                  noResults: function () {
+                       return "Sem resultado(s)";
+                  }
+            },
+            width: '100%'
+      });
+      $('.decimal').inputmask({
+            'alias':          'decimal',
+            'groupSeparator': ',',
+            'autoGroup':      true, 
+            'digits':         2,
+            'digitsOptional': false,
+            'placeholder':    '0,00',
+            'radixPoint': ','
+      });
+
+      toastr.options = {
+            "closeButton": false,
+            "debug": false,
+            "newestOnTop": false,
+            "progressBar": false,
+            "positionClass": "toast-top-right",
+            "progressBar": true,
+            "preventDuplicates": false,
+            "onclick": null,
+            "showDuration": "300",
+            "hideDuration": "1000",
+            "timeOut": "5000",
+            "extendedTimeOut": "1000",
+            "showEasing": "swing",
+            "hideEasing": "linear",
+            "showMethod": "fadeIn",
+            "hideMethod": "fadeOut"
+      }
+
+      $('#data_limite').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' });
+
+      var data = {};
+      if($("input[name=id]").val()) {
+            data = { "id" : $("input[name=id]").val() };
+
+            dt_list = $("#datatable-lista_produto").DataTable({
+                  "responsive": true, 
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 4 },
+                        { "responsivePriority": 4, "targets": 3 },
+                        { orderable: false, targets: [ -1 ] }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "sDom": "rtipl",
+                  "processing": true,
+                  "serverSide": false,
+                  "aaSorting": [ [0,'desc'] ],
+                  "ajax": {
+                        "url": base_url + "/products/api_get",
+                        "dataType": "json", 
+                        "type":"post", 
+                        "data": data
+                  },
+            });
+      } else {
+            dt_list = $("#datatable-lista_produto").DataTable({
+                  "responsive": true, 
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 4 },
+                        { "responsivePriority": 4, "targets": 3 },
+                        { orderable: false, targets: [ -1 ] }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": false,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "sDom": "rtipl",
+                  "aaSorting": [ [0,'asc'] ],
+            });
+      }
+
+      dt_list.MakeCellsEditable({
+            "onUpdate": myCallbackFunction,
+            "columns": [4],
+            "confirmationButton": { 
+                  "confirmCss": 'btn-edit-confirm-datatable',
+                  "cancelCss": 'btn-edit-cancel-datatable'
+            },
+            "inputTypes": [
+                  {
+                      "column": 4,
+                      "type": "number",
+                      "options": null
+                  }
+            ]
+      });
+});
+
+function myCallbackFunction(updatedCell, updatedRow, oldValue) {
+      /*console.log("The new value for the cell is: " + updatedCell.data());
+      console.log("The old value for that cell was: " + oldValue);
+      console.log("The values for each cell in that row are: " + updatedRow.data());
+      console.log(updatedRow.data());*/
+
+      var custo_medio = updatedRow.data()[3].replace(".", "");
+      custo_medio = custo_medio.replace(",", ".");
+
+      var perc = (parseFloat(updatedCell.data().replace(",", ".")) - parseFloat(custo_medio)) / parseFloat(custo_medio) * 100;
+
+      var id = updatedRow.index();
+      var res = Math.round(perc, -2);
+      if (res == Number.POSITIVE_INFINITY || res == Number.NEGATIVE_INFINITY) {
+            dt_list.cell({row:id, column: 5}).data( "0%" );
+      } else {
+            dt_list.cell({row:id, column: 5}).data( res + "%" );
+      }
+}
+
+
 var stepperFormEl = document.querySelector('#stepperForm');
 window.stepperForm = new Stepper(stepperFormEl, {
       animation: true
@@ -19,334 +155,6 @@ var ErrorMsgs = "";
             window.stepperForm.next();
       })
 });*/
-
-var $count_imgs = 0;
-stepperFormEl.addEventListener('show.bs-stepper', function (event) {
-
-      form.classList.remove('was-validated')
-      var nextStep = event.detail.indexStep
-
-      var currentStep = nextStep
-
-      if (currentStep > 0) {
-            currentStep--
-      }
-
-      var stepperPan = stepperPanList[currentStep];
-
-      if (stepperPan.getAttribute('id') === 'cat-desc-part') {
-            //event.preventDefault()
-
-            $count_imgs = 0;
-
-            form.classList.add('was-validated');
-            var $el_imgs = $("#imagens");
-
-            var initialPreviewArray = [];
-            var initialPreviewConfigArray = [];
-            if($("#action").val() == "edit") {
-                  $.ajax({
-                        url: base_url + "/sales/api_get_foto",
-                        type: 'post',
-                        data: { type: "simple", sale_id: $("#sale_id").val() },
-                        beforeSend: function( xhr ) {
-                              $(".overlay").removeClass('d-none');
-                        }
-                  })
-                  .done(function( data ) {
-                        obj = JSON.parse(data);
-                        if(obj.erro == false) {
-                              $.each( obj.data, function( key, value ) {
-                                    initialPreviewArray.push(value.caminho_foto);
-                                    initialPreviewConfigArray.push({
-                                          'key': value.descricao,
-                                          'caption': value.file_name,
-                                          'size': value.file_size,
-                                          'zoomData': value.caminho_foto,
-                                          'extra': {type: 'simple', id: value.file_name, sale_id: $("#sale_id").val()},
-                                    });
-                                    $count_imgs++;
-                              });
-                        }
-                        initFileInput(initialPreviewArray, initialPreviewConfigArray);
-                        $(".overlay").addClass('d-none');
-                        return false;
-                  });
-            } else {
-                  initFileInput(initialPreviewArray, initialPreviewConfigArray);
-            }
-      }
-
-      function initFileInput(initialPreviewArray, initialPreviewConfigArray) {
-            $el_imgs.fileinput('destroy').fileinput({
-                  uploadUrl: base_url + "/sales/upload_img",
-                  deleteUrl: base_url + "/sales/delete_img",
-                  maxFileSize: 2000,
-                  maxImageHeight: 1240,
-                  maxImageWidth: 1240,
-                  resizeImage: true,
-                  minFileCount: 4,
-                  maxFileCount: 10,
-                  showUpload: false,
-                  uploadAsync: true,
-                  browseOnZoneClick: true,
-                  language: "pt-BR",
-                  overwriteInitial: false,
-                  preferIconicPreview: false,
-                  initialPreviewAsData: true,
-                  initialPreview: initialPreviewArray,
-                  initialPreviewConfig: initialPreviewConfigArray,
-                  showDelete: false,
-                  uploadExtraData: { type: "newsale", sale_id: $("#sale_id").val() },
-                  previewFileExtSettings: { // configure the logic for determining icon file extensions
-                        'doc': function(ext) {
-                            return ext.match(/(doc|docx)$/i);
-                        },
-                        'xls': function(ext) {
-                            return ext.match(/(xls|xlsx)$/i);
-                        },
-                        'ppt': function(ext) {
-                            return ext.match(/(ppt|pptx)$/i);
-                        },
-                        'zip': function(ext) {
-                            return ext.match(/(zip|rar|tar|gzip|gz|7z)$/i);
-                        },
-                        'htm': function(ext) {
-                            return ext.match(/(htm|html)$/i);
-                        },
-                        'txt': function(ext) {
-                            return ext.match(/(txt|ini|csv|java|php|js|css)$/i);
-                        },
-                        'mov': function(ext) {
-                            return ext.match(/(avi|mpg|mkv|mov|mp4|3gp|webm|wmv)$/i);
-                        },
-                        'mp3': function(ext) {
-                            return ext.match(/(mp3|wav)$/i);
-                        }
-                  }
-            }).on('fileuploaded', function(event, previewId, index, fileId) {
-                  console.log('File Uploaded', 'ID: ' + fileId + ', Thumb ID: ' + previewId);
-                  $count_imgs++;
-            }).on('fileuploaderror', function(event, previewId, index, fileId) {
-                  console.log('File Upload Error', 'ID: ' + fileId + ', Thumb ID: ' + previewId);
-            }).on('filebatchuploadcomplete', function(event, preview, config, tags, extraData) {
-                  console.log('File Batch Uploaded', preview, config, tags, extraData);
-            }).on("filebatchselected", function(event, files) {
-                $el_imgs.fileinput("upload");
-            }).on('filesorted', function(event, params) {
-                console.log('File sorted ', params.previewId, params.oldIndex, params.newIndex, params.stack);
-            }).on('filedeleted', function(event, params) {
-                $count_imgs--;
-            });
-      }
-
-      if (stepperPan.getAttribute('id') === 'imagens-part') {
-            //event.preventDefault()
-            $count_imgs = $("#imagens").fileinput('getFilesCount', true);
-      }
-
-      var inputCorForm = document.getElementById('cor');
-      var inputBrilhoForm = document.getElementById('escala_brilho');
-      var inputAmbienteForm = document.getElementById('ambiente');
-      var inputEstiloForm = document.getElementById('estilo');
-      if (stepperPan.getAttribute('id') === 'carac-part') {
-            //event.preventDefault()
-
-            /*form.classList.add('was-validated');
-            if(!inputCorForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo cor.<br>'
-            if(!inputBrilhoForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo escala de brilho.<br>'
-            if(!inputAmbienteForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo ambiente.<br>'
-            if(!inputEstiloForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo estilo.<br>'*/
-
-            if($("#action").val() == "edit") {
-                  $.ajax({
-                        url: base_url + "/sales/api_get_volumes",
-                        type: 'post',
-                        data: { sale_id: $("#sale_id").val() },
-                        beforeSend: function( xhr ) {
-                              $(".overlay").removeClass('d-none');
-                        }
-                  })
-                  .done(function( data ) {
-                        obj = JSON.parse(data);
-                        if(obj.erro == false) {
-                              $('#tabelaVolumes > tbody').html('');
-                              $.each( obj.data.volumes, function( key, value ) {
-                                    addVolume(
-                                          value.sequencia,
-                                          value.descricao,
-                                          value.altura.toString().replace(".", ","),
-                                          value.largura.toString().replace(".", ","),
-                                          value.profundidade.toString().replace(".", ","),
-                                          value.peso.toString().replace(".", ","),
-                                          value.empilhamento_maximo.toString().replace(".", ","),
-
-                                    );
-                              });
-                        }
-                        $(".overlay").addClass('d-none');
-                        return false;
-                  });
-            }
-      }
-
-      if(stepperPan.getAttribute('id') === 'volumes-part') {
-
-            ErrorMsgs = "";
-            var inputRefForm = document.getElementById('cpf_cnpj');
-            var inputCodEANForm = document.getElementById('rg');
-            var inputNomeForm = document.getElementById('nome');
-            var inputDescForm = document.getElementById('descricao');
-            var inputMarcaForm = document.getElementById('marca');
-            var inputFornForm = document.getElementById('fornecedor');
-            if(!inputRefForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo CPF/CNPJ.<br>'
-            if(!inputCodEANForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo código EAN.<br>'
-            if(!inputNomeForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo nome.<br>'
-            if(inputDescForm.value.length < 200)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo descrição com no mínimo 200 caracteres.<br>'
-            if(!inputMarcaForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo marca.<br>'
-            if(!inputFornForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo fornecedor.<br>'
-            if($count_imgs < 4)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Selecione no mínimo 4 fotos.<br>'
-
-
-            var inputGarantForm = document.getElementById('garantia');
-            var inputManualForm = document.getElementById('manual_file');
-            if(!inputGarantForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo garantia.<br>'
-            if(!inputManualForm.files.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Selecione o manual do produto.<br>'
-
-            var inputEmbAlturaForm = document.getElementById('emb_altura');
-            var inputEmbLarguraForm = document.getElementById('emb_largura');
-            var inputEmbProfundidadeForm = document.getElementById('emb_profundidade');
-            var inputEmbPesoForm = document.getElementById('emb_peso');
-            var inputEmbCubagemForm = document.getElementById('emb_cubagem');
-            if(!inputEmbAlturaForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo altura do volume total.<br>'
-            if(!inputEmbLarguraForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo largura do volume total.<br>'
-            if(!inputEmbProfundidadeForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo profundidade do volume total.<br>'
-            if(!inputEmbPesoForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo peso do volume total.<br>'
-            if(!inputEmbCubagemForm.value.length)
-                  ErrorMsgs += '<i class="fas fa-dot-circle fa-sm"></i> Preencha o campo cubagem do volume total.<br>'
-
-            $('#divErrorMsgs').hide();
-            $('#divErrorMsgs').find('.alert-heading-txt').html("");
-            $('#divSuccessMsgs').hide();
-            $('.alert-heading-span').html($("#sale_id").val());
-            if(ErrorMsgs != "") {
-                  $('#divErrorMsgs').find('.alert-heading-txt').html(ErrorMsgs);
-                  $('#divErrorMsgs').show();
-                  console.log(ErrorMsgs)
-            } else {
-                  $('#divSuccessMsgs').show();
-            }
-      }
-
-});
-
-$( ".btnAddVolume" ).click(function() {
-      var rowCount = $("#tabelaVolumes > tbody tr").length + 1;
-      addVolume(
-            rowCount, 
-            'VOL.'+rowCount, 
-            $("input[name='altura']").val(), 
-            $("input[name='largura']").val(), 
-            $("input[name='profundidade']").val(), 
-            $("input[name='peso']").val(), 
-            $("input[name='empilhamento_maximo']").val()
-      );
-      $("input[name='altura']").val('');
-      $("input[name='largura']").val('');
-      $("input[name='profundidade']").val('');
-      $("input[name='peso']").val('');
-      $("input[name='empilhamento_maximo']").val('');
-});
-
-$("input, select", "form") // busca input e select no form
-.keypress(function(e){ // evento ao presionar uma tecla válida keypress
-   
-   var k = e.which || e.keyCode; // pega o código do evento
-   
-   if(k == 13){ // se for ENTER
-      e.preventDefault(); // cancela o submit
-      $(this)
-      .closest('tr') // seleciona a linha atual
-      .next() // seleciona a próxima linha
-      .find('input, select') // busca input ou select
-      .first() // seleciona o primeiro que encontrar
-      .focus(); // foca no elemento
-   }
-
-});
-
-function addVolume(sequencia, descricao, altura, largura, profundidade, peso, empilhamento_maximo) {
-      $('#tabelaVolumes > tbody').append('<tr>'+
-            '<td>'+descricao+'</td>'+
-            '<td>'+altura+'</td>'+
-            '<td>'+largura+'</td>'+
-            '<td>'+profundidade+'</td>'+
-            '<td>'+peso+'</td>'+
-            '<td>'+empilhamento_maximo+'</td>'+
-            '<td><button type="button" class="btn btn-danger" id="'+sequencia+'" onclick="delVolume(this)"><i class="fas fa-times-circle"></i></button></td>'+
-      '</tr>');
-
-      if($('#descricao-'+sequencia).length == false){
-            $('<input>').attr({
-                type: 'hidden',
-                id: 'descricao-'+sequencia,
-                name: 'descricao['+sequencia+']',
-                value: descricao
-            }).appendTo('#volumes-form');
-
-            $('<input>').attr({
-                type: 'hidden',
-                id: 'altura-'+sequencia,
-                name: 'altura['+sequencia+']',
-                value: altura
-            }).appendTo('#volumes-form');
-
-            $('<input>').attr({
-                type: 'hidden',
-                id: 'largura-'+sequencia,
-                name: 'largura['+sequencia+']',
-                value: largura
-            }).appendTo('#volumes-form');
-
-            $('<input>').attr({
-                type: 'hidden',
-                id: 'profundidade-'+sequencia,
-                name: 'profundidade['+sequencia+']',
-                value: profundidade
-            }).appendTo('#volumes-form');
-
-            $('<input>').attr({
-                type: 'hidden',
-                id: 'peso-'+sequencia,
-                name: 'peso['+sequencia+']',
-                value: peso
-            }).appendTo('#volumes-form');
-
-            $('<input>').attr({
-                type: 'hidden',
-                id: 'empilhamento_maximo-'+sequencia,
-                name: 'empilhamento_maximo['+sequencia+']',
-                value: empilhamento_maximo
-            }).appendTo('#volumes-form');
-      }
-}
 
 function delVolume(btn) {
       var btnIdDelVolume = $(btn).attr('id');
@@ -506,3 +314,379 @@ function saveSale(etapa) {
       });
 
 }
+
+function getCliente() {
+      $( "#modal-cliente" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-cliente' ) ) {
+            var dt_cliente = $("#datatable-cliente").DataTable({
+                  "responsive": true, 
+                  "select": true,
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 2 }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "aaSorting": [ [0,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": {
+                        "url": base_url + "/sales/api_get_cliente", 
+                        "dataType": "json", 
+                        "type":"post", 
+                        /*"data":{type: "list"}*/
+                  },
+            });
+      }
+
+      $('#datatable-cliente tbody').on('click', 'tr', function () {
+            $("input[name='cliente_id']").val(dt_cliente.row( this ).data()[0]);
+            $("input[name='cliente']").val(dt_cliente.row( this ).data()[0] + " - " + dt_cliente.row( this ).data()[1] + " - " + dt_cliente.row( this ).data()[2]);
+            //$(".class_fiscal_desc").html("<small>"+dt_class_fiscal.row( this ).data()[1] + " - " + dt_class_fiscal.row( this ).data()[2]+"</small>");
+            $( "#modal-cliente" ).modal( "hide" );
+      });
+}
+
+$( "#cliente" ).focus(function() {
+      getCliente();
+});
+
+function getEditCliente() {
+      $( "#modal-editcliente" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-editcliente' ) ) {
+            var dt_cliente = $("#datatable-editcliente").DataTable({
+                  "responsive": true, 
+                  "select": true,
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 2 }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "aaSorting": [ [0,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": {
+                        "url": base_url + "/sales/api_get_cliente", 
+                        "dataType": "json", 
+                        "type":"post", 
+                        /*"data":{type: "list"}*/
+                  },
+            });
+      }
+
+      $('#datatable-editcliente tbody').on('click', 'tr', function () {
+            $("input[name='editcliente']").val(dt_editcliente.row( this ).data()[0]);
+            $("input[name='editcliente']").val(dt_editcliente.row( this ).data()[1] + " - " + dt_editcliente.row( this ).data()[2]);
+            //$(".class_fiscal_desc").html("<small>"+dt_class_fiscal.row( this ).data()[1] + " - " + dt_class_fiscal.row( this ).data()[2]+"</small>");
+            $( "#modal-editcliente" ).modal( "hide" );
+      });
+}
+
+$( "#categoria_sax" ).focus(function() {
+      getCategoria();
+});
+
+function getSetEstoque() {
+      $( "#modal-setEstoque" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-setEstoque' ) ) {
+                  var dt_setEstoque = $("#datatable-setEstoque").DataTable({
+                  "responsive": true, 
+                  "select": true,
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 2 }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "aaSorting": [ [0,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": {
+                        "url": base_url + "/sales/api_get_estoque", 
+                        "dataType": "json", 
+                        "type":"post", 
+                        /*"data":{type: "list"}*/
+                  },
+            });
+      }
+
+      $('#datatable-setEstoque tbody').on('click', 'tr', function () {
+            $("input[name='setEstoque_id']").val(dt_setEstoque.row( this ).data()[0]);
+            $("input[name='cliente']").val(dt_cliente.row( this ).data()[0] + " - " + dt_cliente.row( this ).data()[1] + " - " + dt_setEstoque.row( this ).data()[2]);
+            $( "#modal-setEstoque" ).modal( "hide" );
+      });
+}
+
+function getEstoque() {
+      $( "#modal-setEstoque .modal-title" ).html( "Setor Estoque" );
+      $( "#modal-setEstoque" ).modal( "show" );
+      $( "#sales_id" ).val( id );
+
+      if ( $.fn.DataTable.isDataTable( '#datatable-dt_setEstoque' ) ) {
+            $("#datatable-dt_setEstoque").DataTable().MakeCellsEditable("destroy");
+            $("#datatable-dt_setEstoque").DataTable().clear().destroy();
+      }
+       
+      var dt_setEstoque = $("#datatable-dt_setEstoque").DataTable({
+            "columnDefs": [
+                  { "responsivePriority": 1, "targets": 0 },
+                  { "responsivePriority": 2, "targets": 1 },
+            ],
+            "columns": [
+                  { data: 'setor_estoque_id' },
+                  { data: 'descricao_setor_estoque' },
+            ],
+            "lengthChange": true, 
+            "pageLength" : 10,
+            "lengthMenu": [ 10, 25, 50, 75, 100 ],
+            "autoWidth": false,
+            "ordering": true,
+            "language": {
+                  "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+            },
+            "searching": true,
+            "processing": true,
+            "serverSide": true,
+            "aaSorting": [ [0,'desc'] ],
+            "ajax": {
+                  "url": base_url + "/sales/api_get_estoque", 
+                  "dataType": "json", 
+                  "type":"post", 
+                  "data": { sales_id: id },
+            },
+      });
+}
+
+function getVendedor() {
+      $( "#modal-vendedor" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-vendedor' ) ) {
+                  var dt_vendedor = $("#datatable-vendedor").DataTable({
+                  "responsive": true, 
+                  "select": true,
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 2 }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "aaSorting": [ [0,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": {
+                        "url": base_url + "/sales/api_get_vendedor", 
+                        "dataType": "json", 
+                        "type":"post", 
+                        /*"data":{type: "list"}*/
+                  },
+            });
+      }
+
+      $('#datatable-vendedor tbody').on('click', 'tr', function () {
+            $("input[name='vendedor_id']").val(dt_vendedor.row( this ).data()[0]);
+            $("input[name='vendedor']").val(dt_vendedor.row( this ).data()[0] + " - " + dt_vendedor.row( this ).data()[1]);
+            //$(".class_fiscal_desc").html("<small>"+dt_class_fiscal.row( this ).data()[1] + " - " + dt_class_fiscal.row( this ).data()[2]+"</small>");
+            $( "#modal-vendedor" ).modal( "hide" );
+      });
+}
+
+
+function getTabPreco() {
+      $( "#modal-tabpreco" ).modal( "show" );
+
+      if ( $.fn.DataTable.isDataTable( '#datatable-tabpreco' ) ) {
+            $("#datatable-tabpreco").DataTable().clear().destroy();
+      }
+
+      var dt_subgrupo = $("#datatable-tabpreco").DataTable({
+            "responsive": true, 
+            "select": true,
+            "columnDefs": [
+                  { "responsivePriority": 1, "targets": 0 },
+                  { "responsivePriority": 2, "targets": 1 }
+            ],
+            "lengthChange": true, 
+            "pageLength" : 10,
+            "lengthMenu": [ 10, 25, 50, 75, 100 ],
+            "autoWidth": false,
+            "ordering": false,
+            "language": {
+                  "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+            },
+            "searching": true,
+            "aaSorting": [ [0,'asc'] ],
+            "processing": true,
+            "ajax": {
+                  "url": base_url + "/products/api_get_tabpreco", 
+                  "dataType": "json", 
+                  "type": "post",
+                  "data": {grupo_id: $("input[name='tabpreco_id']").val()}
+            },
+      });
+
+      $('#datatable-tabpreco tbody').on('click', 'tr', function () {
+            $("input[name='tabpreco_id']").val($("#datatable-tabpreco").DataTable().row( this ).data()[0]);
+            $("input[name='tabprecoa']").val($("#datatable-tabpreco").DataTable().row( this ).data()[0] + " - " + $("#datatable-tabpreco").DataTable().row( this ).data()[1]);
+            $( "#modal-tabpreco" ).modal( "hide" );
+      });
+}
+
+function getProdutos() {
+      $( "#modalAddProduct" ).modal( "show" );
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-add_product' ) ) {
+            var dt_add = $("#datatable-add_product").DataTable({
+                  "responsive": true, 
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  'columnDefs': [
+                        {
+                              'targets': 0,
+                              'checkboxes': {
+                                    'selectRow': true
+                              }
+                        },
+                        { "responsivePriority": 1, "targets": 1 },
+                        { "responsivePriority": 2, "targets": 2 },
+                        { "responsivePriority": 3, "targets": 3 }
+                  ],
+                  'select': {
+                     'style': 'multi'
+                  },
+                  "searching": true,
+                  "aaSorting": [ [1,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": {
+                        "url": base_url + "/products/api_get", 
+                        "dataType": "json", 
+                        "type":"post", 
+                        "data":{"view":"sales","status":true}
+                  },
+            });
+
+            var rows_selected = [];
+
+            function runRowsSelected(tr, f, t, c) {
+                  var $row = tr;
+
+                  var data = dt_add.row($row).data();
+
+                  var rowId = data[0];
+                  var rowRef = data[2];
+                  var rowDesc = data[3];
+                  var rowQuant = data[4];
+
+                  var index = -1;
+                  $.each(rows_selected, function(idx, row){
+                        if(row.id == rowId) {
+                              index = idx;
+                              return false;
+                        }
+                  });
+
+                  if(t) {
+                        if(c.checked)
+                              rows_selected.push({'id':rowId, 'ref':rowRef, 'desc':rowDesc, 'cost':rowQuant});
+                        else
+                              rows_selected.splice(index, 1);
+                  } else {
+                        if(f.checked && index === -1) {
+                           rows_selected.push({'id':rowId, 'ref':rowRef, 'desc':rowDesc, 'cost':rowQuant});
+                        } else if (!f.checked && index !== -1){
+                           rows_selected.splice(index, 1);
+                        }
+                  }
+
+                  if(f.checked || t){
+                     $row.addClass('selected');
+                  } else {
+                     $row.removeClass('selected');
+                  }
+            }
+
+            $('#datatable-add_product thead').on('click', 'input[type="checkbox"]', function(e){
+                  var $rows = $('#datatable-add_product tbody tr');
+                  var checkbox = this;
+                  $.each($rows, function(rowIdx, rowData){
+                        runRowsSelected($(rowData), $(this).find('td:first input[type=checkbox]').get(0), true, checkbox);
+                  });
+            });
+
+            $('#datatable-add_product tbody').on('click', 'input[type="checkbox"]', function(e){
+                  runRowsSelected($(this).closest('tr'), this, false, false);
+                  e.stopPropagation();
+            });
+
+            $('#form-add_product').on('submit', function(e){
+                  e.preventDefault();
+
+                  $.each(rows_selected, function(index_row, row){
+                        if(row != null) {
+                              var indexes = dt_list
+                                    .rows()
+                                    .indexes()
+                                    .filter( function ( value, index ) {
+                                          return row.id === dt_list.row(value).data()[0];
+                                    });
+                              var hasRowData = dt_list.rows(indexes).data().toArray();
+                              
+                              if(hasRowData.length > 0) {
+                                    //rows_selected.splice(index_row, 1);
+                              }
+                              if(hasRowData.length == 0) {
+                                    dt_list.row.add([row.id, row.ref, row.desc, row.cost, '', '', '<div class="btn-group"><button type="button" class="btn btn-danger" id="'+row.id+'" onclick="delProduto(this)"><i class="fas fa-trash"></i></button></div>']).draw();
+                              }
+                        }
+                  });
+
+                  $("#modalAddProduct").modal('hide');
+            });
+      }
+}
+
+function delProduto(btn) {
+      var btnIdDelProd = $(btn).attr('id');
+      $(btn).closest("tr").remove();
+};

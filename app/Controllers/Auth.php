@@ -2,9 +2,7 @@
 
 namespace App\Controllers;
 
-use CodeIgniter\Controller;
-
-class Auth extends Controller
+class Auth extends BaseController
 {
     protected $curl;
 
@@ -71,7 +69,7 @@ class Auth extends Controller
                 ]
             ];
             session()->set($session_user);
-            return redirect()->to('/dashboard');
+            return redirect()->to('/modulos');
         }
     }
 

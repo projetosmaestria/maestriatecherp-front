@@ -25,17 +25,19 @@
 
       <div class="col-sm-2">
         <div class="form-group has-error">
-          <label for="referencia">Setor de Estoque <span class="text-danger font-weight-bold">*</span></label>
-          <div class="input-group">
+          <label for="setEstoque">
+              Setor de Estoque <span class="text-danger font-weight-bold">*</span>
+            </label>
+            <div class="input-group">
               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
               <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="Setor de Estoque" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
               <div class="input-group-append">
-                  <button type="button" class="btn btn-default" onclick="getSetEstoque()">
+                  <button type="button" class="btn btn-default" onclick="getEstoque()">
                       <i class="fa fa-search"></i>
                   </button>
               </div>
             </div>
-          <div class="invalid-feedback">Por favor preencha o campo!</div>
+            <div class="invalid-feedback">Por favor preencha o campo!</div>
         </div>
       </div>
 
@@ -153,33 +155,36 @@
 </div>
 
 <div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Setor de Estoque</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <table id="setEstoque" class="table" style="cursor:pointer">
-          <thead>
-            <tr>
-              <th>Cód.</th>
-              <th>Nome</th>
-            </tr>
-          </thead>
-          <tbody>
-            
-          </tbody>
-        </table>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+    <input type="hidden" name="sales_id" id="sale_id" value="">
+    <div class="modal-dialog modal-xl" role="document">
+      <div class="modal-content">
+        <div class="overlay d-none">
+            <i class="fas fa-3x fa-sync fa-spin"></i>
+        </div>
+        <div class="modal-header">
+          <h5 class="modal-title"></h5>
+          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <table id="datatable-dt_setEstoque" class="table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Setor</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-bs-dismiss="modal">Fechar</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
 <div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl" role="document">

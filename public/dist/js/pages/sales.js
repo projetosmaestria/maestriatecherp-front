@@ -73,4 +73,24 @@ $(document).ready(function() {
             dataTable.search(this.value).draw();
       });*/
 
+      $("#datatable_hist").DataTable({
+            "responsive": true, 
+            "columnDefs": [
+                  { "responsivePriority": 1, "targets": 0 },
+                  { "responsivePriority": 2, "targets": 1 }
+            ],
+            "lengthChange": true, 
+            "pageLength" : 10,
+            "lengthMenu": [ 10, 25, 50, 75, 100 ],
+            "autoWidth": false,
+            "ordering": true,
+            "language": {
+                  "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+            },
+            "searching": true,
+            "sDom": "rtipl",
+            "processing": true,
+            "aaSorting": [ [1,'desc'] ],
+      });
+
 });

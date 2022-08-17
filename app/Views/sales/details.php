@@ -352,7 +352,27 @@
               </div>
               <div id="collapseTree" class="collapse" data-parent="#accordion">
                 <div class="card-body">
-                  Não há histórico para exibição.
+                  <table id="datatable_hist" class="table">
+                    <thead>
+                      <tr>
+                        <th>Descrição</th>
+                        <th>Data Cadastro</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <?php if(count($pedido->historicos) > 0) { ?>
+                        <?php foreach($pedido->historicos as $hist) { ?>
+                          <tr>
+                            <td><?= $hist->descricao ?></td>
+                            <td><?= date("d/m/Y H:i:s", strtotime($hist->data_cadastro." ".$hist->hora_cadastro)) ?></td>
+                          </tr>
+                        <?php } ?>
+                      <?php } else { ?>
+                        <tr><td colspan="2">Não há histórico para exibição.</td></tr>
+                      <?php } ?>
+                    </tbody>
+                  </table>
+                  
                 </div>
               </div>
             </div>

@@ -56,7 +56,11 @@ class Sales extends BaseController
 
      public function create()
     {
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+        $this->scripts[] = '/plugins/datatables/dataTables.editor.min.js';
         $this->scripts[] = '/dist/js/pages/sales_contents.js';
         $this->scripts[] = '/dist/js/pages/sales_new.js';
         $this->context['scripts'] = $this->scripts;
@@ -116,8 +120,8 @@ class Sales extends BaseController
                 $nestedData[0] = $pedido->id;
                 $nestedData[1] = $pedido->identificacao_interna;
                 $nestedData[2] = date("d/m/Y", strtotime($pedido->data_cadastro));
-                $nestedData[3] = $pedido->cliente->id." / ".utf8_decode($pedido->cliente->nome);
-                //$nestedData[3] = $pedido->cliente->id." / ".$pedido->cliente->nome;
+                //$nestedData[3] = $pedido->cliente->id." / ".utf8_decode($pedido->cliente->nome);
+                $nestedData[3] = $pedido->cliente->id." / ".$pedido->cliente->nome;
                 $nestedData[4] = "R$".number_format($pedido->valor_total_geral, 2, ',', '.');
                 $nestedData[5] = date("d/m/Y", strtotime($pedido->data_prazo_faturamento));
                 $nestedData[6] = get_situacoes_pedido($pedido->situacao);
@@ -190,6 +194,61 @@ class Sales extends BaseController
 
     }
 
+    public function api_get_estoque() {
+        if($_POST["sales_id"]) {
+            $params = ['sales_id' => $_POST['sales_id']];
+            
+            $estoques = [];
+            foreach(session()->get('user_data')['fornecedores'] as $forn) {
+                if($forn->setor_estoque_dropship->ativo) {
+                    $estoques[] = $forn->setor_estoque_dropship->id;
+                }
+            }
+            if($estoques) {
+                /*$params['search'][] = [
+                    'field' => ['estoque'],
+                    'condition' => 'in',
+                    'value' => implode(',', $estoques)
+                ];*/
+                $params['setor_estoque_id'] = implode(',', $estoques);
+            }
+
+            $client = $this->curl;
+            $response = $client->request('GET', 'estoque', ['form_params' => $params]);
+            $code = $response->getStatusCode(); // 200
+            $reason = $response->getReason(); // OK
+            $body = $response->getBody();
+
+            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
+                $body = json_decode($body);
+            }
+
+            $totalData = count($estoques);
+            $totalFiltered = $totalData;
+
+            $data = array();
+            if(!empty($body->estoques))
+            {
+                foreach ($body->estoques as $estoque)
+                {
+                    $nestedData["DT_RowId"] = $estoque->setor_estoque_id;
+                    $nestedData["setor"] = $estoque->descricao_setor_estoque;
+                    $data[] = $nestedData;
+                }
+            }
+
+            $json_data = array(
+                  "draw"            => intval($_POST['draw']),  
+                  "recordsTotal"    => intval($totalData),  
+                  "recordsFiltered" => intval($totalFiltered), 
+                  "data"            => $data   
+            );
+            
+            exit(json_encode($json_data)); 
+        }
+        else exit(json_encode(['erro'=>true]));
+    }
+
     public function api_get_vendedor() {
             $columns = array( 
                 0 => 'cod', 
@@ -237,7 +296,7 @@ class Sales extends BaseController
         $this->context['styles'] = $this->styles;
 
         $can_view = false;
-        $params = ['offset' => 0, 'limit' => 1, 'id' => $id];
+        $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
 
         $client = $this->curl;
         $response = $client->request('GET', 'pedido', ['form_params' => $params]);
@@ -310,6 +369,53 @@ class Sales extends BaseController
         session()->setFlashdata('msg', display_error_msg("Etiqueta do pedido <b>".$id."</b> não encontrada."));
         return redirect()->to('/sales');
     }
+
+    public function api_get_produto() {
+                $columns = array( 
+                    0 => 'id', 
+                    1 => 'outro_codigo',
+                    2 => 'numero_fabricante',
+                    3 => 'descricao',
+                    4 => 'data_cadastro',
+                    5 => 'quantidade_volume',
+                    6 => 'ativo',
+                );
+        
+        $params = gen_initial_params_api($columns);
+        $params['ativo'] = 1;
+        $client = $this->curl;
+        $response = $client->request('GET', 'produto', ['form_params' => $params]);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+
+        if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
+            $body = json_decode($body);
+        }
+        
+        $totalData = $body->total_count;
+        $totalFiltered = $totalData;
+
+        $data = array();
+        
+        foreach ($body->produtos as $produto)
+        {
+            $nestedData[0] = $produto->id;
+            $nestedData[1] = $produto->descricao;
+            $nestedData[2] = $produto->quantidade_volumes;
+            $nestedData[3] = $produto->ativo;
+            $data[] = $nestedData;
+        }
+
+        $json_data = array(
+              "recordsTotal"    => intval($totalData),  
+              "recordsFiltered" => intval($totalFiltered), 
+              "data"            => $data   
+        );
+
+        exit(json_encode($json_data));
+
+}
 
 
 public function api_get_foto() {

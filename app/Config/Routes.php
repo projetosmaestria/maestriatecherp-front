@@ -38,6 +38,7 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('', 'Dashboard::index');
         $routes->post('api_get', 'Dashboard::api_get');
     });
+    $routes->get('modulos', 'Modulos::index');
     $routes->group('products', function($routes) {
         $routes->get('', 'Products::index');
         $routes->get('type', 'Products::type');
