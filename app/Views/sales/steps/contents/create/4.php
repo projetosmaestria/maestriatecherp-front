@@ -1,8 +1,47 @@
-<div id="volumes-part" class="bs-stepper-pane content" role="tabpanel" aria-labelledby="volumes-part-trigger">
-  <form id="volumes-form" onSubmit="return false">
+<div id="transporte-part" class="bs-stepper-pane content" role="tabpanel" aria-labelledby="transporte-part-trigger">
+  <form id="transporte-form" onSubmit="return false">
+    
+    <div class="card" style="width: 40%;">
+      <div class="card-header">
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group has-error">
+              <label for="vlrunit">Modalidade do Frete</label>
+                <div class="input-group">
+                  <select class="form-control" required="">
+                    <option value="">Selecione a Modalidade</option>
+                    <option value="">Por Conta do Emitete (C.I.F.)</option>          
+                    <option value="">Por Conta do Destinatário (F.O.B.)</option>          
+                    <option value="">Por Conta de Terceiros</option>          
+                    <option value="">Pelo Prório Remetente</option>          
+                    <option value="">Pelo Prório Destinatário</option>          
+                    <option value="">(SEM FRETE)</option>
+                  </select>
+                </div>
+                <div class="invalid-feedback">Por favor preencha o campo!</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group has-error">
+                <label for="produto"> Transportador <span class="text-danger font-weight-bold">*</span></label>
+                  <div class="input-group">
+                    <input type="hidden" id="servico_id" value="">
+                    <input type="hidden" id="servico_desc" value="">
+                    <input type="search" class="form-control" id="servico" name="produto" placeholder="Busque um Transportador" value="<?= (isset($venda)) ? $venda->servico : '' ?>" required>
+                    <div class="input-group-append">
+                      <button type="button" class="btn btn-default" onclick="getServico()"><i class="fa fa-search"></i></button>
+                    </div>
+                  </div>
+              <div class="invalid-feedback">Por favor preencha o campo!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><br>
+
     <div class="card">
       <div class="card-header">
-        Volumes Totais <small>(utilizado para cálculo de frete para transporte)</small>
+        Volumes <small>(utilizado para cálculo de frete para transporte)</small>
       </div>
       <?php
         if(isset($produto->caracteristicas)) {
@@ -60,13 +99,8 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <hr>
-
-    <div class="card">
       <div class="card-header">
-        Volumes Individuais
+        Despesas
       </div>
       <div class="card-body">
         <div class="row">
@@ -101,31 +135,175 @@
             </div>
           </div>
         </div>
-        <button class="btn btn-primary btnAddVolume"><i class="fas fa-plus-circle"></i> Adicionar</button>
       </div>
-      <div class="card-footer">
-        <div class="table-responsive">
-          <table id="tabelaVolumes" class="table">
-            <thead>
-              <tr>
-                <th scope="col">Descrição</th>
-                <th scope="col">Altura (cm)</th>
-                <th scope="col">Largura (cm)</th>
-                <th scope="col">Profundidade (cm)</th>
-                <th scope="col">Peso (kg)</th>
-                <th scope="col">Empilhamento Máx.</th>
-                <th scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
+    </div>
 
-            </tbody>
-          </table>
+    <hr>
+
+    <div class="card" style="width: 60%;">
+      <div class="card-header">
+        Veículo
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-4">
+            <div class="form-group">
+              <label for="altura">Placas</label>
+              <input type="text" class="form-control" id="placa" name="placa" placeholder="AAA-0000">
+            </div>
+          </div>
+          <div class="col-sm-1">
+            <div class="form-group">
+              <label for="largura">Estado</label>
+              <select class="form-control" required="">
+                <option value="">AC</option>
+                <option value="">AL</option>          
+                <option value="">AP</option>          
+                <option value="">BA</option>          
+                <option value="">CE</option>          
+                <option value="">DF</option>          
+                <option value="">ES</option>
+                <option value="">EX</option>
+                <option value="">GO</option>
+                <option value="">MA</option>
+                <option value="">MG</option>
+                <option value="">MS</option>
+                <option value="">MT</option>
+                <option value="">PA</option>
+                <option value="">PB</option>
+                <option value="">PE</option>
+                <option value="">PI</option>
+                <option value="">PR</option>
+                <option value="">RJ</option>
+                <option value="">RN</option>
+                <option value="">RO</option>
+                <option value="">RR</option>
+                <option value="">RS</option>
+                <option value="">SC</option>
+                <option value="">SE</option>
+                <option value="">SP</option>
+                <option value="">TO</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="profundidade">R.N.T.C (A.N.T.T.)</label>
+              <input type="text" class="form-control decimal" id="profundidade" name="profundidade" placeholder="Profundidade (cm)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-header">
+        Reboque
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-4">
+            <div class="form-group">
+              <label for="altura">Placas</label>
+              <input type="text" class="form-control decimal" id="altura" name="altura" placeholder="Altura (cm)">
+            </div>
+          </div>
+          <div class="col-sm-1">
+            <div class="form-group">
+              <label for="largura">Estado</label>
+              <select class="form-control" required="">
+                <option value="">AC</option>
+                <option value="">AL</option>          
+                <option value="">AP</option>          
+                <option value="">BA</option>          
+                <option value="">CE</option>          
+                <option value="">DF</option>          
+                <option value="">ES</option>
+                <option value="">EX</option>
+                <option value="">GO</option>
+                <option value="">MA</option>
+                <option value="">MG</option>
+                <option value="">MS</option>
+                <option value="">MT</option>
+                <option value="">PA</option>
+                <option value="">PB</option>
+                <option value="">PE</option>
+                <option value="">PI</option>
+                <option value="">PR</option>
+                <option value="">RJ</option>
+                <option value="">RN</option>
+                <option value="">RO</option>
+                <option value="">RR</option>
+                <option value="">RS</option>
+                <option value="">SC</option>
+                <option value="">SE</option>
+                <option value="">SP</option>
+                <option value="">TO</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="profundidade">R.N.T.C (A.N.T.T.)</label>
+              <input type="text" class="form-control decimal" id="profundidade" name="profundidade" placeholder="Profundidade (cm)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-header">
+        Reboque
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-4">
+            <div class="form-group">
+              <label for="placa">Placas</label>
+              <input type="text" class="form-control decimal" id="altura" name="altura" placeholder="Altura (cm)">
+            </div>
+          </div>
+          <div class="col-sm-1">
+            <div class="form-group">
+              <label for="largura">Estado</label>
+              <select class="form-control" required="">
+                <option value="">AC</option>
+                <option value="">AL</option>          
+                <option value="">AP</option>          
+                <option value="">BA</option>          
+                <option value="">CE</option>          
+                <option value="">DF</option>          
+                <option value="">ES</option>
+                <option value="">EX</option>
+                <option value="">GO</option>
+                <option value="">MA</option>
+                <option value="">MG</option>
+                <option value="">MS</option>
+                <option value="">MT</option>
+                <option value="">PA</option>
+                <option value="">PB</option>
+                <option value="">PE</option>
+                <option value="">PI</option>
+                <option value="">PR</option>
+                <option value="">RJ</option>
+                <option value="">RN</option>
+                <option value="">RO</option>
+                <option value="">RR</option>
+                <option value="">RS</option>
+                <option value="">SC</option>
+                <option value="">SE</option>
+                <option value="">SP</option>
+                <option value="">TO</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="profundidade">R.N.T.C (A.N.T.T.)</label>
+              <input type="text" class="form-control decimal" id="profundidade" name="profundidade" placeholder="Profundidade (cm)">
+            </div>
+          </div>
         </div>
       </div>
     </div>
+
   </form>
   
   <button class="btn btn-primary" onclick="stepper.previous()"><i class="fas fa-arrow-alt-circle-left"></i> Voltar</button>
-  <button class="btn btn-primary btn-next-form" onclick="saveProduct(4)"><i class="fas fa-arrow-alt-circle-right"></i> Próximo</button>
+  <button class="btn btn-primary btn-next-form" onclick="saveSale(1)"><i class="fas fa-arrow-alt-circle-right"></i> Próximo</button>
 </div>

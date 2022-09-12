@@ -1,4 +1,4 @@
-<form id="carac-form" class="needs-validation" onSubmit="return false" novalidate enctype="multipart/form-data">
+<form id="produtos-form" class="needs-validation" onSubmit="return false" novalidate enctype="multipart/form-data">
   <div id="carac-part" class="bs-stepper-pane content" role="tabpanel" aria-labelledby="carac-part-trigger">
     <div class="row">
       <div class="col-12">
@@ -9,13 +9,15 @@
             <!-- /.card-header -->
             <div class="card-body">
               <div class="row">
-                <div class="col-sm-3">
+                <div class="col-sm-4">
                   <div class="form-group has-error">
                       <label for="produto">
                         Produto <span class="text-danger font-weight-bold">*</span>
                       </label>
                       <div class="input-group">
-                        <input type="hidden" name="produto_id" value="<?= (isset($venda)) ? $venda->produto : '' ?>">
+                        <input type="hidden" id="produto_id" value="">
+                        <input type="hidden" id="produto_ref" value="">
+                        <input type="hidden" id="produto_desc" value="">
                         <input type="search" class="form-control" id="produto" name="produto" placeholder="Busque um Produto" value="<?= (isset($venda)) ? $venda->produto : '' ?>" required>
                         <div class="input-group-append">
                             <button type="button" class="btn btn-default" onclick="getProdutos()">
@@ -31,10 +33,9 @@
 
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="setEstoque">Quantidade</label>
+                    <label for="quantidade">Quantidade</label>
                       <div class="input-group">
-                        <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="0.00" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                        <input type="number" class="form-control" id="quantidade" name="quantidade" placeholder="0.00" value="" required>
                       </div>
                       <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
@@ -42,10 +43,9 @@
 
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="referencia">Valor Unitário</label>
+                    <label for="vlrunit">Valor Unitário</label>
                     <div class="input-group">
-                        <input type="hidden" name="vendedor_id" value="<?= (isset($venda)) ? $venda->vendedor : '' ?>">
-                        <input type="search" class="form-control" id="vendedor" name="vendedor" placeholder="0.00" value="<?= (isset($venda)) ? $venda->vendedor : '' ?>" required>
+                        <input type="number" class="form-control" id="vlrunit" name="vlrunit" placeholder="0.00" value="" required>
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
@@ -53,11 +53,9 @@
 
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="referencia">SubTotal</label>
+                    <label for="subtotal">SubTotal</label>
                     <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="0.00" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
-                        
+                        <input type="number" class="form-control" id="subtotal" name="percdesconto" placeholder="0.00" value="" required>
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
@@ -65,10 +63,9 @@
 
                 <div class="col-sm-1">
                   <div class="form-group has-error">
-                    <label for="referencia">% de Desc.</label>
+                    <label for="percdesconto">% de Desc.</label>
                     <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="0%" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
+                        <input type="number" class="form-control" id="percdesconto" name="percdesconto" placeholder="0%" value="" required>
                         
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -77,53 +74,48 @@
 
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="referencia">Vlr. Desconto</label>
+                    <label for="vlrdesconto">Vlr. Desconto</label>
                     <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="0.00" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
+                        <input type="number" class="form-control" id="vlrdesconto" name="vlrdesconto" placeholder="0.00" value="" required>
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
                 </div>
 
-                <div class="col-sm-3"></div>
+                <div class="col-sm-2"></div>
 
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="referencia">Total</label>
+                    <label for="total">Total</label>
                     <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="0.00" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
+                        <input type="number" class="form-control" id="total" name="total" placeholder="0.00" value="" required>
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
                 </div>
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="referencia">Total de Produtos</label>
+                    <label for="totprodutos">Total de Produtos</label>
                     <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="T0.00" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
-                      </div>
-                    <div class="invalid-feedback">Por favor preencha o campo!</div>
-                  </div>
-                </div>
-                <div class="col-sm-1">
-                  <div class="form-group has-error">
-                    <label for="referencia">Descontos</label>
-                    <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="0.00" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
+                        <input type="number" class="form-control" id="totprodutos" name="totprodutos" placeholder="0.00" value="" required>
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
                 </div>
                 <div class="col-sm-2">
                   <div class="form-group has-error">
-                    <label for="referencia">Total do Orçam.</label>
+                    <label for="descontos">Descontos</label>
                     <div class="input-group">
-                        <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
-                        <input type="search" class="form-control" id="tabpreco" name="" placeholder="0.00" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>
+                        <input type="number" class="form-control" id="descontos" name="descontos" placeholder="0.00" value="" required>
+                      </div>
+                    <div class="invalid-feedback">Por favor preencha o campo!</div>
+                  </div>
+                </div>
+                <div class="col-sm-2">
+                  <div class="form-group has-error">
+                    <label for="totorca">Total do Orçam.</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="totorca" name="totorca" placeholder="0.00" value="" required>
                       </div>
                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                   </div>
@@ -134,7 +126,7 @@
 
               <div class="row">
                 <div class="col-sm-1">
-                  <button type="submit" class="btn btn-dark">Adicionar</button>
+                  <button type="button" onclick="addTabProduto()" class="btn btn-dark">Adicionar</button>
                 </div>
               </div>
                             
@@ -145,9 +137,8 @@
                     <th>Cód.</th>
                     <th>Referência</th>
                     <th>Descrição</th>
-                    <th>Custo Base</th>
-                    <th>Novo Custo</th>
-                    <th>Variação</th>
+                    <th>Quantidade</th>
+                    <th>Valor Unitário</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -180,7 +171,7 @@
     <div class="row">
     </div>
     <button class="btn btn-primary" onclick="stepper.previous()"><i class="fas fa-arrow-alt-circle-left"></i> Voltar</button>
-    <button class="btn btn-primary btn-next-form" onclick="saveProduct(1)"><i class="fas fa-arrow-alt-circle-right"></i> Próximo</button>
+    <button class="btn btn-primary btn-next-form" onclick="saveSale(1)"><i class="fas fa-arrow-alt-circle-right"></i> Próximo</button>
   </div>
 </form>
 
@@ -198,11 +189,10 @@
             <table id="datatable-add_product" class="table" style="cursor:pointer">
               <thead>
                 <tr>
-                  <th></th>
                   <th>Cód.</th>
                   <th>Referência</th>
                   <th>Descrição</th>
-                  <th>Custo</th>
+                  <th>Vlr. Unitário</th>
                 </tr>
               </thead>
               <tbody>
@@ -210,7 +200,7 @@
             </table>
           </div>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-dark">Adicionar</button>
+            <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
           </div>
         </form>
       </div>

@@ -103,21 +103,6 @@ $(document).ready(function() {
             });
       }
 
-      dt_list.MakeCellsEditable({
-            "onUpdate": myCallbackFunction,
-            "columns": [4],
-            "confirmationButton": { 
-                  "confirmCss": 'btn-edit-confirm-datatable',
-                  "cancelCss": 'btn-edit-cancel-datatable'
-            },
-            "inputTypes": [
-                  {
-                      "column": 4,
-                      "type": "number",
-                      "options": null
-                  }
-            ]
-      });
 });
 
 function myCallbackFunction(updatedCell, updatedRow, oldValue) {
@@ -228,23 +213,23 @@ function saveSale(etapa) {
                 id: 'type',
                 name: 'sales_id',
                 value: $("#sales_id").val()
-            }).appendTo('#carac-form');
+            }).appendTo('#servicos-form');
             $('<input>').attr({
                 type: 'hidden',
                 id: 'type',
                 name: 'type',
                 value: $("#type").val()
-            }).appendTo('#carac-form');
+            }).appendTo('#servicos-form');
             $('<input>').attr({
                 type: 'hidden',
                 id: 'type',
                 name: 'etapa',
                 value: etapa
-            }).appendTo('#carac-form');
+            }).appendTo('#servicos-form');
 
             var formData = new FormData();
 
-            var form_data = $("#carac-form").serializeArray();
+            var form_data = $("#servicos-form").serializeArray();
             $.each(form_data, function (key, input) {
                 formData.append(input.name, input.value);
             });
@@ -581,19 +566,11 @@ function getProdutos() {
                         "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
                   },
                   'columnDefs': [
-                        {
-                              'targets': 0,
-                              'checkboxes': {
-                                    'selectRow': true
-                              }
-                        },
+                       
                         { "responsivePriority": 1, "targets": 1 },
                         { "responsivePriority": 2, "targets": 2 },
                         { "responsivePriority": 3, "targets": 3 }
                   ],
-                  'select': {
-                     'style': 'multi'
-                  },
                   "searching": true,
                   "aaSorting": [ [1,'asc'] ],
                   "processing": true,
@@ -606,83 +583,14 @@ function getProdutos() {
                   },
             });
 
-            var rows_selected = [];
-
-            function runRowsSelected(tr, f, t, c) {
-                  var $row = tr;
-
-                  var data = dt_add.row($row).data();
-
-                  var rowId = data[0];
-                  var rowRef = data[2];
-                  var rowDesc = data[3];
-                  var rowQuant = data[4];
-
-                  var index = -1;
-                  $.each(rows_selected, function(idx, row){
-                        if(row.id == rowId) {
-                              index = idx;
-                              return false;
-                        }
-                  });
-
-                  if(t) {
-                        if(c.checked)
-                              rows_selected.push({'id':rowId, 'ref':rowRef, 'desc':rowDesc, 'cost':rowQuant});
-                        else
-                              rows_selected.splice(index, 1);
-                  } else {
-                        if(f.checked && index === -1) {
-                           rows_selected.push({'id':rowId, 'ref':rowRef, 'desc':rowDesc, 'cost':rowQuant});
-                        } else if (!f.checked && index !== -1){
-                           rows_selected.splice(index, 1);
-                        }
-                  }
-
-                  if(f.checked || t){
-                     $row.addClass('selected');
-                  } else {
-                     $row.removeClass('selected');
-                  }
-            }
-
-            $('#datatable-add_product thead').on('click', 'input[type="checkbox"]', function(e){
-                  var $rows = $('#datatable-add_product tbody tr');
-                  var checkbox = this;
-                  $.each($rows, function(rowIdx, rowData){
-                        runRowsSelected($(rowData), $(this).find('td:first input[type=checkbox]').get(0), true, checkbox);
-                  });
+            $('#datatable-add_product tbody').on('click', 'tr', function () {
+                  $("#produto").val(dt_add.row( this ).data()[0] + " - " + dt_add.row( this ).data()[2]);
+                  $("#produto_id").val(dt_add.row( this ).data()[0]);
+                  $("#produto_ref").val(dt_add.row( this ).data()[1]);
+                  $("#produto_desc").val(dt_add.row( this ).data()[2]);
+                  $( "#modalAddProduct" ).modal( "hide" );
             });
 
-            $('#datatable-add_product tbody').on('click', 'input[type="checkbox"]', function(e){
-                  runRowsSelected($(this).closest('tr'), this, false, false);
-                  e.stopPropagation();
-            });
-
-            $('#form-add_product').on('submit', function(e){
-                  e.preventDefault();
-
-                  $.each(rows_selected, function(index_row, row){
-                        if(row != null) {
-                              var indexes = dt_list
-                                    .rows()
-                                    .indexes()
-                                    .filter( function ( value, index ) {
-                                          return row.id === dt_list.row(value).data()[0];
-                                    });
-                              var hasRowData = dt_list.rows(indexes).data().toArray();
-                              
-                              if(hasRowData.length > 0) {
-                                    //rows_selected.splice(index_row, 1);
-                              }
-                              if(hasRowData.length == 0) {
-                                    dt_list.row.add([row.id, row.ref, row.desc, row.cost, '', '', '<div class="btn-group"><button type="button" class="btn btn-danger" id="'+row.id+'" onclick="delProduto(this)"><i class="fas fa-trash"></i></button></div>']).draw();
-                              }
-                        }
-                  });
-
-                  $("#modalAddProduct").modal('hide');
-            });
       }
 }
 
@@ -690,3 +598,30 @@ function delProduto(btn) {
       var btnIdDelProd = $(btn).attr('id');
       $(btn).closest("tr").remove();
 };
+
+function addTabProduto() {
+      if($("#produto_id").val() == "") {
+            alert("Selecione um produto.");
+      return;
+      };
+
+      if( Number.isInteger(parseInt($("#quantidade").val())) == false || parseInt($("#qtd_produto").val()) <= 0 ) {
+            alert("A quantidade não pode ser 0.");
+            return;
+      };
+
+      if($("#vlrunit").val() == "") {
+            alert("O valor unitário não pode ser 0.");
+            return;
+      };
+      dt_list.row.add([$("#produto_id").val(), $("#produto_ref").val(), $("#produto_desc").val(), $("#quantidade").val(), $("#vlrunit").val(), '<div class="btn-group"><button type="button" class="btn btn-danger" id="'+$("#produto_id").val()+'" onclick="delProduto(this)"><i class="fas fa-trash"></i></button></div>']).draw();
+      
+      $("#produto").val('');
+      $("#produto_id").val('');
+      $("#produto_ref").val('');
+      $("#produtos_desc").val('');
+      $("#quantidade").val('');
+      $("#vlrunit").val('');
+
+};
+

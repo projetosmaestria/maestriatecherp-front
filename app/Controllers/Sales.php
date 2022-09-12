@@ -473,9 +473,9 @@ public function api_post() {
             } 
         } elseif($_POST["etapa"] == 2) {
             
-            if($base_param == "grades") {
+            if($base_param == "produtos") {
 
-                if(isset($_POST['variacoes'])) {
+                if(isset($_POST['produtos'])) {
                     $aux = [];
                     foreach( $_POST['variacoes'] as $var) {
                         $var["peso"] = str_replace(",",".",str_replace(".","",$var["peso"]));

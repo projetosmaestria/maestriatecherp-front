@@ -329,11 +329,10 @@ class Products extends BaseController
                         </div>";
                 } else {
                     $nestedData[0] = $produto->id;
-                    $nestedData[1] = $produto->id;
-                    $nestedData[2] = $produto->outro_codigo;
-                    $nestedData[3] = $produto->descricao;
+                    $nestedData[1] = $produto->outro_codigo;
+                    $nestedData[2] = $produto->descricao;
                     //$nestedData[3] = number_format($produto->ultimo_custo, 2, ',', '.');
-                    $nestedData[4] = number_format($produto->custo_medio, 2, ',', '.');
+                    $nestedData[3] = number_format($produto->custo_medio, 2, ',', '.');
                 }
                 $data[] = $nestedData;
             }
