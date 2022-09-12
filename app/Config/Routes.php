@@ -57,6 +57,10 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('download_planilha', 'Products::download_planilha');
         $routes->post('upload_planilha', 'Products::upload_planilha');
     });
+    $routes->group('groups', function($routes) {
+        $routes->get('', 'Groups::index');
+        $routes->post('api_get', 'Groups::api_get');
+    });
     $routes->group('sales', function($routes) {
         $routes->get('', 'Sales::index');
         $routes->get('stock', 'Sales::stock');

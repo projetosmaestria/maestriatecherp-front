@@ -39,7 +39,7 @@ class Auth extends BaseController
             return redirect()->to('/auth')->with('validation',$this->validator);
         } else {
             $client = $this->curl;
-            $response = $client->request('GET', 'loginDropship', [
+            /*$response = $client->request('GET', 'loginDropship', [
                 'form_params' => ['usuario'=>trim($this->request->getPost('login')), 'senha'=>$this->request->getPost('password')]
             ]);
             $code = $response->getStatusCode(); // 200
@@ -48,24 +48,23 @@ class Auth extends BaseController
             if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
                 $body = json_decode($body);
             }
-            
-            // echo "<pre>".print_r($code,true)."</pre>";
-            // echo "<pre>".print_r($reason,true)."</pre>";
-            // echo "<pre>".print_r($body,true)."</pre>";
-            // exit;
 
             if($body->erro == true) {
                 session()->setFlashdata('error', $body->mensagem);
                 return redirect()->to('/auth')->withInput();
-            }
+            }*/
             
             $session_user = [
                 'logged_in' => true,
                 'user_data' => [
-                    'id' => $body->usuario_id,
-                    'nome' => trim($this->request->getPost('login')),
-                    'marcas' => $body->marcas,
-                    'fornecedores' => $body->fornecedores
+                    //'id' => $body->usuario_id,
+                    'id' => 1,
+                    //'nome' => trim($this->request->getPost('login')),
+                    'nome' => 'Teste',
+                    //'marcas' => $body->marcas,
+                    'marcas' => [],
+                    //'fornecedores' => $body->fornecedores
+                    'fornecedores' => []
                 ]
             ];
             session()->set($session_user);

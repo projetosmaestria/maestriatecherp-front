@@ -1,38 +1,30 @@
 <?php
 
 	function gen_initial_params_api($columns) {
-		if(empty(trim(@$_POST["qtxt"])) && empty(trim(@$_POST["search"]["value"]))) {
-            $params = [
-                'limit' => $_POST["length"], 
-                'offset' => $_POST["start"],
-                'ordem' => json_encode([['campo' => $columns[$_POST["order"][0]["column"]], 'ordem' => $_POST["order"][0]["dir"]]])
-            ];
-        } else {
-            $params = [
-                'limit' => $_POST["length"], 
-                'offset' => $_POST["start"],
-                'ordem' => json_encode([['campo' => $columns[$_POST["order"][0]["column"]], 'ordem' => $_POST["order"][0]["dir"]]]),
-                'search' => []
-            ];
+        $params = [
+            'limit' => $_POST["length"], 
+            'offset' => $_POST["start"],
+            'ordem' => json_encode([['campo' => $columns[$_POST["order"][0]["column"]], 'ordem' => $_POST["order"][0]["dir"]]]),
+        ];
 
-            if(!empty(trim(@$_POST["qtxt"]))) {
-                /*$params['search'][] = [
-                    'field' => [
-                        'id',
-                        'identificacao_interna',
-                        'data_cadastro',
-                        ['cliente' => ['id', 'nome', 'apelido']],
-                        ['vendedor' => ['id', 'nome', 'apelido']],
-                        'valor_total_geral'
-                    ],
-                    'condition' => 'like',
-                    'value' => trim($post["qtxt"])
-                ];*/
-                $params['texto'] = $_POST["qtxt"];
-            } 
-            elseif(!empty(trim(@$_POST["search"]["value"]))) {
-                $params['texto'] = $_POST["search"]["value"];
+        if(!empty(trim(@$_POST["qtxt"]))) {
+            $params['texto'] = $_POST["qtxt"];
+        } 
+        elseif(!empty(trim(@$_POST["search"]["value"]))) {
+            $params['texto'] = $_POST["search"]["value"];
+        }
+        if(isset($_POST["data_inicial"])) {
+            if(!empty(trim($_POST["data_inicial"]))) {
+                $params['data_inicial'] = convertDateBRToEU(trim($_POST["data_inicial"]));
             }
+        }
+        if(isset($_POST["data_final"])) {
+            if(!empty(trim($_POST["data_final"]))) {
+                $params['data_final'] = convertDateBRToEU(trim($_POST["data_final"]));
+            }
+        }
+        if(!empty(trim($_POST["ativo"]))) {
+            $params['ativo'] = trim($_POST["ativo"]);
         }
         return $params;
 	}
