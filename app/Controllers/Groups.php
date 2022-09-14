@@ -32,7 +32,6 @@ class Groups extends BaseController
             '/plugins/datatables-buttons/js/vfs_fonts.js',
             '/plugins/moment/moment.min.js',
             '/plugins/inputmask/jquery.inputmask.min.js',
-            '/dist/js/pages/groups.js'
         ];
 
         $this->context = [
@@ -48,75 +47,22 @@ class Groups extends BaseController
 
     public function index()
     {
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/dist/js/pages/groups/index.js';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
         return view('groups/index', $this->context);
     }
 
-    public function api_get() {
-
-        $columns = array( 
-            0 => 'codigo', 
-            1 => 'nome',
-            2 => 'ativo',
-            3 => 'data_cadastro',
-            4 => 'actions'
-        );
-        
-        $params = array_merge(gen_initial_params_api($columns));
-
-        $client = $this->curl;
-        $response = $client->request('GET', 'grupo', ['query' => $params]);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
-        $body = $response->getBody();
-
-        if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-            $body = json_decode($body);
-        }
-
-        /*if($body->erro == true) {
-            session()->setFlashdata('error', $body->mensagem);
-            return redirect()->to('/dashboard')->withInput();
-        }*/
-
-        //exit("<pre>".print_r($body,true)."</pre>");
-
-        //$totalData = count($body->produtos);
-        $totalData = $body->total;
-        $totalFiltered = $totalData;
-
-        $data = array();
-        if(!empty($body->data))
-        {
-            foreach ($body->data as $grupo)
-            {
-                $nestedData[0] = $grupo->codigo;
-                $nestedData[1] = $grupo->nome;
-                $nestedData[2] = $grupo->ativo;
-                $nestedData[3] = date("d/m/Y", strtotime($grupo->data_cadastro));
-                $nestedData[4] = '
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default">Ver</button>
-                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                        <span class="sr-only">Toggle Dropdown</span>
-                      </button>
-                      <div class="dropdown-menu" role="menu" style="">
-                        <a class="dropdown-item" href="#">Editar</a>
-                      </div>
-                    </div>
-                ';
-                $data[] = $nestedData;
-            }
-        }
-
-        $json_data = array(
-              "draw"            => intval($_POST['draw']),  
-              "recordsTotal"    => intval($totalData),  
-              "recordsFiltered" => intval($totalFiltered), 
-              "data"            => $data   
-        );
-
-        exit(json_encode($json_data, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)); 
-
+    public function create() {
+        $this->styles[] = '/plugins/toastr/toastr.min.css';
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts[] = '/dist/js/pages/groups/form.js';
+        $this->context['scripts'] = $this->scripts;
+        $this->context['styles'] = $this->styles;
+        return view('groups/form', $this->context);
     }
 
 }

@@ -31,12 +31,15 @@ $(document).ready(function() {
             return $("#datatable").DataTable({
                   "responsive": true, 
                   "columnDefs": [
-                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 1, "targets": 0, 'checkboxes': {'selectRow': true}, orderable: false },
                         { "responsivePriority": 2, "targets": 1 },
                         { "responsivePriority": 3, "targets": 2 },
                         { "responsivePriority": 4, "targets": 3 },
                         { orderable: false, targets: [ -1 ] }
                   ],
+                  'select': {
+                        'style': 'multi'
+                  },
                   "lengthChange": true, 
                   "pageLength" : 10,
                   "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
@@ -69,29 +72,67 @@ $(document).ready(function() {
                   ],
                   "processing": true,
                   "serverSide": true,
-                  "aaSorting": [ [0,'desc'] ],
-                  "ajax": {
-                        "url": "../groups/api_get", 
-                        "dataType": "json", 
-                        "type":"post", 
-                        "data":{
-                              "qtxt" : $("input[name=qtxt]").val(), 
-                              "ativo" : $("select[name=ativo]").val(), 
-                              "data_inicial" : $("input[name=data_inicial]").val(), 
-                              "data_final" : $("input[name=data_final]").val()
-                        }
-                  },
+                  "aaSorting": [ [1,'desc'] ],
+                  "ajax": async (data, callback) => {
+                        api_get(data).then(response => {
+                              const objs = [];
+                              
+                              $.each(response.data, function (index, value) {
+                                    let obj = [];
+                                    obj.push(value.codigo);
+                                    obj.push(value.codigo);
+                                    obj.push(value.nome);
+                                    obj.push(value.ativo);
+                                    obj.push(value.data_cadastro);
+                                    obj.push('<div></div>');
+                                    objs.push(obj);
+                              });
+                              var json_data = {
+                                    "draw"            : data.draw,  
+                                    "recordsTotal"    : response.total,  
+                                    "recordsFiltered" : response.total, 
+                                    "data"            : objs
+                              };
+                              console.log(json_data);
+                              callback(json_data);
+                        })
+                  }
             });
       }
 
       $('.toggle-vis').on('click', function (e) {
- 
-        // Get the column API object
         var column = dataTable.column($(this).attr('data-column'));
- 
-        // Toggle the visibility
         column.visible(!column.visible());
     });
-
       
 });
+
+async function api_get(data) {
+      console.log(data)
+      var column_to_order = "";
+      if(data.order[0].column == 1)
+            column_to_order = "codigo";
+      if(data.order[0].column == 2)
+            column_to_order = "nome";
+      if(data.order[0].column == 3)
+            column_to_order = "ativo";
+      const response = await fetch(api_url + '/grupo/?' + new URLSearchParams({ 
+            offset: data.start, 
+            limit: data.length, 
+            ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+            texto : $("input[name=qtxt]").val(), 
+            ativo : $("select[name=ativo]").val(), 
+            data_inicial : $("input[name=data_inicial]").val(), 
+            data_final : $("input[name=data_final]").val()
+      }), {
+            method: "get",
+            headers: headers
+      });
+
+      if (response.ok) {
+            let json = await response.json();
+            return json;
+      } else {
+            return `HTTP error: ${response.status}`;
+      }
+}

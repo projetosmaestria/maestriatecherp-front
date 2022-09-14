@@ -115,6 +115,7 @@
 <!-- OPTIONAL SCRIPTS -->
 <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
 <script src="<?= base_url() ?>/dist/js/demo.js"></script>
+<script src="<?= base_url() ?>/dist/js/api_config.js"></script>
 <?php
   if(isset($scripts))
   {

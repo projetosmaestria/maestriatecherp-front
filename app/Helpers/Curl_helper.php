@@ -7,7 +7,7 @@
 	        'verify' => false,
 	        'headers' => [
 		        'Accept' => 'application/json',
-		        'x-access-token' => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNjYyOTg3NTY5LCJleHAiOjE2NjMwMTc1Njl9.G0I-Qap0R3QKUZRORAS0cR8FCYfd_VEGraME16Ivkfw',
+		        'x-access-token' => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNjYzMTAwNTMzfQ.APsCh77nrLb9DXuD_ziKvNOVfljCie-qKh2QF2lNH2c',
 		    ],
 		];
 	}

@@ -29,9 +29,9 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <button type="button" class="btn btn-default mr-2">
+                    <a href="<?= base_url('groups/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
-                    </button>
+                    </a>
                     <div class="btn-group">
                       <button type="button" class="btn btn-default">Outras Opções</button>
                       <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
@@ -55,6 +55,7 @@
               <table id="datatable" class="table table-striped">
                 <thead>
                   <tr>
+                    <th></th>
                     <th>Cód.</th>
                     <th>Nome</th>
                     <th>Ativo</th>
@@ -180,30 +181,31 @@
                         <div class="row">
                           <div class="form-group">
                             <div class="form-check">
-                              <input class="form-check-input toggle-vis" type="checkbox" data-column="0" checked>
-                              <label class="form-check-label">Código</label>
+                              <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="0" checked>
+                              <label for="codigo" class="form-check-label">Código</label>
                             </div>
                             <div class="form-check">
-                              <input class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-                              <label class="form-check-label">Nome</label>
+                              <input id="nome" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+                              <label for="nome" class="form-check-label">Nome</label>
                             </div>
                             <div class="form-check">
-                              <input class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-                              <label class="form-check-label">Ativo</label>
+                              <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+                              <label for="ativo" class="form-check-label">Ativo</label>
                             </div>
                             <div class="form-check">
-                              <input class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-                              <label class="form-check-label">Data Cadastro</label>
+                              <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+                              <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
                             </div>
                           </div>
                         </div>
 
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="modal-footer">
-                  <button type="button" class="btn btn-primary font-weight-bold" data-dismiss="modal">Fechar</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary font-weight-bold" data-dismiss="modal">Fechar</button>
+                </div>
               </div>
           </div>
       </div>
