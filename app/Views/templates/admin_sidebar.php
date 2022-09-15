@@ -447,7 +447,7 @@
 	        </a>
 	     </li>
 	     <li class="nav-item">
-	        <a href="<?= base_url('groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\Groups" && $method == "index") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups" && $method == "index") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Grupos</p>
 	        </a>

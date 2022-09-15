@@ -1,19 +1,20 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\General;
+use App\Controllers\BaseController;
 
 class Groups extends BaseController
 {
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
-    protected $curl;
 
     public function __construct() {
         $this->styles = [
             '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
             '/plugins/datatables-responsive/css/responsive.bootstrap4.min.css',
             '/plugins/datatables-buttons/css/buttons.bootstrap4.min.css',
+            '/plugins/toastr/toastr.min.css'
         ];
 
         $this->scripts = [
@@ -32,6 +33,7 @@ class Groups extends BaseController
             '/plugins/datatables-buttons/js/vfs_fonts.js',
             '/plugins/moment/moment.min.js',
             '/plugins/inputmask/jquery.inputmask.min.js',
+            '/plugins/toastr/toastr.min.js'
         ];
 
         $this->context = [
@@ -41,28 +43,41 @@ class Groups extends BaseController
             'styles' => $this->styles,
             'scripts' => $this->scripts
         ];
-        helper(['url', 'Form', 'Curl', 'Params']);
-        $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    public function index()
-    {
+    public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/dist/js/pages/groups/index.js';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        $this->scripts[] = '/dist/js/pages/general/groups/index.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
-        return view('groups/index', $this->context);
+        return view('general/groups/index', $this->context);
     }
 
     public function create() {
-        $this->styles[] = '/plugins/toastr/toastr.min.css';
-        $this->scripts[] = '/plugins/toastr/toastr.min.js';
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/dist/js/pages/groups/form.js';
+        $this->scripts[] = '/dist/js/pages/general/groups/create.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['styles'] = $this->styles;
-        return view('groups/form', $this->context);
+        return view('general/groups/form', $this->context);
+    }
+
+    public function edit($id) {
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts[] = '/dist/js/pages/general/groups/edit.js';
+        $this->context['scripts'] = $this->scripts;
+        $this->context['styles'] = $this->styles;
+        $this->context['id'] = $id;
+        return view('general/groups/form', $this->context);
+    }
+
+    public function view($id) {
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts[] = '/dist/js/pages/general/groups/view.js';
+        $this->context['scripts'] = $this->scripts;
+        $this->context['styles'] = $this->styles;
+        $this->context['id'] = $id;
+        return view('general/groups/form', $this->context);
     }
 
 }

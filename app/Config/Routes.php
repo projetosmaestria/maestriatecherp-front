@@ -57,10 +57,6 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('download_planilha', 'Products::download_planilha');
         $routes->post('upload_planilha', 'Products::upload_planilha');
     });
-    $routes->group('groups', function($routes) {
-        $routes->get('', 'Groups::index');
-        $routes->post('api_get', 'Groups::api_get');
-    });
     $routes->group('sales', function($routes) {
         $routes->get('', 'Sales::index');
         $routes->get('stock', 'Sales::stock');
@@ -88,6 +84,13 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
     });
     $routes->group('configs', function($routes) {
         $routes->get('api_get_categorias', 'Configs::api_get_categorias');
+    });
+
+    $routes->group('general/groups', function($routes) {
+        $routes->get('', 'General/Groups::index');
+        $routes->get('create', 'General/Groups::create');
+        $routes->get('edit/(:num)', 'General/Groups::edit/$1');
+        $routes->get('view/(:num)', 'General/Groups::view/$1');
     });
 });
 

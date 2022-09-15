@@ -82,9 +82,17 @@ $(document).ready(function() {
                                     obj.push(value.codigo);
                                     obj.push(value.codigo);
                                     obj.push(value.nome);
-                                    obj.push(value.ativo);
-                                    obj.push(value.data_cadastro);
-                                    obj.push('<div></div>');
+                                    obj.push((value.ativo == "S") ? "Sim" : "Não");
+                                    obj.push(formatDate(value.data_cadastro));
+                                    obj.push('<div class="btn-group">'+
+                                        '<a href="'+base_url+'/general/groups/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                        '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                                          '<span class="sr-only">Toggle Dropdown</span>'+
+                                        '</button>'+
+                                        '<div class="dropdown-menu" role="menu" style="">'+
+                                          '<a class="dropdown-item" href="'+base_url+'/general/groups/edit/'+value.codigo+'">Editar</a>'+
+                                        '</div>'+
+                                      '</div>');
                                     objs.push(obj);
                               });
                               var json_data = {
@@ -101,14 +109,23 @@ $(document).ready(function() {
       }
 
       $('.toggle-vis').on('click', function (e) {
-        var column = dataTable.column($(this).attr('data-column'));
-        column.visible(!column.visible());
-    });
+            var column = dataTable.column($(this).attr('data-column'));
+            column.visible(!column.visible());
+      });
+
+      $( "#btnRemover" ).click(function() {
+            var rows_selected = dataTable.column(0).checkboxes.selected();
+            var ids = rows_selected.join(",");
+            api_delete(ids).then(response => {
+                  toastr["success"](response.message, "Sucesso");
+                  dataTable.clear().destroy();
+                  dataTable = init_datatable();
+            });
+      });
       
 });
 
 async function api_get(data) {
-      console.log(data)
       var column_to_order = "";
       if(data.order[0].column == 1)
             column_to_order = "codigo";
@@ -116,6 +133,8 @@ async function api_get(data) {
             column_to_order = "nome";
       if(data.order[0].column == 3)
             column_to_order = "ativo";
+      if(data.order[0].column == 4)
+            column_to_order = "data_cadastro";
       const response = await fetch(api_url + '/grupo/?' + new URLSearchParams({ 
             offset: data.start, 
             limit: data.length, 
@@ -135,4 +154,22 @@ async function api_get(data) {
       } else {
             return `HTTP error: ${response.status}`;
       }
+}
+
+async function api_delete(id) {
+  try {
+    const response = await fetch(api_url + '/grupo/' + id, {
+      method: "delete",
+      headers: headers
+    });
+
+    if (response.ok) {
+      let json = await response.json();
+      return json;
+    } else {
+      return `HTTP error: ${response.status}`;
+    }
+  } catch (err) {
+    console.error(err);
+  }
 }

@@ -25,21 +25,30 @@
       <div class="row">
         <div class="col-12">
           <div class="card">
-            <form method="post">
+            <?php if($method == "create" || $method == "edit"): ?>
+              <form method="post">
+            <?php endif ?>
+            <?php if($method == "view" || $method == "edit"): ?>
+              <input type="hidden" name="id" id="id" value="<?= $id ?>">
+            <?php endif ?>
               <div class="card-body">
                 <div class="form-group">
-                  <input type="checkbox" name="ativo" checked data-bootstrap-switch>
+                  <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="form-group">
                   <label for="nome">Nome</label>
-                  <input type="nome" class="form-control" name="nome" required>
+                  <input type="nome" class="form-control" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
               </div>
               <div class="card-footer">
-                <button type="submit" class="btn btn-primary">Salvar</button>
+                <?php if($method == "create" || $method == "edit"): ?>
+                  <button type="submit" class="btn btn-primary btnSave">Salvar</button>
+                <?php endif ?>
                 <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
               </div>
-            </form>
+            <?php if($method == "create" || $method == "edit"): ?>
+              </form>
+            <?php endif ?>
           </div>
           <!-- /.card -->
         </div>
