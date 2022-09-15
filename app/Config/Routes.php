@@ -86,11 +86,11 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('api_get_categorias', 'Configs::api_get_categorias');
     });
 
-    $routes->group('general/groups', function($routes) {
-        $routes->get('', 'General/Groups::index');
-        $routes->get('create', 'General/Groups::create');
-        $routes->get('edit/(:num)', 'General/Groups::edit/$1');
-        $routes->get('view/(:num)', 'General/Groups::view/$1');
+    $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {
+        $routes->get('groups', 'Groups::index');
+        $routes->get('groups/create', 'Groups::create');
+        $routes->get('groups/edit/(:num)', 'Groups::edit/$1');
+        $routes->get('general/groups/view/(:num)', 'Groups::view/$1');
     });
 });
 

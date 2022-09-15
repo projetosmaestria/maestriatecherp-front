@@ -101,19 +101,19 @@
     <div class="row">
       <div class="form-group">
         <div class="form-check">
-          <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="0" checked>
+          <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
           <label for="codigo" class="form-check-label">Código</label>
         </div>
         <div class="form-check">
-          <input id="nome" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+          <input id="nome" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
           <label for="nome" class="form-check-label">Nome</label>
         </div>
         <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
           <label for="ativo" class="form-check-label">Ativo</label>
         </div>
         <div class="form-check">
-          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
         </div>
       </div>
