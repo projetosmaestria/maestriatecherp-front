@@ -91,6 +91,11 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('groups/create', 'Groups::create');
         $routes->get('groups/edit/(:num)', 'Groups::edit/$1');
         $routes->get('general/groups/view/(:num)', 'Groups::view/$1');
+        
+        $routes->get('subgroups', 'Subgroups::index');
+        $routes->get('subgroups/create', 'Subgroups::create');
+        $routes->get('subgroups/edit/(:num)', 'Subgroups::edit/$1');
+        $routes->get('general/subgroups/view/(:num)', 'Subgroups::view/$1');
     });
 });
 

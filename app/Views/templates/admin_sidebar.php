@@ -453,7 +453,7 @@
 	        </a>
 	     </li>
 	     <li class="nav-item">
-	        <a href="<?= base_url('products/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "subgroups") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups" && $method == "subgroups") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Subgrupos</p>
 	        </a>
