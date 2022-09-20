@@ -1,10 +1,8 @@
 $(function () {
-  $("input[data-bootstrap-switch]").each(function(){
-    $(this).bootstrapSwitch('state', $(this).prop('checked'));
-  });
-
   api_get($("#id").val()).then(response => {
-    if(response.ativo == 'N') {
+    if(response.ativo == 'S') {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+    } else {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
     }
     $("input[name=nome]").val(response.nome);

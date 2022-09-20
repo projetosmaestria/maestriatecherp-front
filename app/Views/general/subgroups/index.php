@@ -29,7 +29,7 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('general/groups/create') ?>" class="btn btn-default mr-2">
+                    <a href="<?= base_url('general/subgroups/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
                     </a>
                     <div class="btn-group">
@@ -59,8 +59,9 @@
                     <th></th>
                     <th>Cód.</th>
                     <th>Grupo</th>
-                    <th>Nome</th>
+                    <th>Descrição</th>
                     <th>Ativo</th>
+                    <th>Data Cadastro</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
@@ -105,17 +106,21 @@
           <label for="codigo" class="form-check-label">Código</label>
         </div>
         <div class="form-check">
-          <input id="nome" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-          <label for="nome" class="form-check-label">Nome</label>
+          <input id="grupo" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+          <label for="grupo" class="form-check-label">Grupo</label>
         </div>
         <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <label for="descricao" class="form-check-label">Descrição</label>
+        </div>
+        <div class="form-check">
+          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="ativo" class="form-check-label">Ativo</label>
         </div>
-        <!-- <div class="form-check">
-          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+        <div class="form-check">
+          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
           <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
-        </div> -->
+        </div>
       </div>
     </div>
   <?= $this->endSection() ?>

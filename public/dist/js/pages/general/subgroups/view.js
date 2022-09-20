@@ -9,7 +9,9 @@ $(function () {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
       $("input[data-bootstrap-switch]").bootstrapSwitch('disabled', true);
     }
-    $("input[name=nome]").val(response.nome);
+    $("input[name=grupo_id]").val(response.cod_grupo);
+    $("input[name=grupo]").val(response.cod_grupo + " - " + response.grupo.nome);
+    $("input[name=descricao]").val(response.descricao);
   })
 });
 
