@@ -26,12 +26,10 @@ function get_params_modal() {
                   if(data.order[0].column == 0)
                         column_to_order = "codigo";
                   if(data.order[0].column == 1)
-                        column_to_order = "codigo";
-                  if(data.order[0].column == 2)
                         column_to_order = "nome";
-                  if(data.order[0].column == 3)
+                  if(data.order[0].column == 2)
                         column_to_order = "ativo";
-                  if(data.order[0].column == 4)
+                  if(data.order[0].column == 3)
                         column_to_order = "data_cadastro";
 
                   var params_get = { 
@@ -93,19 +91,19 @@ function get_params_list() {
                   {
                         extend: 'excelHtml5',
                         exportOptions: {
-                          columns: [ 0, 1, 2, 3 ]
+                          columns: [ 1, 2, 3, 4 ]
                         }
                   },
                   {
                         extend: 'csvHtml5',
                         exportOptions: {
-                          columns: [ 0, 1, 2, 3 ]
+                          columns: [ 1, 2, 3, 4 ]
                         }
                   },
                   {
                         extend: 'pdfHtml5',
                         exportOptions: {
-                          columns: [ 0, 1, 2, 3 ]
+                          columns: [ 1, 2, 3, 4 ]
                         }
                   }
             ],

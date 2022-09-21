@@ -46,16 +46,77 @@
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-sm-6">
+                  <div class="col-sm-3">
                     <div class="form-group">
-                      <label for="nome">Documento</label>
-                      <input type="text" class="form-control" name="doc" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <label for="doc">Documento <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="doc" name="doc" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-6">
                     <div class="form-group">
-                      <label for="nome">Nome</label>
-                      <input type="text" class="form-control" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="telefone" name="telefone" value="" required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="cep" name="cep" value="" onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-10">
+                    <div class="form-group">
+                      <label for="logradouro">Logradouro <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="logradouro" name="logradouro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                  <div class="col-sm-2">
+                    <div class="form-group">
+                      <label for="numero">Número <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="numero" name="numero" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="bairro" name="bairro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="complemento">Complemento</label>
+                      <input type="text" class="form-control" id="complemento" name="complemento" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="cidade">Cidade <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="cidade" name="cidade" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
+                      <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <option value="">Selecione</option>
+                        <?php foreach($estados as $sigla => $nome): ?>
+                          <option value="<?= $sigla ?>"><?= $nome ?></option>
+                        <?php endforeach ?>
+                      </select>
                     </div>
                   </div>
                 </div>

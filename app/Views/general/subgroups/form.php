@@ -36,7 +36,7 @@
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="form-group">
-                  <label for="grupo">Grupo</label>
+                  <label for="grupo">Grupo <span class="text-danger font-weight-bold">*</span></label>
                   <div class="input-group">
                     <input type="hidden" name="grupo_id" value="">
                     <input type="search" class="form-control" id="grupo" name="grupo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
@@ -48,7 +48,7 @@
                   </div>
                 </div>
                 <div class="form-group">
-                  <label for="descricao">Descrição</label>
+                  <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
                   <input type="descricao" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
               </div>

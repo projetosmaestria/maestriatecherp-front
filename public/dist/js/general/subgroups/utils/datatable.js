@@ -92,19 +92,19 @@ function get_params_list() {
                   {
                         extend: 'excelHtml5',
                         exportOptions: {
-                          columns: [ 0, 1, 2, 3, 4 ]
+                          columns: [ 1, 2, 3, 4, 5 ]
                         }
                   },
                   {
                         extend: 'csvHtml5',
                         exportOptions: {
-                          columns: [ 0, 1, 2, 3, 4 ]
+                          columns: [ 1, 2, 3, 4, 5 ]
                         }
                   },
                   {
                         extend: 'pdfHtml5',
                         exportOptions: {
-                          columns: [ 0, 1, 2, 3, 4 ]
+                          columns: [ 1, 2, 3, 4, 5 ]
                         }
                   }
             ],
@@ -112,6 +112,8 @@ function get_params_list() {
             "aaSorting": [ [1,'desc'] ],
             "ajax": async (data, callback) => {
                   var column_to_order = "";
+                  if(data.order[0].column == 0)
+                        column_to_order = "id";
                   if(data.order[0].column == 1)
                         column_to_order = "id";
                   if(data.order[0].column == 2)

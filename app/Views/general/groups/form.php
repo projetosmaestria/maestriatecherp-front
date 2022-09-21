@@ -36,7 +36,7 @@
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="form-group">
-                  <label for="nome">Nome</label>
+                  <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
                   <input type="nome" class="form-control" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
               </div>
