@@ -7,7 +7,7 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     api_post().then(response => {
-      toastr["success"]("Grupo #"+response.codigo+" criado.", "Sucesso");
+      toastr["success"]("Cliente #"+response.codigo+" criado.", "Sucesso");
       form.reset();
     });
   });
@@ -16,11 +16,13 @@ $(function () {
 async function api_post() {
   try {
     showSpinner();
-    const response = await fetch(api_url + '/grupo/', {
+    const response = await fetch(api_url + '/cliente/', {
       method: "post",
       headers: headers,
       body: JSON.stringify({
+        tipo: $('input[name="tipo"]').val(),
         nome: $('input[name="nome"]').val(),
+        doc: $('input[name="doc"]').val(),
         ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
       })
     });

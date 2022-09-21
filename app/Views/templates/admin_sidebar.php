@@ -29,8 +29,13 @@
 	    </a>
 	  </li>
 
-	  <li class="nav-item <?= ($controller == "\App\Controllers\Clientes") ? 'menu-open' : '' ?>">
-	    <a href="<?= base_url('clientes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Clientes") ? 'active' : '' ?>">
+	  <?php
+	  	$menu_open = false;
+	  	if($controller == "\App\Controllers\General\Clients")
+	  		$menu_open = true;
+	  ?>
+	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+	    <a href="<?= base_url('clientes') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
 	      <i class="nav-icon fa fa-users"></i>
 	      <p>
 	      	Clientes
@@ -39,18 +44,12 @@
 	    </a>
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Novo Cliente</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Listar Clientes</p>
 	        </a>
 	      </li>
-	      <li class="nav-item">
+	      <!--<li class="nav-item">
 	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Prospectados</p>
@@ -103,11 +102,11 @@
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Regras de Comissões</p>
 	        </a>
-	      </li>
+	      </li>-->
 	    </ul>
 	  </li>
 
-	  <li class="nav-item <?= ($controller == "\App\Controllers") ? 'menu-open' : '' ?>">
+	  <!--<li class="nav-item <?= ($controller == "\App\Controllers") ? 'menu-open' : '' ?>">
 	    <a href="<?= base_url('') ?>" class="nav-link <?= ($controller == "\App\Controllers") ? 'active' : '' ?>">
 	      <i class="nav-icon fa fa-plus-square"></i>
 	      <p>
@@ -273,9 +272,9 @@
 	        </a>
 	      </li>
 	    </ul>
-	  </li>
+	  </li>-->
 
-	<li class="nav-item <?= ($controller == "\App\Controllers") ? 'menu-open' : '' ?>">
+	<!--<li class="nav-item <?= ($controller == "\App\Controllers") ? 'menu-open' : '' ?>">
 	    <a href="<?= base_url('') ?>" class="nav-link <?= ($controller == "\App\Controllers") ? 'active' : '' ?>">
 	      <i class="nav-icon fa fa-balance-scale"></i>
 	      <p>
@@ -387,10 +386,16 @@
 	        </a>
 	      </li>
 	    </ul>
-	  </li>
+	  </li>-->
 
-	  <li class="nav-item <?= ($controller == "\App\Controllers\Products") ? 'menu-open' : '' ?>">
-	    <a href="#" class="nav-link <?= ($controller == "\App\Controllers\Products") ? 'active' : '' ?>">
+	  <?php
+	  	$menu_open = false;
+	  	if($controller == "\App\Controllers\General\Groups" || 
+	  		$controller == "\App\Controllers\General\Subgroups")
+	  		$menu_open = true;
+	  ?>
+	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+	    <a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
 	      <i class="nav-icon fas fa-cubes"></i>
 	      <p>
 	        Produtos
@@ -398,13 +403,7 @@
 	      </p>
 	    </a>
 	    <ul class="nav nav-treeview">
-	    <li class="nav-item">
-		    <a href="<?= base_url('products/type') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && ($method == "type" || $method == "create_simple" || $method == "create_configurable")) ? 'active' : '' ?>">
-		        <i class="far fa-circle nav-icon"></i>
-		        <p>Novo Produto</p>
-		    </a>
-	     </li>
-	     <li class="nav-item">
+	     <!--<li class="nav-item">
 	        <a href="<?= base_url('products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "index") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Listar Produtos</p>
@@ -445,20 +444,20 @@
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Marcas</p>
 	        </a>
-	     </li>
+	     </li>-->
 	     <li class="nav-item">
-	        <a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups" && $method == "index") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Grupos</p>
 	        </a>
 	     </li>
 	     <li class="nav-item">
-	        <a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups" && $method == "subgroups") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Subgrupos</p>
 	        </a>
 	     </li>
-	     <li class="nav-item">
+	     <!--<li class="nav-item">
 	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Unidade de Medida</p>
@@ -558,7 +557,7 @@
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Material Adicional</p>
 	        </a>
-	     </li>
+	     </li>-->
 	    </ul>
 	  </li>
 
@@ -588,22 +587,22 @@
 	    </ul>
 	  </li>
 
-	  <li class="nav-item">
+	  <!--<li class="nav-item">
 	    <a href="<?= base_url('purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchases") ? 'active' : '' ?>">
 	      <i class="nav-icon fas fa-chart-bar"></i>
 	      <p>
 	        Compras
 	      </p>
 	    </a>
-	    <!--<ul class="nav nav-treeview">
+	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
 	        <a href="<?= base_url('purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchases" && $method == "index") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Listar Compras</p>
 	        </a>
 	      </li>
-	    </ul>-->
-	  </li>
+	    </ul>
+	  </li>-->
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->

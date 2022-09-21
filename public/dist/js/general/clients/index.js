@@ -36,6 +36,8 @@ $(document).ready(function() {
                         { "responsivePriority": 3, "targets": 2 },
                         { "responsivePriority": 4, "targets": 3 },
                         { "responsivePriority": 5, "targets": 4 },
+                        { "responsivePriority": 6, "targets": 5 },
+                        { "responsivePriority": 7, "targets": 6 },
                         { orderable: false, targets: [ -1 ] }
                   ],
                   'select': {
@@ -50,25 +52,24 @@ $(document).ready(function() {
                         "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
                   },
                   "searching": true,
-                  "aaSorting": [ [0,'asc'] ],
                   "sDom": "Brtipl",
                   "buttons": [
                         {
                               extend: 'excelHtml5',
                               exportOptions: {
-                                columns: [ 0, 1, 2, 3, 4 ]
+                                columns: [ 0, 1, 2, 3, 4, 5, 6 ]
                               }
                         },
                         {
                               extend: 'csvHtml5',
                               exportOptions: {
-                                columns: [ 0, 1, 2, 3, 4 ]
+                                columns: [ 0, 1, 2, 3, 4, 5, 6 ]
                               }
                         },
                         {
                               extend: 'pdfHtml5',
                               exportOptions: {
-                                columns: [ 0, 1, 2, 3, 4 ]
+                                columns: [ 0, 1, 2, 3, 4, 5, 6 ]
                               }
                         }
                   ],
@@ -80,21 +81,21 @@ $(document).ready(function() {
                               const objs = [];
                               
                               $.each(response.data, function (index, value) {
-                                    console.log(value)
                                     let obj = [];
-                                    obj.push(value.id);
-                                    obj.push(value.id);
-                                    obj.push((value.grupo) ? value.grupo.nome : '');
-                                    obj.push(value.descricao);
+                                    obj.push(value.codigo);
+                                    obj.push(value.codigo);
+                                    obj.push((value.tipo == "F") ? "Física" : "Jurídica");
+                                    obj.push(value.nome);
+                                    obj.push(value.doc);
                                     obj.push((value.ativo == "S") ? "Sim" : "Não");
-                                    obj.push((value.data_cadastro != null) ? formatDate(value.data_cadastro) : '');
+                                    obj.push(formatDate(value.data_cadastro));
                                     obj.push('<div class="btn-group">'+
-                                        '<a href="'+base_url+'/general/subgroups/view/'+value.id+'" class="btn btn-default">Ver</a>'+
+                                        '<a href="'+base_url+'/general/clients/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                         '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                           '<span class="sr-only">Toggle Dropdown</span>'+
                                         '</button>'+
                                         '<div class="dropdown-menu" role="menu" style="">'+
-                                          '<a class="dropdown-item" href="'+base_url+'/general/subgroups/edit/'+value.id+'">Editar</a>'+
+                                          '<a class="dropdown-item" href="'+base_url+'/general/clients/edit/'+value.codigo+'">Editar</a>'+
                                         '</div>'+
                                       '</div>');
                                     objs.push(obj);
@@ -132,14 +133,18 @@ $(document).ready(function() {
 async function api_get(data) {
       var column_to_order = "";
       if(data.order[0].column == 1)
-            column_to_order = "id";
+            column_to_order = "codigo";
       if(data.order[0].column == 2)
-            column_to_order = "cod_grupo";
+            column_to_order = "tipo";
       if(data.order[0].column == 3)
             column_to_order = "nome";
       if(data.order[0].column == 4)
+            column_to_order = "doc";
+      if(data.order[0].column == 5)
             column_to_order = "ativo";
-      const response = await fetch(api_url + '/subgrupo/?' + new URLSearchParams({ 
+      if(data.order[0].column == 6)
+            column_to_order = "data_cadastro";
+      const response = await fetch(api_url + '/cliente/?' + new URLSearchParams({ 
             offset: data.start, 
             limit: data.length, 
             ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
@@ -162,7 +167,7 @@ async function api_get(data) {
 
 async function api_delete(id) {
   try {
-    const response = await fetch(api_url + '/subgrupo/' + id, {
+    const response = await fetch(api_url + '/cliente/' + id, {
       method: "delete",
       headers: headers
     });

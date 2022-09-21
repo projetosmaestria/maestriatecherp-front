@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../../xkey-05.png">
+  <link rel="icon" href="<?= base_url() ?>/dist/img/xkey-05.png">
   <title>SAX ERP | <?= $pagetitle ?></title>
 
   <!-- Google Font: Source Sans Pro -->
@@ -15,7 +15,7 @@
   <!-- Theme style -->
   <link rel="stylesheet" href="<?= base_url() ?>/plugins/select2/css/select2.min.css">
   <link rel="stylesheet" href="<?= base_url() ?>/dist/css/adminlte.min.css">
-  <link rel="stylesheet" href="../../dist/css/styles.css">
+  <link rel="stylesheet" href="<?= base_url() ?>/dist/css/styles.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.min.css">
 
   <?php
@@ -115,8 +115,15 @@
 <!-- OPTIONAL SCRIPTS -->
 <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
 <script src="<?= base_url() ?>/dist/js/api_config.js"></script>
-<script src="<?= base_url() ?>/dist/js/helpers.js"></script>
+<script src="<?= base_url() ?>/dist/js/helpers/utils.js"></script>
 <?php
+  if(isset($scripts_m))
+  {
+      foreach($scripts_m as $script_m)
+      {
+          echo '<script src="'.$script_m.'" type="module"></script>';
+      }
+  }
   if(isset($scripts))
   {
       foreach($scripts as $script)

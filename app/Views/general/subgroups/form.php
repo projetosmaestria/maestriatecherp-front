@@ -1,4 +1,4 @@
-  <?= $this->extend('templates/admin_template') ?>
+<?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
   <div class="content-header">
@@ -71,34 +71,5 @@
     <!-- /.container-fluid -->
   </div>
   <!-- /.container -->
-
-  <div class="modal fade" id="modal-grupo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Grupos</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body">
-          <table id="datatable-grupo" class="table" style="cursor:pointer">
-            <thead>
-              <tr>
-                <th>Cód.</th>
-                <th>Nome</th>
-                <th>Ativo</th>
-              </tr>
-            </thead>
-            <tbody>
-            </tbody>
-          </table>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
 <?= $this->endSection() ?>

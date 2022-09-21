@@ -36,46 +36,51 @@ class Groups extends BaseController
             '/plugins/toastr/toastr.min.js'
         ];
 
+        $this->scripts_m = [];
+
         $this->context = [
             'pagetitle' => "Grupos",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
-            'scripts' => $this->scripts
+            'scripts' => $this->scripts,
+            'scripts_m' => $this->scripts_m
         ];
     }
 
     public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts[] = '/dist/js/pages/general/groups/index.js';
+        $this->scripts_m[] ='/dist/js/general/groups/index.js';
+        $this->scripts_m[] ='/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
         return view('general/groups/index', $this->context);
     }
 
     public function create() {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/dist/js/pages/general/groups/create.js';
+        $this->scripts_m[] = '/dist/js/general/groups/create.js';
         $this->context['scripts'] = $this->scripts;
-        $this->context['styles'] = $this->styles;
+        $this->context['scripts_m'] = $this->scripts_m;
         return view('general/groups/form', $this->context);
     }
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/dist/js/pages/general/groups/edit.js';
+        $this->scripts_m[] = '/dist/js/general/groups/edit.js';
         $this->context['scripts'] = $this->scripts;
-        $this->context['styles'] = $this->styles;
+        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         return view('general/groups/form', $this->context);
     }
 
     public function view($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/dist/js/pages/general/groups/view.js';
+        $this->scripts_m[] = '/dist/js/general/groups/view.js';
         $this->context['scripts'] = $this->scripts;
-        $this->context['styles'] = $this->styles;
+        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         return view('general/groups/form', $this->context);
     }

@@ -53,22 +53,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <table id="datatable" class="table table-striped">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Cód.</th>
-                    <th>Grupo</th>
-                    <th>Descrição</th>
-                    <th>Ativo</th>
-                    <th>Data Cadastro</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                
-                </tbody>
-              </table>
+              <div id="datatable-list-subgroup"></div>
             </div>
             <!-- /.card-body -->
           </div>

@@ -1,0 +1,25 @@
+import { showSpinner, hideSpinner } from "../form.js";
+
+async function api_post(endpoint, body) {
+  try {
+    showSpinner();
+    const response = await fetch(api_url + endpoint, {
+      method: "post",
+      headers: headers,
+      body: body
+    });
+
+    if (response.ok) {
+      let json = await response.json();
+      return json;
+    } else {
+      return `HTTP error: ${response.status}`;
+    }
+  } catch (err) {
+    console.error(err);
+  } finally {
+    hideSpinner();
+  }
+}
+
+export { api_post };
