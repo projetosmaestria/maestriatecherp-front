@@ -391,7 +391,8 @@
 	  <?php
 	  	$menu_open = false;
 	  	if($controller == "\App\Controllers\General\Groups" || 
-	  		$controller == "\App\Controllers\General\Subgroups")
+	  		$controller == "\App\Controllers\General\Subgroups" ||
+	  		$controller == "\App\Controllers\General\Brands")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -438,13 +439,13 @@
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Características de Grade</p>
 	        </a>
-	     </li>
+	     </li>-->
 	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands" && $method == "mass") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Marcas</p>
 	        </a>
-	     </li>-->
+	     </li>
 	     <li class="nav-item">
 	        <a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
@@ -455,6 +456,12 @@
 	        <a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Subgrupos</p>
+	        </a>
+	     </li>
+	     <li class="nav-item">
+	        <a href="<?= base_url('general/category') ?>" class="nav-link <?= ($controller == "\App\Controllers\Category" && $method == "mass") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Categoria</p>
 	        </a>
 	     </li>
 	     <!--<li class="nav-item">
