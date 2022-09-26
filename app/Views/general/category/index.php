@@ -5,13 +5,13 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Marcas</h1>
+          <h1 class="m-0">Categoria</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Marcas</li>
-            <li class="breadcrumb-item active">Listar Marcas</li>
+            <li class="breadcrumb-item">Categoria</li>
+            <li class="breadcrumb-item active">Listar Categorias</li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
@@ -29,10 +29,10 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('general/brands/create') ?>" class="btn btn-default mr-2">
+                    <a href="<?= base_url('general/category/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
                     </a>
-                    <div class="btn-brand">
+                    <div class="btn-group">
                       <button type="button" class="btn btn-default">Outras Opções</button>
                       <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
                         <span class="sr-only">Toggle Dropdown</span>
@@ -53,7 +53,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <div id="datatable-list-brand"></div>
+              <div id="datatable-list-category"></div>
             </div>
             <!-- /.card-body -->
           </div>
@@ -69,7 +69,7 @@
 
   <?= $this->section('filters_content') ?>
     <div class="row">
-      <div class="form-brand validated col-sm-12 col-lg-12">
+      <div class="form-category validated col-sm-12 col-lg-12">
         <label class="col-form-label">Ativo</label>
         <div class="">
           <select name="ativo" class="form-control">
@@ -85,7 +85,7 @@
 
   <?= $this->section('columns_content') ?>
     <div class="row">
-      <div class="form-brand">
+      <div class="form-category">
         <div class="form-check">
           <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
           <label for="codigo" class="form-check-label">Código</label>

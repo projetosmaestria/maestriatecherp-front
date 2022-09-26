@@ -8,13 +8,13 @@ $(function () {
     } else {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
     }
-    $("input[name=nome]").val(response.nome);
+    $("input[name=descricao]").val(response.nome);
   })
   $('form').on('submit', function(e){
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      nome: $('input[name="nome"]').val(),
+      nome: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_put('/marca/', $("#id").val(), body).then(response => {

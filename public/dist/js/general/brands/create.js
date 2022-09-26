@@ -9,7 +9,7 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      nome: $('input[name="nome"]').val(),
+      nome: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_post('/marca/', body).then(response => {
