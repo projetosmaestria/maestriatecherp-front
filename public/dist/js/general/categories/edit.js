@@ -14,11 +14,11 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      nome: $('input[name="descricao"]').val(),
+      descricao: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_put('/categoria/', $("#id").val(), body).then(response => {
-      toastr["success"]("Categoria #"+$("#id").val()+" editado.", "Sucesso");
+      toastr["success"]("Categoria #"+$("#id").val()+" editada.", "Sucesso");
     });
   });
 });

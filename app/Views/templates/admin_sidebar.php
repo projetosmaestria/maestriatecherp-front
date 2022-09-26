@@ -441,7 +441,7 @@
 	        </a>
 	     </li>-->
 	     <li class="nav-item">
-	        <a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands" && $method == "mass") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Marcas</p>
 	        </a>
@@ -459,9 +459,9 @@
 	        </a>
 	     </li>
 	     <li class="nav-item">
-	        <a href="<?= base_url('general/category') ?>" class="nav-link <?= ($controller == "\App\Controllers\Category" && $method == "mass") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\Categories") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
-	          <p>Categoria</p>
+	          <p>Categorias</p>
 	        </a>
 	     </li>
 	     <!--<li class="nav-item">

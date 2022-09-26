@@ -92,19 +92,19 @@ function get_params_list() {
                   {
                         extend: 'excelHtml5',
                         exportOptions: {
-                          columns: [ 1, 2, 3, 4, 5 ]
+                          columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   },
                   {
                         extend: 'csvHtml5',
                         exportOptions: {
-                          columns: [ 1, 2, 3, 4, 5 ]
+                          columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   },
                   {
                         extend: 'pdfHtml5',
                         exportOptions: {
-                          columns: [ 1, 2, 3, 4, 5 ]
+                          columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   }
             ],

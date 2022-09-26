@@ -5,12 +5,12 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Categoria</h1>
+          <h1 class="m-0">Categorias</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Categoria</li>
+            <li class="breadcrumb-item">Categorias</li>
             <li class="breadcrumb-item active">Criar Categoria</li>
           </ol>
         </div><!-- /.col -->
@@ -32,7 +32,7 @@
               <input type="hidden" name="id" id="id" value="<?= $id ?>">
             <?php endif ?>
               <div class="card-body">
-                <div class="form-category">
+                <div class="form-group">
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="form-group">

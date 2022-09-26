@@ -9,11 +9,11 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      nome: $('input[name="descricao"]').val(),
+      descricao: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_post('/marca/', body).then(response => {
-      toastr["success"]("Marca #"+response.codigo+" criado.", "Sucesso");
+      toastr["success"]("Marca #"+response.codigo+" criada.", "Sucesso");
       form.reset();
     });
   });

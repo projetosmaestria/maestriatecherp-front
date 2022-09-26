@@ -47,7 +47,7 @@ function get_params_modal() {
                               obj.push(value.codigo);
                               obj.push(value.descricao);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              obj.push(formatDate(value.data_cadastro));
+                              obj.push((value.data_cadastro != null) ? formatDate(value.data_cadastro) : '');
                               objs.push(obj);
                         });
                         var json_data = {
@@ -91,19 +91,19 @@ function get_params_list() {
                   {
                         extend: 'excelHtml5',
                         exportOptions: {
-                          columns: [ 1, 2, 3, 4 ]
+                          columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   },
                   {
                         extend: 'csvHtml5',
                         exportOptions: {
-                          columns: [ 1, 2, 3, 4 ]
+                          columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   },
                   {
                         extend: 'pdfHtml5',
                         exportOptions: {
-                          columns: [ 1, 2, 3, 4 ]
+                          columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   }
             ],
@@ -119,8 +119,8 @@ function get_params_list() {
                         column_to_order = "descricao";
                   if(data.order[0].column == 3)
                         column_to_order = "ativo";
-                  // if(data.order[0].column == 4)
-                        // column_to_order = "data_cadastro";
+                  if(data.order[0].column == 4)
+                        column_to_order = "data_cadastro";
                   
                   var params_get = { 
                         offset: data.start, 
@@ -143,12 +143,12 @@ function get_params_list() {
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((value.data_cadastro != null) ? formatDate(value.data_cadastro) : '');
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/category/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<a href="'+base_url+'/general/categories/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/general/category/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/general/categories/edit/'+value.codigo+'">Editar</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);

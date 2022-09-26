@@ -5,12 +5,12 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Categoria</h1>
+          <h1 class="m-0">Categorias</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Categoria</li>
+            <li class="breadcrumb-item">Categorias</li>
             <li class="breadcrumb-item active">Listar Categorias</li>
           </ol>
         </div><!-- /.col -->
@@ -29,7 +29,7 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('general/category/create') ?>" class="btn btn-default mr-2">
+                    <a href="<?= base_url('general/categories/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
                     </a>
                     <div class="btn-group">

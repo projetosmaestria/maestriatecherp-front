@@ -32,10 +32,10 @@
               <input type="hidden" name="id" id="id" value="<?= $id ?>">
             <?php endif ?>
               <div class="card-body">
-                <div class="form-brand">
+                <div class="form-group">
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
-                <div class="form-brand">
+                <div class="form-group">
                   <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
                   <input type="descricao" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>

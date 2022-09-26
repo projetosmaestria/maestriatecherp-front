@@ -101,6 +101,16 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('clients/create', 'Clients::create');
         $routes->get('clients/edit/(:num)', 'Clients::edit/$1');
         $routes->get('general/clients/view/(:num)', 'Clients::view/$1');
+
+        $routes->get('brands', 'Brands::index');
+        $routes->get('brands/create', 'Brands::create');
+        $routes->get('brands/edit/(:num)', 'Brands::edit/$1');
+        $routes->get('general/brands/view/(:num)', 'Brands::view/$1');
+
+        $routes->get('categories', 'Categories::index');
+        $routes->get('categories/create', 'Categories::create');
+        $routes->get('categories/edit/(:num)', 'Categories::edit/$1');
+        $routes->get('general/categories/view/(:num)', 'Categories::view/$1');
     });
 });
 

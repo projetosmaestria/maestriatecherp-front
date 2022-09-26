@@ -8,17 +8,17 @@ $(function () {
     } else {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
     }
-    $("input[name=descricao]").val(response.nome);
+    $("input[name=descricao]").val(response.descricao);
   })
   $('form').on('submit', function(e){
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      nome: $('input[name="descricao"]').val(),
+      descricao: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_put('/marca/', $("#id").val(), body).then(response => {
-      toastr["success"]("Marca #"+$("#id").val()+" editado.", "Sucesso");
+      toastr["success"]("Marca #"+$("#id").val()+" editada.", "Sucesso");
     });
   });
 });

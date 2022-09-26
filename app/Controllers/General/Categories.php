@@ -3,7 +3,7 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 
-class Category extends BaseController
+class Categories extends BaseController
 {
     protected $context = [];
     protected $styles = [];
@@ -39,7 +39,7 @@ class Category extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Categoria",
+            'pagetitle' => "Categorias",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
@@ -51,38 +51,38 @@ class Category extends BaseController
     public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/category/index.js';
+        $this->scripts_m[] ='/dist/js/general/categories/index.js';
         $this->scripts_m[] ='/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/category/index', $this->context);
+        return view('general/categories/index', $this->context);
     }
 
     public function create() {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/category/create.js';
+        $this->scripts_m[] = '/dist/js/general/categories/create.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/category/form', $this->context);
+        return view('general/categories/form', $this->context);
     }
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/category/edit.js';
+        $this->scripts_m[] = '/dist/js/general/categories/edit.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/category/form', $this->context);
+        return view('general/categories/form', $this->context);
     }
 
     public function view($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/category/view.js';
+        $this->scripts_m[] = '/dist/js/general/categories/view.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/category/form', $this->context);
+        return view('general/categories/form', $this->context);
     }
 
 }
