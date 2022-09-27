@@ -32,14 +32,13 @@
                     <!-- <a href="<?= base_url('general/companies/create') ?>" class="btn btn-default mr-2"> 
                       <i class="fas fa-plus"></i> Novo
                     </a>-->
-                    <div class="btn-company">
+                    <div class="btn-group">
                       <button type="button" class="btn btn-default">Outras Opções</button>
                       <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
                         <span class="sr-only">Toggle Dropdown</span>
                       </button>
                       <div class="dropdown-menu" role="menu" style=""> 
                         <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
                       </div>
                     </div>
                   </div>
@@ -69,7 +68,7 @@
 
   <?= $this->section('filters_content') ?>
     <div class="row">
-      <div class="form-company validated col-sm-12 col-lg-12">
+      <div class="form-group validated col-sm-12 col-lg-12">
         <label class="col-form-label">Situação</label>
         <div class="">
           <select name="ativo" class="form-control">
@@ -85,7 +84,7 @@
 
   <?= $this->section('columns_content') ?>
     <div class="row">
-      <div class="form-company">
+      <div class="form-group">
         <div class="form-check">
           <input id="razao_social" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
           <label for="razao_social" class="form-check-label">Razão Social</label>
@@ -110,12 +109,5 @@
     </div>
   <?= $this->endSection() ?>
   <?= $this->include('includes/modals/columns') ?>
-
-  <?= $this->section('delete_content') ?>
-    <div class="row col-sm-12">
-      <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-    </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/delete') ?>
 
 <?= $this->endSection() ?>

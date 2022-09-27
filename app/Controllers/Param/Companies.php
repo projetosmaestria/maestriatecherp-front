@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers\General;
+namespace App\Controllers\Param;
 use App\Controllers\BaseController;
 
 class Companies extends BaseController
@@ -51,22 +51,21 @@ class Companies extends BaseController
     public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/companies/index.js';
+        $this->scripts_m[] ='/dist/js/param/companies/index.js';
         $this->scripts_m[] ='/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/companies/index', $this->context);
+        return view('param/companies/index', $this->context);
     }
-
 
     public function view($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/companies/view.js';
+        $this->scripts_m[] = '/dist/js/param/companies/view.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/companies/form', $this->context);
+        return view('param/companies/form', $this->context);
     }
 
 }

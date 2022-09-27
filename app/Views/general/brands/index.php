@@ -32,7 +32,7 @@
                     <a href="<?= base_url('general/brands/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
                     </a>
-                    <div class="btn-brand">
+                    <div class="btn-group">
                       <button type="button" class="btn btn-default">Outras Opções</button>
                       <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
                         <span class="sr-only">Toggle Dropdown</span>
@@ -69,7 +69,7 @@
 
   <?= $this->section('filters_content') ?>
     <div class="row">
-      <div class="form-brand validated col-sm-12 col-lg-12">
+      <div class="form-group validated col-sm-12 col-lg-12">
         <label class="col-form-label">Ativo</label>
         <div class="">
           <select name="ativo" class="form-control">
@@ -85,7 +85,7 @@
 
   <?= $this->section('columns_content') ?>
     <div class="row">
-      <div class="form-brand">
+      <div class="form-group">
         <div class="form-check">
           <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
           <label for="codigo" class="form-check-label">Código</label>

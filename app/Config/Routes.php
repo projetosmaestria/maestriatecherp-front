@@ -90,27 +90,34 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('groups', 'Groups::index');
         $routes->get('groups/create', 'Groups::create');
         $routes->get('groups/edit/(:num)', 'Groups::edit/$1');
-        $routes->get('general/groups/view/(:num)', 'Groups::view/$1');
+        $routes->get('groups/view/(:num)', 'Groups::view/$1');
         
         $routes->get('subgroups', 'Subgroups::index');
         $routes->get('subgroups/create', 'Subgroups::create');
         $routes->get('subgroups/edit/(:num)', 'Subgroups::edit/$1');
-        $routes->get('general/subgroups/view/(:num)', 'Subgroups::view/$1');
+        $routes->get('subgroups/view/(:num)', 'Subgroups::view/$1');
 
         $routes->get('clients', 'Clients::index');
         $routes->get('clients/create', 'Clients::create');
         $routes->get('clients/edit/(:num)', 'Clients::edit/$1');
-        $routes->get('general/clients/view/(:num)', 'Clients::view/$1');
+        $routes->get('clients/view/(:num)', 'Clients::view/$1');
 
         $routes->get('brands', 'Brands::index');
         $routes->get('brands/create', 'Brands::create');
         $routes->get('brands/edit/(:num)', 'Brands::edit/$1');
-        $routes->get('general/brands/view/(:num)', 'Brands::view/$1');
+        $routes->get('brands/view/(:num)', 'Brands::view/$1');
 
         $routes->get('categories', 'Categories::index');
         $routes->get('categories/create', 'Categories::create');
         $routes->get('categories/edit/(:num)', 'Categories::edit/$1');
-        $routes->get('general/categories/view/(:num)', 'Categories::view/$1');
+        $routes->get('categories/view/(:num)', 'Categories::view/$1');
+    });
+
+    $routes->group('param', ["namespace" => "App\Controllers\Param"], function($routes) {
+        $routes->get('companies', 'Companies::index');
+        $routes->get('companies/create', 'Companies::create');
+        $routes->get('companies/edit/(:num)', 'Companies::edit/$1');
+        $routes->get('companies/view/(:num)', 'Companies::view/$1');
     });
 });
 

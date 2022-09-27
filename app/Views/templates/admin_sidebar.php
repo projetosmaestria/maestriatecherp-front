@@ -609,7 +609,7 @@
 	    </a>
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
-	        <a href="<?= base_url('general/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Companies") ? 'active' : '' ?>">
+	        <a href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Listar Empresas</p>
 	        </a>
