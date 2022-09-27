@@ -594,6 +594,29 @@
 	    </ul>
 	  </li>
 
+	  <?php
+	  	$menu_open = false;
+	  	if($controller == "\App\Controllers\General\Companies")
+	  		$menu_open = true;
+	  ?>
+	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+	    <a href="<?= base_url('clientes') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+	      <i class="nav-icon fas fa-tools"></i>
+	      <p>
+	      	Parâmetros
+	      		<i class="right fas fa-angle-left"></i>
+	      </p>
+	    </a>
+	    <ul class="nav nav-treeview">
+	      <li class="nav-item">
+	        <a href="<?= base_url('general/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Companies") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Listar Empresas</p>
+	        </a>
+	      </li>
+	    </ul>
+	  </li>
+
 	  <!--<li class="nav-item">
 	    <a href="<?= base_url('purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchases") ? 'active' : '' ?>">
 	      <i class="nav-icon fas fa-chart-bar"></i>
