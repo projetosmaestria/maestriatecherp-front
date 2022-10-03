@@ -23,7 +23,7 @@
   <div class="content">
     <div class="container-fluid">
       <div class="row">
-        <div class="col-6">
+        <div class="col-12">
           <div class="card">
             <?php if($method == "create" || $method == "edit"): ?>
               <form method="post">
@@ -36,7 +36,12 @@
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="row">
-                  <div class="col-sm-8"></div>
+                  <div class="col-sm-8">
+                    <div class="form-group">
+                      <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
+                      <input type="text" class="form-control" id="descricao" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
                   <div class="col-sm-4">
                     <div class="form-group">
                       <label for="data_cadastro">Data de Cadastro <span class="text-danger font-weight-bold">*</span></label>
@@ -45,15 +50,12 @@
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-sm-12">
+                  <div class="col-sm-4">
                     <div class="form-group">
-                      <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
-                      <input type="text" class="form-control" id="descricao" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <label for="dias_parcela_faturamento">Dias Parcela Faturamento <span class="text-danger font-weight-bold"></span></label>
+                      <input type="text" class="form-control" id="dias_parcela_faturamento" name="dias_parcela_faturamento" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-sm-4"></div>
+                  </div>   
                   <div class="col-sm-8">
                     <div class="card">
                       <div class="card-body">
@@ -78,14 +80,6 @@
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>   
-                </div>
-                <div class="row">
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="dias_parcela_faturamento">Data Parcela Faturamento <span class="text-danger font-weight-bold"></span></label>
-                      <input type="date" class="form-control" id="dias_parcela_faturamento" name="dias_parcela_faturamento" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                 </div>

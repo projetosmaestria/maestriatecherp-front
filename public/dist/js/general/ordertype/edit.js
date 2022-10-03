@@ -8,34 +8,30 @@ $(function () {
     } else {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
     }
-    $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true);
-    $("input[name=nome]").val(response.nome);
-    $("input[name=doc]").val(response.doc);
-    $('input[name="telefone"]').val(response.telefone);
-    $('input[name="cep"]').val(response.cep);
-    $('input[name="logradouro"]').val(response.endereco);
-    $('input[name="numero"]').val(response.numero);
-    $('input[name="bairro"]').val(response.bairro);
-    $('input[name="complemento"]').val(response.complemento);
-    $('input[name="cidade"]').val(response.cidade);
-    $('select[name="estado"]').val(response.estado);
+    if(response.compras == 'S') {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+    } else {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+    }
+    if(response.vendas == 'S') {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+    } else {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+    }
+    $("input[name=descricao]").val(response.descricao);
+    $("input[name=data_cadastro]").val(response.data_cadastro);
+    $("input[name=data_parcela_faturamento]").val(response.data_parcela_faturamento);
   })
   $('form').on('submit', function(e){
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      tipo: $('input[name="tipo"]').val(),
-      nome: $('input[name="nome"]').val(),
-      doc: $('input[name="doc"]').val(),
+      descricao: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
-      telefone: $('input[name="telefone"]').val(),
-      cep: $('input[name="cep"]').val(),
-      endereco: $('input[name="logradouro"]').val(),
-      numero: $('input[name="numero"]').val(),
-      bairro: $('input[name="bairro"]').val(),
-      complemento: $('input[name="complemento"]').val(),
-      cidade: $('input[name="cidade"]').val(),
-      estado: $('select[name="estado"]').val()
+      compras: $('[name="compras"]').is(":checked") ? 'S' : 'N',
+      vendas: $('[name="vendas"]').is(":checked") ? 'S' : 'N',
+      data_cadastro: $('input[name="data_cadastro"]').val(),
+      data_parcela_faturamento: $('input[name="data_parcela_faturamento"]').val()
     });
     api_put('/tipo_pedido/', $("#id").val(), body).then(response => {
       toastr["success"]("Tipo de Pedido #"+$("#id").val()+" editado.", "Sucesso");

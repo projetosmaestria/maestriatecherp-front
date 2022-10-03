@@ -16,7 +16,7 @@ $(function () {
       data_parcela_faturamento: $('input[name="data_parcela_faturamento"]').val(),
     });
     api_post('/tipo_pedido/', body).then(response => {
-      toastr["success"]("Tipo de Pedido #"+response.codigo+" criada.", "Sucesso");
+      toastr["success"]("Tipo de Pedido #"+response.codigo+" criado.", "Sucesso");
       form.reset();
     });
   });

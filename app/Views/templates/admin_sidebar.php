@@ -107,7 +107,8 @@
 	  </li>
 	  <?php
 	  	$menu_open = false;
-	  	if($controller == "\App\Controllers\General\OrderType")
+	  	if($controller == "\App\Controllers\General\OrderType" || 
+	  		$controller == "\App\Controllers\General\UserGroup")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -125,6 +126,12 @@
 	          <p>Tipo de Pedido</p>
 	        </a>
 	      </li>
+	      <li class="nav-item">
+	        <a href="<?= base_url('general/usergroup') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\UserGroup") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Grupo de Usuário</p>
+	        </a>
+	     </li>
 	    </ul>
 	  </li>
 
