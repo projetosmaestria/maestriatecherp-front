@@ -5,13 +5,13 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Tipo de Pedido</h1>
+          <h1 class="m-0">Tipos de Pedido</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Tipo de Pedido</li>
-            <li class="breadcrumb-item active">Criar Tipo de Pedido</li>
+            <li class="breadcrumb-item">Tipos de Pedido</li>
+            <li class="breadcrumb-item active">Criar Tipos de Pedido</li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
@@ -36,46 +36,37 @@
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="row">
-                  <div class="col-sm-8">
+                  <div class="col-sm-12">
                     <div class="form-group">
                       <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
                       <input type="text" class="form-control" id="descricao" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="data_cadastro">Data de Cadastro <span class="text-danger font-weight-bold">*</span></label>
-                      <input type="date" class="form-control" id="data_cadastro" name="data_cadastro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
                 </div>
                 <div class="row">
-                  <div class="col-sm-4">
+                  <div class="col-lg-2">
                     <div class="form-group">
                       <label for="dias_parcela_faturamento">Dias Parcela Faturamento <span class="text-danger font-weight-bold"></span></label>
                       <input type="text" class="form-control" id="dias_parcela_faturamento" name="dias_parcela_faturamento" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
-                  </div>   
-                  <div class="col-sm-8">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-12">
+                    <label for="">Aplicar em: <span class="text-danger font-weight-bold">*</span></label>
                     <div class="card">
                       <div class="card-body">
                         <div class="row">
                           <div class="col-sm-6">
-                            <label for="">Aplicar em: <span class="text-danger font-weight-bold">*</span></label>
+                            <label for="compras">Compras <span class="text-danger font-weight-bold"></span></label>
                             <div class="form-group">
-                              <label for="compras">Compras <span class="text-danger font-weight-bold"></span></label>
-                              <div class="form-group">
-                                <input type="checkbox" name="compras" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
+                              <input type="checkbox" name="compras" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                             </div>
                           </div>
                           <div class="col-sm-6">
-                            <label for="">&nbsp; <span class="text-danger font-weight-bold"></span></label>
+                            <label for="vendas">Vendas <span class="text-danger font-weight-bold"></span></label>
                             <div class="form-group">
-                              <label for="vendas">Vendas <span class="text-danger font-weight-bold"></span></label>
-                              <div class="form-group">
-                                <input type="checkbox" name="vendas" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
+                              <input type="checkbox" name="vendas" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                             </div>
                           </div>
                         </div>

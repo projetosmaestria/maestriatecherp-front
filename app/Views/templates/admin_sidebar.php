@@ -121,9 +121,9 @@
 	    </a>
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
-	        <a href="<?= base_url('general/ordertype') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\OrderType") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_Types") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
-	          <p>Tipo de Pedido</p>
+	          <p>Tipos de Pedido</p>
 	        </a>
 	      </li>
 	      <li class="nav-item">

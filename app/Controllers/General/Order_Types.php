@@ -3,7 +3,7 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 
-class OrderType extends BaseController
+class Order_Types extends BaseController
 {
     protected $context = [];
     protected $styles = [];
@@ -39,7 +39,7 @@ class OrderType extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Tipo de Pedidos",
+            'pagetitle' => "Tipos de Pedido",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
@@ -51,38 +51,38 @@ class OrderType extends BaseController
     public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/ordertype/index.js';
+        $this->scripts_m[] ='/dist/js/general/order_types/index.js';
         $this->scripts_m[] ='/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/ordertype/index', $this->context);
+        return view('general/order_types/index', $this->context);
     }
 
     public function create() {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/ordertype/create.js';
+        $this->scripts_m[] = '/dist/js/general/order_types/create.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/ordertype/form', $this->context);
+        return view('general/order_types/form', $this->context);
     }
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/ordertype/edit.js';
+        $this->scripts_m[] = '/dist/js/general/order_types/edit.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/ordertype/form', $this->context);
+        return view('general/order_types/form', $this->context);
     }
 
     public function view($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/ordertype/view.js';
+        $this->scripts_m[] = '/dist/js/general/order_types/view.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/ordertype/form', $this->context);
+        return view('general/order_types/form', $this->context);
     }
 
 }

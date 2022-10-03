@@ -4,23 +4,22 @@ import { api_put } from "../../helpers/api/put.js";
 $(function () {
   api_get_id('/tipo_pedido/', $("#id").val()).then(response => {
     if(response.ativo == 'S') {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+      $('input[name="ativo"]').bootstrapSwitch('state', true);
     } else {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+      $('input[name="ativo"]').bootstrapSwitch('state', false);
     }
     if(response.compras == 'S') {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+      $('input[name="compras"]').bootstrapSwitch('state', true);
     } else {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+      $('input[name="compras"]').bootstrapSwitch('state', false);
     }
     if(response.vendas == 'S') {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+      $('input[name="vendas"]').bootstrapSwitch('state', true);
     } else {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+      $('input[name="vendas"]').bootstrapSwitch('state', false);
     }
     $("input[name=descricao]").val(response.descricao);
-    $("input[name=data_cadastro]").val(response.data_cadastro);
-    $("input[name=data_parcela_faturamento]").val(response.data_parcela_faturamento);
+    $("input[name=dias_parcela_faturamento]").val(response.dias_parcela_faturamento);
   })
   $('form').on('submit', function(e){
     e.preventDefault();
@@ -30,8 +29,7 @@ $(function () {
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
       compras: $('[name="compras"]').is(":checked") ? 'S' : 'N',
       vendas: $('[name="vendas"]').is(":checked") ? 'S' : 'N',
-      data_cadastro: $('input[name="data_cadastro"]').val(),
-      data_parcela_faturamento: $('input[name="data_parcela_faturamento"]').val()
+      dias_parcela_faturamento: $('input[name="dias_parcela_faturamento"]').val()
     });
     api_put('/tipo_pedido/', $("#id").val(), body).then(response => {
       toastr["success"]("Tipo de Pedido #"+$("#id").val()+" editado.", "Sucesso");

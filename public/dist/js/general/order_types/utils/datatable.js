@@ -157,12 +157,12 @@ function get_params_list() {
                               obj.push((value.vendas == "S") ? "Sim" : "Não");
                               obj.push(formatDate(value.data_cadastro));
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/ordertype/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<a href="'+base_url+'/general/order_types/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/general/ordertype/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/general/order_types/edit/'+value.codigo+'">Editar</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);
@@ -187,7 +187,7 @@ function get_html_list() {
                   '<tr>'+
                         '<th></th>'+
                         '<th>Cód.</th>'+
-                        '<th>Tipo de Pedido</th>'+
+                        '<th>Descrição</th>'+
                         '<th>Ativo</th>'+
                         '<th>Compras</th>'+
                         '<th>Vendas</th>'+
@@ -214,7 +214,7 @@ function get_html_modal() {
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
-                        '<th>Tipo de Pedido</th>'+
+                        '<th>Descrição</th>'+
                         '<th>Ativo</th>'+
                         '<th>Compras</th>'+
                         '<th>Vendas</th>'+

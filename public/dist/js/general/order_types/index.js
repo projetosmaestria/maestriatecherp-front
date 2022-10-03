@@ -5,7 +5,7 @@ var dataTable;
 
 $(document).ready(function() {
 
-      $("#datatable-list-ordertype").html(datatable_html());
+      $("#datatable-list-order_types").html(datatable_html());
       dataTable = datatable();
       filters(dataTable, '/tipo_pedido/');
       
