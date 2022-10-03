@@ -27,5 +27,6 @@ $(function () {
     $('input[name="estado"]').val(response.estado);
     $('input[name="pais"]').val(response.pais);
     $('input[name="telefone"]').val(response.telefone);
+    $('input[name="email"]').val(response.email);
   })
 });

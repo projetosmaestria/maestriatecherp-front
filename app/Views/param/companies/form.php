@@ -117,8 +117,8 @@
                   </div>
                   <div class="col-sm-6">
                     <div class="form-group">
-                      <label for="">Correio Eletrônico(e-mail)</label>
-                      <input type="text" class="form-control" id="" name="c" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <label for="email">Correio Eletrônico(e-mail)</label>
+                      <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                 </div>

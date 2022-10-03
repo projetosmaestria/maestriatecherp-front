@@ -105,174 +105,28 @@
 	      </li>-->
 	    </ul>
 	  </li>
-
-	  <!--<li class="nav-item <?= ($controller == "\App\Controllers") ? 'menu-open' : '' ?>">
-	    <a href="<?= base_url('') ?>" class="nav-link <?= ($controller == "\App\Controllers") ? 'active' : '' ?>">
-	      <i class="nav-icon fa fa-plus-square"></i>
+	  <?php
+	  	$menu_open = false;
+	  	if($controller == "\App\Controllers\General\OrderType")
+	  		$menu_open = true;
+	  ?>
+	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+	    <a href="<?= base_url('cadastros') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+	      <i class="nav-icon fas fa-book-open"></i>
 	      <p>
 	      	Cadastros
 	      		<i class="right fas fa-angle-left"></i>
 	      </p>
 	    </a>
 	    <ul class="nav nav-treeview">
-	    	<li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Fornecedores</p>
-	        </a>
-	      </li>
 	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/ordertype') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\OrderType") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
-	          <p>Colaboradores</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Localidades</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Status da Ordem de Serviço</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Atividades</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Ambientes</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Serviços</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Serviços Padronizados</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Grupos de Serviços</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Tipo de OS</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Tipo de Pedidos</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Veículos</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Marcas de Veículos</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Modelos de Veículos</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Séries</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Transações</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Regras de Comissão</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Regras de Desconto</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Composição de Venda Ambulante</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Exceções de Bloqueio de Vendas</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Parâmetros de Bloqueio de Venda</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Condições de Parcelamento</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Grupos de Usuários</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Departamentos</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Seguradoras</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client/create') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Centros de Distribuição</p>
+	          <p>Tipo de Pedido</p>
 	        </a>
 	      </li>
 	    </ul>
-	  </li>-->
+	  </li>
 
 	<!--<li class="nav-item <?= ($controller == "\App\Controllers") ? 'menu-open' : '' ?>">
 	    <a href="<?= base_url('') ?>" class="nav-link <?= ($controller == "\App\Controllers") ? 'active' : '' ?>">
@@ -596,11 +450,34 @@
 
 	  <?php
 	  	$menu_open = false;
+	  	if($controller == "\App\Controllers\Financial\CostsCenter")
+	  		$menu_open = true;
+	  ?>
+	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+	    <a href="<?= base_url('financeiro') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+	      <i class="nav-icon fas fa-hand-holding-usd"></i>
+	      <p>
+	      	Financeiro
+	      		<i class="right fas fa-angle-left"></i>
+	      </p>
+	    </a>
+	    <ul class="nav nav-treeview">
+	      <li class="nav-item">
+	        <a href="<?= base_url('financial/costs_center') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\CostsCenter") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Listar Centro de Custo</p>
+	        </a>
+	      </li>
+	    </ul>
+	  </li>
+
+	  <?php
+	  	$menu_open = false;
 	  	if($controller == "\App\Controllers\General\Companies")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-	    <a href="<?= base_url('clientes') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+	    <a href="<?= base_url('parametros') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
 	      <i class="nav-icon fas fa-tools"></i>
 	      <p>
 	      	Parâmetros

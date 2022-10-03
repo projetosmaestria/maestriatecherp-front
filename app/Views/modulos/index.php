@@ -485,7 +485,7 @@
                                 &nbsp;
                                 <b>|</b>
                                 &nbsp;
-                                <b>Licenciado para:</b> $empresa_id / $cpf_cpnj
+                                <b>Licenciado para:</b> <a href="<?= base_url('param/companies') ?>"><?= @session()->get('razao_social')['razao_social'] ?></a>
                             </div>
                             <div class="col-lg-3">
                                 
