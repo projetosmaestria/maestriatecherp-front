@@ -5,7 +5,7 @@ var dataTable;
 
 $(document).ready(function() {
 
-      $("#datatable-list-usergroup").html(datatable_html());
+      $("#datatable-list-user_groups").html(datatable_html());
       dataTable = datatable();
       filters(dataTable, '/grupo_usuario/');
       

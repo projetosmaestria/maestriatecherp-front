@@ -3,7 +3,7 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 
-class UserGroup extends BaseController
+class User_groups extends BaseController
 {
     protected $context = [];
     protected $styles = [];
@@ -39,7 +39,7 @@ class UserGroup extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Grupo de Usuário",
+            'pagetitle' => "Grupos de Usuário",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
@@ -51,38 +51,38 @@ class UserGroup extends BaseController
     public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/usergroup/index.js';
+        $this->scripts_m[] ='/dist/js/general/user_groups/index.js';
         $this->scripts_m[] ='/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/usergroup/index', $this->context);
+        return view('general/user_groups/index', $this->context);
     }
 
     public function create() {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/usergroup/create.js';
+        $this->scripts_m[] = '/dist/js/general/user_groups/create.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/usergroup/form', $this->context);
+        return view('general/user_groups/form', $this->context);
     }
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/usergroup/edit.js';
+        $this->scripts_m[] = '/dist/js/general/user_groups/edit.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/usergroup/form', $this->context);
+        return view('general/user_groups/form', $this->context);
     }
 
     public function view($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/usergroup/view.js';
+        $this->scripts_m[] = '/dist/js/general/user_groups/view.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/usergroup/form', $this->context);
+        return view('general/user_groups/form', $this->context);
     }
 
 }

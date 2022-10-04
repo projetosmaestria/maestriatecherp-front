@@ -142,7 +142,7 @@ function get_params_list() {
                               obj.push(value.nome);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push(formatDate(value.data_cadastro));
-                              obj.push('<div class="btn-costs_center">'+
+                              obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/financial/costs_center/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+

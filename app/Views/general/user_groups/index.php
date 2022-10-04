@@ -5,12 +5,12 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Grupo de Usuário</h1>
+          <h1 class="m-0">Grupos de Usuário</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Grupo de Usuário</li>
+            <li class="breadcrumb-item">Grupos de Usuário</li>
             <li class="breadcrumb-item active">Grupo de Usuário</li>
           </ol>
         </div><!-- /.col -->
@@ -53,7 +53,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <div id="datatable-list-usergroup"></div>
+              <div id="datatable-list-user_groups"></div>
             </div>
             <!-- /.card-body -->
           </div>
@@ -95,11 +95,11 @@
           <label for="descricao" class="form-check-label">Descricação</label>
         </div>
         <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
           <label for="ativo" class="form-check-label">Ativo</label>
         </div>
         <div class="form-check">
-          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
+          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
         </div>
       </div>

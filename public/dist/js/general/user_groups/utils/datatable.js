@@ -143,12 +143,12 @@ function get_params_list() {
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push(formatDate(value.data_cadastro));
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/usergroup/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<a href="'+base_url+'/general/user_groups/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/general/usergroup/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/general/user_groups/edit/'+value.codigo+'">Editar</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);
@@ -188,7 +188,7 @@ function get_html_modal() {
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
-              '<h5 class="modal-title">Grupo de Usuário</h5>'+
+              '<h5 class="modal-title">Grupos de Usuário</h5>'+
               '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                 '<span aria-hidden="true">&times;</span>'+
               '</button>'+

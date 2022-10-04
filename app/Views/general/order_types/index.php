@@ -95,11 +95,11 @@
           <label for="descricao" class="form-check-label">Descrição</label>
         </div>
         <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
           <label for="ativo" class="form-check-label">Ativo</label>
         </div>
         <div class="form-check">
-          <input id="compras" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
+          <input id="compras" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="compras" class="form-check-label">Compras</label>
         </div>
         <div class="form-check">

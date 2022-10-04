@@ -69,16 +69,7 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->post('api_get', 'Purchases::api_get');
         $routes->get('details/(:num)', 'Purchases::details/$1');
     });
-    $routes->group('costs_center', function($routes) {
-        $routes->get('', 'CostsCenter::index');
-        $routes->get('create', 'CostsCenter::create');
-        $routes->get('update', 'CostsCenter::update');
-        $routes->post('api_get', 'CostsCenter::api_get');
-        $routes->post('api_post', 'CostsCenter::api_post');
-        $routes->get('edit/(:num)', 'CostsCenter::edit/$1');
-        $routes->get('download_planilha', 'CostsCenter::download_planilha');
-        $routes->post('upload_planilha', 'CostsCenter::upload_planilha');
-    });
+    
     $routes->group('users', function($routes) {
         $routes->get('profile', 'Users::profile');
     });
@@ -111,6 +102,23 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('categories/create', 'Categories::create');
         $routes->get('categories/edit/(:num)', 'Categories::edit/$1');
         $routes->get('categories/view/(:num)', 'Categories::view/$1');
+
+        $routes->get('order_types', 'Order_types::index');
+        $routes->get('order_types/create', 'Order_types::create');
+        $routes->get('order_types/edit/(:num)', 'Order_types::edit/$1');
+        $routes->get('order_types/view/(:num)', 'Order_types::view/$1');
+
+        $routes->get('user_groups', 'User_groups::index');
+        $routes->get('user_groups/create', 'User_groups::create');
+        $routes->get('user_groups/edit/(:num)', 'User_groups::edit/$1');
+        $routes->get('user_groups/view/(:num)', 'User_groups::view/$1');
+    });
+
+    $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
+        $routes->get('costs_center', 'Costs_center::index');
+        $routes->get('costs_center/create', 'Costs_center::create');
+        $routes->get('costs_center/edit/(:num)', 'Costs_center::edit/$1');
+        $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
     });
 
     $routes->group('param', ["namespace" => "App\Controllers\Param"], function($routes) {

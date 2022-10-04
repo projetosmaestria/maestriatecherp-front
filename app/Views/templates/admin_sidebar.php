@@ -107,12 +107,12 @@
 	  </li>
 	  <?php
 	  	$menu_open = false;
-	  	if($controller == "\App\Controllers\General\OrderType" || 
-	  		$controller == "\App\Controllers\General\UserGroup")
+	  	if($controller == "\App\Controllers\General\Order_types" || 
+	  		$controller == "\App\Controllers\General\User_groups")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-	    <a href="<?= base_url('cadastros') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+	    <a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
 	      <i class="nav-icon fas fa-book-open"></i>
 	      <p>
 	      	Cadastros
@@ -127,9 +127,9 @@
 	        </a>
 	      </li>
 	      <li class="nav-item">
-	        <a href="<?= base_url('general/usergroup') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\UserGroup") ? 'active' : '' ?>">
+	        <a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
-	          <p>Grupo de Usuário</p>
+	          <p>Grupos de Usuário</p>
 	        </a>
 	     </li>
 	    </ul>

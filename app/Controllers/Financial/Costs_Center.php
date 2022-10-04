@@ -3,7 +3,7 @@
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
 
-class Costs_Center extends BaseController
+class Costs_center extends BaseController
 {
     protected $context = [];
     protected $styles = [];

@@ -43,6 +43,7 @@
                     </div>
                   </div>
                 </div>  
+              </div>
               <div class="card-footer">
                 <?php if($method == "create" || $method == "edit"): ?>
                   <button type="submit" class="btn btn-primary btnSave">Salvar</button>
