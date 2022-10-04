@@ -20,7 +20,7 @@ $(function () {
       data_cadastro: $('input[name="data_cadastro"]').val()
     });
     api_put('/grupo_usuario/', $("#id").val(), body).then(response => {
-      toastr["success"]("Tipo de Pedido #"+$("#id").val()+" editado.", "Sucesso");
+      toastr["success"]("Grupo de usuário #"+$("#id").val()+" editado.", "Sucesso");
     });
   });
 });

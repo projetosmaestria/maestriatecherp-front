@@ -429,9 +429,7 @@
 	    </ul>
 	  </li>
 
-
-
-	  <li class="nav-item <?= ($controller == "\App\Controllers\Sales") ? 'menu-open' : '' ?>">
+	  <!--<li class="nav-item <?= ($controller == "\App\Controllers\Sales") ? 'menu-open' : '' ?>">
 	    <a href="<?= base_url('sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales") ? 'active' : '' ?>">
 	      <i class="nav-icon fas fa-chart-line"></i>
 	      <p>
@@ -452,6 +450,29 @@
 		          <p>Nova Venda</p>
 		        </a>
 	      	</li>
+	    </ul>
+	  </li>-->
+
+	  <?php
+	  	$menu_open = false;
+	  	if($controller == "\App\Controllers\Purchase\Departaments")
+	  		$menu_open = true;
+	  ?>
+	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+	    <a href="#" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
+	      <i class="nav-icon fas fa-store"></i>
+	      <p>
+	        Compras
+	        <i class="right fas fa-angle-left"></i>
+	      </p>
+	    </a>
+	    <ul class="nav nav-treeview">
+	      <li class="nav-item">
+	        <a href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments" && $method == "index") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Listar Departamentos</p>
+	        </a>
+	      </li>
 	    </ul>
 	  </li>
 
@@ -501,22 +522,6 @@
 	    </ul>
 	  </li>
 
-	  <!--<li class="nav-item">
-	    <a href="<?= base_url('purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchases") ? 'active' : '' ?>">
-	      <i class="nav-icon fas fa-chart-bar"></i>
-	      <p>
-	        Compras
-	      </p>
-	    </a>
-	    <ul class="nav nav-treeview">
-	      <li class="nav-item">
-	        <a href="<?= base_url('purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchases" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Compras</p>
-	        </a>
-	      </li>
-	    </ul>
-	  </li>-->
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->

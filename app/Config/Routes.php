@@ -121,6 +121,13 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
     });
 
+    $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {
+        $routes->get('departaments', 'Departaments::index');
+        $routes->get('departaments/create', 'Departaments::create');
+        $routes->get('departaments/edit/(:num)', 'Departaments::edit/$1');
+        $routes->get('departaments/view/(:num)', 'Departaments::view/$1');
+    });
+
     $routes->group('param', ["namespace" => "App\Controllers\Param"], function($routes) {
         $routes->get('companies', 'Companies::index');
         $routes->get('companies/create', 'Companies::create');

@@ -11,7 +11,7 @@
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
             <li class="breadcrumb-item">Grupos de Usuário</li>
-            <li class="breadcrumb-item active">Grupo de Usuário</li>
+            <li class="breadcrumb-item active">Listar Grupos de Usuário</li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
