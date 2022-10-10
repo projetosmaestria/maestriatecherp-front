@@ -455,7 +455,8 @@
 
 	  <?php
 	  	$menu_open = false;
-	  	if($controller == "\App\Controllers\Purchase\Departaments")
+	  	if($controller == "\App\Controllers\Purchase\Departaments" ||
+	  		$controller == "\App\Controllers\Purchase\Sectors")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -471,6 +472,12 @@
 	        <a href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments" && $method == "index") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>
 	          <p>Listar Departamentos</p>
+	        </a>
+	      </li>
+	      <li class="nav-item">
+	        <a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors" && $method == "index") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Listar Setores</p>
 	        </a>
 	      </li>
 	    </ul>

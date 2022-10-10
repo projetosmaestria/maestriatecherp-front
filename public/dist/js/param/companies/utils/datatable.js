@@ -197,7 +197,7 @@ function get_html_list() {
 }
 
 function get_html_modal() {
-      return '<div class="modal fade" id="modal-dt-groups" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
+      return '<div class="modal fade" id="modal-dt-companies" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
@@ -210,6 +210,7 @@ function get_html_modal() {
               '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
+                        '<th>Cód</th>'+
                         '<th>Razão Social</th>'+
                         '<th>Nome Fantasia</th>'+
                         '<th>CNPJ</th>'+

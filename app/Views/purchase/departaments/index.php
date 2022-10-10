@@ -5,7 +5,7 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Grupos de Usuário</h1>
+          <h1 class="m-0">Departamentos</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
@@ -29,7 +29,7 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('general/usergroup/create') ?>" class="btn btn-default mr-2">
+                    <a href="<?= base_url('purchase/departaments/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
                     </a>
                     <div class="btn-group">
@@ -92,7 +92,7 @@
         </div>
         <div class="form-check">
           <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-          <label for="descricao" class="form-check-label">Descricação</label>
+          <label for="descricao" class="form-check-label">Descrição</label>
         </div>
         <div class="form-check">
           <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>

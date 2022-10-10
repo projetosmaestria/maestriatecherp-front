@@ -26,9 +26,9 @@ function get_params_modal() {
                   if(data.order[0].column == 1)
                         column_to_order = "id";
                   if(data.order[0].column == 2)
-                        column_to_order = "cod_grupo";
+                        column_to_order = "grupo.nome";
                   if(data.order[0].column == 3)
-                        column_to_order = "nome";
+                        column_to_order = "descricao";
                   if(data.order[0].column == 4)
                         column_to_order = "ativo";
 
@@ -45,7 +45,7 @@ function get_params_modal() {
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
-                              obj.push(value.nome);
+                              obj.push(value.descricao);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push(formatDate(value.data_cadastro));
                               objs.push(obj);
@@ -117,9 +117,9 @@ function get_params_list() {
                   if(data.order[0].column == 1)
                         column_to_order = "id";
                   if(data.order[0].column == 2)
-                        column_to_order = "cod_grupo";
+                        column_to_order = "grupo.nome";
                   if(data.order[0].column == 3)
-                        column_to_order = "nome";
+                        column_to_order = "descricao";
                   if(data.order[0].column == 4)
                         column_to_order = "ativo";
 
