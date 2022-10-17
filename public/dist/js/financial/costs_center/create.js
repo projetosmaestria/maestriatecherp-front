@@ -9,7 +9,7 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
-      descricao: $('input[name="nome"]').val(),
+      nome: $('input[name="nome"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_post('/centro_custo/', body).then(response => {
