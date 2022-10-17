@@ -17,7 +17,7 @@ $(function () {
     });
     api_post('/tipo_pedido/', body).then(response => {
       toastr["success"]("Tipo de Pedido #"+response.codigo+" criado.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });

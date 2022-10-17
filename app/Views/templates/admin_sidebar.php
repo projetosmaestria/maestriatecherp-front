@@ -120,6 +120,12 @@
 	      </p>
 	    </a>
 	    <ul class="nav nav-treeview">
+	    	<li class="nav-item">
+	        <a href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+	          <i class="far fa-circle nav-icon"></i>
+	          <p>Colaboradores</p>
+	        </a>
+	      </li>	
 	      <li class="nav-item">
 	        <a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_Types") ? 'active' : '' ?>">
 	          <i class="far fa-circle nav-icon"></i>

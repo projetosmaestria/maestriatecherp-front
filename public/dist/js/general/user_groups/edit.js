@@ -21,6 +21,7 @@ $(function () {
     });
     api_put('/grupo_usuario/', $("#id").val(), body).then(response => {
       toastr["success"]("Grupo de usuário #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

@@ -39,6 +39,7 @@ $(function () {
     });
     api_put('/cliente/', $("#id").val(), body).then(response => {
       toastr["success"]("Cliente #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

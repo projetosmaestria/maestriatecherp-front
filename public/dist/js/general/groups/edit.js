@@ -19,6 +19,7 @@ $(function () {
     });
     api_put('/grupo/', $("#id").val(), body).then(response => {
       toastr["success"]("Grupo #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

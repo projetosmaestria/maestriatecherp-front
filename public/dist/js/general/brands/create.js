@@ -14,7 +14,7 @@ $(function () {
     });
     api_post('/marca/', body).then(response => {
       toastr["success"]("Marca #"+response.codigo+" criada.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });

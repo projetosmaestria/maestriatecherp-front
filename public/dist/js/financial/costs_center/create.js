@@ -14,7 +14,7 @@ $(function () {
     });
     api_post('/centro_custo/', body).then(response => {
       toastr["success"]("Centro de Custo #"+response.codigo+" criada.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });

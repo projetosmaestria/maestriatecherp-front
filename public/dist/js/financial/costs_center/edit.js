@@ -19,6 +19,7 @@ $(function () {
     });
     api_put('/centro_custo/', $("#id").val(), body).then(response => {
       toastr["success"]("Centro de Custo #"+$("#id").val()+" editada.", "Sucesso");
+      window.history.back();
     });
   });
 });

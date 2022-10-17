@@ -25,7 +25,7 @@ $(function () {
     });
     api_post('/cliente/', body).then(response => {
       toastr["success"]("Cliente #"+response.codigo+" criado.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });

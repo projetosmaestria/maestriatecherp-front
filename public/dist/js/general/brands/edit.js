@@ -19,6 +19,7 @@ $(function () {
     });
     api_put('/marca/', $("#id").val(), body).then(response => {
       toastr["success"]("Marca #"+$("#id").val()+" editada.", "Sucesso");
+      window.history.back();
     });
   });
 });

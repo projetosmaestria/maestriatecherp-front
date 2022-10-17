@@ -33,6 +33,7 @@ $(function () {
     });
     api_put('/tipo_pedido/', $("#id").val(), body).then(response => {
       toastr["success"]("Tipo de Pedido #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

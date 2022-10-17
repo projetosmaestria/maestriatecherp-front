@@ -14,7 +14,7 @@ $(function () {
     });
     api_post('/categoria/', body).then(response => {
       toastr["success"]("Categoria #"+response.codigo+" criada.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });

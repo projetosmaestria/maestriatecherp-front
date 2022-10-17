@@ -26,6 +26,7 @@ $(function () {
     });
     api_put('/subgrupo/', $("#id").val(), body).then(response => {
       toastr["success"]("Subgrupo #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

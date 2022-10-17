@@ -18,7 +18,7 @@ $(function () {
     });
     api_post('/subgrupo/', body).then(response => {
       toastr["success"]("Subgrupo #"+response.id+" criado.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });

@@ -19,6 +19,7 @@ $(function () {
     });
     api_put('/categoria/', $("#id").val(), body).then(response => {
       toastr["success"]("Categoria #"+$("#id").val()+" editada.", "Sucesso");
+      window.history.back();
     });
   });
 });

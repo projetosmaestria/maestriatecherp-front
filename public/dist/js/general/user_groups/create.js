@@ -14,7 +14,7 @@ $(function () {
     });
     api_post('/grupo_usuario/', body).then(response => {
       toastr["success"]("Grupo de Usuário #"+response.codigo+" criado.", "Sucesso");
-      form.reset();
+      window.history.back();
     });
   });
 });
