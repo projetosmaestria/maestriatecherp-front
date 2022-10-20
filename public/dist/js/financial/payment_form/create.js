@@ -1,0 +1,27 @@
+import { api_post } from "../../helpers/api/post.js";
+
+$(function () {
+  $("input[data-bootstrap-switch]").each(function(){
+    $(this).bootstrapSwitch('state', $(this).prop('checked'));
+  });
+
+  $('form').on('submit', function(e){
+    e.preventDefault();
+    var form = $(this)[0];
+    var body = JSON.stringify({
+      descricao: $('input[name="descricao"]').val(),
+      prazo_medio: $('input[name="prazo_medio"]').val(),
+      acrescimo: $('input[name="acrescimo"]').val(),
+      desconto: $('input[name="desconto"]').val(),
+      num_parcelas: $('input[name="num_parcelas"]').val(),
+      intervalo: $('input[name="intervalo"]').val(),
+      dias_entrada: $('input[name="dias_entrada"]').val(),
+      desc_maximo: $('input[name="desc_maximo"]').val(),
+      ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
+    });
+    api_post('/forma_pagamento/', body).then(response => {
+      toastr["success"]("Forma de Pagamento #"+response.codigo+" criado.", "Sucesso");
+      window.history.back();
+    });
+  });
+});

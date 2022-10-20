@@ -1,0 +1,39 @@
+import { api_get_id } from "../../helpers/api/get_id.js";
+import { api_put } from "../../helpers/api/put.js";
+
+$(function () {
+  api_get_id('/tipo_pagamentos_recebimentos/', $("#id").val()).then(response => {
+    if(response.ativo == 'S') {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+    } else {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+    }
+    $("input[name=descricao]").val(response.descricao);
+    $("input[name=prazo_medio]").val(response.prazo_medio);
+    $("input[name=acrescimo]").val(response.acrescimo);
+    $("input[name=desconto]").val(response.desconto);
+    $("input[name=num_parcelas]").val(response.num_parcelas);
+    $("input[name=intervalo]").val(response.intervalo);
+    $("input[name=dias_entrada]").val(response.dias_entrada);
+    $("input[name=desc_maximo]").val(response.desc_maximo);
+  })
+  $('form').on('submit', function(e){
+    e.preventDefault();
+    var form = $(this)[0];
+    var body = JSON.stringify({
+      nome: $('input[name="nome"]').val(),
+      filial: $('input[name="filial"]').val(),
+      tipo_juros: $('input[name="tipo_juros"]').val(),
+      juros: $('input[name="juros"]').val(),
+      multa: $('input[name="multa"]').val(),
+      dinheiro: $('[name="dinheiro"]').is(":checked") ? 'S' : 'N',
+      cobranca: $('[name="cobranca"]').is(":checked") ? 'S' : 'N',
+      conta: $('input[name="conta"]').val(),
+      ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
+    });
+    api_put('/tipo_recebimentos/', $("#id").val(), body).then(response => {
+      toastr["success"]("Tipo de Pagamento/Recebimento #"+$("#id").val()+" editada.", "Sucesso");
+      window.history.back();
+    });
+  });
+});
