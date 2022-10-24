@@ -118,7 +118,7 @@
                                 </div>
                               </div>
                              <div class="row">
-                               <div class="col-sm-2">
+                               <div class="col-sm-3">
                                  <div class="form-group">
                                    <label for="">Usa Recimento Antecipado<span class="text-danger font-weight-bold"></span></label>
                                    <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
@@ -130,7 +130,7 @@
                                     <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                   </div>
                                </div>
-                               <div class="col-sm-2">
+                               <div class="col-sm-3">
                                  <div class="form-group">
                                    <label for="">Considerar Apenas Dias Úteis <span class="text-danger font-weight-bold"></span></label>
                                    <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
