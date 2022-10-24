@@ -35,7 +35,16 @@
                 <div class="form-group">
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
+                <div class="row"> 
+                  <label for="codigo">Seleciona uma conta titular<span class="text-danger font-weight-bold"></span></label>
+                </div>
                 <div class="row">
+                  <div class="col-sm-2">
+                    <div class="form-group">
+                      <label>&nbsp;</label>
+                      <input type="text" class="form-control" id="codigo" name="codigo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
                   <div class="col-sm-6">
                     <div class="form-group">
                       <label for="nome">Descrição<span class="text-danger font-weight-bold"></span></label>

@@ -31,12 +31,13 @@
 
 	  <?php
 	  	$menu_open = false;
-	  	if($controller == "\App\Controllers\General\Clients")
+	  	if($controller == "\App\Controllers\General\Clients" ||
+	  		$controller == "\App\Controllers\General\Group_Mesh")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
 	    <a href="<?= base_url('clientes') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
-	      <i class="nav-icon fa fa-users"></i>
+	      <i class="nav-icon fas fa-address-book"></i>
 	      <p>
 	      	Clientes
 	      		<i class="right fas fa-angle-left"></i>
@@ -45,8 +46,14 @@
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
 	        <a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Clientes</p>
+	          <i class="fas fa-user-plus nav-icon"></i>
+	          <p>Clientes</p>
+	        </a>
+	      </li>
+	      <li class="nav-item">
+	        <a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_Mesh") ? 'active' : '' ?>">
+	          <i class="fas fa-network-wired nav-icon"></i>
+	          <p>Rede e Grupos</p>
 	        </a>
 	      </li>
 	      <!--<li class="nav-item">
@@ -122,19 +129,19 @@
 	    <ul class="nav nav-treeview">
 	    	<li class="nav-item">
 	        <a href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="fas fa-user-tie nav-icon"></i>
 	          <p>Colaboradores</p>
 	        </a>
 	      </li>	
 	      <li class="nav-item">
 	        <a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_Types") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="fa fa-clipboard nav-icon"></i>
 	          <p>Tipos de Pedido</p>
 	        </a>
 	      </li>
 	      <li class="nav-item">
 	        <a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="fas fa-user-friends nav-icon"></i>
 	          <p>Grupos de Usuário</p>
 	        </a>
 	     </li>
@@ -309,25 +316,25 @@
 	     </li>-->
 	     <li class="nav-item">
 	        <a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="far fa-copyright nav-icon"></i>
 	          <p>Marcas</p>
 	        </a>
 	     </li>
 	     <li class="nav-item">
 	        <a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="fas fa-object-group nav-icon"></i>
 	          <p>Grupos</p>
 	        </a>
 	     </li>
 	     <li class="nav-item">
 	        <a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="fas fa-object-ungroup nav-icon"></i>
 	          <p>Subgrupos</p>
 	        </a>
 	     </li>
 	     <li class="nav-item">
 	        <a href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\Categories") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	          <i class="fas fa-tags nav-icon"></i>
 	          <p>Categorias</p>
 	        </a>
 	     </li>
@@ -476,14 +483,14 @@
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
 	        <a href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Departamentos</p>
+	          <i class="fas fa-pallet nav-icon"></i>
+	          <p>Departamentos</p>
 	        </a>
 	      </li>
 	      <li class="nav-item">
 	        <a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Setores</p>
+	          <i class="fas fa-dolly-flatbed nav-icon"></i>
+	          <p>Setores</p>
 	        </a>
 	      </li>
 	    </ul>
@@ -491,7 +498,9 @@
 
 	  <?php
 	  	$menu_open = false;
-	  	if($controller == "\App\Controllers\Financial\CostsCenter")
+	  	if($controller == "\App\Controllers\Financial\CostsCenter" ||
+	  		$controller == "\App\Controllers\Financial\Financial_Plan" ||
+	  		$controller == "\App\Controllers\Financial\Receipt_Type")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -505,8 +514,24 @@
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
 	        <a href="<?= base_url('financial/costs_center') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\CostsCenter") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Centro de Custo</p>
+	          <i class="fas fa-piggy-bank nav-icon"></i>
+	          <p>Centro de Custo</p>
+	        </a>
+	      </li>
+	    </ul>
+	    <ul class="nav nav-treeview">
+	      <li class="nav-item">
+	        <a href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_Plan") ? 'active' : '' ?>">
+	          <i class="fas fa-chart-line nav-icon"></i>
+	          <p>Plano Financeiro</p>
+	        </a>
+	      </li>
+	    </ul>
+	    <ul class="nav nav-treeview">
+	      <li class="nav-item">
+	        <a href="<?= base_url('financial/receipt_type') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipt_Type") ? 'active' : '' ?>">
+	          <i class="fas fa-donate nav-icon"></i>
+	          <p>Tipo de Pag./Receb.</p>
 	        </a>
 	      </li>
 	    </ul>
@@ -528,8 +553,8 @@
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
 	        <a href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Empresas</p>
+	          <i class="fas fa-building nav-icon"></i>
+	          <p>Empresas</p>
 	        </a>
 	      </li>
 	    </ul>
