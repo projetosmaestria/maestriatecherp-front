@@ -7,12 +7,10 @@
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
-            <div class="modal-body" style="height: 300px;">
+            <div class="modal-body">
 
               <div class="row">
                 <div class="col-xl-12">
-                  <div class="kt-section kt-section--first">
-                    <div class="kt-section__body">
                       
                       <div class="row">
                         <div class="form-group validated col-sm-12 col-lg-12">
@@ -29,31 +27,24 @@
 
                         <div class="form-group col-sm-12 col-lg-6">
                           <label class="col-form-label">Data Inicial</label>
-                          <div class="">
-                            <div class="input-group">
-                              <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
-                              </div>
-                              <input type="text" id="data_inicial" name="data_inicial" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                          <div class="input-group date">
+                            <input type="text" class="form-control" id="data_inicial" name="data_inicial">
+                            <div class="input-group-append">
+                                <div class="input-group-text"><i class="fa fa-calendar"></i></div>
                             </div>
                           </div>
                         </div>
 
                         <div class="form-group col-sm-12 col-lg-6">
                           <label class="col-form-label">Data Final</label>
-                          <div class="">
-                            <div class="input-group">
-                              <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
-                              </div>
-                              <input type="text" id="data_final" name="data_final" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                            <div class="input-group date">
+                            <input type="text" class="form-control" id="data_final" name="data_final">
+                            <div class="input-group-append">
+                                <div class="input-group-text"><i class="fa fa-calendar"></i></div>
                             </div>
                           </div>
                         </div>                    
 
-                      </div>
-                      
-                    </div>
 
                   </div>
                 </div>

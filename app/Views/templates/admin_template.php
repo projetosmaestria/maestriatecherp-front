@@ -18,6 +18,11 @@
   <link rel="stylesheet" href="<?= base_url() ?>/dist/css/styles.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.min.css">
 
+  <link rel="stylesheet" href="/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+  <link rel="stylesheet" href="/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+  <link rel="stylesheet" href="/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+  <link rel="stylesheet" href="/plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css">
+
   <?php
     if(isset($styles))
     {
@@ -116,6 +121,10 @@
 <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
 <script src="<?= base_url() ?>/dist/js/api_config.js"></script>
 <script src="<?= base_url() ?>/dist/js/helpers/utils.js"></script>
+
+<script src="/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
+<script src="/plugins/bootstrap-datepicker/locales/bootstrap-datepicker.pt-BR.min.js"></script>
+
 <?php
   if(isset($scripts_m))
   {

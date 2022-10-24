@@ -9,8 +9,13 @@ function filters(dataTable, endpoint) {
               $("#modalFiltroList").modal('show');
       });
 
-      $('#data_inicial').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' });
-      $('#data_final').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' }); 
+      $('.input-group.date').datepicker({
+            format: "dd/mm/yyyy",
+            todayBtn: "linked",
+            language: "pt-BR",
+            autoclose: true,
+            todayHighlight: true
+      });
 
       $( "#btnBuscar" ).click(function() {
             dataTable.clear().draw();

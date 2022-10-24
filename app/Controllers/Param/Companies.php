@@ -11,9 +11,6 @@ class Companies extends BaseController
 
     public function __construct() {
         $this->styles = [
-            '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
-            '/plugins/datatables-responsive/css/responsive.bootstrap4.min.css',
-            '/plugins/datatables-buttons/css/buttons.bootstrap4.min.css',
             '/plugins/toastr/toastr.min.css'
         ];
 
