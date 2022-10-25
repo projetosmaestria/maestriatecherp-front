@@ -36,7 +36,7 @@
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="row">
-                  <div class="col-sm-3">
+                  <div class="col-sm-2">
                     <div class="form-group">
                       <div class="form-check">
                         <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
@@ -60,12 +60,18 @@
                       </div>
                     </div>
                   </div>
-                  <div class="col-sm-3">
+                  <div class="col-sm-1">
                     <div class="form-group">
                       <div class="form-check">
                         <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
                         <label class="form-check-label" for="acesso">Site</label>
                       </div>
+                    </div>
+                  </div>
+                  <div class="col-sm-2">
+                    <div class="form-group">
+                      <label for="">Finalizadora ECF <span class="text-danger font-weight-bold"></span></label>
+                      <input type="text" class="form-control" id="" name="" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                 </div>
@@ -387,110 +393,262 @@
                               </div>
                             </div>
                           </div>
-                          <div class="tab-pane fade" id="tab_dados" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                            <div class="card-header p-0 border-bottom-0">
-                              <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
-                                <li class="nav-item">
-                                  <a class="nav-link active" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#tab_pag_tarifa" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="true">Pagamento de Tarifas</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-geral-tab" data-toggle="pill" href="#tab_geral" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Geral</a>
-                                </li>
-                              </ul>
-                              <div class="tab-pane fade" id="tab_pag_tarifa" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                <div class="card">  
-                                  <div class="card-body">
-                                    <div class="row">
-                                      <div class="col-sm-6">
-                                        <div class="form-group has-error">
-                                          <label for="setEstoque">Fornecedor <span class="text-danger font-weight-bold">*</span></label>
-                                          <div class="input-group">
-                                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                                            <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                          <div class="tab-pane fade" id="tab_dados" role="tabpanel" aria-labelledby="custom-tabs-four-messages-tab">
+                            <div class="col-12 col-sm-12">
+                              <div class="card card-primary card-outline card-outline-tabs">
+                                <div class="card-header p-0 border-bottom-0">
+                                  <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
+                                    <li class="nav-item">
+                                      <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#custom-tabs-four-home" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Pagamento de Tarifas </a>
+                                    </li>
+                                    <li class="nav-item">
+                                      <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#custom-tabs-four-profile" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Geral</a>
+                                    </li>
+                                  </ul>
+                                </div>
+                                <div class="card-body">
+                                  <div class="tab-content" id="custom-tabs-four-tabContent">
+                                    <div class="tab-pane fade show active" id="custom-tabs-four-home" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
+                                       <div class="row">
+                                        <div class="col-sm-4">
+                                          <div class="form-group">
+                                            <label for="">Fornecedor <span class="text-danger font-weight-bold"></span></label>
+                                            <div class="input-group">
+                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                              <div class="input-group-append">
+                                                <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                              </div>
                                             </div>
                                           </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                        </div>
+                                      </div>
+                                      <div class="row">
+                                        <div class="col-sm-4">
+                                          <div class="form-group">
+                                            <label for="">Plano Financeiro <span class="text-danger font-weight-bold"></span></label>
+                                            <div class="input-group">
+                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                              <div class="input-group-append">
+                                                <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div class="row">
+                                        <div class="col-sm-4">
+                                          <div class="form-group">
+                                            <label for="">Centro de Custo <span class="text-danger font-weight-bold"></span></label>
+                                            <div class="input-group">
+                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                              <div class="input-group-append">
+                                                <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                              </div>
+                                            </div>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
-                                    <div class="row">
-                                      <div class="col-sm-6">
-                                        <div class="form-group has-error">
-                                          <label for="setEstoque">Plano Financeiro <span class="text-danger font-weight-bold">*</span></label>
-                                          <div class="input-group">
-                                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                                            <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                    <div class="tab-pane fade" id="custom-tabs-four-profile" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
+                                       <div class="row">
+                                         <div class="col-sm-4">
+                                          <div class="form-group">
+                                            <label for="estado">Integração com Força de Vendas </label>
+                                            <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                              <option value="">Selecione</option>
+                                              <option value="">SIM</option>
+                                              <option value="">NÃO</option>
+                                            </select>
+                                          </div>
+                                        </div>
+                                       </div>
+                                       <div class="row">
+                                        <div class="col-sm-4">
+                                          <div class="form-group">
+                                            <label for="">Modelo de Impressão no Faturamento <span class="text-danger font-weight-bold"></span></label>
+                                            <div class="input-group">
+                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                              <div class="input-group-append">
+                                                <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                              </div>
                                             </div>
                                           </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
                                         </div>
                                       </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-sm-6">
-                                        <div class="form-group has-error">
-                                          <label for="setEstoque">Centro de Custo <span class="text-danger font-weight-bold">*</span></label>
-                                          <div class="input-group">
-                                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                                            <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                            </div>
+                                      <div class="row">
+                                        <div class="col-sm-3">
+                                          <div class="form-group">
+                                            <label for="">Código Externo<span class="text-danger font-weight-bold"></span></label>
+                                            <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                           </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
-                                </div>  
+                                </div>
+                                <!-- /.card -->
                               </div>
-                              <div class="tab-pane fade" id="tab_geral" role="tabpanel" aria-labelledby="custom-tabs-four-geral-tab">
-                                <div class="card">  
-                                  <div class="card-body">
-                                    <div class="row">
-                                      <div class="col-sm-3">
-                                        <div class="form-group">
-                                          <label for="">Layout de Retorno <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
-                                      <div class="col-sm-6">
-                                        <div class="form-group has-error">
-                                          <label for="setEstoque">Centro de Custo <span class="text-danger font-weight-bold">*</span></label>
-                                          <div class="input-group">
-                                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                                            <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                            </div>
-                                          </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                        </div>
-                                      </div>
-                                      <div class="col-sm-3">
-                                        <div class="form-group">
-                                          <label for="">Layout de Retorno <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
-                                    </div>  
-                                  </div>  
-                                </div>    
-                              </div>      
                             </div>
                           </div>
                           <div class="tab-pane fade" id="tab_parametros" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
                             <div class="row">
-                                <div class="col-sm-6">
-                                  <div class="form-group">
-                                    <label for="">Retorno Ocorrência Código 09 - Baixa <span class="text-danger font-weight-bold"></span></label>
-                                    <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                              <div class="col-sm-4">
+                                <div class="form-group">
+                                  <label for="estado">Retorno Ocorrência Código 09 - Baixa </label>
+                                  <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <option value="">Selecione</option>
+                                    <option value="">ENVIAR PARA CARTÓRIO</option>
+                                    <option value="">MARCAR COMO PEDIDO</option>
+                                    <option value="">EFETUAR A BAIXA</option>
+                                    <option value="">NADA A FAZER</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-12">
+                                <div class="form-group">
+                                  <label for="">Sacador/Avalista<span class="text-danger font-weight-bold"></span></label>
+                                  <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-8">
+                                <div class="form-group">
+                                  <div class="form-check">
+                                    <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                    <label class="form-check-label" for="acesso">Informar Sacador/Avalista Quando Cedente é Pessoa Jurídica</label>
                                   </div>
                                 </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-3">
+                                <div class="form-group">
+                                  <label for="estado">Forma de Pagamento SAT-CFe </label>
+                                  <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <option value="">Selecione</option>
+                                    <option value="">mpDinheiro</option>
+                                    <option value="">mpCheque</option>
+                                    <option value="">mpCartaodeCredito</option>
+                                    <option value="">mpCartaodeDebito</option>
+                                    <option value="">mpCreditoLoja</option>
+                                    <option value="">mpValeAlimentacao</option>
+                                    <option value="">mpValeRefeicao</option>
+                                    <option value="">mpValePresente</option>
+                                    <option value="">mpValeCombustivel</option>
+                                    <option value="">mpOutros</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-4">
+                                <div class="form-group">
+                                  <label for="estado">Retorno Ocorrência Motivo 99 (BB) - Baixa </label>
+                                  <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <option value="">Selecione</option>
+                                    <option value="">EFETUAR A BAIXA</option>
+                                    <option value="">NADA A FAZER</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-4">
+                                <div class="form-group">
+                                  <label for="estado">Descrição do Documento CAIXA</label>
+                                  <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <option value="">Selecione</option>
+                                    <option value="">CORTAR NO INÍCIO</option>
+                                    <option value="">CORTAR NO FIM</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-12">
+                                <label>Negativação Automática:</label>
+                                <div class="card">
+                                  <div class="card-body">
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <div class="form-group">
+                                          <div class="form-check">
+                                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                            <label class="form-check-label" for="acesso">Negativação Automática</label>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <label for="">Dias para Negativação: <span class="text-danger font-weight-bold"></span></label>
+                                      </div>  
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-sm-1">
+                                        <div class="form-group">
+                                          <input type="text" class="form-control" id="" name="" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        </div>
+                                      </div>
+                                    </div>   
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-12">
+                                <label>Conta Vinculada:</label>
+                                <div class="card">
+                                  <div class="card-body">
+                                    <div class="row">
+                                      <div class="col-sm-2">
+                                        <div class="form-group">
+                                          <label for="">Conta Bancária<span class="text-danger font-weight-bold"></span></label>
+                                          <div class="input-group">
+                                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                            <div class="input-group-append">
+                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div class="col-sm-2">
+                                        <div class="form-group">
+                                          <label for=""><span class="text-danger font-weight-bold"></span></label>
+                                        </div>
+                                      </div>
+                                      <div class="col-sm-2">
+                                        <div class="form-group">
+                                          <label for="">Agência<span class="text-danger font-weight-bold"></span></label>
+                                          <input type="text" class="form-control" id="" name="" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        </div>
+                                      </div>
+                                      <div class="col-sm-3">
+                                        <div class="form-group">
+                                          <label for="">Conta <span class="text-danger font-weight-bold"></span></label>
+                                          <input type="text" class="form-control" id="" name="" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-sm-3">
+                                        <div class="form-group">
+                                          <label for="">Código Cedente <span class="text-danger font-weight-bold"></span></label>
+                                          <input type="text" class="form-control" id="" name="" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        </div>
+                                      </div>
+                                    </div>   
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div> 
                         </div>

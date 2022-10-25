@@ -77,8 +77,22 @@
                 <div class="row">
                   <div class="col-sm-8">
                     <div class="form-group">
-                      <label for="">Informe uma Descrição/Nome:</label>
-                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <label for="cod_contabil">Informe o Código Contábil:</label>
+                      <input type="text" class="form-control" id="cod_contabil" name="cod_contabil" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <label for="superior">Nível </label>
+                      <input type="text" class="form-control" id="superior" name="superior" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-8">
+                    <div class="form-group">
+                      <label for="nome">Informe uma Descrição/Nome:</label>
+                      <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-4">
