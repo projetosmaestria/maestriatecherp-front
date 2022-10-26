@@ -112,6 +112,16 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('user_groups/create', 'User_groups::create');
         $routes->get('user_groups/edit/(:num)', 'User_groups::edit/$1');
         $routes->get('user_groups/view/(:num)', 'User_groups::view/$1');
+
+        $routes->get('collaborators', 'Collaborators::index');
+        $routes->get('collaborators/create', 'Collaborators::create');
+        $routes->get('collaborators/edit/(:num)', 'Collaborators::edit/$1');
+        $routes->get('collaborators/view/(:num)', 'Collaborators::view/$1');
+
+        $routes->get('group_mesh', 'Group_mesh::index');
+        $routes->get('group_mesh/create', 'Group_mesh::create');
+        $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');
+        $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
@@ -119,6 +129,21 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('costs_center/create', 'Costs_center::create');
         $routes->get('costs_center/edit/(:num)', 'Costs_center::edit/$1');
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
+
+        $routes->get('financial_plan', 'Financial_plan::index');
+        $routes->get('financial_plan/create', 'Financial_plan::create');
+        $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');
+        $routes->get('financial_plan/view/(:num)', 'Financial_plan::view/$1');
+
+        $routes->get('payment_form', 'Payment_form::index');
+        $routes->get('payment_form/create', 'Payment_form::create');
+        $routes->get('payment_form/edit/(:num)', 'Payment_form::edit/$1');
+        $routes->get('payment_form/view/(:num)', 'Payment_form::view/$1');
+
+        $routes->get('receipt_type', 'Receipt_type::index');
+        $routes->get('receipt_type/create', 'Receipt_type::create');
+        $routes->get('receipt_type/edit/(:num)', 'Receipt_type::edit/$1');
+        $routes->get('receipt_type/view/(:num)', 'Receipt_type::view/$1');
     });
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {
