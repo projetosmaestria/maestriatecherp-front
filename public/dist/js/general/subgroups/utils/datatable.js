@@ -31,6 +31,8 @@ function get_params_modal() {
                         column_to_order = "descricao";
                   if(data.order[0].column == 4)
                         column_to_order = "ativo";
+                  if(data.order[0].column == 5)
+                        column_to_order = "data_cadastro";
 
                   var params_get = { 
                         offset: data.start, 
@@ -45,9 +47,10 @@ function get_params_modal() {
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
+                              obj.push((value.grupo) ? value.grupo.nome : '');
                               obj.push(value.descricao);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              obj.push(formatDate(value.data_cadastro));
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -122,6 +125,8 @@ function get_params_list() {
                         column_to_order = "descricao";
                   if(data.order[0].column == 4)
                         column_to_order = "ativo";
+                  if(data.order[0].column == 5)
+                        column_to_order = "data_cadastro";
 
                   var params_get = { 
                         offset: data.start, 
@@ -129,8 +134,8 @@ function get_params_list() {
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(), 
                         ativo : $("select[name=ativo]").val(), 
-                        data_inicial : $("input[name=data_inicial]").val(), 
-                        data_final : $("input[name=data_final]").val()
+                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
+                        data_final : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   }
 
                   api_get('/subgrupo/', params_get).then(response => {
@@ -143,7 +148,7 @@ function get_params_list() {
                               obj.push((value.grupo) ? value.grupo.nome : '');
                               obj.push(value.descricao);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              obj.push((value.data_cadastro != null) ? formatDate(value.data_cadastro) : '');
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/general/subgroups/view/'+value.id+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+

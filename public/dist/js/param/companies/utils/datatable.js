@@ -54,7 +54,7 @@ function get_params_modal() {
                               obj.push(value.nome_fantasia);
                               obj.push(value.cnpj);
                               obj.push((value.situacao == "A") ? "Ativa" : "Inativa");
-                              obj.push(formatDate(value.data_cadastro));
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -139,8 +139,8 @@ function get_params_list() {
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(), 
                         ativo : $("select[name=ativo]").val(), 
-                        data_inicial : $("input[name=data_inicial]").val(), 
-                        data_final : $("input[name=data_final]").val()
+                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
+                        data_final : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
 
                   api_get('/empresa/', params_get).then(response => {
@@ -153,7 +153,7 @@ function get_params_list() {
                               obj.push(value.nome_fantasia);
                               obj.push(value.cnpj);
                               obj.push((value.situacao == "A") ? "Ativa" : "Inativa");
-                              obj.push(formatDate(value.data_cadastro));
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/param/companies/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   // '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+

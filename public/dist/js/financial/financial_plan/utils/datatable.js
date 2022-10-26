@@ -34,6 +34,8 @@ function get_params_modal() {
                         column_to_order = "tipo_conta";
                   if(data.order[0].column == 4)
                         column_to_order = "ativo";
+                  if(data.order[0].column == 5)
+                        column_to_order = "data_cadastro";
 
                   var params_get = { 
                         offset: data.start, 
@@ -52,7 +54,7 @@ function get_params_modal() {
                               obj.push(value.nome);
                               obj.push((value.tipo_conta == "A") ? "A" : "P");
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              obj.push(formatDate(value.data_cadastro));
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -129,6 +131,8 @@ function get_params_list() {
                         column_to_order = "ativo";
                   if(data.order[0].column == 5)
                         column_to_order = "tipo_conta";
+                  if(data.order[0].column == 6)
+                        column_to_order = "data_cadastro";
                   
                   var params_get = { 
                         offset: data.start, 
@@ -136,8 +140,8 @@ function get_params_list() {
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(), 
                         ativo : $("select[name=ativo]").val(), 
-                        data_inicial : $("input[name=data_inicial]").val(), 
-                        data_final : $("input[name=data_final]").val()
+                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
+                        data_final : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
 
                   api_get('/plano_financeiro/', params_get).then(response => {
@@ -151,6 +155,7 @@ function get_params_list() {
                               obj.push(value.nome);
                               obj.push((value.tipo_conta == "A") ? "A" : "P");
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/financial/financial_plan/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
@@ -186,6 +191,7 @@ function get_html_list() {
                         '<th>Descrição</th>'+
                         '<th>Tipo Conta</th>'+
                         '<th>Ativo</th>'+
+                        '<th>Data Cadastro</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
@@ -212,6 +218,7 @@ function get_html_modal() {
                         '<th>Descrição</th>'+
                         '<th>Tipo Conta</th>'+
                         '<th>Ativo</th>'+
+                        '<th>Data Cadastro</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+
