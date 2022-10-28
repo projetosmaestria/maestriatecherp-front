@@ -168,7 +168,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<table id="datatable-centrocusto" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -194,7 +194,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-centrocusto" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
@@ -238,7 +238,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable").DataTable(params);
+      return $("#datatable-centrocusto").DataTable(params);
 };
 
 export { datatable_html, datatable };

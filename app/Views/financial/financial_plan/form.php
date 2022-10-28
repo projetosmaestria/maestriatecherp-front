@@ -160,21 +160,21 @@
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-sm-12">
-                    <div class="card">
+                  <div class="col-12 col-sm-12">
+                    <div class="card card-primary card-outline card-outline-tabs">
                       <div class="card-header p-0 border-bottom-0">
                         <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
                           <li class="nav-item">
-                            <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#tab_plan_contab" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Plano Contábil Receita Federal</a>
+                            <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#plano_contabil" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Plano Contábil Receita Federal</a>
                           </li>
                           <li class="nav-item">
-                            <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#tab_contab" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Contabilidade</a>
+                            <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#contabilidade" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Contabilidade</a>
                           </li>
                         </ul>
                       </div>
                       <div class="card-body">
                         <div class="tab-content" id="custom-tabs-four-tabContent">
-                          <div class="tab-pane fade show active" id="tab_plan_contab" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
+                          <div class="tab-pane fade show active" id="plano_contabil" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
                             <label for="">Conta Contábil Receita Federal: </label>
                             <div class="row">
                               <div class="col-sm-2">
@@ -204,9 +204,9 @@
                                   <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                 </div>
                               </div>
-                            </div>                     
+                            </div> 
                           </div>
-                          <div class="tab-pane fade" id="tab_contab" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
+                          <div class="tab-pane fade" id="contabilidade" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
                             <div class="row">
                               <div class="col-sm-12">
                                 <label for="">Conta Contábil: </label>
@@ -249,6 +249,7 @@
                           </div>
                         </div>
                       </div>
+                      <!-- /.card -->
                     </div>
                   </div>
                 </div>

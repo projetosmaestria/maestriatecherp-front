@@ -183,12 +183,12 @@ function get_params_list() {
                               obj.push((value.dinheiro == "S") ? "Sim" : "Não");
                               obj.push((value.cobranca == "S") ? "Sim" : "Não");
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/financial/payment_receipt_type/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<a href="'+base_url+'/financial/receipt_type/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/financial/payment_receipt_type/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/financial/receipt_type/edit/'+value.codigo+'">Editar</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);
@@ -228,11 +228,11 @@ function get_html_list() {
 }
 
 function get_html_modal() {
-      return '<div class="modal fade" id="modal-dt-payment_form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
+      return '<div class="modal fade" id="modal-dt-receipt_type" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
-              '<h5 class="modal-title">Centro de Custo</h5>'+
+              '<h5 class="modal-title">Tipo de Recebimento</h5>'+
               '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                 '<span aria-hidden="true">&times;</span>'+
               '</button>'+

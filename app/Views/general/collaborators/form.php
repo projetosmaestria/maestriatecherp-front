@@ -224,15 +224,15 @@
                               Centro de Custo <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
-                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                              <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                  <i class="fa fa-search"></i>
+                            <input type="hidden" name="centrocusto_id" value="">
+                            <input type="search" class="form-control" id="centrocusto" name="centrocusto" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-default" onclick="getCentroCusto()">
+                                    <i class="fa fa-search"></i>
                                 </button>
-                              </div>
+                            </div>
                           </div>
-                              <div class="invalid-feedback">Por favor preencha o campo!</div>
+                          <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>
                       <div class="col-sm-2">
@@ -636,125 +636,132 @@
                   <div class="tab-pane" id="tab_6">
                     
                     <div class="row">
-                        <div class="col-sm-12">
-                          <div class="card">
-                            <div class="card-header p-0 border-bottom-0">
-                              <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
-                                <li class="nav-item">
-                                  <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#tab_precode" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Precode</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#tab_mercos" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Mercos</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-messages-tab" data-toggle="pill" href="#tab_virtuemart" role="tab" aria-controls="custom-tabs-four-messages" aria-selected="false">VirtueMart</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_wapstore" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Wapstore</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_skyhub" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Skyhub</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_integracommerce" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Integra Commerce</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_tray" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Tray</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_traycorp" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">TrayCorp</a>
-                                </li>
-                                <li class="nav-item">
-                                  <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_powerbi" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Power BI</a>
-                                </li>
-                              </ul>
-                            </div>
-                            <div class="card-body">
-                              <div class="tab-content" id="custom-tabs-four-tabContent">
-                                <div class="tab-pane fade show active" id="tab_precode" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
-                                    <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código Precode <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      
+                      <div class="col-12 col-sm-12">
+                        <div class="card card-primary card-outline card-outline-tabs">
+                          <div class="card-header p-0 border-bottom-0">
+                            <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
+                              <li class="nav-item">
+                                <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#tab_precode" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Precode</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#tab_mercos" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Mercos</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-messages-tab" data-toggle="pill" href="#tab_virtuemart" role="tab" aria-controls="custom-tabs-four-messages" aria-selected="false">VirtueMart</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_wapstore" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Wapstore</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_skyhub" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Skyhub</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_integracommerce" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Integra Commerce</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_tray" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Tray</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_traycorp" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">TrayCorp</a>
+                              </li>
+                              <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_powerbi" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Power BI</a>
+                              </li>
+                            </ul>
+                          </div>
+                          <div class="card-body">
+                            <div class="tab-content" id="custom-tabs-four-tabContent">
+                              <div class="tab-pane fade show active" id="tab_precode" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código Precode <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group has-error">
+                                      <label for="setEstoque">Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
+                                      <div class="input-group">
+                                        <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                        <div class="input-group-append">
+                                          <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                         </div>
                                       </div>
+                                      <div class="invalid-feedback">Por favor preencha o campo!</div>
                                     </div>
-                                    <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group has-error">
-                                          <label for="setEstoque">Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
-                                            <div class="input-group">
-                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                                              <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
+                                  </div>
+                                </div>
+                                <div class="row">
+                                  <div class="col-sm-12">
+                                    <label for="">Filial <span class="text-danger font-weight-bold"></span></label>
+                                    <div class="card">
+                                      <div class="card-body">
+                                        <div class="row">
+                                          <div class="col-sm-4">
+                                            <div class="form-group has-error">
+                                              <div class="input-group">
+                                                <input type="hidden" name="filial_id" value="">
+                                                <input type="search" class="form-control" id="filial" name="filial" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                <div class="input-group-append">
+                                                  <button type="button" class="btn btn-default" onclick="getFilial()">
+                                                    <i class="fa fa-search"></i>
+                                                  </button>
+                                                </div>
                                               </div>
+                                              <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                          </div>
                                         </div>
-                                      </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-sm-12">
-                                        <label for="">Filial <span class="text-danger font-weight-bold"></span></label>
-                                        <div class="card">
-                                          <div class="card-body">
-                                            <div class="row">
-                                              <div class="col-sm-12">
-                                                <div class="form-group">
-                                                  <select id="tipo" name="tipo" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                    <option value="">Selecione</option>
-                                                    
-                                                  </select>
-                                                </div>
-                                              </div>
-                                            </div>
-                                            <div class="row">
-                                              <div class="col-sm-6">
-                                                <div class="form-group">
-                                                  <div class="form-check">
-                                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="">
-                                                    <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
-                                                  </div>
-                                                </div>
+                                        <div class="row">
+                                          <div class="col-sm-6">
+                                            <div class="form-group">
+                                              <div class="form-check">
+                                                <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="">
+                                                <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
                                               </div>
                                             </div>
                                           </div>
                                         </div>
                                       </div>
-                                    </div>                            
-                                 </div>
-                                <div class="tab-pane fade" id="tab_mercos" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código Mercos <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_mercos" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código Mercos <span class="text-danger font-weight-bold"></span></label>
+                                    <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="row">
+                                  <div class="col-sm-12">
+                                    <label for="">Setores de Estoque X Tipo Pedido: <span class="text-danger font-weight-bold">*</span></label>
+                                    <div class="card">
+                                      <div class="card-body">
+                                        <table id="datatable" class="table table-striped" style="cursor:pointer">
+                                          <thead>
+                                            <tr>
+                                              <th>Item</th>
+                                              <th>Setor</th>
+                                              <th>Descrição</th>
+                                              <th>Tipo Pedido</th>
+                                              <th>Descrição</th>
+                                            </tr>
+                                          </thead>
+                                        </table>
                                       </div>
-                                  </div>
-                                  <div class="row">
-                                    <div class="col-sm-12">
-                                      <label for="">Setores de Estoque X Tipo Pedido: <span class="text-danger font-weight-bold">*</span></label>
-                                      <div class="card">
-                                        <div class="card-body">
-                                          <table id="datatable" class="table table-striped" style="cursor:pointer">
-                                            <thead>
-                                              <tr>
-                                                <th>Item</th>
-                                                <th>Setor</th>
-                                                <th>Descrição</th>
-                                                <th>Tipo Pedido</th>
-                                                <th>Descrição</th>
-                                              </tr>
-                                            </thead>
-                                          </table>
-                                        </div>
-                                      </div> 
                                     </div> 
-                                  </div>
-                                  <div class="row">
+                                  </div> 
+                                </div>
+                                <div class="row">
                                     <div class="col-sm-1">
                                       <div class="form-group">
                                         <label for="">Item <span class="text-danger font-weight-bold"></span></label>
@@ -788,108 +795,110 @@
                                       </div>
                                     </div> 
                                   </div>
-                                </div>
-                                <div class="tab-pane fade" id="tab_virtuemart" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código VirtueMart <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_virtuemart" role="tabpanel" aria-labelledby="custom-tabs-four-messages-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código VirtueMart <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
                                   </div>
                                 </div>
-                                <div class="tab-pane fade" id="tab_wapstore" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código WapStore <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_wapstore" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código WapStore <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
                                   </div>
                                 </div>
-                                <div class="tab-pane fade" id="tab_skyhub" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código Skyhub <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                              </div>
+                              <div class="tab-pane fade" id="tab_skyhub" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código Skyhub <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="row">
+                                  <div class="col-sm-3">
+                                    <div class="form-group has-error">
+                                      <label for="setEstoque">Tipo de Recebimento/Pagamento <span class="text-danger font-weight-bold">*</span></label>
+                                      <div class="input-group">
+                                        <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                        <div class="input-group-append">
+                                          <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                         </div>
                                       </div>
-                                  </div>
-                                  <div class="row">
-                                    <div class="col-sm-3">
-                                      <div class="form-group has-error">
-                                          <label for="setEstoque">Tipo de Recebimento/Pagamento <span class="text-danger font-weight-bold">*</span></label>
-                                            <div class="input-group">
-                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
-                                              <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                              </div>
-                                            </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                      </div>
-                                    </div> 
-                                  </div>
-                                  <div class="row">
-                                    <div class="col-sm-6">
-                                      <div class="form-group">
-                                          <div class="form-check">
-                                            <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="">
-                                            <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
-                                          </div>
+                                      <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                    </div>
+                                  </div> 
+                                </div>
+                                <div class="row">
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <div class="form-check">
+                                        <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="">
+                                        <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
                                       </div>
                                     </div>
                                   </div>
                                 </div>
-                                <div class="tab-pane fade" id="tab_integracommerce" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código Integra Commerce <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_integracommerce" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código Integra Commerce <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
                                   </div>
                                 </div>
-                                <div class="tab-pane fade" id="tab_tray" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código Tray <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_tray" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código Tray <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
                                   </div>
                                 </div>
-                                <div class="tab-pane fade" id="tab_traycorp" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          <label for="">Código TrayCorp <span class="text-danger font-weight-bold"></span></label>
-                                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_traycorp" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                <div class="row">
+                                  <div class="col-sm-2">
+                                    <div class="form-group">
+                                      <label for="">Código TrayCorp <span class="text-danger font-weight-bold"></span></label>
+                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    </div>
                                   </div>
                                 </div>
-                                <div class="tab-pane fade" id="tab_powerbi" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                  <div class="row">
-                                      <div class="col-sm-6">
-                                      <div class="form-group">
-                                          <div class="form-check">
-                                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
-                                            <label class="form-check-label" for="acesso">Considerar Pedidos de Venda</label>
-                                          </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab_powerbi" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                <div class="row">
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <div class="form-check">
+                                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                        <label class="form-check-label" for="acesso">Considerar Pedidos de Venda</label>
                                       </div>
                                     </div>
                                   </div>
-                                </div>  
+                                </div>
                               </div>
                             </div>
+                          </div>
+                          <!-- /.card -->
                         </div>
                       </div>
+
                     </div>
 
                   </div>

@@ -62,7 +62,7 @@
       <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user-circle"></i> <?= @session()->get('user_data')['nome'] ?></a>
         <div class="dropdown-menu">
-          <a class="dropdown-item" href="<?= base_url('users/profile') ?>">Profile</a>
+          <a class="dropdown-item" href="<?= base_url('users/profile') ?>">Perfil</a>
           <a class="dropdown-item" href="<?= base_url('auth/logout') ?>">Sair</a>
         </div>
       </li>

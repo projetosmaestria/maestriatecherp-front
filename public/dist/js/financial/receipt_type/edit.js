@@ -1,3 +1,4 @@
+import { datatable_html, datatable } from "../costs_center/utils/datatable.js";
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { api_put } from "../../helpers/api/put.js";
 
@@ -21,6 +22,7 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
+      cod_centrocusto: $('input[name="centrocusto_id"]').val(),
       nome: $('input[name="nome"]').val(),
       filial: $('input[name="filial"]').val(),
       tipo_juros: $('input[name="tipo_juros"]').val(),
@@ -37,3 +39,21 @@ $(function () {
     });
   });
 });
+
+$( "#centrocusto" ).focus(function() {
+      getCentroCusto();
+});
+
+function getCentroCusto() {
+      $( "#modal-dt-costs_center" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-centrocusto' ) ) {
+            var dt_centrocusto = datatable(true);
+      }
+
+      $('#modal-dt-costs_center').find('#datatable-centrocusto tbody').on('click', 'tr', function () {
+            $("input[name='centrocusto_id']").val(dt_centrocusto.row( this ).data()[0]);
+            $("input[name='centrocusto']").val(dt_centrocusto.row( this ).data()[0] + " - " + dt_centrocusto.row( this ).data()[1]);
+            $( "#modal-dt-costs_center" ).modal( "hide" );
+      });
+}

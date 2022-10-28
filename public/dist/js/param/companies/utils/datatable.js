@@ -92,6 +92,7 @@ function get_params_list() {
                   { "responsivePriority": 5, "targets": 4 },
                   { "responsivePriority": 6, "targets": 5 },
                   { "responsivePriority": 7, "targets": 6 },
+                  { "responsivePriority": 8, "targets": 7 },
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -123,14 +124,16 @@ function get_params_list() {
                   if(data.order[0].column == 0)
                         column_to_order = "codigo";
                   if(data.order[0].column == 1)
-                        column_to_order = "razao_social";
-                  if(data.order[0].column == 2)
-                        column_to_order = "nome_fantasia";
+                        column_to_order = "codigo";
                   if(data.order[0].column == 3)
-                        column_to_order = "cnpj";
+                        column_to_order = "razao_social";
                   if(data.order[0].column == 4)
-                        column_to_order = "situacao";
+                        column_to_order = "nome_fantasia";
                   if(data.order[0].column == 5)
+                        column_to_order = "cnpj";
+                  if(data.order[0].column == 6)
+                        column_to_order = "situacao";
+                  if(data.order[0].column == 7)
                         column_to_order = "data_cadastro";
                   
                   var params_get = { 
@@ -148,6 +151,7 @@ function get_params_list() {
                         
                         $.each(response.data, function (index, value) {
                               let obj = [];
+                              obj.push(value.codigo);
                               obj.push(value.codigo);
                               obj.push(value.razao_social);
                               obj.push(value.nome_fantasia);
@@ -184,6 +188,7 @@ function get_html_list() {
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
+                        '<th>Cód</th>'+
                         '<th>Razão Social</th>'+
                         '<th>Nome Fantasia</th>'+
                         '<th>CNPJ</th>'+

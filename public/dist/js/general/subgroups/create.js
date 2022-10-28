@@ -30,11 +30,11 @@ $( "#grupo" ).focus(function() {
 function getGrupo() {
       $( "#modal-dt-groups" ).modal( "show" );
 
-      if ( ! $.fn.DataTable.isDataTable( '#datatable' ) ) {
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-group' ) ) {
             var dt_grupo = datatable(true);
       }
 
-      $('#modal-dt-groups').find('#datatable tbody').on('click', 'tr', function () {
+      $('#modal-dt-groups').find('#datatable-group tbody').on('click', 'tr', function () {
             $("input[name='grupo_id']").val(dt_grupo.row( this ).data()[0]);
             $("input[name='grupo']").val(dt_grupo.row( this ).data()[0] + " - " + dt_grupo.row( this ).data()[1]);
             $( "#modal-dt-groups" ).modal( "hide" );
