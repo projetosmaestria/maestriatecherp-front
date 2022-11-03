@@ -21,6 +21,7 @@ $(function () {
     });
     api_put('/departamento/', $("#id").val(), body).then(response => {
       toastr["success"]("Departamento #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

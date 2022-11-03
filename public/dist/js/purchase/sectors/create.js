@@ -22,6 +22,7 @@ $(function () {
     api_post('/setor/', body).then(response => {
       toastr["success"]("Setor #"+response.codigo+" criado.", "Sucesso");
       form.reset();
+      window.history.back();
     });
   });
 });

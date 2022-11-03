@@ -36,16 +36,6 @@
                   <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="row">
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <div class="form-check">
-                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
-                        <label class="form-check-label" for="acesso">Site</label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
                   <div class="col-sm-12">
                     <div class="form-group">
                       <label for="descricao">Descrição<span class="text-danger font-weight-bold"></span></label>

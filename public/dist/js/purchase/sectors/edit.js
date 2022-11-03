@@ -44,6 +44,7 @@ $(function () {
     });
     api_put('/setor/', $("#id").val(), body).then(response => {
       toastr["success"]("Setor #"+$("#id").val()+" editado.", "Sucesso");
+      window.history.back();
     });
   });
 });

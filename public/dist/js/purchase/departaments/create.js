@@ -15,6 +15,7 @@ $(function () {
     api_post('/departamento/', body).then(response => {
       toastr["success"]("Departamento #"+response.codigo+" criado.", "Sucesso");
       form.reset();
+      window.history.back();
     });
   });
 });

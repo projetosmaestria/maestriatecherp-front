@@ -7,7 +7,14 @@ function filters(dataTable, endpoint) {
           var keyCode = e.keyCode || e.which;
           if(keyCode == 119)
               $("#modalFiltroList").modal('show');
+        if(keyCode == 13)
+                $("#btnBuscar").click();
       });
+
+      $('#modalFiltroList').on('shown.bs.modal', function (e) {
+            $('input[name="qtxt"]').focus();
+            console.log('teste');
+      })
 
       $('.input-group.date').datepicker({
             format: "dd/mm/yyyy",
