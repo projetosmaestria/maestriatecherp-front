@@ -25,3 +25,50 @@ $(function () {
     });
   });
 });
+
+const const_num_parcelas = $('input[name="num_parcelas"]');
+
+const const_dias = $('input[name="dias_entrada"]');
+
+const const_intervalo = $('input[name="intervalo"]');
+
+const const_descricao = $('input[name="descricao"]');
+
+$(".descricao_valor").change(function(e){
+    let num_parcelas = parseInt(const_num_parcelas.val());
+    let descricao = [];
+
+    let dias = 0;
+    
+
+    dias = parseInt(const_dias.val());
+
+    if (dias == ""){
+      descricao.push('ENTRADA');
+    } else {
+      descricao.push(dias);
+    }
+
+    num_parcelas --;
+
+    let intervalo = parseInt(const_intervalo.val());
+    for(let i = 0; i < num_parcelas; i++){
+      dias += intervalo;
+      descricao.push(dias);
+    }
+    
+    console.log(descricao)
+
+    const_descricao.val(descricao.join('/')+' DIAS');
+
+});
+
+$('input[name="num_parcelas"]').change(function(e){
+
+  if (const_num_parcelas.val() == 0 || const_num_parcelas.val() == "") {
+    const_descricao.val('A VISTA');
+    const_dias.val(0);
+    const_intervalo.val(0);
+  }
+
+});

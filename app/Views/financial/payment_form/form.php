@@ -39,7 +39,7 @@
                   <div class="col-sm-12">
                     <div class="form-group">
                       <label for="descricao">Descrição<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="descricao" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="text" class="form-control" id="descricao" name="descricao" value="A VISTA" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                 </div>
@@ -47,43 +47,43 @@
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="num_parcelas">Qtde. de parc.<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="num_parcelas" name="num_parcelas" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control descricao_valor" id="num_parcelas" name="num_parcelas" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="dias_entrada">Dias Primeira Parc.<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="dias_entrada" name="dias_entrada" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control descricao_valor" id="dias_entrada" name="dias_entrada" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="intervalo">Interv. Entre Parc.<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="intervalo" name="intervalo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control descricao_valor" id="intervalo" name="intervalo" value="0" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="prazo_medio">Prazo Médio<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="prazo_medio" name="prazo_medio" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control" id="prazo_medio" name="prazo_medio" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="acrescimo">% de Acréscimo<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="acrescimo" name="acrescimo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control" id="acrescimo" name="acrescimo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="desconto">% de Desconto<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="desconto" name="desconto" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control" id="desconto" name="desconto" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-3">
                     <div class="form-group">
                       <label for="desc_maximo">% Máximo de Desconto Adic.<span class="text-danger font-weight-bold"></span></label>
-                      <input type="text" class="form-control" id="desc_maximo" name="desc_maximo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control" id="desc_maximo" name="desc_maximo" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                 </div>
@@ -95,9 +95,10 @@
                         <table id="datatable" class="table table-striped" style="cursor:pointer">
                           <thead>
                             <tr>
-                              <th>Item</th>
+                              <th>Empresa</th>
                               <th>Código</th>
                               <th>Nome</th>
+                              <th>Taxas</th>
                             </tr>
                           </thead>
                         </table>

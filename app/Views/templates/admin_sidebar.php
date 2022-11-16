@@ -117,7 +117,8 @@
 	  	if($controller == "\App\Controllers\General\Order_types" || 
 	  		$controller == "\App\Controllers\General\Collaborators" || 
 	  		$controller == "\App\Controllers\General\Order_types" ||
-	  		$controller == "\App\Controllers\General\User_groups")
+	  		$controller == "\App\Controllers\General\User_groups" ||
+	  		$controller == "\App\Controllers\General\Tax_class")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -145,6 +146,12 @@
 	        <a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
 	          <i class="fas fa-user-friends nav-icon"></i>
 	          <p>Grupos de Usuário</p>
+	        </a>
+	     </li>
+	     <li class="nav-item">
+	        <a href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
+	          <i class="fas fa-file-invoice-dollar nav-icon"></i>
+	          <p>Classificação Fiscal</p>
 	        </a>
 	     </li>
 
@@ -543,7 +550,7 @@
 	    <ul class="nav nav-treeview">
 	      <li class="nav-item">
 	        <a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
-	          <i class="fas fa-file-invoice-dollar nav-icon"></i>
+	          <i class="fas fa-money-check-alt nav-icon"></i>
 	          <p>Forma de Pagamento</p>
 	        </a>
 	      </li>
