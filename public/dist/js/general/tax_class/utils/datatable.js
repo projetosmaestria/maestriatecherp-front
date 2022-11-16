@@ -17,7 +17,7 @@ function get_params_modal() {
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
-                  { "responsivePriority": 4, "targets": 3 },
+                  { "responsivePriority": 4, "targets": 3 }
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -103,7 +103,7 @@ function get_params_list() {
                   {
                         extend: 'pdfHtml5',
                         exportOptions: {
-                          columns: [':visible:not(:eq(0), :eq(-1))']
+                              columns: [':visible:not(:eq(0), :eq(-1))']
                         }
                   }
             ],
@@ -121,13 +121,15 @@ function get_params_list() {
                         column_to_order = "ex";
                   if(data.order[0].column == 4)
                         column_to_order = "descricao";
-
+                  
                   var params_get = { 
-                        // offset: data.start, 
-                        //limit: data.length, 
-                        //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                        offset: data.start, 
+                        limit: data.length, 
+                        ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         //texto : $("input[name=qtxt]").val(), 
                         //ativo : $("select[name=ativo]").val(), 
+                        //data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
+                        //data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
 
                   api_get('/class_fiscal/', params_get).then(response => {
@@ -141,12 +143,12 @@ function get_params_list() {
                               obj.push(value.ex);
                               obj.push(value.descricao);
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/tax_class/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                                  // '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                                  //  '<span class="sr-only">Toggle Dropdown</span>'+
-                                  //'</button>'+
+                                  '<a href="'+base_url+'/general/groups/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                                    '<span class="sr-only">Toggle Dropdown</span>'+
+                                  '</button>'+
                                   //'<div class="dropdown-menu" role="menu" style="">'+
-                                   // '<a class="dropdown-item" href="'+base_url+'/general/tax_class/edit/'+value.codigo+'">Editar</a>'+
+                                   // '<a class="dropdown-item" href="'+base_url+'/general/groups/edit/'+value.codigo+'">Editar</a>'+
                                   //'</div>'+
                                 '</div>');
                               objs.push(obj);
@@ -166,13 +168,13 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<table id="datatable-group" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
                         '<th>Cód.</th>'+
                         '<th>N.C.M.</th>'+
-                        '<th>EX.</th>'+
+                        '<th>EX</th>'+
                         '<th>Descrição</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
@@ -186,19 +188,19 @@ function get_html_modal() {
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
-              '<h5 class="modal-title">Grupos de Usuário</h5>'+
+              '<h5 class="modal-title">Grupos</h5>'+
               '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                 '<span aria-hidden="true">&times;</span>'+
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-group" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
                         '<th>N.C.M.</th>'+
                         '<th>EX.</th>'+
-                        '<th>Descricação</th>'+
+                        '<th>Descrição</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+
@@ -236,7 +238,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable").DataTable(params);
+      return $("#datatable-group").DataTable(params);
 };
 
 export { datatable_html, datatable };

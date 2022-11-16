@@ -91,16 +91,16 @@
           <label for="codigo" class="form-check-label">Código</label>
         </div>
         <div class="form-check">
-          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-          <label for="descricao" class="form-check-label">Descricação</label>
+          <input id="ncm" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+          <label for="ncm" class="form-check-label">N.C.M.</label>
         </div>
         <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-          <label for="ativo" class="form-check-label">Ativo</label>
+          <input id="ex" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <label for="ex" class="form-check-label">EX.</label>
         </div>
         <div class="form-check">
-          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-          <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
+          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+          <label for="descricao" class="form-check-label">Descrição</label>
         </div>
       </div>
     </div>
