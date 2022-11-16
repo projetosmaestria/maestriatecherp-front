@@ -143,10 +143,10 @@ function get_params_list() {
                               obj.push(value.ex);
                               obj.push(value.descricao);
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/groups/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                                    '<span class="sr-only">Toggle Dropdown</span>'+
-                                  '</button>'+
+                                  '<a href="'+base_url+'/general/tax_class/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  //'<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                                    //'<span class="sr-only">Toggle Dropdown</span>'+
+                                  //'</button>'+
                                   //'<div class="dropdown-menu" role="menu" style="">'+
                                    // '<a class="dropdown-item" href="'+base_url+'/general/groups/edit/'+value.codigo+'">Editar</a>'+
                                   //'</div>'+
