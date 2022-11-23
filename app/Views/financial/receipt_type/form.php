@@ -60,14 +60,6 @@
                       </div>
                     </div>
                   </div>
-                  <div class="col-sm-1">
-                    <div class="form-group">
-                      <div class="form-check">
-                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
-                        <label class="form-check-label" for="acesso">Site</label>
-                      </div>
-                    </div>
-                  </div>
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="">Finalizadora ECF <span class="text-danger font-weight-bold"></span></label>

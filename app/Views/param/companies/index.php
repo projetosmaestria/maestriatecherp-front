@@ -86,23 +86,27 @@
     <div class="row">
       <div class="form-group">
         <div class="form-check">
-          <input id="razao_social" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+          <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+          <label for="codigo" class="form-check-label">Código</label>
+        </div>
+        <div class="form-check">
+          <input id="razao_social" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
           <label for="razao_social" class="form-check-label">Razão Social</label>
         </div>
         <div class="form-check">
-          <input id="nome_fantasia" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+          <input id="nome_fantasia" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
           <label for="nome_fantasia" class="form-check-label">Nome Fantasia</label>
         </div>
         <div class="form-check">
-          <input id="cnpj" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <input id="cnpj" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="cnpj" class="form-check-label">CNPJ</label>
         </div>
         <div class="form-check">
-          <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+          <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
           <label for="situacao" class="form-check-label">Situação</label>
         </div>
         <div class="form-check">
-          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
           <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
         </div>
       </div>
