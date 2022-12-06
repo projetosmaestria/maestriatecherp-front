@@ -7,6 +7,7 @@ function findLocation(cep){
     dataType: 'json',
     success: function (result) {
       $('#logradouro').val(result.logradouro);
+      $('#endereco').val(result.logradouro);
       $('#bairro').val(result.bairro);
       $('#complemento').val(result.complemento);
       $('#cidade').val(result.localidade);
@@ -31,3 +32,14 @@ $(document).ready(function() {
       $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
   });
 });
+
+function findCNPJ(cnpj){
+  cnpj = cnpj.replaca('-', '');
+
+  $.ajax({
+    url: 'https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp',
+    method: 'get',
+    dataType: 'json',
+
+  })
+}

@@ -87,7 +87,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="row">
+                <!-- <div class="row"> 
                   <div class="col-sm-12">
                     <label for="endereco">Taxas de acordo com o Tipo de Pagamento/Recebimento: </label>
                     <div class="card">
@@ -105,7 +105,7 @@
                       </div>
                     </div>    
                   </div>
-                </div>
+                </div> -->
               </div>
               <div class="card-footer">
                 <?php if($method == "create" || $method == "edit"): ?>

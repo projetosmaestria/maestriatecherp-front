@@ -13,7 +13,6 @@ function filters(dataTable, endpoint) {
 
       $('#modalFiltroList').on('shown.bs.modal', function (e) {
             $('input[name="qtxt"]').focus();
-            console.log('teste');
       })
 
       $('.input-group.date').datepicker({

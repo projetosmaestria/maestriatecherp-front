@@ -78,9 +78,9 @@
                       <div class="col-sm-3">
                         <label for="cpf">C.P.F./C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
                         <div class="input-group">
-                            <input type="text" class="form-control" id="cpf" name="cpf" placeholder="" value="">
+                            <input type="text" class="form-control" id="cpf" name="cpf" placeholder="" value="" >
                             <div class="input-group-append">
-                                <button type="submit" class="btn btn-default">
+                                <button type="submit" class="btn btn-default" required>
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
@@ -134,7 +134,7 @@
                       <div class="col-sm-10">
                         <div class="form-group">
                           <label for="endereco">Logradouro <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="enedreco" name="endereco" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="endereco" name="endereco" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>

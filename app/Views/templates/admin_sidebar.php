@@ -56,60 +56,6 @@
 	          <p>Rede e Grupos</p>
 	        </a>
 	      </li>
-	      <!--<li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Prospectados</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Redes e Grupos</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Regiões</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Sub-Regiões</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Atividades e Profissões</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Aniversariantes</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Posição do cliente</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Alterações Dinâmicas</p>
-	        </a>
-	      </li>
-	      <li class="nav-item">
-	        <a href="<?= base_url('client') ?>" class="nav-link <?= ($controller == "\App\Controllers\CostsCenter" && $method == "create") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Regras de Comissões</p>
-	        </a>
-	      </li>-->
 	    </ul>
 	  </li>
 	  <?php
@@ -277,6 +223,7 @@
 	  	if($controller == "\App\Controllers\General\Groups" || 
 	  		$controller == "\App\Controllers\General\Subgroups" ||
 	  		$controller == "\App\Controllers\General\Categories" ||
+	  		$controller == "\App\Controllers\General\Unit_measurement" ||
 	  		$controller == "\App\Controllers\General\Brands")
 	  		$menu_open = true;
 	  ?>
@@ -289,42 +236,6 @@
 	      </p>
 	    </a>
 	    <ul class="nav nav-treeview">
-	     <!--<li class="nav-item">
-	        <a href="<?= base_url('products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "index") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Listar Produtos</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Cadastro Massivo</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Grades</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Padronizados</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Características</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Características de Grade</p>
-	        </a>
-	     </li>-->
 	     <li class="nav-item">
 	        <a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
 	          <i class="far fa-copyright nav-icon"></i>
@@ -349,107 +260,12 @@
 	          <p>Categorias</p>
 	        </a>
 	     </li>
-	     <!--<li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
+	     <li class="nav-item">
+	        <a href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
+	          <i class="fas fa-ruler-combined nav-icon"></i>
 	          <p>Unidade de Medida</p>
 	        </a>
 	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Etiquetas</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Cores</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Família de Cores</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Gêneros</p>
-	        </a>
-	     </li><li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Garantia</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Variação</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Estilo</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Lavagem</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Material</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Tamanho</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Decote</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Tipo de Lavagem</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Tecido</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Cor de Armação</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Cor Secundária dos Braços</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('products/mass') ?>" class="nav-link <?= ($controller == "\App\Controllers\Products" && $method == "mass") ? 'active' : '' ?>">
-	          <i class="far fa-circle nav-icon"></i>
-	          <p>Material Adicional</p>
-	        </a>
-	     </li>-->
 	    </ul>
 	  </li>
 

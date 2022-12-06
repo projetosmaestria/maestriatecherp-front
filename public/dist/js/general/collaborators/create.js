@@ -25,7 +25,7 @@ $(function () {
       tipo: $('[name="tipo"]').is(":checked") ? 'V' : 'F',
       data_nasc: $('input[name="data_nasc"]').val(),
       cidade: $('input[name="cidade"]').val(),
-      estado: $('input[name="estado"]').val(),
+      estado: $('select[name="estado"]').val(),
       email: $('input[name="email"]').val(),
       complemento: $('input[name="complemento"]').val(),
       data_ativacao: $('input[name="data_ativacao"]').val(),

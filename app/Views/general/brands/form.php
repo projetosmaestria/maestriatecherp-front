@@ -11,7 +11,7 @@
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
             <li class="breadcrumb-item">Marcas</li>
-            <li class="breadcrumb-item active">Criar marca</li>
+            <li class="breadcrumb-item active">Criar Marca</li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
