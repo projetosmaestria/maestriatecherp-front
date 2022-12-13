@@ -61,6 +61,7 @@ class Collaborators extends BaseController
         $this->scripts_m[] = '/dist/js/general/collaborators/create.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['estados'] = get_uf();
         return view('general/collaborators/form', $this->context);
     }
 
@@ -70,6 +71,7 @@ class Collaborators extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
+        $this->context['estados'] = get_uf();
         return view('general/collaborators/form', $this->context);
     }
 
@@ -79,6 +81,7 @@ class Collaborators extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
+        $this->context['estados'] = get_uf();
         return view('general/collaborators/form', $this->context);
     }
 

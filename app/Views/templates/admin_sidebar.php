@@ -64,6 +64,7 @@
 	  		$controller == "\App\Controllers\General\Collaborators" || 
 	  		$controller == "\App\Controllers\General\Order_types" ||
 	  		$controller == "\App\Controllers\General\User_groups" ||
+	  		$controller == "\App\Controllers\General\Providers" ||
 	  		$controller == "\App\Controllers\General\Tax_class")
 	  		$menu_open = true;
 	  ?>
@@ -77,11 +78,17 @@
 	    </a>
 	    <ul class="nav nav-treeview">
 	    	<li class="nav-item">
+	        <a href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
+	          <i class="fas fa-id-card-alt nav-icon"></i>
+	          <p>Fornecedores</p>
+	        </a>
+	      </li>
+	      <li class="nav-item">
 	        <a href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
 	          <i class="fas fa-user-tie nav-icon"></i>
 	          <p>Colaboradores</p>
 	        </a>
-	      </li>	
+	      </li>
 	      <li class="nav-item">
 	        <a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
 	          <i class="fa fa-clipboard nav-icon"></i>
@@ -224,7 +231,8 @@
 	  		$controller == "\App\Controllers\General\Subgroups" ||
 	  		$controller == "\App\Controllers\General\Categories" ||
 	  		$controller == "\App\Controllers\General\Unit_measurement" ||
-	  		$controller == "\App\Controllers\General\Brands")
+	  		$controller == "\App\Controllers\General\Brands" ||
+	  		$controller == "\App\Controllers\General\Products")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -236,37 +244,43 @@
 	      </p>
 	    </a>
 	    <ul class="nav nav-treeview">
-	     <li class="nav-item">
-	        <a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
-	          <i class="far fa-copyright nav-icon"></i>
-	          <p>Marcas</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
-	          <i class="fas fa-object-group nav-icon"></i>
-	          <p>Grupos</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
-	          <i class="fas fa-object-ungroup nav-icon"></i>
-	          <p>Subgrupos</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Categories") ? 'active' : '' ?>">
-	          <i class="fas fa-tags nav-icon"></i>
-	          <p>Categorias</p>
-	        </a>
-	     </li>
-	     <li class="nav-item">
-	        <a href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
-	          <i class="fas fa-ruler-combined nav-icon"></i>
-	          <p>Unidade de Medida</p>
-	        </a>
-	     </li>
-	    </ul>
+	    	<li class="nav-item">
+	        	<a href="<?= base_url('general/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products") ? 'active' : '' ?>">
+	          		<i class="fas fa-box nav-icon"></i>
+	          		<p>Produtos</p>
+	        	</a>
+	     	</li>
+	    	<li class="nav-item">
+	       	<a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
+	         	<i class="far fa-copyright nav-icon"></i>
+	         	<p>Marcas</p>
+	       	</a>
+	    	</li>
+	    	<li class="nav-item">
+	       	<a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
+	         	<i class="fas fa-object-group nav-icon"></i>
+	         	<p>Grupos</p>
+	       	</a>
+	    	</li>
+	    	<li class="nav-item">
+	       	<a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
+	         	<i class="fas fa-object-ungroup nav-icon"></i>
+	         	<p>Subgrupos</p>
+	       	</a>
+	    	</li>
+	    	<li class="nav-item">
+	       	<a href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Categories") ? 'active' : '' ?>">
+	         	<i class="fas fa-tags nav-icon"></i>
+	         	<p>Categorias</p>
+	       	</a>
+	    	</li>
+	    	<li class="nav-item">
+	       	<a href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
+	         	<i class="fas fa-ruler-combined nav-icon"></i>
+	         	<p>Unidade de Medida</p>
+	       	</a>
+	    	</li>
+	   	</ul>
 	  </li>
 
 	  <!--<li class="nav-item <?= ($controller == "\App\Controllers\Sales") ? 'menu-open' : '' ?>">

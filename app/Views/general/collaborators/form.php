@@ -164,7 +164,9 @@
                           <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
                           <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <option value="">Selecione</option>
-                            
+                            <?php foreach($estados as $sigla => $nome): ?> 
+                              <option value="<?= $sigla ?>"><?= $nome ?></option>
+                            <?php endforeach ?>-->
                           </select>
                         </div>
                       </div>
