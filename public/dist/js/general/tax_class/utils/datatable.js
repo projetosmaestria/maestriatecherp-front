@@ -126,7 +126,7 @@ function get_params_list() {
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        //texto : $("input[name=qtxt]").val(), 
+                        texto : $("input[name=qtxt]").val(), 
                         //ativo : $("select[name=ativo]").val(), 
                         //data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
                         //data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
@@ -168,7 +168,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable-group" class="table table-striped">'+
+      return '<table id="datatable-tax_class" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -184,7 +184,7 @@ function get_html_list() {
 }
 
 function get_html_modal() {
-      return '<div class="modal fade" id="modal-dt-groups" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
+      return '<div class="modal fade" id="modal-dt-tax_class" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
@@ -194,7 +194,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable-group" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-tax_class" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
@@ -238,7 +238,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-group").DataTable(params);
+      return $("#datatable-tax_class").DataTable(params);
 };
 
 export { datatable_html, datatable };
