@@ -32,7 +32,7 @@ $(function () {
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_put('/forma_pagamento/', $("#id").val(), body).then(response => {
-      toastr["success"]("Forma de Pagamento #"+$("#id").val()+" editada.", "Sucesso");
+      toastr["success"]("Forma de Pagamento #"+$("#id").val()+" editado.", "Sucesso");
       window.history.back();
     });
   });

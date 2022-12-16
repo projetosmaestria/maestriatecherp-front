@@ -342,7 +342,8 @@
 	  	if($controller == "\App\Controllers\Financial\Costs_center" ||
 	  		$controller == "\App\Controllers\Financial\Financial_plan" ||
 	  		$controller == "\App\Controllers\Financial\Payment_form" ||
-	  		$controller == "\App\Controllers\Financial\Receipt_type")
+	  		$controller == "\App\Controllers\Financial\Receipt_type" ||
+	  		$controller == "\App\Controllers\Financial\Banks")
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -382,6 +383,14 @@
 	        <a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
 	          <i class="fas fa-money-check-alt nav-icon"></i>
 	          <p>Forma de Pagamento</p>
+	        </a>
+	      </li>
+	    </ul>
+	    <ul class="nav nav-treeview">
+	      <li class="nav-item">
+	        <a href="<?= base_url('financial/banks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Banks") ? 'active' : '' ?>">
+	          <i class="fas fa-landmark nav-icon"></i>
+	          <p>Bancos</p>
 	        </a>
 	      </li>
 	    </ul>
