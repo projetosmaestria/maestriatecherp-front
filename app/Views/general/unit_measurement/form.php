@@ -48,7 +48,7 @@
                   <div class="col-4">  
                     <div class="form-group">
                       <label for="descricao">Tipo Medida <span class="text-danger font-weight-bold"></span></label>
-                      <input type="descricao" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="descricao" class="form-control" name="descricao" value="" required >
                     </div>
                   </div>
                 </div>
@@ -68,13 +68,13 @@
                           <div class="col-2">
                           <div class="form-group">
                             <label for="sigla_unidade_tributaria">Sigla <span class="text-danger font-weight-bold"></span></label>
-                            <input type="sigla_unidade_tributaria" class="form-control disable_unit_tribut" name="sigla_unidade_tributaria" value="" required disabled>
+                            <input type="sigla_unidade_tributaria" class="form-control disable_unit_tribut" name="sigla_unidade_tributaria" value=""  disabled>
                           </div>
                         </div>
                         <div class="col-10">  
                           <div class="form-group">
                             <label for="descricao_unidade_tributaria">Descrição <span class="text-danger font-weight-bold"></span></label>
-                            <input type="descricao_unidade_tributari" class="form-control disable_unit_tribut" name="descricao_unidade_tributari" value="" required disabled>
+                            <input type="descricao_unidade_tributari" class="form-control disable_unit_tribut" name="descricao_unidade_tributari" value=""  disabled>
                           </div>
                         </div>
                         </div>

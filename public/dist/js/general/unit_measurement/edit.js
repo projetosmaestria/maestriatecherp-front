@@ -2,7 +2,7 @@ import { api_get_id } from "../../helpers/api/get_id.js";
 import { api_put } from "../../helpers/api/put.js";
 
 $(function () {
-  api_get_id('/marca/', $("#id").val()).then(response => {
+  api_get_id('/unidade_medida/', $("#id").val()).then(response => {
     if(response.ativo == 'S') {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
     } else {
@@ -24,8 +24,8 @@ $(function () {
       descricao_unidade_tributaria: $('input[name="descricao_unidade_tributaria"]').val(),
       tipo_medida: $('input[name="tipo_medida"]').val()
     });
-    api_put('/marca/', $("#id").val(), body).then(response => {
-      toastr["success"]("Marca #"+$("#id").val()+" editada.", "Sucesso");
+    api_put('/unidade_medida/', $("#id").val(), body).then(response => {
+      toastr["success"]("Unidade de Medida #"+$("#id").val()+" editada.", "Sucesso");
       window.history.back();
     });
   });

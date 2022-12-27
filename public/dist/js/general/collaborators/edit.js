@@ -24,6 +24,7 @@ $(function () {
     $('select[name="estado"]').val(response.estado);
     $('input[name="data_ativacao"]').val(response.data_ativacao);
     $('input[name="data_nasc"]').val(response.data_nasc);
+    
   })
   $('form').on('submit', function(e){
     e.preventDefault();
