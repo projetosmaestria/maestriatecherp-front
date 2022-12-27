@@ -51,28 +51,39 @@
                     <div class="row">
                       <div class="col-sm-4">
                         <div class="form-group">
-                          <label for="tipo">Pessoa <span class="text-danger font-weight-bold"></span></label>
-                          <select id="tipo" name="tipo" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="fis_jur">Pessoa <span class="text-danger font-weight-bold"></span></label>
+                          <select id="fis_jur" name="fis_jur" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <option value="">Selecione</option>
-                            
+                            <option value="F">FÍSICA</option>
+                            <option value="J">JURÍDICA</option>
                           </select>
                         </div>
                       </div>
                       <div class="col-sm-4">
                         <div class="form-group">
-                          <label for="tipo">Regime Tributário <span class="text-danger font-weight-bold"></span></label>
-                          <select id="tipo" name="tipo" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="regime_tribut">Regime Tributário <span class="text-danger font-weight-bold"></span></label>
+                          <select id="regime_tribut" name="regime_tribut" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <option value="">Selecione</option>
-                            
+                            <option value="N">NORMAL</option>
+                            <option value="S">SIMPLES NACIONAL</option>
+                            <option value="SE">SIMPLES (EXCESSO DE SUBLIMITE)</option>
                           </select>
                         </div>
                       </div>
                       <div class="col-sm-4">
                         <div class="form-group">
-                          <label for="tipo">Atividade da Empresa <span class="text-danger font-weight-bold"></span></label>
-                          <select id="tipo" name="tipo" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="ativ_empr">Atividade da Empresa <span class="text-danger font-weight-bold"></span></label>
+                          <select id="ativ_empr" name="ativ_empr" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <option value="">Selecione</option>
-                            
+                            <option value="D">DISTRIBUIDORA</option>
+                            <option value="I">INDÚSTRIA</option>
+                            <option value="O">O.N.G</option>
+                            <option value="M">ÓRGÃO PÚBLICO MUNICIPAL</option>
+                            <option value="E">ÓRGÃO PÚBLICO ESTADUAL</option>
+                            <option value="F">ÓRGÃO PÚBLICO FEDERAL</option>
+                            <option value="P">PRESTADORA DE SERVIÇOS</option>
+                            <option value="R">REVENDEDORA</option>
+                            <option value="U">OUTRO</option>
                           </select>
                         </div>
                       </div>
@@ -81,7 +92,7 @@
                       <div class="col-sm-4">
                         <div class="form-group">
                           <div class="form-check">
-                            <input class="form-check-input" id="contrib" type="checkbox" name="contrib" value="S" checked="">
+                            <input class="form-check-input" id="contrib" type="checkbox" name="contrib" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <label class="form-check-label" for="contrib">Contribuinte do ICMS?</label>
                           </div>
                         </div>
@@ -89,7 +100,7 @@
                       <div class="col-sm-4">
                         <div class="form-group">
                           <div class="form-check">
-                            <input class="form-check-input" id="para_consumo" type="checkbox" name="para_consumo" value="S" checked="">
+                            <input class="form-check-input" id="para_consumo" type="checkbox" name="para_consumo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <label class="form-check-label" for="para_consumo">Fornece produtos para consumo final?</label>
                           </div>
                         </div>
@@ -99,7 +110,7 @@
                       <div class="col-sm-4">
                         <label for="cpf">C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
                         <div class="input-group">
-                            <input type="text" class="form-control" id="cpf" name="cpf" placeholder="" value="" >
+                            <input type="text" class="form-control" id="cnpj" name="cnpj" placeholder="00.00.000/00000-00" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <div class="input-group-append">
                                 <button type="submit" class="btn btn-default" required>
                                     <i class="fa fa-search"></i>
@@ -109,36 +120,36 @@
                       </div>
                       <div class="col-sm-4">
                         <div class="form-group">
-                          <label for="rg">Inscrição Estadual <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="rg" name="rg" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="inscricao">Inscrição Estadual <span class="text-danger font-weight-bold">*</span></label>
+                          <input type="text" class="form-control" id="inscricao" name="inscricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-4">
                         <div class="form-group">
-                          <label for="rg">Suframa <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="rg" name="rg" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="suframa">Suframa <span class="text-danger font-weight-bold"></span></label>
+                          <input type="text" class="form-control" id="suframa" name="suframa" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
                     <div class="row">
                       <div class="col-sm-12">
                         <div class="form-group">
-                          <label for="nome">Nome/Razão Social <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="razao_social">Razão Social <span class="text-danger font-weight-bold">*</span></label>
+                          <input type="text" class="form-control" id="razao_social" name="razao_social" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
                     <div class="row">
                       <div class="col-sm-10">
                         <div class="form-group">
-                          <label for="apelido">Apelido/Nome Fantasia <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="apelido" name="apelido" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="nome_fantasia">Nome Fantasia <span class="text-danger font-weight-bold">*</span></label>
+                          <input type="text" class="form-control" id="nome_fantasia" name="nome_fantasia" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-2">
                         <div class="form-group">
-                          <label for="">Telefone <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value=" " required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <label for="telefone">Telefone <span class="text-danger font-weight-bold"></span></label>
+                          <input type="text" class="form-control" id="telefone" name="telefone" value=" " required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
@@ -213,7 +224,7 @@
                           <label for="pais">País <span class="text-danger font-weight-bold"></span></label>
                           <select id="pais" name="pais" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <option value="">Selecione</option>
-                            
+                            <option value="1058">BRASIL</option>
                           </select>
                         </div>
                       </div>
@@ -246,7 +257,7 @@
                       <div class="col-sm-2">
                         <label for="">Banco <span class="text-danger font-weight-bold"></span></label>
                         <div class="input-group">
-                            <input type="text" class="form-control" id="" name="" placeholder="" value="" >
+                            <input type="text" class="form-control" id="" name="" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <div class="input-group-append">
                                 <button type="submit" class="btn btn-default" required>
                                     <i class="fa fa-search"></i>
@@ -361,7 +372,7 @@
                                           <div class="col-sm-4">
                                             <div class="form-group">
                                               <div class="form-check">
-                                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <label class="form-check-label" for="acesso">NÃO IMPRIMIR</label>
                                               </div>
                                             </div>
@@ -369,7 +380,7 @@
                                           <div class="col-sm-4">
                                             <div class="form-group">
                                               <div class="form-check">
-                                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <label class="form-check-label" for="acesso">TÉRMICA</label>
                                               </div>
                                             </div>
@@ -377,7 +388,7 @@
                                           <div class="col-sm-4">
                                             <div class="form-group">
                                               <div class="form-check">
-                                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <label class="form-check-label" for="acesso">PDF/PADRÃO</label>
                                               </div>
                                             </div>
@@ -429,7 +440,7 @@
                                       <label for="">Setor <span class="text-danger font-weight-bold"></span></label>
                                         <div class="input-group">
                                           <input type="hidden" name="" value="">
-                                            <input type="search" class="form-control" id="" name="" placeholder="" value="" required>
+                                            <input type="search" class="form-control" id="" name="" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                             <div class="input-group-append">
                                               <button type="button" class="btn btn-default" onclick="">
                                                 <i class="fa fa-search"></i>
@@ -450,7 +461,7 @@
                                             <label for="">Forma de Pagamento <span class="text-danger font-weight-bold"></span></label>
                                               <div class="input-group">
                                                 <input type="hidden" name="" value="">
-                                                  <input type="search" class="form-control" id="" name="" placeholder="" value="" required>
+                                                  <input type="search" class="form-control" id="" name="" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                   <div class="input-group-append">
                                                     <button type="button" class="btn btn-default" onclick="">
                                                       <i class="fa fa-search"></i>
@@ -465,7 +476,7 @@
                                             <label for="">Tipo de Pagamento<span class="text-danger font-weight-bold"></span></label>
                                               <div class="input-group">
                                                 <input type="hidden" name="" value="">
-                                                  <input type="search" class="form-control" id="" name="" placeholder="" value="" required>
+                                                  <input type="search" class="form-control" id="" name="" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                   <div class="input-group-append">
                                                     <button type="button" class="btn btn-default" onclick="">
                                                       <i class="fa fa-search"></i>

@@ -29,7 +29,7 @@ function get_params_modal() {
                         column_to_order = "descricao";
                   if(data.order[0].column == 2)
                         column_to_order = "ativo";
-                  if(data.order[0].column == 3)
+                  // if(data.order[0].column == 3)
                         column_to_order = "data_cadastro";
 
                   var params_get = { 

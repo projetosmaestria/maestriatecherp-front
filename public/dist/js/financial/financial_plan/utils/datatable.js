@@ -52,7 +52,7 @@ function get_params_modal() {
                               obj.push(value.codigo);
                               obj.push(value.cod_contabil);
                               obj.push(value.nome);
-                              obj.push((value.tipo_conta == "A") ? "A" : "P");
+                              obj.push(value.tipo_conta);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
@@ -153,7 +153,7 @@ function get_params_list() {
                               obj.push(value.codigo);
                               obj.push(value.cod_contabil);
                               obj.push(value.nome);
-                              obj.push((value.tipo_conta == "A") ? "A" : "P");
+                              obj.push(value.tipo_conta);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               obj.push('<div class="btn-group">'+

@@ -143,7 +143,7 @@ function get_params_list() {
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/user_group/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<a href="'+base_url+'/general/user_groups/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+

@@ -16,7 +16,8 @@ $(function () {
     var body = JSON.stringify({
       razao_social: $('input[name="razao_social"]').val(),
       nome_fantasia: $('input[name="nome_fantasia"]').val(),
-      fis_jur: $('input[name="fis_jur"]').val(),
+      fis_jur: $('select[name="fis_jur"]').val(),
+      regime_tribut: $('select[name="regime_tribut]"').val(),
       cnpj: $('input[name="cnpj"]').val(),
       contrib: $('input[name="contrib"]').val(),
       para_consumo: $('input[name="para_consumo"]').val(),

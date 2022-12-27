@@ -14,13 +14,13 @@ $(function () {
     var body = JSON.stringify({
       cod_centrocusto: $('input[name="centrocusto_id"]').val(),
       nome: $('input[name="nome"]').val(),
-      filial: $('input[name="filial"]').val(),
-      tipo_juros: $('input[name="tipo_juros"]').val(),
+      filial: $('input[name="filial_id"]').val(),
       juros: $('input[name="juros"]').val(),
       multa: $('input[name="multa"]').val(),
       dinheiro: $('[name="dinheiro"]').is(":checked") ? 'S' : 'N',
       cobranca: $('[name="cobranca"]').is(":checked") ? 'S' : 'N',
       conta: $('input[name="conta"]').val(),
+      tipo_juros: $('select[name="tipo_juros"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_post('/tipo_recebimento/', body).then(response => {
@@ -46,4 +46,22 @@ function getCentroCusto() {
             $("input[name='centrocusto']").val(dt_centrocusto.row( this ).data()[0] + " - " + dt_centrocusto.row( this ).data()[1]);
             $( "#modal-dt-costs_center" ).modal( "hide" );
       });
+}
+
+$( "#filial" ).focus(function() {
+  getFilial();
+});
+
+function getFilial() {
+  $( "#modal-dt-companies" ).modal( "show" );
+
+  if ( ! $.fn.DataTable.isDataTable( '#datatable' ) ) {
+        var dt_filial = datatable(true);
+  }
+
+  $('#modal-dt-companies').find('#datatable tbody').on('click', 'tr', function () {
+        $("input[name='filial_id']").val(dt_filial.row( this ).data()[0]);
+        $("input[name='filial']").val(dt_filial.row( this ).data()[0] + " - " + dt_filial.row( this ).data()[1]);
+        $( "#modal-dt-companies" ).modal( "hide" );
+  });
 }

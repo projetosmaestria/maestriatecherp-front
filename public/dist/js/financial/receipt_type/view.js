@@ -12,6 +12,8 @@ $(function () {
       $("input[data-bootstrap-switch]").bootstrapSwitch('disabled', true);
     }
     $("input[name=descricao]").val(response.descricao);
+    $("input[name=filial]").val(response.filial);
+    $("input[name=filial]").val(response.filial + " - " + response.empresa.razao_social);
     $("input[name=prazo_medio]").val(response.prazo_medio);
     $("input[name=acrescimo]").val(response.acrescimo);
     $("input[name=desconto]").val(response.desconto);
@@ -19,5 +21,6 @@ $(function () {
     $("input[name=intervalo]").val(response.intervalo);
     $("input[name=dias_entrada]").val(response.dias_entrada);
     $("input[name=desc_maximo]").val(response.desc_maximo);
+    $("select[name=tipo_juros]").val(response.tipo_juros);
   })
 });

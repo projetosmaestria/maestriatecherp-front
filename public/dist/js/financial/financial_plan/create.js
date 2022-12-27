@@ -10,14 +10,17 @@ $(function () {
     var form = $(this)[0];
     var body = JSON.stringify({
       nome: $('input[name="nome"]').val(),
-      plano_contas: $('input[name="plano_contas"]').is(":checked") ? 'P' : 'N',
-      tipo: $('input[name="tipo"]').is(":checked") ? 'O' : 'P',
+      //plano_contas: $('input[name="plano_contas"]').is(":checked") ? 'P' : 'N',
+      // tipo: $('select[name="tipo"]').is(":checked") ? 'O' : 'P',
+      plano_contas: $('select[name="plano_contas"]').val(),
       superior: $('input[name="superior"]').val(),
       cod_contabil: $('input[name="cod_contabil"]').val(),
-      tipo_conta: $('[name="tipo_conta"]').is(":checked") ? 'A' : 'P' : 'R',
-      receita_despesa: $('input[name="receita_despesa"]').val(),
+      tipo_conta: $('select[name="tipo_conta"]').val(),
+      tipo: $('select[name="tipo"]').val(),
+      receita_despesa: $('select[name="receita_despesa"]').val(),
       id_codigo_contabil: $('input[name="id_codigo_contabil"]').val(),
       receita_id: $('input[name="receita_id"]').val(),
+      superior: $('input[name="superior"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_post('/plano_financeiro/', body).then(response => {

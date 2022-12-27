@@ -98,11 +98,11 @@
           <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
           <label for="ativo" class="form-check-label">Ativo</label>
         </div>
-        <div class="form-check">
+        <!-- <div class="form-check">
           <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
         </div>
-      </div>
+      </div> -->
     </div>
   <?= $this->endSection() ?>
   <?= $this->include('includes/modals/columns') ?>

@@ -65,7 +65,7 @@ function get_params_modal() {
                               obj.push(value.codigo);
                               obj.push(value.nome);
                               obj.push(value.filial);
-                              obj.push((value.tipo_juros == "S") ? "Sim" : "Não");
+                              obj.push(value.tipo_juros);
                               obj.push(value.juros);
                               obj.push(value.multa);
                               obj.push((value.dinheiro == "S") ? "Sim" : "Não");
@@ -177,7 +177,7 @@ function get_params_list() {
                               obj.push(value.filial);
                               obj.push(value.codigo);
                               obj.push(value.nome);
-                              obj.push((value.tipo_juros == "S") ? "Simples" : "Capitalizado");
+                              obj.push(value.tipo_juros);
                               obj.push(value.juros);
                               obj.push(value.multa);
                               obj.push((value.dinheiro == "S") ? "Sim" : "Não");

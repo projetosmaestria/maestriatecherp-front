@@ -75,7 +75,7 @@
     <!-- Brand Logo -->
     <a href="<?= base_url() ?>" class="brand-link">
       <img src="<?= base_url() ?>/dist/img/xkey-05.png" alt="Trilar" class="brand-image" style="opacity: .8">
-      <span class="brand-text font-weight-light"><b>SAX</b> | <?= $pagetitle ?></span>
+      <span class="brand-text font-weight-light"> <?= $pagetitle ?></span>
     </a>
 
     <!-- Sidebar -->

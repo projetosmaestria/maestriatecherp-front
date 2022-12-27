@@ -39,7 +39,7 @@
                   <div class="col-sm-2">
                     <div class="form-group">
                       <div class="form-check">
-                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         <label class="form-check-label" for="acesso">Emissão de Cobrança</label>
                       </div>
                     </div>
@@ -47,7 +47,7 @@
                   <div class="col-sm-3">
                     <div class="form-group">
                       <div class="form-check">
-                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         <label class="form-check-label" for="acesso">Gerar Remessa com Detalhe</label>
                       </div>
                     </div>
@@ -55,7 +55,7 @@
                   <div class="col-sm-3">
                     <div class="form-group">
                       <div class="form-check">
-                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         <label class="form-check-label" for="acesso">Cobrancaça Homologada</label>
                       </div>
                     </div>
@@ -70,14 +70,14 @@
                 <div class="row">
                   <div class="col-sm-2">
                     <div class="form-group has-error">
-                      <label for="setEstoque"> Filial <span class="text-danger font-weight-bold">*</span></label>
+                      <label for="filial">Filial <span class="text-danger font-weight-bold">*</span></label>
                       <div class="input-group">
                         <input type="hidden" name="filial_id" value="">
                         <input type="search" class="form-control" id="filial" name="filial" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         <div class="input-group-append">
-                          <button type="button" class="btn btn-default" onclick="getFilial()">
-                            <i class="fa fa-search"></i>
-                          </button>
+                            <button type="button" class="btn btn-default" onclick="getFilial()">
+                                <i class="fa fa-search"></i>
+                            </button>
                         </div>
                       </div>
                       <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -124,8 +124,12 @@
                             <div class="row">
                               <div class="col-sm-2">
                                 <div class="form-group">
-                                  <label for="">Tipo de Juros <span class="text-danger font-weight-bold"></span></label>
-                                  <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                  <label for="tipo_juros">Tipo de Juros:</label>
+                                    <select id="tipo_juros" name="tipo_juros" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <option value="">Selecione</option>
+                                      <option value="C">CAPITALIZADO</option>
+                                      <option value="S">SIMPLES</option>
+                                    </select>
                                 </div>
                               </div>
                               <div class="col-sm-2">
@@ -195,7 +199,7 @@
                                               <label for="">Plano Financeiro <span class="text-danger font-weight-bold"></span></label>
                                               <div class="input-group">
                                                 <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <div class="input-group-append">
                                                   <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                                 </div>
@@ -227,7 +231,7 @@
                                               <label for="">Plano Financeiro <span class="text-danger font-weight-bold"></span></label>
                                               <div class="input-group">
                                                 <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <div class="input-group-append">
                                                   <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                                 </div>
@@ -259,7 +263,7 @@
                                               <label for="">Plano Financeiro <span class="text-danger font-weight-bold"></span></label>
                                               <div class="input-group">
                                                 <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <div class="input-group-append">
                                                   <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                                 </div>
@@ -306,7 +310,7 @@
                                   <label for="setEstoque">Conta Bancária <span class="text-danger font-weight-bold">*</span></label>
                                   <div class="input-group">
                                     <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                    <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                    <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                     <div class="input-group-append">
                                       <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                     </div>
@@ -466,14 +470,14 @@
                               <div class="col-sm-6">
                                 <div class="form-group">
                                   <label for="">Demonstrativo </label>
-                                  <textarea id="" name="" class="form-control" rows="2" placeholder="" minlength="200" required></textarea>
+                                  <textarea id="" name="" class="form-control" rows="2" placeholder="" minlength="200" required <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
                                   <div class="invalid-feedback">Por favor preencha o campo!</div>
                                 </div>
                               </div>
                               <div class="col-sm-6">
                                 <div class="form-group">
                                   <label for="">Instruções de Caixa (além das mensagens padrões)</label>
-                                  <textarea id="" name="" class="form-control" rows="2" placeholder="" minlength="200" required></textarea>
+                                  <textarea id="" name="" class="form-control" rows="2" placeholder="" minlength="200" required <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
                                   <div class="invalid-feedback">Por favor preencha o campo!</div>
                                 </div>
                               </div>  
@@ -482,7 +486,7 @@
                               <div class="col-sm-12">
                                 <div class="form-group">
                                   <label for="">Instruções para impresão de boleto com juros (somente reimpressão)</label>
-                                  <textarea id="" name="" class="form-control" rows="2" placeholder="" minlength="200" required></textarea>
+                                  <textarea id="" name="" class="form-control" rows="2" placeholder="" minlength="200" required <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
                                   <div class="invalid-feedback">Por favor preencha o campo!</div>
                                 </div>
                               </div>
@@ -597,7 +601,7 @@
                                             <label for="">Modelo de Impressão no Faturamento <span class="text-danger font-weight-bold"></span></label>
                                             <div class="input-group">
                                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                               <div class="input-group-append">
                                                 <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                               </div>
@@ -647,7 +651,7 @@
                               <div class="col-sm-8">
                                 <div class="form-group">
                                   <div class="form-check">
-                                    <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                    <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                     <label class="form-check-label" for="acesso">Informar Sacador/Avalista Quando Cedente é Pessoa Jurídica</label>
                                   </div>
                                 </div>
@@ -706,7 +710,7 @@
                                       <div class="col-sm-12">
                                         <div class="form-group">
                                           <div class="form-check">
-                                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
+                                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                             <label class="form-check-label" for="acesso">Negativação Automática</label>
                                           </div>
                                         </div>
@@ -739,7 +743,7 @@
                                           <label for="">Conta Bancária<span class="text-danger font-weight-bold"></span></label>
                                           <div class="input-group">
                                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required>
+                                            <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                                             <div class="input-group-append">
                                               <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                             </div>

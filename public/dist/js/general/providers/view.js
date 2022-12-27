@@ -12,8 +12,10 @@ $(function () {
       $("input[data-bootstrap-switch]").bootstrapSwitch('disabled', true);
     }
     $("input[name=razao_social]").val(response.razao_social);
-    $("input[name=nome_fantasia]").val(response.fantasia);
-    $("input[name=fis_jur]").val(response.fis_jur);
+    $("input[name=nome_fantasia]").val(response.nome_fantasia);
+    $("select[name=regime_tribut]").val(response.regime_tribut);
+    $("select[name=ativ_empr]").val(response.ativ_empr);
+    $("select[name=fis_jur]").val(response.fis_jur);
     $("input[name=cnpj]").val(response.cnpj);
     $("input[name=contrib]").val(response.contrib);
     $("input[name=para_consumo]").val(response.para_consumo);
@@ -27,5 +29,6 @@ $(function () {
     $("input[name=complemento]").val(response.complemento);
     $("input[name=cidade]").val(response.cidade);
     $("select[name=estado]").val(response.estado);
+    $("select[name=pais]").val(response.pais);
   })
 });

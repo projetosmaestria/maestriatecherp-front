@@ -11,8 +11,9 @@ $(function () {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
       $("input[data-bootstrap-switch]").bootstrapSwitch('disabled', true);
     }
-    $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true);
-   $("input[name=nome]").val(response.nome);
+    $("select[name=tipo][value=" + response.tipo + "]").prop('checked', true);
+    $("select[name=tipo]").val(response.tipo);
+    $("input[name=nome]").val(response.nome);
     $("input[name=apelido]").val(response.apelido);
     $("input[name=cpf]").val(response.cpf);
     $("input[name=rg]").val(response.rg);

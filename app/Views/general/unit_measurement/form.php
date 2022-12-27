@@ -47,8 +47,20 @@
                   </div>
                   <div class="col-4">  
                     <div class="form-group">
-                      <label for="descricao">Tipo Medida <span class="text-danger font-weight-bold"></span></label>
-                      <input type="descricao" class="form-control" name="descricao" value="" required >
+                      <label for="tipo_medida">Tipo de Medida <span class="text-danger font-weight-bold"></span></label>
+                      <select id="tipo_medida" name="tipo_medida" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <option value="">SELECIONE</option>
+                        <option value="PESO BRUTO">PESO BRUTO</option>
+                        <option value="PESO DECLARADO">PESO DECLARADO</option>
+                        <option value="PESO CUBADO">PESO CUBADO</option>
+                        <option value="PESO AFORADO">PESO AFORADO</option>
+                        <option value="PESO AFERIDO">PESO AFERIDO</option>
+                        <option value="PESO BASE DE CÁCULO">PESO BASE DE CÁLCULO</option>
+                        <option value="LITRAGEM">LITRAGEM</option>
+                        <option value="CAIXAS">CAIXAS</option>
+                        <option value="METRO QUADRADP">METRO QUADRADO</option>
+                        <option value="METRO CUBICO">METRO CUBICO</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -57,7 +69,7 @@
                     <div class="col-sm-4">
                           <div class="form-group">
                             <div class="form-check">
-                              <input class="form-check-input" type="checkbox" id="disable_unit_tribut">
+                              <input class="form-check-input" type="checkbox" id="disable_unit_tribut" required <?= ($method == "view") ? 'disabled' : '' ?>>
                               <label class="form-check-label">Unidade Tributária</label>
                             </div>
                           </div>
@@ -74,7 +86,7 @@
                         <div class="col-10">  
                           <div class="form-group">
                             <label for="descricao_unidade_tributaria">Descrição <span class="text-danger font-weight-bold"></span></label>
-                            <input type="descricao_unidade_tributari" class="form-control disable_unit_tribut" name="descricao_unidade_tributari" value=""  disabled>
+                            <input type="descricao_unidade_tributaria" class="form-control disable_unit_tribut" name="descricao_unidade_tributaria" value=""  disabled>
                           </div>
                         </div>
                         </div>

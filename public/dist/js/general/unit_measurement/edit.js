@@ -12,7 +12,7 @@ $(function () {
     $('input[name="sigla"]').val(response.sigla);
     $('input[name="sigla_unidade_tributaria"]').val(response.sigla_unidade_tributaria);
     $('input[name="descricao_unidade_tributaria"]').val(response.descricao_unidade_tributaria);
-    $('input[name="tipo_medida"]').val(response.tipo_medida);
+    $('select[name="tipo_medida"]').val(response.tipo_medida);
   })
   $('form').on('submit', function(e){
     e.preventDefault();
@@ -22,7 +22,7 @@ $(function () {
       descricao: $('input[name="descricao"]').val(),
       sigla_unidade_tributaria: $('input[name="sigla_unidade_tributaria"]').val(),
       descricao_unidade_tributaria: $('input[name="descricao_unidade_tributaria"]').val(),
-      tipo_medida: $('input[name="tipo_medida"]').val()
+      tipo_medida: $('select[name="tipo_medida"]').val()
     });
     api_put('/unidade_medida/', $("#id").val(), body).then(response => {
       toastr["success"]("Unidade de Medida #"+$("#id").val()+" editada.", "Sucesso");

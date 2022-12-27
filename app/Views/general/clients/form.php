@@ -37,11 +37,11 @@
                 </div>
                 <div class="form-group">
                   <div class="form-check">
-                    <input class="form-check-input" id="tipo_f" type="radio" name="tipo" value="F" checked="">
+                    <input class="form-check-input" id="tipo_f" type="radio" name="tipo" value="F" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     <label class="form-check-label" for="tipo_f">Físico</label>
                   </div>
                   <div class="form-check">
-                    <input class="form-check-input" id="tipo_j" type="radio" name="tipo" value="J">
+                    <input class="form-check-input" id="tipo_j" type="radio" name="tipo" value="J" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                     <label class="form-check-label" for="tipo_j">Jurídico</label>
                   </div>
                 </div>

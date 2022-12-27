@@ -13,7 +13,7 @@ $(function () {
       descricao: $('input[name="descricao"]').val(),
       sigla_unidade_tributaria: $('input[name="sigla_unidade_tributaria"]').val(),
       descricao_unidade_tributaria: $('input[name="descricao_unidade_tributaria"]').val(),
-      tipo_medida: $('input[name="tipo_medida"]').val()
+      tipo_medida: $('select[name="tipo_medida"]').val()
     });
     api_post('/unidade_medida/', body).then(response => {
       toastr["success"]("Unidade de Medida #"+response.codigo+" criada.", "Sucesso");

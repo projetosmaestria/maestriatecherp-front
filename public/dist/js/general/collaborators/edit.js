@@ -9,9 +9,9 @@ $(function () {
     } else {
       $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
     }
-    $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true);
     $("input[name=nome]").val(response.nome);
     $("input[name=apelido]").val(response.apelido);
+    $("select[name=apelido]").val(response.tipo);
     $("input[name=cpf]").val(response.cpf);
     $("input[name=rg]").val(response.rg);
     $('input[name="telefone"]').val(response.telefone);
@@ -31,7 +31,8 @@ $(function () {
     var form = $(this)[0];
     var body = JSON.stringify({
       cod_centrocusto: $('input[name="centrocusto_id"]').val(),
-      tipo: $('input[name="tipo"]').val(),
+      tipo: $('select[name="tipo"]').val(),
+      tipo: $('[name="tipo"]').is(":selected") ? 'F' : 'V',
       nome: $('input[name="nome"]').val(),
       cpf: $('input[name="cpf"]').val(),
       rg: $('input[name="rg"]').val(),
@@ -46,6 +47,7 @@ $(function () {
       estado: $('select[name="estado"]').val(),
       data_ativacao: $('select[name="data_ativacao"]').val(),
       data_nasc: $('input[name="data_nasc"]').val(),
+      pais: '1058'
     });
     api_put('/colaborador/', $("#id").val(), body).then(response => {
       toastr["success"]("Colaborador #"+$("#id").val()+" editado.", "Sucesso");

@@ -22,7 +22,7 @@ $(function () {
       celular: $('input[name="celular"]').val(),
       cep: $('input[name="cep"]').val(),
       endereco: $('input[name="endereco"]').val(),
-      tipo: $('[name="tipo"]').is(":checked") ? 'V' : 'F',
+      tipo: $('select[name="tipo"]').val(),
       data_nasc: $('input[name="data_nasc"]').val(),
       cidade: $('input[name="cidade"]').val(),
       estado: $('select[name="estado"]').val(),
