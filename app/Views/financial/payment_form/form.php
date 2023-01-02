@@ -65,7 +65,7 @@
                   <div class="col-sm-2">
                     <div class="form-group">
                       <label for="prazo_medio">Prazo Médio<span class="text-danger font-weight-bold"></span></label>
-                      <input type="number" class="form-control" id="prazo_medio" name="prazo_medio" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                      <input type="number" class="form-control prazo_medio" id="prazo_medio" name="prazo_medio" value="0" required <?= ($method == "view") ? 'disabled' : '' ?> required <?= ($method == "create") ? 'disabled' : '' ?>>
                     </div>
                   </div>
                   <div class="col-sm-2">

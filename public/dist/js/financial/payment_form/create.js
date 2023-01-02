@@ -34,12 +34,13 @@ const const_intervalo = $('input[name="intervalo"]');
 
 const const_descricao = $('input[name="descricao"]');
 
+const const_prazomedio = $('input[name="prazo_medio"]');
+
 $(".descricao_valor").change(function(e){
     let num_parcelas = parseInt(const_num_parcelas.val());
     let descricao = [];
 
     let dias = 0;
-    
 
     dias = parseInt(const_dias.val());
 
@@ -49,17 +50,24 @@ $(".descricao_valor").change(function(e){
       descricao.push(dias);
     }
 
-    num_parcelas --;
-
     let intervalo = parseInt(const_intervalo.val());
-    for(let i = 0; i < num_parcelas; i++){
+    for(let i = 0; i < num_parcelas - 1; i++){
       dias += intervalo;
       descricao.push(dias);
     }
-    
+
     console.log(descricao)
 
+
     const_descricao.val(descricao.join('/')+' DIAS');
+
+    const result = descricao.reduce((a,b) => a + b) / num_parcelas;
+
+    console.log(result)
+
+    $('#prazo_medio').val(result);
+
+    
 
 });
 
