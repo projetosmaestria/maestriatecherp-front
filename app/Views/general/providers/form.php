@@ -108,15 +108,8 @@
                     </div>
                     <div class="row">
                       <div class="col-sm-4">
-                        <label for="cpf">C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="cnpj" name="cnpj" placeholder="00.00.000/00000-00" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <div class="input-group-append">
-                                <button type="submit" class="btn btn-default" required>
-                                    <i class="fa fa-search"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <label for="cnpj">C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="cnpj" name="cnpj" value="" onblur="checkCNPJ(this.value)" required data-inputmask='"mask": "99.999.999/9999-99"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
                       </div>
                       <div class="col-sm-4">
                         <div class="form-group">
@@ -142,8 +135,8 @@
                     <div class="row">
                       <div class="col-sm-10">
                         <div class="form-group">
-                          <label for="nome_fantasia">Nome Fantasia <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="nome_fantasia" name="nome_fantasia" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <label for="nome_fantasia">Nome Fantasia <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="nome_fantasia" name="nome_fantasia" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-2">
@@ -208,7 +201,7 @@
                       </div>
                       <div class="col-sm-2">
                         <div class="form-group">
-                          <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
+                          <label for="estado">Estado <span class="text-danger font-weight-bold"></span></label>
                           <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <option value="">Selecione</option>
                             <?php foreach($estados as $sigla => $nome): ?> 
@@ -522,5 +515,10 @@
     <!-- /.container-fluid -->
   </div>
   <!-- /.container -->
+  <script>
 
+    
+
+
+  </script>
 <?= $this->endSection() ?>

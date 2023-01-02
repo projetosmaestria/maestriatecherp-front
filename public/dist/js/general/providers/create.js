@@ -17,10 +17,10 @@ $(function () {
       cnpj: $('input[name="cnpj"]').val(),
       contrib: $('input[name="contrib"]').val(),
       para_consumo: $('input[name="para_consumo"]').val(),
-      inscricao: $('input[name="inscricao"]').val(),
+      inscricao_estadual: $('input[name="inscricao"]').val(),
       cod_cidade_ibge: $('input[name="cod_cidade_ibge"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
-      telefone: $('input[name="telefone"]').val(),
+      telefone1: $('input[name="telefone"]').val(),
       cep: $('input[name="cep"]').val(),
       endereco: $('input[name="logradouro"]').val(),
       numero: $('input[name="numero"]').val(),
@@ -36,3 +36,5 @@ $(function () {
     });
   });
 });
+
+

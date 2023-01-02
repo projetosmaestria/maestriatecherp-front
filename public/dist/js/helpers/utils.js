@@ -43,3 +43,23 @@ function findCNPJ(cnpj){
 
   })
 }
+
+function checkCNPJ(cnpj) {
+  cnpj = cnpj.replace('-', '/', '');
+
+  $.ajax ({
+    url: 'https://publica.cnpj.ws/cnpj/'+ cnpj.replace(/[^0-9]/g, ''),
+    method: 'get', 
+    datatype: 'json',
+    success: function (result) {
+      $('#razao_social').val(result.razao_social);
+      $('#nome_fantasia').val(result.nome_fantasia);
+      $('#cnpj').val(result.cnpj);
+      $('#inscricao').val(result.inscricao_estadual);
+      $('#telefone').val(result.telefone1);
+    },
+    error: function (result) {
+      console.log('Erro',result);
+    }
+  })
+}
