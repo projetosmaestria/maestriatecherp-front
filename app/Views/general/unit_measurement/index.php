@@ -5,13 +5,13 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 class="m-0">Marcas</h1>
+          <h1 class="m-0">Unidade de Medida</h1>
         </div><!-- /.col -->
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Marcas</li>
-            <li class="breadcrumb-item active">Listar Marcas</li>
+            <li class="breadcrumb-item">Unidade de Medida</li>
+            <li class="breadcrumb-item active">Listar Unidade de Medida</li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
