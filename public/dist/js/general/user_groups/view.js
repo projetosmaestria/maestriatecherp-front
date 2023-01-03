@@ -1,4 +1,5 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
+import { get_modules_view } from "./utils/list.js";
 
 $(function () {
   $("input[data-bootstrap-switch]").each(function(){
@@ -14,4 +15,6 @@ $(function () {
     $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true);
     $("input[name=descricao]").val(response.descricao);
   })
+
+  get_modules_view()
 });

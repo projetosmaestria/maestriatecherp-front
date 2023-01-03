@@ -39,6 +39,9 @@
                   <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
                   <input type="descricao" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
+
+                <ul id="modulo" class="list-group"></ul> 
+
               </div>
               <div class="card-footer">
                 <?php if($method == "create" || $method == "edit"): ?>
