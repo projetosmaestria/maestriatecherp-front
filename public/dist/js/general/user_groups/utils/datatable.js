@@ -148,7 +148,7 @@ function get_params_list() {
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/general/user_group/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/general/user_groups/edit/'+value.codigo+'">Editar</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);

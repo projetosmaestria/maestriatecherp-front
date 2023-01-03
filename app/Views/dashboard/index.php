@@ -212,7 +212,7 @@
                 <h3 class="card-title">Produtos com situação alterada</h3>
               </div>
               <div class="card-body">
-                <table class="table table-striped" id="datatable">
+                <table class="table table-striped" id="">
                   <thead>
                     <tr>
                       <th>Produto</th>

@@ -11,7 +11,7 @@
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
             <li class="breadcrumb-item">Produtos</li>
-            <li class="breadcrumb-item active">Seleção do Tipo do Produto</li>
+            <li class="breadcrumb-item active"><?= (!isset($produto)) ? 'Criar Produto Simples' : 'Editar Produto Simples' ?></li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
@@ -26,24 +26,15 @@
         <div class="col-md-12">
           <div class="card card-default">
             <div class="card-header">
-              <h3 class="card-title">Selecione o tipo do produto a ser criado</h3>
+              <h3 class="card-title">Criando novo produto simples</h3>
             </div>
             <div class="card-body">
-              <div class="info-box mb-3 bg-light">
-                <span class="info-box-icon"><i class="fas fa-cubes"></i></span>
-                <div class="info-box-content">
-                  <span class="info-box-text"><a href="<?= base_url("products/create_configurable") ?>" class="btn btn-link">Produto com Variação</a></span>
-                </div>
-              </div>
-
-              <div class="info-box mb-3 bg-light">
-                <span class="info-box-icon"><i class="fas fa-cube"></i></span>
-                <div class="info-box-content">
-                  <span class="info-box-text"><a href="<?= base_url("products/create_simple") ?>" class="btn btn-link">Produto Simples</a></span>
-                </div>
-              </div>
+              
             </div>
             <!-- /.card-body -->
+            <div class="overlay d-none">
+              <i class="fas fa-2x fa-sync fa-spin"></i>
+            </div>
           </div>
           <!-- /.card -->
         </div>
@@ -53,4 +44,21 @@
   </div>
   <!-- /.container -->
 
+  <div class="modal fade" id="modal-msg-error" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"></h5>
+          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 <?= $this->endSection() ?>
