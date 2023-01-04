@@ -24,6 +24,7 @@ $(function () {
         permissoes.push(chk_opcoes[i].value)
       }
     }
+    
     var form = $(this)[0];
     var body = JSON.stringify({
       permissoes,

@@ -10,8 +10,17 @@ $(function () {
   
   $('form').on('submit', function(e){
     e.preventDefault();
+    let chk_opcoes = $('.chk_opcoes')
+    let permissoes = []
+    for(let i = 0; i < chk_opcoes.length; i ++){
+      if(chk_opcoes[i].checked){
+        permissoes.push(chk_opcoes[i].value)
+      }
+    }
+
     var form = $(this)[0];
     var body = JSON.stringify({
+      permissoes,
       cod_centrocusto: $('input[name="centrocusto_id"]').val(),
       nome: $('input[name="nome"]').val(),
       cpf: $('input[name="cpf"]').val(),
@@ -32,6 +41,9 @@ $(function () {
       data_nasc: $('input[name="data_nasc"]').val(),
       pais: '1058'
     });
+    
+    get_collaborators_edit()
+
     api_post('/colaborador/', body).then(response => {
       toastr["success"]("Colaborador #"+response.codigo+" criado.", "Sucesso");
       window.history.back();

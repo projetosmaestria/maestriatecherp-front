@@ -1,6 +1,7 @@
 import { datatable_html, datatable } from "../../financial/costs_center/utils/datatable.js";
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { api_put } from "../../helpers/api/put.js";
+import { get_collaborators_edit } from "./utils/list.js";
 
 $(function () {
   api_get_id('/colaborador/', $("#id").val()).then(response => {
@@ -24,12 +25,23 @@ $(function () {
     $('select[name="estado"]').val(response.estado);
     $('input[name="data_ativacao"]').val(response.data_ativacao);
     $('input[name="data_nasc"]').val(response.data_nasc);
-    
   })
+
+  get_collaborators_edit()
+
   $('form').on('submit', function(e){
     e.preventDefault();
+    let chk_opcoes = $('.chk_opcoes')
+    let permissoes = []
+    for(let i = 0; i < chk_opcoes.length; i ++){
+      if(chk_opcoes[i].checked){
+        permissoes.push(chk_opcoes[i].value)
+      }
+    }
+
     var form = $(this)[0];
     var body = JSON.stringify({
+      permissoes,
       cod_centrocusto: $('input[name="centrocusto_id"]').val(),
       tipo: $('select[name="tipo"]').val(),
       tipo: $('[name="tipo"]').is(":selected") ? 'F' : 'V',

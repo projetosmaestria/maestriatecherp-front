@@ -1,4 +1,5 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
+import { get_collaborators_view } from "./utils/list.js";
 
 $(function () {
   $("input[data-bootstrap-switch]").each(function(){
@@ -28,4 +29,6 @@ $(function () {
     $('input[name="data_ativacao"]').val(response.data_ativacao);
     $('input[name="data_nasc"]').val(response.data_nasc);
   })
+
+  get_collaborators_view()
 });

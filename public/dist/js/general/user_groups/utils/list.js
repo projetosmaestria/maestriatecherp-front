@@ -2,8 +2,11 @@ import { api_get } from "../../../helpers/api/get.js";
 
 async function get_modules_edit(){
     let permissoes = []
+    
     await api_get('/grupo_usuario/'+$('#id').val(), []).then(response => {
-        permissoes = response.permissoes_grupo_usuarios
+        if(response != null){
+            permissoes = response.permissoes_grupo_usuarios
+        }
     })
 
     api_get('/permissoes_modulo/', []).then(response => {

@@ -34,6 +34,7 @@
                   <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">E-mail</a></li>
                   <li class="nav-item"><a class="nav-link" href="#tab_6" data-toggle="tab">Integração</a></li>
                   <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Conta Corrente</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#tab_8" data-toggle="tab">Permissões</a></li>
                 </ul>
             </div>
             <?php if($method == "create" || $method == "edit"): ?>
@@ -926,6 +927,12 @@
                         </div>
                       </div>
                     </div>   
+                  </div>
+
+                  <div class="tab-pane" id="tab_8">
+
+                    <ul id="modulo" class="list-group"></ul> 
+
                   </div>
               </div>
             </div>
