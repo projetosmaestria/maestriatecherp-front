@@ -17,8 +17,16 @@ $(function () {
 
   $('form').on('submit', function(e){
     e.preventDefault();
+    let chk_opcoes = $('.chk_opcoes')
+    let permissoes = []
+    for(let i = 0; i < chk_opcoes.length; i ++){
+      if(chk_opcoes[i].checked){
+        permissoes.push(chk_opcoes[i].value)
+      }
+    }
     var form = $(this)[0];
     var body = JSON.stringify({
+      permissoes,
       descricao: $('input[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
       data_cadastro: $('input[name="data_cadastro"]').val()

@@ -1,10 +1,9 @@
 import { api_get } from "../../../helpers/api/get.js";
 
 async function get_modules_edit(){
-    let permissoes = null
+    let permissoes = []
     await api_get('/grupo_usuario/'+$('#id').val(), []).then(response => {
         permissoes = response.permissoes_grupo_usuarios
-        console.log(permissoes)
     })
 
     api_get('/permissoes_modulo/', []).then(response => {
@@ -36,13 +35,14 @@ async function get_modules_edit(){
                             let checked = ''
                             for(let y = 0; y < permissoes.length; y++){
                                 if(permissoes[y].operacoes == submenu[x].opcao){
+                                    console.log(permissoes[y])
                                     checked = ' checked'
                                     break;
                                 }
                             }
                             
                             html += '<li class="list-group-item">'
-                            html += '<input type="checkbox" id=""'+checked+'>&nbsp;'+submenu[x].opcao+': '+submenu[x].nome
+                            html += '<input type="checkbox" class="chk_opcoes" value="'+submenu[x].opcao+'"'+checked+'>&nbsp;'+submenu[x].opcao+': '+submenu[x].nome
                             html += '</li>'
                         }
                     }
@@ -60,7 +60,7 @@ async function get_modules_edit(){
 }
 
 async function get_modules_view(){
-    let permissoes = null
+    let permissoes = []
     await api_get('/grupo_usuario/'+$('#id').val(), []).then(response => {
         permissoes = response.permissoes_grupo_usuarios
     })
