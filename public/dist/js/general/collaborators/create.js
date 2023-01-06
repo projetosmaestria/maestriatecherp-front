@@ -1,4 +1,5 @@
 import { datatable_html, datatable } from "../../financial/costs_center/utils/datatable.js";
+import { datatable_html_sector, datatable_sector } from "../../purchase/sectors/utils/datatable.js";
 import { api_post } from "../../helpers/api/post.js";
 
 $(function () {
@@ -7,6 +8,7 @@ $(function () {
   });
 
   $(".content-wrapper").append(datatable_html(true));
+  $(".content-wrapper").append(datatable_html_sector(true));
   
   $('form').on('submit', function(e){
     e.preventDefault();
@@ -67,4 +69,22 @@ function getCentroCusto() {
             $("input[name='centrocusto']").val(dt_centrocusto.row( this ).data()[0] + " - " + dt_centrocusto.row( this ).data()[1]);
             $( "#modal-dt-costs_center" ).modal( "hide" );
       });
+}
+
+$( "#setorestoque" ).focus(function() {
+  getSetEstoque();
+});
+
+function getSetEstoque() {
+  $( "#modal-dt-setors" ).modal( "show" );
+
+  if ( ! $.fn.DataTable.isDataTable( '#datatable-sector' ) ) {
+        var dt_setestoque = datatable_sector(true);
+  }
+
+  $('#modal-dt-setors').find('#datatable-sector tbody').on('click', 'tr', function () {
+        $("input[name='setestoque_id']").val(dt_setestoque.row( this ).data()[0]);
+        $("input[name='setestoque']").val(dt_setestoque.row( this ).data()[0] + " - " + dt_setestoque.row( this ).data()[1]);
+        $( "#modal-dt-setors" ).modal( "hide" );
+  });
 }

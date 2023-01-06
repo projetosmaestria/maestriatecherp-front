@@ -248,10 +248,10 @@
                               Setor no Orçamento <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
-                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="hidden" name="setestoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
+                              <input type="search" class="form-control" id="setorestoque" name="setorestoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
                               <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getEstoque()">
+                                <button type="button" class="btn btn-default" onclick="getSetEstoque()">
                                   <i class="fa fa-search"></i>
                                 </button>
                               </div>
