@@ -55,10 +55,11 @@ function checkCNPJ(cnpj) {
     datatype: 'json',
     success: function (result) {
       $('#razao_social').val(result.razao_social);
-      $('#nome_fantasia').val(result.nome_fantasia);
-      $('#cnpj').val(result.cnpj);
-      $('#inscricao').val(result.inscricao_estadual);
-      $('#telefone').val(result.telefone1);
+      $('#nome_fantasia').val(result.estabelecimento.nome_fantasia);
+      // $('#cnpj').val(result.cnpj);
+      $('#inscricao').val(result.estabelecimento.inscricoes_estaduais[0].inscricao_estadual);
+      $('#telefone').val(result.estabelecimento.telefone1);
+      $('#cep').val(result.estabelecimento.cep);
     },
     error: function (result) {
       console.log('Erro',result);

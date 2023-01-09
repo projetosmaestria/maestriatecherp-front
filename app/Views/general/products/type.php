@@ -34,7 +34,7 @@
                   <div class="info-box  bg-light">
                     <span class="info-box-icon"><i class="fas fa-cubes"></i></span>
                     <div class="info-box-content">
-                      <span class="info-box-text"><a href="<?= base_url("general/products/create_configurable") ?>" class="btn btn-link">Produto com Variação</a></span>
+                      <span class="info-box-text"><a href="<?= base_url("general/products/form_configurable") ?>" class="btn btn-link">Produto com Variação</a></span>
                     </div>
                   </div>
                 </div>
@@ -42,7 +42,7 @@
                   <div class="info-box  bg-light">
                     <span class="info-box-icon"><i class="fas fa-cube"></i></span>
                     <div class="info-box-content">
-                      <span class="info-box-text"><a href="<?= base_url("general/products/create_simple") ?>" class="btn btn-link">Produto Simples</a></span>
+                      <span class="info-box-text"><a href="<?= base_url("general/products/form_simple") ?>" class="btn btn-link">Produto Simples</a></span>
                     </div>
                   </div>
                 </div> 
@@ -59,7 +59,7 @@
                   <div class="icon">
                     <i class="fas fa-cubes"></i>
                   </div>
-                  <a href="<?= base_url("general/products/create_configurable") ?>" class="small-box-footer"> <i class="fas fa-arrow-circle-right"></i></a>
+                  <a href="<?= base_url("general/products/form_configurable") ?>" class="small-box-footer"> <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
               </div>
               <!-- ./col -->
@@ -74,7 +74,7 @@
                   <div class="icon">
                     <i class="fas fa-cube"></i>
                   </div>
-                  <a href="<?= base_url("general/products/create_simple") ?>" class="small-box-footer"><i class="fas fa-arrow-circle-right"></i></a>
+                  <a href="<?= base_url("general/products/form_simple") ?>" class="small-box-footer"><i class="fas fa-arrow-circle-right"></i></a>
                 </div>
               </div>
               <!-- ./col -->

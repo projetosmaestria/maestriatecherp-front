@@ -331,7 +331,7 @@
 	      <li class="nav-item">
 	        <a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors" && $method == "index") ? 'active' : '' ?>">
 	          <i class="fas fa-dolly-flatbed nav-icon"></i>
-	          <p>Setores</p>
+	          <p>Setores de Estoque</p>
 	        </a>
 	      </li>
 	    </ul>
