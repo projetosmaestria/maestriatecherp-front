@@ -1,5 +1,6 @@
 import { datatable_html, datatable } from "../../financial/costs_center/utils/datatable.js";
 import { api_post } from "../../helpers/api/post.js";
+import { get_collaborators_edit } from "./utils/list.js";
 
 $(function () {
   $("input[data-bootstrap-switch]").each(function(){
@@ -8,6 +9,8 @@ $(function () {
 
   $(".content-wrapper").append(datatable_html(true));
   
+  get_collaborators_edit()
+
   $('form').on('submit', function(e){
     e.preventDefault();
     let chk_opcoes = $('.chk_opcoes')
@@ -42,8 +45,6 @@ $(function () {
       pais: '1058'
     });
     
-    get_collaborators_edit()
-
     api_post('/colaborador/', body).then(response => {
       toastr["success"]("Colaborador #"+response.codigo+" criado.", "Sucesso");
       window.history.back();

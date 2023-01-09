@@ -2,12 +2,13 @@ import { api_get } from "../../../helpers/api/get.js";
 
 async function get_collaborators_edit(){
     let permissoes = []
-    
-    await api_get('/colaborador/'+$('#id').val(), []).then(response => {
-        if(response != null){
-            permissoes = response.permissoes
-        }
-    })
+    if($('#id').val() != undefined){
+        await api_get('/colaborador/'+$('#id').val(), []).then(response => {
+            if(response != null){
+                permissoes = response.permissoes
+            }
+        })
+    }
 
     api_get('/permissoes_modulo/', []).then(response => {
         response.data.map(async modulo=>{

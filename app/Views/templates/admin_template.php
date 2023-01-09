@@ -63,6 +63,7 @@
         <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user-circle"></i> <?= @session()->get('user_data')['nome'] ?></a>
         <div class="dropdown-menu">
           <a class="dropdown-item" href="<?= base_url('users/profile') ?>">Perfil</a>
+          <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#modalAltSenha">Alterar Senha</a>
           <a class="dropdown-item" href="<?= base_url('auth/logout') ?>">Sair</a>
         </div>
       </li>
@@ -108,6 +109,63 @@
 </div>
 <!-- ./wrapper -->
 
+<!-- Modal alt senha -->
+<div id="modalAltSenha" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Alterar senha</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="change_pass_form">
+          <div class="form-group">
+            <input type="password" id="old_password" class="form-control" placeholder="Senha antiga">
+            <p id="oldp" class="text-danger"></p>
+          </div>
+          <div class="form-group">
+            <input type="password" id="new_password" class="form-control" placeholder="Nova senha">
+            <p id="newp" class="text-danger"></p>
+          </div>
+          <div class="form-group">
+            <input type="password" id="repeat_password" class="form-control" placeholder="Repita a nova senha">
+            <p id="repeatp" class="text-danger"></p>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" id="btnAltSenhaSalvar">Salvar</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!--   -->
+
+<!-- Modal alt senha Sucesso -->
+<div id="modalAltSenhaSuccess" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4>Senha alterada com sucesso!</h4>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" data-dismiss="modal">OK</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!--   -->
+
 <!-- REQUIRED SCRIPTS -->
 
 <!-- jQuery -->
@@ -121,6 +179,7 @@
 <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
 <script src="<?= base_url() ?>/dist/js/api_config.js"></script>
 <script src="<?= base_url() ?>/dist/js/helpers/utils.js"></script>
+<script src="<?= base_url() ?>/dist/js/admin.js" type="module"></script>
 
 <script src="/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
 <script src="/plugins/bootstrap-datepicker/locales/bootstrap-datepicker.pt-BR.min.js"></script>
