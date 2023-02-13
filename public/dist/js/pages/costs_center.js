@@ -8,14 +8,16 @@ $(document).ready(function() {
               $("#modalFiltroList").modal('show');
       });
 
-      $('.select2').select2({
-            language: {
-                  noResults: function () {
-                       return "Sem resultado(s)";
-                  }
-            },
-            width: '100%'
-      });
+      if($('.select2')[0] != undefined){
+            $('.select2').select2({
+                  language: {
+                        noResults: function () {
+                        return "Sem resultado(s)";
+                        }
+                  },
+                  width: '100%'
+            });
+      }
 
       $('#data_inicial').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' });
       $('#data_final').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' });

@@ -68,14 +68,9 @@ $(".descricao_valor").change(function(e){
       descricao.push(dias);
     }
 
-    console.log(descricao)
-
-
     const_descricao.val(descricao.join('/')+' DIAS');
 
     const result = descricao.reduce((a,b) => a + b) / num_parcelas;
-
-    console.log(result)
 
     $('#prazo_medio').val(result);
 
