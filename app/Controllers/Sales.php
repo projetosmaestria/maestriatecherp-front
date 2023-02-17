@@ -68,6 +68,20 @@ class Sales extends BaseController
         return view('sales/create', $this->context);
     }
 
+    public function budget()
+    {
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+        $this->scripts[] = '/plugins/datatables/dataTables.editor.min.js';
+        $this->scripts[] = '/dist/js/pages/sales_contents.js';
+        $this->scripts[] = '/dist/js/pages/sales_new.js';
+        $this->context['scripts'] = $this->scripts;
+
+        return view('sales/budget', $this->context);
+    }
+
     public function stock()
     {
         return view('sales/stock', $this->context);

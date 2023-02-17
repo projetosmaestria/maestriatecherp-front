@@ -91,6 +91,7 @@
   </div>
 </form>
 
+<!-- Cliente -->
 <div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
@@ -121,6 +122,7 @@
   </div>
 </div>
 
+<!-- Endereço de cliente -->
 <div class="modal fade" id="modal-editcliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
@@ -154,6 +156,7 @@
   </div>
 </div>
 
+<!-- Setor de estoque -->
 <div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <input type="hidden" name="sales_id" id="sale_id" value="">
     <div class="modal-dialog modal-xl" role="document">

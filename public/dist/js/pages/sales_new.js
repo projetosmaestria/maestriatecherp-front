@@ -1,3 +1,17 @@
+async function api_get(endpoint, params) {
+      const response = await fetch(api_url + endpoint+'?' + new URLSearchParams(params), {
+            method: "get",
+            headers: headers
+      });
+
+      if (response.ok) {
+            let json = await response.json();
+            return json;
+      } else {
+            return `HTTP error: ${response.status}`;
+      }
+}
+
 $(document).ready(function() {
       bsCustomFileInput.init();
 });
@@ -324,11 +338,44 @@ function getCliente() {
                   "aaSorting": [ [0,'asc'] ],
                   "processing": true,
                   "serverSide": true,
-                  "ajax": {
-                        "url": base_url + "/sales/api_get_cliente", 
-                        "dataType": "json", 
-                        "type":"post", 
-                        /*"data":{type: "list"}*/
+                  "ajax": async (data, callback) => {
+                        var column_to_order = "";
+                        if(data.order[0].column == 0)
+                              column_to_order = "codigo";
+                        if(data.order[0].column == 1)
+                              column_to_order = "tipo";
+                        if(data.order[0].column == 2)
+                              column_to_order = "nome";
+                        if(data.order[0].column == 3)
+                              column_to_order = "doc";
+                        if(data.order[0].column == 4)
+                              column_to_order = "ativo";
+                        if(data.order[0].column == 5)
+                              column_to_order = "data_cadastro";
+      
+                        var params_get = {};
+      
+                        api_get('/cliente/', params_get).then(response => {
+                              const objs = [];
+                              $.each(response.data, function (index, value) {
+                                    let obj = [];
+                                    obj.push(value.codigo);
+                                    obj.push((value.tipo == "F") ? "Física" : "Jurídica");
+                                    obj.push(value.nome);
+                                    obj.push(value.doc);
+                                    obj.push((value.ativo == "S") ? "Sim" : "Não");
+                                    obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                                    objs.push(obj);
+                              });
+                              var json_data = {
+                                    "draw"            : data.draw,  
+                                    "recordsTotal"    : response.total,  
+                                    "recordsFiltered" : response.total, 
+                                    "data"            : objs
+                              };
+
+                              callback(json_data);
+                        })
                   },
             });
       }
@@ -433,7 +480,7 @@ function getSetEstoque() {
 function getEstoque() {
       $( "#modal-setEstoque .modal-title" ).html( "Setor Estoque" );
       $( "#modal-setEstoque" ).modal( "show" );
-      $( "#sales_id" ).val( id );
+      //$( "#sales_id" ).val( id );
 
       if ( $.fn.DataTable.isDataTable( '#datatable-dt_setEstoque' ) ) {
             $("#datatable-dt_setEstoque").DataTable().MakeCellsEditable("destroy");
@@ -444,10 +491,6 @@ function getEstoque() {
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
-            ],
-            "columns": [
-                  { data: 'setor_estoque_id' },
-                  { data: 'descricao_setor_estoque' },
             ],
             "lengthChange": true, 
             "pageLength" : 10,
@@ -461,14 +504,45 @@ function getEstoque() {
             "processing": true,
             "serverSide": true,
             "aaSorting": [ [0,'desc'] ],
-            "ajax": {
-                  "url": base_url + "/sales/api_get_estoque", 
-                  "dataType": "json", 
-                  "type":"post", 
-                  "data": { sales_id: id },
-            },
+            "ajax": async (data, callback) => {
+                  var column_to_order = "";
+                  if(data.order[0].column == 0)
+                        column_to_order = "codigo";
+                  if(data.order[0].column == 1)
+                        column_to_order = "nome";
+
+                  var params_get = {}
+
+                  api_get('/setor/', params_get).then(response => {
+                        const objs = [];
+                        $.each(response.data, function (index, value) {
+                              let obj = [];
+                              obj.push(value.codigo);
+                              obj.push(value.nome);
+                              objs.push(obj);
+                        });
+                        var json_data = {
+                              "draw"            : data.draw,  
+                              "recordsTotal"    : response.total,  
+                              "recordsFiltered" : response.total, 
+                              "data"            : objs
+                        };
+                        
+                        callback(json_data);
+                  })
+            }
+      });
+
+      $('#datatable-dt_setEstoque tbody').on('click', 'tr', function () {
+            $("input[name='setor_id']").val(dt_setEstoque.row( this ).data()[0]);
+            $("input[name='setor']").val(dt_setEstoque.row( this ).data()[1]);
+            $( "#modal-setEstoque" ).modal( "hide" );
       });
 }
+
+$( "#setEstoque" ).focus(function() {
+      getEstoque();
+});
 
 function getVendedor() {
       $( "#modal-vendedor" ).modal( "show" );
@@ -494,19 +568,55 @@ function getVendedor() {
                   "aaSorting": [ [0,'asc'] ],
                   "processing": true,
                   "serverSide": true,
-                  "ajax": {
-                        "url": base_url + "/sales/api_get_vendedor", 
-                        "dataType": "json", 
-                        "type":"post", 
-                        /*"data":{type: "list"}*/
-                  },
+                  "ajax": async (data, callback) => {
+                        var column_to_order = "";
+                        if(data.order[0].column == 0)
+                              column_to_order = "codigo";
+                        if(data.order[0].column == 1)
+                              column_to_order = "nome";
+                        if(data.order[0].column == 2)
+                              column_to_order = "apelido";
+                        if(data.order[0].column == 3)
+                              column_to_order = "cidade";
+                        if(data.order[0].column == 4)
+                              column_to_order = "estado";
+                        if(data.order[0].column == 5)
+                              column_to_order = "tipo";
+                        if(data.order[0].column == 6)
+                              column_to_order = "ativo";
+      
+                        var params_get = {};
+      
+                        api_get('/colaborador/', params_get).then(response => {
+                              const objs = [];
+                              
+                              $.each(response.data, function (index, value) {
+                                    let obj = [];
+                                    obj.push(value.codigo);
+                                    obj.push(value.nome);
+                                    obj.push(value.apelido);
+                                    obj.push(value.cidade);
+                                    obj.push(value.estado);
+                                    obj.push((value.tipo == "V") ? "Vendedor" : "Funcionário");
+                                    obj.push((value.ativo == "S") ? "Sim" : "Não");
+                                    objs.push(obj);
+                              });
+                              var json_data = {
+                                    "draw"            : data.draw,  
+                                    "recordsTotal"    : response.total,  
+                                    "recordsFiltered" : response.total, 
+                                    "data"            : objs
+                              };
+                              
+                              callback(json_data);
+                        })
+                  }
             });
       }
 
       $('#datatable-vendedor tbody').on('click', 'tr', function () {
             $("input[name='vendedor_id']").val(dt_vendedor.row( this ).data()[0]);
-            $("input[name='vendedor']").val(dt_vendedor.row( this ).data()[0] + " - " + dt_vendedor.row( this ).data()[1]);
-            //$(".class_fiscal_desc").html("<small>"+dt_class_fiscal.row( this ).data()[1] + " - " + dt_class_fiscal.row( this ).data()[2]+"</small>");
+            $("input[name='vendedor']").val(dt_vendedor.row( this ).data()[1]);
             $( "#modal-vendedor" ).modal( "hide" );
       });
 }
@@ -519,7 +629,7 @@ function getTabPreco() {
             $("#datatable-tabpreco").DataTable().clear().destroy();
       }
 
-      var dt_subgrupo = $("#datatable-tabpreco").DataTable({
+      var dt_tabPreco = $("#datatable-tabpreco").DataTable({
             "responsive": true, 
             "select": true,
             "columnDefs": [
@@ -546,8 +656,8 @@ function getTabPreco() {
       });
 
       $('#datatable-tabpreco tbody').on('click', 'tr', function () {
-            $("input[name='tabpreco_id']").val($("#datatable-tabpreco").DataTable().row( this ).data()[0]);
-            $("input[name='tabprecoa']").val($("#datatable-tabpreco").DataTable().row( this ).data()[0] + " - " + $("#datatable-tabpreco").DataTable().row( this ).data()[1]);
+            $("input[name='tabpreco_id']").val(dt_tabPreco.row( this ).data()[0]);
+            $("input[name='tabprecoa']").val(dt_tabPreco.row( this ).data()[1]);
             $( "#modal-tabpreco" ).modal( "hide" );
       });
 }
@@ -566,7 +676,6 @@ function getProdutos() {
                         "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
                   },
                   'columnDefs': [
-                       
                         { "responsivePriority": 1, "targets": 1 },
                         { "responsivePriority": 2, "targets": 2 },
                         { "responsivePriority": 3, "targets": 3 }
@@ -575,16 +684,44 @@ function getProdutos() {
                   "aaSorting": [ [1,'asc'] ],
                   "processing": true,
                   "serverSide": true,
-                  "ajax": {
-                        "url": base_url + "/products/api_get", 
-                        "dataType": "json", 
-                        "type":"post", 
-                        "data":{"view":"sales","status":true}
-                  },
+                  "ajax": async (data, callback) => {
+                        var column_to_order = "";
+                        if(data.order[0].column == 0)
+                              column_to_order = "codigo";
+                        if(data.order[0].column == 1)
+                              column_to_order = "descricao";
+                        if(data.order[0].column == 2)
+                              column_to_order = "ativo";
+                        if(data.order[0].column == 3)
+                              column_to_order = "data_cadastro";
+      
+                        var params_get = {};
+      
+                        api_get('/produto/', params_get).then(response => {
+                              const objs = [];
+                              
+                              $.each(response.data, function (index, value) {
+                                    let obj = [];
+                                    obj.push(value.codigo);
+                                    obj.push(value.descricao);
+                                    obj.push((value.ativo == "S") ? "Sim" : "Não");
+                                    obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                                    objs.push(obj);
+                              });
+                              var json_data = {
+                                    "draw"            : data.draw,  
+                                    "recordsTotal"    : response.total,  
+                                    "recordsFiltered" : response.total, 
+                                    "data"            : objs
+                              };
+                              console.log(json_data);
+                              callback(json_data);
+                        })
+                  }
             });
 
             $('#datatable-add_product tbody').on('click', 'tr', function () {
-                  $("#produto").val(dt_add.row( this ).data()[0] + " - " + dt_add.row( this ).data()[2]);
+                  $("#produto").val(dt_add.row( this ).data()[2]);
                   $("#produto_id").val(dt_add.row( this ).data()[0]);
                   $("#produto_ref").val(dt_add.row( this ).data()[1]);
                   $("#produto_desc").val(dt_add.row( this ).data()[2]);
