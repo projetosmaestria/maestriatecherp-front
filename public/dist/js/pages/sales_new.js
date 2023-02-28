@@ -314,6 +314,84 @@ function saveSale(etapa) {
 
 }
 
+function getEmpresa() {
+      $( "#modal-empresa" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-empresa' ) ) {
+            var dt_empresa = $("#datatable-empresa").DataTable({
+                  "responsive": true, 
+                  "select": true,
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 2 },
+                        { "responsivePriority": 4, "targets": 3 }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "aaSorting": [ [0,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": async (data, callback) => {
+                        var column_to_order = "";
+                        if(data.order[0].column == 0)
+                              column_to_order = "codigo";
+                        if(data.order[0].column == 1)
+                              column_to_order = "razao_social";
+                        if(data.order[0].column == 2)
+                              column_to_order = "nome_fantasia";
+                        if(data.order[0].column == 3)
+                               column_to_order = "cnpj";
+                        // if(data.order[0].column == 4)
+                        //       column_to_order = "inscricao";
+                        // if(data.order[0].column == 5)
+                        //       column_to_order = "ativo";
+                        // if(data.order[0].column == 6)
+                        //       column_to_order = "data_cadastro";
+      
+                        var params_get = {};
+      
+                        api_get('/empresa/', params_get).then(response => {
+                              
+                              console.log(response)
+                              const objs = [];
+                              $.each(response.data, function (index, value) {
+                                    let obj = [];
+                                    obj.push(value.codigo);
+                                    obj.push(value.razao_social);
+                                    obj.push(value.nome_fantasia);
+                                    obj.push(value.cnpj);
+                                    obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                                    objs.push(obj);
+                              });
+                              var json_data = {
+                                    "draw"            : data.draw,  
+                                    "recordsTotal"    : response.total,  
+                                    "recordsFiltered" : response.total, 
+                                    "data"            : objs
+                              };
+
+                              callback(json_data);
+                        })
+                  },
+            });
+      }
+
+      $('#datatable-empresa tbody').on('click', 'tr', function () {
+            $("input[name='filial_id']").val(dt_empresa.row( this ).data()[0]);
+            $("input[name='filial']").val(dt_empresa.row( this ).data()[1]);
+            //$(".class_fiscal_desc").html("<small>"+dt_class_fiscal.row( this ).data()[1] + " - " + dt_class_fiscal.row( this ).data()[2]+"</small>");
+            $( "#modal-empresa" ).modal( "hide" );
+      });
+}
+
 function getCliente() {
       $( "#modal-cliente" ).modal( "show" );
 
@@ -382,7 +460,7 @@ function getCliente() {
 
       $('#datatable-cliente tbody').on('click', 'tr', function () {
             $("input[name='cliente_id']").val(dt_cliente.row( this ).data()[0]);
-            $("input[name='cliente']").val(dt_cliente.row( this ).data()[0] + " - " + dt_cliente.row( this ).data()[1] + " - " + dt_cliente.row( this ).data()[2]);
+            $("input[name='cliente']").val(dt_cliente.row( this ).data()[2]);
             //$(".class_fiscal_desc").html("<small>"+dt_class_fiscal.row( this ).data()[1] + " - " + dt_class_fiscal.row( this ).data()[2]+"</small>");
             $( "#modal-cliente" ).modal( "hide" );
       });
@@ -618,6 +696,69 @@ function getVendedor() {
             $("input[name='vendedor_id']").val(dt_vendedor.row( this ).data()[0]);
             $("input[name='vendedor']").val(dt_vendedor.row( this ).data()[1]);
             $( "#modal-vendedor" ).modal( "hide" );
+      });
+}
+
+
+function getCentroCusto() {
+      $( "#modal-centro_custo" ).modal( "show" );
+
+      if ( ! $.fn.DataTable.isDataTable( '#datatable-centro_custo' ) ) {
+                  var dt_centro_custo = $("#datatable-centro_custo").DataTable({
+                  "responsive": true, 
+                  "select": true,
+                  "columnDefs": [
+                        { "responsivePriority": 1, "targets": 0 },
+                        { "responsivePriority": 2, "targets": 1 },
+                        { "responsivePriority": 3, "targets": 2 }
+                  ],
+                  "lengthChange": true, 
+                  "pageLength" : 10,
+                  "lengthMenu": [ 10, 25, 50, 75, 100 ],
+                  "autoWidth": false,
+                  "ordering": true,
+                  "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+                  },
+                  "searching": true,
+                  "aaSorting": [ [0,'asc'] ],
+                  "processing": true,
+                  "serverSide": true,
+                  "ajax": async (data, callback) => {
+                        var column_to_order = "";
+                        if(data.order[0].column == 0)
+                              column_to_order = "codigo";
+                        if(data.order[0].column == 1)
+                              column_to_order = "nome";
+      
+                        var params_get = {};
+      
+                        api_get('/centro_custo/', params_get).then(response => {
+                              const objs = [];
+                              
+                              $.each(response.data, function (index, value) {
+                                    let obj = [];
+                                    obj.push(value.codigo);
+                                    obj.push(value.nome);
+                                    objs.push(obj);
+                              });
+                              var json_data = {
+                                    "draw"            : data.draw,  
+                                    "recordsTotal"    : response.total,  
+                                    "recordsFiltered" : response.total, 
+                                    "data"            : objs
+                              };
+                              
+                              callback(json_data);
+                        })
+                  }
+            });
+      }
+
+      $('#datatable-centro_custo tbody').on('click', 'tr', function () {
+            $("input[name='centro_custo_id']").val(dt_centro_custo.row( this ).data()[0]);
+            $("input[name='centro_custo']").val(dt_centro_custo.row( this ).data()[1]);
+            $( "#modal-centro_custo" ).modal( "hide" );
       });
 }
 

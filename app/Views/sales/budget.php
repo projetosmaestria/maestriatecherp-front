@@ -38,7 +38,7 @@
                                                 <input type="hidden" name="filial_id" value="<?= (isset($venda)) ? $venda->filial : '' ?>">
                                                 <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda)) ? $venda->filial : '' ?>" required>
                                                 <div class="input-group-append">
-                                                    <button type="button" class="btn btn-default" onclick="getCliente()">
+                                                    <button type="button" class="btn btn-default" onclick="getEmpresa()">
                                                         <i class="fa fa-search"></i>
                                                     </button>
                                                 </div>
@@ -147,7 +147,7 @@
                                                 <input type="hidden" name="centro_custo_id" value="<?= (isset($venda)) ? $venda->centro_custo : '' ?>">
                                                 <input type="search" class="form-control" id="centro_custo" name="centro_custo" placeholder="Centro de custo" value="<?= (isset($venda)) ? $venda->class_fiscal : '' ?>">
                                                 <div class="input-group-append">
-                                                    <button type="button" class="btn btn-default" onclick="getTabPreco()">
+                                                    <button type="button" class="btn btn-default" onclick="getCentroCusto()">
                                                         <i class="fa fa-search"></i>
                                                     </button>
                                                 </div>
@@ -250,6 +250,37 @@
     <!-- /.container -->
   
 
+<!-- Empresas -->
+<div class="modal fade" id="modal-empresa" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Empresas</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <table id="datatable-empresa" class="table" style="cursor:pointer">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Razão social</th>
+              <th>Nome fantasía</th>
+              <th>CPF/CNPJ</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Cliente -->
 <div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl" role="document">
@@ -346,6 +377,35 @@
         </div>
       </div>
     </div>
+</div>
+
+<!-- Centro de custo -->
+<div class="modal fade" id="modal-centro_custo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Centro de custo</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <table id="datatable-centro_custo" class="table" style="cursor:pointer">
+          <thead>
+            <tr>
+              <th>Cód.</th>
+              <th>Nome</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <?= $this->endSection() ?>
