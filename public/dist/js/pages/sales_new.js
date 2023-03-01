@@ -699,7 +699,6 @@ function getVendedor() {
       });
 }
 
-
 function getCentroCusto() {
       $( "#modal-centro_custo" ).modal( "show" );
 
@@ -762,7 +761,6 @@ function getCentroCusto() {
       });
 }
 
-
 function getTabPreco() {
       $( "#modal-tabpreco" ).modal( "show" );
 
@@ -801,6 +799,46 @@ function getTabPreco() {
             $("input[name='tabprecoa']").val(dt_tabPreco.row( this ).data()[1]);
             $( "#modal-tabpreco" ).modal( "hide" );
       });
+}
+
+function modalProduto(){
+      $('#produto_ref').val('')
+      $('#produto_id').val('')
+      $('#m_quantidade').val(1)
+      $('#modal-produto').modal('show')
+}
+
+function modalProdutoSalvar(){
+      let id = $('#produto_id').val()
+      let quantidade = $('#m_quantidade').val()
+
+      api_get('/produto/'+id, {}).then(response => {
+            let tr = $("<tr id='"+response.codigo+"'>")
+            
+            let td = $('<td>').text(response.codigo)
+            td.append($("<input type='hidden' class='produtos_id'>").val(response.codigo))
+            td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade))
+            
+            let btnRemove = $("<a href='javascript:void(0)' onclick='produtoRemove(\""+response.codigo+"\")'>")
+            btnRemove.addClass("text-danger")
+            btnRemove.html($("<i class='fas fa-trash'>"))
+
+            tr.append(td)
+            tr.append($('<td>').text(response.descricao))
+            tr.append($('<td>').text(quantidade))
+            tr.append($('<td>').text('UNID'))
+            tr.append($('<td>').text(0))
+            tr.append($('<td>').text(0))
+            tr.append($('<td>').append(btnRemove))
+
+            $('#datatable-produtos').append(tr)
+            
+            $('#modal-produto').modal('hide')
+      })
+}
+
+function produtoRemove(id){
+      $('#'+id).remove()
 }
 
 function getProdutos() {
@@ -903,3 +941,105 @@ function addTabProduto() {
 
 };
 
+function save(){
+      let erro = false
+
+      $('.form-control').removeClass('is-invalid')
+
+      if($('#filial_id').val() == ''){
+            $('#filial').addClass('is-invalid')
+            erro = true;
+      }
+      // data_cadastro
+      if($('#hora_cadastro').val() == ''){
+            $('#hora_cadastro').addClass('is-invalid')
+            erro = true;
+      }
+      if($('#cliente_id').val() == ''){
+            $('#cliente').addClass('is-invalid')
+            erro = true;
+      }
+      if($('#vendedor_id').val() == ''){
+            $('#vendedor').addClass('is-invalid')
+            erro = true;
+      }
+      if($('#previsao_entrega').val() == ''){
+            $('#previsao_entrega').addClass('is-invalid')
+            erro = true;
+      }
+      if($('#hora_previsao').val() == ''){
+            $('#hora_previsao').addClass('is-invalid')
+            erro = true;
+      }
+      // setEstoque_id
+      // centro_custo_id
+      // tipo_pedido_id
+      // tabela
+
+      console.log($('.produtos_id'))
+      // lista_produto_qtd
+      
+      if(!erro){
+      let pedido = {
+                  codigo: $('#codigo').val(),
+                  id_interna: $('#id_interna').val(),
+                  cliente: $('#cliente').val(),
+                  /*
+                  "logradouro": "MARQUES DE SAO VICENTE",
+                  "numero": "1619",
+                  "complemento": "Sala 2211 - Mercadocar",
+                  "bairro": "VARZEA DA BARRA FUNDA",
+                  "cidade": "SAO PAULO",
+                  "estado": "SP",
+                  "cep": "01139-003",
+                  "situacao": "AI",
+                  "data_cancelamento": null,
+                  */
+                  contato: $('#contato').val(),
+                  "frete": "C",
+                  "tabela": "1",
+                  "destacar": "N",
+                  "data_inicio_separacao": null,
+                  "tipo_pedido": 0,
+                  "status": 0,
+                  filial: $('#filial_id').val(),
+                  vendedor: $('#vendedor').val(),
+                  "transportadora": 906,
+                  "forma_pagamento": 4,
+                  "setor": 5,
+                  "total_servico": "0.00",
+                  "per_desconto_servico": null,
+                  "total_produtos": "571.20",
+                  "per_desconto_produto": "0.00",
+                  "valor_frete": "87.73",
+                  "outras_despesas": "0.00",
+                  "total_geral": "658.93",
+                  "peso_bruto": "65.80",
+                  "peso_liquido": "65.80",
+                  "quantidade": 2,
+                  "pis_dest": "0.00",
+                  "pis_subtr": "0.00",
+                  "confins_dest": "0.00",
+                  "confins_subtr": "0.00",
+                  "valor_fcp": "0.00",
+                  "valor_icms_rec": "0.00",
+                  "valor_icms_sub": "0.00",
+                  "base_icms_sub": "0.00",
+                  "base_fcp": "0.00",
+                  "tributos": "N",
+                  "data_cadastro": "2023-02-15",
+                  "hora_cadastro": "18:19:00",
+                  "data_pedido": "2023-02-22",
+                  "hora_pedido": "09:39:39",
+                  "data_aprov": "2023-02-22",
+                  "hora_aprov": "09:39:39",
+                  "previsao_entrega": "2023-02-27",
+                  "data_prazo_faturamento": "2023-02-26",
+                  "ultima_atualizacao": "2023-02-22 12:39:46",
+                  "data_atualizacao_integracao": "1899-12-30 00:00:00",
+                  "lig_id_usuario": 1,
+                  "observacoes": "",
+                  "observacoes2": ""
+            }
+      }
+}
