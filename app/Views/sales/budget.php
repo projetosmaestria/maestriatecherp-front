@@ -11,7 +11,7 @@
                         <ol class="breadcrumb float-sm-right">
                             <li class="breadcrumb-item"><a href="#">Home</a></li>
                             <li class="breadcrumb-item">Orçamento</li>
-                            <?php/* <li class="breadcrumb-item active"><?= (!isset($venda)) ? 'Criar Novo Orçamento' : 'Editar Novo Orçamento' ?></li> */?>
+                            <li class="breadcrumb-item active"><?=(!isset($venda)) ? 'Criar Novo Orçamento' : 'Editar Orçamento' ?></li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -47,8 +47,8 @@
                                             <div class="form-group has-error">
                                                 <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
                                                 <div class="input-group">
-                                                    <input type="hidden" name="filial_id" value="<?= (isset($venda)) ? $venda->filial : '' ?>">
-                                                    <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda)) ? $venda->filial : '' ?>" required>
+                                                    <input type="hidden" id="filial_id" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>">
+                                                    <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" onfocus="getEmpresa()" value="<?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?>" required>
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-default" onclick="getEmpresa()">
                                                             <i class="fa fa-search"></i>
@@ -71,14 +71,14 @@
                                             </div>
                                         </div>
                                     </div>
-
+                                    
                                     <div class="row">
                                         <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                                                 <div class="input-group">
-                                                    <input type="hidden" id="cliente_id" name="cliente_id" value="<?= (isset($venda)) ? $venda->cliente : '' ?>">
-                                                    <input type="search" class="form-control" id="cliente" name="cliente" placeholder="Busque um cliente" value="<?= (isset($venda)) ? $venda->cliente : '' ?>" required>
+                                                    <input type="hidden" id="cliente_id" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>">
+                                                    <input type="search" class="form-control" id="cliente" name="cliente" placeholder="Busque um cliente" onfocus="getCliente()" value="<?= (isset($venda->cliente)) ? $venda->cliente->nome : '' ?>" required>
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-default" onclick="getCliente()">
                                                             <i class="fa fa-search"></i>
@@ -92,8 +92,8 @@
                                             <div class="form-group has-error">
                                                 <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
                                                 <div class="input-group">
-                                                    <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?= (isset($venda)) ? $venda->vendedor : '' ?>">
-                                                    <input type="search" class="form-control" id="vendedor" name="vendedor" placeholder="Busque um vendedor" value="<?= (isset($venda)) ? $venda->vendedor : '' ?>" required>
+                                                    <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>">
+                                                    <input type="search" class="form-control" id="vendedor" name="vendedor" placeholder="Busque um vendedor" onfocus="getVendedor()"  value="<?=(isset($venda->vendedor)) ? $venda->vendedor->nome : ''?>" required>
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-default" onclick="getVendedor()">
                                                             <i class="fa fa-search"></i>
@@ -103,7 +103,7 @@
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
-                                
+                                        
                                         <div class="col-sm-2">
                                             <div class="form-group has-error">
                                                 <label for="previsao_entrega">Data de Prev. Entrega <span class="text-danger font-weight-bold">*</span></label>
@@ -112,25 +112,19 @@
                                         </div>
                                         <div class="col-sm-2">
                                             <div class="form-group has-error">
-                                                <label for="hora_previsao">Hora de Prev. Entrega <span class="text-danger font-weight-bold">*</span></label>
-                                                <input type="time" class="form-control" id="hora_previsao" name="hora_previsao" value="<?= (isset($venda)) ? $venda->hora_previsao : '' ?>" required>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-sm-2">
-                                            <div class="form-group has-error">
                                                 <label for="contato">Contato</label>
                                                 <input type="text" class="form-control" id="contato" name="contato" value="<?= (isset($venda)) ? $venda->contato : '' ?>">
                                             </div>
                                         </div>
+                                    </div>
+                                    
+                                    <div class="row">
                                         <div class="col-sm-3">
                                             <div class="form-group has-error">
-                                                <label for="setor">Setor de estoque</label>
+                                                <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
                                                 <div class="input-group">
-                                                    <input type="hidden" id="setEstoque_id" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setor : '' ?>">
-                                                    <input type="search" class="form-control" id="setor" name="setor" placeholder="Setor de estoque" value="<?= (isset($venda)) ? $venda->setor : '' ?>">
+                                                    <input type="hidden" id="setor_id" name="setor_id" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
+                                                    <input type="search" class="form-control" id="setor" name="setor" placeholder="Setor de estoque" onfocus="getEstoque()" value="<?= (isset($venda->setor)) ? $venda->setor->nome : '' ?>" required>
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-default" onclick="getEstoque()">
                                                             <i class="fa fa-search"></i>
@@ -140,12 +134,13 @@
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
+                                        
                                         <div class="col-sm-3">
                                             <div class="form-group has-error">
                                                 <label for="centro_custo">Centro de custo</label>
                                                 <div class="input-group">
-                                                    <input type="hidden" id="centro_custo_id" name="centro_custo_id" value="<?= (isset($venda)) ? $venda->centro_custo : '' ?>">
-                                                    <input type="search" class="form-control" id="centro_custo" name="centro_custo" placeholder="Centro de custo" value="<?= (isset($venda)) ? $venda->class_fiscal : '' ?>">
+                                                    <input type="hidden" id="centro_custo_id" name="centro_custo_id" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
+                                                    <input type="search" class="form-control" id="centro_custo" name="centro_custo" onclick="getCentroCusto()" placeholder="Centro de custo" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?>">
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-default" onclick="getCentroCusto()">
                                                             <i class="fa fa-search"></i>
@@ -155,20 +150,29 @@
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-2">
+                                        
+                                        <div class="col-sm-3">
                                             <div class="form-group has-error">
-                                                <label for="tipo_pedido_id">Tipo de pedido</label>
-                                                <select id="tipo_pedido_id" id="tipo_pedido_id" name="tipo_pedido_id" class="form-control">
-                                                    <option value=""></option>
-                                                </select>
+                                                <label for="tipo_pedido">Tipo de pedido</label>
+                                                <div class="input-group">
+                                                    <input type="hidden" id="tipo_pedido_id" name="tipo_pedido_id" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
+                                                    <input type="search" class="form-control" id="tipo_pedido" name="tipo_pedido" onclick="getTipoPedido()" placeholder="Tipo de pedido" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->nome : '' ?>">
+                                                    <div class="input-group-append">
+                                                        <button type="button" class="btn btn-default" onclick="getTipoPedido()">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-2">
+                                        
+                                        <div class="col-sm-3">
                                             <div class="form-group has-error">
-                                                <label for="tabela">Tabela de Preço</label>
+                                                <label for="tabela">Tabela de Preços</label>
                                                 <div class="input-group">
-                                                    <input type="hidden" name="tabela_id" value="<?= (isset($venda)) ? $venda->tabela : '' ?>">
-                                                    <input type="search" class="form-control" id="tabela" name="tabela" placeholder="Tabela de Preço" value="<?= (isset($venda)) ? $venda->tabela : '' ?>">
+                                                    <input type="hidden" id="tabela_id" name="tabela_id" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                                    <input type="search" class="form-control" id="tabela" name="tabela" placeholder="Tabela de Preço" onclick="getTabPreco()" value="<?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?>">
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-default" onclick="getTabPreco()">
                                                             <i class="fa fa-search"></i>
@@ -179,7 +183,7 @@
                                             </div>
                                         </div>
                                     </div>
-
+                                    
                                     <!-- Produtos -->
                                     <div class="card card-default">
                                         <div class="card-header">
@@ -199,6 +203,25 @@
                                                     </tr>
                                                 </tbhead>
                                                 <tbody id="datatable-produtos">
+                                                    <?php if(isset($venda->produtos)){ ?>
+                                                        <?php foreach($venda->produtos as $produto){?>
+                                                        <tr>
+                                                            <td>
+                                                                <input type='hidden' class='produtos_id' value="<?=$produto->codigo?>">
+                                                                <input type='hidden' class='produtos_qtd' value="<?=$produto->quantidade?>">
+                                                                <input type='hidden' class='produtos_desc' value="<?=$produto->desconto?>">
+                                                                <?=$produto->codigo?>
+                                                            </td>
+                                                            <td><?=$produto->produto->descricao?></td>
+                                                            <td><?=$produto->quantidade?></td>
+                                                            <td><?=$produto->unidade?></td>
+                                                            <td><?=$produto->unitario?></td>
+                                                            <td><?=$produto->total_liq?></td>
+                                                            <td>
+                                                                <a href='javascript:void(0)' onclick='produtoRemove("<?=$produto->codigo?>")' class='text-danger'><i class='fas fa-trash'></i></a>
+                                                            </td>
+                                                        </tr>
+                                                    <?php }} ?>
                                                 </tbody>
                                             </table>
                                             
@@ -411,9 +434,68 @@
     </div>
 </div>
 
+<!-- Tipo pedido -->
+<div class="modal fade" id="modal-tipo_pedido" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Centro de custo</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tipo_pedido" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Nome</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela de preços -->
+<div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tabela de preços</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tabela_precos" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Padrão</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Produto -->
 <div class="modal fade" id="modal-produto" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Produto</h5>
@@ -422,26 +504,30 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div class="row">
-                    <div class="col-sm-6">
-                        <div class="form-group has-error">
-                            <label for="m_produto">Produto</label>
-                            <div class="input-group">
-                                <input type="hidden" id="produto_id">
-                                <input type="search" class="form-control" id="produto_ref" name="produto_ref" placeholder="Produto">
-                                <div class="input-group-append">
-                                    <button type="button" class="btn btn-default" onclick="getProdutos()">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                <div class="form-group has-error">
+                    <label for="m_produto">Produto</label>
+                    <div class="input-group">
+                        <input type="hidden" id="produto_id">
+                        <input type="search" class="form-control" id="produto_ref" name="produto_ref" placeholder="Produto">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-default" onclick="getProdutos()">
+                                <i class="fa fa-search"></i>
+                            </button>
                         </div>
                     </div>
+                    <div class="invalid-feedback">Por favor preencha o campo!</div>
+                </div>
+                <div class="row">
                     <div class="col-sm-6">
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
                             <input type="number" class="form-control" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="m_desconto">Desconto</label>
+                            <input type="number" class="form-control" id="m_desconto" name="m_desconto" placeholder="Desconto">
                         </div>
                     </div>
                 </div>
@@ -481,5 +567,7 @@
         </div>
     </div>
 </div>
+
+<script src='/dist/js/pages/sales_new.js'></script>
 
 <?= $this->endSection() ?>

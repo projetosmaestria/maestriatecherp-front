@@ -88,20 +88,30 @@ class Sales extends BaseController
     }
 
     public function api_get() {
-
+        
         $pedidos = [];
 
+        // $columns = array( 
+        //     0 => 'id', 
+        //     1 => 'identificacao_interna', 
+        //     2 => 'data_cadastro',
+        //     3 => 'cliente.nome',
+        //     4 => 'valor_total_geral',
+        //     5 => 'data_prazo_faturamento',
+        //     6 => 'situacao',
+        //     7 => 'actions'
+        // );
         $columns = array( 
-            0 => 'id', 
-            1 => 'identificacao_interna', 
+            0 => 'codigo', 
+            1 => 'id_interna', 
             2 => 'data_cadastro',
-            3 => 'cliente.nome',
+            3 => 'nome.nome',
             4 => 'valor_total_geral',
-            5 => 'data_prazo_faturamento',
+            5 => 'previsao_entrega',
             6 => 'situacao',
             7 => 'actions'
         );
-
+        
         $params = array_merge(gen_initial_params_api($columns), gen_sales_params_api());
         //exit("<pre>".print_r($params,true)."</pre>");
 
@@ -131,13 +141,22 @@ class Sales extends BaseController
         {
             foreach ($body->pedidos as $pedido)
             {
-                $nestedData[0] = $pedido->id;
-                $nestedData[1] = $pedido->identificacao_interna;
+                // $nestedData[0] = $pedido->id;
+                // $nestedData[1] = $pedido->identificacao_interna;
+                // $nestedData[2] = date("d/m/Y", strtotime($pedido->data_cadastro));
+                // //$nestedData[3] = $pedido->cliente->id." / ".utf8_decode($pedido->cliente->nome);
+                // $nestedData[3] = $pedido->cliente->id." / ".$pedido->cliente->nome;
+                // $nestedData[4] = "R$".number_format($pedido->valor_total_geral, 2, ',', '.');
+                // $nestedData[5] = date("d/m/Y", strtotime($pedido->data_prazo_faturamento));
+                // $nestedData[6] = get_situacoes_pedido($pedido->situacao);
+
+                $nestedData[0] = $pedido->codigo;
+                $nestedData[1] = $pedido->id_interna;
                 $nestedData[2] = date("d/m/Y", strtotime($pedido->data_cadastro));
                 //$nestedData[3] = $pedido->cliente->id." / ".utf8_decode($pedido->cliente->nome);
-                $nestedData[3] = $pedido->cliente->id." / ".$pedido->cliente->nome;
+                $nestedData[3] = $pedido->cliente->nome;
                 $nestedData[4] = "R$".number_format($pedido->valor_total_geral, 2, ',', '.');
-                $nestedData[5] = date("d/m/Y", strtotime($pedido->data_prazo_faturamento));
+                $nestedData[5] = date("d/m/Y", strtotime($pedido->previsao_entrega));
                 $nestedData[6] = get_situacoes_pedido($pedido->situacao);
                 $nestedData[7] = '
                     <div class="btn-group">
@@ -311,22 +330,24 @@ class Sales extends BaseController
 
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
-
+        $params = [];
+        
         $client = $this->curl;
-        $response = $client->request('GET', 'pedido', ['form_params' => $params]);
+        $response = $client->request('GET', 'pedido/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
         $reason = $response->getReason(); // OK
         $body = $response->getBody();
-
+        /*
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
             $body = json_decode($body);
-
+            
             //validar marca_id
             $marcas_session = [];
             foreach(session()->get('user_data')['marcas'] as $marc) {
                 $marcas_session[] = $marc->id;
             }
-            foreach($body->pedidos[0]->produtos as $produto) {
+            
+            foreach($body->produtos as $produto) {
                 if(in_array($produto->produto_marca_id, $marcas_session)) {
                     $can_view = true;
                     break;
@@ -338,11 +359,15 @@ class Sales extends BaseController
             session()->setFlashdata('msg', display_error_msg("Seu usuário não possui permissão para ver esse pedido."));
             return redirect()->to('/sales');
         }
-
+        */
         //exit("<pre>".print_r($body,true)."</pre>");
-        $this->context['pedido'] = $body->pedidos[0];
-        $this->context['situacoes'] = get_situacoes_pedido();
-        return view('sales/details', $this->context);
+        //$this->context['pedido'] = $body->pedidos[0];
+        //$this->context['situacoes'] = get_situacoes_pedido();
+        //return view('sales/details', $this->context);
+
+        $body = json_decode($body);
+        $this->context['venda'] = $body;
+        return view('sales/budget', $this->context);
     }
 
     public function tag($id) {
