@@ -36,7 +36,8 @@ function get_params_modal() {
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value
+                        texto: data.search.value,
+                        ativo: 'S'
                   };
 
                   api_get('/centro_custo/', params_get).then(response => {
@@ -227,7 +228,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false) {
+function datatable(is_modal = false, id = "#datatable-centrocusto") {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -238,7 +239,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-centrocusto").DataTable(params);
+      return $(id).DataTable(params);
 };
 
 export { datatable_html, datatable };

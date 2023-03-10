@@ -231,7 +231,7 @@ function datatable_html_sector(is_modal = false) {
       return html;
 }
 
-function datatable_sector(is_modal = false) {
+function datatable_sector(is_modal = false, id = "#datatable-sector") {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -242,7 +242,7 @@ function datatable_sector(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-sector").DataTable(params);
+      return $(id).DataTable(params);
 };
 
 export { datatable_html_sector, datatable_sector };

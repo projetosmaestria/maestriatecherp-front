@@ -247,7 +247,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false) {
+function datatable(is_modal = false, id = "#datatable") {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -258,7 +258,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable").DataTable(params);
+      return $(id).DataTable(params);
 };
 
 export { datatable_html, datatable };
