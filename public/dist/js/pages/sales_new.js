@@ -933,72 +933,103 @@ function getTipoPedido() {
     });
 }
 
+function TabPrecoDatatable(id){
+    return $("#"+id).DataTable({
+        "responsive": true, 
+        "select": true,
+        "columnDefs": [
+            { "responsivePriority": 1, "targets": 0 },
+            { "responsivePriority": 2, "targets": 1 },
+            { "responsivePriority": 3, "targets": 2 }
+        ],
+        "lengthChange": true, 
+        "pageLength" : 10,
+        "lengthMenu": [ 10, 25, 50, 75, 100 ],
+        "autoWidth": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+        },
+        "searching": true,
+        "aaSorting": [ [0,'asc'] ],
+        "processing": true,
+        "serverSide": true,
+        "ajax": async (data, callback) => {
+            var column_to_order = "";
+            if(data.order[0].column == 0)
+                column_to_order = "codigo";
+            if(data.order[0].column == 1)
+                column_to_order = "descricao";
+            if(data.order[0].column == 2)
+                column_to_order = "padrao";
+
+            var params_get = {};
+            var url = '/tabela_precos'
+            if($('#cliente_id').val() != ''){
+                url += '/produto/'
+                params_get.cliente = $('#cliente_id').val()
+            }
+            if($('#vendedor_id').val() != ''){
+                url += '/produto/'
+                params_get.vendedor = $('#vendedor_id').val()
+            }
+            
+            api_get(url, params_get).then(response => {
+                const objs = [];
+                
+                $.each(response.data, function (index, value) {
+                    let obj = [];
+                    obj.push(value.codigo);
+                    obj.push(value.descricao);
+                    obj.push((value.padrao == "S") ? "Sim" : "Não");
+                    objs.push(obj);
+                });
+                var json_data = {
+                    "draw"        : data.draw,  
+                    "recordsTotal"    : response.total,  
+                    "recordsFiltered" : response.total, 
+                    "data"        : objs
+                };
+                
+                callback(json_data);
+            })
+        }
+    });
+}
+
 function getTabPreco() {
     $( "#modal-tabela_precos" ).modal( "show" );
 
     if ( ! $.fn.DataTable.isDataTable( '#datatable-tabela_precos' ) ) {
-        var dt_tabela_precos = $("#datatable-tabela_precos").DataTable({
-            "responsive": true, 
-            "select": true,
-            "columnDefs": [
-                { "responsivePriority": 1, "targets": 0 },
-                { "responsivePriority": 2, "targets": 1 },
-                { "responsivePriority": 3, "targets": 2 }
-            ],
-            "lengthChange": true, 
-            "pageLength" : 10,
-            "lengthMenu": [ 10, 25, 50, 75, 100 ],
-            "autoWidth": false,
-            "ordering": true,
-            "language": {
-                "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
-            },
-            "searching": true,
-            "aaSorting": [ [0,'asc'] ],
-            "processing": true,
-            "serverSide": true,
-            "ajax": async (data, callback) => {
-                var column_to_order = "";
-                if(data.order[0].column == 0)
-                    column_to_order = "codigo";
-                if(data.order[0].column == 1)
-                    column_to_order = "descricao";
-                if(data.order[0].column == 2)
-                    column_to_order = "padrao";
-    
-                var params_get = {};
-                var url = '/tabela_precos'
-                if($('#cliente_id').val() != ''){
-                    url += '/cliente/' + $('#cliente_id').val()
-                }
-                
-                api_get(url, params_get).then(response => {
-                    const objs = [];
-                    
-                    $.each(response.data, function (index, value) {
-                        let obj = [];
-                        obj.push(value.codigo);
-                        obj.push(value.descricao);
-                        obj.push((value.padrao == "S") ? "Sim" : "Não");
-                        objs.push(obj);
-                    });
-                    var json_data = {
-                        "draw"        : data.draw,  
-                        "recordsTotal"    : response.total,  
-                        "recordsFiltered" : response.total, 
-                        "data"        : objs
-                    };
-                    
-                    callback(json_data);
-                })
-            }
-        });
+        var dt_tabela_precos = TabPrecoDatatable("datatable-tabela_precos")
     }
 
     $('#datatable-tabela_precos tbody').on('click', 'tr', function () {
         $("input[name='tabela_id']").val(dt_tabela_precos.row( this ).data()[0]);
         $("input[name='tabela']").val(dt_tabela_precos.row( this ).data()[1]);
         $( "#modal-tabela_precos" ).modal( "hide" );
+        
+        SetTabPrecoProduto(dt_tabela_precos.row( this ).data())
+    });
+}
+
+function getTabPrecoProduto() {
+    $( "#modal-tabela_precos" ).modal( "show" );
+
+    if ( ! $.fn.DataTable.isDataTable( '#datatable-tabela_precos' ) ) {
+        var dt_tabela_precos = TabPrecoDatatable("datatable-tabela_precos")
+    }
+
+    $('#datatable-tabela_precos tbody').on('click', 'tr', function () {
+        SetTabPrecoProduto(dt_tabela_precos.row( this ).data())
+    });
+}
+
+function SetTabPrecoProduto(data){
+    $('#datatable-tabela_precos tbody').on('click', 'tr', function () {
+        $("#m_tabela").val(data[0]);
+        $("#tabela_ref").val(data[1]);
+        $("#modal-tabela_precos").modal( "hide" );
     });
 }
 
@@ -1014,6 +1045,7 @@ function modalProdutoSalvar(){
     let id = $('#produto_id').val()
     let quantidade = $('#m_quantidade').val()
     let preco = $('#m_preco').val()
+    let per_desc = $('#m_per_desc').val()
     let desconto = $('#m_desconto').val()
     let total = $('#m_total').val()
 
@@ -1026,6 +1058,7 @@ function modalProdutoSalvar(){
                 td.append($("<input type='hidden' class='produtos_id'>").val(response.codigo))
                 td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade))
                 td.append($("<input type='hidden' class='produtos_preco'>").val(preco))
+                td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc))
                 td.append($("<input type='hidden' class='produtos_desc'>").val(desconto))
                 td.append($("<input type='hidden' class='produtos_total'>").val(total))
                 
@@ -1040,6 +1073,7 @@ function modalProdutoSalvar(){
                 tr.append($('<td>').text(quantidade))
                 tr.append($('<td>').text('UNID'))
                 tr.append($('<td>').text(preco))
+                tr.append($('<td>').text(per_desc))
                 tr.append($('<td>').text(desconto))
                 tr.append($('<td>').text(total))
                 tr.append($('<td>').append(btnRemove))
@@ -1056,11 +1090,23 @@ function produtoRemove(id){
     $('#'+id).remove()
 }
 
+function produtoMascara(e){
+    let tmp = ''
+    e.value = e.value.replace('.',',')
+    for(let i = 0; i < e.value.length; i++){
+        let ch = e.value.charCodeAt(i)
+        if((ch >= 48 && ch <= 58) || e.value.charAt(i) == ','){
+            tmp += e.value.charAt(i).toString()
+        }
+    }
+    $('#'+e.id).val(tmp)
+}
+
 function getProdutos() {
     $( "#modalAddProduct" ).modal( "show" );
 
-    if($('#tabela_id').val() != ''){
-        headers.body = { tabela: $('#tabela_id').val() }
+    if($('#m_tabela').val() != ''){
+        headers.body = { tabela: $('#m_tabela').val() }
     }
     
     if ( ! $.fn.DataTable.isDataTable( '#datatable-add_product' ) ) {
@@ -1099,7 +1145,6 @@ function getProdutos() {
                 };
     
                 api_get('/produto/', params_get).then(response => {
-                    console.log(response)
                     const objs = [];
                     
                     $.each(response.data, function (index, value) {
@@ -1121,7 +1166,7 @@ function getProdutos() {
                         "recordsFiltered" : response.total, 
                         "data"        : objs
                     };
-                    console.log(json_data);
+                    
                     callback(json_data);
                 })
             }
@@ -1141,11 +1186,15 @@ function getProdutos() {
 }
 
 function CalculaValoresProduto(){
-    let quantidade = $('#m_quantidade').val()
-    let preco = $('#m_preco').val()
-    let desconto = $('#m_desconto').val()
-
-    $('#m_total').val((preco - desconto) * quantidade)
+    let quantidade = $('#m_quantidade').val().replace(',','.')
+    let preco = $('#m_preco').val().replace(',','.')
+    let per_desc = $('#m_per_desc').val().replace(',','.')
+    let desconto = $('#m_desconto').val().replace(',','.')
+    
+    desconto += (per_desc / 100 * preco)
+    
+    $('#m_desconto').val(desconto.toString().replace('.',','))
+    $('#m_total').val(((preco - desconto) * quantidade).toString().replace('.',','))
 }
 
 async function save(){
@@ -1204,10 +1253,10 @@ async function save(){
         produtos.push({
             sequencia: i+1,
             produto: prod_id[i].value,
-            quantidade: prod_qtd[i].value,
-            desconto: prod_desc[i].value,
-            unitario: prod_preco[i].value,
-            total_liq: prod_total[i].value,
+            quantidade: prod_qtd[i].value.replace(',','.'),
+            desconto: prod_desc[i].value.replace(',','.'),
+            unitario: prod_preco[i].value.replace(',','.'),
+            total_liq: prod_total[i].value.replace(',','.'),
 
             grade: 0,
             padronizado: 0,
@@ -1233,7 +1282,7 @@ async function save(){
             contato: $('#contato').val(),
             setor_id: $('#setor_id').val(),
             centro_custo_id: $('#centro_custo_id').val(),
-            tipo_pedido_id: $('#tipo_pedido_id').val(),
+            tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             tabela_id: $('#tabela_id').val(),
             lig_id_usuario: 1,
             produtos,
@@ -1330,14 +1379,24 @@ $(document).ready(function() {
     $('#produto_ref').on('focus',()=>{ getProdutos() })
     $('#produto_btn').on('click',()=>{ getProdutos() })
 
+    $('#tabela_ref').on('focus',()=>{ getTabPrecoProduto() })
+    $('#m_tabela_btn').on('click',()=>{ getTabPrecoProduto() })
+
     $('#m_quantidade').on('change',()=>{
         CalculaValoresProduto()
     })
     $('#m_preco').on('change',()=>{
         CalculaValoresProduto()
     })
+    $('#m_per_desc').on('change',()=>{
+        CalculaValoresProduto()
+    })
     $('#m_desconto').on('change',()=>{
         CalculaValoresProduto()
+    })
+
+    $('.modalProdutoInput').on('keyup',(e)=>{
+        produtoMascara(e.target)
     })
     
     $('#btnProdutoAdd').on('click',()=>{ modalProdutoSalvar() })

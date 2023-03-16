@@ -198,6 +198,7 @@
                                                         <th>Quant.</th>
                                                         <th>Unid.</th>
                                                         <th>Val. Unit.</th>
+                                                        <th>% de desc.</th>
                                                         <th>Desconto</th>
                                                         <th>Total</th>
                                                         <th></th>
@@ -474,6 +475,113 @@
     </div>
 </div>
 
+<!-- Produto -->
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Produto</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group has-error">
+                            <label for="tabela_ref">Tabela de Preços</label>
+                            <div class="input-group">
+                                <input type="hidden" id="m_tabela" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                <input type="search" class="form-control" id="tabela_ref" placeholder="Tabela de Preço" value="<?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?>">
+                                <div class="input-group-append">
+                                    <button type="button" id="m_tabela_btn" class="btn btn-default">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-sm-8">
+                        <div class="form-group has-error">
+                            <label for="m_produto">Produto</label>
+                            <div class="input-group">
+                                <input type="hidden" id="produto_id">
+                                <input type="search" class="form-control" id="produto_ref" name="produto_ref" placeholder="Produto">
+                                <div class="input-group-append">
+                                    <button type="button" id="produto_btn" class="btn btn-default">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_quantidade">Quantidade</label>
+                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_preco">Preço</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput" id="m_preco" name="m_preco" placeholder="Preço">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_per_desc">% de desc</label>
+                            <div class="input-group">
+                            <input type="text" class="form-control modalProdutoInput" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_desconto">Desconto</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput" id="m_desconto" name="m_desconto" placeholder="Desconto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_total">Total</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput" id="m_total" name="m_total" placeholder="Total" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Tabela de preços -->
 <div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -499,68 +607,6 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Produto -->
-<div class="modal fade" id="modal-produto" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Produto</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-sm-8">
-                        <div class="form-group has-error">
-                            <label for="m_produto">Produto</label>
-                            <div class="input-group">
-                                <input type="hidden" id="produto_id">
-                                <input type="search" class="form-control" id="produto_ref" name="produto_ref" placeholder="Produto">
-                                <div class="input-group-append">
-                                    <button type="button" id="produto_btn" class="btn btn-default">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="m_quantidade">Quantidade</label>
-                            <input type="number" class="form-control" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="m_preco">Preço</label>
-                            <input type="number" class="form-control" id="m_preco" name="m_preco" placeholder="Preço">
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="m_desconto">Desconto</label>
-                            <input type="number" class="form-control" id="m_desconto" name="m_desconto" placeholder="Desconto">
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="m_total">Total</label>
-                            <input type="text" class="form-control" id="m_total" name="m_total" placeholder="Total" readonly>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Ok</button>
             </div>
         </div>
     </div>
