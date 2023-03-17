@@ -34,14 +34,16 @@ class Auth extends BaseController
                 ],
             ],
         ]);
-
+        
         if(!$validation) {
             return redirect()->to('/auth')->with('validation',$this->validator);
         } else {
             $client = $this->curl;
-            /*$response = $client->request('GET', 'loginDropship', [
-                'form_params' => ['usuario'=>trim($this->request->getPost('login')), 'senha'=>$this->request->getPost('password')]
+            //$response = $client->request('GET', 'loginDropship', [
+            $response = $client->request('POST', 'auth', [
+                'json' => ['usuario'=>trim($this->request->getPost('login')), 'senha'=>$this->request->getPost('password')]
             ]);
+            
             $code = $response->getStatusCode(); // 200
             $reason = $response->getReason(); // OK
             $body = $response->getBody();
@@ -49,11 +51,14 @@ class Auth extends BaseController
                 $body = json_decode($body);
             }
 
-            if($body->erro == true) {
+            if($body->auth == false) {
                 session()->setFlashdata('error', $body->mensagem);
                 return redirect()->to('/auth')->withInput();
-            }*/
-            
+            }
+            //exit(var_dump($body));
+            session()->set('token', $body->token);
+            return redirect()->to('/modulos');
+            /*
             $session_user = [
                 'logged_in' => true,
                 'user_data' => [
@@ -69,6 +74,7 @@ class Auth extends BaseController
             ];
             session()->set($session_user);
             return redirect()->to('/modulos');
+            */
         }
     }
 

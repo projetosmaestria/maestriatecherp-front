@@ -1343,8 +1343,7 @@ async function save(){
         }
 
         if(result.codigo){
-            //location.href = '/sales'
-            alert('Salvo')
+            location.href = '/sales'
         }else{
             console.log(result)
             alert('Erro')
