@@ -156,7 +156,7 @@
                                                 <label for="tipo_pedido">Tipo de pedido</label>
                                                 <div class="input-group">
                                                     <input type="hidden" id="tipo_pedido_id" name="tipo_pedido_id" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="tipo_pedido" name="tipo_pedido" placeholder="Tipo de pedido" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->nome : '' ?>">
+                                                    <input type="search" class="form-control" id="tipo_pedido" name="tipo_pedido" placeholder="Tipo de pedido" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?>">
                                                     <div class="input-group-append">
                                                         <button type="button" id="tipo_pedido_btn" class="btn btn-default">
                                                             <i class="fa fa-search"></i>
