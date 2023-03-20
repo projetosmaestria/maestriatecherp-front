@@ -82,6 +82,12 @@
     </script>
 
 
+    <script>
+        if(localStorage.getItem("x-access-token") == null){
+            localStorage.setItem("x-access-token","<?=session()->get('token')?>")
+        }
+    </script>
+
 
 </head>
     

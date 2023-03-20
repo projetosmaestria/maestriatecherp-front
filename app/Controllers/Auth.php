@@ -55,26 +55,25 @@ class Auth extends BaseController
                 session()->setFlashdata('error', $body->mensagem);
                 return redirect()->to('/auth')->withInput();
             }
-            //exit(var_dump($body));
-            session()->set('token', $body->token);
-            return redirect()->to('/modulos');
-            /*
+            
             $session_user = [
                 'logged_in' => true,
                 'user_data' => [
-                    //'id' => $body->usuario_id,
-                    'id' => 1,
-                    //'nome' => trim($this->request->getPost('login')),
-                    'nome' => 'Teste',
+                    'id' => $body->usuario->codigo,
+                    //'id' => 1,
+                    'nome' => $body->usuario->apelido,
+                    //'nome' => 'Teste',
                     //'marcas' => $body->marcas,
                     'marcas' => [],
                     //'fornecedores' => $body->fornecedores
                     'fornecedores' => []
                 ]
             ];
+
             session()->set($session_user);
+            session()->set('token', $body->token);
+            
             return redirect()->to('/modulos');
-            */
         }
     }
 
