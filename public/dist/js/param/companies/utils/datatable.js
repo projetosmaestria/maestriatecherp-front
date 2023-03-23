@@ -18,8 +18,8 @@ function get_params_modal() {
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
                   { "responsivePriority": 4, "targets": 3 },
-                  { "responsivePriority": 5, "targets": 4 },
-                  { "responsivePriority": 6, "targets": 5 }
+                  // { "responsivePriority": 5, "targets": 4 },
+                  // { "responsivePriority": 6, "targets": 5 }
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -33,16 +33,17 @@ function get_params_modal() {
                         column_to_order = "nome_fantasia";
                   if(data.order[0].column == 3)
                         column_to_order = "cnpj";
-                  if(data.order[0].column == 4)
-                        column_to_order = "situação";
-                  if(data.order[0].column == 5)
-                        column_to_order = "data_cadastro";
+                  // if(data.order[0].column == 4)
+                  //       column_to_order = "situação";
+                  // if(data.order[0].column == 5)
+                  //       column_to_order = "data_cadastro";
 
                   var params_get = { 
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value
+                        texto: data.search.value,
+                        situacao: 'A'
                   };
 
                   api_get('/empresa/', params_get).then(response => {
@@ -54,8 +55,8 @@ function get_params_modal() {
                               obj.push(value.razao_social);
                               obj.push(value.nome_fantasia);
                               obj.push(value.cnpj);
-                              obj.push((value.situacao == "A") ? "Ativa" : "Inativa");
-                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                              // obj.push((value.situacao == "A") ? "Ativa" : "Inativa");
+                              // obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
                         });
                         var json_data = {
