@@ -1,5 +1,5 @@
-//const api_url = 'http://localhost:3000';
-const api_url = 'http://192.168.100.241:3000';
+const api_url = 'http://localhost:3000';
+//const api_url = 'http://192.168.100.241:3000';
 let headers = {
     'Accept': 'application/json',
     'Content-Type': 'application/json',

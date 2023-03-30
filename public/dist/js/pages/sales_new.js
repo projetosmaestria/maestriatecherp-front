@@ -8,6 +8,56 @@ import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 
+function GetEmpresaId(){
+    api_get('/empresa/'+$('#filial_id').val(), { ativo: 'S' }).then(response => {
+        $('#filial').val(response.razao_social);
+    })
+}
+
+function GetClienteId(){
+    api_get('/cliente/'+$('#cliente_id').val(), { ativo: 'S' }).then(response => {
+        $('#cliente').val(response.nome);
+    })
+}
+
+function GetVendedorId(){
+    api_get('/colaborador/'+$('#vendedor_id').val(), { ativo: 'S' }).then(response => {
+        $('#vendedor').val(response.nome);
+    })
+}
+
+function GetSetorEstoqueId(){
+    api_get('/setor/'+$('#setor_id').val(), { ativo: 'S' }).then(response => {
+        $('#setor').val(response.nome);
+    })
+}
+
+function GetCentroCustoId(){
+    api_get('/centro_custo/'+$('#centro_custo_id').val(), { ativo: 'S' }).then(response => {
+        $('#centro_custo').val(response.nome);
+    })
+}
+
+function GetTipoPedidoId(){
+    api_get('/tipo_pedido/'+$('#tipo_pedido_id').val(), { ativo: '1' }).then(response => {
+        $('#tipo_pedido').val(response.tipo);
+    })
+}
+
+function GetTabelaPrecoId(){
+    let url = '/tabela_precos'
+    if($('#cliente_id').val() != ''){
+        url += '/produto/cliente/' + $('#cliente_id').val()
+    }else if($('#vendedor_id').val() != ''){
+        url += '/produto/vendedor/' + $('#vendedor_id').val()
+    }
+
+    api_get('/tabela_preco/'+$('#tabela_id').val(), { ativo: 'S' }).then(response => {
+        $('#tabela').val(response.nome);
+    })
+}
+
+
 function getEmpresa() {
     $( "#modal-empresa" ).modal( "show" );
 
@@ -871,6 +921,14 @@ async function save(){
 }
 
 $(document).ready(function() {
+    $('#filial_id').on('blur', ()=>{ GetEmpresaId() })
+    $('#cliente_id').on('blur', ()=>{ GetClienteId() })
+    $('#vendedor_id').on('blur', ()=>{ GetVendedorId() })
+    $('#setor_id').on('blur', ()=>{ GetSetorEstoqueId() })
+    $('#centro_custo_id').on('blur', ()=>{ GetCentroCustoId() })
+    $('#tipo_pedido_id').on('blur', ()=>{ GetTipoPedidoId() })
+    $('#tabela_id').on('blur', ()=>{ GetTabelaPrecoId() })
+
     $('#filial').on('focus',()=>{ getEmpresa() })
     $('#filial_btn').on('click',()=>{ getEmpresa() })
     

@@ -46,13 +46,22 @@
                                         <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="filial_id" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?>" required>
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="filial_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="filial_id" class="form-control" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <!-- <input type="hidden" id="filial_id" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>"> -->
+                                                            <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?>" required>
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="filial_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -76,13 +85,21 @@
                                         <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="cliente_id" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="cliente" name="cliente" placeholder="Busque um cliente" value="<?= (isset($venda->cliente)) ? $venda->cliente->nome : '' ?>" required>
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="cliente_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="cliente_id" class="form-control" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <input type="search" class="form-control" id="cliente" name="cliente" placeholder="Busque um cliente" value="<?= (isset($venda->cliente)) ? $venda->cliente->nome : '' ?>" required>
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="cliente_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -91,13 +108,21 @@
                                         <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>">
-                                                    <input type="search" class="form-control" id="vendedor" name="vendedor" placeholder="Busque um vendedor" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->nome : ''?>" required>
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="vendedor_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <input type="search" class="form-control" id="vendedor" name="vendedor" placeholder="Busque um vendedor" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->nome : ''?>" required>
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="vendedor_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -119,64 +144,101 @@
                                     </div>
                                     
                                     <div class="row">
-                                        <div class="col-sm-3">
+                                        <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="setor_id" name="setor_id" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="setor" name="setor" placeholder="Setor de estoque" value="<?= (isset($venda->setor)) ? $venda->setor->nome : '' ?>" required>
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="setor_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="setor_id" name="setor_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <input type="search" class="form-control" id="setor" name="setor" placeholder="Setor de estoque" value="<?= (isset($venda->setor)) ? $venda->setor->nome : '' ?>" required>
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="setor_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
                                         
-                                        <div class="col-sm-3">
+                                        <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="centro_custo">Centro de custo</label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="centro_custo_id" name="centro_custo_id" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="centro_custo" name="centro_custo" placeholder="Centro de custo" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?>">
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="centro_custo_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <input type="search" class="form-control" id="centro_custo" name="centro_custo" placeholder="Centro de custo" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?>">
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="centro_custo_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
                                         
-                                        <div class="col-sm-3">
+                                        <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="tipo_pedido">Tipo de pedido</label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="tipo_pedido_id" name="tipo_pedido_id" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="tipo_pedido" name="tipo_pedido" placeholder="Tipo de pedido" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?>">
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="tipo_pedido_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="tipo_pedido_id" name="tipo_pedido_id" class="form-control" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <input type="search" class="form-control" id="tipo_pedido" name="tipo_pedido" placeholder="Tipo de pedido" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?>">
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="tipo_pedido_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
-                                        
-                                        <div class="col-sm-3">
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="tabela">Tabela de Preços</label>
-                                                <div class="input-group">
-                                                    <input type="hidden" id="tabela_id" name="tabela_id" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
-                                                    <input type="search" class="form-control" id="tabela" name="tabela" placeholder="Tabela de Preço" value="<?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?>">
-                                                    <div class="input-group-append">
-                                                        <button type="button" id="tabela_btn" class="btn btn-default">
-                                                            <i class="fa fa-search"></i>
-                                                        </button>
+
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="tabela_id" name="tabela_id" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <input type="search" class="form-control" id="tabela" name="tabela" placeholder="Tabela de Preço" value="<?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?>">
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="tabela_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -490,13 +552,21 @@
                     <div class="col-sm-12">
                         <div class="form-group has-error">
                             <label for="tabela_ref">Tabela de Preços</label>
-                            <div class="input-group">
-                                <input type="hidden" id="m_tabela" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
-                                <input type="search" class="form-control" id="tabela_ref" placeholder="Tabela de Preço" value="<?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?>">
-                                <div class="input-group-append">
-                                    <button type="button" id="m_tabela_btn" class="btn btn-default">
-                                        <i class="fa fa-search"></i>
-                                    </button>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="input-group">
+                                        <input type="text" id="m_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                    </div>
+                                </div>
+                                <div class="col-sm-10">
+                                    <div class="input-group">
+                                        <input type="search" class="form-control" id="tabela_ref" placeholder="Tabela de Preço" value="<?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?>">
+                                        <div class="input-group-append">
+                                            <button type="button" id="m_tabela_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -505,22 +575,30 @@
                 </div>
                 
                 <div class="row">
-                    <div class="col-sm-8">
+                    <div class="col-sm-10">
                         <div class="form-group has-error">
                             <label for="m_produto">Produto</label>
-                            <div class="input-group">
-                                <input type="hidden" id="produto_id">
-                                <input type="search" class="form-control" id="produto_ref" name="produto_ref" placeholder="Produto">
-                                <div class="input-group-append">
-                                    <button type="button" id="produto_btn" class="btn btn-default">
-                                        <i class="fa fa-search"></i>
-                                    </button>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="input-group">
+                                        <input type="text" id="produto_id" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-sm-10">
+                                    <div class="input-group">
+                                        <input type="search" class="form-control" id="produto_ref" name="produto_ref" placeholder="Produto">
+                                        <div class="input-group-append">
+                                            <button type="button" id="produto_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-2">
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
                             <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
