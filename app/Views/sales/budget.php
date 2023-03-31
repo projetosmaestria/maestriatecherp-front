@@ -50,6 +50,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="filial_id" class="form-control" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>">
+                                                            <div id="filial_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -89,6 +92,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="cliente_id" class="form-control" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>">
+                                                            <div id="cliente_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -112,6 +118,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>">
+                                                            <div id="vendedor_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -152,6 +161,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="setor_id" name="setor_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
+                                                            <div id="setor_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -176,6 +188,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
+                                                            <div id="centro_custo_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -201,6 +216,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="tipo_pedido_id" name="tipo_pedido_id" class="form-control" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
+                                                            <div id="tipo_pedido_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -228,6 +246,9 @@
                                                     <div class="col-sm-2">
                                                         <div class="input-group">
                                                             <input type="text" id="tabela_id" name="tabela_id" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                                            <div id="tabela_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-10">
@@ -556,6 +577,9 @@
                                 <div class="col-sm-2">
                                     <div class="input-group">
                                         <input type="text" id="m_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                        <div id="m_tabela_spin" class="input-group-append" style="display:none">
+                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-sm-10">
@@ -582,6 +606,9 @@
                                 <div class="col-sm-2">
                                     <div class="input-group">
                                         <input type="text" id="produto_id" class="form-control">
+                                        <div id="produto_spin" class="input-group-append" style="display:none">
+                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-sm-10">

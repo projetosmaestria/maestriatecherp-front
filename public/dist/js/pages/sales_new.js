@@ -9,53 +9,146 @@ import { datatable as dtCentroCusto } from "../financial/costs_center/utils/data
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 
 function GetEmpresaId(){
+    $('#filial_spin').show()
     api_get('/empresa/'+$('#filial_id').val(), { ativo: 'S' }).then(response => {
-        $('#filial').val(response.razao_social);
+        $('#filial_spin').hide()
+        
+        if(response != null){
+            $('#filial').val(response.razao_social);
+        }else{
+            $('#filial_id').val('')
+            $('#filial').val('')
+        }
     })
 }
 
 function GetClienteId(){
+    $('#cliente_spin').show()
     api_get('/cliente/'+$('#cliente_id').val(), { ativo: 'S' }).then(response => {
-        $('#cliente').val(response.nome);
+        $('#cliente_spin').hide()
+        
+        if(response != null){
+            $('#cliente').val(response.nome);
+        }else{
+            $('#cliente_id').val('')
+            $('#cliente').val('')
+        }
     })
 }
 
 function GetVendedorId(){
+    $('#vendedor_spin').show()
     api_get('/colaborador/'+$('#vendedor_id').val(), { ativo: 'S' }).then(response => {
-        $('#vendedor').val(response.nome);
+        $('#vendedor_spin').hide()
+        
+        if(response != null){
+            $('#vendedor').val(response.nome);
+        }else{
+            $('#vendedor_id').val('')
+            $('#vendedor').val('')
+        }
     })
 }
 
 function GetSetorEstoqueId(){
+    $('#setor_spin').show()
     api_get('/setor/'+$('#setor_id').val(), { ativo: 'S' }).then(response => {
-        $('#setor').val(response.nome);
+        $('#setor_spin').hide()
+        
+        if(response != null){
+            $('#setor').val(response.nome);
+        }else{
+            $('#setor_id').val('')
+            $('#setor').val('')
+        }
     })
 }
 
 function GetCentroCustoId(){
+    $('#centro_custo_spin').show()
     api_get('/centro_custo/'+$('#centro_custo_id').val(), { ativo: 'S' }).then(response => {
-        $('#centro_custo').val(response.nome);
+        $('#centro_custo_spin').hide()
+        
+        if(response != null){
+            $('#centro_custo').val(response.nome);
+        }else{
+            $('#centro_custo_id').val('')
+            $('#centro_custo').val('')
+        }
     })
 }
 
 function GetTipoPedidoId(){
+    $('#tipo_pedido_spin').show()
     api_get('/tipo_pedido/'+$('#tipo_pedido_id').val(), { ativo: '1' }).then(response => {
-        $('#tipo_pedido').val(response.tipo);
+        $('#tipo_pedido_spin').hide()
+        
+        if(response != null){
+            $('#tipo_pedido').val(response.tipo);
+        }else{
+            $('#tipo_pedido_id').val('')
+            $('#tipo_pedido').val('')
+        }
     })
 }
 
 function GetTabelaPrecoId(){
-    let url = '/tabela_precos'
-    if($('#cliente_id').val() != ''){
-        url += '/produto/cliente/' + $('#cliente_id').val()
-    }else if($('#vendedor_id').val() != ''){
-        url += '/produto/vendedor/' + $('#vendedor_id').val()
+    let params = {
+        cliente: $('#cliente_id').val(),
+        vendedor: $('#vendedor_id').val(),
+        ativo: 'S'
     }
-
-    api_get('/tabela_preco/'+$('#tabela_id').val(), { ativo: 'S' }).then(response => {
-        $('#tabela').val(response.nome);
+    
+    $('#tabela_spin').show()
+    api_get('/tabela_precos/'+$('#tabela_id').val(), params).then(response => {
+        $('#tabela_spin').hide()
+        
+        if(response != null){
+            $('#tabela').val(response.descricao);
+        }else{
+            $('#tabela_id').val('')
+            $('#tabela').val('')
+        }
     })
 }
+
+function GetTabelaPrecoModalId(){
+    let params = {
+        cliente: $('#cliente_id').val(),
+        vendedor: $('#vendedor_id').val(),
+        ativo: 'S'
+    }
+
+    $('#m_tabela_spin').show()
+    api_get('/tabela_precos/'+$('#m_tabela').val(), params).then(response => {
+        $('#m_tabela_spin').hide()
+        if(response != null){
+            $('#tabela_ref').val(response.descricao);
+        }else{
+            $('#m_tabela').val('')
+            $('#tabela_ref').val('')
+        }
+    })
+}
+
+function GetProdutoId(){
+    let params = {
+        tabela: $('#tabela_id').val(),
+        ativo: 'S'
+    }
+    
+    $('#produto_spin').show()
+    api_get('/produto/'+$('#produto_id').val(), params).then(response => {
+        $('#produto_spin').hide()
+        if(response != null){
+            $('#produto_ref').val(response.descricao);
+        }else{
+            $('#produto_id').val('')
+            $('#produto_ref').val('')
+        }
+    })
+}
+
 
 
 function getEmpresa() {
@@ -606,7 +699,10 @@ function modalProduto(){
     $('#produto_ref').val('')
     $('#produto_id').val('')
     $('#m_quantidade').val(1)
+    $('#m_preco').val('')
+    $('#m_per_desc').val('')
     $('#m_desconto').val(0)
+    $('#m_total').val('')
     $('#modal-produto').modal('show')
 }
 
@@ -928,6 +1024,9 @@ $(document).ready(function() {
     $('#centro_custo_id').on('blur', ()=>{ GetCentroCustoId() })
     $('#tipo_pedido_id').on('blur', ()=>{ GetTipoPedidoId() })
     $('#tabela_id').on('blur', ()=>{ GetTabelaPrecoId() })
+    $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
+    $('#produto_id').on('blur', ()=>{ GetProdutoId() })
+    
 
     $('#filial').on('focus',()=>{ getEmpresa() })
     $('#filial_btn').on('click',()=>{ getEmpresa() })
