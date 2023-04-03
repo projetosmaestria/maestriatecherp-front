@@ -15,9 +15,11 @@ function GetEmpresaId(){
         
         if(response != null){
             $('#filial').val(response.razao_social);
+            $('#empresa_p').text('')
         }else{
             $('#filial_id').val('')
             $('#filial').val('')
+            $('#empresa_p').text('Empresa não encontrada')
         }
     })
 }
@@ -29,9 +31,11 @@ function GetClienteId(){
         
         if(response != null){
             $('#cliente').val(response.nome);
+            $('#cliente_p').text('')
         }else{
             $('#cliente_id').val('')
             $('#cliente').val('')
+            $('#cliente_p').text('Cliente não encontrado')
         }
     })
 }
@@ -43,9 +47,11 @@ function GetVendedorId(){
         
         if(response != null){
             $('#vendedor').val(response.nome);
+            $('#vendedor_p').text('')
         }else{
             $('#vendedor_id').val('')
             $('#vendedor').val('')
+            $('#vendedor_p').text('Vendedor não encontrado')
         }
     })
 }
@@ -57,9 +63,11 @@ function GetSetorEstoqueId(){
         
         if(response != null){
             $('#setor').val(response.nome);
+            $('#setor_p').text('')
         }else{
             $('#setor_id').val('')
             $('#setor').val('')
+            $('#setor_p').text('Setor não encontrado')
         }
     })
 }
@@ -71,9 +79,11 @@ function GetCentroCustoId(){
         
         if(response != null){
             $('#centro_custo').val(response.nome);
+            $('#centro_custo_p').text('')
         }else{
             $('#centro_custo_id').val('')
             $('#centro_custo').val('')
+            $('#centro_custo_p').text('Centro de custo não encontrado')
         }
     })
 }
@@ -85,9 +95,11 @@ function GetTipoPedidoId(){
         
         if(response != null){
             $('#tipo_pedido').val(response.tipo);
+            $('#tipo_pedido_p').text('')
         }else{
             $('#tipo_pedido_id').val('')
             $('#tipo_pedido').val('')
+            $('#tipo_pedido_p').text('Tipo de pedido não encontrado')
         }
     })
 }
@@ -105,9 +117,11 @@ function GetTabelaPrecoId(){
         
         if(response != null){
             $('#tabela').val(response.descricao);
+            $('#tabela_p').text('')
         }else{
             $('#tabela_id').val('')
             $('#tabela').val('')
+            $('#tabela_p').text('Tabela não encontrada')
         }
     })
 }
@@ -124,9 +138,11 @@ function GetTabelaPrecoModalId(){
         $('#m_tabela_spin').hide()
         if(response != null){
             $('#tabela_ref').val(response.descricao);
+            $('#m_tabela_p').text('')
         }else{
             $('#m_tabela').val('')
             $('#tabela_ref').val('')
+            $('#m_tabela_p').text('Tabela não encontrada')
         }
     })
 }
@@ -142,9 +158,11 @@ function GetProdutoId(){
         $('#produto_spin').hide()
         if(response != null){
             $('#produto_ref').val(response.descricao);
+            $('#produto_p').text('')
         }else{
             $('#produto_id').val('')
             $('#produto_ref').val('')
+            $('#produto_p').text('Produto não encontrado')
         }
     })
 }

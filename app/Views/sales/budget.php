@@ -67,6 +67,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="empresa_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -108,6 +109,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="cliente_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -134,6 +136,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="vendedor_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -177,6 +180,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="setor_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -204,6 +208,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="centro_custo_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -232,6 +237,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="tipo_pedido_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -262,6 +268,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <p id="tabela_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
@@ -593,6 +600,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <p id="m_tabela_p" class="text-danger"></p>
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
@@ -622,6 +630,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <p id="produto_p" class="text-danger"></p>
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
