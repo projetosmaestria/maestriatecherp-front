@@ -39,11 +39,11 @@ class Auth extends BaseController
             return redirect()->to('/auth')->with('validation',$this->validator);
         } else {
             $client = $this->curl;
+            
             //$response = $client->request('GET', 'loginDropship', [
             $response = $client->request('POST', 'auth', [
                 'json' => ['usuario'=>trim($this->request->getPost('login')), 'senha'=>$this->request->getPost('password')]
             ]);
-            
             $code = $response->getStatusCode(); // 200
             $reason = $response->getReason(); // OK
             $body = $response->getBody();

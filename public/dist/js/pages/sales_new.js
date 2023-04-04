@@ -14,11 +14,11 @@ function GetEmpresaId(){
         $('#filial_spin').hide()
         
         if(response != null){
-            $('#filial').val(response.razao_social);
+            $('#filial').text(response.razao_social);
             $('#empresa_p').text('')
         }else{
             $('#filial_id').val('')
-            $('#filial').val('')
+            $('#filial').text('')
             $('#empresa_p').text('Empresa não encontrada')
         }
     })
@@ -30,11 +30,11 @@ function GetClienteId(){
         $('#cliente_spin').hide()
         
         if(response != null){
-            $('#cliente').val(response.nome);
+            $('#cliente').text(response.nome);
             $('#cliente_p').text('')
         }else{
             $('#cliente_id').val('')
-            $('#cliente').val('')
+            $('#cliente').text('')
             $('#cliente_p').text('Cliente não encontrado')
         }
     })
@@ -46,11 +46,11 @@ function GetVendedorId(){
         $('#vendedor_spin').hide()
         
         if(response != null){
-            $('#vendedor').val(response.nome);
+            $('#vendedor').text(response.nome);
             $('#vendedor_p').text('')
         }else{
             $('#vendedor_id').val('')
-            $('#vendedor').val('')
+            $('#vendedor').text('')
             $('#vendedor_p').text('Vendedor não encontrado')
         }
     })
@@ -62,11 +62,11 @@ function GetSetorEstoqueId(){
         $('#setor_spin').hide()
         
         if(response != null){
-            $('#setor').val(response.nome);
+            $('#setor').text(response.nome);
             $('#setor_p').text('')
         }else{
             $('#setor_id').val('')
-            $('#setor').val('')
+            $('#setor').text('')
             $('#setor_p').text('Setor não encontrado')
         }
     })
@@ -78,11 +78,11 @@ function GetCentroCustoId(){
         $('#centro_custo_spin').hide()
         
         if(response != null){
-            $('#centro_custo').val(response.nome);
+            $('#centro_custo').text(response.nome);
             $('#centro_custo_p').text('')
         }else{
             $('#centro_custo_id').val('')
-            $('#centro_custo').val('')
+            $('#centro_custo').text('')
             $('#centro_custo_p').text('Centro de custo não encontrado')
         }
     })
@@ -94,11 +94,11 @@ function GetTipoPedidoId(){
         $('#tipo_pedido_spin').hide()
         
         if(response != null){
-            $('#tipo_pedido').val(response.tipo);
+            $('#tipo_pedido').text(response.tipo);
             $('#tipo_pedido_p').text('')
         }else{
             $('#tipo_pedido_id').val('')
-            $('#tipo_pedido').val('')
+            $('#tipo_pedido').text('')
             $('#tipo_pedido_p').text('Tipo de pedido não encontrado')
         }
     })
@@ -116,11 +116,11 @@ function GetTabelaPrecoId(){
         $('#tabela_spin').hide()
         
         if(response != null){
-            $('#tabela').val(response.descricao);
+            $('#tabela').text(response.descricao);
             $('#tabela_p').text('')
         }else{
             $('#tabela_id').val('')
-            $('#tabela').val('')
+            $('#tabela').text('')
             $('#tabela_p').text('Tabela não encontrada')
         }
     })
@@ -137,11 +137,11 @@ function GetTabelaPrecoModalId(){
     api_get('/tabela_precos/'+$('#m_tabela').val(), params).then(response => {
         $('#m_tabela_spin').hide()
         if(response != null){
-            $('#tabela_ref').val(response.descricao);
+            $('#tabela_ref').text(response.descricao);
             $('#m_tabela_p').text('')
         }else{
             $('#m_tabela').val('')
-            $('#tabela_ref').val('')
+            $('#tabela_ref').text('')
             $('#m_tabela_p').text('Tabela não encontrada')
         }
     })
@@ -157,11 +157,21 @@ function GetProdutoId(){
     api_get('/produto/'+$('#produto_id').val(), params).then(response => {
         $('#produto_spin').hide()
         if(response != null){
-            $('#produto_ref').val(response.descricao);
+            $('#produto_ref').text(response.descricao);
+            $('#m_preco').val(parseFloat(response.tabela.produto.preco).toFixed(2).replace('.',','))
+            // $('#m_per_desc').val('')
+            // $('#m_desconto').val('')
+            // $('#m_total').val('')
             $('#produto_p').text('')
+
+            CalculaValoresProduto()
         }else{
             $('#produto_id').val('')
-            $('#produto_ref').val('')
+            $('#produto_ref').text('')
+            $('#m_preco').val('')
+            $('#m_per_desc').val('')
+            $('#m_desconto').val('')
+            $('#m_total').val('')
             $('#produto_p').text('Produto não encontrado')
         }
     })
@@ -714,13 +724,13 @@ function SetTabPrecoProduto(data){
 }
 
 function modalProduto(){
-    $('#produto_ref').val('')
+    $('#produto_ref').text('')
     $('#produto_id').val('')
     $('#m_quantidade').val(1)
-    $('#m_preco').val('')
-    $('#m_per_desc').val('')
+    $('#m_preco').val(0)
+    $('#m_per_desc').val(0)
     $('#m_desconto').val(0)
-    $('#m_total').val('')
+    $('#m_total').val(0)
     $('#modal-produto').modal('show')
 }
 
@@ -870,14 +880,14 @@ function getProdutos() {
 
 function CalculaValoresProduto(){
     let quantidade = $('#m_quantidade').val().replace(',','.')
-    let preco = $('#m_preco').val().replace(',','.')
-    let per_desc = $('#m_per_desc').val().replace(',','.')
-    let desconto = $('#m_desconto').val().replace(',','.')
-    
+    let preco = parseFloat($('#m_preco').val().replace(',','.'))
+    let per_desc = parseFloat($('#m_per_desc').val().replace(',','.'))
+    let desconto = parseFloat($('#m_desconto').val().replace(',','.'))
+
     desconto += (per_desc / 100 * preco)
     
-    $('#m_desconto').val(desconto.toString().replace('.',','))
-    $('#m_total').val(((preco - desconto) * quantidade).toString().replace('.',','))
+    $('#m_desconto').val(parseFloat(desconto).toFixed(2).replace('.',','))
+    $('#m_total').val(parseFloat((preco - parseFloat(desconto)) * quantidade).toFixed(2).replace('.',','))
 }
 
 async function save(){
@@ -886,7 +896,7 @@ async function save(){
     $('.form-control').removeClass('is-invalid')
 
     if($('#filial_id').val() == ''){
-        $('#filial').addClass('is-invalid')
+        $('#filial_id').addClass('is-invalid')
         erro = true;
     }
     // data_cadastro
@@ -895,11 +905,11 @@ async function save(){
         erro = true;
     }
     if($('#cliente_id').val() == ''){
-        $('#cliente').addClass('is-invalid')
+        //$('#cliente').addClass('is-invalid')
         erro = true;
     }
     if($('#vendedor_id').val() == ''){
-        $('#vendedor').addClass('is-invalid')
+        //$('#vendedor').addClass('is-invalid')
         erro = true;
     }
     if($('#previsao_entrega').val() == ''){
@@ -911,7 +921,7 @@ async function save(){
         erro = true;
     }
     if($('#setor_id').val() == ''){
-        $('#setor').addClass('is-invalid')
+        //$('#setor').addClass('is-invalid')
         erro = true;
     }
     // if($('#tabela_id').val() == ''){
@@ -1046,22 +1056,22 @@ $(document).ready(function() {
     $('#produto_id').on('blur', ()=>{ GetProdutoId() })
     
 
-    $('#filial').on('focus',()=>{ getEmpresa() })
+    //$('#filial').on('focus',()=>{ getEmpresa() })
     $('#filial_btn').on('click',()=>{ getEmpresa() })
     
-    $('#cliente').on('focus',()=>{ getCliente() })
+    //$('#cliente').on('focus',()=>{ getCliente() })
     $('#cliente_btn').on('click',()=>{ getCliente() })
     
-    $('#vendedor').on('focus',()=>{ getVendedor() })
+    //$('#vendedor').on('focus',()=>{ getVendedor() })
     $('#vendedor_btn').on('click',()=>{ getVendedor() })
     
-    $('#setor').on('focus',()=>{ getEstoque() })
+    //$('#setor').on('focus',()=>{ getEstoque() })
     $('#setor_btn').on('click',()=>{ getEstoque() })
     
-    $('#centro_custo').on('focus',()=>{ getCentroCusto() })
+    //$('#centro_custo').on('focus',()=>{ getCentroCusto() })
     $('#centro_custo_btn').on('click',()=>{ getCentroCusto() })
     
-    $('#tipo_pedido').on('focus',()=>{ getTipoPedido() })
+    //$('#tipo_pedido').on('focus',()=>{ getTipoPedido() })
     $('#tipo_pedido_btn').on('click',()=>{ getTipoPedido() })
     
     $('#tabela').on('focus',()=>{ getTabPreco() })
@@ -1069,10 +1079,10 @@ $(document).ready(function() {
 
     $('#btnModalProduto').on('click',()=>{ modalProduto() })
     
-    $('#produto_ref').on('focus',()=>{ getProdutos() })
+    //$('#produto_ref').on('focus',()=>{ getProdutos() })
     $('#produto_btn').on('click',()=>{ getProdutos() })
 
-    $('#tabela_ref').on('focus',()=>{ getTabPrecoProduto() })
+    //$('#tabela_ref').on('focus',()=>{ getTabPrecoProduto() })
     $('#m_tabela_btn').on('click',()=>{ getTabPrecoProduto() })
 
     $('#m_quantidade').on('change',()=>{
