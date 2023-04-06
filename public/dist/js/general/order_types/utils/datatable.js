@@ -18,7 +18,8 @@ function get_params_modal() {
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
                   { "responsivePriority": 4, "targets": 3 },
-                  { "responsivePriority": 5, "targets": 4 }
+                  { "responsivePriority": 5, "targets": 4 },
+                  { "responsivePriority": 6, "targets": 5 }
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -42,7 +43,7 @@ function get_params_modal() {
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto: data.search.value,
-                        ativo: 'S'
+                        ativo: 1
                   };
 
                   api_get('/tipo_pedido/', params_get).then(response => {
@@ -51,8 +52,8 @@ function get_params_modal() {
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
-                              obj.push(value.descricao);
-                              obj.push((value.ativo == "S") ? "Sim" : "Não");
+                              obj.push(value.tipo);
+                              obj.push((value.ativo == 1) ? "Sim" : "Não");
                               obj.push((value.compras == "S") ? "Sim" : "Não");
                               obj.push((value.vendas == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");

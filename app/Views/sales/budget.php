@@ -58,7 +58,7 @@
                                                     <div class="col-sm-10">
                                                         <div class="input-group">
                                                             <!-- <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?>" required> -->
-                                                            <span class="form-control" id="filial"><?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?></span>
+                                                            <span class="form-control span_input" id="filial"><?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="filial_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -102,7 +102,7 @@
                                                         <div class="input-group">
                                                             <span class="form-control" id="cliente"><?= (isset($venda->cliente)) ? $venda->cliente->nome : '' ?></span>
                                                             <div class="input-group-append">
-                                                                <button type="button" id="cliente_btn" class="btn btn-default">
+                                                                <button type="button" id="cliente_btn" class="btn btn-default span_input">
                                                                     <i class="fa fa-search"></i>
                                                                 </button>
                                                             </div>
@@ -127,7 +127,7 @@
                                                     </div>
                                                     <div class="col-sm-10">
                                                         <div class="input-group">
-                                                            <span class="form-control" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->nome : ''?></span>
+                                                            <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->nome : ''?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="vendedor_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -171,7 +171,7 @@
                                                     </div>
                                                     <div class="col-sm-10">
                                                         <div class="input-group">
-                                                            <span class="form-control" id="setor"><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
+                                                            <span class="form-control span_input" id="setor"><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="setor_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -199,7 +199,7 @@
                                                     </div>
                                                     <div class="col-sm-10">
                                                         <div class="input-group">
-                                                            <span class="form-control" id="centro_custo"><?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?></span>
+                                                            <span class="form-control span_input" id="centro_custo"><?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="centro_custo_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -228,7 +228,7 @@
                                                     </div>
                                                     <div class="col-sm-10">
                                                         <div class="input-group">
-                                                            <span class="form-control" id="tipo_pedido"><?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?></span>
+                                                            <span class="form-control span_input" id="tipo_pedido"><?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="tipo_pedido_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -259,7 +259,7 @@
                                                     </div>
                                                     <div class="col-sm-10">
                                                         <div class="input-group">
-                                                            <span class="form-control" id="tabela"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
+                                                            <span class="form-control span_input" id="tabela"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="tabela_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -274,7 +274,7 @@
                                         </div>
                                     </div>
                                     
-                                    <!-- Produtos -->
+                                    <!-- Tabela Produtos -->
                                     <div class="card card-default">
                                         <div class="card-header">
                                             Produtos
@@ -327,7 +327,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- Serviços -->
+                                    <!-- Tabela Serviços -->
                                     <div class="card card-default">
                                             <div class="card-header">
                                                     Serviços
@@ -537,7 +537,7 @@
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Centro de custo</h5>
+                <h5 class="modal-title">Tipo de pedido</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -591,7 +591,7 @@
                                 </div>
                                 <div class="col-sm-10">
                                     <div class="input-group">
-                                        <span class="form-control" id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
+                                        <span class="form-control span_input" id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
                                         <div class="input-group-append">
                                             <button type="button" id="m_tabela_btn" class="btn btn-default">
                                                 <i class="fa fa-search"></i>
@@ -621,7 +621,7 @@
                                 </div>
                                 <div class="col-sm-10">
                                     <div class="input-group">
-                                        <span class="form-control" id="produto_ref"></span>
+                                        <span class="form-control span_input" id="produto_ref"></span>
                                         <div class="input-group-append">
                                             <button type="button" id="produto_btn" class="btn btn-default">
                                                 <i class="fa fa-search"></i>

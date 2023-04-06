@@ -54,6 +54,17 @@
   border-color: #6E86A9;
 }
 
+.btn-default:focus, .btn-default.focus {
+  color: #444;
+  background-color: #f8f9fa;
+  border-color: #aaaaff;
+  /* border: 2px solid #aaaaff; */
+  /*box-shadow: 0 0 0 0 rgba(38, 143, 255, 0.5);*/
+}
+input:focus {
+  border-color: #aaaaff !important;
+}
+
 .icheck-primary > input:first-child:checked + input[type="hidden"] + label::before, .icheck-primary > input:first-child:checked + label::before {
   background-color: #516480;
   border-color: #6E86A9;
@@ -218,4 +229,7 @@ div.dataTables_wrapper div.dataTables_processing {
 }
 .active .bs-stepper-pedidos {
   background-color: #516480;
+}
+.span_input {
+  display: table !important;
 }
