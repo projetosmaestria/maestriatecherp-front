@@ -46,7 +46,7 @@ function GetVendedorId(){
         $('#vendedor_spin').hide()
         
         if(response != null){
-            $('#vendedor').text(response.nome);
+            $('#vendedor').text(response.apelido);
             $('#vendedor_p').text('')
         }else{
             $('#vendedor_id').val('')
@@ -156,8 +156,17 @@ function GetProdutoId(){
     $('#produto_spin').show()
     api_get('/produto/'+$('#produto_id').val(), params).then(response => {
         $('#produto_spin').hide()
+        console.log(response)
         if(response != null){
-            $('#produto_ref').text(response.descricao);
+            let preco = 'Preço: R$' + parseFloat(response.tabela.produto.preco).toFixed(2).replace('.',',')
+            preco += ' | Preço mínimo: R$' + parseFloat(response.tabela.produto.preco_minimo).toFixed(2).replace('.',',')
+            if(response.tabela.produto.promocional_marcado == 'S'){
+                preco += ' | Preço promocional: R$' + parseFloat(response.tabela.produto.promocao).toFixed(2).replace('.',',')
+            }
+
+            $('#produto_ref').text(response.codigo + ' / ' + response.descricao);
+            $('#preco_ref').text(preco);
+
             $('#m_preco').val(parseFloat(response.tabela.produto.preco).toFixed(2).replace('.',','))
             // $('#m_per_desc').val('')
             // $('#m_desconto').val('')
@@ -187,8 +196,8 @@ function getEmpresa() {
     }
 
     $('#datatable-empresa tbody').on('click', 'tr', function () {
-        $("#filial_id").val(dt_empresa.row( this ).data()[0]);
-        $("#filial").text(dt_empresa.row( this ).data()[1]);
+        $("#filial_id").val(this.childNodes[0].innerText);
+        $("#filial").text(this.childNodes[1].innerText);
         $( "#modal-empresa" ).modal( "hide" );
     });
 }
@@ -226,15 +235,16 @@ function getVendedor() {
     }
 
     $('#datatable-vendedor tbody').on('click', 'tr', function () {
-        SetVendedor(dt_vendedor.row( this ).data())
+        //SetVendedor(dt_vendedor.row( this ).data())
+        SetVendedor(this.childNodes)
         GetTabelaPrecoId()
         $( "#modal-vendedor" ).modal( "hide" );
     });
 }
 
 function SetVendedor(data){
-    $("#vendedor_id").val(data[0]);
-    $("#vendedor").text(data[1]);
+    $("#vendedor_id").val(data[0].innerText);
+    $("#vendedor").text(data[2].innerText);
 }
 
 function getEstoque() {
@@ -392,6 +402,11 @@ function modalProduto(){
     $('#m_desconto').val(0)
     $('#m_total').val(0)
     $('#modal-produto').modal('show')
+
+    
+    $('#modal-produto').on('shown.bs.modal', function () {
+        $('#produto_id').focus();
+    })
 }
 
 function modalProdutoSalvar(){

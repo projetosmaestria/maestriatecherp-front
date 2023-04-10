@@ -86,7 +86,8 @@
                                     </div>
                                     
                                     <div class="row">
-                                        <div class="col-sm-4">
+                                        <!-- Cliente -->
+                                        <div class="col-sm-7">
                                             <div class="form-group has-error">
                                                 <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                                                 <div class="row">
@@ -113,11 +114,19 @@
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-4">
+                                        <!-- Contato -->
+                                        <div class="col-sm-2">
+                                            <div class="form-group has-error">
+                                                <label for="contato">Contato</label>
+                                                <input type="text" class="form-control" id="contato" name="contato" value="<?= (isset($venda)) ? $venda->contato : '' ?>">
+                                            </div>
+                                        </div>
+                                        <!-- Vendedor -->
+                                        <div class="col-sm-3">
                                             <div class="form-group has-error">
                                                 <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
                                                 <div class="row">
-                                                    <div class="col-sm-2">
+                                                    <div class="col-sm-4">
                                                         <div class="input-group">
                                                             <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>" required>
                                                             <div id="vendedor_spin" class="input-group-append" style="display:none">
@@ -125,9 +134,9 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-10">
+                                                    <div class="col-sm-8">
                                                         <div class="input-group">
-                                                            <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->nome : ''?></span>
+                                                            <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ''?></span>
                                                             <div class="input-group-append">
                                                                 <button type="button" id="vendedor_btn" class="btn btn-default">
                                                                     <i class="fa fa-search"></i>
@@ -138,19 +147,6 @@
                                                 </div>
                                                 <p id="vendedor_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="col-sm-2">
-                                            <div class="form-group has-error">
-                                                <label for="previsao_entrega">Data de Prev. Entrega <span class="text-danger font-weight-bold">*</span></label>
-                                                <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= (isset($venda)) ? $venda->previsao_entrega : '' ?>" required>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-2">
-                                            <div class="form-group has-error">
-                                                <label for="contato">Contato</label>
-                                                <input type="text" class="form-control" id="contato" name="contato" value="<?= (isset($venda)) ? $venda->contato : '' ?>">
                                             </div>
                                         </div>
                                     </div>
@@ -244,6 +240,7 @@
                                     </div>
 
                                     <div class="row">
+                                        <!-- Tabela de Preços -->
                                         <div class="col-sm-4">
                                             <div class="form-group has-error">
                                                 <label for="tabela">Tabela de Preços</label>
@@ -270,6 +267,13 @@
                                                 </div>
                                                 <p id="tabela_p" class="text-danger"></p>
                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                            </div>
+                                        </div>
+                                        <!-- Data de Prev. Entrega -->
+                                        <div class="col-sm-2">
+                                            <div class="form-group has-error">
+                                                <label for="previsao_entrega">Data de Prev. Entrega <span class="text-danger font-weight-bold">*</span></label>
+                                                <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= (isset($venda)) ? $venda->previsao_entrega : '' ?>" required>
                                             </div>
                                         </div>
                                     </div>
@@ -310,6 +314,7 @@
                                                             <td><?=$produto->quantidade?></td>
                                                             <td><?=$produto->unidade?></td>
                                                             <td><?=$produto->unitario?></td>
+                                                            <td></td>
                                                             <td><?=$produto->desconto?></td>
                                                             <td><?=$produto->total_liq?></td>
                                                             <td>
@@ -607,21 +612,30 @@
                 </div>
                 
                 <div class="row">
-                    <div class="col-sm-10">
+                    <div class="col-sm-4">
                         <div class="form-group has-error">
                             <label for="m_produto">Produto</label>
                             <div class="row">
-                                <div class="col-sm-2">
+                                <!-- <div class="col-sm-2">
                                     <div class="input-group">
                                         <input type="text" id="produto_id" class="form-control">
                                         <div id="produto_spin" class="input-group-append" style="display:none">
                                             <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="col-sm-10">
-                                    <div class="input-group">
+                                </div> -->
+                                <div class="col-sm-12">
+                                    <!-- <div class="input-group">
                                         <span class="form-control span_input" id="produto_ref"></span>
+                                        <div class="input-group-append">
+                                            <button type="button" id="produto_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div> -->
+
+                                    <div class="input-group">
+                                        <input type="text" id="produto_id" class="form-control">
                                         <div class="input-group-append">
                                             <button type="button" id="produto_btn" class="btn btn-default">
                                                 <i class="fa fa-search"></i>
@@ -634,7 +648,7 @@
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
-                    <div class="col-sm-2">
+                    <div class="col-sm-4">
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
                             <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
@@ -686,6 +700,13 @@
                                 <input type="text" class="form-control modalProdutoInput" id="m_total" name="m_total" placeholder="Total" readonly>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <p id="produto_ref"><p>
+                        <p id="preco_ref"><p>
                     </div>
                 </div>
             </div>
