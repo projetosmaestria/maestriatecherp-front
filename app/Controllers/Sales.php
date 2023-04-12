@@ -68,8 +68,7 @@ class Sales extends BaseController
         return view('sales/create', $this->context);
     }
 
-    public function budget()
-    {
+    public function budget(){
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
@@ -77,13 +76,13 @@ class Sales extends BaseController
         $this->scripts[] = '/plugins/datatables/dataTables.editor.min.js';
         $this->scripts[] = '/dist/js/pages/sales_contents.js';
         $this->scripts[] = '/dist/js/pages/sales_new.js';
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
 
         return view('sales/budget', $this->context);
     }
 
-    public function stock()
-    {
+    public function stock(){
         return view('sales/stock', $this->context);
     }
 
@@ -328,10 +327,6 @@ class Sales extends BaseController
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
         $this->context['styles'] = $this->styles;
 
-        // $this->scripts[] = '/dist/js/pages/sales_contents.js';
-        // $this->scripts[] = '/dist/js/pages/sales_new.js';
-        // $this->context['scripts'] = $this->styles;
-
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
         $params = [];
@@ -341,36 +336,11 @@ class Sales extends BaseController
         $code = $response->getStatusCode(); // 200
         $reason = $response->getReason(); // OK
         $body = $response->getBody();
-        /*
-        if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-            $body = json_decode($body);
-            
-            //validar marca_id
-            $marcas_session = [];
-            foreach(session()->get('user_data')['marcas'] as $marc) {
-                $marcas_session[] = $marc->id;
-            }
-            
-            foreach($body->produtos as $produto) {
-                if(in_array($produto->produto_marca_id, $marcas_session)) {
-                    $can_view = true;
-                    break;
-                }
-            }
-        }
-
-        if($can_view == false) {
-            session()->setFlashdata('msg', display_error_msg("Seu usuário não possui permissão para ver esse pedido."));
-            return redirect()->to('/sales');
-        }
-        */
-        //exit("<pre>".print_r($body,true)."</pre>");
-        //$this->context['pedido'] = $body->pedidos[0];
-        //$this->context['situacoes'] = get_situacoes_pedido();
-        //return view('sales/details', $this->context);
-
+        
         $body = json_decode($body);
+
         $this->context['venda'] = $body;
+        $this->context['baseURI'] = curl_opts()['baseURI'];
         return view('sales/budget', $this->context);
     }
 

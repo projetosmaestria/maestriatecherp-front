@@ -287,6 +287,8 @@
                                             <table class="table table-sm table-bordered table-striped">
                                                 <tbhead>
                                                     <tr>
+                                                        <th></th>
+                                                        <th>Sequência</th>
                                                         <th>Código</th>
                                                         <th>Descrição</th>
                                                         <th>Quant.</th>
@@ -301,24 +303,32 @@
                                                 <tbody id="datatable-produtos">
                                                     <?php if(isset($venda->produtos)){ ?>
                                                         <?php foreach($venda->produtos as $produto){?>
-                                                        <tr>
+                                                        <tr id="<?=$produto->produto->codigo?>">
+                                                            <td width="60px">
+                                                                <img src="<?=$baseURI?>/produto/foto/<?=$produto->codigo?>" width="100%">
+                                                            </td>
+                                                            <td class="produto_sequencia"><?=$produto->sequencia?></td>
                                                             <td>
-                                                                <input type='hidden' class='produtos_id' value="<?=$produto->codigo?>">
+                                                                <input type='hidden' class='produtos_id' value="<?=$produto->produto->codigo?>">
+                                                                <input type='hidden' class='produtos_seq' value="<?=$produto->sequencia?>">
                                                                 <input type='hidden' class='produtos_qtd' value="<?=$produto->quantidade?>">
                                                                 <input type='hidden' class='produtos_preco' value="<?=$produto->unitario?>">
                                                                 <input type='hidden' class='produtos_desc' value="<?=$produto->desconto?>">
                                                                 <input type='hidden' class='produtos_total' value="<?=$produto->total_liq?>">
                                                                 <?=$produto->codigo?>
                                                             </td>
-                                                            <td><?=$produto->produto->descricao?></td>
-                                                            <td><?=$produto->quantidade?></td>
+                                                            <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
+                                                            <td><?=number_format($produto->quantidade,2,",",".")?></td>
                                                             <td><?=$produto->unidade?></td>
-                                                            <td><?=$produto->unitario?></td>
+                                                            <td><?=number_format($produto->unitario,2,",",".")?></td>
                                                             <td></td>
-                                                            <td><?=$produto->desconto?></td>
-                                                            <td><?=$produto->total_liq?></td>
+                                                            <td><?=number_format($produto->desconto,2,",",".")?></td>
+                                                            <td><?=number_format($produto->total_liq,2,",",".")?></td>
                                                             <td>
-                                                                <a href='javascript:void(0)' onclick='produtoRemove("<?=$produto->codigo?>")' class='text-danger'><i class='fas fa-trash'></i></a>
+                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
+                                                                    <i id="<?=$produto->produto->codigo?>" class='fas fa-trash'></i>
+                                                                </a>
+                                                                <!-- onclick='produtoRemove("<?=$produto->codigo?>")' -->
                                                             </td>
                                                         </tr>
                                                     <?php }} ?>
@@ -704,7 +714,10 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-sm-12">
+                    <div class="col-sm-2">
+                        <img id="produto_img" src="" width="100%">
+                    </div>
+                    <div class="col-sm-10">
                         <p id="produto_ref"><p>
                         <p id="preco_ref"><p>
                     </div>

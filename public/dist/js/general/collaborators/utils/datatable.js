@@ -1,6 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 
-function get_params_modal() {
+function get_params_modal(id) {
       var params = {
             "responsive": true, 
             "lengthChange": true, 
@@ -23,6 +23,9 @@ function get_params_modal() {
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
+            "initComplete": function () {
+                  $(id+'_filter label input').focus();
+            },
             "ajax": async (data, callback) => {
                   var column_to_order = "";
                   if(data.order[0].column == 0)
@@ -263,7 +266,7 @@ function datatable(is_modal = false, id = "#datatable") {
       } 
       /* gerando parâmetros para listagem em modal */
       else {
-            var params = get_params_modal();
+            var params = get_params_modal(id);
       }
 
       return $(id).DataTable(params);
