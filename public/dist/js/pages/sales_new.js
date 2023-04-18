@@ -7,6 +7,7 @@ import { datatable as dtVendedor } from "../general/collaborators/utils/datatabl
 import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
+import { datatable as dtFornecedor } from "../general/providers/utils/datatable.js";
 
 function GetEmpresaId(){
     $('#filial_spin').show()
@@ -16,6 +17,7 @@ function GetEmpresaId(){
         if(response != null){
             $('#filial').text(response.razao_social);
             $('#empresa_p').text('')
+            GetSerie()
         }else{
             $('#filial_id').val('')
             $('#filial').text('')
@@ -186,6 +188,7 @@ function getEmpresa() {
         $("#filial_id").val(this.childNodes[0].innerText);
         $("#filial").text(this.childNodes[1].innerText);
         $( "#modal-empresa" ).modal( "hide" );
+        GetSerie()
     });
 }
 
@@ -361,6 +364,88 @@ function SetTabPrecoProduto(data){
     $("#modal-tabela_precos").modal( "hide" );
 }
 
+
+function GetSerie() {
+    let params_get = {
+        filial: $('#filial_id').val()
+    }
+
+    api_get('/serie/', params_get).then(response => {
+        let html = ''
+        response.data.forEach(item=>{
+            let opt = $('option')
+            opt.value = item.id
+            opt.text = item.nome
+
+            //$('#serie').append(opt)
+            html += "<option value='"+item.id+"'>"+item.nome+"</option>"
+        })
+        $('#serie').html(html)
+    })
+}
+
+function GetMarketplaceId(){
+    $('#intermediador_marketplace_spin').show()
+    api_get('/fornecedor/'+$('#intermediador_marketplace_id').val(), { ativo: 'S' }).then(response => {
+        $('#intermediador_marketplacespin').hide()
+        
+        if(response != null){
+            $('#intermediador_marketplace').text(response.nome_fantasia);
+            $('#intermediador_marketplace_p').text('')
+        }else{
+            $('#intermediador_marketplace_id').val('')
+            $('#intermediador_marketplace').text('')
+            $('#intermediador_marketplace_p').text('Marketplace não encontrado')
+        }
+    })
+    $('#intermediador_marketplace_spin').hide()
+}
+
+function GetMarketplace() {
+    $( "#modal-marketplace" ).modal( "show" );
+
+    $('#datatable-marketplace').DataTable().destroy();
+    dtFornecedor(true, "#datatable-marketplace");
+    
+    $('#datatable-marketplace tbody').on('click', 'tr', function () {
+        $("#intermediador_marketplace_id").val(this.childNodes[0].innerText);
+        $("#intermediador_marketplace").text(this.childNodes[2].innerText);
+        $( "#modal-marketplace" ).modal( "hide" );
+    });
+}
+
+function GetInterPagamentoId(){
+    $('#intermediador_pagamento_spin').show()
+    api_get('/fornecedor/'+$('#intermediador_pagamento_id').val(), { ativo: 'S' }).then(response => {
+        $('#intermediador_pagamento_spin').hide()
+        
+        if(response != null){
+            $('#intermediador_pagamento').text(response.nome_fantasia);
+            $('#intermediador_pagamento_p').text('')
+        }else{
+            $('#intermediador_pagamento_id').val('')
+            $('#intermediador_pagamento').text('')
+            $('#intermediador_pagamento_p').text('Marketplace não encontrado')
+        }
+    })
+}
+
+function GetInterPagamento() {
+    $( "#modal-inter_pagamento" ).modal( "show" );
+
+    $('#datatable-inter_pagamento').DataTable().destroy();
+    dtFornecedor(true, "#datatable-inter_pagamento");
+    
+    $('#datatable-inter_pagamento tbody').on('click', 'tr', function () {
+        $("#intermediador_pagamento_id").val(this.childNodes[0].innerText);
+        $("#intermediador_pagamento").text(this.childNodes[2].innerText);
+        $( "#modal-inter_pagamento" ).modal( "hide" );
+    });
+}
+
+
+
+// Produto
 function modalProduto(){
     $('#produto_ref').text('')
     $('#preco_ref').text('')
@@ -525,9 +610,6 @@ function getProdutos() {
     });
 
     $('#datatable-add_product tbody').on('click', 'tr', function () {
-        // $("#produto_id").val(dt_add.row( this ).data()[0]);
-        // $("#produto_ref").val(dt_add.row( this ).data()[1]);
-        // $("#m_preco").val(dt_add.row( this ).data()[3]);
         $("#m_desconto").val(0);
         let produto = {
             codigo: dt_add.row( this ).data()[0],
@@ -584,7 +666,219 @@ function CalculaValoresProduto(){
     $('#m_total').val(parseFloat((preco - parseFloat(desconto)) * quantidade).toFixed(2).replace('.',','))
 }
 
-async function save(){
+
+// Serviço
+function modalServico(){
+    $('#servico_id').val('')
+    $('#m_servico_qtd').val(1)
+    $('#m_servico_preco').val('')
+    $('#m_servico_per_desc').val(0)
+    $('#m_servico_desconto').val(0)
+    $('#m_servico_total').val('')
+    $('#servico_ref').val('')
+    $('#servico_preco_ref').val('')
+
+    $('#modal-servico').modal('show')
+
+    $('#modal-servico').on('shown.bs.modal', function () {
+        $('#servico_id').focus();
+    })
+}
+
+function GetServicoId(){
+    let params = {
+        ativo: 'S'
+    }
+    
+    $('#servico_spin').show()
+    api_get('/servico/'+$('#servico_id').val(), params).then(response => {
+        $('#servico_spin').hide()
+        
+        if(response != null){
+            SetServico(response)
+            $('#servico_p').text('')
+
+            CalculaValoresServico()
+        }else{
+            $('#servico_id').val('')
+            $('#m_servico_qtd').val(1)
+            $('#m_servico_preco').val('')
+            $('#m_servico_per_desc').val('')
+            $('#m_servico_desconto').val('')
+            $('#m_servico_total').val('')
+            $('#servico_ref').val('')
+            $('#servico_preco_ref').val('')
+            $('#servico_p').text('Servico não encontrado')
+        }
+    })
+}
+
+function getServicos() {
+    $( "#modalAddServico" ).modal( "show" );
+    $('#datatable-add_servico').DataTable().destroy();
+    
+    var dt_add = $("#datatable-add_servico").DataTable({
+        "responsive": true, 
+        "lengthChange": true, 
+        "pageLength" : 10,
+        "lengthMenu": [ 10, 25, 50, 75, 100 ],
+        "autoWidth": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+        },
+        'columnDefs': [
+            { "responsivePriority": 1, "targets": 1 },
+            { "responsivePriority": 2, "targets": 2 },
+            { "responsivePriority": 3, "targets": 3 }
+        ],
+        "searching": true,
+        "aaSorting": [ [1,'asc'] ],
+        "processing": true,
+        "serverSide": true,
+        "initComplete": function () {
+            $('#datatable-add_servico_filter label input').focus();
+        },
+        "ajax": async (data, callback) => {
+            var column_to_order = "";
+            if(data.order[0].column == 0)
+                column_to_order = "codigo";
+            if(data.order[0].column == 1)
+                column_to_order = "aplicacao";
+            if(data.order[0].column == 2)
+                column_to_order = "tipo_serv";
+            if(data.order[0].column == 3)
+                column_to_order = "valor";
+
+            var params_get = {
+                ativo: 'S'
+            };
+
+            api_get('/servico/', params_get).then(response => {
+                const objs = [];
+                
+                $.each(response.data, function (index, value) {
+                    let preco = null
+                    if(value.tabela != undefined){
+                        preco = value.tabela.produto.preco
+                    }
+
+                    let obj = [];
+                    obj.push(value.codigo);
+                    obj.push(value.aplicacao);
+                    obj.push(value.tipo_serv);
+                    obj.push(value.valor);
+                    objs.push(obj);
+                });
+                var json_data = {
+                    "draw"        : data.draw,  
+                    "recordsTotal"    : response.total,  
+                    "recordsFiltered" : response.total, 
+                    "data"        : objs
+                };
+                
+                callback(json_data);
+            })
+        }
+    });
+
+    $('#datatable-add_servico tbody').on('click', 'tr', function () {
+        $("#m_servico_desconto").val(0);
+        let servico = {
+            codigo: dt_add.row( this ).data()[0],
+            aplicacao: dt_add.row( this ).data()[1],
+            valor: dt_add.row( this ).data()[3],
+        }
+        SetServico(servico)
+        CalculaValoresServico()
+        $( "#modalAddServico" ).modal( "hide" );
+    });
+
+}
+
+function SetServico(servico){
+    if(servico != undefined){
+        if(servico.codigo != undefined){
+            $('#m_servico_preco').val(0)
+            $('#m_servico_per_desc').val(0)
+            $("#servico_id").val(servico.codigo)
+            $('#servico_ref').text(servico.codigo + ' / ' + servico.aplicacao);
+            $('#preco_ref').text('Preço: R$' + parseFloat(servico.valor).toFixed(2).replace('.',','));
+        }
+    }
+}
+
+function CalculaValoresServico(){
+    let quantidade = $('#m_servico_qtd').val().replace(',','.')
+    let preco = parseFloat($('#m_servico_preco').val().replace(',','.'))
+    let per_desc = parseFloat($('#m_servico_per_desc').val().replace(',','.'))
+    let desconto = parseFloat($('#m_servico_desconto').val().replace(',','.'))
+
+    desconto += (per_desc / 100 * preco)
+    
+    $('#m_servico_desconto').val(parseFloat(desconto).toFixed(2).replace('.',','))
+    $('#m_servico_total').val(parseFloat((preco - parseFloat(desconto)) * quantidade).toFixed(2).replace('.',','))
+}
+
+function modalServicoSalvar(){
+    let id = $('#servico_id').val()
+    let quantidade = $('#m_servico_qtd').val()
+    let preco = $('#m_servico_preco').val()
+    let per_desc = $('#m_servico_per_desc').val()
+    let desconto = $('#m_servico_desconto').val()
+    let total = $('#m_servico_total').val()
+
+    if(id != ''){
+        api_get('/servico/'+id, {}).then(response => {
+            if(response.codigo != undefined){
+                let sequencia = 1
+                if($('.servico_sequencia').length > 0){
+                    sequencia = parseInt($('.servico_sequencia')[$('.servico_sequencia').length-1].innerText) + 1
+                }
+
+                let tr = $("<tr id='"+response.codigo+"'>")
+                
+                tr.append($('<td class="servico_sequencia">').text(sequencia))
+
+                let td = $('<td>').text(response.codigo)
+                td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
+                td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
+                td.append($("<input type='hidden' class='servicos_qtd'>").val(quantidade))
+                td.append($("<input type='hidden' class='servicos_preco'>").val(preco))
+                td.append($("<input type='hidden' class='servicos_p_desc'>").val(per_desc))
+                td.append($("<input type='hidden' class='servicos_desc'>").val(desconto))
+                td.append($("<input type='hidden' class='servicos_total'>").val(total))
+                
+                let btnRemove = $("<a href='javascript:void(0)'>")
+                btnRemove.addClass("text-danger")
+                btnRemove.addClass("a_servico")
+                btnRemove.html($("<i class='fas fa-trash' id='"+response.codigo+"'>"))
+
+                tr.append(td)
+                tr.append($('<td>').text(response.aplicacao))
+                tr.append($('<td>').text(quantidade))
+                tr.append($('<td>').text(preco))
+                tr.append($('<td>').text(per_desc))
+                tr.append($('<td>').text(desconto))
+                tr.append($('<td>').text(total))
+                tr.append($('<td>').append(btnRemove))
+
+                $('#datatable-servicos').append(tr)
+                
+                $('#modal-servico').modal('hide')
+            }
+        })
+    }
+}
+
+function servicoRemove(id){
+    $('#'+id).remove()
+}
+
+
+
+
+async function Salvar(){
     let erro = false
 
     $('.form-control').removeClass('is-invalid')
@@ -628,6 +922,19 @@ async function save(){
     // tipo_pedido_id
     // tabela
 
+    if($('#indicador_presenca').val() >= 2){
+        if($('#intermediador_marketplace_id').val() == ''){
+            $('#intermediador_marketplace_id').addClass('is-invalid')
+            $('#intermediador_marketplace').addClass('is-invalid')
+            erro = true;
+        }
+        if($('#intermediador_pagamento_id').val() == ''){
+            $('#intermediador_pagamento_id').addClass('is-invalid')
+            $('#intermediador_pagamento').addClass('is-invalid')
+            erro = true;
+        }
+    }
+
     let prod_id = $('.produtos_id')
     let prod_seq = $('.produtos_seq')
     let prod_qtd = $('.produtos_qtd')
@@ -654,6 +961,27 @@ async function save(){
             peso: 0
         })
     }
+
+
+    
+    let serv_id = $('.servicos_id')
+    let serv_seq = $('.servicos_seq')
+    let serv_qtd = $('.servicos_qtd')
+    let serv_preco = $('.servicos_preco')
+    let serv_desc = $('.servicos_desc')
+    let serv_total = $('.servicos_total')
+
+    let servicos = []
+    for(let i = 0; i < serv_id.length; i++){
+        servicos.push({
+            servico: serv_id[i].value,
+            sequencia: serv_seq[i].value,
+            quantidade: serv_qtd[i].value.replace(',','.'),
+            unitario: serv_preco[i].value.replace(',','.'),
+            desconto: serv_desc[i].value.replace(',','.'),
+            complemento: ""
+        })
+    }
     
     if(!erro){
         let pedido = {
@@ -672,7 +1000,16 @@ async function save(){
             tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             tabela_id: $('#tabela_id').val(),
             lig_id_usuario: 1,
+            observacoes: $('#observacoes').val(),
+            observacoes2: $('#observacoes2').val(),
+            complemento: $('#complemento').val(),
+            serie_id: $('#serie_id').val(),
+            indicador_presenca: $('#indicador_presenca').val(),
+            intermediador_marketplace_id: $('#intermediador_marketplace_id').val(),
+            intermediador_pagamento_id: $('#intermediador_pagamento_id').val(),
+
             produtos,
+            servicos,
             
             logradouro: "MARQUES DE SAO VICENTE",
             numero: "1619",
@@ -730,13 +1067,14 @@ async function save(){
         }
 
         if(result.codigo){
-            location.href = '/sales'
+            //location.href = '/sales'
         }else{
             console.log(result)
             alert('Erro')
         }
     }
 }
+
 
 $(document).ready(function() {
     $('#filial_id').on('blur', ()=>{ GetEmpresaId() })
@@ -748,6 +1086,8 @@ $(document).ready(function() {
     $('#tabela_id').on('blur', ()=>{ GetTabelaPrecoId() })
     $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
     $('#produto_id').on('blur', ()=>{ GetProdutoId() })
+    
+
 
   
 
@@ -772,6 +1112,21 @@ $(document).ready(function() {
     $('#tabela').on('click',()=>{ getTabPreco() })
     $('#tabela_btn').on('click',()=>{ getTabPreco() })
 
+    
+    $('#intermediador_marketplace_id').on('blur', ()=>{ GetMarketplaceId() })
+    $('#intermediador_marketplace').on('click',()=>{ GetMarketplace() })
+    $('#intermediador_marketplace_btn').on('click',()=>{ GetMarketplace() })
+
+    $('#intermediador_pagamento_id').on('blur', ()=>{ GetInterPagamentoId() })
+    $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
+    $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
+    
+    
+
+    GetSerie()
+
+
+    // Produto
     $('#btnModalProduto').on('click',()=>{ modalProduto() })
     
     $('#produto_ref').on('click',()=>{ getProdutos() })
@@ -780,18 +1135,10 @@ $(document).ready(function() {
     $('#tabela_ref').on('click',()=>{ getTabPrecoProduto() })
     $('#m_tabela_btn').on('click',()=>{ getTabPrecoProduto() })
 
-    $('#m_quantidade').on('change',()=>{
-        CalculaValoresProduto()
-    })
-    $('#m_preco').on('change',()=>{
-        CalculaValoresProduto()
-    })
-    $('#m_per_desc').on('change',()=>{
-        CalculaValoresProduto()
-    })
-    $('#m_desconto').on('change',()=>{
-        CalculaValoresProduto()
-    })
+    $('#m_quantidade').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_preco').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_per_desc').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_desconto').on('change',()=>{ CalculaValoresProduto() })
 
     $('.modalProdutoInput').on('keyup',(e)=>{
         produtoMascara(e.target)
@@ -800,10 +1147,25 @@ $(document).ready(function() {
     $('#btnProdutoAdd').on('click',()=>{ modalProdutoSalvar() })
 
     $(document).on('click', '.a_produto', function (event) {
-        console.log(event.target)
         produtoRemove(event.target.id)
     });
 
 
-    $('#salvar_btn').on('click',()=>{ save() })
+    // Serviço
+    $('#btnModalServico').on('click',()=>{ modalServico() })
+    $('#servico_id').on('blur', ()=>{ GetServicoId() })
+    $('#servico_btn').on('click',()=>{ getServicos() })
+
+    $('#m_servico_qtd').on('change',()=>{ CalculaValoresServico() })
+    $('#m_servico_preco').on('change',()=>{ CalculaValoresServico() })
+    $('#m_servico_per_desc').on('change',()=>{ CalculaValoresServico() })
+    $('#m_servico_desconto').on('change',()=>{ CalculaValoresServico() })
+
+    $('#btnServicoAdd').on('click',()=>{ modalServicoSalvar() })
+
+    $(document).on('click', '.a_servico', function (event) {
+        servicoRemove(event.target.id)
+    });
+
+    $('#salvar_btn').on('click',()=>{ Salvar() })
 });

@@ -48,14 +48,12 @@ class Sales extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    public function index()
-    {
+    public function index(){
         $this->context['situacoes'] = get_situacoes_pedido_sem_ea();
         return view('sales/index', $this->context);
     }
 
-     public function create()
-    {
+    public function create(){
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
@@ -69,15 +67,8 @@ class Sales extends BaseController
     }
 
     public function budget(){
-        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
-        $this->scripts[] = '/plugins/toastr/toastr.min.js';
-        $this->scripts[] = '/plugins/datatables/dataTables.editor.min.js';
-        $this->scripts[] = '/dist/js/pages/sales_contents.js';
-        $this->scripts[] = '/dist/js/pages/sales_new.js';
+        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
         $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
 
         return view('sales/budget', $this->context);
     }
@@ -338,7 +329,7 @@ class Sales extends BaseController
         $body = $response->getBody();
         
         $body = json_decode($body);
-
+        //exit(var_dump($body));
         $this->context['venda'] = $body;
         $this->context['baseURI'] = curl_opts()['baseURI'];
         return view('sales/budget', $this->context);

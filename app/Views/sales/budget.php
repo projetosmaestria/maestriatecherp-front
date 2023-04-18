@@ -276,8 +276,112 @@
                                                 <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= (isset($venda)) ? $venda->previsao_entrega : '' ?>" required>
                                             </div>
                                         </div>
+                                        <!-- Dados complementares -->
+                                        <div class="col-sm-4">
+                                            <div class="form-group has-error">
+                                                <label for="complemento">Dados complementares</label>
+                                                <input type="text" class="form-control" id="complemento" value="<?= (isset($venda)) ? $venda->complemento : '' ?>">
+                                            </div>
+                                        </div>
+                                        <!-- Série -->
+                                        <div class="col-sm-2">
+                                            <div class="form-group has-error">
+                                                <label for="serie">Série</label>
+                                                <select class="form-control" id="serie"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <br>
+
+                                    <!-- Observações -->
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="form-group has-error">
+                                                <label for="observacoes">Observação (1)</label>
+                                                <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group has-error">
+                                                <label for="observacoes2">Observação (2)</label>
+                                                <textarea class="form-control" id="observacoes2"><?= (isset($venda)) ? $venda->observacoes2 : '' ?></textarea>
+                                            </div>
+                                        </div>
                                     </div>
                                     
+                                    <!-- Indicador de presença -->
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <div class="form-group has-error">
+                                                <label for="indicador_presenca">Indicador de presença do comprador</label>
+                                                <select class="form-control" id="indicador_presenca">
+                                                    <option value="0">0 - Não se aplica</option>
+                                                    <option value="1">1 - Operação presencial</option>
+                                                    <option value="2">2 - Operação não presencial, pela internet</option>
+                                                    <option value="3">3 - Operação não presencial, Teleatendimento</option>
+                                                    <option value="4">4 - NFC-e em operação com entrega a domicílio</option>
+                                                    <option value="5">5 - Operação presencial, fora do estabelecimento</option>
+                                                    <option value="9">9 - Operação não presenvial, outros</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group has-error">
+                                                <label for="intermediador_marketplace_id">Marketplace/Intermediador</label>
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="intermediador_marketplace_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
+                                                            <div id="intermediador_marketplace_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <span class="form-control span_input" id="intermediador_marketplace"><?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->nome_fantasia : '' ?></span>
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="intermediador_marketplace_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <p id="intermediador_marketplace_p" class="text-danger"></p>
+                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group has-error">
+                                                <label for="intermediador_pagamento_id">Intermediador de pagamentos</label>
+                                                <div class="row">
+                                                    <div class="col-sm-2">
+                                                        <div class="input-group">
+                                                            <input type="text" id="intermediador_pagamento_id" class="form-control" value="<?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->codigo : '' ?>">
+                                                            <div id="intermediador_pagamento_spin" class="input-group-append" style="display:none">
+                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-10">
+                                                        <div class="input-group">
+                                                            <span class="form-control span_input" id="intermediador_pagamento"><?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->nome_fantasia : '' ?></span>
+                                                            <div class="input-group-append">
+                                                                <button type="button" id="intermediador_pagamento_btn" class="btn btn-default">
+                                                                    <i class="fa fa-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <p id="intermediador_pagamento_p" class="text-danger"></p>
+                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <!-- Tabela Produtos -->
                                     <div class="card card-default">
                                         <div class="card-header">
@@ -344,29 +448,56 @@
 
                                     <!-- Tabela Serviços -->
                                     <div class="card card-default">
-                                            <div class="card-header">
-                                                    Serviços
-                                            </div>
-                                            <div class="card-body">
-                                                    <table class="table table-sm table-bordered table-striped">
-                                                            <tbody>
-                                                                    <tr>
-                                                                            <th>Código</th>
-                                                                            <th>Descrição</th>
-                                                                            <th>Quant.</th>
-                                                                            <th>Unid.</th>
-                                                                            <th>Val. Unit.</th>
-                                                                            <th>Total</th>
-                                                                            <th></th>
-                                                                    </tr>
-                                                            </tbody>
-                                                    </table>
-                                                    
-                                                    <button class="btn btn-s btn-default mt-2">
-                                                            <i class="fas fa-plus"></i> Adicionar
-                                                    </button>
-
-                                            </div>
+                                        <div class="card-header">
+                                            Serviços
+                                        </div>
+                                        <div class="card-body">
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Código</th>
+                                                        <th>Descrição</th>
+                                                        <th>Quant.</th>
+                                                        <th>Val. Unit.</th>
+                                                        <th>% de desc.</th>
+                                                        <th>Desconto</th>
+                                                        <th>Total</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="datatable-servicos">
+                                                <?php if(isset($venda->servicos)){ ?>
+                                                        <?php foreach($venda->servicos as $servico){?>
+                                                        <tr id="<?=$servico->servico->codigo?>">
+                                                            <td class="servico_sequencia"><?=$servico->sequencia?></td>
+                                                            <td>
+                                                                <input type='hidden' class='servicos_id' value="<?=$servico->servico->codigo?>">
+                                                                <input type='hidden' class='servicos_seq' value="<?=$servico->sequencia?>">
+                                                                <input type='hidden' class='servicos_qtd' value="<?=$servico->quantidade?>">
+                                                                <input type='hidden' class='servicos_preco' value="<?=$servico->unitario?>">
+                                                                <input type='hidden' class='servicos_desc' value="<?=$servico->desconto?>">
+                                                                <input type='hidden' class='servicos_total' value="<?=$servico->unitario-$servico->desconto*$servico->quantidade?>">
+                                                                <?=$servico->codigo?>
+                                                            </td>
+                                                            <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
+                                                            <td><?=number_format($servico->quantidade,2,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario,2,",",".")?></td>
+                                                            <td><?=number_format($servico->desconto,2,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade,2,",",".")?></td>
+                                                            <td>
+                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
+                                                                    <i id="<?=$servico->servico->codigo?>" class='fas fa-trash'></i>
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    <?php }} ?>
+                                                </tbody>
+                                            </table>
+                                            
+                                            <button id="btnModalServico" class="btn btn-s btn-default mt-2">
+                                                <i class="fas fa-plus"></i> Adicionar
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <button type="button" id="salvar_btn" class="btn btn-primary">Salvar</button>
@@ -730,6 +861,98 @@
     </div>
 </div>
 
+<!-- Servico -->
+<div class="modal fade" id="modal-servico" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Serviço</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">
+                            <label for="m_servico">Serviço</label>
+                            <div class="input-group">
+                                <input type="text" id="servico_id" class="form-control">
+                                <div class="input-group-append">
+                                    <button type="button" id="servico_btn" class="btn btn-default">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="servico_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_qtd">Quantidade</label>
+                            <input type="text" class="form-control modalProdutoInput" id="m_servico_qtd" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_preco">Preço</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput" id="m_servico_preco" placeholder="Preço">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_per_desc">% de desc</label>
+                            <div class="input-group">
+                            <input type="text" class="form-control modalProdutoInput" id="m_servico_per_desc" placeholder="% de desconto">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_desconto">Desconto</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput" id="m_servico_desconto" placeholder="Desconto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_total">Total</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput" id="m_servico_total" placeholder="Total" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="servico_ref"><p>
+                <p id="servico_preco_ref"><p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnServicoAdd" class="btn btn-primary">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Tabela de preços -->
 <div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -760,6 +983,74 @@
     </div>
 </div>
 
+<!-- Marketplace Intermediador -->
+<div class="modal fade" id="modal-marketplace" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Intermediador/Marketplace</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-marketplace" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Razão social</th>
+                            <th>Nome fantasía</th>
+                            <th>Tipo</th>
+                            <th>Para o consumo</th>
+                            <th>Contribuinte</th>
+                            <th>Ativo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Intermediador de pagamento -->
+<div class="modal fade" id="modal-inter_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Intermediador de pagamento</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-inter_pagamento" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Razão social</th>
+                            <th>Nome fantasía</th>
+                            <th>Tipo</th>
+                            <th>Para o consumo</th>
+                            <th>Contribuinte</th>
+                            <th>Ativo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Add Produtos -->
 <div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -772,6 +1063,37 @@
             </div>
             <div class="modal-body">
                 <table id="datatable-add_product" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Grade</th>
+                            <th>Preço</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Servicos -->
+<div class="modal fade" id="modalAddServico" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Serviço</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-add_servico" class="table" style="cursor:pointer">
                     <thead>
                         <tr>
                             <th>Cód.</th>
