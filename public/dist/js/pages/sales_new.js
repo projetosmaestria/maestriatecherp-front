@@ -9,6 +9,17 @@ import { datatable as dtCentroCusto } from "../financial/costs_center/utils/data
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtFornecedor } from "../general/providers/utils/datatable.js";
 
+function SelectIndicadorPresenca(id){
+    if($('#cliente_id').val() == ''){
+        let options = $('#indicador_presenca')[0].children
+        for(let i = 0; i < options.length; i++){
+            if(options[i].value == id){
+                options[i].selected = true
+            }
+        }
+    }
+}
+
 function GetEmpresaId(){
     $('#filial_spin').show()
     api_get('/empresa/'+$('#filial_id').val(), { ativo: 'S' }).then(response => {
@@ -17,6 +28,9 @@ function GetEmpresaId(){
         if(response != null){
             $('#filial').text(response.razao_social);
             $('#empresa_p').text('')
+
+            SelectIndicadorPresenca(response.indicador_presenca)
+
             GetSerie()
         }else{
             $('#filial_id').val('')
@@ -34,6 +48,8 @@ function GetClienteId(){
         if(response != null){
             $('#cliente').text(response.nome);
             $('#cliente_p').text('')
+
+            SelectIndicadorPresenca(response.indicador_presenca)
         }else{
             $('#cliente_id').val('')
             $('#cliente').text('')
@@ -371,7 +387,7 @@ function GetSerie() {
     }
 
     api_get('/serie/', params_get).then(response => {
-        let html = ''
+        let html = '<option value="">Qualquer</option>'
         response.data.forEach(item=>{
             let opt = $('option')
             opt.value = item.id
@@ -382,6 +398,16 @@ function GetSerie() {
         })
         $('#serie').html(html)
     })
+}
+
+function IndicadorPresenca(){
+    if($('#indicador_presenca').val() >= 2){
+        $('#intermediador_marketplace_span').show()
+        $('#intermediador_pagamentos_span').show()
+    }else{
+        $('#intermediador_marketplace_span').hide()
+        $('#intermediador_pagamentos_span').hide()
+    }
 }
 
 function GetMarketplaceId(){
@@ -1125,6 +1151,10 @@ $(document).ready(function() {
 
     GetSerie()
 
+
+    $('#indicador_presenca').on('change', ()=>{
+        IndicadorPresenca()
+    })
 
     // Produto
     $('#btnModalProduto').on('click',()=>{ modalProduto() })
