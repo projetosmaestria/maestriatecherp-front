@@ -55,7 +55,6 @@ function get_params_modal(id) {
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
-                              console.log(value)
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.razao_social);

@@ -30,6 +30,13 @@
                             </div>
                             <div class="card-body">
                                 <form id="desc-form" class="needs-validation" onSubmit="return false" novalidate>
+                                    <input type="hidden" id="decimal_prod_unit" value="<?=$venda->filial->decimal_prod_unit?>">
+                                    <input type="hidden" id="decimal_prod_qtde" value="<?=$venda->filial->decimal_prod_qtde?>">
+                                    <input type="hidden" id="decimal_prod_unit_compras" value="<?=$venda->filial->decimal_prod_unit_compras?>">
+                                    <input type="hidden" id="decimal_prod_qtde_compras" value="<?=$venda->filial->decimal_prod_qtde_compras?>">
+                                    <input type="hidden" id="decimal_prod_unit_vendas" value="<?=$venda->filial->decimal_prod_unit_vendas?>">
+                                    <input type="hidden" id="decimal_prod_qtde_vendas" value="<?=$venda->filial->decimal_prod_qtde_vendas?>">
+
                                     <div class="row">
                                         <div class="col-sm-2">
                                             <div class="form-group has-error">
@@ -292,251 +299,268 @@
                                         </div>
                                     </div>
 
-                                    <h4>OBSERVAÇÕES</h4>
-
-                                    <!-- Observações -->
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="form-group has-error">
-                                                <label for="observacoes">Observação (1)</label>
-                                                <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                                    <!-- Collapse Observações -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações</a></h4>
                                             </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group has-error">
-                                                <label for="observacoes2">Observação (2)</label>
-                                                <textarea class="form-control" id="observacoes2"><?= (isset($venda)) ? $venda->observacoes2 : '' ?></textarea>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Indicador de presença -->
-                                    <div class="row">
-                                        <div class="col-sm-4">
-                                            <div class="form-group has-error">
-                                                <label for="indicador_presenca">Indicador de presença do comprador</label>
-                                                <select class="form-control" id="indicador_presenca">
-                                                    <option value="0" <?=$venda->indicador_presenca==0?'selected':''?>>0 - Não se aplica</option>
-                                                    <option value="1" <?=$venda->indicador_presenca==1?'selected':''?>>1 - Operação presencial</option>
-                                                    <option value="2" <?=$venda->indicador_presenca==2?'selected':''?>>2 - Operação não presencial, pela internet</option>
-                                                    <option value="3" <?=$venda->indicador_presenca==3?'selected':''?>>3 - Operação não presencial, Teleatendimento</option>
-                                                    <option value="4" <?=$venda->indicador_presenca==4?'selected':''?>>4 - NFC-e em operação com entrega a domicílio</option>
-                                                    <option value="5" <?=$venda->indicador_presenca==5?'selected':''?>>5 - Operação presencial, fora do estabelecimento</option>
-                                                    <option value="9" <?=$venda->indicador_presenca==9?'selected':''?>>9 - Operação não presenvial, outros</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <div class="form-group has-error">
-                                                <label for="intermediador_marketplace_id">Marketplace/Intermediador <span id="intermediador_marketplace_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
-                                                <div class="row">
-                                                    <div class="col-sm-2">
-                                                        <div class="input-group">
-                                                            <input type="text" id="intermediador_marketplace_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
-                                                            <div id="intermediador_marketplace_spin" class="input-group-append" style="display:none">
-                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-10">
-                                                        <div class="input-group">
-                                                            <span class="form-control span_input" id="intermediador_marketplace"><?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->nome_fantasia : '' ?></span>
-                                                            <div class="input-group-append">
-                                                                <button type="button" id="intermediador_marketplace_btn" class="btn btn-default">
-                                                                    <i class="fa fa-search"></i>
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <p id="intermediador_marketplace_p" class="text-danger"></p>
-                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <div class="form-group has-error">
-                                                <label for="intermediador_pagamento_id">Intermediador de pagamentos <span id="intermediador_pagamentos_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
-                                                <div class="row">
-                                                    <div class="col-sm-2">
-                                                        <div class="input-group">
-                                                            <input type="text" id="intermediador_pagamento_id" class="form-control" value="<?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->codigo : '' ?>">
-                                                            <div id="intermediador_pagamento_spin" class="input-group-append" style="display:none">
-                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-10">
-                                                        <div class="input-group">
-                                                            <span class="form-control span_input" id="intermediador_pagamento"><?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->nome_fantasia : '' ?></span>
-                                                            <div class="input-group-append">
-                                                                <button type="button" id="intermediador_pagamento_btn" class="btn btn-default">
-                                                                    <i class="fa fa-search"></i>
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <p id="intermediador_pagamento_p" class="text-danger"></p>
-                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-
-
-                                    <h4>FRETE</h4>
-
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="row">
-                                                <div class="col-sm-4">
-                                                    <div class="form-group has-error">
-                                                        <label for="frete">Modalidade do frete</label>
-                                                        <select class="form-control" id="frete">
-                                                            <option value="S" <?=$venda->frete=='S'?'selected':''?>>Sem frete</option>
-                                                            <option value="C" <?=$venda->frete=='C'?'selected':''?>>Por conta do Emitente (C.I.F.)</option>
-                                                            <option value="F" <?=$venda->frete=='F'?'selected':''?>>Por conta do destinatário (F.O.B.)</option>
-                                                            <option value="T" <?=$venda->frete=='T'?'selected':''?>>Por conta de terceiros</option>
-                                                            <option value="R" <?=$venda->frete=='R'?'selected':''?>>Pelo próprio rementente</option>
-                                                            <option value="D" <?=$venda->frete=='D'?'selected':''?>>Pelo próprio destinatário</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-8">
-                                                    <div class="form-group has-error">
-                                                        <label for="transportadora">Transportadora</label>
-                                                        <div class="row">
-                                                            <div class="col-sm-2">
-                                                                <div class="input-group">
-                                                                    <input type="text" id="transportadora" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>">
-                                                                    <div id="transportadora_spin" class="input-group-append" style="display:none">
-                                                                        <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-10">
-                                                                <div class="input-group">
-                                                                    <span class="form-control span_input" id="transportadora_span"><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
-                                                                    <div class="input-group-append">
-                                                                        <button type="button" id="transportadora_btn" class="btn btn-default">
-                                                                            <i class="fa fa-search"></i>
-                                                                        </button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <p id="intermediador_marketplace_p" class="text-danger"></p>
-                                                        <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-
-                                            <div class="row">
-                                                <div class="col-sm-5">
+                                            <div id="collapseObservacoes" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    <!-- Observações -->
                                                     <div class="row">
                                                         <div class="col-sm-6">
                                                             <div class="form-group has-error">
-                                                                <label for="quantidade">Quantidade</label>
-                                                                <input type="text" class="form-control" id="quantidade" value="<?=$venda->quantidade?>">
+                                                                <label for="observacoes">Observação (1)</label>
+                                                                <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
                                                             </div>
                                                         </div>
                                                         <div class="col-sm-6">
                                                             <div class="form-group has-error">
-                                                                <label for="quantidade_fiscal">Qtd/fiscal</label>
-                                                                <input type="text" class="form-control" id="quantidade_fiscal" value="<?=$venda->quantidade_fiscal?>">
+                                                                <label for="observacoes2">Observação (2)</label>
+                                                                <textarea class="form-control" id="observacoes2"><?= (isset($venda)) ? $venda->observacoes2 : '' ?></textarea>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-sm-7">
+
+                                                    <!-- Indicador de presença -->
                                                     <div class="row">
                                                         <div class="col-sm-4">
                                                             <div class="form-group has-error">
-                                                                <label for="especie">Espécie</label>
-                                                                <input type="text" class="form-control" id="especie" value="<?=$venda->especie?>">
+                                                                <label for="indicador_presenca">Indicador de presença do comprador</label>
+                                                                <select class="form-control" id="indicador_presenca">
+                                                                    <option value="0" <?=$venda->indicador_presenca==0?'selected':''?>>0 - Não se aplica</option>
+                                                                    <option value="1" <?=$venda->indicador_presenca==1?'selected':''?>>1 - Operação presencial</option>
+                                                                    <option value="2" <?=$venda->indicador_presenca==2?'selected':''?>>2 - Operação não presencial, pela internet</option>
+                                                                    <option value="3" <?=$venda->indicador_presenca==3?'selected':''?>>3 - Operação não presencial, Teleatendimento</option>
+                                                                    <option value="4" <?=$venda->indicador_presenca==4?'selected':''?>>4 - NFC-e em operação com entrega a domicílio</option>
+                                                                    <option value="5" <?=$venda->indicador_presenca==5?'selected':''?>>5 - Operação presencial, fora do estabelecimento</option>
+                                                                    <option value="9" <?=$venda->indicador_presenca==9?'selected':''?>>9 - Operação não presenvial, outros</option>
+                                                                </select>
                                                             </div>
                                                         </div>
                                                         <div class="col-sm-4">
                                                             <div class="form-group has-error">
-                                                                <label for="marca">Marca</label>
-                                                                <input type="text" class="form-control" id="marca" value="<?=$venda->marca?>">
+                                                                <label for="intermediador_marketplace_id">Marketplace/Intermediador <span id="intermediador_marketplace_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
+                                                                <div class="row">
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group">
+                                                                            <input type="text" id="intermediador_marketplace_id" class="form-control" value="<?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->codigo : '' ?>">
+                                                                            <div id="intermediador_marketplace_spin" class="input-group-append" style="display:none">
+                                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-10">
+                                                                        <div class="input-group">
+                                                                            <span class="form-control span_input" id="intermediador_marketplace"><?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->nome_fantasia : '' ?></span>
+                                                                            <div class="input-group-append">
+                                                                                <button type="button" id="intermediador_marketplace_btn" class="btn btn-default">
+                                                                                    <i class="fa fa-search"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <p id="intermediador_marketplace_p" class="text-danger"></p>
+                                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
                                                             </div>
                                                         </div>
                                                         <div class="col-sm-4">
                                                             <div class="form-group has-error">
-                                                                <label for="numero">Número</label>
-                                                                <input type="text" class="form-control" id="numero" value="<?=$venda->numero?>">
+                                                                <label for="intermediador_pagamento_id">Intermediador de pagamentos <span id="intermediador_pagamentos_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
+                                                                <div class="row">
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group">
+                                                                            <input type="text" id="intermediador_pagamento_id" class="form-control" value="<?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->codigo : '' ?>">
+                                                                            <div id="intermediador_pagamento_spin" class="input-group-append" style="display:none">
+                                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-10">
+                                                                        <div class="input-group">
+                                                                            <span class="form-control span_input" id="intermediador_pagamento"><?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->nome_fantasia : '' ?></span>
+                                                                            <div class="input-group-append">
+                                                                                <button type="button" id="intermediador_pagamento_btn" class="btn btn-default">
+                                                                                    <i class="fa fa-search"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <p id="intermediador_pagamento_p" class="text-danger"></p>
+                                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-
-
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    <div class="form-group has-error">
-                                                        <label for="valor_frete">Valor do frete</label>
-                                                        <input type="text" class="form-control" value="<?=$venda->valor_frete?>" id="valor_frete">
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <div class="form-group has-error">
-                                                        <label for="valor_seguro">Valor do seguro</label>
-                                                        <input type="text" class="form-control" value="<?=$venda->valor_seguro?>" id="valor_seguro">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <!-- Veículo -->
-                                        <div class="col-sm-6">
-                                            <label>Veículo</label>
-                                            <table class="table table-sm table-bordered table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Placa</th>
-                                                        <th>Estado</th>
-                                                        <th>RNTC (ANTT)</th>
-                                                    </td>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td><input type="text" id="placa_veiculo" value="<?=$venda->placa_veiculo?>" placeholder="Placa" class="form-control"></td>
-                                                        <td>
-                                                            <select id="estado_veiculo"class="form-control">
-                                                                <?=get_uf_option($venda->estado_veiculo)?>
-                                                            </select>
-                                                        </td>
-                                                        <td><input type="text" id="rntc_veiculo" value="<?=$venda->rntc_veiculo?>" placeholder="RNTC (ANTT)" class="form-control"></td>
-                                                    </td>
-                                                    <tr>
-                                                        <td><input type="text" id="placa_reboque_1" value="<?=$venda->placa_reboque_1?>" placeholder="Placa" class="form-control"></td>
-                                                        <td>
-                                                            <select id="estado_reboque_1"class="form-control">
-                                                                <?=get_uf_option($venda->estado_reboque_1)?>
-                                                            </select>
-                                                        </td>
-                                                        <td><input type="text" id="rntc_reboque_1" value="<?=$venda->rntc_reboque_1?>" placeholder="RNTC (ANTT)" class="form-control"></td>
-                                                    </td>
-                                                    <tr>
-                                                        <td><input type="text" id="placa_reboque_2" value="<?=$venda->placa_reboque_2?>" placeholder="Placa" class="form-control"></td>
-                                                        <td>
-                                                            <select id="estado_reboque_2"class="form-control">
-                                                                <?=get_uf_option($venda->estado_reboque_2)?>
-                                                            </select>
-                                                        </td>
-                                                        <td><input type="text" id="rntc_reboque_2" value="<?=$venda->rntc_reboque_2?>" placeholder="RNTC (ANTT)" class="form-control"></td>
-                                                    </td>
-                                                </tbody>
-                                            </table>
                                         </div>
                                     </div>
 
+                                    <!-- collapse Frete -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h3 class="panel-title">
+                                                    <a data-toggle="collapse" href="#collapseFrete">Frete</a>
+                                                </h3>
+                                            </div>
+                                            <div id="collapseFrete" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    <div class="row">
+                                                        <!-- Modalidade de frete -->
+                                                        <div class="col-sm-6">
+                                                            <div class="row">
+                                                                <div class="col-sm-4">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="frete">Modalidade do frete</label>
+                                                                        <select class="form-control" id="frete">
+                                                                            <option value="S" <?=$venda->frete=='S'?'selected':''?>>Sem frete</option>
+                                                                            <option value="C" <?=$venda->frete=='C'?'selected':''?>>Por conta do Emitente (C.I.F.)</option>
+                                                                            <option value="F" <?=$venda->frete=='F'?'selected':''?>>Por conta do destinatário (F.O.B.)</option>
+                                                                            <option value="T" <?=$venda->frete=='T'?'selected':''?>>Por conta de terceiros</option>
+                                                                            <option value="R" <?=$venda->frete=='R'?'selected':''?>>Pelo próprio rementente</option>
+                                                                            <option value="D" <?=$venda->frete=='D'?'selected':''?>>Pelo próprio destinatário</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-8">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="transportadora">Transportadora</label>
+                                                                        <div class="row">
+                                                                            <div class="col-sm-2">
+                                                                                <div class="input-group">
+                                                                                    <input type="text" id="transportadora_id" class="form-control" value="<?= (isset($venda->transportadora_id)) ? $venda->transportadora->codigo : '' ?>">
+                                                                                    <div id="transportadora_spin" class="input-group-append" style="display:none">
+                                                                                        <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-sm-10">
+                                                                                <div class="input-group">
+                                                                                    <span class="form-control span_input" id="transportadora"><?= (isset($venda->transportadora)) ? $venda->transportadora->nome_fantasia : '' ?></span>
+                                                                                    <div class="input-group-append">
+                                                                                        <button type="button" id="transportadora_btn" class="btn btn-default">
+                                                                                            <i class="fa fa-search"></i>
+                                                                                        </button>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <p id="intermediador_marketplace_p" class="text-danger"></p>
+                                                                        <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
 
 
+                                                            <div class="row">
+                                                                <div class="col-sm-5">
+                                                                    <div class="row">
+                                                                        <div class="col-sm-6">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="quantidade">Quantidade</label>
+                                                                                <input type="text" class="form-control decimalQtdeVendas" id="quantidade" value="<?=number_format($venda->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-6">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="quantidade_fiscal">Qtd/fiscal</label>
+                                                                                <input type="text" class="form-control decimalQtdeVendas" id="quantidade_fiscal" value="<?=number_format($venda->quantidade_fiscal, $venda->filial->decimal_prod_qtde_vendas,",",".")?>">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-7">
+                                                                    <div class="row">
+                                                                        <div class="col-sm-4">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="especie">Espécie</label>
+                                                                                <input type="text" class="form-control" id="especie" value="<?=$venda->especie?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-4">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="marca">Marca</label>
+                                                                                <input type="text" class="form-control" id="marca" value="<?=$venda->marca?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-4">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="numero">Número</label>
+                                                                                <input type="text" class="form-control" id="numero" value="<?=$venda->numero?>">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
 
+
+                                                            <div class="row">
+                                                                <div class="col-sm-6">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="valor_frete">Valor do frete</label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" value="<?=number_format($venda->valor_frete, $venda->filial->decimal_prod_unit_vendas,",",".")?>" id="valor_frete">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="valor_seguro">Valor do seguro</label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" value="<?=number_format($venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".")?>" id="valor_seguro">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Veículo -->
+                                                        <div class="col-sm-6">
+                                                            <label>Veículo</label>
+                                                            <table class="table table-sm table-bordered table-striped">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Placa</th>
+                                                                        <th>Estado</th>
+                                                                        <th>RNTC (ANTT)</th>
+                                                                    </td>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><input type="text" id="placa_veiculo" value="<?=$venda->placa_veiculo?>" placeholder="Placa" class="form-control"></td>
+                                                                        <td>
+                                                                            <select id="estado_veiculo"class="form-control">
+                                                                                <?=get_uf_option($venda->estado_veiculo)?>
+                                                                            </select>
+                                                                        </td>
+                                                                        <td><input type="text" id="rntc_veiculo" value="<?=$venda->rntc_veiculo?>" placeholder="RNTC (ANTT)" class="form-control"></td>
+                                                                    </td>
+                                                                    <tr>
+                                                                        <td><input type="text" id="placa_reboque_1" value="<?=$venda->placa_reboque_1?>" placeholder="Placa" class="form-control"></td>
+                                                                        <td>
+                                                                            <select id="estado_reboque_1"class="form-control">
+                                                                                <?=get_uf_option($venda->estado_reboque_1)?>
+                                                                            </select>
+                                                                        </td>
+                                                                        <td><input type="text" id="rntc_reboque_1" value="<?=$venda->rntc_reboque_1?>" placeholder="RNTC (ANTT)" class="form-control"></td>
+                                                                    </td>
+                                                                    <tr>
+                                                                        <td><input type="text" id="placa_reboque_2" value="<?=$venda->placa_reboque_2?>" placeholder="Placa" class="form-control"></td>
+                                                                        <td>
+                                                                            <select id="estado_reboque_2"class="form-control">
+                                                                                <?=get_uf_option($venda->estado_reboque_2)?>
+                                                                            </select>
+                                                                        </td>
+                                                                        <td><input type="text" id="rntc_reboque_2" value="<?=$venda->rntc_reboque_2?>" placeholder="RNTC (ANTT)" class="form-control"></td>
+                                                                    </td>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <!-- Tabela Produtos -->
                                     <div class="card card-default">
@@ -545,7 +569,7 @@
                                         </div>
                                         <div class="card-body">
                                             <table class="table table-sm table-bordered table-striped">
-                                                <tbhead>
+                                                <thead>
                                                     <tr>
                                                         <th></th>
                                                         <th>Sequência</th>
@@ -559,7 +583,7 @@
                                                         <th>Total</th>
                                                         <th></th>
                                                     </tr>
-                                                </tbhead>
+                                                </thead>
                                                 <tbody id="datatable-produtos">
                                                     <?php if(isset($venda->produtos)){ ?>
                                                         <?php foreach($venda->produtos as $produto){?>
@@ -578,12 +602,12 @@
                                                                 <?=$produto->codigo?>
                                                             </td>
                                                             <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
-                                                            <td><?=number_format($produto->quantidade,2,",",".")?></td>
+                                                            <td><?=number_format($produto->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
                                                             <td><?=$produto->unidade?></td>
-                                                            <td><?=number_format($produto->unitario,2,",",".")?></td>
+                                                            <td><?=number_format($produto->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
                                                             <td></td>
-                                                            <td><?=number_format($produto->desconto,2,",",".")?></td>
-                                                            <td><?=number_format($produto->total_liq,2,",",".")?></td>
+                                                            <td><?=number_format($produto->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($produto->total_liq, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
                                                             <td>
                                                                 <a href='javascript:void(0)' class='text-danger a_produto'>
                                                                     <i id="<?=$produto->produto->codigo?>" class='fas fa-trash'></i>
@@ -636,10 +660,10 @@
                                                                 <?=$servico->codigo?>
                                                             </td>
                                                             <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
-                                                            <td><?=number_format($servico->quantidade,2,",",".")?></td>
-                                                            <td><?=number_format($servico->unitario,2,",",".")?></td>
-                                                            <td><?=number_format($servico->desconto,2,",",".")?></td>
-                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade,2,",",".")?></td>
+                                                            <td><?=number_format($servico->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
                                                             <td>
                                                                 <a href='javascript:void(0)' class='text-danger a_produto'>
                                                                     <i id="<?=$servico->servico->codigo?>" class='fas fa-trash'></i>
@@ -913,24 +937,7 @@
                         <div class="form-group has-error">
                             <label for="m_produto">Produto</label>
                             <div class="row">
-                                <!-- <div class="col-sm-2">
-                                    <div class="input-group">
-                                        <input type="text" id="produto_id" class="form-control">
-                                        <div id="produto_spin" class="input-group-append" style="display:none">
-                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                        </div>
-                                    </div>
-                                </div> -->
                                 <div class="col-sm-12">
-                                    <!-- <div class="input-group">
-                                        <span class="form-control span_input" id="produto_ref"></span>
-                                        <div class="input-group-append">
-                                            <button type="button" id="produto_btn" class="btn btn-default">
-                                                <i class="fa fa-search"></i>
-                                            </button>
-                                        </div>
-                                    </div> -->
-
                                     <div class="input-group">
                                         <input type="text" id="produto_id" class="form-control">
                                         <div class="input-group-append">
@@ -948,7 +955,7 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
-                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                            <input type="text" class="form-control modalProdutoInput decimalQtdeVendas" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
                         </div>
                     </div>
                 </div>
@@ -961,7 +968,7 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput" id="m_preco" name="m_preco" placeholder="Preço">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_preco" name="m_preco" placeholder="Preço">
                             </div>
                         </div>
                     </div>
@@ -969,7 +976,7 @@
                         <div class="form-group">
                             <label for="m_per_desc">% de desc</label>
                             <div class="input-group">
-                            <input type="text" class="form-control modalProdutoInput" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
+                            <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">%</span>
                                 </div>
@@ -983,7 +990,7 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput" id="m_desconto" name="m_desconto" placeholder="Desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_desconto" name="m_desconto" placeholder="Desconto">
                             </div>
                         </div>
                     </div>
@@ -994,7 +1001,7 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput" id="m_total" name="m_total" placeholder="Total" readonly>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_total" name="m_total" placeholder="Total" readonly>
                             </div>
                         </div>
                     </div>
@@ -1047,7 +1054,7 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="m_servico_qtd">Quantidade</label>
-                            <input type="text" class="form-control modalProdutoInput" id="m_servico_qtd" placeholder="Quantidade" min="1">
+                            <input type="text" class="form-control modalProdutoInput decimalQtdeVendas" id="m_servico_qtd" placeholder="Quantidade">
                         </div>
                     </div>
                     <div class="col-sm-4">
@@ -1057,7 +1064,7 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput" id="m_servico_preco" placeholder="Preço">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_preco" placeholder="Preço">
                             </div>
                         </div>
                     </div>
@@ -1068,7 +1075,7 @@
                         <div class="form-group">
                             <label for="m_servico_per_desc">% de desc</label>
                             <div class="input-group">
-                            <input type="text" class="form-control modalProdutoInput" id="m_servico_per_desc" placeholder="% de desconto">
+                            <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_per_desc" placeholder="% de desconto">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">%</span>
                                 </div>
@@ -1082,7 +1089,7 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput" id="m_servico_desconto" placeholder="Desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_desconto" placeholder="Desconto">
                             </div>
                         </div>
                     </div>
@@ -1093,7 +1100,7 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput" id="m_servico_total" placeholder="Total" readonly>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_total" placeholder="Total" readonly>
                             </div>
                         </div>
                     </div>
@@ -1194,6 +1201,36 @@
                             <th>Para o consumo</th>
                             <th>Contribuinte</th>
                             <th>Ativo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transportadora -->
+<div class="modal fade" id="modal-transportadora" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Transportadora</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-transportadora" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Razão social</th>
+                            <th>Nome fantasía</th>
                         </tr>
                     </thead>
                     <tbody>

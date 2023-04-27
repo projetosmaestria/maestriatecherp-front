@@ -9,6 +9,51 @@ import { datatable as dtCentroCusto } from "../financial/costs_center/utils/data
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtFornecedor } from "../general/providers/utils/datatable.js";
 
+function Decimal(valor, decimal = 2){
+    valor += ''
+    let tmp = ''
+
+    // filtra apenas números
+    let remove_zero = true;
+    for(let i = 0; i < valor.length; i++){
+        if((remove_zero && valor.charAt(i) != 0) || !remove_zero) {
+            remove_zero = false;
+            if(valor.charCodeAt(i) >= 48 && valor.charCodeAt(i) <= 58){
+                tmp += valor.charAt(i)
+            }
+        }
+    }
+    
+    // mantém o mínimo de caracteres, conforme  o decimal
+    if(tmp == ''){
+        tmp = '0';
+    }
+    
+    if(tmp.length < decimal+1){
+        let limit = decimal-tmp.length
+        for(let i = 0; i <= limit; i++){
+            tmp = '0'+tmp
+        }
+    }
+
+    // adiciona virgula na antipenultima casa
+    let casas_ponto = tmp.length-3-decimal
+    if(decimal > 0){
+        tmp = tmp.substring(0, tmp.length-decimal)+','+tmp.substring(tmp.length-decimal);
+    }
+
+    // adiciona ponto a cada 3 casas
+    for(let i = casas_ponto; i > 0; i -= 3){
+        tmp = tmp.substring(0, i)+'.'+tmp.substring(i);
+    }
+
+    return tmp
+}
+
+function DecimalInterno(valor, decimal = 2){
+    return valor.toLocaleString('pt-br', {minimumFractionDigits: decimal, maximumFractionDigits: decimal})
+}
+
 function SelectIndicadorPresenca(id){
     if($('#cliente_id').val() == ''){
         let options = $('#indicador_presenca')[0].children
@@ -19,6 +64,8 @@ function SelectIndicadorPresenca(id){
         }
     }
 }
+
+
 
 function GetEmpresaId(){
     $('#filial_spin').show()
@@ -32,6 +79,7 @@ function GetEmpresaId(){
             SelectIndicadorPresenca(response.indicador_presenca)
 
             GetSerie()
+            SetEmpresaDecimal(response.codigo)
         }else{
             $('#filial_id').val('')
             $('#filial').text('')
@@ -39,6 +87,35 @@ function GetEmpresaId(){
         }
     })
 }
+
+function getEmpresa() {
+    $( "#modal-empresa" ).modal( "show" );
+
+    $('#datatable-empresa').DataTable().destroy();
+    dtFilial(true, "#datatable-empresa");
+
+    $('#datatable-empresa tbody').on('click', 'tr', function () {
+        $("#filial_id").val(this.childNodes[0].innerText);
+        $("#filial").text(this.childNodes[1].innerText);
+        $( "#modal-empresa" ).modal( "hide" );
+        GetSerie()
+        SetEmpresaDecimal(this.childNodes[0].innerText)
+    });
+}
+
+function SetEmpresaDecimal(id){
+    api_get('/empresa/'+id, { }).then(response => {
+        if(response != null){
+            $('#decimal_prod_unit').val(response.decimal_prod_unit)
+            $('#decimal_prod_qtde').val(response.decimal_prod_qtde)
+            $('#decimal_prod_unit_compras').val(response.decimal_prod_unit_compras)
+            $('#decimal_prod_qtde_compras').val(response.decimal_prod_qtde_compras)
+            $('#decimal_prod_unit_vendas').val(response.decimal_prod_unit_vendas)
+            $('#decimal_prod_qtde_vendas').val(response.decimal_prod_qtde_vendas)
+        }
+    })
+}
+
 
 function GetClienteId(){
     $('#cliente_spin').show()
@@ -56,156 +133,6 @@ function GetClienteId(){
             $('#cliente_p').text('Cliente não encontrado')
         }
     })
-}
-
-function GetVendedorId(){
-    $('#vendedor_spin').show()
-    api_get('/colaborador/'+$('#vendedor_id').val(), { ativo: 'S' }).then(response => {
-        $('#vendedor_spin').hide()
-        
-        if(response != null){
-            $('#vendedor').text(response.apelido);
-            $('#vendedor_p').text('')
-        }else{
-            $('#vendedor_id').val('')
-            $('#vendedor').text('')
-            $('#vendedor_p').text('Vendedor não encontrado')
-        }
-    })
-}
-
-function GetSetorEstoqueId(){
-    $('#setor_spin').show()
-    api_get('/setor/'+$('#setor_id').val(), { ativo: 'S' }).then(response => {
-        $('#setor_spin').hide()
-        
-        if(response != null){
-            $('#setor').text(response.nome);
-            $('#setor_p').text('')
-        }else{
-            $('#setor_id').val('')
-            $('#setor').text('')
-            $('#setor_p').text('Setor não encontrado')
-        }
-    })
-}
-
-function GetCentroCustoId(){
-    $('#centro_custo_spin').show()
-    api_get('/centro_custo/'+$('#centro_custo_id').val(), { ativo: 'S' }).then(response => {
-        $('#centro_custo_spin').hide()
-        
-        if(response != null){
-            $('#centro_custo').text(response.nome);
-            $('#centro_custo_p').text('')
-        }else{
-            $('#centro_custo_id').val('')
-            $('#centro_custo').text('')
-            $('#centro_custo_p').text('Centro de custo não encontrado')
-        }
-    })
-}
-
-function GetTipoPedidoId(){
-    $('#tipo_pedido_spin').show()
-    api_get('/tipo_pedido/'+$('#tipo_pedido_id').val(), { ativo: '1' }).then(response => {
-        $('#tipo_pedido_spin').hide()
-        
-        if(response != null){
-            $('#tipo_pedido').text(response.tipo);
-            $('#tipo_pedido_p').text('')
-        }else{
-            $('#tipo_pedido_id').val('')
-            $('#tipo_pedido').text('')
-            $('#tipo_pedido_p').text('Tipo de pedido não encontrado')
-        }
-    })
-}
-
-function GetTabelaPrecoId(){
-    let params = {
-        cliente: $('#cliente_id').val(),
-        vendedor: $('#vendedor_id').val(),
-        ativo: 'S'
-    }
-    
-    $('#tabela_spin').show()
-    api_get('/tabela_precos/'+$('#tabela_id').val(), params).then(response => {
-        $('#tabela_spin').hide()
-        
-        if(response != null){
-            $('#tabela').text(response.descricao);
-            $('#tabela_p').text('')
-        }else{
-            $('#tabela_id').val('')
-            $('#tabela').text('')
-            $('#tabela_p').text('Tabela não encontrada')
-        }
-    })
-}
-
-function GetTabelaPrecoModalId(){
-    let params = {
-        cliente: $('#cliente_id').val(),
-        vendedor: $('#vendedor_id').val(),
-        ativo: 'S'
-    }
-
-    $('#m_tabela_spin').show()
-    api_get('/tabela_precos/'+$('#m_tabela').val(), params).then(response => {
-        $('#m_tabela_spin').hide()
-        if(response != null){
-            $('#tabela_ref').text(response.descricao);
-            $('#m_tabela_p').text('')
-        }else{
-            $('#m_tabela').val('')
-            $('#tabela_ref').text('')
-            $('#m_tabela_p').text('Tabela não encontrada')
-        }
-    })
-}
-
-function GetProdutoId(){
-    let params = {
-        tabela: $('#tabela_id').val(),
-        ativo: 'S'
-    }
-    
-    $('#produto_spin').show()
-    api_get('/produto/'+$('#produto_id').val(), params).then(response => {
-        $('#produto_spin').hide()
-        
-        if(response != null){
-            SetProduto(response)
-            $('#produto_p').text('')
-
-            CalculaValoresProduto()
-        }else{
-            $('#produto_id').val('')
-            $('#produto_ref').text('')
-            $('#m_preco').val('')
-            $('#m_per_desc').val('')
-            $('#m_desconto').val('')
-            $('#m_total').val('')
-            $('#produto_p').text('Produto não encontrado')
-        }
-    })
-}
-
-
-
-function getEmpresa() {
-    $( "#modal-empresa" ).modal( "show" );
-
-    $('#datatable-empresa').DataTable().destroy();
-    dtFilial(true, "#datatable-empresa");
-
-    $('#datatable-empresa tbody').on('click', 'tr', function () {
-        $("#filial_id").val(this.childNodes[0].innerText);
-        $("#filial").text(this.childNodes[1].innerText);
-        $( "#modal-empresa" ).modal( "hide" );
-        GetSerie()
-    });
 }
 
 function getCliente() {
@@ -231,6 +158,23 @@ function SetCliente(data){
     })
 }
 
+
+function GetVendedorId(){
+    $('#vendedor_spin').show()
+    api_get('/colaborador/'+$('#vendedor_id').val(), { ativo: 'S' }).then(response => {
+        $('#vendedor_spin').hide()
+        
+        if(response != null){
+            $('#vendedor').text(response.apelido);
+            $('#vendedor_p').text('')
+        }else{
+            $('#vendedor_id').val('')
+            $('#vendedor').text('')
+            $('#vendedor_p').text('Vendedor não encontrado')
+        }
+    })
+}
+
 function getVendedor() {
     $( "#modal-vendedor" ).modal( "show" );
     $('#datatable-vendedor').DataTable().destroy();
@@ -249,6 +193,23 @@ function SetVendedor(data){
     $("#vendedor").text(data[2].innerText);
 }
 
+
+function GetSetorEstoqueId(){
+    $('#setor_spin').show()
+    api_get('/setor/'+$('#setor_id').val(), { ativo: 'S' }).then(response => {
+        $('#setor_spin').hide()
+        
+        if(response != null){
+            $('#setor').text(response.nome);
+            $('#setor_p').text('')
+        }else{
+            $('#setor_id').val('')
+            $('#setor').text('')
+            $('#setor_p').text('Setor não encontrado')
+        }
+    })
+}
+
 function getEstoque() {
     $( "#modal-setEstoque .modal-title" ).html( "Setor Estoque" );
     $( "#modal-setEstoque" ).modal( "show" );
@@ -263,6 +224,23 @@ function getEstoque() {
     });
 }
 
+
+function GetCentroCustoId(){
+    $('#centro_custo_spin').show()
+    api_get('/centro_custo/'+$('#centro_custo_id').val(), { ativo: 'S' }).then(response => {
+        $('#centro_custo_spin').hide()
+        
+        if(response != null){
+            $('#centro_custo').text(response.nome);
+            $('#centro_custo_p').text('')
+        }else{
+            $('#centro_custo_id').val('')
+            $('#centro_custo').text('')
+            $('#centro_custo_p').text('Centro de custo não encontrado')
+        }
+    })
+}
+
 function getCentroCusto() {
     $( "#modal-centro_custo" ).modal( "show" );
     $('#datatable-centro_custo').DataTable().destroy();
@@ -273,6 +251,23 @@ function getCentroCusto() {
         $("#centro_custo").text(dt_centro_custo.row( this ).data()[1]);
         $( "#modal-centro_custo" ).modal( "hide" );
     });
+}
+
+
+function GetTipoPedidoId(){
+    $('#tipo_pedido_spin').show()
+    api_get('/tipo_pedido/'+$('#tipo_pedido_id').val(), { ativo: '1' }).then(response => {
+        $('#tipo_pedido_spin').hide()
+        
+        if(response != null){
+            $('#tipo_pedido').text(response.tipo);
+            $('#tipo_pedido_p').text('')
+        }else{
+            $('#tipo_pedido_id').val('')
+            $('#tipo_pedido').text('')
+            $('#tipo_pedido_p').text('Tipo de pedido não encontrado')
+        }
+    })
 }
 
 function getTipoPedido() {
@@ -350,6 +345,50 @@ function TabPrecoDatatable(id){
     });
 }
 
+
+function GetTabelaPrecoId(){
+    let params = {
+        cliente: $('#cliente_id').val(),
+        vendedor: $('#vendedor_id').val(),
+        ativo: 'S'
+    }
+    
+    $('#tabela_spin').show()
+    api_get('/tabela_precos/'+$('#tabela_id').val(), params).then(response => {
+        $('#tabela_spin').hide()
+        
+        if(response != null){
+            $('#tabela').text(response.descricao);
+            $('#tabela_p').text('')
+        }else{
+            $('#tabela_id').val('')
+            $('#tabela').text('')
+            $('#tabela_p').text('Tabela não encontrada')
+        }
+    })
+}
+
+function GetTabelaPrecoModalId(){
+    let params = {
+        cliente: $('#cliente_id').val(),
+        vendedor: $('#vendedor_id').val(),
+        ativo: 'S'
+    }
+
+    $('#m_tabela_spin').show()
+    api_get('/tabela_precos/'+$('#m_tabela').val(), params).then(response => {
+        $('#m_tabela_spin').hide()
+        if(response != null){
+            $('#tabela_ref').text(response.descricao);
+            $('#m_tabela_p').text('')
+        }else{
+            $('#m_tabela').val('')
+            $('#tabela_ref').text('')
+            $('#m_tabela_p').text('Tabela não encontrada')
+        }
+    })
+}
+
 function getTabPreco() {
     $( "#modal-tabela_precos" ).modal( "show" );
     $('#datatable-tabela_precos').DataTable().destroy();
@@ -379,6 +418,35 @@ function SetTabPrecoProduto(data){
     $("#tabela_ref").val(data[1].innerText);
     $("#modal-tabela_precos").modal( "hide" );
 }
+
+
+function GetProdutoId(){
+    let params = {
+        tabela: $('#tabela_id').val(),
+        ativo: 'S'
+    }
+    
+    $('#produto_spin').show()
+    api_get('/produto/'+$('#produto_id').val(), params).then(response => {
+        $('#produto_spin').hide()
+        
+        if(response != null){
+            SetProduto(response)
+            $('#produto_p').text('')
+
+            CalculaValoresProduto()
+        }else{
+            $('#produto_id').val('')
+            $('#produto_ref').text('')
+            $('#m_preco').val('')
+            $('#m_per_desc').val('')
+            $('#m_desconto').val('')
+            $('#m_total').val('')
+            $('#produto_p').text('Produto não encontrado')
+        }
+    })
+}
+
 
 
 function GetSerie() {
@@ -412,18 +480,22 @@ function IndicadorPresenca(){
 
 function GetMarketplaceId(){
     $('#intermediador_marketplace_spin').show()
-    api_get('/fornecedor/'+$('#intermediador_marketplace_id').val(), { ativo: 'S' }).then(response => {
-        $('#intermediador_marketplacespin').hide()
-        
-        if(response != null){
-            $('#intermediador_marketplace').text(response.nome_fantasia);
-            $('#intermediador_marketplace_p').text('')
-        }else{
-            $('#intermediador_marketplace_id').val('')
-            $('#intermediador_marketplace').text('')
-            $('#intermediador_marketplace_p').text('Marketplace não encontrado')
-        }
-    })
+    if($('#intermediador_marketplace_id').val() != ''){
+        api_get('/fornecedor/'+$('#intermediador_marketplace_id').val(), { ativo: 'S' }).then(response => {
+            $('#intermediador_marketplacespin').hide()
+            
+            if(response != null){
+                $('#intermediador_marketplace').text(response.nome_fantasia);
+                $('#intermediador_marketplace_p').text('')
+            }else{
+                $('#intermediador_marketplace_id').val('')
+                $('#intermediador_marketplace').text('')
+                $('#intermediador_marketplace_p').text('Marketplace não encontrado')
+            }
+        })
+    }else{
+        $('#intermediador_marketplace').text('')
+    }
     $('#intermediador_marketplace_spin').hide()
 }
 
@@ -469,6 +541,96 @@ function GetInterPagamento() {
     });
 }
 
+
+function GetTransportadoraId(){
+    $('#transportadora_spin').show()
+
+    if($('#transportadora_id').val() != ''){
+        api_get('/transportadora/'+$('#transportadora_id').val(), { /*filial: $('#filial_id').val()*/ }).then(response => {
+            if(response != null){
+                $('#transportadora').text(response.fornecedor.nome_fantasia);
+                $('#transportadora_p').text('')
+            }else{
+                $('#transportadora_id').val('')
+                $('#transportadora').text('')
+                $('#transportadora_p').text('Transportadora não encontrada')
+            }
+        })
+    }else{
+        $('#transportadora').text('')
+    }
+
+    $('#transportadora_spin').hide()
+}
+
+function GetTransportadora() {
+    $( "#modal-transportadora" ).modal( "show" );
+
+    $('#datatable-transportadora').DataTable().destroy();
+    $("#datatable-transportadora").DataTable({
+        "responsive": true, 
+        "select": true,
+        "columnDefs": [
+            { "responsivePriority": 1, "targets": 0 },
+            { "responsivePriority": 2, "targets": 1 },
+            { "responsivePriority": 3, "targets": 2 }
+        ],
+        "lengthChange": true, 
+        "pageLength" : 10,
+        "lengthMenu": [ 10, 25, 50, 75, 100 ],
+        "autoWidth": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+        },
+        "searching": true,
+        "aaSorting": [ [0,'asc'] ],
+        "processing": true,
+        "serverSide": true,
+        "initComplete": function () {
+              $('#datatable-transportadora_filter label input').focus();
+        },
+        "ajax": async (data, callback) => {
+            var column_to_order = "";
+            if(data.order[0].column == 0)
+                column_to_order = "codigo";
+            if(data.order[0].column == 1)
+                column_to_order = "razao_social";
+            if(data.order[0].column == 2)
+                column_to_order = "nome_fantasia";
+
+            var url = '/transportadora'
+            api_get(url, {}).then(response => {
+                const objs = [];
+                
+                $.each(response.data, function (index, value) {
+                    if(value.fornecedor != null){
+                        let obj = [];
+                        obj.push(value.codigo);
+                        obj.push(value.fornecedor.razao_social);
+                        obj.push(value.fornecedor.nome_fantasia);
+                        objs.push(obj);
+                    }
+                });
+
+                var json_data = {
+                    "draw"        : data.draw,  
+                    "recordsTotal"    : response.total,  
+                    "recordsFiltered" : response.total, 
+                    "data"        : objs
+                };
+                
+                callback(json_data);
+            })
+        }
+    });
+
+    $('#datatable-transportadora tbody').on('click', 'tr', function () {
+        $("#transportadora_id").val(this.childNodes[0].innerText);
+        $("#transportadora").text(this.childNodes[2].innerText);
+        $( "#modal-transportadora" ).modal( "hide" );
+    });
+}
 
 
 // Produto
@@ -681,25 +843,25 @@ function SetProduto(produto){
 }
 
 function CalculaValoresProduto(){
-    let quantidade = $('#m_quantidade').val().replace(',','.')
-    let preco = parseFloat($('#m_preco').val().replace(',','.'))
-    let per_desc = parseFloat($('#m_per_desc').val().replace(',','.'))
-    let desconto = parseFloat($('#m_desconto').val().replace(',','.'))
-
+    let quantidade = $('#m_quantidade').val().replace('.','').replace(',','.')
+    let preco = parseFloat($('#m_preco').val().replace('.','').replace(',','.'))
+    let per_desc = parseFloat($('#m_per_desc').val().replace('.','').replace(',','.'))
+    let desconto = parseFloat($('#m_desconto').val().replace('.','').replace(',','.'))
+    
     desconto += (per_desc / 100 * preco)
     
-    $('#m_desconto').val(parseFloat(desconto).toFixed(2).replace('.',','))
-    $('#m_total').val(parseFloat((preco - parseFloat(desconto)) * quantidade).toFixed(2).replace('.',','))
+    $('#m_desconto').val(DecimalInterno(desconto, $('#decimal_prod_unit_vendas').val()))
+    $('#m_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
 }
 
 
 // Serviço
 function modalServico(){
     $('#servico_id').val('')
-    $('#m_servico_qtd').val(1)
+    $('#m_servico_qtd').val('1,00')
     $('#m_servico_preco').val('')
-    $('#m_servico_per_desc').val(0)
-    $('#m_servico_desconto').val(0)
+    $('#m_servico_per_desc').val('0,00')
+    $('#m_servico_desconto').val('0,00')
     $('#m_servico_total').val('')
     $('#servico_ref').val('')
     $('#servico_preco_ref').val('')
@@ -835,15 +997,15 @@ function SetServico(servico){
 }
 
 function CalculaValoresServico(){
-    let quantidade = $('#m_servico_qtd').val().replace(',','.')
-    let preco = parseFloat($('#m_servico_preco').val().replace(',','.'))
-    let per_desc = parseFloat($('#m_servico_per_desc').val().replace(',','.'))
-    let desconto = parseFloat($('#m_servico_desconto').val().replace(',','.'))
-
+    let quantidade = parseFloat($('#m_servico_qtd').val().replace('.','').replace(',','.'))
+    let preco = parseFloat($('#m_servico_preco').val().replace('.','').replace(',','.'))||0
+    let per_desc = parseFloat($('#m_servico_per_desc').val().replace('.','').replace(',','.'))
+    let desconto = parseFloat($('#m_servico_desconto').val().replace('.','').replace(',','.'))
+    
     desconto += (per_desc / 100 * preco)
     
-    $('#m_servico_desconto').val(parseFloat(desconto).toFixed(2).replace('.',','))
-    $('#m_servico_total').val(parseFloat((preco - parseFloat(desconto)) * quantidade).toFixed(2).replace('.',','))
+    $('#m_servico_desconto').val(DecimalInterno(desconto, $('#decimal_prod_unit_vendas').val()))
+    $('#m_servico_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
 }
 
 function modalServicoSalvar(){
@@ -968,15 +1130,16 @@ async function Salvar(){
     let prod_desc = $('.produtos_desc')
     let prod_total = $('.produtos_total')
 
+    let total_produtos = 0;
     let produtos = []
     for(let i = 0; i < prod_id.length; i++){
         produtos.push({
             sequencia: prod_seq[i].value,
             produto: prod_id[i].value,
-            quantidade: prod_qtd[i].value.replace(',','.'),
-            desconto: prod_desc[i].value.replace(',','.'),
-            unitario: prod_preco[i].value.replace(',','.'),
-            total_liq: prod_total[i].value.replace(',','.'),
+            quantidade: prod_qtd[i].value.replace('.','').replace(',','.'),
+            desconto: prod_desc[i].value.replace('.','').replace(',','.'),
+            unitario: prod_preco[i].value.replace('.','').replace(',','.'),
+            total_liq: prod_total[i].value.replace('.','').replace(',','.'),
 
             grade: 0,
             padronizado: 0,
@@ -986,6 +1149,8 @@ async function Salvar(){
             frete: 0,
             peso: 0
         })
+
+        total_produtos += prod_total[i].value.replace(',','.')
     }
 
 
@@ -1002,9 +1167,9 @@ async function Salvar(){
         servicos.push({
             servico: serv_id[i].value,
             sequencia: serv_seq[i].value,
-            quantidade: serv_qtd[i].value.replace(',','.'),
-            unitario: serv_preco[i].value.replace(',','.'),
-            desconto: serv_desc[i].value.replace(',','.'),
+            quantidade: serv_qtd[i].value.replace('.','').replace(',','.'),
+            unitario: serv_preco[i].value.replace('.','').replace(',','.'),
+            desconto: serv_desc[i].value.replace('.','').replace(',','.'),
             complemento: ""
         })
     }
@@ -1026,6 +1191,8 @@ async function Salvar(){
             tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             tabela_id: $('#tabela_id').val(),
             lig_id_usuario: 1,
+
+            // OBSERVAÇÕES
             observacoes: $('#observacoes').val(),
             observacoes2: $('#observacoes2').val(),
             complemento: $('#complemento').val(),
@@ -1033,12 +1200,34 @@ async function Salvar(){
             indicador_presenca: $('#indicador_presenca').val(),
             intermediador_marketplace_id: $('#intermediador_marketplace_id').val(),
             intermediador_pagamento_id: $('#intermediador_pagamento_id').val(),
+            
+            // FRETE
+            frete: $('#frete').val(),
+            transportadora_id: $('#transportadora_id').val(),
+            quantidade: $('#quantidade').val().replace('.','').replace(',','.'),
+            quantidade_fiscal: $('#quantidade_fiscal').val().replace('.','').replace(',','.'),
+            especie: $('#especie').val(),
+            marca: $('#marca').val(),
+            numero: $('#numero').val(),
+            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
+            valor_seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
+
+            // VEÍCULO
+            placa_veiculo: $('#placa_veiculo').val(),
+            estado_veiculo: $('#estado_veiculo').val(),
+            rntc_veiculo: $('#rntc_veiculo').val(),
+            placa_reboque_1: $('#placa_reboque_1').val(),
+            estado_reboque_1: $('#estado_reboque_1').val(),
+            rntc_reboque_1: $('#rntc_reboque_1').val(),
+            placa_reboque_2: $('#placa_reboque_2').val(),
+            estado_reboque_2: $('#estado_reboque_2').val(),
+            rntc_reboque_2: $('#rntc_reboque_2').val(),
 
             produtos,
             servicos,
             
+            total_produtos,
             logradouro: "MARQUES DE SAO VICENTE",
-            numero: "1619",
             complemento: "Sala 2211 - Mercadocar",
             bairro: "VARZEA DA BARRA FUNDA",
             cidade: "SAO PAULO",
@@ -1047,22 +1236,17 @@ async function Salvar(){
             situacao: "AI",
             data_cancelamento: null,
             
-            frete: "C",
             destacar: "N",
             data_inicio_separacao: null,
             status: 0,
-            transportadora: 906,
             forma_pagamento: 4,
             total_servico: "0.00",
             per_desconto_servico: null,
-            total_produtos: "571.20",
             per_desconto_produto: "0.00",
-            valor_frete: "87.73",
             outras_despesas: "0.00",
             total_geral: "658.93",
             peso_bruto: "65.80",
             peso_liquido: "65.80",
-            quantidade: 2,
             pis_dest: "0.00",
             pis_subtr: "0.00",
             confins_dest: "0.00",
@@ -1080,8 +1264,6 @@ async function Salvar(){
             data_prazo_faturamento: "2023-02-26",
             ultima_atualizacao: "2023-02-22 12:39:46",
             data_atualizacao_integracao: "1899-12-30 00:00:00",
-            observacoes: "",
-            observacoes2: ""
         }
         
         let result = null
@@ -1093,7 +1275,7 @@ async function Salvar(){
         }
 
         if(result.codigo){
-            //location.href = '/sales'
+            location.href = '/sales'
         }else{
             console.log(result)
             alert('Erro')
@@ -1101,44 +1283,38 @@ async function Salvar(){
     }
 }
 
-
 $(document).ready(function() {
     $('#filial_id').on('blur', ()=>{ GetEmpresaId() })
-    $('#cliente_id').on('blur', ()=>{ GetClienteId() })
-    $('#vendedor_id').on('blur', ()=>{ GetVendedorId() })
-    $('#setor_id').on('blur', ()=>{ GetSetorEstoqueId() })
-    $('#centro_custo_id').on('blur', ()=>{ GetCentroCustoId() })
-    $('#tipo_pedido_id').on('blur', ()=>{ GetTipoPedidoId() })
-    $('#tabela_id').on('blur', ()=>{ GetTabelaPrecoId() })
-    $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
-    $('#produto_id').on('blur', ()=>{ GetProdutoId() })
-    
-
-
-  
-
     $('#filial').on('click',()=>{ getEmpresa() })
     $('#filial_btn').on('click',()=>{ getEmpresa() })
     
+    $('#cliente_id').on('blur', ()=>{ GetClienteId() })
     $('#cliente').on('click',()=>{ getCliente() })
     $('#cliente_btn').on('click',()=>{ getCliente() })
     
+    $('#vendedor_id').on('blur', ()=>{ GetVendedorId() })
     $('#vendedor').on('click',()=>{ getVendedor() })
     $('#vendedor_btn').on('click',()=>{ getVendedor() })
     
+    $('#setor_id').on('blur', ()=>{ GetSetorEstoqueId() })
     $('#setor').on('click',()=>{ getEstoque() })
     $('#setor_btn').on('click',()=>{ getEstoque() })
     
+    $('#centro_custo_id').on('blur', ()=>{ GetCentroCustoId() })
     $('#centro_custo').on('click',()=>{ getCentroCusto() })
     $('#centro_custo_btn').on('click',()=>{ getCentroCusto() })
     
+    $('#tipo_pedido_id').on('blur', ()=>{ GetTipoPedidoId() })
     $('#tipo_pedido').on('click',()=>{ getTipoPedido() })
     $('#tipo_pedido_btn').on('click',()=>{ getTipoPedido() })
     
+    $('#tabela_id').on('blur', ()=>{ GetTabelaPrecoId() })
     $('#tabela').on('click',()=>{ getTabPreco() })
     $('#tabela_btn').on('click',()=>{ getTabPreco() })
 
     
+    $('#indicador_presenca').on('change', ()=>{ IndicadorPresenca() })
+
     $('#intermediador_marketplace_id').on('blur', ()=>{ GetMarketplaceId() })
     $('#intermediador_marketplace').on('click',()=>{ GetMarketplace() })
     $('#intermediador_marketplace_btn').on('click',()=>{ GetMarketplace() })
@@ -1148,20 +1324,24 @@ $(document).ready(function() {
     $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
     
     
-
     GetSerie()
 
+    
+    $('#transportadora_id').on('blur', ()=>{ GetTransportadoraId() })
+    $('#transportadora').on('click',()=>{ GetTransportadora() })
+    $('#transportadora_btn').on('click',()=>{ GetTransportadora() })
+    
+    
 
-    $('#indicador_presenca').on('change', ()=>{
-        IndicadorPresenca()
-    })
 
     // Produto
     $('#btnModalProduto').on('click',()=>{ modalProduto() })
     
+    $('#produto_id').on('blur', ()=>{ GetProdutoId() })
     $('#produto_ref').on('click',()=>{ getProdutos() })
     $('#produto_btn').on('click',()=>{ getProdutos() })
 
+    $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
     $('#tabela_ref').on('click',()=>{ getTabPrecoProduto() })
     $('#m_tabela_btn').on('click',()=>{ getTabPrecoProduto() })
 
@@ -1196,6 +1376,33 @@ $(document).ready(function() {
     $(document).on('click', '.a_servico', function (event) {
         servicoRemove(event.target.id)
     });
+
+
+    $('.decimalUnit').on('keyup',(e)=>{
+        let elem = e.currentTarget
+        elem.value = Decimal(elem.value, $('#decimal_prod_unit').val())
+    })
+    $('.decimalQtde').on('keyup',(e)=>{
+        let elem = e.currentTarget
+        elem.value = Decimal(elem.value, $('#decimal_prod_qtde').val())
+    })
+    $('.decimalUnitCompras').on('keyup',(e)=>{
+        let elem = e.currentTarget
+        elem.value = Decimal(elem.value, $('#decimal_prod_unit_compras').val())
+    })
+    $('.decimalQtdeCompras').on('keyup',(e)=>{
+        let elem = e.currentTarget
+        elem.value = Decimal(elem.value, $('#decimal_prod_qtde_compras').val())
+    })
+    $('.decimalUnitVendas').on('keyup',(e)=>{
+        let elem = e.currentTarget
+        elem.value = Decimal(elem.value, $('#decimal_prod_unit_vendas').val())
+    })
+    $('.decimalQtdeVendas').on('keyup',(e)=>{
+        let elem = e.currentTarget
+        elem.value = Decimal(elem.value, $('#decimal_prod_qtde_vendas').val())
+    })
+
 
     $('#salvar_btn').on('click',()=>{ Salvar() })
 });
