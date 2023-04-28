@@ -69,7 +69,8 @@ class Sales extends BaseController
     public function budget(){
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
         $this->context['styles'] = $this->styles;
-
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+        
         return view('sales/budget', $this->context);
     }
 
@@ -329,9 +330,10 @@ class Sales extends BaseController
         $body = $response->getBody();
         
         $body = json_decode($body);
-        //exit(var_dump($body));
+        
         $this->context['venda'] = $body;
         $this->context['baseURI'] = curl_opts()['baseURI'];
+        //exit(var_dump($body));
         return view('sales/budget', $this->context);
     }
 

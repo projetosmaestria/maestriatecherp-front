@@ -644,6 +644,9 @@ function modalProduto(){
     $('#m_desconto').val(0)
     $('#m_total').val(0)
 
+    $("#m_tabela").val($('#tabela_id').val());
+    $("#tabela_ref").text($('#tabela').text());
+
     $('#produto_img').removeAttr('src')
 
     $('#modal-produto').modal('show')
@@ -678,11 +681,11 @@ function modalProdutoSalvar(){
                 let td = $('<td>').text(response.codigo)
                 td.append($("<input type='hidden' class='produtos_id'>").val(response.codigo))
                 td.append($("<input type='hidden' class='produtos_seq'>").val(sequencia))
-                td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade))
-                td.append($("<input type='hidden' class='produtos_preco'>").val(preco))
-                td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc))
-                td.append($("<input type='hidden' class='produtos_desc'>").val(desconto))
-                td.append($("<input type='hidden' class='produtos_total'>").val(total))
+                td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='produtos_preco'>").val(preco.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='produtos_desc'>").val(desconto.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='produtos_total'>").val(total.replace('.','').replace(',','.')))
                 
                 let btnRemove = $("<a href='javascript:void(0)'>")
                 //let btnRemove = $("<a href='javascript:void(0)' onclick='produtoRemove(\""+response.codigo+"\")'>")
@@ -796,15 +799,16 @@ function getProdutos() {
             })
         }
     });
-
+    
     $('#datatable-add_product tbody').on('click', 'tr', function () {
         $("#m_desconto").val(0);
+
         let produto = {
-            codigo: dt_add.row( this ).data()[0],
-            descricao: dt_add.row( this ).data()[1],
+            codigo: this.childNodes[0].innerText,
+            descricao: this.childNodes[1].innerText,
             tabela: {
                 produto: {
-                    preco: dt_add.row( this ).data()[3],
+                    preco: this.childNodes[3].innerText,
                     preco_minimo: 0,
                     promocional_marcado: 'N',
                     promocao: 0
@@ -1031,11 +1035,11 @@ function modalServicoSalvar(){
                 let td = $('<td>').text(response.codigo)
                 td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
                 td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
-                td.append($("<input type='hidden' class='servicos_qtd'>").val(quantidade))
-                td.append($("<input type='hidden' class='servicos_preco'>").val(preco))
-                td.append($("<input type='hidden' class='servicos_p_desc'>").val(per_desc))
-                td.append($("<input type='hidden' class='servicos_desc'>").val(desconto))
-                td.append($("<input type='hidden' class='servicos_total'>").val(total))
+                td.append($("<input type='hidden' class='servicos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='servicos_preco'>").val(preco.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='servicos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='servicos_desc'>").val(desconto.replace('.','').replace(',','.')))
+                td.append($("<input type='hidden' class='servicos_total'>").val(total.replace('.','').replace(',','.')))
                 
                 let btnRemove = $("<a href='javascript:void(0)'>")
                 btnRemove.addClass("text-danger")
@@ -1136,10 +1140,10 @@ async function Salvar(){
         produtos.push({
             sequencia: prod_seq[i].value,
             produto: prod_id[i].value,
-            quantidade: prod_qtd[i].value.replace('.','').replace(',','.'),
-            desconto: prod_desc[i].value.replace('.','').replace(',','.'),
-            unitario: prod_preco[i].value.replace('.','').replace(',','.'),
-            total_liq: prod_total[i].value.replace('.','').replace(',','.'),
+            quantidade: prod_qtd[i].value,
+            desconto: prod_desc[i].value,
+            unitario: prod_preco[i].value,
+            total_liq: prod_total[i].value,
 
             grade: 0,
             padronizado: 0,
@@ -1167,9 +1171,9 @@ async function Salvar(){
         servicos.push({
             servico: serv_id[i].value,
             sequencia: serv_seq[i].value,
-            quantidade: serv_qtd[i].value.replace('.','').replace(',','.'),
-            unitario: serv_preco[i].value.replace('.','').replace(',','.'),
-            desconto: serv_desc[i].value.replace('.','').replace(',','.'),
+            quantidade: serv_qtd[i].value,
+            unitario: serv_preco[i].value,
+            desconto: serv_desc[i].value,
             complemento: ""
         })
     }
@@ -1227,12 +1231,12 @@ async function Salvar(){
             servicos,
             
             total_produtos,
-            logradouro: "MARQUES DE SAO VICENTE",
-            complemento: "Sala 2211 - Mercadocar",
-            bairro: "VARZEA DA BARRA FUNDA",
-            cidade: "SAO PAULO",
-            estado: "SP",
-            cep: "01139-003",
+            // logradouro: "MARQUES DE SAO VICENTE",
+            // complemento: "Sala 2211 - Mercadocar",
+            // bairro: "VARZEA DA BARRA FUNDA",
+            // cidade: "SAO PAULO",
+            // estado: "SP",
+            // cep: "01139-003",
             situacao: "AI",
             data_cancelamento: null,
             
