@@ -402,6 +402,126 @@
                                         </div>
                                     </div>
                                     
+                                    <!-- Tabela Produtos -->
+                                    <div class="card card-default">
+                                        <div class="card-header">
+                                            Produtos
+                                        </div>
+                                        <div class="card-body">
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th></th>
+                                                        <th>Sequência</th>
+                                                        <th>Código</th>
+                                                        <th>Descrição</th>
+                                                        <th>Quant.</th>
+                                                        <th>Unid.</th>
+                                                        <th>Val. Unit.</th>
+                                                        <th>% de desc.</th>
+                                                        <th>Desconto</th>
+                                                        <th>Total</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="datatable-produtos">
+                                                    <?php if(isset($venda->produtos)){ ?>
+                                                        <?php foreach($venda->produtos as $produto){?>
+                                                        <tr id="<?=$produto->produto->codigo?>">
+                                                            <td width="60px">
+                                                                <img src="<?=$baseURI?>/produto/foto/<?=$produto->codigo?>" width="100%">
+                                                            </td>
+                                                            <td class="produto_sequencia"><?=$produto->sequencia?></td>
+                                                            <td>
+                                                                <input type='hidden' class='produtos_id' value="<?=$produto->produto->codigo?>">
+                                                                <input type='hidden' class='produtos_seq' value="<?=$produto->sequencia?>">
+                                                                <input type='hidden' class='produtos_qtd' value="<?=$produto->quantidade?>">
+                                                                <input type='hidden' class='produtos_preco' value="<?=$produto->unitario?>">
+                                                                <input type='hidden' class='produtos_desc' value="<?=$produto->desconto?>">
+                                                                <input type='hidden' class='produtos_total' value="<?=$produto->total_liq?>">
+                                                                <?=$produto->codigo?>
+                                                            </td>
+                                                            <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
+                                                            <td><?=number_format($produto->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
+                                                            <td><?=$produto->unidade?></td>
+                                                            <td><?=number_format($produto->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td></td>
+                                                            <td><?=number_format($produto->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($produto->total_liq, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td>
+                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
+                                                                    <i id="<?=$produto->produto->codigo?>" class='fas fa-trash'></i>
+                                                                </a>
+                                                                <!-- onclick='produtoRemove("<?=$produto->codigo?>")' -->
+                                                            </td>
+                                                        </tr>
+                                                    <?php }} ?>
+                                                </tbody>
+                                            </table>
+                                            
+                                            <button type="button" id="btnModalProduto" class="btn btn-s btn-default mt-2">
+                                                <i class="fas fa-plus"></i> Adicionar
+                                            </button>
+
+                                        </div>
+                                    </div>
+
+                                    <!-- Tabela Serviços -->
+                                    <div class="card card-default">
+                                        <div class="card-header">
+                                            Serviços
+                                        </div>
+                                        <div class="card-body">
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Sequência</th>
+                                                        <th>Código</th>
+                                                        <th>Descrição</th>
+                                                        <th>Quant.</th>
+                                                        <th>Val. Unit.</th>
+                                                        <th>% de desc.</th>
+                                                        <th>Desconto</th>
+                                                        <th>Total</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="datatable-servicos">
+                                                <?php if(isset($venda->servicos)){ ?>
+                                                        <?php foreach($venda->servicos as $servico){?>
+                                                        <tr id="<?=$servico->servico->codigo?>">
+                                                            <td class="servico_sequencia"><?=$servico->sequencia?></td>
+                                                            <td>
+                                                                <input type='hidden' class='servicos_id' value="<?=$servico->servico->codigo?>">
+                                                                <input type='hidden' class='servicos_seq' value="<?=$servico->sequencia?>">
+                                                                <input type='hidden' class='servicos_qtd' value="<?=$servico->quantidade?>">
+                                                                <input type='hidden' class='servicos_preco' value="<?=$servico->unitario?>">
+                                                                <input type='hidden' class='servicos_desc' value="<?=$servico->desconto?>">
+                                                                <input type='hidden' class='servicos_total' value="<?=$servico->unitario-$servico->desconto*$servico->quantidade?>">
+                                                                <?=$servico->codigo?>
+                                                            </td>
+                                                            <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
+                                                            <td><?=number_format($servico->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td></td>
+                                                            <td><?=number_format($servico->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td>
+                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
+                                                                    <i id="<?=$servico->servico->codigo?>" class='fas fa-trash'></i>
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    <?php }} ?>
+                                                </tbody>
+                                            </table>
+                                            
+                                            <button id="btnModalServico" class="btn btn-s btn-default mt-2">
+                                                <i class="fas fa-plus"></i> Adicionar
+                                            </button>
+                                        </div>
+                                    </div>
+
                                     <!-- collapse Frete -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
@@ -504,13 +624,13 @@
                                                                 <div class="col-sm-6">
                                                                     <div class="form-group has-error">
                                                                         <label for="valor_frete">Valor do frete</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" value="<?=isset($venda)?number_format($venda->valor_frete, $venda->filial->decimal_prod_unit_vendas,",","."):''?>" id="valor_frete">
+                                                                        <input type="text" class="form-control decimalUnitVendas frete_seguro" value="<?=isset($venda)?number_format($venda->valor_frete, $venda->filial->decimal_prod_unit_vendas,",","."):''?>" id="valor_frete">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <div class="form-group has-error">
                                                                         <label for="valor_seguro">Valor do seguro</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" value="<?=isset($venda)?number_format($venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",","."):''?>" id="valor_seguro">
+                                                                        <input type="text" class="form-control decimalUnitVendas frete_seguro" value="<?=isset($venda)?number_format($venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",","."):''?>" id="valor_seguro">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -564,121 +684,294 @@
                                         </div>
                                     </div>
 
-                                    <!-- Tabela Produtos -->
-                                    <div class="card card-default">
-                                        <div class="card-header">
-                                            Produtos
-                                        </div>
-                                        <div class="card-body">
-                                            <table class="table table-sm table-bordered table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th></th>
-                                                        <th>Sequência</th>
-                                                        <th>Código</th>
-                                                        <th>Descrição</th>
-                                                        <th>Quant.</th>
-                                                        <th>Unid.</th>
-                                                        <th>Val. Unit.</th>
-                                                        <th>% de desc.</th>
-                                                        <th>Desconto</th>
-                                                        <th>Total</th>
-                                                        <th></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="datatable-produtos">
-                                                    <?php if(isset($venda->produtos)){ ?>
-                                                        <?php foreach($venda->produtos as $produto){?>
-                                                        <tr id="<?=$produto->produto->codigo?>">
-                                                            <td width="60px">
-                                                                <img src="<?=$baseURI?>/produto/foto/<?=$produto->codigo?>" width="100%">
-                                                            </td>
-                                                            <td class="produto_sequencia"><?=$produto->sequencia?></td>
-                                                            <td>
-                                                                <input type='hidden' class='produtos_id' value="<?=$produto->produto->codigo?>">
-                                                                <input type='hidden' class='produtos_seq' value="<?=$produto->sequencia?>">
-                                                                <input type='hidden' class='produtos_qtd' value="<?=$produto->quantidade?>">
-                                                                <input type='hidden' class='produtos_preco' value="<?=$produto->unitario?>">
-                                                                <input type='hidden' class='produtos_desc' value="<?=$produto->desconto?>">
-                                                                <input type='hidden' class='produtos_total' value="<?=$produto->total_liq?>">
-                                                                <?=$produto->codigo?>
-                                                            </td>
-                                                            <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
-                                                            <td><?=number_format($produto->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
-                                                            <td><?=$produto->unidade?></td>
-                                                            <td><?=number_format($produto->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td></td>
-                                                            <td><?=number_format($produto->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td><?=number_format($produto->total_liq, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td>
-                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
-                                                                    <i id="<?=$produto->produto->codigo?>" class='fas fa-trash'></i>
-                                                                </a>
-                                                                <!-- onclick='produtoRemove("<?=$produto->codigo?>")' -->
-                                                            </td>
-                                                        </tr>
-                                                    <?php }} ?>
-                                                </tbody>
-                                            </table>
-                                            
-                                            <button type="button" id="btnModalProduto" class="btn btn-s btn-default mt-2">
-                                                <i class="fas fa-plus"></i> Adicionar
-                                            </button>
+                                    <!-- collapse Totais -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h3 class="panel-title">
+                                                    <a data-toggle="collapse" href="#collapseTotais">Totais</a>
+                                                </h3>
+                                            </div>
+                                            <div id="collapseTotais" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    
+                                                    <!-- Tributos -->
+                                                    <div class="card">
+                                                        <div class="card-header">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox" id="tributos" <?= (isset($venda) && $venda->tributos == 'S') ? 'checked' : '' ?>>
+                                                                <label for="tributos" class="form-check-label mb-2">Tributos</label>
+                                                            </div>
+                                                        </div>
+                                                        <div id="dvTributos" class="card-body" <?= (!isset($venda) || $venda->tributos != 'S') ? "style='display:none'" : '' ?>>
+                                                            
+                                                            <!-- Tributos Federais -->
+                                                            <div class="card">
+                                                                <div class="card-header">
+                                                                    Tributos Federais
+                                                                </div>
+                                                                <div class="card-body">
+                                                                    <div class="row">
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="base_ipi">Base de IPI</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_ipi" value="<?= (isset($venda)) ? number_format($venda->base_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="total_ipi">Valor de IPI</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="total_ipi" value="<?= (isset($venda)) ? number_format($venda->total_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <div class="form-check">
+                                                                                    <input class="form-check-input" type="checkbox" id="subtr_irff" <?= (isset($venda) && $venda->subtr_irff == 'S') ? 'checked' : '' ?>>
+                                                                                    <label for="subtr_irff" class="form-check-label mb-2">Total de IRRF</label>
+                                                                                </div>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="irrf" value="<?= (isset($venda)) ? number_format($venda->irrf, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>" <?= (!isset($venda) || $venda->subtr_irff == 'N') ? 'readonly' : '' ?>>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <div class="form-check">
+                                                                                    <input class="form-check-input" type="checkbox" id="subtr_inss" <?= (isset($venda) && $venda->subtr_inss == 'S') ? 'checked' : '' ?>>
+                                                                                    <label for="subtr_inss" class="form-check-label mb-2">Total de INSS</label>
+                                                                                </div>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="inss" value="<?= (isset($venda)) ? number_format($venda->inss, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>"  <?= (!isset($venda) || $venda->subtr_inss == 'N') ? 'readonly' : '' ?>> 
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="confins_dest">Valor de CONFINS</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="confins_dest" value="<?= (isset($venda)) ? number_format($venda->confins_dest, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="pis_dest">Valor de PIS/PASEP</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="pis_dest" value="<?= (isset($venda)) ? number_format($venda->pis_dest, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="csll_dest">Total de CSLL</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="csll_dest" value="<?= (isset($venda)) ? number_format($venda->csll_dest, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <!-- Tributos Estaduais -->
+                                                            <div class="card">
+                                                                <div class="card-header">
+                                                                    Tributos Estaduais
+                                                                </div>
+                                                                <div class="card-body">
+                                                                    <div class="row">
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="base_icms_sub">Base de ICMS</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_icms_sub" value="<?= (isset($venda)) ? number_format($venda->base_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="valor_icms_sub">Valor de ICMS</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_sub" value="<?= (isset($venda)) ? number_format($venda->valor_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="valor_icms_sub">Valor de ICMS/ST</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_sub" value="<?= (isset($venda)) ? number_format($venda->valor_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="base_icms_sub">Base de ICMS/ST</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_icms_sub" value="<?= (isset($venda)) ? number_format($venda->base_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="valor_icms_rec">Valor de ICMS/Recolhimento</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_rec" value="<?= (isset($venda)) ? number_format($venda->valor_icms_rec, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="base_fcp">Base de FCP</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_fcp" value="<?= (isset($venda)) ? number_format($venda->base_fcp, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="valor_fcp">FCP</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_fcp" value="<?= (isset($venda)) ? number_format($venda->valor_fcp, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="valor_difal">DIFAL</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_difal">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <!-- Tributos Municipais -->
+                                                            <div class="card">
+                                                                <div class="card-header">
+                                                                    Tributos Municipais
+                                                                </div>
+                                                                <div class="card-body">
+                                                                    <div class="row">
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="base_issqn">Base de cálculo ISSQN</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_issqn" value="<?= (isset($venda)) ? number_format($venda->base_issqn, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="issqn">Total de ISSQN</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="issqn" value="<?= (isset($venda)) ? number_format($venda->issqn, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-sm-3">
+                                                                            <div class="form-group has-error">
+                                                                                <label for="issqn_retido">Total de ISSQN retido</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="issqn_retido" value="<?= (isset($venda)) ? number_format($venda->issqn_retido, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                    </div>
 
-                                        </div>
-                                    </div>
-
-                                    <!-- Tabela Serviços -->
-                                    <div class="card card-default">
-                                        <div class="card-header">
-                                            Serviços
-                                        </div>
-                                        <div class="card-body">
-                                            <table class="table table-sm table-bordered table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Código</th>
-                                                        <th>Descrição</th>
-                                                        <th>Quant.</th>
-                                                        <th>Val. Unit.</th>
-                                                        <th>% de desc.</th>
-                                                        <th>Desconto</th>
-                                                        <th>Total</th>
-                                                        <th></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="datatable-servicos">
-                                                <?php if(isset($venda->servicos)){ ?>
-                                                        <?php foreach($venda->servicos as $servico){?>
-                                                        <tr id="<?=$servico->servico->codigo?>">
-                                                            <td class="servico_sequencia"><?=$servico->sequencia?></td>
-                                                            <td>
-                                                                <input type='hidden' class='servicos_id' value="<?=$servico->servico->codigo?>">
-                                                                <input type='hidden' class='servicos_seq' value="<?=$servico->sequencia?>">
-                                                                <input type='hidden' class='servicos_qtd' value="<?=$servico->quantidade?>">
-                                                                <input type='hidden' class='servicos_preco' value="<?=$servico->unitario?>">
-                                                                <input type='hidden' class='servicos_desc' value="<?=$servico->desconto?>">
-                                                                <input type='hidden' class='servicos_total' value="<?=$servico->unitario-$servico->desconto*$servico->quantidade?>">
-                                                                <?=$servico->codigo?>
-                                                            </td>
-                                                            <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
-                                                            <td><?=number_format($servico->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
-                                                            <td><?=number_format($servico->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td><?=number_format($servico->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td>
-                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
-                                                                    <i id="<?=$servico->servico->codigo?>" class='fas fa-trash'></i>
-                                                                </a>
-                                                            </td>
-                                                        </tr>
-                                                    <?php }} ?>
-                                                </tbody>
-                                            </table>
-                                            
-                                            <button id="btnModalServico" class="btn btn-s btn-default mt-2">
-                                                <i class="fas fa-plus"></i> Adicionar
-                                            </button>
+                                                    <!-- Despesas -->
+                                                    <div class="card">
+                                                        <div class="card-header">
+                                                            Despesas
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="frete_seguro">Frete + Seguro</label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="frete_seguro" value="<?= (isset($venda)) ? number_format($venda->valor_frete+$venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="outras_despesas">Outras despesas</label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="outras_despesas" value="<?= (isset($venda)) ? number_format($venda->outras_despesas, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Produtos -->
+                                                    <div class="card">
+                                                        <div class="card-header">
+                                                            Produtos
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="qtde_produtos">Quantidade total</label>
+                                                                        <input type="text" class="form-control decimalQtdeVendas" id="qtde_produtos" readonly>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="total_produtos">Total bruto </label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_produtos" value="<?= (isset($venda)) ? number_format($venda->total_produtos, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>" readonly>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="per_desconto_produto">% desconto </label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_produto" value="<?= (isset($venda)) ? number_format($venda->per_desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="desconto_produto">Total de desconto </label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="desconto_produto" value="<?= (isset($venda)) ? number_format($venda->desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Serviços -->
+                                                    <div class="card">
+                                                        <div class="card-header">
+                                                            Serviços
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="qtde_servicos">Quantidade total</label>
+                                                                        <input type="text" class="form-control decimalQtdeVendas" id="qtde_servicos" readonly>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="total_servico">Total bruto </label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_servico" value="<?= (isset($venda)) ? number_format($venda->total_servico, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>" readonly>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="per_desconto_servico">% desconto </label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_servico" value="<?= (isset($venda)) ? number_format($venda->per_desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="desconto_servico">Total de desconto </label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="desconto_servico" value="<?= (isset($venda)) ? number_format($venda->desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Orçamento -->
+                                                    <div class="card">
+                                                        <div class="card-header">
+                                                            Orçamento
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="adic_financeiro">Adicional financeiro</label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="adic_financeiro" value="<?= (isset($venda)) ? number_format($venda->adic_financeiro, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-3">
+                                                                    <div class="form-group has-error">
+                                                                        <label for="total_geral">Total de orçamento</label>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_geral" value="<?=isset($venda) ? number_format($venda->total_geral, $venda->filial->decimal_prod_unit_vendas,',','.') : '0,00' ?>">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 

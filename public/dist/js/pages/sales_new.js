@@ -706,6 +706,7 @@ function modalProdutoSalvar(){
                 $('#datatable-produtos').append(tr)
                 
                 $('#modal-produto').modal('hide')
+                ProdutoTotais()
             }
         })
     }
@@ -858,6 +859,32 @@ function CalculaValoresProduto(){
     $('#m_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
 }
 
+function ProdutoTotais(){
+    let preco = 0;
+    let desconto = 0;
+    let total = 0;
+
+    let produtos_qtd = $('.produtos_qtd');
+    for(let i = 0; i < produtos_qtd.length; i++){
+        total += parseFloat(produtos_qtd[i].value)
+    }
+    
+    let produtos_preco = $('.produtos_preco');
+    for(let i = 0; i < produtos_preco.length; i++){
+        preco += parseFloat(produtos_preco[i].value)
+    }
+
+    let produtos_desc = $('.produtos_desc');
+    for(let i = 0; i < produtos_desc.length; i++){
+        desconto += parseFloat(produtos_desc[i].value)
+    }
+    
+    
+    $('#qtde_produtos').val(total.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
+    $('#total_produtos').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#desconto_produto').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#per_desconto_produto').val((desconto/preco*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+}
 
 // Serviço
 function modalServico(){
@@ -1058,6 +1085,7 @@ function modalServicoSalvar(){
                 $('#datatable-servicos').append(tr)
                 
                 $('#modal-servico').modal('hide')
+                ServicoTotais()
             }
         })
     }
@@ -1067,7 +1095,37 @@ function servicoRemove(id){
     $('#'+id).remove()
 }
 
+function ServicoTotais(){
+    let preco = 0;
+    let desconto = 0;
+    let total = 0;
 
+    let servicos_qtd = $('.servicos_qtd');
+    for(let i = 0; i < servicos_qtd.length; i++){
+        total += parseFloat(servicos_qtd[i].value)
+    }
+    
+    let servicos_preco = $('.servicos_preco');
+    for(let i = 0; i < servicos_preco.length; i++){
+        preco += parseFloat(servicos_preco[i].value)
+    }
+
+    let servicos_desc = $('.servicos_desc');
+    for(let i = 0; i < servicos_desc.length; i++){
+        desconto += parseFloat(servicos_desc[i].value)
+    }
+
+    $('#qtde_servicos').val(total.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
+    $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#desconto_servico').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#per_desconto_servico').val((desconto/preco*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+}
+
+function SomaFreteSeguro(){
+    let v_frete = parseFloat($('#valor_frete').val().replace(',','.'))
+    let v_seguro = parseFloat($('#valor_seguro').val().replace(',','.'))
+    $('#frete_seguro').val((v_frete+v_seguro).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+}
 
 
 async function Salvar(){
@@ -1213,7 +1271,7 @@ async function Salvar(){
             especie: $('#especie').val(),
             marca: $('#marca').val(),
             numero: $('#numero').val(),
-            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
+            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.').replace('.','').replace(',','.'),
             valor_seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
 
             // VEÍCULO
@@ -1227,10 +1285,43 @@ async function Salvar(){
             estado_reboque_2: $('#estado_reboque_2').val(),
             rntc_reboque_2: $('#rntc_reboque_2').val(),
 
+            // TOTAIS
+            tributos: $('#tributos').val()=='on'?'S':'N',
+            base_ipi: $('#base_ipi').val().replace('.','').replace(',','.'),
+            total_ipi: $('#total_ipi').val().replace('.','').replace(',','.'),
+            subtr_irff: $('#subtr_irff').val()=='on'?'S':'N',
+            irrf: $('#irrf').val().replace('.','').replace(',','.'),
+            subtr_inss: $('#subtr_inss').val()=='on'?'S':'N',
+            inss: $('#inss').val().replace('.','').replace(',','.'),
+            confins_dest: $('#confins_dest').val().replace('.','').replace(',','.'),
+            pis_dest: $('#pis_dest').val().replace('.','').replace(',','.'),
+            csll_dest: $('#csll_dest').val().replace('.','').replace(',','.'),
+            base_icms_sub: $('#base_icms_sub').val().replace('.','').replace(',','.'),
+            valor_icms_sub: $('#valor_icms_sub').val().replace('.','').replace(',','.'),
+            valor_icms_rec: $('#valor_icms_rec').val().replace('.','').replace(',','.'),
+            base_fcp: $('#base_fcp').val().replace('.','').replace(',','.'),
+            valor_fcp: $('#valor_fcp').val().replace('.','').replace(',','.'),
+            //valor_difal: $('#valor_difal').val().replace('.','').replace(',','.'),
+            base_issqn: $('#base_issqn').val().replace('.','').replace(',','.'),
+            issqn: $('#issqn').val().replace('.','').replace(',','.'),
+            issqn_retido: $('#issqn_retido').val().replace('.','').replace(',','.'),
+
+            frete_seguro: $('#frete_seguro').val().replace('.','').replace(',','.'),
+            outras_despesas: $('#outras_despesas').val().replace('.','').replace(',','.'),
+            qtde_produtos: $('#qtde_produtos').val().replace('.','').replace(',','.'),
+            total_produtos: $('#total_produtos').val().replace('.','').replace(',','.'),
+            per_desconto_produto: $('#per_desconto_produto').val().replace('.','').replace(',','.'),
+            desconto_produto: $('#desconto_produto').val().replace('.','').replace(',','.'),
+            qtde_servicos: $('#qtde_servicos').val().replace('.','').replace(',','.'),
+            per_desconto_produto: $('#per_desconto_produto').val().replace('.','').replace(',','.'),
+            per_desconto_servico: $('#per_desconto_servico').val().replace('.','').replace(',','.'),
+            desconto_servico: $('#desconto_servico').val().replace('.','').replace(',','.'),
+            adic_financeiro: $('#adic_financeiro').val().replace('.','').replace(',','.'),
+            total_geral: $('#total_geral').val().replace('.','').replace(',','.'),
+
             produtos,
             servicos,
             
-            total_produtos,
             // logradouro: "MARQUES DE SAO VICENTE",
             // complemento: "Sala 2211 - Mercadocar",
             // bairro: "VARZEA DA BARRA FUNDA",
@@ -1244,23 +1335,8 @@ async function Salvar(){
             data_inicio_separacao: null,
             status: 0,
             forma_pagamento: 4,
-            total_servico: "0.00",
-            per_desconto_servico: null,
-            per_desconto_produto: "0.00",
-            outras_despesas: "0.00",
-            total_geral: "658.93",
             peso_bruto: "65.80",
             peso_liquido: "65.80",
-            pis_dest: "0.00",
-            pis_subtr: "0.00",
-            confins_dest: "0.00",
-            confins_subtr: "0.00",
-            valor_fcp: "0.00",
-            valor_icms_rec: "0.00",
-            valor_icms_sub: "0.00",
-            base_icms_sub: "0.00",
-            base_fcp: "0.00",
-            tributos: "N",
             data_pedido: "2023-02-22",
             hora_pedido: "09:39:39",
             data_aprov: "2023-02-22",
@@ -1407,6 +1483,68 @@ $(document).ready(function() {
         elem.value = Decimal(elem.value, $('#decimal_prod_qtde_vendas').val())
     })
 
+
+    if($('#frete_seguro').val() == '0,00'){
+        SomaFreteSeguro()
+    }
+
+    $('.frete_seguro').on('change',()=>{
+        SomaFreteSeguro()
+    })
+    
+
+    $('#tributos').on('change',()=>{
+        if($('#tributos')[0].checked){
+            $('#dvTributos').show();
+        }else{
+            $('#dvTributos').hide();
+        }
+    })
+
+    $('#subtr_irff').on('change',()=>{
+        if($('#subtr_irff')[0].checked){
+            $('#irrf').removeAttr('readonly');
+        }else{
+            $('#irrf').attr('readonly','readonly');
+        }
+    })
+
+    $('#subtr_inss').on('change',()=>{
+        if($('#subtr_inss')[0].checked){
+            $('#inss').removeAttr('readonly');
+        }else{
+            $('#inss').attr('readonly','readonly');
+        }
+    })
+
+    ProdutoTotais()
+    ServicoTotais()
+
+    $('#per_desconto_produto').on('change',()=>{
+        let perc = $('#per_desconto_produto').val().replace(',','.')
+        let total =  $('#total_produtos').val().replace(',','.')
+
+        $('#desconto_produto').val(((perc/100)*total).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    })
+    $('#desconto_produto').on('change',()=>{
+        let desc = $('#desconto_produto').val().replace(',','.')
+        let total =  $('#total_produtos').val().replace(',','.')
+
+        $('#per_desconto_produto').val((desc/total*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    })
+
+    $('#per_desconto_servico').on('change',()=>{
+        let perc = $('#per_desconto_servico').val().replace(',','.')
+        let total =  $('#total_servico').val().replace(',','.')
+
+        $('#desconto_servico').val(((perc/100)*total).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    })
+    $('#desconto_servico').on('change',()=>{
+        let desc = $('#desconto_servico').val().replace(',','.')
+        let total =  $('#total_servico').val().replace(',','.')
+
+        $('#per_desconto_servico').val((desc/total*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    })
 
     $('#salvar_btn').on('click',()=>{ Salvar() })
 });

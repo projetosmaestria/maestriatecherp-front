@@ -30,12 +30,12 @@
               <div class="mb-7">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('sales/create') ?>" class="btn btn-default mr-2">
+                    <!-- <a href="<?= base_url('sales/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
-                    </a>
+                    </a> -->
 
                     <a href="<?= base_url('sales/budget') ?>" class="btn btn-default mr-2">
-                      <i class="fas fa-plus"></i> Orçamento
+                      <i class="fas fa-plus"></i> Novo
                     </a>
 
                   </div>
