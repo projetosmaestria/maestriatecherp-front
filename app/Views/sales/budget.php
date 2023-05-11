@@ -302,106 +302,6 @@
                                         </div>
                                     </div>
                                     
-                                    <!-- Collapse Observações -->
-                                    <div class="panel-group">
-                                        <div class="panel panel-default card">
-                                            <div class="panel-heading card-header">
-                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações</a></h4>
-                                            </div>
-                                            <div id="collapseObservacoes" class="panel-collapse collapse card-body">
-                                                <div class="panel-body">
-                                                    <!-- Observações -->
-                                                    <div class="row">
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group has-error">
-                                                                <label for="observacoes">Observação (1)</label>
-                                                                <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group has-error">
-                                                                <label for="observacoes2">Observação (2)</label>
-                                                                <textarea class="form-control" id="observacoes2"><?= (isset($venda)) ? $venda->observacoes2 : '' ?></textarea>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    <!-- Indicador de presença -->
-                                                    <div class="row">
-                                                        <div class="col-sm-4">
-                                                            <div class="form-group has-error">
-                                                                <label for="indicador_presenca">Indicador de presença do comprador</label>
-                                                                <select class="form-control" id="indicador_presenca">
-                                                                    <option value="0" <?=(isset($venda))?($venda->indicador_presenca==0?'selected':''):''?>>0 - Não se aplica</option>
-                                                                    <option value="1" <?=(isset($venda))?($venda->indicador_presenca==1?'selected':''):''?>>1 - Operação presencial</option>
-                                                                    <option value="2" <?=(isset($venda))?($venda->indicador_presenca==2?'selected':''):''?>>2 - Operação não presencial, pela internet</option>
-                                                                    <option value="3" <?=(isset($venda))?($venda->indicador_presenca==3?'selected':''):''?>>3 - Operação não presencial, Teleatendimento</option>
-                                                                    <option value="4" <?=(isset($venda))?($venda->indicador_presenca==4?'selected':''):''?>>4 - NFC-e em operação com entrega a domicílio</option>
-                                                                    <option value="5" <?=(isset($venda))?($venda->indicador_presenca==5?'selected':''):''?>>5 - Operação presencial, fora do estabelecimento</option>
-                                                                    <option value="9" <?=(isset($venda))?($venda->indicador_presenca==9?'selected':''):''?>>9 - Operação não presenvial, outros</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <div class="form-group has-error">
-                                                                <label for="intermediador_marketplace_id">Marketplace/Intermediador <span id="intermediador_marketplace_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
-                                                                <div class="row">
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group">
-                                                                            <input type="text" id="intermediador_marketplace_id" class="form-control" value="<?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->codigo : '' ?>">
-                                                                            <div id="intermediador_marketplace_spin" class="input-group-append" style="display:none">
-                                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-10">
-                                                                        <div class="input-group">
-                                                                            <span class="form-control span_input" id="intermediador_marketplace"><?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->nome_fantasia : '' ?></span>
-                                                                            <div class="input-group-append">
-                                                                                <button type="button" id="intermediador_marketplace_btn" class="btn btn-default">
-                                                                                    <i class="fa fa-search"></i>
-                                                                                </button>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <p id="intermediador_marketplace_p" class="text-danger"></p>
-                                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <div class="form-group has-error">
-                                                                <label for="intermediador_pagamento_id">Intermediador de pagamentos <span id="intermediador_pagamentos_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
-                                                                <div class="row">
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group">
-                                                                            <input type="text" id="intermediador_pagamento_id" class="form-control" value="<?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->codigo : '' ?>">
-                                                                            <div id="intermediador_pagamento_spin" class="input-group-append" style="display:none">
-                                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-10">
-                                                                        <div class="input-group">
-                                                                            <span class="form-control span_input" id="intermediador_pagamento"><?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->nome_fantasia : '' ?></span>
-                                                                            <div class="input-group-append">
-                                                                                <button type="button" id="intermediador_pagamento_btn" class="btn btn-default">
-                                                                                    <i class="fa fa-search"></i>
-                                                                                </button>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <p id="intermediador_pagamento_p" class="text-danger"></p>
-                                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
                                     <!-- Tabela Produtos -->
                                     <div class="card card-default">
                                         <div class="card-header">
@@ -522,6 +422,106 @@
                                         </div>
                                     </div>
 
+                                    <!-- Collapse Observações -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações</a></h4>
+                                            </div>
+                                            <div id="collapseObservacoes" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    <!-- Observações -->
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group has-error">
+                                                                <label for="observacoes">Observação (1)</label>
+                                                                <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group has-error">
+                                                                <label for="observacoes2">Observação (2)</label>
+                                                                <textarea class="form-control" id="observacoes2"><?= (isset($venda)) ? $venda->observacoes2 : '' ?></textarea>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Indicador de presença -->
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group has-error">
+                                                                <label for="indicador_presenca">Indicador de presença do comprador</label>
+                                                                <select class="form-control" id="indicador_presenca">
+                                                                    <option value="0" <?=(isset($venda))?($venda->indicador_presenca==0?'selected':''):''?>>0 - Não se aplica</option>
+                                                                    <option value="1" <?=(isset($venda))?($venda->indicador_presenca==1?'selected':''):''?>>1 - Operação presencial</option>
+                                                                    <option value="2" <?=(isset($venda))?($venda->indicador_presenca==2?'selected':''):''?>>2 - Operação não presencial, pela internet</option>
+                                                                    <option value="3" <?=(isset($venda))?($venda->indicador_presenca==3?'selected':''):''?>>3 - Operação não presencial, Teleatendimento</option>
+                                                                    <option value="4" <?=(isset($venda))?($venda->indicador_presenca==4?'selected':''):''?>>4 - NFC-e em operação com entrega a domicílio</option>
+                                                                    <option value="5" <?=(isset($venda))?($venda->indicador_presenca==5?'selected':''):''?>>5 - Operação presencial, fora do estabelecimento</option>
+                                                                    <option value="9" <?=(isset($venda))?($venda->indicador_presenca==9?'selected':''):''?>>9 - Operação não presenvial, outros</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group has-error">
+                                                                <label for="intermediador_marketplace_id">Marketplace/Intermediador <span id="intermediador_marketplace_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
+                                                                <div class="row">
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group">
+                                                                            <input type="text" id="intermediador_marketplace_id" class="form-control" value="<?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->codigo : '' ?>">
+                                                                            <div id="intermediador_marketplace_spin" class="input-group-append" style="display:none">
+                                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-10">
+                                                                        <div class="input-group">
+                                                                            <span class="form-control span_input" id="intermediador_marketplace"><?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->nome_fantasia : '' ?></span>
+                                                                            <div class="input-group-append">
+                                                                                <button type="button" id="intermediador_marketplace_btn" class="btn btn-default">
+                                                                                    <i class="fa fa-search"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <p id="intermediador_marketplace_p" class="text-danger"></p>
+                                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group has-error">
+                                                                <label for="intermediador_pagamento_id">Intermediador de pagamentos <span id="intermediador_pagamentos_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
+                                                                <div class="row">
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group">
+                                                                            <input type="text" id="intermediador_pagamento_id" class="form-control" value="<?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->codigo : '' ?>">
+                                                                            <div id="intermediador_pagamento_spin" class="input-group-append" style="display:none">
+                                                                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-10">
+                                                                        <div class="input-group">
+                                                                            <span class="form-control span_input" id="intermediador_pagamento"><?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->nome_fantasia : '' ?></span>
+                                                                            <div class="input-group-append">
+                                                                                <button type="button" id="intermediador_pagamento_btn" class="btn btn-default">
+                                                                                    <i class="fa fa-search"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <p id="intermediador_pagamento_p" class="text-danger"></p>
+                                                                <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
                                     <!-- collapse Frete -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">

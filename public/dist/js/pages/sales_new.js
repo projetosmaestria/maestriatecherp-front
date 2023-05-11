@@ -546,9 +546,9 @@ function GetTransportadoraId(){
     $('#transportadora_spin').show()
 
     if($('#transportadora_id').val() != ''){
-        api_get('/transportadora/'+$('#transportadora_id').val(), { /*filial: $('#filial_id').val()*/ }).then(response => {
+        api_get('/fornecedor/'+$('#transportadora_id').val(), { ativ_empr: 'P' }).then(response => {
             if(response != null){
-                $('#transportadora').text(response.fornecedor.nome_fantasia);
+                $('#transportadora').text(response.nome_fantasia);
                 $('#transportadora_p').text('')
             }else{
                 $('#transportadora_id').val('')
@@ -599,18 +599,15 @@ function GetTransportadora() {
             if(data.order[0].column == 2)
                 column_to_order = "nome_fantasia";
 
-            var url = '/transportadora'
-            api_get(url, {}).then(response => {
+            api_get('/fornecedor', { ativ_empr: 'P' }).then(response => {
                 const objs = [];
                 
                 $.each(response.data, function (index, value) {
-                    if(value.fornecedor != null){
-                        let obj = [];
-                        obj.push(value.codigo);
-                        obj.push(value.fornecedor.razao_social);
-                        obj.push(value.fornecedor.nome_fantasia);
-                        objs.push(obj);
-                    }
+                    let obj = [];
+                    obj.push(value.codigo);
+                    obj.push(value.razao_social);
+                    obj.push(value.nome_fantasia);
+                    objs.push(obj);
                 });
 
                 var json_data = {
