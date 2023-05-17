@@ -50,6 +50,10 @@ function Decimal(valor, decimal = 2){
     return tmp
 }
 
+function getDecimal(valor){
+    return parseFloat(valor).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
+}
+
 function DecimalInterno(valor, decimal = 2){
     return valor.toLocaleString('pt-br', {minimumFractionDigits: decimal, maximumFractionDigits: decimal})
 }
@@ -80,6 +84,7 @@ function GetEmpresaId(){
 
             GetSerie()
             SetEmpresaDecimal(response.codigo)
+            Impostos()
         }else{
             $('#filial_id').val('')
             $('#filial').text('')
@@ -100,6 +105,7 @@ function getEmpresa() {
         $( "#modal-empresa" ).modal( "hide" );
         GetSerie()
         SetEmpresaDecimal(this.childNodes[0].innerText)
+        Impostos()
     });
 }
 
@@ -127,6 +133,7 @@ function GetClienteId(){
             $('#cliente_p').text('')
 
             SelectIndicadorPresenca(response.indicador_presenca)
+            Impostos()
         }else{
             $('#cliente_id').val('')
             $('#cliente').text('')
@@ -143,6 +150,7 @@ function getCliente() {
     $('#datatable-cliente tbody').on('click', 'tr', function () {
         SetCliente(this.childNodes)
         GetTabelaPrecoId()
+        Impostos()
         $( "#modal-cliente" ).modal( "hide" );
     });
 }
@@ -190,7 +198,7 @@ function getVendedor() {
 
 function SetVendedor(data){
     $("#vendedor_id").val(data[0].innerText);
-    $("#vendedor").text(data[2].innerText);
+    $("#vendedor").text(data[1].innerText);
 }
 
 
@@ -450,22 +458,24 @@ function GetProdutoId(){
 
 
 function GetSerie() {
-    let params_get = {
-        filial: $('#filial_id').val()
-    }
+    if($('#filial_id').val() != ''){
+        let params_get = {
+            filial: $('#filial_id').val()
+        }
 
-    api_get('/serie/', params_get).then(response => {
-        let html = '<option value="">Qualquer</option>'
-        response.data.forEach(item=>{
-            let opt = $('option')
-            opt.value = item.id
-            opt.text = item.nome
+        api_get('/serie/', params_get).then(response => {
+            let html = '<option value="">Qualquer</option>'
+            response.data.forEach(item=>{
+                let opt = $('option')
+                opt.value = item.id
+                opt.text = item.nome
 
-            //$('#serie').append(opt)
-            html += "<option value='"+item.id+"'>"+item.nome+"</option>"
+                //$('#serie').append(opt)
+                html += "<option value='"+item.id+"'>"+item.nome+"</option>"
+            })
+            $('#serie').html(html)
         })
-        $('#serie').html(html)
-    })
+    }
 }
 
 function IndicadorPresenca(){
@@ -704,6 +714,7 @@ function modalProdutoSalvar(){
                 
                 $('#modal-produto').modal('hide')
                 ProdutoTotais()
+                Impostos()
             }
         })
     }
@@ -875,12 +886,16 @@ function ProdutoTotais(){
     for(let i = 0; i < produtos_desc.length; i++){
         desconto += parseFloat(produtos_desc[i].value)
     }
-    
+
+    let per_desconto_produto = 0
+    if(preco > 0){
+        per_desconto_produto = desconto/preco*100
+    }
     
     $('#qtde_produtos').val(total.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
     $('#total_produtos').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#desconto_produto').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#per_desconto_produto').val((desconto/preco*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#per_desconto_produto').val(per_desconto_produto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
 }
 
 // Serviço
@@ -1112,11 +1127,19 @@ function ServicoTotais(){
         desconto += parseFloat(servicos_desc[i].value)
     }
 
+    let per_desconto_servico = 0
+    if(preco > 0){
+        per_desconto_servico = desconto/preco*100
+    }
+    
     $('#qtde_servicos').val(total.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
     $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#desconto_servico').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#per_desconto_servico').val((desconto/preco*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
 }
+
+
+
 
 function SomaFreteSeguro(){
     let v_frete = parseFloat($('#valor_frete').val().replace(',','.'))
@@ -1124,6 +1147,68 @@ function SomaFreteSeguro(){
     $('#frete_seguro').val((v_frete+v_seguro).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
 }
 
+async function getImpostos(){
+    let prod_id = $('.produtos_id')
+    let prod_seq = $('.produtos_seq')
+    let prod_qtd = $('.produtos_qtd')
+    let prod_preco = $('.produtos_preco')
+    let prod_desc = $('.produtos_desc')
+    let prod_total = $('.produtos_total')
+
+    let produtos = []
+    for(let i = 0; i < prod_id.length; i++){
+        produtos.push({
+            sequencia: prod_seq[i].value,
+            produto_id: prod_id[i].value,
+            quantidade: prod_qtd[i].value,
+            valor_unitario: prod_preco[i].value,
+            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
+            desconto: prod_desc[i].value,
+            outras_despesas: $('#outras_despesas').val().replace('.','').replace(',','.'),
+            valor_total_liquido: prod_total[i].value,
+            seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
+            lei_400_ipi : false,
+            incidencia_lei_400_ipi: 0,
+            fator_quantidade: 1
+        })
+    }
+
+    let pedido = {
+        filial_id: $('#filial_id').val(),
+        cliente_id: $('#cliente_id').val(),
+        produtos
+    }
+
+    if($('#filial_id').val() != '' && $('#cliente_id').val() != ''){
+        return await api_post("/pedido/imposto", JSON.stringify(pedido))
+    }else{
+        return null
+    }
+    
+}
+
+async function Impostos(){
+    let result = await getImpostos()
+    
+    if(result != null){
+        if(result.erro == undefined){
+            $('#base_ipi').val(getDecimal(result.base_ipi))
+            $('#total_ipi').val(getDecimal(result.valor_ipi))
+            $('#confins_dest').val(getDecimal(result.valor_cofins))
+            $('#pis_dest').val(getDecimal(result.valor_pis))
+            $('#base_icms_sub').val(getDecimal(result.base_icms))
+            $('#valor_icms_sub').val(getDecimal(result.valor_icms))
+            $('#base_icmsst').val(getDecimal(result.base_icmsst))
+            $('#valor_icmsst').val(getDecimal(result.valor_icmsst))
+            $('#valor_icms_rec').val(getDecimal(result.valor_recolhimento))
+            $('#base_fcp').val(getDecimal(result.base_fcp))
+            $('#valor_fcp').val(getDecimal(result.valor_fcp))
+            $('#valor_difal').val(getDecimal(result.valor_difal))
+        }else{
+            console.log(result)
+        }
+    }
+}
 
 async function Salvar(){
     let erro = false
@@ -1189,17 +1274,22 @@ async function Salvar(){
     let prod_desc = $('.produtos_desc')
     let prod_total = $('.produtos_total')
 
+    let impostos = null
+    if(prod_id.length > 0){
+        impostos = await getImpostos();
+    }
+
     let total_produtos = 0;
     let produtos = []
     for(let i = 0; i < prod_id.length; i++){
-        produtos.push({
+        let produto_item = {
             sequencia: prod_seq[i].value,
             produto: prod_id[i].value,
             quantidade: prod_qtd[i].value,
             desconto: prod_desc[i].value,
             unitario: prod_preco[i].value,
             total_liq: prod_total[i].value,
-
+            
             grade: 0,
             padronizado: 0,
             complemento: '',
@@ -1207,7 +1297,60 @@ async function Salvar(){
             item_unid: 1,
             frete: 0,
             peso: 0
-        })
+        }
+
+        if(impostos != null){
+            let id_produto_imposto = null
+
+            for(let x = 0; x < impostos.produtos.length; x++){
+                if(impostos.produtos[x].produto_id == prod_id[i].value){
+                    id_produto_imposto = x
+                    break
+                }
+            }
+
+            
+            produto_item.regra_pis_cofins = impostos.produtos[id_produto_imposto].regra_pis_cofins
+            produto_item.aliquota_pis = impostos.produtos[id_produto_imposto].aliquota_pis
+            produto_item.incidencia_pis = impostos.produtos[id_produto_imposto].incidencia_pis
+            produto_item.base_pis = impostos.produtos[id_produto_imposto].base_pis
+            produto_item.valor_pis = impostos.produtos[id_produto_imposto].valor_pis
+            produto_item.cst_pis = impostos.produtos[id_produto_imposto].cst_pis
+            produto_item.aliquota_cofins = impostos.produtos[id_produto_imposto].aliquota_cofins
+            produto_item.incidencia_cofins = impostos.produtos[id_produto_imposto].incidencia_cofins
+            produto_item.base_cofins = impostos.produtos[id_produto_imposto].base_cofins
+            produto_item.valor_cofins = impostos.produtos[id_produto_imposto].valor_cofins
+            produto_item.cst_cofins = impostos.produtos[id_produto_imposto].cst_cofins
+            produto_item.aliquota_difal = impostos.produtos[id_produto_imposto].aliquota_difal
+            produto_item.base_difal = impostos.produtos[id_produto_imposto].base_difal
+            produto_item.valor_difal = impostos.produtos[id_produto_imposto].valor_difal
+            produto_item.regra_icms = impostos.produtos[id_produto_imposto].regra_icms
+            produto_item.aliquota_icms = impostos.produtos[id_produto_imposto].aliquota_icms
+            produto_item.incidencia_icms = impostos.produtos[id_produto_imposto].incidencia_icms
+            produto_item.base_icms = impostos.produtos[id_produto_imposto].base_icms
+            produto_item.valor_icms = impostos.produtos[id_produto_imposto].valor_icms
+            produto_item.cst_icms = impostos.produtos[id_produto_imposto].cst_icms
+            produto_item.aliquota_icms_subtracao = impostos.produtos[id_produto_imposto].aliquota_icms_subtracao
+            produto_item.incidencia_icms_subtracao = impostos.produtos[id_produto_imposto].incidencia_icms_subtracao
+            produto_item.aliquota_icmsst = impostos.produtos[id_produto_imposto].aliquota_icmsst
+            produto_item.incidencia_icmsst = impostos.produtos[id_produto_imposto].incidencia_icmsst
+            produto_item.margem_icmsst = impostos.produtos[id_produto_imposto].margem_icmsst
+            produto_item.pauta_icmsst = impostos.produtos[id_produto_imposto].pauta_icmsst
+            produto_item.base_icmsst = impostos.produtos[id_produto_imposto].base_icmsst
+            produto_item.valor_icmsst = impostos.produtos[id_produto_imposto].valor_icmsst
+            produto_item.regra_ipi = impostos.produtos[id_produto_imposto].regra_ipi
+            produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi
+            produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi
+            produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi
+            produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp
+            produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp
+            produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp
+            produto_item.valor_fcp = impostos.produtos[id_produto_imposto].valor_fcp
+            produto_item.valor_recolhimento = impostos.produtos[id_produto_imposto].valor_recolhimento
+            
+        }
+        
+        produtos.push(produto_item)
 
         total_produtos += prod_total[i].value.replace(',','.')
     }
@@ -1353,6 +1496,7 @@ async function Salvar(){
 
         if(result.codigo){
             location.href = '/sales'
+            //alert('Salvo')
         }else{
             console.log(result)
             alert('Erro')
@@ -1513,6 +1657,9 @@ $(document).ready(function() {
             $('#inss').attr('readonly','readonly');
         }
     })
+
+    
+    Impostos()
 
     ProdutoTotais()
     ServicoTotais()

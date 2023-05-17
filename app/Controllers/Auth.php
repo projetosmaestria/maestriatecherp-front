@@ -60,12 +60,8 @@ class Auth extends BaseController
                 'logged_in' => true,
                 'user_data' => [
                     'id' => $body->usuario->codigo,
-                    //'id' => 1,
                     'nome' => $body->usuario->apelido,
-                    //'nome' => 'Teste',
-                    //'marcas' => $body->marcas,
                     'marcas' => [],
-                    //'fornecedores' => $body->fornecedores
                     'fornecedores' => []
                 ]
             ];

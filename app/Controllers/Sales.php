@@ -322,7 +322,7 @@ class Sales extends BaseController
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
         $params = [];
-        
+
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
@@ -330,10 +330,11 @@ class Sales extends BaseController
         $body = $response->getBody();
         
         $body = json_decode($body);
-        
         $this->context['venda'] = $body;
         $this->context['baseURI'] = curl_opts()['baseURI'];
+        
         //exit(var_dump($body));
+
         return view('sales/budget', $this->context);
     }
 

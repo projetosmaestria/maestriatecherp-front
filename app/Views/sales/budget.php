@@ -32,13 +32,13 @@
                             
                             <div class="card-body">
                                 <form id="desc-form" class="needs-validation" onSubmit="return false" novalidate>
-                                
-                                    <input type="hidden" id="decimal_prod_unit" value="<?=(isset($venda))?$venda->filial->decimal_prod_unit:'2'?>">
-                                    <input type="hidden" id="decimal_prod_qtde" value="<?=(isset($venda))?$venda->filial->decimal_prod_qtde:'1'?>">
-                                    <input type="hidden" id="decimal_prod_unit_compras" value="<?=(isset($venda))?$venda->filial->decimal_prod_unit_compras:'2'?>">
-                                    <input type="hidden" id="decimal_prod_qtde_compras" value="<?=(isset($venda))?$venda->filial->decimal_prod_qtde_compras:'1'?>">
-                                    <input type="hidden" id="decimal_prod_unit_vendas" value="<?=(isset($venda))?$venda->filial->decimal_prod_unit_vendas:'2'?>">
-                                    <input type="hidden" id="decimal_prod_qtde_vendas" value="<?=(isset($venda))?$venda->filial->decimal_prod_qtde_vendas:'1'?>">
+                                    
+                                    <input type="hidden" id="decimal_prod_unit" value="<?=(isset($venda) && isset($venda->filial))?$venda->filial->decimal_prod_unit:'2'?>">
+                                    <input type="hidden" id="decimal_prod_qtde" value="<?=(isset($venda) && isset($venda->filial))?$venda->filial->decimal_prod_qtde:'1'?>">
+                                    <input type="hidden" id="decimal_prod_unit_compras" value="<?=(isset($venda) && isset($venda->filial))?$venda->filial->decimal_prod_unit_compras:'2'?>">
+                                    <input type="hidden" id="decimal_prod_qtde_compras" value="<?=(isset($venda) && isset($venda->filial))?$venda->filial->decimal_prod_qtde_compras:'1'?>">
+                                    <input type="hidden" id="decimal_prod_unit_vendas" value="<?=(isset($venda) && isset($venda->filial))?$venda->filial->decimal_prod_unit_vendas:'2'?>">
+                                    <input type="hidden" id="decimal_prod_qtde_vendas" value="<?=(isset($venda) && isset($venda->filial))?$venda->filial->decimal_prod_qtde_vendas:'1'?>">
                                     
                                     <div class="row">
                                         <div class="col-sm-2">
@@ -342,12 +342,12 @@
                                                                 <?=$produto->codigo?>
                                                             </td>
                                                             <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
-                                                            <td><?=number_format($produto->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
+                                                            <td><?=number_format($produto->quantidade, isset($venda->filial)?$venda->filial->decimal_prod_qtde_vendas:2,",",".")?></td>
                                                             <td><?=$produto->unidade?></td>
-                                                            <td><?=number_format($produto->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($produto->unitario, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
                                                             <td></td>
-                                                            <td><?=number_format($produto->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td><?=number_format($produto->total_liq, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($produto->desconto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
+                                                            <td><?=number_format($produto->total_liq, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
                                                             <td>
                                                                 <a href='javascript:void(0)' class='text-danger a_produto'>
                                                                     <i id="<?=$produto->produto->codigo?>" class='fas fa-trash'></i>
@@ -365,7 +365,7 @@
 
                                         </div>
                                     </div>
-
+                                    
                                     <!-- Tabela Serviços -->
                                     <div class="card card-default">
                                         <div class="card-header">
@@ -401,11 +401,11 @@
                                                                 <?=$servico->codigo?>
                                                             </td>
                                                             <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
-                                                            <td><?=number_format($servico->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
-                                                            <td><?=number_format($servico->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->quantidade, isset($venda->filial)?$venda->filial->decimal_prod_qtde_vendas:2,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
                                                             <td></td>
-                                                            <td><?=number_format($servico->desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            <td><?=number_format($servico->desconto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
+                                                            <td><?=number_format($servico->unitario-$servico->desconto*$servico->quantidade, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
                                                             <td>
                                                                 <a href='javascript:void(0)' class='text-danger a_produto'>
                                                                     <i id="<?=$servico->servico->codigo?>" class='fas fa-trash'></i>
@@ -421,7 +421,7 @@
                                             </button>
                                         </div>
                                     </div>
-
+                                    
                                     <!-- Collapse Observações -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
@@ -445,7 +445,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
+
                                                     <!-- Indicador de presença -->
                                                     <div class="row">
                                                         <div class="col-sm-4">
@@ -533,6 +533,8 @@
                                             <div id="collapseFrete" class="panel-collapse collapse card-body">
                                                 <div class="panel-body">
                                                     <div class="row">
+                                                        
+                                                    
                                                         <!-- Modalidade de frete -->
                                                         <div class="col-sm-6">
                                                             <div class="row">
@@ -585,13 +587,13 @@
                                                                         <div class="col-sm-6">
                                                                             <div class="form-group has-error">
                                                                                 <label for="quantidade">Quantidade</label>
-                                                                                <input type="text" class="form-control decimalQtdeVendas" id="quantidade" value="<?=isset($venda)?number_format($venda->quantidade, $venda->filial->decimal_prod_qtde_vendas,",","."):''?>">
+                                                                                <input type="text" class="form-control decimalQtdeVendas" id="quantidade" value="<?=isset($venda)?number_format($venda->quantidade, isset($venda->filial)?$venda->filial->decimal_prod_qtde_vendas:2,",","."):''?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-6">
                                                                             <div class="form-group has-error">
                                                                                 <label for="quantidade_fiscal">Qtd/fiscal</label>
-                                                                                <input type="text" class="form-control decimalQtdeVendas" id="quantidade_fiscal" value="<?=isset($venda)?number_format($venda->quantidade_fiscal, $venda->filial->decimal_prod_qtde_vendas,",","."):''?>">
+                                                                                <input type="text" class="form-control decimalQtdeVendas" id="quantidade_fiscal" value="<?=isset($venda)?number_format($venda->quantidade_fiscal, isset($venda->filial)?$venda->filial->decimal_prod_qtde_vendas:2,",","."):''?>">
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -624,13 +626,13 @@
                                                                 <div class="col-sm-6">
                                                                     <div class="form-group has-error">
                                                                         <label for="valor_frete">Valor do frete</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas frete_seguro" value="<?=isset($venda)?number_format($venda->valor_frete, $venda->filial->decimal_prod_unit_vendas,",","."):''?>" id="valor_frete">
+                                                                        <input type="text" class="form-control decimalUnitVendas frete_seguro" value="<?=isset($venda)?number_format($venda->valor_frete, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",","."):''?>" id="valor_frete">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <div class="form-group has-error">
                                                                         <label for="valor_seguro">Valor do seguro</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas frete_seguro" value="<?=isset($venda)?number_format($venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",","."):''?>" id="valor_seguro">
+                                                                        <input type="text" class="form-control decimalUnitVendas frete_seguro" value="<?=isset($venda)?number_format($venda->valor_seguro, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",","."):''?>" id="valor_seguro">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -678,12 +680,13 @@
                                                                 </tbody>
                                                             </table>
                                                         </div>
+                                                        
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-
+                                    
                                     <!-- collapse Totais -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
@@ -704,7 +707,6 @@
                                                             </div>
                                                         </div>
                                                         <div id="dvTributos" class="card-body" <?= (!isset($venda) || $venda->tributos != 'S') ? "style='display:none'" : '' ?>>
-                                                            
                                                             <!-- Tributos Federais -->
                                                             <div class="card">
                                                                 <div class="card-header">
@@ -715,13 +717,13 @@
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="base_ipi">Base de IPI</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_ipi" value="<?= (isset($venda)) ? number_format($venda->base_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_ipi" value="<?= (isset($venda)) ? number_format($venda->base_ipi, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="total_ipi">Valor de IPI</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="total_ipi" value="<?= (isset($venda)) ? number_format($venda->total_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="total_ipi" value="<?= (isset($venda)) ? number_format($venda->total_ipi, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
@@ -730,7 +732,7 @@
                                                                                     <input class="form-check-input" type="checkbox" id="subtr_irff" <?= (isset($venda) && $venda->subtr_irff == 'S') ? 'checked' : '' ?>>
                                                                                     <label for="subtr_irff" class="form-check-label mb-2">Total de IRRF</label>
                                                                                 </div>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="irrf" value="<?= (isset($venda)) ? number_format($venda->irrf, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>" <?= (!isset($venda) || $venda->subtr_irff == 'N') ? 'readonly' : '' ?>>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="irrf" value="<?= (isset($venda)) ? number_format($venda->irrf, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>" <?= (!isset($venda) || $venda->subtr_irff == 'N') ? 'readonly' : '' ?>>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
@@ -739,7 +741,7 @@
                                                                                     <input class="form-check-input" type="checkbox" id="subtr_inss" <?= (isset($venda) && $venda->subtr_inss == 'S') ? 'checked' : '' ?>>
                                                                                     <label for="subtr_inss" class="form-check-label mb-2">Total de INSS</label>
                                                                                 </div>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="inss" value="<?= (isset($venda)) ? number_format($venda->inss, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>"  <?= (!isset($venda) || $venda->subtr_inss == 'N') ? 'readonly' : '' ?>> 
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="inss" value="<?= (isset($venda)) ? number_format($venda->inss, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>"  <?= (!isset($venda) || $venda->subtr_inss == 'N') ? 'readonly' : '' ?>> 
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -747,19 +749,19 @@
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="confins_dest">Valor de CONFINS</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="confins_dest" value="<?= (isset($venda)) ? number_format($venda->confins_dest, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="confins_dest" value="<?= (isset($venda)) ? number_format($venda->confins_dest, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="pis_dest">Valor de PIS/PASEP</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="pis_dest" value="<?= (isset($venda)) ? number_format($venda->pis_dest, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="pis_dest" value="<?= (isset($venda)) ? number_format($venda->pis_dest, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="csll_dest">Total de CSLL</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="csll_dest" value="<?= (isset($venda)) ? number_format($venda->csll_dest, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="csll_dest" value="<?= (isset($venda)) ? number_format($venda->csll_dest, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -774,26 +776,26 @@
                                                                     <div class="row">
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
-                                                                                <label for="base_icms_sub">Base de ICMS</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_icms_sub" value="<?= (isset($venda)) ? number_format($venda->base_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <label for="base_icms">Base de ICMS</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_icms" value="<?= (isset($venda)) ? number_format(0, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
-                                                                                <label for="valor_icms_sub">Valor de ICMS</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_sub" value="<?= (isset($venda)) ? number_format($venda->valor_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <label for="valor_icms">Valor de ICMS</label>
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms" value="<?= (isset($venda)) ? number_format(0, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="valor_icms_sub">Valor de ICMS/ST</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_sub" value="<?= (isset($venda)) ? number_format($venda->valor_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_sub" value="<?= (isset($venda)) ? number_format($venda->valor_icms_sub, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="base_icms_sub">Base de ICMS/ST</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_icms_sub" value="<?= (isset($venda)) ? number_format($venda->base_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_icms_sub" value="<?= (isset($venda)) ? number_format($venda->base_icms_sub, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -801,19 +803,19 @@
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="valor_icms_rec">Valor de ICMS/Recolhimento</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_rec" value="<?= (isset($venda)) ? number_format($venda->valor_icms_rec, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_icms_rec" value="<?= (isset($venda)) ? number_format($venda->valor_icms_rec, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="base_fcp">Base de FCP</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_fcp" value="<?= (isset($venda)) ? number_format($venda->base_fcp, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_fcp" value="<?= (isset($venda)) ? number_format($venda->base_fcp, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="valor_fcp">FCP</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_fcp" value="<?= (isset($venda)) ? number_format($venda->valor_fcp, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="valor_fcp" value="<?= (isset($venda)) ? number_format($venda->valor_fcp, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
@@ -835,28 +837,27 @@
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="base_issqn">Base de cálculo ISSQN</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_issqn" value="<?= (isset($venda)) ? number_format($venda->base_issqn, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="base_issqn" value="<?= (isset($venda)) ? number_format($venda->base_issqn, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="issqn">Total de ISSQN</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="issqn" value="<?= (isset($venda)) ? number_format($venda->issqn, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="issqn" value="<?= (isset($venda)) ? number_format($venda->issqn, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-3">
                                                                             <div class="form-group has-error">
                                                                                 <label for="issqn_retido">Total de ISSQN retido</label>
-                                                                                <input type="text" class="form-control decimalUnitVendas" id="issqn_retido" value="<?= (isset($venda)) ? number_format($venda->issqn_retido, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                                <input type="text" class="form-control decimalUnitVendas" id="issqn_retido" value="<?= (isset($venda)) ? number_format($venda->issqn_retido, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            
                                                         </div>
                                                     </div>
-
+                                                    
                                                     <!-- Despesas -->
                                                     <div class="card">
                                                         <div class="card-header">
@@ -867,13 +868,13 @@
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="frete_seguro">Frete + Seguro</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="frete_seguro" value="<?= (isset($venda)) ? number_format($venda->valor_frete+$venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="frete_seguro" value="<?= (isset($venda)) ? number_format($venda->valor_frete+$venda->valor_seguro, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="outras_despesas">Outras despesas</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="outras_despesas" value="<?= (isset($venda)) ? number_format($venda->outras_despesas, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="outras_despesas" value="<?= (isset($venda)) ? number_format($venda->outras_despesas, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -895,19 +896,19 @@
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="total_produtos">Total bruto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_produtos" value="<?= (isset($venda)) ? number_format($venda->total_produtos, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>" readonly>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_produtos" value="<?= (isset($venda)) ? number_format($venda->total_produtos, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>" readonly>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="per_desconto_produto">% desconto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_produto" value="<?= (isset($venda)) ? number_format($venda->per_desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_produto" value="<?= (isset($venda)) ? number_format($venda->per_desconto_produto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="desconto_produto">Total de desconto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="desconto_produto" value="<?= (isset($venda)) ? number_format($venda->desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="desconto_produto" value="<?= (isset($venda)) ? number_format($venda->desconto_produto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -929,19 +930,19 @@
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="total_servico">Total bruto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_servico" value="<?= (isset($venda)) ? number_format($venda->total_servico, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>" readonly>
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_servico" value="<?= (isset($venda)) ? number_format($venda->total_servico, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>" readonly>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="per_desconto_servico">% desconto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_servico" value="<?= (isset($venda)) ? number_format($venda->per_desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_servico" value="<?= (isset($venda)) ? number_format($venda->per_desconto_servico, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="desconto_servico">Total de desconto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="desconto_servico" value="<?= (isset($venda)) ? number_format($venda->desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="desconto_servico" value="<?= (isset($venda)) ? number_format($venda->desconto_servico, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -957,24 +958,23 @@
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="adic_financeiro">Adicional financeiro</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="adic_financeiro" value="<?= (isset($venda)) ? number_format($venda->adic_financeiro, $venda->filial->decimal_prod_unit_vendas,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="adic_financeiro" value="<?= (isset($venda)) ? number_format($venda->adic_financeiro, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="total_geral">Total de orçamento</label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_geral" value="<?=isset($venda) ? number_format($venda->total_geral, $venda->filial->decimal_prod_unit_vendas,',','.') : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="total_geral" value="<?=isset($venda) ? number_format($venda->total_geral, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,',','.') : '0,00' ?>">
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-
+                                    
                                     <button type="button" id="salvar_btn" class="btn btn-primary">Salvar</button>
                                 </form>
                             </div>
@@ -991,8 +991,7 @@
             <!-- /.container-fluid -->
         </div>
         <!-- /.container -->
-    
-
+     
 <!-- Empresas -->
 <div class="modal fade" id="modal-empresa" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">

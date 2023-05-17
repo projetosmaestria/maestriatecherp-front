@@ -4,7 +4,8 @@ const api_url = 'http://187.62.13.143:3000';
 let headers = {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
-    'token-api-sax': "4HYoeuqMI2HVuSseV6qxOf46l.ZLcnaifZaJNbjYMuPrGeN6u2R",
+    //'token-api-sax': "4HYoeuqMI2HVuSseV6qxOf46l.ZLcnaifZaJNbjYMuPrGeN6u2R",
+    'token-api-sax': "gEXnkNZ8PeF1V6xZkbaQZDLKz.kSEze1WkcvJitimNhDuJ4uadu",
     'x-access-token': localStorage.getItem("x-access-token"),
     'Access-Control-Allow-Origin': '*',
     "Access-Control-Allow-Headers": "Origin, X-Request-Width, Content-Type, Accept"
