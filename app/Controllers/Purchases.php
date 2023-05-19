@@ -49,8 +49,8 @@ class Purchases extends BaseController
 
     public function index()
     {
-        $this->context['situacoes'] = get_situacoes_pedido_sem_ea();
-        return view('purchases/index', $this->context);
+        //$this->context['situacoes'] = get_situacoes_pedido_sem_ea();
+        return view('purchase/index', $this->context);
     }
 
     public function api_get() {

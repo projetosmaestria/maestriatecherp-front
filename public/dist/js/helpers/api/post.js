@@ -16,7 +16,8 @@ async function api_post(endpoint, body) {
       return `HTTP error: ${response.status}`;
     }
   } catch (err) {
-    console.error(err);
+    throw new err
+    //console.error(err);
   } finally {
     hideSpinner();
   }

@@ -58,6 +58,7 @@
 	      </li>
 	    </ul>
 	  </li>
+
 	  <?php
 	  	$menu_open = false;
 	  	if($controller == "\App\Controllers\General\Order_types" || 
@@ -306,11 +307,12 @@
 	      	</li>
 	    </ul>
 	  </li>-->
-
+	
 	  <?php
 	  	$menu_open = false;
 	  	if($controller == "\App\Controllers\Purchase\Departaments" ||
-	  		$controller == "\App\Controllers\Purchase\Sectors")
+	  		$controller == "\App\Controllers\Purchase\Sectors" || 
+			  $controller == "\App\Controllers\Purchases"){
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -336,14 +338,15 @@
 	      </li>
 	    </ul>
 	  </li>
-
+	  <?php } ?>
 	  <?php
 	  	$menu_open = false;
 	  	if($controller == "\App\Controllers\Financial\Costs_center" ||
 	  		$controller == "\App\Controllers\Financial\Financial_plan" ||
 	  		$controller == "\App\Controllers\Financial\Payment_form" ||
 	  		$controller == "\App\Controllers\Financial\Receipt_type" ||
-	  		$controller == "\App\Controllers\Financial\Banks")
+	  		$controller == "\App\Controllers\Financial\Banks" ||
+			$controller == "\App\Controllers\Financial"){
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -395,10 +398,10 @@
 	      </li>
 	    </ul>
 	  </li>
-
+	  <?php } ?>
 	  <?php
 	  	$menu_open = false;
-	  	if($controller == "\App\Controllers\Param\Companies")
+	  	if($controller == "\App\Controllers\Param\Companies"){
 	  		$menu_open = true;
 	  ?>
 	  <li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -418,7 +421,7 @@
 	      </li>
 	    </ul>
 	  </li>
-
+	  <?php } ?>
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->

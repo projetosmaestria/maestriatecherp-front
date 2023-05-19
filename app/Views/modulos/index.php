@@ -435,44 +435,44 @@
                                 <img src="/login2/images/icons/icone2-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Compra e Estoque
                             </a>  
 
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded " onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone3-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone3-50x50-branco.png');">
+                            <a href="/financial" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded " onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone3-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone3-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone3-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Financeiro
                             </a>
                                                                                        
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone4-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone4-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone4-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone4-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone4-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Contábil e Escrita 
                             </a>
                         </div>
 
                         <div class="list-group col-xl-4 col-lg-6">
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone6-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone6-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone6-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone6-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone6-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Pedagogia
                             </a>
 
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone7-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone7-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone7-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone7-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone7-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">CRM e BI
                             </a>
                                                                                 
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone8-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone8-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone8-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone8-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone8-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Gerenciamento de Projeto
                             </a>
 
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone9-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone9-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone9-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone9-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone9-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Imobiliária
                             </a>
                         </div>
 
                         <div class="list-group col-xl-4 col-lg-6">
                             
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone5-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone5-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone5-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone5-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone5-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">PPCP
                             </a>
                                                                               
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone10-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone10-50x50-branco.png');">
+                            <a href="/dashboard" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone10-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone10-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone10-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Editora
                             </a>
                                                                                
-                            <a href="#" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone11-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone11-50x50-branco.png');">
+                            <a href="/param/companies" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone11-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone11-50x50-branco.png');">
                                 <img src="/login2/images/icons/icone11-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Parâmetros e Configurações
                             </a>
                         </div>

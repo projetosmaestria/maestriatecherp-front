@@ -349,10 +349,14 @@
                                                             <td><?=number_format($produto->desconto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
                                                             <td><?=number_format($produto->total_liq, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></td>
                                                             <td>
-                                                                <a href='javascript:void(0)' class='text-danger a_produto'>
-                                                                    <i id="<?=$produto->produto->codigo?>" class='fas fa-trash'></i>
-                                                                </a>
-                                                                <!-- onclick='produtoRemove("<?=$produto->codigo?>")' -->
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                                                                        <span class="sr-only">Toggle Dropdown</span>
+                                                                    </button>
+                                                                    <div class="dropdown-menu" role="menu">
+                                                                        <a class="dropdown-item a_produto text-danger" href="javascript:void(0)">Excluir</a>
+                                                                    </div>
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     <?php }} ?>
@@ -975,6 +979,71 @@
                                         </div>
                                     </div>
                                     
+                                    <!-- Collapse Parcelas -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseParcelas">Parcelas</a></h4>
+                                            </div>
+                                            <div id="collapseParcelas" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    <div class="row mb-4">
+                                                        <div class="col-sm-6">
+                                                            <label for="forma_pagamento_id">Forma de pagamento</label>
+
+                                                            <div class="row">
+                                                                <div class="col-sm-2">
+                                                                    <div class="input-group">
+                                                                        <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="<?= /*(isset($venda->forma_pagamento)) ? $venda->forma_pagamento->codigo : */'' ?>">
+                                                                        <div id="forma_pagamento_spin" class="input-group-append" style="display:none">
+                                                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-sm-10">
+                                                                    <div class="input-group">
+                                                                        <span class="form-control span_input" id="forma_pagamento"><?= /*(isset($venda->forma_pagamento)) ? $venda->forma_pagamento->descricao : */'' ?></span>
+                                                                        <div class="input-group-append">
+                                                                            <button type="button" id="forma_pagamento_btn" class="btn btn-default">
+                                                                                <i class="fa fa-search"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <p id="forma_pagamento_p" class="text-danger"></p>
+                                                        </div>
+                                                    </div>
+
+                                                    <table class="table table-sm table-bordered table-striped">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Parcela</th>
+                                                                <th>Valor</th>
+                                                                <th>Vencimento</th>
+                                                                <th>Dia</th>
+                                                                <th>Prazo</th>
+                                                                <th>Tipo de recebimento</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tb_parcelas">
+                                                        <tr>
+                                                            <td><input type=hidden class="parcelas_id">'+(i+1)+'</td>
+                                                            <td><input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas"></td>
+                                                            <td><input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm" value='+FormatarData(data)+'></td>
+                                                            <td><span id=parcela_semana_'+i+'>'+semana[data.getDay()]+'</span></td>
+                                                            <td><span id=parcela_span_'+i+'>'+PrazoParcela(data)+'</span></td>
+                                                            <td>
+                                                                <select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm'></select>
+                                                            </td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
                                     <button type="button" id="salvar_btn" class="btn btn-primary">Salvar</button>
                                 </form>
                             </div>
@@ -1313,7 +1382,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Ok</button>
+                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
             </div>
         </div>
     </div>
@@ -1526,6 +1595,39 @@
                             <th>Código</th>
                             <th>Razão social</th>
                             <th>Nome fantasía</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forma de pagamento -->
+<div class="modal fade" id="modal-forma_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Forma de pagamento</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-forma_pagamento" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                            <th>Prazo médio</th>
+                            <th>Acréscimo</th>
+                            <th>Desconto</th>
+                            <th>Desc. máximo</th>
                         </tr>
                     </thead>
                     <tbody>

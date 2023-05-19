@@ -48,7 +48,7 @@ function get_params_modal(id) {
                         texto: data.search.value,
                         situacao: 'A'
                   };
-
+                  
                   api_get('/empresa/', params_get).then(response => {
                         const objs = [];
                         
@@ -145,11 +145,11 @@ function get_params_list() {
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(), 
-                        ativo : $("select[name=ativo]").val(), 
+                        ativo : $("select[name=ativo]").val()=='A'?'S':$("select[name=ativo]").val()=='I'?'N':'', 
                         data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
                         data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
-
+                  
                   api_get('/empresa/', params_get).then(response => {
                         const objs = [];
                         
@@ -179,7 +179,7 @@ function get_params_list() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        console.log(json_data);
+                        
                         callback(json_data);
                   })
             }
@@ -252,7 +252,6 @@ function datatable_html(is_modal = false) {
 
 
 function datatable(is_modal = false, id = "#datatable") {
-
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
             var params = get_params_list();

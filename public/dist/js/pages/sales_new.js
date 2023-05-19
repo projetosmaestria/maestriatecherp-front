@@ -8,6 +8,8 @@ import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtFornecedor } from "../general/providers/utils/datatable.js";
+import { datatable as dtFormaPagamento } from "../financial/payment_form/utils/datatable.js";
+
 
 function Decimal(valor, decimal = 2){
     valor += ''
@@ -423,7 +425,7 @@ function getTabPrecoProduto() {
 
 function SetTabPrecoProduto(data){
     $("#m_tabela").val(data[0].innerText);
-    $("#tabela_ref").val(data[1].innerText);
+    $("#tabela_ref").text(data[1].innerText);
     $("#modal-tabela_precos").modal( "hide" );
 }
 
@@ -551,7 +553,6 @@ function GetInterPagamento() {
     });
 }
 
-
 function GetTransportadoraId(){
     $('#transportadora_spin').show()
 
@@ -639,6 +640,127 @@ function GetTransportadora() {
     });
 }
 
+function GetFormaPagamentoId(){
+    $('#forma_pagamento_spin').show()
+    if($('#forma_pagamento_id').val() != ''){
+        api_get('/forma_pagamento/'+$('#forma_pagamento_id').val(), {}).then(response => {
+            $('#forma_pagamento_spin').hide()
+            
+            if(response != null){
+                $('#forma_pagamento').text(response.descricao);
+                $('#forma_pagamento_p').text('')
+
+                SetParcelas(response.descricao)
+            }else{
+                $('#forma_pagamento_id').val('')
+                $('#forma_pagamento').text('')
+                $('#forma_pagamento_p').text('Forma de pagamento não encontrado')
+                SetParcelas('')
+            }
+        })
+    }else{
+        $('#forma_pagamento').text('')
+    }
+    $('#forma_pagamento_spin').hide()
+}
+
+function GetFormaPagamento() {
+    $( "#modal-forma_pagamento" ).modal( "show" );
+
+    $('#datatable-forma_pagamento').DataTable().destroy();
+    dtFormaPagamento(true, "#datatable-forma_pagamento");
+    
+    $('#datatable-forma_pagamento tbody').on('click', 'tr', function () {
+        $("#forma_pagamento_id").val(this.childNodes[0].innerText);
+        $("#forma_pagamento").text(this.childNodes[1].innerText);
+        $( "#modal-forma_pagamento" ).modal( "hide" );
+
+        SetParcelas(this.childNodes[1].innerText)
+    });
+}
+
+function FormatarData(data){
+    const yyyy = data.getFullYear();
+    let mm = data.getMonth() + 1; // Months start at 0!
+    let dd = data.getDate()
+
+    if (dd < 10) dd = '0' + dd;
+    if (mm < 10) mm = '0' + mm;
+
+    //return dd + '/' + mm + '/' + yyyy;
+    return [yyyy,mm,dd].join('-')
+}
+
+function PrazoParcela(data, id){
+    let prazo = Math.round((data - new Date()) / (1000 * 60 * 60 * 24))
+    let valor = prazo < 0 ? 0 : prazo
+    $('#parcela_span_'+id).text(valor)
+    $('#parcela_semana_'+id).text(semana[data.getDay()])
+    return valor
+}
+
+let semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado']
+async function SetParcelas(parcelas){
+    $('#tb_parcelas').html('')
+    
+    let strct = parcelas.split(' ')[0].split('/')
+    if(strct != 'DIAS'){
+        let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val() })
+
+        for(let i = 0; i < strct.length; i++){
+            let select = "<select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm'>"
+            for(let x = 0; x < tipo_recebimento.data.length; x++){
+                select += "<option value='"+tipo_recebimento.data[x].codigo+"'>"+tipo_recebimento.data[x].nome+"</option>"
+            }
+            select += "</select>"
+
+            let data = new Date()
+            if(strct[i] != 'ENTRADA'){
+                data = new Date(Date.now() + strct[i] * 24*60*60*1000)
+            }
+
+            let tr = $('<tr>')
+            tr.append('<td><input type=hidden class="parcelas_id">'+(i+1)+'</td>')
+            tr.append('<td><input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas"></td>')
+            tr.append('<td><input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm" value='+FormatarData(data)+'></td>')
+            tr.append('<td><span id=parcela_semana_'+i+'>'+semana[data.getDay()]+'</span></td>')
+            tr.append('<td><span id=parcela_span_'+i+'>'+PrazoParcela(data)+'</span></td>')
+            tr.append('<td>'+select+'</td>')
+
+            $('#tb_parcelas').append(tr)
+
+            
+            $('#parcela_vencimento_'+i).on('change',(e)=>{
+                PrazoParcela(new Date(e.currentTarget.value), i)
+            })
+            $('#valor_parcela_'+i).on('change',()=>{
+                CalculaValorParcelas(i)
+            })
+        }
+    }
+
+    CalculaValorParcelas()
+}
+
+function CalculaValorParcelas(start = 0){
+    let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
+
+    if(strct != 'DIAS'){
+        let total = $('#total_geral').val().replace('.','').replace(',','.')
+        
+        for(let i = 0; i < strct.length; i++){
+            let valor = parseFloat(total)/(strct.length-i)
+
+            if($('#valor_parcela_'+i).val() == '' || i > start){
+                $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+                total -= valor
+            }else{
+                total -= $('#valor_parcela_'+i).val().replace('.','').replace(',','.')
+            }
+        }
+    }
+}
+
 
 // Produto
 function modalProduto(){
@@ -693,12 +815,15 @@ function modalProdutoSalvar(){
                 td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
                 td.append($("<input type='hidden' class='produtos_desc'>").val(desconto.replace('.','').replace(',','.')))
                 td.append($("<input type='hidden' class='produtos_total'>").val(total.replace('.','').replace(',','.')))
-                
-                let btnRemove = $("<a href='javascript:void(0)'>")
-                //let btnRemove = $("<a href='javascript:void(0)' onclick='produtoRemove(\""+response.codigo+"\")'>")
-                btnRemove.addClass("text-danger")
-                btnRemove.addClass("a_produto")
-                btnRemove.html($("<i class='fas fa-trash' id='"+response.codigo+"'>"))
+
+                let html = '<div class="btn-group">'
+                html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
+                html += '        <span class="sr-only">Toggle Dropdown</span>'
+                html += '    </button>'
+                html += '    <div class="dropdown-menu" role="menu">'
+                html += '        <a class="dropdown-item a_produto text-danger" href="javascript:void(0)"><i class="fas fa-trash" id="'+response.codigo+'"> Excluir</button>'
+                html += '    </div>'
+                html += '</div>'
 
                 tr.append(td)
                 tr.append($('<td>').text(response.descricao))
@@ -708,11 +833,13 @@ function modalProdutoSalvar(){
                 tr.append($('<td>').text(per_desc))
                 tr.append($('<td>').text(desconto))
                 tr.append($('<td>').text(total))
-                tr.append($('<td>').append(btnRemove))
+                tr.append($('<td>').append(html))
 
                 $('#datatable-produtos').append(tr)
                 
-                $('#modal-produto').modal('hide')
+                //$('#modal-produto').modal('hide')
+                modalProduto()
+
                 ProdutoTotais()
                 Impostos()
             }
@@ -1148,65 +1275,83 @@ function SomaFreteSeguro(){
 }
 
 async function getImpostos(){
-    let prod_id = $('.produtos_id')
-    let prod_seq = $('.produtos_seq')
-    let prod_qtd = $('.produtos_qtd')
-    let prod_preco = $('.produtos_preco')
-    let prod_desc = $('.produtos_desc')
-    let prod_total = $('.produtos_total')
+    try{
+        let prod_id = $('.produtos_id')
+        let prod_seq = $('.produtos_seq')
+        let prod_qtd = $('.produtos_qtd')
+        let prod_preco = $('.produtos_preco')
+        let prod_desc = $('.produtos_desc')
+        let prod_total = $('.produtos_total')
 
-    let produtos = []
-    for(let i = 0; i < prod_id.length; i++){
-        produtos.push({
-            sequencia: prod_seq[i].value,
-            produto_id: prod_id[i].value,
-            quantidade: prod_qtd[i].value,
-            valor_unitario: prod_preco[i].value,
-            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
-            desconto: prod_desc[i].value,
-            outras_despesas: $('#outras_despesas').val().replace('.','').replace(',','.'),
-            valor_total_liquido: prod_total[i].value,
-            seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
-            lei_400_ipi : false,
-            incidencia_lei_400_ipi: 0,
-            fator_quantidade: 1
-        })
-    }
+        let produtos = []
+        for(let i = 0; i < prod_id.length; i++){
+            produtos.push({
+                sequencia: prod_seq[i].value,
+                produto_id: prod_id[i].value,
+                quantidade: prod_qtd[i].value,
+                valor_unitario: prod_preco[i].value,
+                valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
+                desconto: prod_desc[i].value,
+                outras_despesas: $('#outras_despesas').val().replace('.','').replace(',','.'),
+                valor_total_liquido: prod_total[i].value,
+                seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
+                lei_400_ipi : false,
+                incidencia_lei_400_ipi: 0,
+                fator_quantidade: 1
+            })
+        }
 
-    let pedido = {
-        filial_id: $('#filial_id').val(),
-        cliente_id: $('#cliente_id').val(),
-        produtos
-    }
+        let pedido = {
+            filial_id: $('#filial_id').val(),
+            cliente_id: $('#cliente_id').val(),
+            produtos
+        }
 
-    if($('#filial_id').val() != '' && $('#cliente_id').val() != ''){
-        return await api_post("/pedido/imposto", JSON.stringify(pedido))
-    }else{
-        return null
+        if($('#filial_id').val() != '' && $('#cliente_id').val() != ''){
+            return await api_post("/pedido/imposto", JSON.stringify(pedido))
+        }else{
+            return null
+        }
+    }catch(error){
+        throw new error
     }
-    
 }
 
 async function Impostos(){
-    let result = await getImpostos()
-    
-    if(result != null){
-        if(result.erro == undefined){
-            $('#base_ipi').val(getDecimal(result.base_ipi))
-            $('#total_ipi').val(getDecimal(result.valor_ipi))
-            $('#confins_dest').val(getDecimal(result.valor_cofins))
-            $('#pis_dest').val(getDecimal(result.valor_pis))
-            $('#base_icms_sub').val(getDecimal(result.base_icms))
-            $('#valor_icms_sub').val(getDecimal(result.valor_icms))
-            $('#base_icmsst').val(getDecimal(result.base_icmsst))
-            $('#valor_icmsst').val(getDecimal(result.valor_icmsst))
-            $('#valor_icms_rec').val(getDecimal(result.valor_recolhimento))
-            $('#base_fcp').val(getDecimal(result.base_fcp))
-            $('#valor_fcp').val(getDecimal(result.valor_fcp))
-            $('#valor_difal').val(getDecimal(result.valor_difal))
-        }else{
-            console.log(result)
+    try{
+        let result = await getImpostos()
+        
+        if(result != null){
+            if(result.erro == undefined){
+                $('#base_ipi').val(getDecimal(result.base_ipi))
+                $('#total_ipi').val(getDecimal(result.valor_ipi))
+                $('#confins_dest').val(getDecimal(result.valor_cofins))
+                $('#pis_dest').val(getDecimal(result.valor_pis))
+                $('#base_icms_sub').val(getDecimal(result.base_icms))
+                $('#valor_icms_sub').val(getDecimal(result.valor_icms))
+                $('#base_icmsst').val(getDecimal(result.base_icmsst))
+                $('#valor_icmsst').val(getDecimal(result.valor_icmsst))
+                $('#valor_icms_rec').val(getDecimal(result.valor_recolhimento))
+                $('#base_fcp').val(getDecimal(result.base_fcp))
+                $('#valor_fcp').val(getDecimal(result.valor_fcp))
+                $('#valor_difal').val(getDecimal(result.valor_difal))
+            }else{
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'Erro ao calcular os impostos!',
+                    confirmButtonColor: '#516480'
+                })
+                console.log(result)
+            }
         }
+    }catch(error){
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: 'Erro ao calcular os impostos!',
+            confirmButtonColor: '#516480'
+        })
     }
 }
 
@@ -1552,6 +1697,9 @@ $(document).ready(function() {
     $('#transportadora').on('click',()=>{ GetTransportadora() })
     $('#transportadora_btn').on('click',()=>{ GetTransportadora() })
     
+    $('#forma_pagamento_id').on('blur', ()=>{ GetFormaPagamentoId() })
+    $('#forma_pagamento').on('click',()=>{ GetFormaPagamento() })
+    $('#forma_pagamento_btn').on('click',()=>{ GetFormaPagamento() })
     
 
 
@@ -1636,6 +1784,7 @@ $(document).ready(function() {
 
     $('#tributos').on('change',()=>{
         if($('#tributos')[0].checked){
+            Impostos()
             $('#dvTributos').show();
         }else{
             $('#dvTributos').hide();
