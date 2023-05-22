@@ -691,28 +691,29 @@ function FormatarData(data){
     return [yyyy,mm,dd].join('-')
 }
 
+
+
+let semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado']
 function PrazoParcela(data, id){
-    let prazo = Math.round((data - new Date()) / (1000 * 60 * 60 * 24))
+    let dia = data.getDay()+1<=6?data.getDay()+1:0
+    $('#parcela_semana_'+id).text(semana[dia])
+
+    let agora = new Date()
+    agora.setDate(agora.getDate()-1)
+    let prazo = Math.round((data - agora) / (1000 * 60 * 60 * 24))
     let valor = prazo < 0 ? 0 : prazo
     $('#parcela_span_'+id).text(valor)
-    $('#parcela_semana_'+id).text(semana[data.getDay()])
+
     return valor
 }
 
-let semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado']
-async function SetParcelas(parcelas){
+function SetParcelas(parcelas){
     $('#tb_parcelas').html('')
     
     let strct = parcelas.split(' ')[0].split('/')
     if(strct != 'DIAS'){
-        let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val() })
-
         for(let i = 0; i < strct.length; i++){
-            let select = "<select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm'>"
-            for(let x = 0; x < tipo_recebimento.data.length; x++){
-                select += "<option value='"+tipo_recebimento.data[x].codigo+"'>"+tipo_recebimento.data[x].nome+"</option>"
-            }
-            select += "</select>"
+            let select = "<select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm parcelas_tipo_recebimento'></select>"
 
             let data = new Date()
             if(strct[i] != 'ENTRADA'){
@@ -720,26 +721,19 @@ async function SetParcelas(parcelas){
             }
 
             let tr = $('<tr>')
-            tr.append('<td><input type=hidden class="parcelas_id">'+(i+1)+'</td>')
-            tr.append('<td><input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas"></td>')
-            tr.append('<td><input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm" value='+FormatarData(data)+'></td>')
+            tr.append('<td><input type=hidden class="parcelas_seq" value='+(i+1)+'>'+(i+1)+'</td>')
+            tr.append('<td><input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas parcelas_valor"></td>')
+            tr.append('<td><input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm parcelas_vencimento" value='+FormatarData(data)+'></td>')
             tr.append('<td><span id=parcela_semana_'+i+'>'+semana[data.getDay()]+'</span></td>')
             tr.append('<td><span id=parcela_span_'+i+'>'+PrazoParcela(data)+'</span></td>')
             tr.append('<td>'+select+'</td>')
 
             $('#tb_parcelas').append(tr)
-
-            
-            $('#parcela_vencimento_'+i).on('change',(e)=>{
-                PrazoParcela(new Date(e.currentTarget.value), i)
-            })
-            $('#valor_parcela_'+i).on('change',()=>{
-                CalculaValorParcelas(i)
-            })
         }
     }
 
     CalculaValorParcelas()
+    ParcelasEventos()
 }
 
 function CalculaValorParcelas(start = 0){
@@ -758,6 +752,31 @@ function CalculaValorParcelas(start = 0){
                 total -= $('#valor_parcela_'+i).val().replace('.','').replace(',','.')
             }
         }
+    }
+}
+
+async function ParcelasEventos(){
+    let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val() })
+
+    let parcelas = $('.parcelas_seq')
+    for(let i = 0; i < parcelas.length; i++){
+        let select = ''
+        for(let x = 0; x < tipo_recebimento.data.length; x++){
+            let selected = ''
+            if(tipo_recebimento.data[x].codigo == $('#parcela_tp_receb_'+(i+1)).val()){
+                selected = ' selected'
+            }
+            select += "<option value='"+tipo_recebimento.data[x].codigo+"'"+selected+">"+tipo_recebimento.data[x].nome+"</option>"
+        }
+        $('#parcela_tipo_recebimento_'+i).html(select)
+
+
+        $('#parcela_vencimento_'+i).on('change',(e)=>{
+            PrazoParcela(new Date(e.currentTarget.value), i)
+        })
+        $('#valor_parcela_'+i).on('change',()=>{
+            CalculaValorParcelas(i)
+        })
     }
 }
 
@@ -1355,7 +1374,9 @@ async function Impostos(){
     }
 }
 
-async function Salvar(){
+
+
+function SalvarValidaCampos(){
     let erro = false
 
     $('.form-control').removeClass('is-invalid')
@@ -1412,6 +1433,11 @@ async function Salvar(){
         }
     }
 
+    return erro;
+}
+async function Salvar(){
+    let erro = SalvarValidaCampos()
+
     let prod_id = $('.produtos_id')
     let prod_seq = $('.produtos_seq')
     let prod_qtd = $('.produtos_qtd')
@@ -1444,7 +1470,7 @@ async function Salvar(){
             peso: 0
         }
 
-        if(impostos != null){
+        if(impostos != null && impostos.produtos != undefined){
             let id_produto_imposto = null
 
             for(let x = 0; x < impostos.produtos.length; x++){
@@ -1501,7 +1527,6 @@ async function Salvar(){
     }
 
 
-    
     let serv_id = $('.servicos_id')
     let serv_seq = $('.servicos_seq')
     let serv_qtd = $('.servicos_qtd')
@@ -1520,7 +1545,26 @@ async function Salvar(){
             complemento: ""
         })
     }
+
     
+    let parcelas_seq = $('.parcelas_seq')
+    let parcelas_valor = $('.parcelas_valor')
+    let parcelas_vencimento = $('.parcelas_vencimento')
+    let parcelas_tipo_recebimento = $('.parcelas_tipo_recebimento')
+
+    let parcelas = []
+    for(let i = 0; i < parcelas_seq.length; i++){
+        parcelas.push({
+            parcela: parcelas_seq[i].value,
+            valor: parcelas_valor[i].value.replace('.','').replace(',','.'),
+            vencimento: parcelas_vencimento[i].value,
+            tipo_receb: parcelas_tipo_recebimento[i].value,
+            ordem_fatur: 0,
+            faturado: 'N'
+        })
+    }
+
+       
     if(!erro){
         let pedido = {
             codigo: $('#codigo').val(),
@@ -1537,6 +1581,7 @@ async function Salvar(){
             centro_custo_id: $('#centro_custo_id').val(),
             tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             tabela_id: $('#tabela_id').val(),
+            forma_pagamento_id: $('#forma_pagamento_id').val(),
             lig_id_usuario: 1,
 
             // OBSERVAÇÕES
@@ -1603,23 +1648,12 @@ async function Salvar(){
             desconto_servico: $('#desconto_servico').val().replace('.','').replace(',','.'),
             adic_financeiro: $('#adic_financeiro').val().replace('.','').replace(',','.'),
             total_geral: $('#total_geral').val().replace('.','').replace(',','.'),
-
-            produtos,
-            servicos,
-            
-            // logradouro: "MARQUES DE SAO VICENTE",
-            // complemento: "Sala 2211 - Mercadocar",
-            // bairro: "VARZEA DA BARRA FUNDA",
-            // cidade: "SAO PAULO",
-            // estado: "SP",
-            // cep: "01139-003",
             situacao: "AI",
             data_cancelamento: null,
             
             destacar: "N",
             data_inicio_separacao: null,
             status: 0,
-            forma_pagamento: 4,
             peso_bruto: "65.80",
             peso_liquido: "65.80",
             data_pedido: "2023-02-22",
@@ -1629,6 +1663,11 @@ async function Salvar(){
             data_prazo_faturamento: "2023-02-26",
             ultima_atualizacao: "2023-02-22 12:39:46",
             data_atualizacao_integracao: "1899-12-30 00:00:00",
+
+
+            produtos,
+            servicos,
+            parcelas,
         }
         
         let result = null
@@ -1648,6 +1687,8 @@ async function Salvar(){
         }
     }
 }
+
+
 
 $(document).ready(function() {
     $('#filial_id').on('blur', ()=>{ GetEmpresaId() })
@@ -1812,6 +1853,8 @@ $(document).ready(function() {
 
     ProdutoTotais()
     ServicoTotais()
+
+    ParcelasEventos()
 
     $('#per_desconto_produto').on('change',()=>{
         let perc = $('#per_desconto_produto').val().replace(',','.')

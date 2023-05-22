@@ -334,7 +334,7 @@ class Sales extends BaseController
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
         //exit(var_dump($body));
-
+        
         return view('sales/budget', $this->context);
     }
 

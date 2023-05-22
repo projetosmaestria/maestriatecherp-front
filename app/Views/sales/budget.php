@@ -994,7 +994,7 @@
                                                             <div class="row">
                                                                 <div class="col-sm-2">
                                                                     <div class="input-group">
-                                                                        <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="<?= /*(isset($venda->forma_pagamento)) ? $venda->forma_pagamento->codigo : */'' ?>">
+                                                                        <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="<?= (isset($venda->forma_pagamento)) ? $venda->forma_pagamento->codigo : '' ?>">
                                                                         <div id="forma_pagamento_spin" class="input-group-append" style="display:none">
                                                                             <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                                         </div>
@@ -1002,7 +1002,7 @@
                                                                 </div>
                                                                 <div class="col-sm-10">
                                                                     <div class="input-group">
-                                                                        <span class="form-control span_input" id="forma_pagamento"><?= /*(isset($venda->forma_pagamento)) ? $venda->forma_pagamento->descricao : */'' ?></span>
+                                                                        <span class="form-control span_input" id="forma_pagamento"><?= (isset($venda->forma_pagamento)) ? $venda->forma_pagamento->descricao : '' ?></span>
                                                                         <div class="input-group-append">
                                                                             <button type="button" id="forma_pagamento_btn" class="btn btn-default">
                                                                                 <i class="fa fa-search"></i>
@@ -1027,16 +1027,35 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody id="tb_parcelas">
-                                                        <tr>
-                                                            <td><input type=hidden class="parcelas_id">'+(i+1)+'</td>
-                                                            <td><input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas"></td>
-                                                            <td><input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm" value='+FormatarData(data)+'></td>
-                                                            <td><span id=parcela_semana_'+i+'>'+semana[data.getDay()]+'</span></td>
-                                                            <td><span id=parcela_span_'+i+'>'+PrazoParcela(data)+'</span></td>
-                                                            <td>
-                                                                <select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm'></select>
-                                                            </td>
-                                                        </tr>
+                                                            <?php
+                                                            if(isset($venda) && count($venda->parcelas) > 0){
+                                                                $semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+
+                                                                $cnt = 0;
+                                                                foreach($venda->parcelas as $parcela){
+                                                                    $data_inicio = new DateTime();
+                                                                    $data_fim = new DateTime($parcela->vencimento);
+                                                                    $dateInterval = $data_inicio->diff($data_fim);
+                                                                    ?>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <input type=hidden id="parcela_tp_receb_<?=$parcela->parcela?>" value="<?=$parcela->tipo_receb?>">
+                                                                            <input type=hidden class="parcelas_seq" value="<?=$parcela->parcela?>">
+                                                                            <?=$parcela->parcela?>
+                                                                        </td>
+                                                                        <td><input id="valor_parcela_<?=$cnt?>" class="form-control form-control-sm decimalUnitVendas parcelas_valor" value="<?=number_format($parcela->valor, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,',','.')?>"></td>
+                                                                        <td><input id="parcela_vencimento_<?=$cnt?>" type="date" class="form-control form-control-sm parcelas_vencimento" value="<?=$parcela->vencimento?>"></td>
+                                                                        <td><span id="parcela_semana_<?=$cnt?>"><?=$semana[date('w', strtotime($parcela->vencimento))]?></span></td>
+                                                                        <td><span id="parcela_span_<?=$cnt?>"><?=$dateInterval->days+1?></span></td>
+                                                                        <td>
+                                                                            <select id='parcela_tipo_recebimento_<?=$cnt?>' class='form-control form-control-sm parcelas_tipo_recebimento'></select>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <?php 
+                                                                    $cnt++;
+                                                                }
+                                                            }
+                                                            ?>
                                                         </tbody>
                                                     </table>
                                                 </div>
