@@ -430,7 +430,7 @@ function SetTabPrecoProduto(data){
 }
 
 
-function GetProdutoId(){
+function GetProdutoId(override = true){
     let params = {
         tabela: $('#tabela_id').val(),
         ativo: 'S'
@@ -441,7 +441,7 @@ function GetProdutoId(){
         $('#produto_spin').hide()
         
         if(response != null){
-            SetProduto(response)
+            SetProduto(response, override)
             $('#produto_p').text('')
 
             CalculaValoresProduto()
@@ -649,14 +649,12 @@ function GetFormaPagamentoId(){
             if(response != null){
                 $('#forma_pagamento').text(response.descricao);
                 $('#forma_pagamento_p').text('')
-
-                SetParcelas(response.descricao)
             }else{
                 $('#forma_pagamento_id').val('')
                 $('#forma_pagamento').text('')
                 $('#forma_pagamento_p').text('Forma de pagamento não encontrado')
-                SetParcelas('')
             }
+            SetParcelas()
         })
     }else{
         $('#forma_pagamento').text('')
@@ -675,7 +673,7 @@ function GetFormaPagamento() {
         $("#forma_pagamento").text(this.childNodes[1].innerText);
         $( "#modal-forma_pagamento" ).modal( "hide" );
 
-        SetParcelas(this.childNodes[1].innerText)
+        SetParcelas()
     });
 }
 
@@ -707,10 +705,10 @@ function PrazoParcela(data, id){
     return valor
 }
 
-function SetParcelas(parcelas){
+function SetParcelas(){
     $('#tb_parcelas').html('')
+    let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
     
-    let strct = parcelas.split(' ')[0].split('/')
     if(strct != 'DIAS'){
         for(let i = 0; i < strct.length; i++){
             let select = "<select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm parcelas_tipo_recebimento'></select>"
@@ -738,14 +736,14 @@ function SetParcelas(parcelas){
 
 function CalculaValorParcelas(start = 0){
     let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
-
+    
     if(strct != 'DIAS'){
         let total = $('#total_geral').val().replace('.','').replace(',','.')
         
         for(let i = 0; i < strct.length; i++){
             let valor = parseFloat(total)/(strct.length-i)
-
-            if($('#valor_parcela_'+i).val() == '' || i > start){
+            
+            if(/*$('#valor_parcela_'+i).val() == '' || */i > start || start == 0){
                 $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
                 total -= valor
             }else{
@@ -782,92 +780,88 @@ async function ParcelasEventos(){
 
 
 // Produto
-function modalProduto(){
-    $('#produto_ref').text('')
-    $('#preco_ref').text('')
-    $('#produto_id').val('')
-    $('#m_quantidade').val(1)
-    $('#m_preco').val(0)
-    $('#m_per_desc').val(0)
-    $('#m_desconto').val(0)
-    $('#m_total').val(0)
+function modalProduto(id = null){
+    if(id != null){
+        let pos = null
+        for(let i = 0; i < $('.produtos_id').length; i++){
+            if($('.produtos_id')[i].value == id){
+                pos = i
+                break
+            }
+        }
+
+        let prod_id = $('.produtos_id')[pos].value
+        let prod_seq = $('.produtos_seq')[pos].value
+        let prod_qtd = $('.produtos_qtd')[pos].innerText
+        let prod_preco = $('.produtos_preco')[pos].innerText
+        let prod_desc = $('.produtos_desc')[pos].innerText
+        let prod_total = $('.produtos_total')[pos].innerText
+
+        $('#produto_ref').text('')
+        $('#preco_ref').text('')
+        $('#produto_id').val(prod_id)
+        $('#m_quantidade').val(parseFloat(prod_qtd).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        $('#m_preco').val(prod_preco)
+        $('#m_per_desc').val(0)
+        $('#m_desconto').val(prod_desc)
+        $('#m_total').val(prod_total)
+
+        $('#position').val(pos)
+        
+        GetProdutoId(false)
+        
+        $('#modal-produto').modal('show')
+    }else{
+        $('#produto_ref').text('')
+        $('#preco_ref').text('')
+        $('#produto_id').val('')
+        $('#m_quantidade').val(1)
+        $('#m_preco').val(0)
+        $('#m_per_desc').val(0)
+        $('#m_desconto').val(0)
+        $('#m_total').val(0)
+        $('#position').val('')
+        
+        $('#modal-produto').modal('show')
+
+        $('#modal-produto').on('shown.bs.modal', function () {
+            $('#produto_id').focus();
+        })
+    }
 
     $("#m_tabela").val($('#tabela_id').val());
     $("#tabela_ref").text($('#tabela').text());
 
     $('#produto_img').removeAttr('src')
 
-    $('#modal-produto').modal('show')
-
-    
-    $('#modal-produto').on('shown.bs.modal', function () {
-        $('#produto_id').focus();
-    })
 }
 
 function modalProdutoSalvar(){
-    let id = $('#produto_id').val()
-    let quantidade = $('#m_quantidade').val()
-    let preco = $('#m_preco').val()
-    let per_desc = $('#m_per_desc').val()
-    let desconto = $('#m_desconto').val()
-    let total = $('#m_total').val()
+    let item = {
+        id: $('#produto_id').val(),
+        quantidade: $('#m_quantidade').val(),
+        preco: $('#m_preco').val(),
+        per_desc: $('#m_per_desc').val(),
+        desconto: $('#m_desconto').val(),
+        total: $('#m_total').val(),
+    }
 
-    if(id != ''){
-        api_get('/produto/'+id, {}).then(response => {
-            if(response.codigo != undefined){
-                let sequencia = 1
-                if($('.produto_sequencia').length > 0){
-                    sequencia = parseInt($('.produto_sequencia')[$('.produto_sequencia').length-1].innerText) + 1
-                }
-
-                let tr = $("<tr id='"+response.codigo+"'>")
+    ProdutoSalvar(item)
                 
-                tr.append("<td width='60px'><img src='"+api_url+"/produto/foto/" + response.codigo + "' width='100%'></td>")
-                tr.append($('<td class="produto_sequencia">').text(sequencia))
-
-                let td = $('<td>').text(response.codigo)
-                td.append($("<input type='hidden' class='produtos_id'>").val(response.codigo))
-                td.append($("<input type='hidden' class='produtos_seq'>").val(sequencia))
-                td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='produtos_preco'>").val(preco.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='produtos_desc'>").val(desconto.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='produtos_total'>").val(total.replace('.','').replace(',','.')))
-
-                let html = '<div class="btn-group">'
-                html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
-                html += '        <span class="sr-only">Toggle Dropdown</span>'
-                html += '    </button>'
-                html += '    <div class="dropdown-menu" role="menu">'
-                html += '        <a class="dropdown-item a_produto text-danger" href="javascript:void(0)"><i class="fas fa-trash" id="'+response.codigo+'"> Excluir</button>'
-                html += '    </div>'
-                html += '</div>'
-
-                tr.append(td)
-                tr.append($('<td>').text(response.descricao))
-                tr.append($('<td>').text(quantidade))
-                tr.append($('<td>').text('UNID'))
-                tr.append($('<td>').text(preco))
-                tr.append($('<td>').text(per_desc))
-                tr.append($('<td>').text(desconto))
-                tr.append($('<td>').text(total))
-                tr.append($('<td>').append(html))
-
-                $('#datatable-produtos').append(tr)
-                
-                //$('#modal-produto').modal('hide')
-                modalProduto()
-
-                ProdutoTotais()
-                Impostos()
-            }
-        })
+    ProdutoTotais()
+    Impostos()
+    
+    if($('#position').val() != ''){
+        $('#modal-produto').modal('hide')
+    }else{
+        modalProduto()
     }
 }
 
 function produtoRemove(id){
-    $('#'+id).remove()
+    let strct = id.split('_')
+    $('#'+strct[strct.length-1]).remove()
+    ServicoTotais()
 }
 
 function produtoMascara(e){
@@ -977,7 +971,7 @@ function getProdutos() {
 
 }
 
-function SetProduto(produto){
+function SetProduto(produto, override = true){
     if(produto != undefined){
         let preco = ''
         if(produto.tabela != undefined){
@@ -987,16 +981,19 @@ function SetProduto(produto){
                 preco += ' | Preço promocional: R$' + parseFloat(produto.tabela.produto.promocao).toFixed(2).replace('.',',')
             }
             
-            $('#m_preco').val(parseFloat(produto.tabela.produto.preco).toFixed(2).replace('.',','))
-            //$('#m_preco').val(produto.tabela.produto.preco.toLocaleString('pt-BR'))
-            
+            if(override){
+                $('#m_preco').val(parseFloat(produto.tabela.produto.preco).toFixed(2).replace('.',','))
+                //$('#m_preco').val(produto.tabela.produto.preco.toLocaleString('pt-BR'))
+            }
         }
 
         if(produto.codigo != undefined){
             $("#produto_id").val(produto.codigo)
             $('#produto_ref').text(produto.codigo + ' / ' + produto.descricao);
-            $('#preco_ref').text(preco);
             $('#produto_img').attr('src', api_url+'/produto/foto/' + produto.codigo)
+            if(override){
+                $('#preco_ref').text(preco);
+            }
         }
     }
 }
@@ -1016,21 +1013,24 @@ function CalculaValoresProduto(){
 function ProdutoTotais(){
     let preco = 0;
     let desconto = 0;
-    let total = 0;
+    let quantidade = 0;
 
     let produtos_qtd = $('.produtos_qtd');
     for(let i = 0; i < produtos_qtd.length; i++){
-        total += parseFloat(produtos_qtd[i].value)
+        quantidade += parseFloat(produtos_qtd[i].innerText.replace('.','').replace(',','.'))
     }
     
     let produtos_preco = $('.produtos_preco');
     for(let i = 0; i < produtos_preco.length; i++){
-        preco += parseFloat(produtos_preco[i].value)
+        preco += parseFloat((
+            produtos_preco[i].innerText.replace('.','').replace(',','.') *
+            produtos_qtd[i].innerText.replace('.','').replace(',','.')
+        ))
     }
 
     let produtos_desc = $('.produtos_desc');
     for(let i = 0; i < produtos_desc.length; i++){
-        desconto += parseFloat(produtos_desc[i].value)
+        desconto += parseFloat(produtos_desc[i].innerText.replace('.','').replace(',','.'))
     }
 
     let per_desconto_produto = 0
@@ -1038,31 +1038,424 @@ function ProdutoTotais(){
         per_desconto_produto = desconto/preco*100
     }
     
-    $('#qtde_produtos').val(total.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
+    $('#produtos_desc').text(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#produtos_total').text(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+
+    $('#qtde_produtos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
     $('#total_produtos').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#desconto_produto').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#per_desconto_produto').val(per_desconto_produto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+
+    TotalGeral()
 }
+
+// Padronizado
+function modalPadronizado(id = null){
+    if(id != null){
+        let pos = null
+        for(let i = 0; i < $('.produtos_id').length; i++){
+            if($('.produtos_id')[i].value == id){
+                pos = i
+                break
+            }
+        }
+
+        let prod_id = $('.produtos_id')[pos].value
+        let prod_seq = $('.produtos_seq')[pos].value
+        let prod_qtd = $('.produtos_qtd')[pos].innerText
+        let prod_preco = $('.produtos_preco')[pos].innerText
+        let prod_desc = $('.produtos_desc')[pos].innerText
+        let prod_total = $('.produtos_total')[pos].innerText
+
+        $('#produto_ref').text('')
+        $('#preco_ref').text('')
+        $('#produto_id').val(prod_id)
+        $('#m_quantidade').val(parseFloat(prod_qtd).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        $('#m_preco').val(prod_preco)
+        $('#m_per_desc').val(0)
+        $('#m_desconto').val(prod_desc)
+        $('#m_total').val(prod_total)
+
+        $('#position').val(pos)
+        
+        GetProdutoId(false)
+        
+        $('#modal-produto').modal('show')
+    }else{
+        $('#padronizado_id').val('')
+        $('#mp_quantidade').val(1)
+
+        $('#padronizado_ref').text('')
+        $('#mp_preco_ref').text('')
+
+        // $('#mp_preco').val(0)
+        // $('#mp_per_desc').val(0)
+        // $('#mp_desconto').val(0)
+        // $('#mp_total').val(0)
+        
+        $('#position').val('')
+        
+        $('#modal-padronizado').modal('show')
+
+        $('#modal-padronizado').on('shown.bs.modal', function () {
+            $('#padronizado_id').focus();
+        })
+    }
+
+    // $("#m_tabela").val($('#tabela_id').val());
+    // $("#tabela_ref").text($('#tabela').text());
+
+}
+
+function GetPadronizadoId() {
+    $('#padronizado_spin').show()
+    if($('#forma_pagamento_id').val() != ''){
+        api_get('/padronizado/'+$('#padronizado_id').val(), {}).then(response => {
+            $('#padronizado_spin').hide()
+            
+            if(response != null){
+                $('#padronizado_ref').text(response.descricao);
+                $('#mp_preco_ref').text('R$ '+getDecimal(response.valor_total));
+                $('#padronizado_p').text('')
+            }else{
+                $('#padronizado_id').val('')
+                $('#mp_preco_ref').text('')
+                $('#padronizado_p').text('Padronizado não encontrado')
+            }
+        })
+    }else{
+        $('#padronizado_ref').text('')
+        $('#mp_preco_ref').text('')
+    }
+    //$('#padronizado_spin').hide()
+}
+
+function getPadronizados() {
+    $( "#modalAddPadronizado" ).modal( "show" );
+    $('#datatable-add_padronizado').DataTable().destroy();
+    
+    // if($('#m_tabela').val() != ''){
+    //     headers.body = { tabela: $('#m_tabela').val() }
+    // }
+    
+    var dt_add = $("#datatable-add_padronizado").DataTable({
+        "responsive": true, 
+        "lengthChange": true, 
+        "pageLength" : 10,
+        "lengthMenu": [ 10, 25, 50, 75, 100 ],
+        "autoWidth": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+        },
+        'columnDefs': [
+            { "responsivePriority": 1, "targets": 1 },
+            { "responsivePriority": 2, "targets": 2 },
+            //{ "responsivePriority": 3, "targets": 3 }
+        ],
+        "searching": true,
+        "aaSorting": [ [1,'asc'] ],
+        "processing": true,
+        "serverSide": true,
+        "initComplete": function () {
+            $('#datatable-add_padronizado_filter label input').focus();
+        },
+        "ajax": async (data, callback) => {
+            var column_to_order = "";
+            if(data.order[0].column == 0)
+                column_to_order = "codigo";
+            if(data.order[0].column == 1)
+                column_to_order = "descricao";
+            if(data.order[0].column == 2)
+                column_to_order = "preco";
+
+            var params_get = {
+                prod_serv: 'P',
+                ativo: 'S'
+            };
+
+            api_get('/padronizado/', params_get).then(response => {
+                const objs = [];
+                
+                $.each(response.data, function (index, value) {
+                    // let preco = null
+                    // if(value.tabela != undefined){
+                    //     preco = value.tabela.produto.preco
+                    // }
+
+                    let obj = [];
+                    obj.push(value.codigo);
+                    obj.push(value.descricao);
+                    obj.push(getDecimal(value.valor_total));
+                    objs.push(obj);
+                });
+                var json_data = {
+                    "draw"        : data.draw,  
+                    "recordsTotal"    : response.total,  
+                    "recordsFiltered" : response.total, 
+                    "data"        : objs
+                };
+                
+                callback(json_data);
+            })
+        }
+    });
+    
+    $('#datatable-add_padronizado tbody').on('click', 'tr', function () {
+    //     $("#m_desconto").val(0);
+
+    //     let produto = {
+    //         codigo: this.childNodes[0].innerText,
+    //         descricao: this.childNodes[1].innerText,
+    //         tabela: {
+    //             produto: {
+    //                 preco: this.childNodes[3].innerText,
+    //                 preco_minimo: 0,
+    //                 promocional_marcado: 'N',
+    //                 promocao: 0
+    //             }
+    //         }
+    //     }
+        SetPadronizado(this.childNodes)
+    //     // CalculaValoresProduto()
+        $( "#modalAddPadronizado" ).modal( "hide" );
+    });
+
+}
+
+function SetPadronizado(padronizado){
+    $("#padronizado_id").val(padronizado[0].innerText);
+    $("#padronizado_ref").text(padronizado[1].innerText);
+    $("#mp_preco").val(padronizado[2].innerText);
+    $("#mp_preco_ref").text('R$ '+padronizado[2].innerText);
+    
+}
+
+function modalPadronizadoSalvar(){
+    api_get('/padronizado/'+$('#padronizado_id').val(), {}).then(async response => {
+        for(let i = 0; i < response.itens.length; i++){
+            let mp_quantidade = $('#mp_quantidade').val().replace('.','').replace(',','.')
+            let per_desc = response.itens[i].valor_desconto / response.itens[i].valor_total * 100
+
+            let item = {
+                id: response.itens[i].produto.codigo,
+                quantidade: getDecimal(response.itens[i].quantidade * mp_quantidade),
+                preco: getDecimal(response.itens[i].valor_unitario),
+                per_desc: getDecimal(per_desc),
+                desconto: getDecimal(response.itens[i].valor_desconto),
+                total: getDecimal(response.itens[i].valor_total * mp_quantidade),
+            }
+
+            await ProdutoSalvar(item)
+        }
+
+        ProdutoTotais()
+        Impostos()
+    })
+
+    if($('#position').val() != ''){
+        $('#modal-produto').modal('hide')
+    }else{
+        modalPadronizado()
+    }
+}
+
+
+
+async function ProdutoSalvar(item){
+    if(item.id != ''){
+        await api_get('/produto/'+item.id, {}).then(response => {
+            if(response.codigo != undefined){
+                let pos = $('#position').val()
+
+                if(pos == ''){
+                    let sequencia = 1
+                    
+                    if($('.produto_sequencia').length > 0){
+                        sequencia = parseInt($('.produto_sequencia')[$('.produto_sequencia').length-1].innerText) + 1
+                    }
+
+                    let tr = $("<tr class='produto_tr' id='"+response.codigo+"'>")
+                    
+                    tr.append("<td width='60px'><img class='produto_img' src='"+api_url+"/produto/foto/" + response.codigo + "' width='100%'></td>")
+                    tr.append($('<td class="produto_sequencia">').text(sequencia))
+
+                    let td = $('<td>')
+                    td.append("<span class='produto_span'>"+response.codigo+"</span>")
+                    td.append($("<input type='hidden' class='produtos_id'>").val(response.codigo))
+                    td.append($("<input type='hidden' class='produtos_seq'>").val(sequencia))
+                    //td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
+                    //td.append($("<input type='hidden' class='produtos_preco'>").val(preco.replace('.','').replace(',','.')))
+                    //td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
+                    //td.append($("<input type='hidden' class='produtos_desc'>").val(desconto.replace('.','').replace(',','.')))
+                    //td.append($("<input type='hidden' class='produtos_total'>").val(total.replace('.','').replace(',','.')))
+
+                    let html = '<div class="btn-group">'
+                    html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
+                    html += '        <span class="sr-only">Toggle Dropdown</span>'
+                    html += '    </button>'
+                    html += '    <div class="dropdown-menu" role="menu">'
+                    html += '        <a class="dropdown-item editar_produto text-primary" href="javascript:void(0)" id="editar_produto_'+response.codigo+'">Editar</a>'
+                    html += '        <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_'+response.codigo+'">Excluir</button>'
+                    html += '    </div>'
+                    html += '</div>'
+
+                    tr.append(td)
+                    tr.append($('<td>').text(response.descricao))
+                    tr.append('<td><span class="produtos_qtd">'+item.quantidade+'</span>')
+                    tr.append($('<td>').text('UNID'))
+                    tr.append('<td><span class="produtos_preco">'+item.preco+'</span>')
+                    tr.append('<td><span class="produtos_p_desc">'+item.per_desc+'</span>')
+                    tr.append('<td><span class="produtos_desc">'+item.desconto+'</span>')
+                    tr.append('<td><span class="produtos_total">'+item.total+'</span>')
+                    tr.append($('<td>').append(html))
+
+                    $('#datatable-produtos').append(tr)
+                    
+                }else{
+                    $('.produto_tr')[pos].id = response.codigo
+                    $('.produto_img')[pos].src = api_url+"/produto/foto/" + response.codigo
+                    $('.produto_span')[pos].innerText = response.codigo
+                    $('.produtos_id')[pos].value = response.codigo
+                    $('.produtos_qtd')[pos].innerText = item.quantidade
+                    $('.produtos_preco')[pos].innerText = item.preco
+                    $('.produtos_p_desc')[pos].innerText = item.per_desc
+                    $('.produtos_desc')[pos].innerText = item.desconto
+                    $('.produtos_total')[pos].innerText = item.total
+                    $('.editar_produto')[pos].id = "editar_produto_"+response.codigo
+                    $('.remover_produto')[pos].value = "remover_produto"+response.codigo
+                }
+            }
+        })
+    }
+}
+
 
 // Serviço
-function modalServico(){
-    $('#servico_id').val('')
-    $('#m_servico_qtd').val('1,00')
-    $('#m_servico_preco').val('')
-    $('#m_servico_per_desc').val('0,00')
-    $('#m_servico_desconto').val('0,00')
-    $('#m_servico_total').val('')
-    $('#servico_ref').val('')
-    $('#servico_preco_ref').val('')
+function modalServico(id = null){
+    if(id != null){
+        let pos = null
+        for(let i = 0; i < $('.servicos_seq').length; i++){
+            if($('.servicos_seq')[i].value == id){
+                pos = i
+                break
+            }
+        }
+        
+        let serv_id = $('.servicos_id')[pos].value
+        let serv_seq = $('.servicos_seq')[pos].value
+        let serv_qtd = $('.servicos_qtd')[pos].innerText
+        let serv_preco = $('.servicos_preco')[pos].innerText
+        let serv_desc = $('.servicos_desc')[pos].innerText
+        let serv_total = $('.servicos_total')[pos].innerText
 
-    $('#modal-servico').modal('show')
+        $('#servico_id').val(serv_id)
+        GetServicoId(false)
 
-    $('#modal-servico').on('shown.bs.modal', function () {
-        $('#servico_id').focus();
-    })
+        $('#servico_ref').text('')
+        $('#servico_preco_ref').text('')
+        $('#m_servico_qtd').val(parseFloat(serv_qtd).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        $('#m_servico_preco').val(serv_preco)
+        $('#m_servico_per_desc').val(0)
+        $('#m_servico_desconto').val(serv_desc)
+        $('#m_servico_total').val(serv_total)
+
+        $('#position').val(pos)
+
+        $('#modal-servico').modal('show')
+    }else{
+        $('#position').val('')
+
+        $('#servico_id').val('')
+        $('#m_servico_qtd').val('1,00')
+        $('#m_servico_preco').val('')
+        $('#m_servico_per_desc').val('0,00')
+        $('#m_servico_desconto').val('0,00')
+        $('#m_servico_total').val('')
+        $('#servico_ref').val('')
+        $('#servico_preco_ref').val('')
+        
+        $('#modal-servico').modal('show')
+
+        $('#modal-servico').on('shown.bs.modal', function () {
+            $('#servico_id').focus();
+        })
+    }
 }
 
-function GetServicoId(){
+function modalServicoSalvar(){
+    let id = $('#servico_id').val()
+    let quantidade = $('#m_servico_qtd').val()
+    let preco = $('#m_servico_preco').val()
+    let per_desc = $('#m_servico_per_desc').val()
+    let desconto = $('#m_servico_desconto').val()
+    let total = $('#m_servico_total').val()
+
+    if(id != ''){
+        api_get('/servico/'+id, {}).then(response => {
+            if(response.codigo != undefined){
+                let pos = $('#position').val()
+                
+                if(pos == ''){
+                    let sequencia = 1
+                    if($('.servico_sequencia').length > 0){
+                        sequencia = parseInt($('.servico_sequencia')[$('.servico_sequencia').length-1].innerText) + 1
+                    }
+
+                    let tr = $("<tr class='servico_tr' id='"+sequencia+"'>")
+                    
+                    tr.append($('<td class="servico_sequencia">').text(sequencia))
+
+                    let td = $('<td>').text(response.codigo)
+                    td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
+                    td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
+                    // td.append($("<input type='hidden' class='servicos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
+                    // td.append($("<input type='hidden' class='servicos_preco'>").val(preco.replace('.','').replace(',','.')))
+                    // td.append($("<input type='hidden' class='servicos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
+                    // td.append($("<input type='hidden' class='servicos_desc'>").val(desconto.replace('.','').replace(',','.')))
+                    // td.append($("<input type='hidden' class='servicos_total'>").val(total.replace('.','').replace(',','.')))
+                    
+                    let html = '<div class="btn-group">'
+                    html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
+                    html += '        <span class="sr-only">Toggle Dropdown</span>'
+                    html += '    </button>'
+                    html += '    <div class="dropdown-menu" role="menu">'
+                    html += '        <a class="dropdown-item editar_servico text-primary" href="javascript:void(0)" id="editar_servico_'+sequencia+'">Editar</a>'
+                    html += '        <a class="dropdown-item remover_servico text-danger" href="javascript:void(0)" id="remover_servico_'+sequencia+'">Excluir</button>'
+                    html += '    </div>'
+                    html += '</div>'
+
+                    tr.append(td)
+                    tr.append($('<td>').text(response.aplicacao))
+                    tr.append('<td><span class="servicos_qtd">'+quantidade+'</span></tr>')
+                    tr.append('<td><span class="servicos_preco">'+preco+'</span></tr>')
+                    tr.append('<td><span class="servicos_p_desc">'+per_desc+'</span></tr>')
+                    tr.append('<td><span class="servicos_desc">'+desconto+'</span></tr>')
+                    tr.append('<td><span class="servicos_total">'+total+'</span></tr>')
+                    tr.append($('<td>').append(html))
+
+                    $('#datatable-servicos').append(tr)
+                }else{
+                    $('.servico_tr')[pos].id = response.codigo
+                    $('.servicos_id')[pos].innerText = response.codigo
+                    $('.servicos_qtd')[pos].innerText = quantidade
+                    $('.servicos_preco')[pos].innerText = preco
+                    $('.servicos_p_desc')[pos].innerText = per_desc
+                    $('.servicos_desc')[pos].innerText = desconto
+                    $('.servicos_total')[pos].innerText = total
+                    $('.editar_servico')[pos].id = "editar_servico"+response.codigo
+                    $('.remover_servico')[pos].value = "remover_servico"+response.codigo
+
+                    $('#modal-servico').modal('hide')
+                }
+
+                ServicoTotais()
+            }
+        })
+    }
+}
+
+function GetServicoId(override = true){
     let params = {
         ativo: 'S'
     }
@@ -1072,7 +1465,7 @@ function GetServicoId(){
         $('#servico_spin').hide()
         
         if(response != null){
-            SetServico(response)
+            SetServico(response, override)
             $('#servico_p').text('')
 
             CalculaValoresServico()
@@ -1162,9 +1555,9 @@ function getServicos() {
     $('#datatable-add_servico tbody').on('click', 'tr', function () {
         $("#m_servico_desconto").val(0);
         let servico = {
-            codigo: dt_add.row( this ).data()[0],
-            aplicacao: dt_add.row( this ).data()[1],
-            valor: dt_add.row( this ).data()[3],
+            codigo: this.childNodes[0].innerText,
+            aplicacao: this.childNodes[1].innerText,
+            valor: this.childNodes[3].innerText,
         }
         SetServico(servico)
         CalculaValoresServico()
@@ -1173,12 +1566,14 @@ function getServicos() {
 
 }
 
-function SetServico(servico){
+function SetServico(servico, override = true){
     if(servico != undefined){
         if(servico.codigo != undefined){
-            $('#m_servico_preco').val(0)
-            $('#m_servico_per_desc').val(0)
-            $("#servico_id").val(servico.codigo)
+            if(override){
+                $('#m_servico_preco').val(0)
+                $('#m_servico_per_desc').val(0)
+                $("#servico_id").val(servico.codigo)
+            }
             $('#servico_ref').text(servico.codigo + ' / ' + servico.aplicacao);
             $('#preco_ref').text('Preço: R$' + parseFloat(servico.valor).toFixed(2).replace('.',','));
         }
@@ -1197,80 +1592,33 @@ function CalculaValoresServico(){
     $('#m_servico_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
 }
 
-function modalServicoSalvar(){
-    let id = $('#servico_id').val()
-    let quantidade = $('#m_servico_qtd').val()
-    let preco = $('#m_servico_preco').val()
-    let per_desc = $('#m_servico_per_desc').val()
-    let desconto = $('#m_servico_desconto').val()
-    let total = $('#m_servico_total').val()
-
-    if(id != ''){
-        api_get('/servico/'+id, {}).then(response => {
-            if(response.codigo != undefined){
-                let sequencia = 1
-                if($('.servico_sequencia').length > 0){
-                    sequencia = parseInt($('.servico_sequencia')[$('.servico_sequencia').length-1].innerText) + 1
-                }
-
-                let tr = $("<tr id='"+response.codigo+"'>")
-                
-                tr.append($('<td class="servico_sequencia">').text(sequencia))
-
-                let td = $('<td>').text(response.codigo)
-                td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
-                td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
-                td.append($("<input type='hidden' class='servicos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='servicos_preco'>").val(preco.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='servicos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='servicos_desc'>").val(desconto.replace('.','').replace(',','.')))
-                td.append($("<input type='hidden' class='servicos_total'>").val(total.replace('.','').replace(',','.')))
-                
-                let btnRemove = $("<a href='javascript:void(0)'>")
-                btnRemove.addClass("text-danger")
-                btnRemove.addClass("a_servico")
-                btnRemove.html($("<i class='fas fa-trash' id='"+response.codigo+"'>"))
-
-                tr.append(td)
-                tr.append($('<td>').text(response.aplicacao))
-                tr.append($('<td>').text(quantidade))
-                tr.append($('<td>').text(preco))
-                tr.append($('<td>').text(per_desc))
-                tr.append($('<td>').text(desconto))
-                tr.append($('<td>').text(total))
-                tr.append($('<td>').append(btnRemove))
-
-                $('#datatable-servicos').append(tr)
-                
-                $('#modal-servico').modal('hide')
-                ServicoTotais()
-            }
-        })
-    }
-}
-
 function servicoRemove(id){
-    $('#'+id).remove()
+    let strct = id.split('_')
+    $('#'+strct[strct.length-1]).remove()
+    ServicoTotais()
 }
 
 function ServicoTotais(){
     let preco = 0;
     let desconto = 0;
-    let total = 0;
+    let quantidade = 0;
 
     let servicos_qtd = $('.servicos_qtd');
     for(let i = 0; i < servicos_qtd.length; i++){
-        total += parseFloat(servicos_qtd[i].value)
+        quantidade += parseFloat(servicos_qtd[i].innerText.replace('.','').replace(',','.'))
     }
     
     let servicos_preco = $('.servicos_preco');
     for(let i = 0; i < servicos_preco.length; i++){
-        preco += parseFloat(servicos_preco[i].value)
+        preco += (
+            parseFloat(servicos_preco[i].innerText.replace('.','').replace(',','.')) *
+            parseFloat(servicos_qtd[i].innerText.replace('.','').replace(',','.'))
+        )
     }
 
     let servicos_desc = $('.servicos_desc');
     for(let i = 0; i < servicos_desc.length; i++){
-        desconto += parseFloat(servicos_desc[i].value)
+        desconto += parseFloat(servicos_desc[i].innerText.replace('.','').replace(',','.'))
     }
 
     let per_desconto_servico = 0
@@ -1278,10 +1626,15 @@ function ServicoTotais(){
         per_desconto_servico = desconto/preco*100
     }
     
-    $('#qtde_servicos').val(total.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
+    $('#servicos_desc').text(getDecimal(desconto))
+    $('#servicos_total').text(getDecimal(preco))
+
+    $('#qtde_servicos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
     $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#desconto_servico').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    
+    TotalGeral()
 }
 
 
@@ -1291,6 +1644,8 @@ function SomaFreteSeguro(){
     let v_frete = parseFloat($('#valor_frete').val().replace(',','.'))
     let v_seguro = parseFloat($('#valor_seguro').val().replace(',','.'))
     $('#frete_seguro').val((v_frete+v_seguro).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+
+    TotalGeral()
 }
 
 async function getImpostos(){
@@ -1307,12 +1662,12 @@ async function getImpostos(){
             produtos.push({
                 sequencia: prod_seq[i].value,
                 produto_id: prod_id[i].value,
-                quantidade: prod_qtd[i].value,
-                valor_unitario: prod_preco[i].value,
+                quantidade: prod_qtd[i].innerText.replace('.','').replace(',','.'),
+                valor_unitario: prod_preco[i].innerText.replace('.','').replace(',','.'),
                 valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
-                desconto: prod_desc[i].value,
+                desconto: prod_desc[i].innerText.replace('.','').replace(',','.'),
                 outras_despesas: $('#outras_despesas').val().replace('.','').replace(',','.'),
-                valor_total_liquido: prod_total[i].value,
+                valor_total_liquido: prod_total[i].innerText.replace('.','').replace(',','.'),
                 seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
                 lei_400_ipi : false,
                 incidencia_lei_400_ipi: 0,
@@ -1374,7 +1729,103 @@ async function Impostos(){
     }
 }
 
+function TotalGeral(){
+    let frete_seguro = $('#frete_seguro').val().replace('.','').replace(',','.')
+    let outras_despesas = $('#outras_despesas').val().replace('.','').replace(',','.')
 
+    let total_produtos = $('#total_produtos').val().replace('.','').replace(',','.') - $('#desconto_produto').val().replace('.','').replace(',','.')
+    let total_servicos = $('#total_servico').val().replace('.','').replace(',','.') - $('#desconto_servico').val().replace('.','').replace(',','.')
+
+    let adic_financeiro = $('#adic_financeiro').val().replace('.','').replace(',','.')
+
+
+    $('#total_geral').val(
+        getDecimal(
+            parseFloat(frete_seguro) + 
+            parseFloat(outras_despesas) + 
+            parseFloat(total_produtos) + 
+            parseFloat(total_servicos) + 
+            parseFloat(adic_financeiro)
+        )
+    )
+
+    CalculaValorParcelas()
+}
+
+
+
+function modalProdServCompras(url){
+    switch(url){
+        case 'produtoscliente': $('#modal_title-produtos_servicos').text('Produtos comprados pelo cliente'); break
+        case 'servicoscliente': $('#modal_title-produtos_servicos').text('Serviços comprados pelo cliente'); break
+        case 'produtosrede': $('#modal_title-produtos_servicos').text('Produtos comprados pela rede'); break
+    }
+
+    $( "#modal-produtos_servicos" ).modal( "show" );
+
+    $('#datatable-produtos_servicos').DataTable().destroy();
+    $("#datatable-produtos_servicos").DataTable({
+        "responsive": true, 
+        "select": true,
+        "columnDefs": [
+            { "responsivePriority": 1, "targets": 0 },
+            { "responsivePriority": 2, "targets": 1 },
+            { "responsivePriority": 3, "targets": 2 }
+        ],
+        "lengthChange": true, 
+        "pageLength" : 10,
+        "lengthMenu": [ 10, 25, 50, 75, 100 ],
+        "autoWidth": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+        },
+        "searching": true,
+        "aaSorting": [ [0,'asc'] ],
+        "processing": true,
+        "serverSide": true,
+        "initComplete": function () {
+              $('#datatable-produtos_servicos_filter label input').focus();
+        },
+        "ajax": async (data, callback) => {
+            var column_to_order = "";
+            if(data.order[0].column == 0)
+                column_to_order = "codigo";
+            if(data.order[0].column == 1)
+                column_to_order = "descricao";
+            if(data.order[0].column == 2)
+                column_to_order = "pedido";
+            if(data.order[0].column == 3)
+                column_to_order = "data";
+            if(data.order[0].column == 4)
+                column_to_order = "quantidade";
+
+            api_get('/pedido/'+url, { cliente: $('#cliente_id').val() }).then(response => {
+                const objs = [];
+                
+                $.each(response.data, function (index, value) {
+                    let dt = value.data.split('-')
+                    let obj = [];
+                    obj.push(value.codigo);
+                    obj.push(value.descricao);
+                    obj.push(value.pedido);
+                    obj.push(dt[2]+'/'+dt[1]+'/'+dt[0]);
+                    obj.push(parseFloat(value.quantidade).toFixed($('#decimal_prod_qtde_vendas').val()));
+                    objs.push(obj);
+                });
+
+                var json_data = {
+                    "draw"        : data.draw,  
+                    "recordsTotal"    : response.total,  
+                    "recordsFiltered" : response.total, 
+                    "data"        : objs
+                };
+                
+                callback(json_data);
+            })
+        }
+    });
+}
 
 function SalvarValidaCampos(){
     let erro = false
@@ -1447,7 +1898,9 @@ async function Salvar(){
 
     let impostos = null
     if(prod_id.length > 0){
-        impostos = await getImpostos();
+        try{
+            impostos = await getImpostos();
+        }catch{}
     }
 
     let total_produtos = 0;
@@ -1456,10 +1909,10 @@ async function Salvar(){
         let produto_item = {
             sequencia: prod_seq[i].value,
             produto: prod_id[i].value,
-            quantidade: prod_qtd[i].value,
-            desconto: prod_desc[i].value,
-            unitario: prod_preco[i].value,
-            total_liq: prod_total[i].value,
+            quantidade: prod_qtd[i].innerText.replace('.','').replace(',','.'),
+            desconto: prod_desc[i].innerText.replace('.','').replace(',','.'),
+            unitario: prod_preco[i].innerText.replace('.','').replace(',','.'),
+            total_liq: prod_total[i].innerText.replace('.','').replace(',','.'),
             
             grade: 0,
             padronizado: 0,
@@ -1523,7 +1976,7 @@ async function Salvar(){
         
         produtos.push(produto_item)
 
-        total_produtos += prod_total[i].value.replace(',','.')
+        total_produtos += prod_total[i].innerText.replace(',','.')
     }
 
 
@@ -1539,9 +1992,9 @@ async function Salvar(){
         servicos.push({
             servico: serv_id[i].value,
             sequencia: serv_seq[i].value,
-            quantidade: serv_qtd[i].value,
-            unitario: serv_preco[i].value,
-            desconto: serv_desc[i].value,
+            quantidade: serv_qtd[i].innerText.replace('.','').replace(',','.'),
+            unitario: serv_preco[i].innerText.replace('.','').replace(',','.'),
+            desconto: serv_desc[i].innerText.replace('.','').replace(',','.'),
             complemento: ""
         })
     }
@@ -1596,8 +2049,8 @@ async function Salvar(){
             // FRETE
             frete: $('#frete').val(),
             transportadora_id: $('#transportadora_id').val(),
-            quantidade: $('#quantidade').val().replace('.','').replace(',','.'),
-            quantidade_fiscal: $('#quantidade_fiscal').val().replace('.','').replace(',','.'),
+            quantidade: $('#quantidade').val(),
+            quantidade_fiscal: $('#quantidade_fiscal').val(),
             especie: $('#especie').val(),
             marca: $('#marca').val(),
             numero: $('#numero').val(),
@@ -1766,7 +2219,36 @@ $(document).ready(function() {
     
     $('#btnProdutoAdd').on('click',()=>{ modalProdutoSalvar() })
 
-    $(document).on('click', '.a_produto', function (event) {
+
+    // Padronizado
+    $('#btnModalPadronizado').on('click',()=>{ modalPadronizado() })
+    
+    $('#padronizado_id').on('blur', ()=>{ GetPadronizadoId() })
+    $('#padronizado_btn').on('click',()=>{ getPadronizados() })
+/*
+    $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
+    $('#tabela_ref').on('click',()=>{ getTabPrecoProduto() })
+    $('#m_tabela_btn').on('click',()=>{ getTabPrecoProduto() })
+
+    $('#m_quantidade').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_preco').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_per_desc').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_desconto').on('change',()=>{ CalculaValoresProduto() })
+
+    $('.modalProdutoInput').on('keyup',(e)=>{
+        produtoMascara(e.target)
+    })
+    */
+    $('#btnPadronizadoAdd').on('click',()=>{ modalPadronizadoSalvar() })
+
+
+
+    $(document).on('click', '.editar_produto', function (event) {
+        let strct = event.target.id.split('_')
+        modalProduto(strct[strct.length-1])
+    });
+
+    $(document).on('click', '.remover_produto', function (event) {
         produtoRemove(event.target.id)
     });
 
@@ -1783,9 +2265,26 @@ $(document).ready(function() {
 
     $('#btnServicoAdd').on('click',()=>{ modalServicoSalvar() })
 
-    $(document).on('click', '.a_servico', function (event) {
+    $(document).on('click', '.editar_servico', function (event) {
+        let strct = event.target.id.split('_')
+        modalServico(strct[strct.length-1])
+    });
+
+    $(document).on('click', '.remover_servico', function (event) {
         servicoRemove(event.target.id)
     });
+
+
+    $('#produtosComprasCliente').on('click',()=>{ 
+        modalProdServCompras("produtoscliente")
+    })
+    $('#produtosComprasRede').on('click',()=>{ 
+        modalProdServCompras("produtosrede")
+    })
+    $('#servicosComprasCliente').on('click',()=>{ 
+        modalProdServCompras("servicoscliente")
+    })
+    
 
 
     $('.decimalUnit').on('keyup',(e)=>{
@@ -1848,11 +2347,17 @@ $(document).ready(function() {
         }
     })
 
+    $('.total_geral').on('change',()=>{
+        TotalGeral()
+    })
+
     
     Impostos()
 
     ProdutoTotais()
     ServicoTotais()
+
+    SetParcelas()
 
     ParcelasEventos()
 
