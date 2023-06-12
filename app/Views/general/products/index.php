@@ -66,88 +66,119 @@
                     <div class="box">
                         <div class="button-close"><i class="fa fa-chevron-down"></i></div>
 
-                        <div class="row">
-                            <div class="col-sm-1">
-                                <label>Código: </label>
-                                <span id="box_codigo"></span>
+                        <div class="card card-primary card-outline card-outline-tabs">
+                            <div class="card-header p-0 border-bottom-0">
+                                <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" id="custom-tabs-dados-tab" data-toggle="pill" href="#custom-tabs-dados" role="tab" aria-controls="custom-tabs-dados" aria-selected="true">Dados</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="custom-tabs-preco-tab" data-toggle="pill" href="#custom-tabs-preco" role="tab" aria-controls="custom-tabs-preco" aria-selected="false">Preço</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="custom-tabs-estoque-tab" data-toggle="pill" href="#custom-tabs-estoque" role="tab" aria-controls="custom-tabs-estoque" aria-selected="false">Estoque</a>
+                                    </li>
+                                </ul>
                             </div>
-                            <div class="col-sm-8">
-                                <label>Descrição: </label>
-                                <span id="box_descricao"></span>
+                            <div class="card-body">
+                                <div class="tab-content" id="custom-tabs-four-tabContent">
+                                    <div class="tab-pane fade show active" id="custom-tabs-dados" role="tabpanel" aria-labelledby="custom-tabs-dados-tab">
+                                        <div class="overlay-wrapper">
+                                            <div class="overlay"><i class="fas fa-3x fa-sync-alt fa-spin"></i><div class="text-bold pt-2">Carregando...</div></div>
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <div><label>Código:&nbsp;</label><span id="box_codigo"></span></div>
+                                                    <div><label>Descrição:&nbsp;</label><span id="box_descricao"></span></div>
+                                                    <div><label>Peso:&nbsp;</label><span id="box_peso"></span></div>
+                                                    <div><label>Garantia:&nbsp;</label><span id="box_garantia"></span></div>
+                                                    <div><label>Classificação fiscal:&nbsp;</label><span id="box_class_fiscal"></span></div>
+                                                    <div><label>CST:&nbsp;</label><span id="box_cst"></span></div>
+                                                    <div><label>Aplicação:&nbsp;</label><span id="box_aplicacao"></span></div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div><label>Data de cadastro:&nbsp;</label><span id="box_data_cadastro"></span></div>
+                                                    <div><label>Data de recadastro:&nbsp;</label><span id="box_data_recad"></span></div>
+                                                    <div><label>Grupo:&nbsp;</label><span id="box_grupo"></span></div>
+                                                    <div><label>Subgrupo:&nbsp;</label><span id="box_subgrupo"></span></div>
+                                                    <div><label>Marca:&nbsp;</label><span id="box_marca"></span></div>
+                                                    <div><label>Categoria:&nbsp;</label><span id="box_categoria"></span></div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <label>Ativo: </label><span id="box_ativo"></span>
+                                                    <div><label>Preço (1):&nbsp;</label><span id="box_preco1"></span></div>
+                                                    <div><label>Preço (2):&nbsp;</label><span id="box_preco2"></span></div>
+                                                    <div><label>Promoção (1):&nbsp;</label><span id="box_promocao1"></span></div>
+                                                    <div><label>Promoção (2):&nbsp;</label><span id="box_promocao2"></span></div>
+                                                    <div><label>Validade (1):&nbsp;</label><span id="box_validade1"></span></div>
+                                                    <div><label>Validade (2):&nbsp;</label><span id="box_validade2"></span></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="custom-tabs-preco" role="tabpanel" aria-labelledby="custom-tabs-preco-tab">
+                                        <div class="overlay-wrapper">
+                                            <div class="overlay"><i class="fas fa-3x fa-sync-alt fa-spin"></i><div class="text-bold pt-2">Carregando...</div></div>
+                                            <div class="row">
+                                                <!-- <div class="col-sm-3">
+                                                    <label>Cliente:&nbsp;</label><span id="box_cliente"></span>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <label>Tabela de preço:&nbsp;</label><span id="box_tabela"></span>
+                                                </div> -->
+                                                <div class="col-sm-6">
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <label>Último preço de compra:&nbsp;</label><span id="box_ult_preco_compra"></span>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <label>Custo médio:&nbsp;</label><span id="box_custo_medio"></span>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <label>Última compra:&nbsp;</label><span id="box_ult_data_compra"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Tabela</th>
+                                                        <th>Unidade</th>
+                                                        <th>Preço</th>
+                                                        <th>Desconto</th>
+                                                        <th>Preço mínimo</th>
+                                                        <th>Validade</th>
+                                                        <th>Promoção</th>
+                                                        <th>Validade</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="box_tb_tab_precos">
+                                                    <tr><td colspan="9" class="text-center">Nenhuma tabela</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="custom-tabs-estoque" role="tabpanel" aria-labelledby="custom-tabs-estoque-tab">
+                                        <div class="overlay-wrapper">
+                                            <div class="overlay"><i class="fas fa-3x fa-sync-alt fa-spin"></i><div class="text-bold pt-2">Carregando...</div></div>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Setor</th>
+                                                        <th>Estado atual</th>
+                                                        <th>Local</th>
+                                                        <th>Atual</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="box_tb_estoque">
+                                                    <tr><td colspan="4" class="text-center">Nenhum item</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-sm-1">
-                                <label>Ativo: </label>
-                                <span id="box_ativo"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Data de cadastro: </label>
-                                <span id="box_data_cadastro"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-sm-2">
-                                <label>Marca: </label>
-                                <span id="box_marca"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Garantia: </label>
-                                <span id="box_garantia"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Grade: </label>
-                                <span id="box_grade"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Grupo: </label>
-                                <span id="box_grupo"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Subgrupo: </label>
-                                <span id="box_subgrupo"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Categoria: </label>
-                                <span id="box_categoria"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-sm-3">
-                                <label>Tabela de preços: </label>
-                                <span id="box_tabela"></span>
-                            </div>
-                            <div class="col-sm-5">
-                                <label>Último fornecedor: </label>
-                                <span id="box_ult_fornecedor"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Num. do fabricante: </label>
-                                <span id="box_num_fabricante"></span>
-                            </div>
-                            <div class="col-sm-2">
-                                <label>Classificação fiscal: </label>
-                                <span id="box_class_fiscal"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-sm-3">
-                                <label>Custo médio: </label>
-                                <span id="box_custo_medio"></span>
-                            </div>
-                            <div class="col-sm-3">
-                                <label>Último custo: </label>
-                                <span id="box_ult_custo"></span>
-                            </div>
-                            <div class="col-sm-3">
-                                <label>Estoque mínimo: </label>
-                                <span id="box_estoque_min"></span>
-                            </div>
-                            <div class="col-sm-3">
-                                <label>Peso: </label>
-                                <span id="box_peso"></span>
-                            </div>
+                            <!-- /.card -->
                         </div>
                     </div>
 

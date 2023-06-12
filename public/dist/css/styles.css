@@ -270,9 +270,14 @@ div.dataTables_wrapper div.dataTables_processing {
 }
 
 .button-close {
+	background-color:#fff;
+  border: solid 1px #aaa;
+  border-radius: 10px 10px 0 0;
 	cursor:pointer;
-  width: 20px;
-  height: auto;
+  width: 50px;
+  height: 25px;
+  margin-top: -40px;
+  margin-bottom: 10px;
   text-align: center;
   /* background-color: #00A8EA;
   color: #fff;
