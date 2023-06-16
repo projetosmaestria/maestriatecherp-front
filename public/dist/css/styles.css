@@ -256,6 +256,14 @@ div.dataTables_wrapper div.dataTables_processing {
   right: 0;
   bottom: 0;
   transition: opacity 1s linear;
+  height: 350px;
+}
+
+.box .card {
+  height: 100%;
+}
+.box .card .card-body {
+  overflow-y: auto;
 }
 
 .button-open {

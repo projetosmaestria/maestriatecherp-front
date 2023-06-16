@@ -119,12 +119,15 @@
                                         <div class="overlay-wrapper">
                                             <div class="overlay"><i class="fas fa-3x fa-sync-alt fa-spin"></i><div class="text-bold pt-2">Carregando...</div></div>
                                             <div class="row">
-                                                <!-- <div class="col-sm-3">
-                                                    <label>Cliente:&nbsp;</label><span id="box_cliente"></span>
+                                                <div class="col-sm-3 row">
+                                                    <label class="col-sm-4">Cliente:&nbsp;</label>
+                                                    <input type="text" id="box_cliente" class="form-control form-control-sm col-sm-8">
+                                                    <input type="hidden" id="box_cliente_id">
                                                 </div>
-                                                <div class="col-sm-3">
-                                                    <label>Tabela de preço:&nbsp;</label><span id="box_tabela"></span>
-                                                </div> -->
+                                                <div class="col-sm-3 row">
+                                                    <label class="col-sm-6">Tabela de preço:&nbsp;</label>
+                                                    <select id="box_tabela" class="form-control form-control-sm col-sm-6"></select>
+                                                </div>
                                                 <div class="col-sm-6">
                                                     <div class="row">
                                                         <div class="col-sm-4">
@@ -190,6 +193,40 @@
         <!-- /.container-fluid -->
     </div>
     <!-- /.container -->
+
+
+<!-- Cliente -->
+<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Clientes</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-cliente" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Tipo</th>
+                            <th>Nome</th>
+                            <th>Documento</th>
+                            <th>Ativo</th>
+                            <th>Data Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
     <?= $this->section('filters_content') ?>
         <div class="row">
