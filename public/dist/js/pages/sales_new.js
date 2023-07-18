@@ -468,11 +468,6 @@ function GetSerie() {
         api_get('/serie/', params_get).then(response => {
             let html = '<option value="">Qualquer</option>'
             response.data.forEach(item=>{
-                let opt = $('option')
-                opt.value = item.id
-                opt.text = item.nome
-
-                //$('#serie').append(opt)
                 html += "<option value='"+item.id+"'>"+item.nome+"</option>"
             })
             $('#serie').html(html)
