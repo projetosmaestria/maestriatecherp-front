@@ -1126,7 +1126,7 @@
                                                                     ?>
                                                                     <tr>
                                                                         <td>
-                                                                            <input type=hidden id="parcela_tp_receb_<?=$parcela->parcela?>" value="<?=$parcela->tipo_receb?>">
+                                                                            <input type=hidden id="parcela_tp_receb_<?=$parcela->parcela?>" value="<?=$parcela->tipo_receb->codigo?>">
                                                                             <input type=hidden class="parcelas_seq" value="<?=$parcela->parcela?>">
                                                                             <?=$parcela->parcela?>
                                                                         </td>

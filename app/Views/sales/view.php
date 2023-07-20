@@ -27,6 +27,13 @@
     <!-- Sweet Alert 2 -->
     <link href=" https://cdn.jsdelivr.net/npm/sweetalert2@11.7.5/dist/sweetalert2.min.css " rel="stylesheet">
 
+    <link rel="stylesheet" href="/plugins/bs-stepper/css/bs-stepper.min.css">
+    <link rel="stylesheet" href="/css/view.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    
     <?php
         if(isset($styles))
         {
@@ -38,19 +45,7 @@
     ?>
     <script>var base_url = '<?= base_url() ?>';</script>
 
-    <style>
-        #logo{
-            height: 56px;
-            font-size: 1.25rem;
-            line-height: 1.5;
-            padding: .8125rem .5rem;
-            transition: width .3s ease-in-out;
-            white-space: nowrap
-        }
-        #logo img {
-            height: 100%;
-        }
-        </style>
+    <script type="module" src='/dist/js/pages/sales_view.js'></script>
 </head>
 <!--
 `body` tag options:
@@ -79,11 +74,6 @@
 
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper" style="margin-left:0">
-<?php 
-//$this->extend('templates/admin_template');
-//$this->section('content');
-?>
-
         <div class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -231,6 +221,121 @@
                                     $total_produto = 0;
                                     $total_servico = 0;
                                     ?>
+
+                                    <!-- Collapse Produto Cliente -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseProdutoCliente">Produto do cliente</a></h4>
+                                            </div>
+                                            <div id="collapseProdutoCliente" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    <ul class="timeline" id="timeline">
+                                                        <?php 
+                                                        $complete = "complete";
+                                                        if($venda->status == 0) $complete = '';
+
+                                                        foreach($venda->lista_status as $status){ 
+                                                            ?>
+                                                            <li class="li <?=$complete?>">
+                                                                <div class="timestamp">
+                                                                    <span class="author"><?=$status->descricao?></span>
+                                                                </div>
+                                                                <div class="status"></div>
+                                                            </li>
+                                                            <?php
+                                                            if($venda->status == $status->codigo) $complete = "";
+                                                        }
+                                                        ?>
+                                                    </ul>      
+
+
+                                                    <div class="row">
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Marca:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->marca->codigo.' - '.$venda->produto_cliente->marca->descricao?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Descrição:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->descricao?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Patrimônio:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->patrimonio?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Série:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->serie?></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Modelo:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->modelo?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Voltagem:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->voltagem?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Cor:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->cor?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group">
+                                                                <label>Acessório:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->acessorio?></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group">
+                                                                <label>Observação do cliente:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->observacao_cliente?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group">
+                                                                <label>Observação da oficina:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->observacao_oficina?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4">
+                                                            <div class="form-group">
+                                                                <label>Defeito:&nbsp;</label>
+                                                                <span><?=$venda->produto_cliente->defeito?></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div id="fotoLaudo">
+                                                    <?php foreach($venda->foto_laudo as $foto){ ?>
+                                                        <div class="fotoLaudoImg">
+                                                            <img src="<?=curl_opts()['baseURI']?>pedido/foto/<?=$foto->foto?>">
+                                                        </div>
+                                                    <?php } ?>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <!-- Tabela Produtos -->
                                     <?php if(isset($venda->produtos) && count($venda->produtos) > 0){ ?>
@@ -873,7 +978,7 @@
                                                         <div class="col-sm-6">
                                                             <div class="form-group">
                                                                 <label>Forma de pagamento:&nbsp;</label>
-                                                                <?=$venda->forma_pagamento->codigo.' - '.$venda->forma_pagamento->descricao?>
+                                                                <?php isset($venda->forma_pagamento)?$venda->forma_pagamento->codigo.' - '.$venda->forma_pagamento->descricao:''?>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -938,11 +1043,6 @@
         </div>
         <!-- /.container -->
      
-<!-- <script type="module" src='/dist/js/pages/sales_new.js'></script> -->
-
-<?php
-//$this->endSection();
-?>
 </div>
 <footer class="main-footer" style="margin-left:0">
     <strong>Copyright &copy; <?= date('Y') ?>.</strong>

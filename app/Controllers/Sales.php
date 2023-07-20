@@ -338,8 +338,8 @@ class Sales extends BaseController
 
     public function view($id)
     {
-        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
-        $this->context['styles'] = $this->styles;
+        // $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        // $this->context['styles'] = $this->styles;
 
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
