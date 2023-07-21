@@ -349,12 +349,15 @@ class Sales extends BaseController
         $response = $client->request('GET', 'pedido/view/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
         $reason = $response->getReason(); // OK
-        $body = $response->getBody();
-        
-        $body = json_decode($body);
-        $this->context['venda'] = $body;
+        $venda = $response->getBody();
+
+        $response = $client->request('GET', 'chavenco/destaques');
+        $produtos = $response->getBody();
+
+        $this->context['venda'] = json_decode($venda);
+        $this->context['produtos'] = json_decode($produtos);
         $this->context['baseURI'] = curl_opts()['baseURI'];
-        //exit(var_dump($body));
+        
         return view('sales/view', $this->context);
     }
 

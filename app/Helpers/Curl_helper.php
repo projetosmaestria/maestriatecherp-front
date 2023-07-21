@@ -1,9 +1,9 @@
 <?php
 	function curl_opts() {
 		return [
-			//'baseURI' => 'http://187.62.13.143:3000', 
-			'baseURI' => 'http://localhost:3000/',
-			//'baseURI' => 'http://192.168.100.241:3000', 
+			'baseURI' => 'http://187.62.13.143:3000/', 
+			//'baseURI' => 'http://localhost:3000/',
+			//'baseURI' => 'http://192.168.100.241:3000/', 
 	        'timeout' => 60,
 	        'verify' => false,
 	        'headers' => [

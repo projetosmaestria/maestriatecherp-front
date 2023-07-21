@@ -44,8 +44,6 @@
         }
     ?>
     <script>var base_url = '<?= base_url() ?>';</script>
-
-    <script type="module" src='/dist/js/pages/sales_view.js'></script>
 </head>
 <!--
 `body` tag options:
@@ -549,6 +547,7 @@
                                             </div>
                                         </div>
                                     </div>
+
                                     <!-- collapse Frete -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
@@ -661,20 +660,17 @@
                                                                 <tbody>
                                                                     <tr>
                                                                         <td><?=$venda->placa_veiculo?></td>
-                                                                        <td><?=$venda->estado_veiculo?></select>
-                                                                        </td>
+                                                                        <td><?=$venda->estado_veiculo?></td>
                                                                         <td><?=$venda->rntc_veiculo?></td>
                                                                     </td>
                                                                     <tr>
                                                                         <td><?=$venda->placa_reboque_1?></td>
-                                                                        <td><?=$venda->estado_reboque_1?></select>
-                                                                        </td>
+                                                                        <td><?=$venda->estado_reboque_1?></td>
                                                                         <td><?=$venda->rntc_reboque_1?></td>
                                                                     </td>
                                                                     <tr>
                                                                         <td><?=$venda->placa_reboque_2?></td>
-                                                                        <td><?=$venda->estado_reboque_2?></select>
-                                                                        </td>
+                                                                        <td><?=$venda->estado_reboque_2?></td>
                                                                         <td><?=$venda->rntc_reboque_2?></td>
                                                                     </td>
                                                                 </tbody>
@@ -1027,6 +1023,15 @@
                                         </div>
                                     </div>
                                     
+                                    <ul id="listaProdutos">
+                                    <?php foreach($produtos->items as $produto){ ?>
+                                        <li class="listaProdutosItem">
+                                            <div class="listaProdutosItemImg"><img src="https://loja.chavenco.com.br/pub/media/catalog/product<?=$produto->media_gallery_entries[0]->file?>"></div>
+                                            <div class="listaProdutosItemTitulo"><?=$produto->name?></div>
+                                            <div class="listaProdutosItemPreco">R$ <?=$produto->price?></div>
+                                        </li>
+                                    <?php } ?>
+                                    </ul>
                                 </form>
                             </div>
                             
