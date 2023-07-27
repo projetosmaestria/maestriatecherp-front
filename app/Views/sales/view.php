@@ -220,6 +220,7 @@
                                     $total_servico = 0;
                                     ?>
 
+                                    <?php if(isset($venda->produto_cliente)){ ?>
                                     <!-- Collapse Produto Cliente -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
@@ -330,6 +331,52 @@
                                                         </div>
                                                     <?php } ?>
                                                     </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <?php } ?>
+
+                                    <!-- Status do pedido -->
+                                    <div class="panel-group">
+                                        <div class="panel panel-default card">
+                                            <div class="panel-heading card-header">
+                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseStatusPedido">Status do pedido</a></h4>
+                                            </div>
+                                            <div id="collapseStatusPedido" class="panel-collapse collapse card-body">
+                                                <div class="panel-body">
+                                                    <table class="table table-sm table-striped table-bordered">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Data</th>
+                                                                <th>Status</th>
+                                                                <th>Usuário</th>
+                                                                <th>Descrição</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <?php 
+                                                            if(count($venda->logStatus) > 0){
+                                                                foreach($venda->logStatus as $status){ ?>
+                                                                <tr>
+                                                                    <td><?=$status->data.' '.$status->hora?></td>
+                                                                    <td><?=$status->id_status?></td>
+                                                                    <td><?=$status->apelido?></td>
+                                                                    <td><?=$status->historico?></td>
+                                                                </tr>
+                                                                <?php 
+                                                                }
+                                                            }else{
+                                                                ?>
+                                                                <tr>
+                                                                    <td colspan='4'>Nenhum registro</td>
+                                                                </tr>
+                                                                <?php 
+                                                            } 
+                                                            ?>
+                                                        </tbody>
+                                                    </table>
                                                 </div>
                                             </div>
                                         </div>
