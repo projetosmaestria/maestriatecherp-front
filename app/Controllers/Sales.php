@@ -13,7 +13,7 @@ class Sales extends BaseController
             '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
             '/plugins/datatables-responsive/css/responsive.bootstrap4.min.css',
             '/plugins/datatables-buttons/css/buttons.bootstrap4.min.css',
-             '/plugins/bs-stepper/css/bs-stepper.min.css',
+            '/plugins/bs-stepper/css/bs-stepper.min.css',
         ];
 
         $this->scripts = [

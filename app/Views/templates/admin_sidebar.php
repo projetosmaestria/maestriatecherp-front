@@ -29,6 +29,17 @@
 	    </a>
 	  </li>
 
+
+
+	  <li class="nav-item <?= ($controller == "\App\Controllers\Expedition") ? 'menu-open' : '' ?>">
+	    <a href="<?= base_url('expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\Expedition") ? 'active' : '' ?>">
+	      <i class="nav-icon fas fa-truck"></i>
+	      <p>Expedição</p>
+	    </a>
+	  </li>
+
+
+
 	  <?php
 	  	$menu_open = false;
 	  	if($controller == "\App\Controllers\General\Clients" || 
