@@ -44,6 +44,8 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            <input type="hidden" id="endereco_origem" value="<?=$expedicao->origem?>">
+
                             <table class="table table-sm table-bordered table-striped">
                                 <thead>
                                     <tr>
