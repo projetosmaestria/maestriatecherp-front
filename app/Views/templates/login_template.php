@@ -76,7 +76,7 @@
                             <a class="nav-link"  target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/"><img src="/login2/images/icons/iconLock.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" href="javascript:void(0)" onclick="ChangeAdmin()"><img src="/login2/images/icons/iconLock.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item my-10">
                             <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo date("d") ?></h3>
@@ -108,10 +108,11 @@
                     <div class="login-form login-signin py-11">
 
                         <form action="<?= base_url('auth/check') ?>" method="post">
-                        <?= csrf_field() ?>
+                            <?= csrf_field() ?>
+			                <input type="hidden" id="modo" name="modo" value="">
 
                             <div class="pb-8">
-                                <h2 class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest">Seja Bem vindo</h2>
+                                <h2 id="headForm" class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest">Seja bem vindo</h2>
                                 <p class="text-dark font-size-base">Informe seus dados de acesso para efetuar login</p>
                             </div>
                             
@@ -122,7 +123,7 @@
 
                             <input type="hidden" value="{{session('uri')}}" name="uri">
                                 <div class="form-group">
-                                    <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if(!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" name="login" placeholder="Usuário">
+                                    <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if(!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário">
                                     <div class="invalid-feedback">
                                         <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
                                     </div>
@@ -185,5 +186,18 @@
 
     </div>    
 
+    <script>
+        function ChangeAdmin(){
+            if(document.getElementById('modo').value == ''){
+                document.getElementById('modo').value = 'admin'
+                document.getElementById('headForm').innerText = 'Acesso restrito'
+                document.getElementById('login').setAttribute('placeholder','E-mail')
+            }else{
+                document.getElementById('modo').value = ''
+                document.getElementById('headForm').innerText = 'Seja bem vindo'
+                document.getElementById('login').setAttribute('placeholder','Usuário')
+            }
+        }
+    </script>
 </body>
 </html>

@@ -16,7 +16,7 @@
 	    <form action="<?= base_url('auth/check') ?>" method="post">
 	    	<?= csrf_field() ?>
 
-		    	<div class="input-group mb-3">
+		    <div class="input-group mb-3">
 	          <input type="text" class="form-control <?php if(!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" name="login" placeholder="Usuário">
 	          	<div class="input-group-append">
 	            	<div class="input-group-text">
@@ -24,8 +24,8 @@
 	            	</div>
 	          	</div>
 	          	<div class="invalid-feedback">
-								<?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
-							</div>
+					<?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
+				</div>
 	        </div>
 	        <div class="input-group mb-3">
 	          	<input type="password" name="password" class="form-control  <?php if(!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
@@ -35,20 +35,19 @@
 	            	</div>
 	          	</div>
 	          	<div class="invalid-feedback">
-								<?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
-							</div>
+					<?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
+				</div>
 	        </div>
 
 	        <div class="row">
-
-			        <div class="col-8">
-			            <div class="icheck-primary">
+			    <div class="col-8">
+			        <div class="icheck-primary">
 			              <input type="checkbox" id="remember" name="remember" class="form-check-input" <?php if(old('remember')) : ?> checked <?php endif ?>>
 			              <label for="remember">
 			                Lembrar-me
 			              </label>
-			            </div>
-			        </div>
+					</div>
+				</div>
 
 	          	<div class="col-4">
 	            	<button type="submit" class="btn btn-primary btn-block">Entrar</button>

@@ -42,7 +42,10 @@ class Auth extends BaseController
             
             //$response = $client->request('GET', 'loginDropship', [
             $response = $client->request('POST', 'auth', [
-                'json' => ['usuario'=>trim($this->request->getPost('login')), 'senha'=>$this->request->getPost('password')]
+                'json' => [
+                    'usuario'=>trim($this->request->getPost('login')), 
+                    'senha'=>$this->request->getPost('password'), 
+                    'modo'=>$this->request->getPost('modo')]
             ]);
             $code = $response->getStatusCode(); // 200
             $reason = $response->getReason(); // OK
