@@ -361,6 +361,32 @@ class Sales extends BaseController
         return view('sales/view', $this->context);
     }
 
+    public function note($id){
+        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        $this->context['styles'] = $this->styles;
+
+        $can_view = false;
+        $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
+        $params = [];
+
+        $client = $this->curl;
+        $response = $client->request('GET', 'pedido/nota/'.$id, ['form_params' => $params]);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+        
+        $body = json_decode($body);
+
+        $response = $client->request('GET', 'chavenco/destaques');
+        $produtos = $response->getBody();
+
+        $this->context['venda'] = $body;
+        $this->context['produtos'] = json_decode($produtos);
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+        
+        return view('sales/note', $this->context);
+    }
+
     public function tag($id) {
 
         $params = ['pedido_id' => $id];
