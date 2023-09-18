@@ -387,6 +387,56 @@ class Sales extends BaseController
         return view('sales/note', $this->context);
     }
 
+    public function find(){
+        return view('sales/find');
+    }
+    
+    public function check()
+    {
+        $validation = $this->validate([
+            'id'=>[
+                'rules'=>'required',
+                'errors'=>[
+                    'required'=>'O códiogo de O.S. é obrigatório.'
+                ],
+            ],
+            'doc'=>[
+                'rules'=>'required',
+                'errors'=>[
+                    'required'=>'O número do documento é obrigatório.'
+                ],
+            ],
+        ]);
+        
+        if(!$validation) {
+            return redirect()->to('/sales/find')->with('validation',$this->validator);
+        } else {
+            $client = $this->curl;
+            
+            //$response = $client->request('GET', 'loginDropship', [
+            $response = $client->request('POST', 'pedido/find', [
+                'json' => [
+                    'id'=>trim($this->request->getPost('id')), 
+                    'doc'=>trim($this->request->getPost('doc'))
+                ]
+            ]);
+            $code = $response->getStatusCode(); // 200
+            $reason = $response->getReason(); // OK
+            $body = $response->getBody();
+            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
+                $body = json_decode($body);
+            }
+
+            if($body->success == false) {
+                session()->setFlashdata('error', $body->mensagem);
+                return redirect()->to('/sales/find')->withInput();
+            }
+            
+            return redirect()->to('/sales/view/'.$body->id);
+        }
+    }
+
+
     public function tag($id) {
 
         $params = ['pedido_id' => $id];
