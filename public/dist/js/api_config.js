@@ -2,7 +2,7 @@
 const api_url = 'http://localhost:3000';
 //const api_url = 'http://192.168.100.241:3000';
 
-const key_maps = ''
+const key_maps = 'AIzaSyD_BJ_pQVjqKYfYTv2DOoI88dnwyau6qWs'
 
 let headers = {
     'Accept': 'application/json',

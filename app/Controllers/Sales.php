@@ -428,7 +428,7 @@ class Sales extends BaseController
             }
 
             if($body->success == false) {
-                session()->setFlashdata('error', $body->mensagem);
+                session()->setFlashdata('error', $body->message);
                 return redirect()->to('/sales/find')->withInput();
             }
             

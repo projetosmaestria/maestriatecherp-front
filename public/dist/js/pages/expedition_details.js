@@ -98,8 +98,6 @@ async function Geoposicoes(){
         }
     }
 
-    console.log(posicoes)
-
     let maps = window.open('/map')
     maps.posicoes = posicoes
 }
