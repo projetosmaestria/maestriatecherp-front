@@ -222,7 +222,7 @@
                                         ?>
 
                                         <?php if(isset($venda->produto_cliente)){ ?>
-                                        <!-- Collapse Produto Cliente -->
+                                        <!-- Collapse Produto Cliente 
                                         <div class="panel-group">
                                             <div class="panel panel-default card">
                                                 <div class="panel-heading card-header">
@@ -336,7 +336,7 @@
                                                 </div>
                                             </div>
                                         </div>
-
+                                        -->
                                         <?php } ?>
 
                                         <!-- Status do pedido 
@@ -460,6 +460,115 @@
                                         </div>
                                         <hr>    
                                         <?php } ?>
+                                        
+                                        <!-- Informação dos produtos -->
+                                        <?php if(isset($venda->produto_cliente)){ ?>
+                                        <div class="row">    
+                                            <div class="col-sm-12">
+                                                <h5 class="panel-title">INFORMAÇÕES DO PRODUTO </h5>
+                                                <ul class="timeline" id="timeline">
+                                                    <?php 
+                                                        $complete = "complete";
+                                                        if($venda->status == 0) $complete = '';
+
+                                                        foreach($venda->lista_status as $status){ 
+                                                    ?>
+                                                    <li class="li <?=$complete?>">
+                                                        <div class="timestamp">
+                                                            <span class="author"><?=$status->descricao?></span>
+                                                        </div>
+                                                        <div class="status"></div>
+                                                    </li>
+                                                    <?php
+                                                        if($venda->status == $status->codigo) $complete = "";
+                                                        }
+                                                    ?>
+                                                </ul>      
+                                                <div class="row">
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Marca:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->marca->codigo.' - '.$venda->produto_cliente->marca->descricao?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Descrição:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->descricao?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Patrimônio:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->patrimonio?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Série:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->serie?></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Modelo:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->modelo?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Voltagem:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->voltagem?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Cor:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->cor?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Acessório:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->acessorio?></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label>Observação do cliente:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->observacao_cliente?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label>Observação da oficina:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->observacao_oficina?></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label>Defeito:&nbsp;</label>
+                                                            <span><?=$venda->produto_cliente->defeito?></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="fotoLaudo">
+                                                    <h4 class="panel-title">Foto do Laudo</h4>
+                                                    <?php foreach($venda->foto_laudo as $foto){ ?>
+                                                        <div class="fotoLaudoImg">
+                                                            <img src="<?=curl_opts()['baseURI']?>pedido/foto/<?=$foto->foto?>">
+                                                        </div>
+                                                    <?php } ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <?php } ?> 
+
 
                                         <!-- Tabela Serviços -->
                                         <?php if(isset($venda->servicos) && count($venda->servicos) > 0){ ?>
@@ -1057,7 +1166,7 @@
                                             </div>
                                         </div>
                                         -->
-                                        <!-- Collapse Parcelas -->
+                                        <!-- Collapse Parcelas 
                                         <div class="panel-group">
                                             <div class="panel panel-default card">
                                                 <div class="panel-heading card-header">
@@ -1117,7 +1226,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        
+                                        -->
                                         <!-- <ul id="listaProdutos">
                                         <?php foreach($produtos->items as $produto){ ?>
                                             <li class="listaProdutosItem">
@@ -1569,37 +1678,47 @@
                                 <div class="card-body">
                                     <div class="progress-steps">
                                         <div class="complete st-or">
-                                            <h1>
-                                                <span class="number">&#10003</span>
-                                                Enter contact details
-                                            </h1>
-                                            This is a test
-                                            </div>
-                                            <div class="complete">
-                                            <h1>
-                                                <span class="number">&#10003;</span>
-                                                Choose payment method
-                                            </h1>
-                                            This is another test
-                                            </div>
-                                            <div class="active">
-                                            <h1>
-                                                <span class="number">03</span>
-                                                Enter details
-                                            </h1>
-                                            This is yet another test
-                                            <button>Click me</button>
-                                            </div>
-                                            <div class="hidden">
-                                            <h1>
-                                                <span class="number">04</span>
-                                                Verify
-                                            </h1>
-                                            This is the last test
+                                            <div class="custom-timeline">
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">📦</div>
+                                                    <div class="custom-timeline-description">Aberto</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">💰</div>
+                                                    <div class="custom-timeline-description">Orçado</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">📝</div>
+                                                    <div class="custom-timeline-description">Aguardando Aprovação</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">🔧</div>
+                                                    <div class="custom-timeline-description">Aguardando Peça</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">✅</div>
+                                                    <div class="custom-timeline-description">Pronto</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">💳</div>
+                                                    <div class="custom-timeline-description">Faturado</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-last-step">
+                                                    <div class="custom-timeline-icon">🚚</div>
+                                                    <div class="custom-timeline-description">Enviado</div>
+                                                </div>
+                                                <div class="custom-timeline-progress"></div>
                                             </div>
                                         </div>
                                     </div>    
                                 </div>
+                            </div>     
                                 <div class="card card-default">
                                     <div class="card-header">
                                         <h3 class="card-title">PROMOÇÕES</h3>
@@ -1616,7 +1735,7 @@
                                         </ul>
                                     </div>
                                 </div>    
-                            </div>     
+                                
                         </div>
                         <!-- Fim cards laterais -->
                     </div>
