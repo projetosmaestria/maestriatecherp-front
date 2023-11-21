@@ -195,38 +195,38 @@
     <!-- /.container -->
 
 
-<!-- Cliente -->
-<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Clientes</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <table id="datatable-cliente" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Tipo</th>
-                            <th>Nome</th>
-                            <th>Documento</th>
-                            <th>Ativo</th>
-                            <th>Data Cadastro</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+    <!-- Cliente -->
+    <div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Clientes</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="datatable-cliente" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Tipo</th>
+                                <th>Nome</th>
+                                <th>Documento</th>
+                                <th>Ativo</th>
+                                <th>Data Cadastro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
     <?= $this->section('filters_content') ?>
         <div class="row">
@@ -252,32 +252,28 @@
                     <label for="codigo" class="form-check-label">Código</label>
                 </div>
                 <div class="form-check">
-                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-                    <label for="descricao" class="form-check-label">Cód. Barra</label>
+                    <input id="num_fabricante" class="form-check-input toggle-vis" type="checkbox" data-column="2">
+                    <label for="num_fabricante" class="form-check-label">Cód. Barra</label>
                 </div>
                 <div class="form-check">
                     <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
                     <label for="descricao" class="form-check-label">Descrição</label>
                 </div>
                 <div class="form-check">
-                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-                    <label for="descricao" class="form-check-label">Identificação 1</label>
+                    <input id="num_original" class="form-check-input toggle-vis" type="checkbox" data-column="4">
+                    <label for="num_original" class="form-check-label">Ident. 1</label>
                 </div>
                 <div class="form-check">
-                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
-                    <label for="descricao" class="form-check-label">Identificação 2</label>
+                    <input id="outro_cod" class="form-check-input toggle-vis" type="checkbox" data-column="5">
+                    <label for="outro_cod" class="form-check-label">Ident. 2</label>
                 </div>
                 <div class="form-check">
-                    <input id="marca" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
-                    <label for="marca" class="form-check-label">Marca</label>
+                    <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
+                    <label for="ativo" class="form-check-label">Ativo</label>
                 </div>
                 <div class="form-check">
-                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
-                    <label for="descricao" class="form-check-label">Unid.</label>
-                </div>
-                <div class="form-check">
-                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="8" checked>
-                    <label for="descricao" class="form-check-label">Estoque Atual</label>
+                    <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
+                    <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
                 </div>
             </div>
         </div>
