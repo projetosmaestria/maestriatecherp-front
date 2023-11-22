@@ -61,14 +61,6 @@ class Products extends BaseController
         return view('general/products/type', $this->context);
     }
 
-    public function create() {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/create.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/products/form', $this->context);
-    }
-
     public function create_simple()
     {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
@@ -76,17 +68,14 @@ class Products extends BaseController
         $this->scripts[] = '/dist/js/general/pages/product_simple.js';
         $this->context['scripts'] = $this->scripts;
 
-        return view('general/products/create_simple', $this->context);
+        return view('general/products/form_simple', $this->context);
     }
 
     public function create_configurable()
     {
-        $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
-        $this->scripts[] = '/dist/js/general/pages/product_contents.js';
-        $this->scripts[] = '/dist/js/general/pages/product_configurable.js';
         $this->context['scripts'] = $this->scripts;
 
-        return view('general/products/create_configurable', $this->context);
+        return view('general/products/form_configurable', $this->context);
     }
 
     public function edit_simple($id)

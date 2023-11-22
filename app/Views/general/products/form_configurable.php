@@ -29,7 +29,15 @@
               <h3 class="card-title">Criando novo produto com variação</h3>
             </div>
             <div class="card-body">
-              
+              <ul class="nav nav-tabs" role="tablist" id="tabFormConfigurable">
+                <?= $this->include('general/products/tabs/navs/configurable/1.php') ?>
+                <?= $this->include('general/products/tabs/navs/configurable/2.php') ?>
+              </ul>
+              <div class="tab-content" id="tabFormConfigurableContent">
+                <?= $this->include('general/products/tabs/contents/configurable/1.php') ?>
+                <?= $this->include('general/products/tabs/contents/configurable/2.php') ?>
+              </div>
+
             </div>
             <!-- /.card-body -->
             <div class="overlay d-none">

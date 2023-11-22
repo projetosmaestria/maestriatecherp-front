@@ -28,8 +28,12 @@ function BoxHide(){
 }
 
 function ConverteData(data){
-    let strct = data.split('-')
-    return strct[2]+'/'+strct[1]+'/'+strct[0]
+    if(!!data) {
+        let strct = data.split('-')
+        return strct[2]+'/'+strct[1]+'/'+strct[0]
+    } else {
+        return '';
+    }
 }
 
 export { BoxShow, BoxStart, ConverteData }
