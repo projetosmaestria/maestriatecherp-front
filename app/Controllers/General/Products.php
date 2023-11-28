@@ -73,7 +73,10 @@ class Products extends BaseController
 
     public function create_configurable()
     {
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts_m[] = '/dist/js/general/products/create.js';
         $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
 
         return view('general/products/form_configurable', $this->context);
     }

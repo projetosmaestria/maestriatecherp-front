@@ -23,22 +23,23 @@ function get_params_modal() {
             "aaSorting": [ [0,'desc'] ],
             "ajax": async (data, callback) => {
                   var column_to_order = "";
-                  if(data.order[0].column == 1)
+                  if(data.order[0].column == 0)
                         column_to_order = "id";
-                  if(data.order[0].column == 2)
+                  if(data.order[0].column == 1)
                         column_to_order = "grupo.nome";
-                  if(data.order[0].column == 3)
+                  if(data.order[0].column == 2)
                         column_to_order = "descricao";
-                  if(data.order[0].column == 4)
+                  if(data.order[0].column == 3)
                         column_to_order = "ativo";
-                  if(data.order[0].column == 5)
+                  if(data.order[0].column == 4)
                         column_to_order = "data_cadastro";
 
                   var params_get = { 
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value
+                        texto : data.search.value,
+                        cod_grupo : $("input[name=grupo_id]").val()
                   }
 
                   api_get('/subgrupo/', params_get).then(response => {
@@ -175,7 +176,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<table id="datatable-subgroup" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -202,7 +203,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-subgroup" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
@@ -222,7 +223,7 @@ function get_html_modal() {
       '</div>';
 }
 
-function datatable_html(is_modal = false) {
+function datatable_html_sub(is_modal = false) {
       /* gerando html para listagem em tela */
       if(is_modal == false) {
             var html = get_html_list();
@@ -234,7 +235,7 @@ function datatable_html(is_modal = false) {
       return html;
 }
 
-function datatable(is_modal = false) {
+function datatable_sub(is_modal = false) {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -245,7 +246,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable").DataTable(params);
+      return $("#datatable-subgroup").DataTable(params);
 };
 
-export { datatable_html, datatable };
+export { datatable_html_sub, datatable_sub };
