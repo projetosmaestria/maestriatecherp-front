@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 
 function get_params_modal() {
       var params = {
+            "destroy": true,
             "responsive": true, 
             "lengthChange": true, 
             "pageLength" : 10,
@@ -17,7 +18,15 @@ function get_params_modal() {
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
-                  { "responsivePriority": 4, "targets": 3 }
+                  { "responsivePriority": 4, "targets": 3 },
+                  { "responsivePriority": 5, "targets": 4 }
+            ],
+            "columns": [
+                { title: "Cód." },
+                { title: "Grupo" },
+                { title: "Descrição" },
+                { title: "Ativo" },
+                { title: "Data Cadastro" }
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -38,8 +47,10 @@ function get_params_modal() {
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value,
-                        cod_grupo : $("input[name=grupo_id]").val()
+                        texto : data.search.value
+                  }
+                  if($("input[name=grupo_id]").val()) {
+                        params_get.cod_grupo = $("input[name=grupo_id]").val();
                   }
 
                   api_get('/subgrupo/', params_get).then(response => {
@@ -176,7 +187,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable-subgroup" class="table table-striped">'+
+      return '<table id="datatable-subs" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -193,7 +204,7 @@ function get_html_list() {
 }
 
 function get_html_modal() {
-      return '<div class="modal fade" id="modal-dt-subgroups" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
+      return '<div class="modal fade" id="modal-dt-subs" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
@@ -203,15 +214,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable-subgroup" class="table table-striped" style="cursor:pointer">'+
-                '<thead>'+
-                  '<tr>'+
-                        '<th>Cód.</th>'+
-                        '<th>Nome</th>'+
-                        '<th>Ativo</th>'+
-                        '<th>Data Cadastro</th>'+
-                  '</tr>'+
-                '</thead>'+
+              '<table id="datatable-subs" class="table table-striped" style="cursor:pointer">'+
                 '<tbody></tbody>'+
               '</table>'+
             '</div>'+
@@ -223,7 +226,7 @@ function get_html_modal() {
       '</div>';
 }
 
-function datatable_html_sub(is_modal = false) {
+function datatable_html_subs(is_modal = false) {
       /* gerando html para listagem em tela */
       if(is_modal == false) {
             var html = get_html_list();
@@ -235,7 +238,7 @@ function datatable_html_sub(is_modal = false) {
       return html;
 }
 
-function datatable_sub(is_modal = false) {
+function datatable_subs(is_modal = false) {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -246,7 +249,7 @@ function datatable_sub(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-subgroup").DataTable(params);
+      return $("#datatable-subs").DataTable(params);
 };
 
-export { datatable_html_sub, datatable_sub };
+export { datatable_html_subs, datatable_subs };

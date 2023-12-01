@@ -28,6 +28,12 @@
             <div class="card-header">
               <h3 class="card-title">Criando novo produto com variação</h3>
             </div>
+            <?php if($method == "create_configurable" || $method == "edit_configurable"): ?>
+              <form id="form-prod-configurable" method="post">
+            <?php endif ?>
+            <?php if($method == "view" || $method == "edit_configurable"): ?>
+              <input type="hidden" name="id" id="id" value="<?= $id ?>">
+            <?php endif ?>
             <div class="card-body">
               <ul class="nav nav-tabs" role="tablist" id="tabFormConfigurable">
                 <?= $this->include('general/products/tabs/navs/configurable/1.php') ?>
@@ -37,8 +43,16 @@
                 <?= $this->include('general/products/tabs/contents/configurable/1.php') ?>
                 <?= $this->include('general/products/tabs/contents/configurable/2.php') ?>
               </div>
-
             </div>
+            <div class="card-footer">
+              <?php if($method == "create_configurable" || $method == "edit_configurable"): ?>
+                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
+              <?php endif ?>
+              <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+            </div>
+            <?php if($method == "create_configurable" || $method == "edit_configurable"): ?>
+              </form>
+            <?php endif ?>
             <!-- /.card-body -->
             <div class="overlay d-none">
               <i class="fas fa-2x fa-sync fa-spin"></i>
