@@ -76,7 +76,12 @@ class Products extends BaseController
         $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/create.js';
+        $this->scripts_m[] = '/dist/js/general/products/configurable/1.js';
+        $this->scripts_m[] = '/dist/js/general/products/configurable/2.js';
+        $this->scripts_m[] = '/dist/js/general/products/configurable/3.js';
+        $this->scripts_m[] = '/dist/js/general/products/configurable/4.js';
+        $this->scripts_m[] = '/dist/js/general/products/configurable/5.js';
+        $this->scripts_m[] = '/dist/js/general/products/configurable/6.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;

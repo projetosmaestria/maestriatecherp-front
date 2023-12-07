@@ -214,7 +214,7 @@ function get_html_modal() {
       '</div>';
 }
 
-function datatable_html(is_modal = false) {
+function datatable_html_tax_class(is_modal = false) {
       /* gerando html para listagem em tela */
       if(is_modal == false) {
             var html = get_html_list();
@@ -227,7 +227,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false) {
+function datatable_tax_class(is_modal = false) {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -241,4 +241,4 @@ function datatable(is_modal = false) {
       return $("#datatable-tax_class").DataTable(params);
 };
 
-export { datatable_html, datatable };
+export { datatable_html_tax_class, datatable_tax_class };

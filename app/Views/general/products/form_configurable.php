@@ -38,10 +38,18 @@
               <ul class="nav nav-tabs" role="tablist" id="tabFormConfigurable">
                 <?= $this->include('general/products/tabs/navs/configurable/1.php') ?>
                 <?= $this->include('general/products/tabs/navs/configurable/2.php') ?>
+                <?= $this->include('general/products/tabs/navs/configurable/3.php') ?>
+                <?= $this->include('general/products/tabs/navs/configurable/4.php') ?>
+                <?= $this->include('general/products/tabs/navs/configurable/5.php') ?>
+                <?= $this->include('general/products/tabs/navs/configurable/6.php') ?>
               </ul>
               <div class="tab-content" id="tabFormConfigurableContent">
                 <?= $this->include('general/products/tabs/contents/configurable/1.php') ?>
                 <?= $this->include('general/products/tabs/contents/configurable/2.php') ?>
+                <?= $this->include('general/products/tabs/contents/configurable/3.php') ?>
+                <?= $this->include('general/products/tabs/contents/configurable/4.php') ?>
+                <?= $this->include('general/products/tabs/contents/configurable/5.php') ?>
+                <?= $this->include('general/products/tabs/contents/configurable/6.php') ?>
               </div>
             </div>
             <div class="card-footer">

@@ -1,5 +1,6 @@
 <div class="tab-pane fade" id="tab-unidades" role="tabpanel" aria-labelledby="tab-unidades-tab">
-  	<table id="datatable" class="table table-striped">
+  	<br>
+  	<table id="datatable" class="table table-striped dt-unidades-medida-add">
     	<thead>
           	<tr>
                 <th>Descrição</th>
@@ -10,6 +11,7 @@
                 <th>Fator Valor</th>
                 <th>Fator Qtde</th>
                 <th>Cód. de Barras</th>
+                <th></th>
           	</tr>
     	</thead>
     	<tbody></tbody>
@@ -31,20 +33,20 @@
 		</div>
 		<div class="col-lg-3 col-md-4 col-xs-3">
 	      	<div class="form-group">
-	        	<label for="descricao">Descrição</label>
-        		<input type="text" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<label for="descricao_unidade_medida">Descrição</label>
+        		<input type="text" class="form-control" name="descricao_unidade_medida" value="" disabled>
 	     	</div>
 		</div>
 		<div class="col-lg-1 col-md-2 col-xs-3">
 	      	<div class="form-group">
-	        	<label for="sigla">Sigla</label>
-        		<input type="text" class="form-control" name="sigla" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<label for="sigla_unidade_medida">Sigla</label>
+        		<input type="text" class="form-control" name="sigla_unidade_medida" value="" disabled>
 	     	</div>
 		</div>
 		<div class="col-lg-1 col-md-2 col-xs-3">
 	      	<div class="form-group">
-	        	<label for="fracionavel">Fracionável?</label>
-	        	<select id="fracionavel" name="fracionavel" class="form-control" required>
+	        	<label for="fracionavel_unidade_medida">Fracionável?</label>
+	        	<select name="fracionavel_unidade_medida" class="form-control" required>
 	          		<option value="S">Sim</option>
 	          		<option value="N">Não</option>
 	        	</select>
@@ -53,21 +55,22 @@
 	    </div>
 		<div class="col-lg-2 col-md-3 col-xs-4">
 	      	<div class="form-group">
-	        	<label for="fator_valor">Fator Valor</label>
-	        	<input type="text" class="form-control" name="fator_valor" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<label for="fator_valor_unidade_medida">Fator Valor</label>
+	        	<input type="text" class="form-control decimal" name="fator_valor_unidade_medida" value="1" required <?= ($method == "view") ? 'disabled' : '' ?>>
 	      	</div>
 	    </div>
 		<div class="col-lg-2 col-md-3 col-xs-4">
 	      	<div class="form-group">
-	        	<label for="fator_qtde">Fator Qtde</label>
-	        	<input type="text" class="form-control" name="fator_qtde" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<label for="fator_qtde_unidade_medida">Fator Qtde</label>
+	        	<input type="text" class="form-control decimal" name="fator_qtde_unidade_medida" value="1" required <?= ($method == "view") ? 'disabled' : '' ?>>
 	      	</div>
 	    </div>
 		<div class="col-lg-2 col-md-3 col-xs-4">
 	      	<div class="form-group">
-	        	<label for="cod_barras">Cód. de Barras</label>
-	        	<input type="text" class="form-control" name="cod_barras" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<label for="cod_barras_unidade_medida">Cód. de Barras</label>
+	        	<input type="text" class="form-control" name="cod_barras_unidade_medida" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
 	      	</div>
 	    </div>
 	</div>
+	<button type="button" class="btn btn-secondary addUnidadeMedida">Adicionar</button>
 </div>
