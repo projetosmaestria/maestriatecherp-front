@@ -28,17 +28,33 @@ $(function () {
 
   getCaraGrade();
 
-  $('form').on('submit', function(e){
-    e.preventDefault();
-    var form = $(this)[0];
-    var body = JSON.stringify({
-      descricao: $('input[name="descricao"]').val(),
-      ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
-    });
-    api_post('/produto/', body).then(response => {
-      toastr["success"]("Produto #"+response.codigo+" criado.", "Sucesso");
-      window.history.back();
-    });
+  $('.btnSave').on('click', function(e){
+    var form = $("#form-prod-configurable")[0];
+    var reportValidity = form.reportValidity();
+    
+    if(reportValidity){
+      var formdata = new FormData(form);
+      var entries = Object.fromEntries(formdata);
+      entries.ativo = $('[name="ativo"]').is(":checked") ? 'S' : 'N';
+      var body = JSON.stringify(entries);
+      api_post('/grade/', body).then(response => {
+        /*toastr["success"]("Produto #"+response.codigo+" criado.", "Sucesso");
+        window.history.back();*/
+
+        console.log(response)
+      });
+    } else {
+      var html_warning = '';
+      $.each($("form :invalid"), function (index, value) {
+        var label = $("label[for='" + $(value).attr('id') + "']");
+        if(html_warning != '')
+          html_warning += '<br>';
+        html_warning += label.text();
+      });
+      toastr["warning"](html_warning, "Preencha todos campos obrigatórios:");
+    }
+    return false;
+    
   });
 
   var isDone = false;
@@ -174,11 +190,3 @@ function getCategoria() {
         $( "#modal-dt-cats" ).modal( "hide" );
   });
 }
-
-$('.content tbody').on( 'click', 'i.fa-times', function () {
-  var dt = $(this).closest('table').DataTable();
-  dt
-    .row( $(this).parents('tr') )
-    .remove()
-    .draw();
-} );

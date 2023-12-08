@@ -16,13 +16,13 @@
     	</thead>
     	<tbody></tbody>
 	</table>
-	<div class="row">
+	<div class="row row-unidade-medida">
 	    <div class="col-lg-1 col-md-2 col-xs-3">
 	      	<div class="form-group">
 	        	<label for="unidade_medida">Unidade Medida</label>
 		        <div class="input-group">
 		          	<input type="hidden" name="unidade_medida_id" value="">
-		          	<input type="search" class="form-control" id="unidade_medida" name="unidade_medida" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+		          	<input type="search" class="form-control" id="unidade_medida" name="unidade_medida" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
 		          	<div class="input-group-append">
 		              	<button type="button" class="btn btn-default" id="btn-get-unidade_medida">
 		                	<i class="fa fa-search"></i>
@@ -46,7 +46,7 @@
 		<div class="col-lg-1 col-md-2 col-xs-3">
 	      	<div class="form-group">
 	        	<label for="fracionavel_unidade_medida">Fracionável?</label>
-	        	<select name="fracionavel_unidade_medida" class="form-control" required>
+	        	<select name="fracionavel_unidade_medida" class="form-control">
 	          		<option value="S">Sim</option>
 	          		<option value="N">Não</option>
 	        	</select>
@@ -56,19 +56,19 @@
 		<div class="col-lg-2 col-md-3 col-xs-4">
 	      	<div class="form-group">
 	        	<label for="fator_valor_unidade_medida">Fator Valor</label>
-	        	<input type="text" class="form-control decimal" name="fator_valor_unidade_medida" value="1" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<input type="text" class="form-control decimal" name="fator_valor_unidade_medida" value="1" <?= ($method == "view") ? 'disabled' : '' ?>>
 	      	</div>
 	    </div>
 		<div class="col-lg-2 col-md-3 col-xs-4">
 	      	<div class="form-group">
 	        	<label for="fator_qtde_unidade_medida">Fator Qtde</label>
-	        	<input type="text" class="form-control decimal" name="fator_qtde_unidade_medida" value="1" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<input type="text" class="form-control decimal" name="fator_qtde_unidade_medida" value="1" <?= ($method == "view") ? 'disabled' : '' ?>>
 	      	</div>
 	    </div>
 		<div class="col-lg-2 col-md-3 col-xs-4">
 	      	<div class="form-group">
 	        	<label for="cod_barras_unidade_medida">Cód. de Barras</label>
-	        	<input type="text" class="form-control" name="cod_barras_unidade_medida" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+	        	<input type="text" class="form-control" name="cod_barras_unidade_medida" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
 	      	</div>
 	    </div>
 	</div>

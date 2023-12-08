@@ -32,9 +32,15 @@ function getUnidadeMedida() {
 }
 
 $( ".addUnidadeMedida" ).click(function() {
-  var dt_unidade_medida_add = $(".dt-unidades-medida-add").DataTable();
   var unidade_medida_id = $("input[name='unidade_medida_id']").val();
   var descricao_unidade_medida = $("input[name='descricao_unidade_medida']").val();
+  
+  if($('#unidade_medida_id-'+unidade_medida_id).length > 0) {
+    alert("Esta unidade já está inclusa: " + descricao_unidade_medida);
+    return false;
+  }
+
+  var dt_unidade_medida_add = $(".dt-unidades-medida-add").DataTable();
   var sigla_unidade_medida = $("input[name='sigla_unidade_medida']").val();
   var fracionavel_unidade_medida = $("select[name='fracionavel_unidade_medida']").val();
   var fator_valor_unidade_medida = $("input[name='fator_valor_unidade_medida']").val();
@@ -44,5 +50,69 @@ $( ".addUnidadeMedida" ).click(function() {
     fracionavel_unidade_medida = "Sim";
   else
     fracionavel_unidade_medida = "Não";
-  dt_unidade_medida_add.row.add([descricao_unidade_medida, sigla_unidade_medida, fracionavel_unidade_medida, '<input type="radio" name="padrao" value="1" checked>', '<input type="radio" name="padrao_s" value="1" checked>', fator_valor_unidade_medida, fator_qtde_unidade_medida, cod_barras_unidade_medida, '<i class="fas fa-times"></i>']).draw();
+
+  var row = dt_unidade_medida_add.row.add([descricao_unidade_medida, sigla_unidade_medida, fracionavel_unidade_medida, '<input type="radio" name="padrao[]" value="1" checked>', '<input type="radio" name="padrao_s[]" value="1" checked>', fator_valor_unidade_medida, fator_qtde_unidade_medida, cod_barras_unidade_medida, '<i class="fas fa-times" data-id="'+unidade_medida_id+'"></i>']).draw();
+  
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'unidade_medida_id-'+unidade_medida_id,
+        name: 'unidade_medida_id[]',
+        value: unidade_medida_id
+      }).appendTo('.row-unidade-medida');
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'descricao_unidade_medida-'+unidade_medida_id,
+        name: 'descricao_unidade_medida[]',
+        value: descricao_unidade_medida
+      }).appendTo('.row-unidade-medida');
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'sigla_unidade_medida-'+unidade_medida_id,
+        name: 'sigla_unidade_medida[]',
+        value: sigla_unidade_medida
+      }).appendTo('.row-unidade-medida');
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'fracionavel_unidade_medida-'+unidade_medida_id,
+        name: 'fracionavel_unidade_medida[]',
+        value: fracionavel_unidade_medida
+      }).appendTo('.row-unidade-medida');
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'fator_valor_unidade_medida-'+unidade_medida_id,
+        name: 'fator_valor_unidade_medida[]',
+        value: fator_valor_unidade_medida
+      }).appendTo('.row-unidade-medida');
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'fator_qtde_unidade_medida-'+unidade_medida_id,
+        name: 'fator_qtde_unidade_medida[]',
+        value: fator_qtde_unidade_medida
+      }).appendTo('.row-unidade-medida');
+  $('<input>').attr({
+        type: 'hidden',
+        id: 'cod_barras_unidade_medida-'+unidade_medida_id,
+        name: 'cod_barras_unidade_medida[]',
+        value: cod_barras_unidade_medida
+      }).appendTo('.row-unidade-medida');
+
+  $( ".row-unidade-medida" )
+    .find("input:not([type=hidden], .decimal)")
+       .val('')
+       .end()
+    .find('select[name="fracionavel_unidade_medida"]')
+       .val('S')
+       .end()
+    .find("input.decimal")
+       .val('1')
+       .end();
 });
+
+$('.dt-unidades-medida-add tbody').on( 'click', 'i.fa-times', function () {
+  var dt = $(this).closest('table').DataTable();
+  $('input[type="hidden"][id$="unidade_medida-'+ $(this).data('id') +'"]').remove();
+  dt
+    .row( $(this).parents('tr') )
+    .remove()
+    .draw();
+} );

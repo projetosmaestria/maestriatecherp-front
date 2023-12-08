@@ -71,7 +71,7 @@ $(function () {
       $('<input>').attr({
         type: 'hidden',
         id: 'carac-'+$(value).data('parent')+'-item-'+$(value).data('item'),
-        name: 'carac-item[]',
+        name: 'carac_item[]',
         value: $(value).data('parent')+'-'+$(value).data('item')
       }).appendTo('#tab-produtos');
 

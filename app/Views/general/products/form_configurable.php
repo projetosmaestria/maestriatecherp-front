@@ -54,7 +54,7 @@
             </div>
             <div class="card-footer">
               <?php if($method == "create_configurable" || $method == "edit_configurable"): ?>
-                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
+                <button type="button" class="btn btn-primary btnSave">Salvar</button>
               <?php endif ?>
               <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
             </div>

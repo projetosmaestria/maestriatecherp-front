@@ -3,7 +3,7 @@
 	  <div class="row">
 	    <div class="col-sm-12">
 	      <div class="form-group">
-	        <label for="grupo">Classificação Fiscal <span class="text-danger font-weight-bold">*</span></label>
+	        <label for="class_fiscal">Classificação Fiscal <span class="text-danger font-weight-bold">*</span></label>
 	        <div class="input-group">
 	          <input type="hidden" name="class_fiscal_id" value="">
 	          <input type="search" class="form-control" id="class_fiscal" name="class_fiscal" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
