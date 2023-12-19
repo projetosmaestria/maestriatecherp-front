@@ -187,36 +187,45 @@
                                 <div class="card-body">
                                     <div class="progress-steps">
                                         <div class="complete st-or">
-                                            <h1>
-                                                <span class="number">&#10003</span>
-                                                Enter contact details
-                                            </h1>
-                                            This is a test
-                                            </div>
-                                            <div class="complete">
-                                            <h1>
-                                                <span class="number">&#10003;</span>
-                                                Choose payment method
-                                            </h1>
-                                            This is another test
-                                            </div>
-                                            <div class="active">
-                                            <h1>
-                                                <span class="number">03</span>
-                                                Enter details
-                                            </h1>
-                                            This is yet another test
-                                            <button>Click me</button>
-                                            </div>
-                                            <div class="hidden">
-                                            <h1>
-                                                <span class="number">04</span>
-                                                Verify
-                                            </h1>
-                                            This is the last test
+                                            <div class="custom-timeline">
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">📦</div>
+                                                    <div class="custom-timeline-description">Aberto</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">💰</div>
+                                                    <div class="custom-timeline-description">Orçado</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">📝</div>
+                                                    <div class="custom-timeline-description">Aguardando Aprovação</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">🔧</div>
+                                                    <div class="custom-timeline-description">Aguardando Peça</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">✅</div>
+                                                    <div class="custom-timeline-description">Pronto</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-timeline-step">
+                                                    <div class="custom-timeline-icon">💳</div>
+                                                    <div class="custom-timeline-description">Faturado</div>
+                                                </div>
+                                                <div class="custom-timeline-line"></div>
+                                                <div class="custom-last-step">
+                                                    <div class="custom-timeline-icon">🚚</div>
+                                                    <div class="custom-timeline-description">Enviado</div>
+                                                </div>
+                                                <div class="custom-timeline-progress"></div>
                                             </div>
                                         </div>
-                                    </div>    
+                                    </div>
                                 </div>
                                 <div class="card card-default">
                                     <div class="card-header">

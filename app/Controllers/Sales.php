@@ -344,7 +344,7 @@ class Sales extends BaseController
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
         $params = [];
-
+        
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/view/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
@@ -354,11 +354,17 @@ class Sales extends BaseController
         $response = $client->request('GET', 'chavenco/destaques');
         $produtos = $response->getBody();
 
-        $this->context['venda'] = json_decode($venda);
+        $venda = json_decode($venda);
+        
+        $this->context['venda'] = $venda;
         $this->context['produtos'] = json_decode($produtos);
         $this->context['baseURI'] = curl_opts()['baseURI'];
-        
-        return view('sales/view', $this->context);
+
+        if(!isset($venda->expirado)){
+            return view('sales/view', $this->context);
+        }else{
+            return view('sales/expirado', $this->context);
+        }
     }
 
     public function note($id){
