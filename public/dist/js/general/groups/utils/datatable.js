@@ -168,7 +168,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable-group" class="table table-striped">'+
+      return '<table id="datatable-groups" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -194,7 +194,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable-group" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-groups" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
@@ -214,7 +214,7 @@ function get_html_modal() {
       '</div>';
 }
 
-function datatable_html(is_modal = false) {
+function datatable_html_groups(is_modal = false) {
       /* gerando html para listagem em tela */
       if(is_modal == false) {
             var html = get_html_list();
@@ -227,7 +227,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false) {
+function datatable_groups(is_modal = false) {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -238,7 +238,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-group").DataTable(params);
+      return $("#datatable-groups").DataTable(params);
 };
 
-export { datatable_html, datatable };
+export { datatable_html_groups, datatable_groups };

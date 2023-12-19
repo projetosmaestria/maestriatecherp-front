@@ -1,4 +1,4 @@
-import { datatable_html, datatable } from "../groups/utils/datatable.js";
+import { datatable_html_groups, datatable_groups } from "../groups/utils/datatable.js";
 import { api_post } from "../../helpers/api/post.js";
 
 $(function () {
@@ -6,7 +6,7 @@ $(function () {
     $(this).bootstrapSwitch('state', $(this).prop('checked'));
   });
 
-  $(".content-wrapper").append(datatable_html(true));
+  $(".content-wrapper").append(datatable_html_groups(true));
 
   $('form').on('submit', function(e){
     e.preventDefault();
@@ -24,19 +24,22 @@ $(function () {
 });
 
 $( "#grupo" ).focus(function() {
-      getGrupo();
+  getGrupo();
 });
 
 function getGrupo() {
-      $( "#modal-dt-groups" ).modal( "show" );
+  $( "#modal-dt-groups" ).modal( "show" );
 
-      if ( ! $.fn.DataTable.isDataTable( '#datatable-group' ) ) {
-            var dt_grupo = datatable(true);
-      }
+  if ( ! $.fn.DataTable.isDataTable( '#datatable-groups' ) ) {
+    var dt_grupo = datatable_groups(true);
+  } else {
+    $("#datatable-groups").DataTable().clear().destroy();
+    var dt_grupo = datatable_groups(true);
+  }
 
-      $('#modal-dt-groups').find('#datatable-group tbody').on('click', 'tr', function () {
-            $("input[name='grupo_id']").val(dt_grupo.row( this ).data()[0]);
-            $("input[name='grupo']").val(dt_grupo.row( this ).data()[0] + " - " + dt_grupo.row( this ).data()[1]);
-            $( "#modal-dt-groups" ).modal( "hide" );
-      });
+  $('#modal-dt-groups').find('#datatable-groups tbody').on('click', 'tr', function () {
+    $("input[name='grupo_id']").val(dt_grupo.row( this ).data()[0]);
+    $("input[name='grupo']").val(dt_grupo.row( this ).data()[0] + " - " + dt_grupo.row( this ).data()[1]);
+    $( "#modal-dt-groups" ).modal( "hide" );
+  });
 }
