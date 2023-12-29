@@ -1,6 +1,7 @@
 //const api_url = 'http://187.62.13.143:3000';
 const api_url = 'http://localhost:3000';
 //const api_url = 'http://192.168.100.241:3000';
+//const api_url = 'http://7de6071c6aba.sn.mynetname.net:3000';
 
 const key_maps = 'AIzaSyD_BJ_pQVjqKYfYTv2DOoI88dnwyau6qWs'
 

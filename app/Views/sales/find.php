@@ -64,36 +64,6 @@
 
         <div class="login login-2 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid" id="kt_login">
             
-            <!-- sidebar left start --
-            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 d-none d-lg-block">
-                
-                <div class="bg-dark-aside py-10 px-4 w-100 h-100">
-                    <ul class="nav flex-column text-center">
-                        <li class="nav-item">
-                            <a class="nav-link active" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"  target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="javascript:void(0)" onclick="ChangeAdmin()"><img src="/login2/images/icons/iconLock.png" class="img-responsive max-w-30px"></a>
-                        </li>
-                        <li class="nav-item my-10">
-                            <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo date("d") ?></h3>
-                            <hr class="m-0 border-white">
-                            <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo strtoupper(date("M")) ?></h3>
-                            <hr class="m-0 border-white">
-                            <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest"><?php echo date("Y") ?></h2>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
-                        </li>
-                    </ul>
-                </div>
-
-            </div>
-            -- sidebar left start -->
-
             <div class="content order-1 order-lg-2 d-flex flex-column w-100 pb-0 px-15">
                 
                 <!-- logo start -->

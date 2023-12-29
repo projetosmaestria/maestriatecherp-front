@@ -1,0 +1,249 @@
+#logo{
+    height: 56px;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    padding: .8125rem .5rem;
+    transition: width .3s ease-in-out;
+    white-space: nowrap
+}
+#logo img {
+    height: 100%;
+}
+
+
+.timeline {
+    list-style-type: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.timeline::before {
+    border-radius: 0;
+    background-color: #fff;
+    bottom: 0;
+    content: "";
+    left: 0;
+    margin: 0;
+    position: absolute;
+    top: 0;
+    width: 0;
+}
+.li {
+    transition: all 200ms ease-in;
+}
+.timestamp {
+    margin-bottom: 20px;
+    padding: 0px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-weight: 100;
+    /* text-transform: lowercase; */
+    height: 50px;
+}
+.status {
+    padding: 0px 40px;
+    display: flex;
+    justify-content: center;
+    border-top: 2px solid #D6DCE0;
+    position: relative;
+    transition: all 200ms ease-in;
+}
+.status h4 {
+    font-weight: 600;
+}
+.status:before {
+    content: "";
+    width: 15px;
+    height: 15px;
+    background-color: white;
+    border-radius: 25px;
+    border: 1px solid #ddd;
+    position: absolute;
+    top: -8px;
+    left: 42%;
+    transition: all 200ms ease-in;
+}
+
+.li.complete .status {
+    border-top: 2px solid #66DC71;
+}
+.li.complete .status:before {
+    background-color: #66DC71;
+    border: none;
+    transition: all 200ms ease-in;
+}
+.li.complete .status h4 {
+    color: #66DC71;
+}
+
+@media (min-device-width: 320px) and (max-device-width: 700px) {
+    .timeline {
+        list-style-type: none;
+        display: block;
+    }
+    .li {
+        transition: all 200ms ease-in;
+        display: flex;
+        width: inherit;
+    }
+    .timestamp {
+        width: 100px;
+    }
+    .status:before {
+        left: -8%;
+        top: 30%;
+        transition: all 200ms ease-in;
+    }
+}
+
+
+.fotoLaudo {
+    width: 100%;
+    border: 1px solid #eee;
+    padding: 5px;
+    /* text-align: center; */
+}
+.fotoLaudoImg {
+    width: 200px;
+    margin: 5px;
+    display: inline-grid;
+}
+.fotoLaudoImg img {
+    width: 100%;
+}
+
+.date-hour {
+    color: #888;
+    font-size: 12px;
+    margin-left: 2px;
+}
+
+.card-body {
+    overflow: hidden !important;
+}
+
+
+
+.frete {
+    height: 355px !important;
+}
+
+#listaProdutos {
+    height: 450px;
+    padding: 0;
+    margin: 0;
+    animation: scrollList 10s linear infinite; 
+    position: relative; 
+    bottom: 0; 
+    width: 100%;
+}
+.listaProdutosItem {
+    align-items: center;
+    list-style: none;
+    border: none;
+    padding: 10px;
+}
+.listaProdutosItemImg img {
+    max-width: 100%; 
+    height: auto; 
+    display: block;
+    border: none;
+}
+.listaProdutosItemTitulo {
+    font-weight: bold;
+    font-size: 18px;
+    color: #888;
+}
+.listaProdutosItemPreco {
+    font-weight: bold;
+    font-size: 18px;
+}
+@keyframes scrollList {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-100%); }
+  }
+
+.word { 
+    white-space: normal;
+    word-wrap: break-word;
+    font-size: 14px;
+}
+
+.observacao {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px;
+}
+
+/* steps shipping */
+
+.st-or {
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    position: relative; 
+    bottom: 0; 
+    width: 100%;
+}
+
+.custom-timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    height: 80%;
+  }
+  .custom-timeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100px;
+    border-radius: 50%;
+    padding: 10px;
+    text-align: center;
+    background-color: #ffffff;
+    border: 2px solid #333333;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 2;
+  }
+  .custom-timeline-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .custom-timeline-description {
+    font-size: 14px;
+  }
+  .custom-timeline-line {
+    width: 2px;
+    background-color: #333333;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+  .custom-timeline-progress {
+    width: 2px;
+    background-color: #66bb6a;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 0.3s;
+  }
+  .custom-last-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80px;
+    border-radius: 50%;
+    padding: 10px;
+    text-align: center;
+    background-color: #ffffff;
+    border: 2px solid #333333;
+    position: relative;
+    z-index: 2;
+  }

@@ -34,6 +34,12 @@
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     
+    <!-- Owl Stylesheets -->
+    <link rel="stylesheet" href="/owlcarousel/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="/owlcarousel/assets/owl.theme.default.min.css">
+
+    <script src="/owlcarousel/owl.carousel.js"></script>
+
     <?php
         if(isset($styles))
         {
@@ -76,7 +82,8 @@
                 <div class="container-fluid">
                     <div class="row mb-2">
                         <div class="col-sm-6">
-                            <h1 class="m-0">Orçamento</h1>
+                            <h1 class="m-0">Orçamento #<?=$venda->codigo ?></h1>
+                            <h4 class="date-hour"> <?php $agora = date('d/m/Y H:i'); echo $agora; ?></h4>
                         </div><!-- /.col -->
                     </div><!-- /.row -->
                 </div><!-- /.container-fluid -->
@@ -86,931 +93,799 @@
             <!-- Main content -->
             <section class="content">
                 <div class="container-fluid">
-                    <div class="row">
-                        <div class="col-md-10">
-                            <!-- Card Orçamento -->
-                            <div class="card card-default">
-                                <div class="card-header">
-                                    <h3 class="card-title">Orçamento #<?=$venda->codigo ?></h3><br>
-                                    <h4 class="date-hour"> <?php $agora = date('d/m/Y H:i'); echo $agora; ?></h4>
-                                </div>
-                                <div class="card-body">
-                                    <form id="desc-form" class="needs-validation" onSubmit="return false" novalidate>
-                                        <!-- Inicio Informações da Empresa -->
-                                        <div class="row">
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label>Código:&nbsp;</label>
-                                                    <span><?=$venda->codigo?></span>
-                                                </div>
+                    <!-- Card Orçamento -->
+                    <div class="card card-default">
+                        <div class="card-body">
+                            <form id="desc-form" class="needs-validation" onSubmit="return false" novalidate>
+
+
+                                <ul class="timeline" id="timeline">
+                                    <?php foreach($lista_status->data as $status){ ?>
+                                        <li id="li_<?=$status->codigo?>" class="li">
+                                            <div class="status">
+                                                <span><?=$status->descricao?></span>
                                             </div>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label>Id. Interna:&nbsp;</label>
-                                                    <span><?=$venda->id_interna?></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Empresa:&nbsp;</label>
-                                                    <?php if(isset($venda->filial)){ ?>
-                                                    <span><?=$venda->filial->codigo.' - '.$venda->filial->razao_social?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label>Data de Cadastro:&nbsp;</label>
-                                                    <?=date_format(date_create($venda->data_cadastro), 'd/m/Y').':'.$venda->hora_cadastro?>
-                                                </div>
-                                            </div>
-                                            <?php if($venda->previsao_entrega != '1899-12-30'){ ?>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label>Data de Prev. Entrega:&nbsp;</label>
-                                                    <?=date_format(date_create($venda->previsao_entrega), 'd/m/Y')?>
-                                                </div>
-                                            </div>
+                                        </li>
+                                    <?php } ?>
+                                </ul> 
+
+
+                                <!-- Inicio Informações da Empresa -->
+                                <div class="row">
+                                    <div class="col-sm-5">
+                                        <div class="form-group">
+                                            <label>Empresa:</label>
+                                            <?php if(isset($venda->filial)){ ?>
+                                            <span class="form-control form-control-sm"><?=$venda->filial->codigo.' - '.$venda->filial->razao_social?></span>
                                             <?php } ?>
                                         </div>
-                                        <!-- Final Informações do Empresa -->
-                                        <div class="row">
-                                            <!-- Cliente -->
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Cliente:&nbsp;</label>
-                                                    <?php if(isset($venda->cliente)){ ?>
-                                                    <span><?=$venda->cliente->codigo.' - '.$venda->cliente->nome?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                            <!-- Contato -->
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Contato:&nbsp;</label>
-                                                    <span><?=$venda->contato?></span>
-                                                </div>
-                                            </div>
-                                            <!-- Vendedor -->
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Vendedor:&nbsp;</label>
-                                                    <?php if(isset($venda->vendedor)){ ?>
-                                                    <span><?=$venda->vendedor->codigo.' - '.$venda->vendedor->apelido?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
+                                    </div>
+                                    <!-- Cliente -->
+                                    <div class="col-sm-5">
+                                        <div class="form-group">
+                                            <label>Cliente:</label>
+                                            <span class="form-control form-control-sm">
+                                            <?php if(isset($venda->cliente)){ ?>
+                                            <?=$venda->cliente->codigo.' - '.$venda->cliente->nome?>
+                                            <?php } ?>
+                                            </span>
                                         </div>
-                                        
-                                        <!-- <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Setor de estoque:&nbsp;</label>
-                                                    <?php if(isset($venda->setor)){ ?>
-                                                    <span><?=$venda->setor->codigo.' - '.$venda->setor->nome?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                            
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Centro de custo:&nbsp;</label>
-                                                    <?php if(isset($venda->centro_custo)){ ?>
-                                                    <span><?=$venda->centro_custo->codigo.' - '.$venda->centro_custo->nome?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                            
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Tipo de pedido:&nbsp;</label>
-                                                    <?php if(isset($venda->tipo_pedido)){ ?>
-                                                    <span><?=$venda->tipo_pedido->codigo.' - '.$venda->tipo_pedido->tipo?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                        </div> -->
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form-group">
+                                            <label>Data de Cadastro:</label>
+                                            <span class="form-control form-control-sm"><?=date_format(date_create($venda->data_cadastro), 'd/m/Y').':'.$venda->hora_cadastro?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Final Informações do Empresa -->
+                                <div class="row">
+                                    <!-- Contato -->
+                                    <div class="col-sm-5">
+                                        <div class="form-group">
+                                            <label>Contato:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->contato?></span>
+                                        </div>
+                                    </div>
+                                    <!-- Vendedor -->
+                                    <div class="col-sm-5">
+                                        <div class="form-group">
+                                            <label>Vendedor:</label>
+                                            <?php if(isset($venda->vendedor)){ ?>
+                                            <span class="form-control form-control-sm"><?=$venda->vendedor->codigo.' - '.$venda->vendedor->apelido?></span>
+                                            <?php } ?>
+                                        </div>
+                                    </div>
+                                    <?php if($venda->previsao_entrega != '1899-12-30'){ ?>
+                                    <div class="col-sm-2">
+                                        <div class="form-group">
+                                            <label>Data de Prev. Entrega:</label>
+                                            <span class="form-control form-control-sm"><?=date_format(date_create($venda->previsao_entrega), 'd/m/Y')?></span>
+                                        </div>
+                                    </div>
+                                    <?php } ?>
+                                </div>
+                                
+                                <?php
+                                $total_desconto = 0;
+                                $total_produto = 0;
+                                $total_servico = 0;
+                                ?>
 
-                                        <!-- <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Tabela de Preços:&nbsp;</label>
-                                                    <?php if(isset($venda->tabela)){ ?>
-                                                    <span><?=$venda->tabela->codigo.' - '.$venda->tabela->descricao?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Dados complementares:&nbsp;</label>
-                                                    <span><?=$venda->complemento?></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label>Série:&nbsp;</label>
-                                                    <?=$venda->serie?>
-                                                </div>
-                                            </div>
-                                        </div> -->
-                                        
-                                        <?php
-                                        $total_desconto = 0;
-                                        $total_produto = 0;
-                                        $total_servico = 0;
-                                        ?>
+                                <!-- Informação dos produtos -->
+                                <?php if(isset($venda->produto_cliente)){ ?>
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Marca:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->marca->codigo.' - '.$venda->produto_cliente->marca->descricao?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Descrição:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->descricao?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Patrimônio:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->patrimonio?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Série:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->serie?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Modelo:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->modelo?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Voltagem:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->voltagem?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Cor:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->cor?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <label>Acessório:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->acessorio?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label>Observação do cliente:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->observacao_cliente?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label>Observação da oficina:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->observacao_oficina?></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label>Defeito:</label>
+                                            <span class="form-control form-control-sm"><?=$venda->produto_cliente->defeito?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="fotoLaudo">
+                                    <h4 class="panel-title">Fotos do Equipamento</h4>
+                                    <?php 
+                                    foreach($venda->foto_laudo as $foto){
+                                        if(substr(strtolower($foto->descricao),0,11) == 'equipamento'){
+                                            ?>
+                                        <div class="fotoLaudoImg">
+                                            <a href="javascript:void(0)" onclick="ModalFoto('<?=curl_opts()['baseURI']?>/pedido/foto/<?=$foto->foto?>')"><img src="<?=curl_opts()['baseURI']?>pedido/foto/<?=$foto->foto?>"></a>
+                                        </div>
+                                    <?php }} ?>
+                                </div>
+                                <div class="fotoLaudo">
+                                    <h4 class="panel-title">Fotos das peças</h4>
+                                    <?php 
+                                    foreach($venda->foto_laudo as $foto){
+                                        if(substr(strtolower($foto->descricao),0,11) != 'equipamento'){
+                                            ?>
+                                        <div class="fotoLaudoImg">
+                                            <a href="javascript:void(0)" onclick="ModalFoto('<?=curl_opts()['baseURI']?>/pedido/foto/<?=$foto->foto?>')"><img src="<?=curl_opts()['baseURI']?>/pedido/foto/<?=$foto->foto?>"></a>
+                                        </div>
+                                    <?php }} ?>
+                                </div>
+                                <hr>
+                                <?php } ?> 
 
-                                        <!-- Informação dos produtos -->
-                                        <?php if(isset($venda->produto_cliente)){ ?>
-                                        <div class="row">    
-                                            <div class="col-sm-12">
-                                                <h5 class="panel-title">INFORMAÇÕES DO PRODUTO </h5>
-                                                <ul class="timeline" id="timeline">
-                                                    <?php 
-                                                        $complete = "complete";
-                                                        if($venda->status == 0) $complete = '';
-
-                                                        foreach($venda->lista_status as $status){ 
-                                                    ?>
-                                                    <li class="li <?=$complete?>">
-                                                        <div class="timestamp">
-                                                            <span class="author"><?=$status->descricao?></span>
-                                                        </div>
-                                                        <div class="status"></div>
-                                                    </li>
+                                <!-- Tabela Produtos -->
+                                <?php if(isset($venda->produtos) && count($venda->produtos) > 0){ ?>
+                                
+                                <h4 class="panel-title">Produtos</h4>
+                                <table class="table table-sm table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Sequência</th>
+                                            <th>Código</th>
+                                            <th>Descrição</th>
+                                            <th>Quant.</th>
+                                            <th>Unid.</th>
+                                            <th style="min-width: 80px;">Val. Unit.</th>
+                                            <th style="min-width: 90px;">% de desc.</th>
+                                            <th>Desconto</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="datatable-produtos">
+                                        <?php 
+                                        foreach($venda->produtos as $produto){
+                                            ?>
+                                            <tr class="produto_tr" id="<?=$produto->produto->codigo?>">
+                                                <td width="60px">
+                                                    <img class="produto_img" src="<?=$baseURI?>/produto/foto/<?=$produto->codigo?>" width="100%">
+                                                </td>
+                                                <td class="produto_sequencia"><?=$produto->sequencia?></td>
+                                                <td class="text-right">
+                                                    <span class='produto_span'><?=$produto->codigo?></span>
+                                                </td>
+                                                <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
+                                                <td class="text-right"><span class="produtos_qtd"><?=number_format($produto->quantidade, 2,",",".")?></span></td>
+                                                <td><?=$produto->unidade?></td>
+                                                <td class="text-right"><span class="produtos_preco"><?=number_format($produto->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></span></td>
+                                                <td class="text-right"><span class="produtos_p_desc"></span></td>
+                                                <td class="text-right">
+                                                    <span class="produtos_desc">
                                                     <?php
-                                                        if($venda->status == $status->codigo) $complete = "";
-                                                        }
+                                                    $total_desconto += $produto->desconto;
+                                                    echo number_format($produto->desconto, $venda->filial->decimal_prod_unit_vendas,",",".");
                                                     ?>
-                                                </ul>      
-                                                <div class="row">
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Marca:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->marca->codigo.' - '.$venda->produto_cliente->marca->descricao?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Descrição:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->descricao?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Patrimônio:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->patrimonio?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Série:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->serie?></span>
-                                                        </div>
+                                                    </span>
+                                                </td>
+                                                <td class="text-right">
+                                                    <span class="produtos_total">
+                                                    <?php
+                                                    $total_produto += $produto->total_liq*$produto->quantidade;
+                                                    echo number_format($produto->total_liq, $venda->filial->decimal_prod_unit_vendas,",",".");
+                                                    ?>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        <?php } ?>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="8" class="text-right">TOTAL:</td>
+                                            <td class="text-right">
+                                                <span id="produtos_desc">
+                                                    <?=number_format($total_desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                </span>
+                                            </td>
+                                            <td class="text-right">
+                                                <span id="produtos_total">
+                                                    <?=number_format($total_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                <hr>    
+                                <?php } ?>
+                                
+
+                                <!-- Tabela Serviços -->
+                                <?php if(isset($venda->servicos) && count($venda->servicos) > 0){ ?>
+
+                                <h4 class="panel-title">Serviços</h4>
+                                <table class="table table-sm table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Sequência</th>
+                                            <th>Código</th>
+                                            <th>Descrição</th>
+                                            <th>Quant.</th>
+                                            <th>Val. Unit.</th>
+                                            <th>% de desc.</th>
+                                            <th>Desconto</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="datatable-servicos">
+                                        <?php
+                                        foreach($venda->servicos as $servico){
+                                        ?>
+                                            <tr class="servico_tr" id="<?=$servico->sequencia?>">
+                                                <td class="servico_sequencia"><?=$servico->sequencia?></td>
+                                                <td class="text-right"><?=$servico->codigo?></td>
+                                                <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
+                                                <td class="text-right"><span class="servicos_qtd"><?=number_format($servico->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></span></td>
+                                                <td class="text-right"><span class="servicos_preco"><?=number_format($servico->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></span></td>
+                                                <td></td>
+                                                <td class="text-right">
+                                                    <span class="servicos_desc">
+                                                    <?php
+                                                    $total_desconto += $servico->desconto;
+                                                    echo number_format($servico->desconto, $venda->filial->decimal_prod_unit_vendas,",",".");
+                                                    ?>
+                                                    </span>
+                                                </td>
+                                                <td class="text-right">
+                                                    <span class="servicos_total">
+                                                    <?php
+                                                    $total_servico += $servico->unitario-$servico->desconto*$servico->quantidade;
+                                                    echo number_format($servico->unitario-$servico->desconto*$servico->quantidade, $venda->filial->decimal_prod_unit_vendas,",",".");
+                                                    ?>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        <?php } ?>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="6" class="text-right">TOTAL:</td>
+                                            <td class="text-right">
+                                                <span id="servicos_desc">
+                                                    <?=number_format($total_desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                </span>
+                                            </td>
+                                            <td class="text-right">
+                                                <span id="servicos_total">
+                                                    <?=number_format($total_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                </span>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                    <tfoot>
+                                </table>
+                                <?php } ?>
+
+                                <!-- Observações -->
+                                <div class="row observacao">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label >Observação (1):</label>
+                                            <span class="form-control form-control-sm">
+                                                <p class="word" ><?=$venda->observacoes?></p>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label>Observação (2):</label>
+                                            <span class="form-control form-control-sm">
+                                                <pre><?=$venda->observacoes2?></pre>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <!-- Indicador de presença -->
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label>Indicador de presença do comprador:</label>
+                                            <span class="form-control form-control-sm">
+                                            <?php
+                                                switch($venda->indicador_presenca){
+                                                case "1": echo "Operação presencial"; break;
+                                                case "2": echo "Operação não presencial, pela internet"; break;
+                                                case "3": echo "Operação não presencial, Teleatendimento"; break;
+                                                case "4": echo "NFC-e em operação com entrega a domicílio"; break;
+                                                case "5": echo "Operação presencial, fora do estabelecimento"; break;
+                                                case "9": echo "Operação não presenvial, outros"; break;
+                                                default: echo "Não se aplica";
+                                            } ?>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label>Marketplace/Intermediador:</label><br>
+                                            <span class="form-control form-control-sm">
+                                            <?php if(isset($venda->intermediador_marketplace)){ ?>
+                                            <?=$venda->intermediador_marketplace->codigo.' - '.$venda->intermediador_marketplace->nome_fantasia?>
+                                            <?php } ?>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <label>Intermediador de pagamentos:</label>
+                                            <span class="form-control form-control-sm">
+                                            <?php if(isset($venda->intermediador_pagamento)){ ?>
+                                            <?=$venda->intermediador_pagamento->codigo.' - '.$venda->intermediador_pagamento->nome_fantasia?>
+                                            <?php } ?>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="overlay d-none">
+                            <i class="fas fa-2x fa-sync fa-spin"></i>
+                        </div>
+                    </div>
+                    <!-- Fim Card Orçamento -->
+                    <div class="row">
+                        <!-- Card Frete -->
+                        <!-- <div class="col-sm-4">
+                            <div class="card card-default">
+                                <div class="card-header">
+                                    <h3 class="card-title">Frete</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row frete">
+                                        <div class="col-sm-12">
+                                            <div class="row text-center">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label>Modalidade do frete:</label><br>
+                                                        <?php
+                                                        switch($venda->frete){
+                                                        case "C": echo "Por conta do Emitente (C.I.F.)"; break;
+                                                        case "F": echo "Por conta do destinatário (F.O.B.)"; break;
+                                                        case "T": echo "Por conta de terceiros"; break;
+                                                        case "R": echo "Pelo próprio rementente"; break;
+                                                        case "D": echo "Pelo próprio destinatário"; break;
+                                                        default: echo "Sem frete";
+                                                        }?>
                                                     </div>
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Modelo:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->modelo?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Voltagem:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->voltagem?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Cor:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->cor?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-3">
-                                                        <div class="form-group">
-                                                            <label>Acessório:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->acessorio?></span>
-                                                        </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label>Transportadora:</label><br>
+                                                        <?php if(isset($venda->transportadora)){ ?>
+                                                        <span><?=$venda->transportadora->codigo.' - '.$venda->transportadora->nome_fantasia?></span>
+                                                        <?php } ?>
                                                     </div>
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group">
-                                                            <label>Observação do cliente:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->observacao_cliente?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group">
-                                                            <label>Observação da oficina:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->observacao_oficina?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <div class="form-group">
-                                                            <label>Defeito:&nbsp;</label>
-                                                            <span><?=$venda->produto_cliente->defeito?></span>
-                                                        </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <table class="table table-sm table-bordered table-striped">
+                                                        <thead>
+                                                            <tr class="text-center">
+                                                                <th>Quantidade</th>
+                                                                <th>Qtd/Fiscal</th>
+                                                                <th>Espécie</th>
+                                                                <th>Marca</th>
+                                                                <th>Número</th>
+                                                            </td>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr class="text-right">
+                                                                <td><?=number_format($venda->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
+                                                                <td><?=number_format($venda->quantidade_fiscal, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
+                                                                <td><?=number_format($venda->especie?$venda->especie:0, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                                <td><?=number_format($venda->marca?$venda->marca:0, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                                <td><?=number_format($venda->numero?$venda->numero:0, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                            </td>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="row text-center">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label>Valor do frete:</label>
+                                                        R$ <?=number_format($venda->valor_frete, $venda->filial->decimal_prod_unit_vendas,",",".")?>
                                                     </div>
                                                 </div>
-                                                <div class="fotoLaudo">
-                                                    <h4 class="panel-title">Fotos do Equipamento</h4>
-                                                    <?php 
-                                                    foreach($venda->foto_laudo as $foto){
-                                                        if(substr(strtolower($foto->descricao),0,11) == 'equipamento'){
-                                                         ?>
-                                                        <div class="fotoLaudoImg">
-                                                            <img src="<?=curl_opts()['baseURI']?>pedido/foto/<?=$foto->foto?>">
-                                                        </div>
-                                                    <?php }} ?>
-                                                </div>
-                                                <div class="fotoLaudo">
-                                                    <h4 class="panel-title">Fotos das peças</h4>
-                                                    <?php 
-                                                    foreach($venda->foto_laudo as $foto){
-                                                        if(substr(strtolower($foto->descricao),0,11) != 'equipamento'){
-                                                         ?>
-                                                        <div class="fotoLaudoImg">
-                                                            <img src="<?=curl_opts()['baseURI']?>pedido/foto/<?=$foto->foto?>">
-                                                        </div>
-                                                    <?php }} ?>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label>Valor do seguro:</label>
+                                                        R$ <?=number_format($venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <hr>
-                                        <?php } ?> 
-
-                                        <!-- Tabela Produtos -->
-                                        <?php if(isset($venda->produtos) && count($venda->produtos) > 0){ ?>
-                                        <div class="row">    
-                                            <div class="col-sm-12">
-                                            <h4 class="panel-title">PRODUTOS: </h4>
-                                            <hr>
-                                                <table class="table table-sm table-bordered table-striped">
-                                                    <thead>
-                                                        <tr>
-                                                            <th></th>
-                                                            <th>Sequência</th>
-                                                            <th>Código</th>
-                                                            <th>Descrição</th>
-                                                            <th>Quant.</th>
-                                                            <th>Unid.</th>
-                                                            <th style="min-width: 80px;">Val. Unit.</th>
-                                                            <th style="min-width: 90px;">% de desc.</th>
-                                                            <th>Desconto</th>
-                                                            <th>Total</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="datatable-produtos">
-                                                        <?php 
-                                                        foreach($venda->produtos as $produto){
-                                                            ?>
-                                                            <tr class="produto_tr" id="<?=$produto->produto->codigo?>">
-                                                                <td width="60px">
-                                                                    <img class="produto_img" src="<?=$baseURI?>/produto/foto/<?=$produto->codigo?>" width="100%">
-                                                                </td>
-                                                                <td class="produto_sequencia"><?=$produto->sequencia?></td>
-                                                                <td>
-                                                                    <span class='produto_span'><?=$produto->codigo?></span>
-                                                                </td>
-                                                                <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
-                                                                <td><span class="produtos_qtd"><?=number_format($produto->quantidade, 2,",",".")?></span></td>
-                                                                <td><?=$produto->unidade?></td>
-                                                                <td><span class="produtos_preco"><?=number_format($produto->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></span></td>
-                                                                <td><span class="produtos_p_desc"></span></td>
-                                                                <td>
-                                                                    <span class="produtos_desc">
-                                                                    <?php
-                                                                    $total_desconto += $produto->desconto;
-                                                                    echo number_format($produto->desconto, $venda->filial->decimal_prod_unit_vendas,",",".");
-                                                                    ?>
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <span class="produtos_total">
-                                                                    <?php
-                                                                    $total_produto += $produto->total_liq*$produto->quantidade;
-                                                                    echo number_format($produto->total_liq, $venda->filial->decimal_prod_unit_vendas,",",".");
-                                                                    ?>
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                        <?php } ?>
-                                                    </tbody>
-                                                    <tfoot>
-                                                        <tr>
-                                                            <td colspan="8" class="text-right">TOTAL:</td>
-                                                            <td>
-                                                                <span id="produtos_desc">
-                                                                    <?=number_format($total_desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </span>
-                                                            </td>
-                                                            <td>
-                                                                <span id="produtos_total">
-                                                                    <?=number_format($total_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    </tfoot>
-                                                </table>
-                                            </div> 
-                                        </div>
-                                        <hr>    
-                                        <?php } ?>
                                         
-
-                                        <!-- Tabela Serviços -->
-                                        <?php if(isset($venda->servicos) && count($venda->servicos) > 0){ ?>
-                                        <div class="card card-default">
+                                        <div class="col-sm-12">
+                                            <label>Veículo</label>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Placa</th>
+                                                        <th>Estado</th>
+                                                        <th>RNTC (ANTT)</th>
+                                                    </td>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td><?=$venda->placa_veiculo?>TESTE</td>
+                                                        <td><?=$venda->estado_veiculo?>TESTE</td>
+                                                        <td><?=$venda->rntc_veiculo?>TESTE</td>
+                                                    </td>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+                        <!-- Fim Card Frete -->
+                        
+                        <!-- Card Totais -->
+                        <div class="col-sm-12">
+                            <div class="card card-default">
+                                <div class="card-header">
+                                    <h3 class="card-title">Totais</h3>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Tributos -->
+                                    <?php /*if($venda->tributos == 'S'){ ?>
+                                        
+                                        <div class="card">
                                             <div class="card-header">
-                                                Serviços
+                                                Tributos Federais
                                             </div>
                                             <div class="card-body">
-                                                <table class="table table-sm table-bordered table-striped">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Sequência</th>
-                                                            <th>Código</th>
-                                                            <th>Descrição</th>
-                                                            <th>Quant.</th>
-                                                            <th>Val. Unit.</th>
-                                                            <th>% de desc.</th>
-                                                            <th>Desconto</th>
-                                                            <th>Total</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="datatable-servicos">
-                                                        <?php
-                                                        foreach($venda->servicos as $servico){
-                                                        ?>
-                                                            <tr class="servico_tr" id="<?=$servico->sequencia?>">
-                                                                <td class="servico_sequencia"><?=$servico->sequencia?></td>
-                                                                <td><?=$servico->codigo?></td>
-                                                                <td><?=$servico->servico->codigo?> / <?=$servico->servico->aplicacao?></td>
-                                                                <td><span class="servicos_qtd"><?=number_format($servico->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></span></td>
-                                                                <td><span class="servicos_preco"><?=number_format($servico->unitario, $venda->filial->decimal_prod_unit_vendas,",",".")?></span></td>
-                                                                <td></td>
-                                                                <td>
-                                                                    <span class="servicos_desc">
-                                                                    <?php
-                                                                    $total_desconto += $servico->desconto;
-                                                                    echo number_format($servico->desconto, $venda->filial->decimal_prod_unit_vendas,",",".");
-                                                                    ?>
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <span class="servicos_total">
-                                                                    <?php
-                                                                    $total_servico += $servico->unitario-$servico->desconto*$servico->quantidade;
-                                                                    echo number_format($servico->unitario-$servico->desconto*$servico->quantidade, $venda->filial->decimal_prod_unit_vendas,",",".");
-                                                                    ?>
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                        <?php } ?>
-                                                    </tbody>
-                                                    <tfoot>
-                                                        <tr>
-                                                            <td colspan="6" class="text-right">TOTAL:</td>
-                                                            <td>
-                                                                <span id="servicos_desc">
-                                                                    <?=number_format($total_desconto, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </span>
-                                                            </td>
-                                                            <td>
-                                                                <span id="servicos_total">
-                                                                    <?=number_format($total_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </span>
-                                                            </td>
-                                                            <td></td>
-                                                        </tr>
-                                                    <tfoot>
-                                                </table>
+                                                <div class="row">
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Base de IPI:</label>
+                                                            <?= number_format($venda->base_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") ?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Valor de IPI:</label>
+                                                            <?= number_format($venda->total_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") ?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <?php if($venda->subtr_irff == 'S'){
+                                                                echo "<label>Total de IRRF:</label>";
+                                                                number_format($venda->irrf, $venda->filial->decimal_prod_unit_vendas,",",".");
+                                                            } ?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <?php if($venda->subtr_irff == 'S'){
+                                                                echo "<label>Total de INSS:</label>";
+                                                                number_format($venda->inss, $venda->filial->decimal_prod_unit_vendas,",",".");
+                                                            } ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Valor de CONFINS:</label>
+                                                            <?=number_format($venda->confins_dest, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Valor de PIS/PASEP:</label>
+                                                                <?=number_format($venda->pis_dest, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Total de CSLL:</label>
+                                                            <?=number_format($venda->csll_dest, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <?php } ?>
+                                        
+                                        <div class="card">
+                                            <div class="card-header">
+                                                Tributos Estaduais
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Base de ICMS:</label>
+                                                            <?=number_format(0, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Valor de ICMS:</label>
+                                                            <?=number_format(0, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group">
+                                                            <label>Valor de ICMS/ST:</label>
+                                                            <?=number_format($venda->valor_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>Base de ICMS/ST:</label>
+                                                                    <?=number_format($venda->base_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>Valor de ICMS/Recolhimento:</label>
+                                                                    <?=number_format($venda->valor_icms_rec, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>Base de FCP:</label>
+                                                                    <?=number_format($venda->base_fcp, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>FCP:</label>
+                                                                    <?=number_format($venda->valor_fcp, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>DIFAL:</label>
+                                                                    <input type="text" class="form-control decimalUnitVendas" id="valor_difal">
+                                                                </div> 
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="card">
+                                                    <div class="card-header">
+                                                        Tributos Municipais
+                                                    </div>
+                                                    <div class="card-body">
+                                                        <div class="row">
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>Base de cálculo ISSQN:</label>
+                                                                    <?=number_format($venda->base_issqn, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>Total de ISSQN:</label>
+                                                                    <?=number_format($venda->issqn, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3">
+                                                                <div class="form-group">
+                                                                    <label>Total de ISSQN retido:</label>
+                                                                    <?=number_format($venda->issqn_retido, $venda->filial->decimal_prod_unit_vendas,",",".")?>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                    <?php }*/ ?>           
 
-                                        <!-- Observações -->
-                                        <div class="row observacao">
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label >Observação (1):</label>
-                                                    <p class="word" ><?=$venda->observacoes?></p>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label class="word">Observação (2):&nbsp;</label>
-                                                    <pre><?=$venda->observacoes2?></pre>
-                                                </div>
-                                            </div>
-                                            <!-- Indicador de presença -->
-                                            <div class="col-sm-4 text-center">
-                                                <div class="form-group">
-                                                    <label>Indicador de presença do comprador:&nbsp;</label><br>
+                                    <div class="row">
+                                        <!-- Produtos -->
+                                        <div class="col-sm-6">
+                                            <label>Produtos</label>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th>Quantidade Total</th>
+                                                        <th>Total Bruto</th>
+                                                        <th>Desconto</th>
+                                                        <th>Total de Desconto</th>
+                                                    </td>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="text-right">
+                                                        <td><?=number_format($total_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                        <td>R$ <?=number_format($venda->total_produtos, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                        <td><?=number_format($venda->per_desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?>%</td>    
+                                                        <td>R$ <?=number_format($venda->desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>    
+                                                    </td>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- Serviços -->
+                                        <div class="col-sm-6">
+                                            <label>Serviços</label>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th>Quantidade Total</th>
+                                                        <th>Total Bruto</th>
+                                                        <th>Desconto</th>
+                                                        <th>Total de Desconto</th>
+                                                    </td>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="text-right">
+                                                        <td><?=number_format($total_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                        <td>R$ <?=number_format($venda->total_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                        <td><?=number_format($venda->per_desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?>%</td>
+                                                        <td>R$ <?=number_format($venda->desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                    </td>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- Despesas -->
+                                        <!-- <div class="col-sm-6">
+                                            <label>Despesas</label>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th>Frete + Seguro</th>
+                                                        <th>Outras Despesas</th>
+                                                    </td>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="text-right">
+                                                        <td>R$ <?=number_format($venda->valor_frete+$venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                        <td>R$ <?=number_format($venda->outras_despesas, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                    </td>
+                                                </tbody>
+                                            </table>
+                                        </div> -->
+                                        <!-- Parcelas  -->
+                                        <!-- <div class="col-sm-12">
+                                            <label>Parcelas</label>
+                                            <table class="table table-sm table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Parcela</th>
+                                                        <th>Valor</th>
+                                                        <th>Vencimento</th>
+                                                        <th>Dia</th>
+                                                        <th>Prazo</th>
+                                                        <th>Tipo de recebimento</th>
+                                                        <th>Forma de pagamento</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="tb_parcelas">
                                                     <?php
-                                                        switch($venda->indicador_presenca){
-                                                        case "1": echo "Operação presencial"; break;
-                                                        case "2": echo "Operação não presencial, pela internet"; break;
-                                                        case "3": echo "Operação não presencial, Teleatendimento"; break;
-                                                        case "4": echo "NFC-e em operação com entrega a domicílio"; break;
-                                                        case "5": echo "Operação presencial, fora do estabelecimento"; break;
-                                                        case "9": echo "Operação não presenvial, outros"; break;
-                                                        default: echo "Não se aplica";
-                                                    } ?>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4 text-center">
-                                                <div class="form-group">
-                                                    <label>Marketplace/Intermediador:&nbsp;</label><br>
-                                                    <?php if(isset($venda->intermediador_marketplace)){ ?>
-                                                    <span><?=$venda->intermediador_marketplace->codigo.' - '.$venda->intermediador_marketplace->nome_fantasia?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4 text-center">
-                                                <div class="form-group">
-                                                    <label>Intermediador de pagamentos:&nbsp;</label><br>
-                                                    <?php if(isset($venda->intermediador_pagamento)){ ?>
-                                                    <span><?=$venda->intermediador_pagamento->codigo.' - '.$venda->intermediador_pagamento->nome_fantasia?></span>
-                                                    <?php } ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="overlay d-none">
-                                    <i class="fas fa-2x fa-sync fa-spin"></i>
-                                </div>
-                            </div>
-                            <!-- Fim Card Orçamento -->
-                            <div class="row">
-                                <!-- Card Frete -->
-                                <!-- <div class="col-sm-4">
-                                    <div class="card card-default">
-                                        <div class="card-header">
-                                            <h3 class="card-title">Frete</h3>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="row frete">
-                                                <div class="col-sm-12">
-                                                    <div class="row text-center">
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label>Modalidade do frete:&nbsp;</label><br>
-                                                                <?php
-                                                                switch($venda->frete){
-                                                                case "C": echo "Por conta do Emitente (C.I.F.)"; break;
-                                                                case "F": echo "Por conta do destinatário (F.O.B.)"; break;
-                                                                case "T": echo "Por conta de terceiros"; break;
-                                                                case "R": echo "Pelo próprio rementente"; break;
-                                                                case "D": echo "Pelo próprio destinatário"; break;
-                                                                default: echo "Sem frete";
-                                                                }?>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label>Transportadora:&nbsp;</label><br>
-                                                                <?php if(isset($venda->transportadora)){ ?>
-                                                                <span><?=$venda->transportadora->codigo.' - '.$venda->transportadora->nome_fantasia?></span>
-                                                                <?php } ?>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-sm-12">
-                                                            <table class="table table-sm table-bordered table-striped">
-                                                                <thead>
-                                                                    <tr class="text-center">
-                                                                        <th>Quantidade</th>
-                                                                        <th>Qtd/Fiscal</th>
-                                                                        <th>Espécie</th>
-                                                                        <th>Marca</th>
-                                                                        <th>Número</th>
-                                                                    </td>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr class="text-right">
-                                                                        <td><?=number_format($venda->quantidade, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
-                                                                        <td><?=number_format($venda->quantidade_fiscal, $venda->filial->decimal_prod_qtde_vendas,",",".")?></td>
-                                                                        <td><?=number_format($venda->especie?$venda->especie:0, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                        <td><?=number_format($venda->marca?$venda->marca:0, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                        <td><?=number_format($venda->numero?$venda->numero:0, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                    </td>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row text-center">
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label>Valor do frete:&nbsp;</label>
-                                                                R$ <?=number_format($venda->valor_frete, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label>Valor do seguro:&nbsp;</label>
-                                                                R$ <?=number_format($venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="col-sm-12">
-                                                    <label>Veículo</label>
-                                                    <table class="table table-sm table-bordered table-striped">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Placa</th>
-                                                                <th>Estado</th>
-                                                                <th>RNTC (ANTT)</th>
-                                                            </td>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr>
-                                                                <td><?=$venda->placa_veiculo?>TESTE</td>
-                                                                <td><?=$venda->estado_veiculo?>TESTE</td>
-                                                                <td><?=$venda->rntc_veiculo?>TESTE</td>
-                                                            </td>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> -->
-                                <!-- Fim Card Frete -->
-                                
-                                <!-- Card Totais -->
-                                <div class="col-sm-12">
-                                    <div class="card card-default">
-                                        <div class="card-header">
-                                            <h3 class="card-title">Totais</h3>
-                                        </div>
-                                        <div class="card-body">
-                                            <!-- Tributos -->
-                                            <?php /*if($venda->tributos == 'S'){ ?>
-                                                
-                                                <div class="card">
-                                                    <div class="card-header">
-                                                        Tributos Federais
-                                                    </div>
-                                                    <div class="card-body">
-                                                        <div class="row">
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Base de IPI:&nbsp;</label>
-                                                                    <?= number_format($venda->base_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") ?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Valor de IPI:&nbsp;</label>
-                                                                    <?= number_format($venda->total_ipi, $venda->filial->decimal_prod_unit_vendas,",",".") ?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <?php if($venda->subtr_irff == 'S'){
-                                                                        echo "<label>Total de IRRF:&nbsp;</label>";
-                                                                        number_format($venda->irrf, $venda->filial->decimal_prod_unit_vendas,",",".");
-                                                                    } ?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <?php if($venda->subtr_irff == 'S'){
-                                                                        echo "<label>Total de INSS:&nbsp;</label>";
-                                                                        number_format($venda->inss, $venda->filial->decimal_prod_unit_vendas,",",".");
-                                                                    } ?>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Valor de CONFINS:&nbsp;</label>
-                                                                    <?=number_format($venda->confins_dest, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Valor de PIS/PASEP:&nbsp;</label>
-                                                                        <?=number_format($venda->pis_dest, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Total de CSLL:&nbsp;</label>
-                                                                    <?=number_format($venda->csll_dest, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="card">
-                                                    <div class="card-header">
-                                                        Tributos Estaduais
-                                                    </div>
-                                                    <div class="card-body">
-                                                        <div class="row">
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Base de ICMS:&nbsp;</label>
-                                                                    <?=number_format(0, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Valor de ICMS:&nbsp;</label>
-                                                                    <?=number_format(0, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                <div class="form-group">
-                                                                    <label>Valor de ICMS/ST:&nbsp;</label>
-                                                                    <?=number_format($venda->valor_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>Base de ICMS/ST:&nbsp;</label>
-                                                                            <?=number_format($venda->base_icms_sub, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="row">
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>Valor de ICMS/Recolhimento:&nbsp;</label>
-                                                                            <?=number_format($venda->valor_icms_rec, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>Base de FCP:&nbsp;</label>
-                                                                            <?=number_format($venda->base_fcp, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>FCP:&nbsp;</label>
-                                                                            <?=number_format($venda->valor_fcp, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>DIFAL:&nbsp;</label>
-                                                                            <input type="text" class="form-control decimalUnitVendas" id="valor_difal">
-                                                                        </div> 
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        
-                                                        <div class="card">
-                                                            <div class="card-header">
-                                                                Tributos Municipais
-                                                            </div>
-                                                            <div class="card-body">
-                                                                <div class="row">
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>Base de cálculo ISSQN:&nbsp;</label>
-                                                                            <?=number_format($venda->base_issqn, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>Total de ISSQN:&nbsp;</label>
-                                                                            <?=number_format($venda->issqn, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-sm-3">
-                                                                        <div class="form-group">
-                                                                            <label>Total de ISSQN retido:&nbsp;</label>
-                                                                            <?=number_format($venda->issqn_retido, $venda->filial->decimal_prod_unit_vendas,",",".")?>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                            <?php }*/ ?>           
+                                                    if(isset($venda) && count($venda->parcelas) > 0){
+                                                        $semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 
-                                            <div class="row">
-                                                <!-- Produtos -->
-                                                <div class="col-sm-6">
-                                                    <label>Produtos</label>
-                                                    <table class="table table-sm table-bordered table-striped">
-                                                        <thead>
-                                                            <tr class="text-center">
-                                                                <th>Quantidade Total</th>
-                                                                <th>Total Bruto</th>
-                                                                <th>Desconto</th>
-                                                                <th>Total de Desconto</th>
-                                                            </td>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr class="text-right">
-                                                                <td><?=number_format($total_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                <td>R$ <?=number_format($venda->total_produtos, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                <td><?=number_format($venda->per_desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?>%</td>    
-                                                                <td>R$ <?=number_format($venda->desconto_produto, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>    
-                                                            </td>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                                <!-- Serviços -->
-                                                <div class="col-sm-6">
-                                                    <label>Serviços</label>
-                                                    <table class="table table-sm table-bordered table-striped">
-                                                        <thead>
-                                                            <tr class="text-center">
-                                                                <th>Quantidade Total</th>
-                                                                <th>Total Bruto</th>
-                                                                <th>Desconto</th>
-                                                                <th>Total de Desconto</th>
-                                                            </td>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr class="text-right">
-                                                                <td><?=number_format($total_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                <td>R$ <?=number_format($venda->total_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                <td><?=number_format($venda->per_desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?>%</td>
-                                                                <td>R$ <?=number_format($venda->desconto_servico, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            </td>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                                <!-- Despesas -->
-                                                <!-- <div class="col-sm-6">
-                                                    <label>Despesas</label>
-                                                    <table class="table table-sm table-bordered table-striped">
-                                                        <thead>
-                                                            <tr class="text-center">
-                                                                <th>Frete + Seguro</th>
-                                                                <th>Outras Despesas</th>
-                                                            </td>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr class="text-right">
-                                                                <td>R$ <?=number_format($venda->valor_frete+$venda->valor_seguro, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                                <td>R$ <?=number_format($venda->outras_despesas, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            </td>
-                                                        </tbody>
-                                                    </table>
-                                                </div> -->
-                                                <!-- Parcelas  -->
-                                                <!-- <div class="col-sm-12">
-                                                    <label>Parcelas</label>
-                                                    <table class="table table-sm table-bordered table-striped">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Parcela</th>
-                                                                <th>Valor</th>
-                                                                <th>Vencimento</th>
-                                                                <th>Dia</th>
-                                                                <th>Prazo</th>
-                                                                <th>Tipo de recebimento</th>
-                                                                <th>Forma de pagamento</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody id="tb_parcelas">
-                                                            <?php
-                                                            if(isset($venda) && count($venda->parcelas) > 0){
-                                                                $semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
-
-                                                                $cnt = 0;
-                                                                foreach($venda->parcelas as $parcela){
-                                                                    $data_inicio = new DateTime();
-                                                                    $data_fim = new DateTime($parcela->vencimento);
-                                                                    $dateInterval = $data_inicio->diff($data_fim);
-                                                                    ?>
-                                                                    <tr>
-                                                                        <td>
-                                                                            <?=$parcela->parcela?>
-                                                                        </td>
-                                                                        <td><?=number_format($parcela->valor, $venda->filial->decimal_prod_unit_vendas,',','.')?></td>
-                                                                        <td><?=date_format(date_create($parcela->vencimento), 'd/m/Y')?></td>
-                                                                        <td><?=$semana[date('w', strtotime($parcela->vencimento))]?></td>
-                                                                        <td><?=$dateInterval->days+1?></td>
-                                                                        <td><?=$parcela->tipo_receb->nome?></td>
-                                                                        <td><?php isset($venda->forma_pagamento)?$venda->forma_pagamento->codigo.' - '.$venda->forma_pagamento->descricao:''?></td>
-                                                                    </tr>
-                                                                    <?php 
-                                                                    $cnt++;
-                                                                }
-                                                            }
+                                                        $cnt = 0;
+                                                        foreach($venda->parcelas as $parcela){
+                                                            $data_inicio = new DateTime();
+                                                            $data_fim = new DateTime($parcela->vencimento);
+                                                            $dateInterval = $data_inicio->diff($data_fim);
                                                             ?>
-                                                        </tbody>
-                                                    </table>
-                                                </div> -->
-                                            </div>
-                                            
-                                            <!-- Orçamento -->
-                                            <div class="mt-4">
-                                                <label>Orçamento</label>
-                                                <table class="table table-sm table-bordered table-striped">
-                                                    <thead>
-                                                        <tr class="text-center">
-                                                            <th>Adicional Financeiro</th>
-                                                            <th>Total do Orçamento</th>
-                                                        </td>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr class="text-right">
-                                                            <td>R$ <?=number_format($venda->adic_financeiro, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
-                                                            <td>R$ <?=number_format($venda->total_geral, $venda->filial->decimal_prod_unit_vendas,',','.')?></td>
-                                                        </td>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>                               
-                                </div>
-                                <!-- Fim Card Totais -->
-                            </div>
-                        </div>
-                        <!-- Inicio cards laterais -->
-                        <div class="col-md-2">
-                            <div class="card card-default">
-                                <div class="card-header">
-                                    <h3 class="card-title">Status Orçamento</h3>
-                                </div>
-                                <div class="card-body">
-                                    <div class="progress-steps">
-                                        <div class="complete st-or">
-                                            <div class="custom-timeline">
-                                                <div class="custom-timeline-step">
-                                                    <div class="custom-timeline-icon">📦</div>
-                                                    <div class="custom-timeline-description">Aberto</div>
-                                                </div>
-                                                <div class="custom-timeline-line"></div>
-                                                <div class="custom-timeline-step">
-                                                    <div class="custom-timeline-icon">💰</div>
-                                                    <div class="custom-timeline-description">Orçado</div>
-                                                </div>
-                                                <div class="custom-timeline-line"></div>
-                                                <div class="custom-timeline-step">
-                                                    <div class="custom-timeline-icon">📝</div>
-                                                    <div class="custom-timeline-description">Aguardando Aprovação</div>
-                                                </div>
-                                                <div class="custom-timeline-line"></div>
-                                                <div class="custom-timeline-step">
-                                                    <div class="custom-timeline-icon">🔧</div>
-                                                    <div class="custom-timeline-description">Aguardando Peça</div>
-                                                </div>
-                                                <div class="custom-timeline-line"></div>
-                                                <div class="custom-timeline-step">
-                                                    <div class="custom-timeline-icon">✅</div>
-                                                    <div class="custom-timeline-description">Pronto</div>
-                                                </div>
-                                                <div class="custom-timeline-line"></div>
-                                                <div class="custom-timeline-step">
-                                                    <div class="custom-timeline-icon">💳</div>
-                                                    <div class="custom-timeline-description">Faturado</div>
-                                                </div>
-                                                <div class="custom-timeline-line"></div>
-                                                <div class="custom-last-step">
-                                                    <div class="custom-timeline-icon">🚚</div>
-                                                    <div class="custom-timeline-description">Enviado</div>
-                                                </div>
-                                                <div class="custom-timeline-progress"></div>
-                                            </div>
-                                        </div>
-                                    </div>    
-                                </div>
-                            </div>     
-                                <div class="card card-default">
-                                    <div class="card-header">
-                                        <h3 class="card-title">PROMOÇÕES</h3>
-                                    </div>
-                                    <div class="card-body">
-                                        <ul id="listaProdutos">
-                                            <?php 
-                                            foreach($produtos->items as $produto){ 
-                                                $url = "https://loja.chavenco.com.br/";
-                                                foreach($produto->custom_attributes as $attr){
-                                                    if($attr->attribute_code == 'url_key'){
-                                                        $url .= $attr->value.'.html';
+                                                            <tr>
+                                                                <td>
+                                                                    <?=$parcela->parcela?>
+                                                                </td>
+                                                                <td><?=number_format($parcela->valor, $venda->filial->decimal_prod_unit_vendas,',','.')?></td>
+                                                                <td><?=date_format(date_create($parcela->vencimento), 'd/m/Y')?></td>
+                                                                <td><?=$semana[date('w', strtotime($parcela->vencimento))]?></td>
+                                                                <td><?=$dateInterval->days+1?></td>
+                                                                <td><?=$parcela->tipo_receb->nome?></td>
+                                                                <td><?php isset($venda->forma_pagamento)?$venda->forma_pagamento->codigo.' - '.$venda->forma_pagamento->descricao:''?></td>
+                                                            </tr>
+                                                            <?php 
+                                                            $cnt++;
+                                                        }
                                                     }
-                                                }
-                                                ?>
-                                                <li class="listaProdutosItem">
-                                                    <div class="listaProdutosItemImg"><a href="<?=$url?>" target="_blank"><img src="https://loja.chavenco.com.br/pub/media/catalog/product<?=$produto->media_gallery_entries[0]->file?>"></a></div>
-                                                    <div class="listaProdutosItemTitulo"><a href="<?=$url?>" target="_blank"><?=$produto->name?></a></div>
-                                                    <div class="listaProdutosItemPreco"><a href="<?=$url?>" target="_blank">R$ <?=$produto->price?></a></div>
-                                                </li>
-                                            <?php } ?>
-                                        </ul>
+                                                    ?>
+                                                </tbody>
+                                            </table>
+                                        </div> -->
                                     </div>
-                                </div>    
-                                
+                                    
+                                    <!-- Orçamento -->
+                                    <div class="mt-4">
+                                        <label>Orçamento</label>
+                                        <table class="table table-sm table-bordered table-striped">
+                                            <thead>
+                                                <tr class="text-center">
+                                                    <th>Adicional Financeiro</th>
+                                                    <th>Total do Orçamento</th>
+                                                </td>
+                                            </thead>
+                                            <tbody>
+                                                <tr class="text-right">
+                                                    <td>R$ <?=number_format($venda->adic_financeiro, $venda->filial->decimal_prod_unit_vendas,",",".")?></td>
+                                                    <td>R$ <?=number_format($venda->total_geral, $venda->filial->decimal_prod_unit_vendas,',','.')?></td>
+                                                </td>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>                               
+                        </div>
+                        <!-- Fim Card Totais -->
+                    </div>
+                
+                    <div class="card card-default">
+                        <div class="card-body">
+                            <div class="owl-carousel owl-theme">
+                            <?php 
+                                foreach($produtos->items as $produto){ 
+                                    $url = "https://loja.chavenco.com.br/";
+                                    foreach($produto->custom_attributes as $attr){
+                                        if($attr->attribute_code == 'url_key'){
+                                            $url .= $attr->value.'.html';
+                                        }
+                                    }
+                                    ?>
+                                    <div class="item listaProdutosItem">
+                                        <div class="listaProdutosItemImg"><a href="<?=$url?>" target="_blank"><img src="https://loja.chavenco.com.br/pub/media/catalog/product<?=$produto->media_gallery_entries[0]->file?>"></a></div>
+                                        <div class="listaProdutosItemTitulo"><a href="<?=$url?>" target="_blank"><?=$produto->name?></a></div>
+                                        <div class="listaProdutosItemPreco"><a href="<?=$url?>" target="_blank">R$ <?=$produto->price?></a></div>
+                                    </div>
+                                <?php } ?>
+                            </div>
+
                         </div>
                         <!-- Fim cards laterais -->
                     </div>
@@ -1027,3 +902,62 @@
         <b>XKEY STI</b>
     </div>
 </footer>
+
+<!-- Foto -->
+<div class="modal" id="modalFoto">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                <img id="imgModalFoto" style="width:100%">
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">OK</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function ModalFoto(foto){
+    $('#imgModalFoto').attr('src', foto)
+    $('#modalFoto').modal('show')
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+    let itens = $('.li')
+    let found = false
+    for(let i = itens.length-1; i >= 0; i--){
+        if(itens[i].id.split('_')[1] == <?=$venda->status?> || found){
+            found = true
+            itens[i].className += ' complete'
+        }
+    }
+    
+    var owl = $('.owl-carousel');
+    owl.owlCarousel({
+        slideSpeed: 300,
+        paginationSpeed: 400,
+        singleItem: true,
+        items: 6,
+        loop: true,
+        margin: 10,
+        autoplay: true,
+        autoPlaySpeed: 5000,
+        autoplayTimeout: 2000,
+        autoplayHoverPause: true
+    });
+
+    $('.play').on('click', function() {
+        owl.trigger('play.owl.autoplay', [2000])
+    })
+
+    $('.stop').on('click', function() {
+        owl.trigger('stop.owl.autoplay')
+    })
+})
+</script>

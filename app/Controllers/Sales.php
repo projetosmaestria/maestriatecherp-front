@@ -346,6 +346,16 @@ class Sales extends BaseController
         $params = [];
         
         $client = $this->curl;
+        
+        // echo "<pre>";
+        // var_dump($client);
+        // echo "</pre>";
+        // exit();
+        $response = $client->request('GET', 'status', ['form_params' => $params]);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $lista_status = $response->getBody();
+
         $response = $client->request('GET', 'pedido/view/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
         $reason = $response->getReason(); // OK
@@ -358,6 +368,7 @@ class Sales extends BaseController
         
         $this->context['venda'] = $venda;
         $this->context['produtos'] = json_decode($produtos);
+        $this->context['lista_status'] = json_decode($lista_status);
         $this->context['baseURI'] = curl_opts()['baseURI'];
 
         if(!isset($venda->expirado)){
