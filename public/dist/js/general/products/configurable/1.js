@@ -34,7 +34,43 @@ $(function () {
     
     if(reportValidity){
       var formdata = new FormData(form);
-      var entries = Object.fromEntries(formdata);
+      //var entries = Object.fromEntries(formdata);
+      var entries = serializeForm(formdata);
+
+      var produtos = [];
+      var itens_grade = [];
+
+      var table_prods = $('.dt-produto-add').DataTable();
+      var data_prods = table_prods
+          .rows()
+          .data();
+      data_prods.each(function (value, index) {
+        itens_grade = [];
+        $(value).each(function (i, v) {
+          var isLastElement = i == $(value).length -1;
+          if(!isLastElement && i > 2) {
+            itens_grade.push({
+              carac: $($('.dt-produto-add th').get(i)).data('id'),
+              valor: v
+            });
+          }
+        });
+
+        var aux_cod_barras = $(value[1]).get(0);
+        var aux_peso = $(value[2]).get(0);
+
+        var aux_cod_barras = $(aux_cod_barras).attr('id');
+        var aux_peso = $(aux_peso).attr('id');
+
+        produtos.push({
+          cod_barras: $("#"+aux_cod_barras).val(),
+          peso: $("#"+aux_peso).val(),
+          itens_grade: itens_grade
+        });
+        
+      });
+
+      entries.itens_grade = itens_grade;
       entries.ativo = $('[name="ativo"]').is(":checked") ? 'S' : 'N';
       var body = JSON.stringify(entries);
       api_post('/grade/', body).then(response => {
@@ -73,7 +109,7 @@ $(function () {
     {
       $('<input>').attr({
         type: 'hidden',
-        name: 'carac_grade[]',
+        name: 'carac_grade',
         value: r.data()[i][0]
       }).appendTo('#form-prod-configurable');
     }
@@ -141,6 +177,7 @@ function getSubgrupo() {
 
   $('#modal-dt-subs').find('#datatable-subs tbody').on('click', 'tr', function () {
     $("input[name='subgrupo']").val(dt_subgrupo.row( this ).data()[0] + " - " + dt_subgrupo.row( this ).data()[2]);
+    $("input[name='subgrupo_id']").val(dt_subgrupo.row( this ).data()[0]);
     $( "#modal-dt-subs" ).modal( "hide" );
   });
 }

@@ -51,48 +51,48 @@ $( ".addUnidadeMedida" ).click(function() {
   else
     fracionavel_unidade_medida = "Não";
 
-  var row = dt_unidade_medida_add.row.add([descricao_unidade_medida, sigla_unidade_medida, fracionavel_unidade_medida, '<input type="radio" name="padrao[]" value="1" checked>', '<input type="radio" name="padrao_s[]" value="1" checked>', fator_valor_unidade_medida, fator_qtde_unidade_medida, cod_barras_unidade_medida, '<i class="fas fa-times" data-id="'+unidade_medida_id+'"></i>']).draw();
+  var row = dt_unidade_medida_add.row.add([descricao_unidade_medida, sigla_unidade_medida, fracionavel_unidade_medida, '<input type="radio" name="padrao" value="1" checked>', '<input type="radio" name="padrao_s" value="1" checked>', fator_valor_unidade_medida, fator_qtde_unidade_medida, cod_barras_unidade_medida, '<i class="fas fa-times" data-id="'+unidade_medida_id+'"></i>']).draw();
   
   $('<input>').attr({
         type: 'hidden',
         id: 'unidade_medida_id-'+unidade_medida_id,
-        name: 'unidade_medida_id[]',
+        name: 'unidade_medida_id',
         value: unidade_medida_id
       }).appendTo('.row-unidade-medida');
   $('<input>').attr({
         type: 'hidden',
         id: 'descricao_unidade_medida-'+unidade_medida_id,
-        name: 'descricao_unidade_medida[]',
+        name: 'descricao_unidade_medida',
         value: descricao_unidade_medida
       }).appendTo('.row-unidade-medida');
   $('<input>').attr({
         type: 'hidden',
         id: 'sigla_unidade_medida-'+unidade_medida_id,
-        name: 'sigla_unidade_medida[]',
+        name: 'sigla_unidade_medida',
         value: sigla_unidade_medida
       }).appendTo('.row-unidade-medida');
   $('<input>').attr({
         type: 'hidden',
         id: 'fracionavel_unidade_medida-'+unidade_medida_id,
-        name: 'fracionavel_unidade_medida[]',
+        name: 'fracionavel_unidade_medida',
         value: fracionavel_unidade_medida
       }).appendTo('.row-unidade-medida');
   $('<input>').attr({
         type: 'hidden',
         id: 'fator_valor_unidade_medida-'+unidade_medida_id,
-        name: 'fator_valor_unidade_medida[]',
+        name: 'fator_valor_unidade_medida',
         value: fator_valor_unidade_medida
       }).appendTo('.row-unidade-medida');
   $('<input>').attr({
         type: 'hidden',
         id: 'fator_qtde_unidade_medida-'+unidade_medida_id,
-        name: 'fator_qtde_unidade_medida[]',
+        name: 'fator_qtde_unidade_medida',
         value: fator_qtde_unidade_medida
       }).appendTo('.row-unidade-medida');
   $('<input>').attr({
         type: 'hidden',
         id: 'cod_barras_unidade_medida-'+unidade_medida_id,
-        name: 'cod_barras_unidade_medida[]',
+        name: 'cod_barras_unidade_medida',
         value: cod_barras_unidade_medida
       }).appendTo('.row-unidade-medida');
 

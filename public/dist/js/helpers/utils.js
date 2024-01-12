@@ -67,36 +67,43 @@ function checkCNPJ(cnpj) {
   })
 }
 
-function combinations(conjunto, p) {
-  // função auxiliar, cria um sub-array de "conjunto", usando as posições de "indices"
-  function fromIndices(conjunto, indices) {
-      var v = [];
-      for (var i of indices) {
-          v.push(conjunto[i]);
-      }
-      return v;
-  }
-
-  if (p > conjunto.length)
-      return [];
-  var result = [];
-  // índices (números de 0 a r-1)
-  var indices = [...Array(p).keys()];
-  result.push(fromIndices(conjunto, indices));
-  while (true) {
-      var found = false;
-      for (var i = p - 1; i >= 0; i--) {
-          if (indices[i] != i + conjunto.length - p) {
-              found = true;
-              indices[i]++;
-              break; // encontrou índice que vai variar, sai do for
+function combinations (arr, n) {
+  var i, j, k, elem, l = arr.length, childperm, ret = [];
+  if (n == 1){
+      for (i = 0; i < arr.length; i++) {
+          for (j = 0; j < arr[i].length; j++) {
+              ret.push([arr[i][j]]);
           }
       }
-      if (!found) // não tem mais variações, sai do while
-          break;
-      for (var j = i + 1; j < p; j++)
-          indices[j] = indices[j - 1] + 1;
-      result.push(fromIndices(conjunto, indices));
+      return ret;
   }
-  return result;
+  else {
+      for (i = 0; i < l; i++) {
+          elem = arr.shift();
+          for (j = 0; j < elem.length; j++) {
+              childperm = combinations(arr.slice(), n-1);
+              for (k = 0; k < childperm.length; k++) {
+                  ret.push([elem[j]].concat(childperm[k]));
+              }
+          }
+      }
+      return ret;
+  }
+}
+
+function serializeForm(formdata) {
+  let entries = {};
+
+  formdata.forEach((value, key) => {
+    if(!Reflect.has(entries, key)){
+        entries[key] = value;
+        return;
+    }
+    if(!Array.isArray(entries[key])){
+        entries[key] = [entries[key]];
+    }
+    entries[key].push(value);
+  });
+
+  return entries;
 }
