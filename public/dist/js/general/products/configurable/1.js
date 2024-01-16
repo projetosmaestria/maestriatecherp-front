@@ -39,6 +39,8 @@ $(function () {
 
       var produtos = [];
       var itens_grade = [];
+      var caracteristicas_grade = [];
+      var unid_grade = [];
 
       var table_prods = $('.dt-produto-add').DataTable();
       var data_prods = table_prods
@@ -70,8 +72,49 @@ $(function () {
         
       });
 
-      entries.itens_grade = itens_grade;
+      $('input[name^="valor_padrao"]').each(function (index, value) {
+        var explode_name = $(value).attr('name').replace('valor_padrao-', '');
+        caracteristicas_grade.push({
+          carac: explode_name,
+          valor: $(value).val()
+        });
+      });
+
+      var count_unid_grade = 1;
+      $('input[name="unidade_medida_id"]').each(function (index, value) {
+        var obj_unid = {
+          codunid: $($('input[name="unidade_medida_id"]').get(index)).val(),
+          item: count_unid_grade,
+          sigla: $($('input[name="sigla_unidade_medida"]').get(index)).val(),
+          descricao: $($('input[name="descricao_unidade_medida"]').get(index)).val(),
+          fracionavel: $($('input[name="fracionavel_unidade_medida"]').get(index)).val(),
+          fator_val: $($('input[name="fator_valor_unidade_medida"]').get(index)).val(),
+          fator_qtde: $($('input[name="fator_qtde_unidade_medida"]').get(index)).val(),
+          codigo_barras: $($('input[name="cod_barras_unidade_medida"]').get(index)).val()
+        };
+
+        if($('input[name="padrao"]').val() == $($('input[name="unidade_medida_id"]').get(index)).val()) {
+          obj_unid.padr_ent = 'S';
+        } else {
+          obj_unid.padr_ent = 'N';
+        }
+        if($('input[name="padrao_s"]').val() == $($('input[name="unidade_medida_id"]').get(index)).val()) {
+          obj_unid.padr_sai = 'S';
+        } else {
+          obj_unid.padr_sai = 'N';
+        }
+
+        unid_grade.push(obj_unid);
+
+        count_unid_grade++;
+      });
+
+      entries.unid_grade = unid_grade;
+      entries.caracteristicas_grade = caracteristicas_grade;
+      entries.produtos = produtos;
       entries.ativo = $('[name="ativo"]').is(":checked") ? 'S' : 'N';
+      console.log(entries)
+      
       var body = JSON.stringify(entries);
       api_post('/grade/', body).then(response => {
         /*toastr["success"]("Produto #"+response.codigo+" criado.", "Sucesso");

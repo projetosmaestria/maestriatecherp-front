@@ -20,7 +20,15 @@ $(function () {
           obj.push('<input type="text" name="valor_padrao-'+value.codigo+'" class="form-control decimal" value="">');
           var row = dt_engenharia_add.row.add(obj).draw();
         });
-        
+        $('.decimal').inputmask({
+          'alias':          'decimal',
+          'groupSeparator': ',',
+          'autoGroup':      true, 
+          'digits':         2,
+          'digitsOptional': false,
+          'placeholder':    '0,00',
+          'radixPoint': ','
+        });
         $(".overlay").addClass('d-none');
         loadEng = true;
       });

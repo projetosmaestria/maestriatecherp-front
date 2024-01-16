@@ -5,8 +5,8 @@
   	<div class="row">
 	    <div class="col-lg-2 col-sm-3 col-xs-6">
 	      <div class="form-group">
-	        <label for="ultimo_custo">Último Custo</label>
-        	<input type="text" class="form-control decimal" name="ultimo_custo" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+	        <label for="ult_custo">Último Custo</label>
+        	<input type="text" class="form-control decimal" id="ult_custo" name="ult_custo" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
 	      </div>
 	    </div>
 	    <div class="col-lg-2 col-sm-3 col-xs-6">
