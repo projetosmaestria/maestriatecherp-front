@@ -11,7 +11,7 @@
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
             <li class="breadcrumb-item">Produtos</li>
-            <li class="breadcrumb-item active"><?= (!isset($produto)) ? 'Criar Produto com Variação' : 'Editar Produto com Variação' ?></li>
+            <li class="breadcrumb-item active"><?= ($method == "create_configurable") ? 'Criar Produto com Variação' : 'Editar Produto com Variação' ?></li>
           </ol>
         </div><!-- /.col -->
       </div><!-- /.row -->
@@ -26,7 +26,7 @@
         <div class="col-md-12">
           <div class="card card-default">
             <div class="card-header">
-              <h3 class="card-title">Criando novo produto com variação</h3>
+              <h3 class="card-title"><?= ($method == "create_configurable") ? 'Criando novo produto com variação' : 'Editando Produto com Variação' ?></h3>
             </div>
             <?php if($method == "create_configurable" || $method == "edit_configurable"): ?>
               <form id="form-prod-configurable" method="post">

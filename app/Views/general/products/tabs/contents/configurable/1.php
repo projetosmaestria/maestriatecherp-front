@@ -20,6 +20,7 @@
         <select id="tipo" name="tipo" class="form-control" required>
           <option value="">Selecione o tipo</option>
           <option value="1">Produto para revenda</option>
+          <option value="7">Produto acabado</option>
         </select>
         <div class="invalid-feedback">Por favor preencha o campo!</div>
       </div>

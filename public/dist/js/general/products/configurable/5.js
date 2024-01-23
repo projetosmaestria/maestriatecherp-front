@@ -1,45 +1,4 @@
-import { api_get } from "../../../helpers/api/get.js";
-
 $(function () {
-
-  var loadCaracs = false;
-  $( "#tab-produtos-tab" ).click(function() {
-    if(!loadCaracs) {
-
-      $(".overlay").removeClass('d-none');
-
-      var carac_grade_ids = [];
-      $.each($('input[name="carac_grade"]'), function (index, value) {
-        carac_grade_ids.push($(value).val());
-      });
-      api_get('/carac_grade/', {id: carac_grade_ids.join(",")}).then(response => {
-        $.each(response.data, function (index, value) {
-          var cod = value.codigo;
-          var desc = value.descricao;
-          $("#tab-produtos #pills-tab").append('<li class="nav-item">'+
-            '<a class="nav-link" id="pills-'+cod+'-tab" data-toggle="pill" href="#pills-'+cod+'" role="tab" aria-controls="pills-'+cod+'" aria-selected="false">'+desc+'</a>'+
-          '</li>');
-
-          var htmlContent = '<div class="tab-pane fade" id="pills-'+cod+'" role="tabpanel" aria-labelledby="pills-'+cod+'-tab">';
-    
-          $.each(value.itens_caracs, function (index, value) {
-            htmlContent += '<div class="form-check"><input type="checkbox" class="form-check-input" id="prod_carac_item-'+value.codigo+'" data-parent="'+cod+'" data-item="'+value.codigo+'" data-item-desc="'+value.valor+'" name="prod_carac_item" value="'+value.codigo+'"><label class="form-check-label" for="prod_carac_item-'+value.codigo+'">'+value.valor+'</label></div>';
-          });
-          htmlContent += '</div>';
-          $("#tab-produtos #pills-tabContent").append(htmlContent);
-
-          $(".dt-produto-add thead tr").append('<th data-id="'+value.codigo+'">'+value.descricao+'</th>');
-        });
-        $(".dt-produto-add thead tr").append('<th></th>');
-
-        $("#tab-produtos #pills-tabContent").append('<br><button type="button" class="btn btn-light btnGerarProdutos"><i class="fas fa-cogs"></i> Gerar produtos</button>');
-        $(".dt-produto-add").DataTable();
-        $(".overlay").addClass('d-none');
-        loadCaracs = true;
-      });
-
-    }
-  });
 
   $( "#tab-produtos #pills-tabContent" ).on('click', '.btnGerarProdutos', function() {
     $(".overlay").removeClass('d-none');
@@ -116,6 +75,16 @@ $(function () {
         countInputs++;
       });
     }
+
+    $('.decimal').inputmask({
+      'alias':          'decimal',
+      'groupSeparator': ',',
+      'autoGroup':      true, 
+      'digits':         2,
+      'digitsOptional': false,
+      'placeholder':    '0,00',
+      'radixPoint': ','
+    });
     $(".overlay").addClass('d-none');
   });
 

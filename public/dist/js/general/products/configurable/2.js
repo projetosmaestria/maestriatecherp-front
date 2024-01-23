@@ -110,6 +110,7 @@ $( ".addUnidadeMedida" ).click(function() {
 
 $('.dt-unidades-medida-add tbody').on( 'click', 'i.fa-times', function () {
   var dt = $(this).closest('table').DataTable();
+  $('input[type="hidden"][id$="unidade_medida_id-'+ $(this).data('id') +'"]').remove();
   $('input[type="hidden"][id$="unidade_medida-'+ $(this).data('id') +'"]').remove();
   dt
     .row( $(this).parents('tr') )

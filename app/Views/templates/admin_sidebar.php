@@ -263,9 +263,15 @@
 	    </a>
 	    <ul class="nav nav-treeview">
 	    	<li class="nav-item">
-	        	<a href="<?= base_url('general/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products") ? 'active' : '' ?>">
+	        	<a href="<?= base_url('general/products/index_simple') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products" && $method == "index_simple") ? 'active' : '' ?>">
 	          		<i class="fas fa-box nav-icon"></i>
 	          		<p>Produtos</p>
+	        	</a>
+	     	</li>
+	     	<li class="nav-item">
+	        	<a href="<?= base_url('general/products/index_configurable') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products" && $method == "index_configurable") ? 'active' : '' ?>">
+	          		<i class="fas fa-boxes nav-icon"></i>
+	          		<p>Grades</p>
 	        	</a>
 	     	</li>
 	    	<li class="nav-item">
