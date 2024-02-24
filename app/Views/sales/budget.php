@@ -2,6 +2,20 @@
 
 <?= $this->section('content') ?>
 
+        <style>
+            .panel-heading a {
+                display: inline-block;
+                width: 100%;
+            }
+            .panel-heading a i {
+                float: right;
+            }
+            .card-body .card-header {
+                padding: .50rem 1.25rem;
+                background: #eee;
+            }
+        </style>
+
         <div class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -513,11 +527,12 @@
                                         </div>
                                     </div>
                                     
+
                                     <!-- Collapse Observações -->
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
                                             <div class="panel-heading card-header">
-                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações</a></h4>
+                                                <h5 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações <span id="iColObservacoes"><i class="fas fa-angle-down"></i></span></a></h5>
                                             </div>
                                             <div id="collapseObservacoes" class="panel-collapse collapse card-body">
                                                 <div class="panel-body">
@@ -617,9 +632,9 @@
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
                                             <div class="panel-heading card-header">
-                                                <h3 class="panel-title">
-                                                    <a data-toggle="collapse" href="#collapseFrete">Frete</a>
-                                                </h3>
+                                                <h5 class="panel-title">
+                                                    <a data-toggle="collapse" href="#collapseFrete">Frete <span id="iColFrete"><i class="fas fa-angle-down"></i></span></a>
+                                                </h5>
                                             </div>
                                             <div id="collapseFrete" class="panel-collapse collapse card-body">
                                                 <div class="panel-body">
@@ -782,9 +797,7 @@
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
                                             <div class="panel-heading card-header">
-                                                <h3 class="panel-title">
-                                                    <a data-toggle="collapse" href="#collapseTotais">Totais</a>
-                                                </h3>
+                                                <h5 class="panel-title"><a data-toggle="collapse" href="#collapseTotais">Totais <span id="iColTotais"><i class="fas fa-angle-down"></i></span></a></h5>
                                             </div>
                                             <div id="collapseTotais" class="panel-collapse collapse card-body">
                                                 <div class="panel-body">
@@ -1070,7 +1083,7 @@
                                     <div class="panel-group">
                                         <div class="panel panel-default card">
                                             <div class="panel-heading card-header">
-                                                <h4 class="panel-title"><a data-toggle="collapse" href="#collapseParcelas">Parcelas</a></h4>
+                                                <h5 class="panel-title"><a data-toggle="collapse" href="#collapseParcelas">Parcelas <span id="iColParcelas"><i class="fas fa-angle-down"></i></span></a></h5>
                                             </div>
                                             <div id="collapseParcelas" class="panel-collapse collapse card-body">
                                                 <div class="panel-body">

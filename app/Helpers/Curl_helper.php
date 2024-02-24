@@ -9,7 +9,7 @@
 	        'verify' => false,
 	        'headers' => [
 		        'Accept' => 'application/json',
-				'token-api-sax' => "qNPRzWNseg5QqI8s5L7dRi35u.NxH3oitAbTkN1is7GmsYW3gOv",
+				'token-api-sax' => "RHc7DYHQMu58q9nEvAHmybw1n.sljK5o86aV1d5bW5EFVHUiBRd",
 				'x-access-token' => session()->get('token')
 		    ],
 		];

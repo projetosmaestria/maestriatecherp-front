@@ -1,6 +1,16 @@
 import { api_put } from "../helpers/api/put.js";
 import { api_get } from "../helpers/api/get.js";
 
+function DataBr(data) {
+    let dt = data.split('-')
+
+    if(dt.length == 3){
+        return dt[2] + '/' + dt[1] + '/' + dt[0]
+    }else{
+        return data
+    }
+}
+
 function allowDrop(ev) {
     ev.preventDefault();
 }
@@ -56,7 +66,7 @@ async function BuscaOSStatus(status){
         }
         
         html += "    <b>Cliente:</b> " + r.cliente.nome + "<br>"
-        html += "    <b>Cadastro:</b> " + r.data_cadastro
+        html += "    <b>Cadastro:</b> " + DataBr(r.data_cadastro)
         html += "</div>"
     })
 

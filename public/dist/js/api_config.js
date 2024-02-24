@@ -8,8 +8,7 @@ const key_maps = 'AIzaSyD_BJ_pQVjqKYfYTv2DOoI88dnwyau6qWs'
 let headers = {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
-    //'token-api-sax': "4HYoeuqMI2HVuSseV6qxOf46l.ZLcnaifZaJNbjYMuPrGeN6u2R",
-    'token-api-sax': "qNPRzWNseg5QqI8s5L7dRi35u.NxH3oitAbTkN1is7GmsYW3gOv",
+    'token-api-sax': "RHc7DYHQMu58q9nEvAHmybw1n.sljK5o86aV1d5bW5EFVHUiBRd",
     'x-access-token': localStorage.getItem("x-access-token"),
     'Access-Control-Allow-Origin': '*',
     "Access-Control-Allow-Headers": "Origin, X-Request-Width, Content-Type, Accept"

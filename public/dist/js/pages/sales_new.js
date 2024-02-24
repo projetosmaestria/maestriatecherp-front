@@ -131,8 +131,37 @@ function GetClienteId(){
         $('#cliente_spin').hide()
         
         if(response != null){
+            console.log(response)
             $('#cliente').text(response.nome);
             $('#cliente_p').text('')
+
+            if(response.vendedor != null){
+                $('#vendedor_id').val(response.vendedor.codigo)
+                $('#vendedor').text(response.vendedor.nome)
+            }
+
+            if(response.transportaora != null){
+                $('#transportadora_id').val(response.transportaora.codigo)
+                $('#transportadora').text(response.transportaora.razao_social)
+            }
+            
+
+            // tabela de preços
+            let tabOk = false
+            for(let i = 0; i < response.tabelas.length; i++){
+                if(response.tabelas[i].padrao == 'S'){
+                    $('#tabela_id').val(response.tabelas[i].codigo)
+                    $('#tabela').text(response.tabelas[i].descricao)
+                    tabOk = true
+                    break
+                }
+            }
+
+            if(!tabOk && response.tabelas.length > 0){
+                $('#tabela_id').val(response.tabelas[0].codigo)
+                $('#tabela').text(response.tabelas[0].descricao)
+            }
+
 
             SelectIndicadorPresenca(response.indicador_presenca)
             Impostos()
@@ -150,6 +179,7 @@ function getCliente() {
     dtCliente(true, "#datatable-cliente");
 
     $('#datatable-cliente tbody').on('click', 'tr', function () {
+        console.log(this.childNodes)
         SetCliente(this.childNodes)
         GetTabelaPrecoId()
         Impostos()
@@ -160,12 +190,8 @@ function getCliente() {
 function SetCliente(data){
     $("#cliente_id").val(data[0].innerText);
     $("#cliente").text(data[2].innerText);
-    
-    api_get('/cliente/'+data[0].innerText, {}).then(response => {
-        if(response.vendedor != null){
-            SetVendedor([response.vendedor.codigo, response.vendedor.nome])
-        }
-    })
+
+    GetClienteId()
 }
 
 
@@ -362,7 +388,7 @@ function GetTabelaPrecoId(){
         vendedor: $('#vendedor_id').val(),
         ativo: 'S'
     }
-    
+
     $('#tabela_spin').show()
     api_get('/tabela_precos/'+$('#tabela_id').val(), params).then(response => {
         $('#tabela_spin').hide()
@@ -750,26 +776,28 @@ function CalculaValorParcelas(start = 0){
 
 async function ParcelasEventos(){
     let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val() })
-
-    let parcelas = $('.parcelas_seq')
-    for(let i = 0; i < parcelas.length; i++){
-        let select = ''
-        for(let x = 0; x < tipo_recebimento.data.length; x++){
-            let selected = ''
-            if(tipo_recebimento.data[x].codigo == $('#parcela_tp_receb_'+(i+1)).val()){
-                selected = ' selected'
+    
+    if(tipo_recebimento != null){
+        let parcelas = $('.parcelas_seq')
+        for(let i = 0; i < parcelas.length; i++){
+            let select = ''
+            for(let x = 0; x < tipo_recebimento.data.length; x++){
+                let selected = ''
+                if(tipo_recebimento.data[x].codigo == $('#parcela_tp_receb_'+(i+1)).val()){
+                    selected = ' selected'
+                }
+                select += "<option value='"+tipo_recebimento.data[x].codigo+"'"+selected+">"+tipo_recebimento.data[x].nome+"</option>"
             }
-            select += "<option value='"+tipo_recebimento.data[x].codigo+"'"+selected+">"+tipo_recebimento.data[x].nome+"</option>"
+            $('#parcela_tipo_recebimento_'+i).html(select)
+
+
+            $('#parcela_vencimento_'+i).on('change',(e)=>{
+                PrazoParcela(new Date(e.currentTarget.value), i)
+            })
+            $('#valor_parcela_'+i).on('change',()=>{
+                CalculaValorParcelas(i)
+            })
         }
-        $('#parcela_tipo_recebimento_'+i).html(select)
-
-
-        $('#parcela_vencimento_'+i).on('change',(e)=>{
-            PrazoParcela(new Date(e.currentTarget.value), i)
-        })
-        $('#valor_parcela_'+i).on('change',()=>{
-            CalculaValorParcelas(i)
-        })
     }
 }
 
@@ -1881,6 +1909,7 @@ function SalvarValidaCampos(){
 
     return erro;
 }
+
 async function Salvar(){
     let erro = SalvarValidaCampos()
 
@@ -2381,6 +2410,37 @@ $(document).ready(function() {
 
         $('#per_desconto_servico').val((desc/total*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     })
+
+
+    // Collapses
+    $("#collapseObservacoes").on("hide.bs.collapse", function(){
+        $("#iColObservacoes").html('<i class="fas fa-angle-down"></i>');
+    });
+    $("#collapseObservacoes").on("show.bs.collapse", function(){
+        $("#iColObservacoes").html('<i class="fas fa-angle-up"></i>');
+    });
+
+    $("#collapseFrete").on("hide.bs.collapse", function(){
+        $("#iColFrete").html('<i class="fas fa-angle-down"></i>');
+    });
+    $("#collapseFrete").on("show.bs.collapse", function(){
+        $("#iColFrete").html('<i class="fas fa-angle-up"></i>');
+    });
+
+    $("#collapseTotais").on("hide.bs.collapse", function(){
+        $("#iColTotais").html('<i class="fas fa-angle-down"></i>');
+    });
+    $("#collapseTotais").on("show.bs.collapse", function(){
+        $("#iColTotais").html('<i class="fas fa-angle-up"></i>');
+    });
+
+    $("#collapseParcelas").on("hide.bs.collapse", function(){
+        $("#iColParcelas").html('<i class="fas fa-angle-down"></i>');
+    });
+    $("#collapseParcelas").on("show.bs.collapse", function(){
+        $("#iColParcelas").html('<i class="fas fa-angle-up"></i>');
+    });
+
 
     $('#salvar_btn').on('click',()=>{ Salvar() })
 });
