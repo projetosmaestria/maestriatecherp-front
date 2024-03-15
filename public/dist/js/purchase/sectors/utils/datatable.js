@@ -36,6 +36,7 @@ function get_params_modal(id) {
                   //       column_to_order = "data_cadastro";
 
                   var params_get = { 
+                        vendedor: $('#vendedor_id').val(),
                         offset: data.start, 
                         limit: data.length, 
                         //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),

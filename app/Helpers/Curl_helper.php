@@ -1,15 +1,14 @@
 <?php
 	function curl_opts() {
 		return [
-			//'baseURI' => 'http://187.62.13.143:3000/', 
+			//'baseURI' => 'http://168.205.190.218:3001/',
 			'baseURI' => 'http://localhost:3000/',
-			//'baseURI' => 'http://192.168.100.241:3000/', 
-			//'baseURI' => 'http://7de6071c6aba.sn.mynetname.net:3000',
 	        'timeout' => 60,
 	        'verify' => false,
 	        'headers' => [
 		        'Accept' => 'application/json',
 				'token-api-sax' => "RHc7DYHQMu58q9nEvAHmybw1n.sljK5o86aV1d5bW5EFVHUiBRd",
+				//'token-api-sax' => "gt0W04sF5JqnroR4phCIcNImR.iUClM0xXbh3yZV3dMNcOqoaGn",
 				'x-access-token' => session()->get('token')
 		    ],
 		];

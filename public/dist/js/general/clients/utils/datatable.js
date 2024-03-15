@@ -34,10 +34,12 @@ function get_params_modal(id) {
                   if(data.order[0].column == 2)
                         column_to_order = "nome";
                   if(data.order[0].column == 3)
-                        column_to_order = "doc";
+                        column_to_order = "apelido";
                   if(data.order[0].column == 4)
-                        column_to_order = "ativo";
+                        column_to_order = "doc";
                   if(data.order[0].column == 5)
+                        column_to_order = "ativo";
+                  if(data.order[0].column == 6)
                         column_to_order = "data_cadastro";
 
                   var params_get = { 
@@ -56,6 +58,7 @@ function get_params_modal(id) {
                               obj.push(value.codigo);
                               obj.push((value.tipo == "F") ? "Física" : "Jurídica");
                               obj.push(value.nome);
+                              obj.push(value.apelido);
                               obj.push(value.doc);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
@@ -251,7 +254,6 @@ function datatable_html(is_modal = false) {
 
 
 function datatable(is_modal = false, id = "#datatable") {
-
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
             var params = get_params_list();

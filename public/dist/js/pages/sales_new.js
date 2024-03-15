@@ -73,6 +73,18 @@ function SelectIndicadorPresenca(id){
 
 
 
+function GetParametros(){
+    api_get('/parametros/', {}).then(response => {
+        if(parseFloat(response.desconto_maximo) > 0){
+            localStorage.setItem('desconto_maximo', parseFloat(response.desconto_maximo))
+            let txt = 'Máximo de ' +response.desconto_maximo+ '%'
+            $('.per_desc_max').text(txt.replace('.',','))
+        }else{
+            localStorage.setItem('desconto_maximo', 100)
+        }
+    })
+}
+
 function GetEmpresaId(){
     $('#filial_spin').show()
     api_get('/empresa/'+$('#filial_id').val(), { ativo: 'S' }).then(response => {
@@ -131,37 +143,75 @@ function GetClienteId(){
         $('#cliente_spin').hide()
         
         if(response != null){
-            console.log(response)
-            $('#cliente').text(response.nome);
+            let nome = response.apelido
+            if(response.apelido !=  response.nome){
+                nome = response.apelido + ' / ' +  response.nome
+            }
+            $('#cliente').text(nome);
             $('#cliente_p').text('')
 
+            // vendedor
             if(response.vendedor != null){
                 $('#vendedor_id').val(response.vendedor.codigo)
                 $('#vendedor').text(response.vendedor.nome)
-            }
+                
+                // setor de estoque
+                if(response.vendedor.setor_obj != null){
+                    $('#setor_id').val(response.vendedor.setor_obj.codigo)
+                    $('#setor').text(response.vendedor.setor_obj.nome)
+                }
 
-            if(response.transportaora != null){
-                $('#transportadora_id').val(response.transportaora.codigo)
-                $('#transportadora').text(response.transportaora.razao_social)
+                GetVendedorId()
             }
             
+            // indicador de presença
+            if(response.indicador_presenca >= 0){
+                $('#indicador_presenca').val(response.indicador_presenca)
+            }
 
+            // transportadora
+            if(response.transportadora != null){
+                $('#transportadora_id').val(response.transportadora.codigo)
+                $('#transportadora').text(response.transportadora.razao_social)
+            }
+
+            // frete
+            $('#frete').val(response.frete)
+            
             // tabela de preços
-            let tabOk = false
-            for(let i = 0; i < response.tabelas.length; i++){
-                if(response.tabelas[i].padrao == 'S'){
-                    $('#tabela_id').val(response.tabelas[i].codigo)
-                    $('#tabela').text(response.tabelas[i].descricao)
-                    tabOk = true
-                    break
+            if(response.tabelas != null && response.tabelas.length > 0){
+                let tabOk = false
+                for(let i = 0; i < response.tabelas.length; i++){
+                    if(response.tabelas[i].padrao == 'S'){
+                        $('#tabela_id').val(response.tabelas[i].codigo)
+                        $('#tabela').text(response.tabelas[i].descricao)
+                        tabOk = true
+                        break
+                    }
                 }
+
+                if(!tabOk && response.tabelas.length > 0){
+                    $('#tabela_id').val(response.tabelas[0].codigo)
+                    $('#tabela').text(response.tabelas[0].descricao)
+                }
+            }else{
+                // Carrega tabela padrão
+                api_get('/tabela_precos/', { padrao: 'S', ordem: { ordem:'asc' }}).then(tabelas => {
+                    $('#tabela_id').val(tabelas.data[0].codigo)
+                    $('#tabela').text(tabelas.data[0].descricao)
+                })
             }
 
-            if(!tabOk && response.tabelas.length > 0){
-                $('#tabela_id').val(response.tabelas[0].codigo)
-                $('#tabela').text(response.tabelas[0].descricao)
+            // forma de pagamento
+            if(response.forma_pagamento != null){
+                $('#forma_pagamento_id').val(response.forma_pagamento.codigo)
+                $('#forma_pagamento').text(response.forma_pagamento.descricao)
             }
 
+            // tipo de recebimento
+            if(response.tipo_recebimento != null){
+                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento.codigo)
+            }
 
             SelectIndicadorPresenca(response.indicador_presenca)
             Impostos()
@@ -179,7 +229,6 @@ function getCliente() {
     dtCliente(true, "#datatable-cliente");
 
     $('#datatable-cliente tbody').on('click', 'tr', function () {
-        console.log(this.childNodes)
         SetCliente(this.childNodes)
         GetTabelaPrecoId()
         Impostos()
@@ -189,7 +238,7 @@ function getCliente() {
 
 function SetCliente(data){
     $("#cliente_id").val(data[0].innerText);
-    $("#cliente").text(data[2].innerText);
+    $("#cliente").text(data[3].innerText + ' / ' + data[2].innerText);
 
     GetClienteId()
 }
@@ -201,8 +250,19 @@ function GetVendedorId(){
         $('#vendedor_spin').hide()
         
         if(response != null){
-            $('#vendedor').text(response.apelido);
+            $('#vendedor').text(response.nome);
             $('#vendedor_p').text('')
+
+            $("#setor_id").val(response.setores[0].codigo)
+            $("#setor").text(response.setores[0].nome)
+
+            response.setores.map(r=>{
+                if(r.padrao == 'S'){
+                    $("#setor_id").val(r.codigo)
+                    $("#setor").text(r.nome)
+                }
+            })
+            
         }else{
             $('#vendedor_id').val('')
             $('#vendedor').text('')
@@ -227,6 +287,7 @@ function getVendedor() {
 function SetVendedor(data){
     $("#vendedor_id").val(data[0].innerText);
     $("#vendedor").text(data[1].innerText);
+    GetVendedorId()
 }
 
 
@@ -254,8 +315,8 @@ function getEstoque() {
     var dt_setEstoque = datatable_sector(true, "#datatable-dt_setEstoque");
 
     $('#datatable-dt_setEstoque tbody').on('click', 'tr', function () {
-        $("#setor_id").val(dt_setEstoque.row( this ).data()[0]);
-        $("#setor").text(dt_setEstoque.row( this ).data()[1]);
+        $("#setor_id").val(this.childNodes[0].innerText);
+        $("#setor").text(this.childNodes[1].innerText);
         $( "#modal-setEstoque" ).modal( "hide" );
     });
 }
@@ -351,15 +412,19 @@ function TabPrecoDatatable(id){
             if(data.order[0].column == 2)
                 column_to_order = "padrao";
 
-            var params_get = {
+            var params_get = { 
+                offset: data.start, 
+                limit: data.length, 
+                ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                texto: data.search.value,
                 cliente: $('#cliente_id').val(),
                 vendedor: $('#vendedor_id').val(),
                 ativo: 'S'
-            };
+          };
+
             var url = '/tabela_precos'
             api_get(url, params_get).then(response => {
                 const objs = [];
-                
                 $.each(response.data, function (index, value) {
                     let obj = [];
                     obj.push(value.codigo);
@@ -631,7 +696,15 @@ function GetTransportadora() {
             if(data.order[0].column == 2)
                 column_to_order = "nome_fantasia";
 
-            api_get('/fornecedor', { ativ_empr: 'P' }).then(response => {
+            var params_get = { 
+                offset: data.start, 
+                limit: data.length, 
+                ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                texto: data.search.value,
+                ativ_empr: 'P'
+            };
+
+            api_get('/fornecedor', params_get).then(response => {
                 const objs = [];
                 
                 $.each(response.data, function (index, value) {
@@ -761,14 +834,27 @@ function CalculaValorParcelas(start = 0){
     if(strct != 'DIAS'){
         let total = $('#total_geral').val().replace('.','').replace(',','.')
         
-        for(let i = 0; i < strct.length; i++){
-            let valor = parseFloat(total)/(strct.length-i)
-            
-            if(/*$('#valor_parcela_'+i).val() == '' || */i > start || start == 0){
-                $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-                total -= valor
+        if(start < strct.length){
+            if(start == 0){
+                let valor = parseFloat(total)/(strct.length)
+                for(let i = 0; i < strct.length; i++){
+                    $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+                }    
             }else{
-                total -= $('#valor_parcela_'+i).val().replace('.','').replace(',','.')
+                let fixos = 0
+                for(let i = 0; i < start; i++){
+                    fixos += parseFloat($('#valor_parcela_'+i).val().replace('.','').replace(',','.'))
+                }
+
+                let valor = parseFloat(total-fixos)/(strct.length - start)
+                for(let i = start; i < strct.length; i++){
+                    $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+                }
+
+                let ajuste = $('#valor_parcela_'+(start-1)).val()
+                ajuste = parseFloat(ajuste.replace('.','').replace(',','.')).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
+                
+                $('#valor_parcela_'+(start-1)).val(ajuste)
             }
         }
     }
@@ -795,7 +881,7 @@ async function ParcelasEventos(){
                 PrazoParcela(new Date(e.currentTarget.value), i)
             })
             $('#valor_parcela_'+i).on('change',()=>{
-                CalculaValorParcelas(i)
+                CalculaValorParcelas(i+1)
             })
         }
     }
@@ -838,7 +924,7 @@ function modalProduto(id = null){
         $('#produto_ref').text('')
         $('#preco_ref').text('')
         $('#produto_id').val('')
-        $('#m_quantidade').val(1)
+        $('#m_quantidade').val(parseFloat(1).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
         $('#m_preco').val(0)
         $('#m_per_desc').val(0)
         $('#m_desconto').val(0)
@@ -859,7 +945,7 @@ function modalProduto(id = null){
 
 }
 
-function modalProdutoSalvar(){
+async function modalProdutoSalvar(){
     let item = {
         id: $('#produto_id').val(),
         quantidade: $('#m_quantidade').val(),
@@ -869,7 +955,7 @@ function modalProdutoSalvar(){
         total: $('#m_total').val(),
     }
 
-    ProdutoSalvar(item)
+    await ProdutoSalvar(item)
                 
     ProdutoTotais()
     Impostos()
@@ -940,9 +1026,13 @@ function getProdutos() {
             if(data.order[0].column == 3)
                 column_to_order = "preco";
 
-            var params_get = {
+            var params_get = { 
+                offset: data.start, 
+                limit: data.length, 
+                ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                texto: data.search.value,
                 ativo: 'S'
-            };
+          };
 
             api_get('/produto/', params_get).then(response => {
                 const objs = [];
@@ -1021,19 +1111,28 @@ function SetProduto(produto, override = true){
     }
 }
 
-function CalculaValoresProduto(){
+function CalculaValoresProduto(campo = null){
     let quantidade = $('#m_quantidade').val().replace('.','').replace(',','.')
     let preco = parseFloat($('#m_preco').val().replace('.','').replace(',','.'))
     let per_desc = parseFloat($('#m_per_desc').val().replace('.','').replace(',','.'))
     let desconto = parseFloat($('#m_desconto').val().replace('.','').replace(',','.'))
+    let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
     
-    desconto += (per_desc / 100 * preco)
+    if(campo == 'desconto'){
+        per_desc = desconto/preco*100
+    }
+
+    if(per_desc > desc_max){
+        per_desc = desc_max
+        $('#m_per_desc').val(DecimalInterno(per_desc, $('#decimal_prod_unit_vendas').val()))
+    }
+    desconto = (per_desc / 100 * preco)
     
     $('#m_desconto').val(DecimalInterno(desconto, $('#decimal_prod_unit_vendas').val()))
     $('#m_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
 }
 
-function ProdutoTotais(){
+function ProdutoTotais(loadTotal = true){
     let preco = 0;
     let desconto = 0;
     let quantidade = 0;
@@ -1069,7 +1168,9 @@ function ProdutoTotais(){
     $('#desconto_produto').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#per_desconto_produto').val(per_desconto_produto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
 
-    TotalGeral()
+    if(loadTotal){
+        TotalGeral()
+    }
 }
 
 // Padronizado
@@ -1432,11 +1533,6 @@ function modalServicoSalvar(){
                     let td = $('<td>').text(response.codigo)
                     td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
                     td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
-                    // td.append($("<input type='hidden' class='servicos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
-                    // td.append($("<input type='hidden' class='servicos_preco'>").val(preco.replace('.','').replace(',','.')))
-                    // td.append($("<input type='hidden' class='servicos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
-                    // td.append($("<input type='hidden' class='servicos_desc'>").val(desconto.replace('.','').replace(',','.')))
-                    // td.append($("<input type='hidden' class='servicos_total'>").val(total.replace('.','').replace(',','.')))
                     
                     let html = '<div class="btn-group">'
                     html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
@@ -1603,13 +1699,22 @@ function SetServico(servico, override = true){
     }
 }
 
-function CalculaValoresServico(){
+function CalculaValoresServico(campo = null){
     let quantidade = parseFloat($('#m_servico_qtd').val().replace('.','').replace(',','.'))
     let preco = parseFloat($('#m_servico_preco').val().replace('.','').replace(',','.'))||0
     let per_desc = parseFloat($('#m_servico_per_desc').val().replace('.','').replace(',','.'))
     let desconto = parseFloat($('#m_servico_desconto').val().replace('.','').replace(',','.'))
+    let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
     
-    desconto += (per_desc / 100 * preco)
+    if(campo == 'desconto'){
+        per_desc = desconto/preco*100
+    }
+
+    if(per_desc > desc_max){
+        per_desc = desc_max
+        $('#m_servico_per_desc').val(DecimalInterno(per_desc, $('#decimal_prod_unit_vendas').val()))
+    }
+    desconto = (per_desc / 100 * preco)
     
     $('#m_servico_desconto').val(DecimalInterno(desconto, $('#decimal_prod_unit_vendas').val()))
     $('#m_servico_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
@@ -1621,7 +1726,7 @@ function servicoRemove(id){
     ServicoTotais()
 }
 
-function ServicoTotais(){
+function ServicoTotais(loadTotal = true){
     let preco = 0;
     let desconto = 0;
     let quantidade = 0;
@@ -1657,7 +1762,9 @@ function ServicoTotais(){
     $('#desconto_servico').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     
-    TotalGeral()
+    if(loadTotal){
+        TotalGeral()
+    }
 }
 
 
@@ -1739,7 +1846,6 @@ async function Impostos(){
                     text: 'Erro ao calcular os impostos!',
                     confirmButtonColor: '#516480'
                 })
-                console.log(result)
             }
         }
     }catch(error){
@@ -1872,10 +1978,10 @@ function SalvarValidaCampos(){
         //$('#vendedor').addClass('is-invalid')
         erro = true;
     }
-    if($('#previsao_entrega').val() == ''){
-        $('#previsao_entrega').addClass('is-invalid')
-        erro = true;
-    }
+    // if($('#previsao_entrega').val() == ''){
+    //     $('#previsao_entrega').addClass('is-invalid')
+    //     erro = true;
+    // }
     if($('#hora_previsao').val() == ''){
         $('#hora_previsao').addClass('is-invalid')
         erro = true;
@@ -1888,6 +1994,11 @@ function SalvarValidaCampos(){
     //     $('#tabela').addClass('is-invalid')
     //     erro = true;
     // }
+    
+    if($('#forma_pagamento_id').val() == ''){
+        //$('#forma_pagamento').addClass('is-invalid')
+        erro = true;
+    }
 
     // setEstoque_id
     // centro_custo_id
@@ -1906,11 +2017,11 @@ function SalvarValidaCampos(){
             erro = true;
         }
     }
-
+    
     return erro;
 }
 
-async function Salvar(){
+async function Salvar(situacao = "EA"){
     let erro = SalvarValidaCampos()
 
     let prod_id = $('.produtos_id')
@@ -1921,12 +2032,12 @@ async function Salvar(){
     let prod_total = $('.produtos_total')
 
     let impostos = null
-    if(prod_id.length > 0){
-        try{
-            impostos = await getImpostos();
-        }catch{}
-    }
-
+    // if(prod_id.length > 0){
+    //     try{
+    //         impostos = await getImpostos();
+    //     }catch{}
+    // }
+    
     let total_produtos = 0;
     let produtos = []
     for(let i = 0; i < prod_id.length; i++){
@@ -1958,43 +2069,43 @@ async function Salvar(){
             }
 
             
-            produto_item.regra_pis_cofins = impostos.produtos[id_produto_imposto].regra_pis_cofins
-            produto_item.aliquota_pis = impostos.produtos[id_produto_imposto].aliquota_pis
-            produto_item.incidencia_pis = impostos.produtos[id_produto_imposto].incidencia_pis
-            produto_item.base_pis = impostos.produtos[id_produto_imposto].base_pis
-            produto_item.valor_pis = impostos.produtos[id_produto_imposto].valor_pis
-            produto_item.cst_pis = impostos.produtos[id_produto_imposto].cst_pis
-            produto_item.aliquota_cofins = impostos.produtos[id_produto_imposto].aliquota_cofins
-            produto_item.incidencia_cofins = impostos.produtos[id_produto_imposto].incidencia_cofins
-            produto_item.base_cofins = impostos.produtos[id_produto_imposto].base_cofins
-            produto_item.valor_cofins = impostos.produtos[id_produto_imposto].valor_cofins
-            produto_item.cst_cofins = impostos.produtos[id_produto_imposto].cst_cofins
-            produto_item.aliquota_difal = impostos.produtos[id_produto_imposto].aliquota_difal
-            produto_item.base_difal = impostos.produtos[id_produto_imposto].base_difal
-            produto_item.valor_difal = impostos.produtos[id_produto_imposto].valor_difal
-            produto_item.regra_icms = impostos.produtos[id_produto_imposto].regra_icms
-            produto_item.aliquota_icms = impostos.produtos[id_produto_imposto].aliquota_icms
-            produto_item.incidencia_icms = impostos.produtos[id_produto_imposto].incidencia_icms
-            produto_item.base_icms = impostos.produtos[id_produto_imposto].base_icms
-            produto_item.valor_icms = impostos.produtos[id_produto_imposto].valor_icms
-            produto_item.cst_icms = impostos.produtos[id_produto_imposto].cst_icms
-            produto_item.aliquota_icms_subtracao = impostos.produtos[id_produto_imposto].aliquota_icms_subtracao
-            produto_item.incidencia_icms_subtracao = impostos.produtos[id_produto_imposto].incidencia_icms_subtracao
-            produto_item.aliquota_icmsst = impostos.produtos[id_produto_imposto].aliquota_icmsst
-            produto_item.incidencia_icmsst = impostos.produtos[id_produto_imposto].incidencia_icmsst
-            produto_item.margem_icmsst = impostos.produtos[id_produto_imposto].margem_icmsst
-            produto_item.pauta_icmsst = impostos.produtos[id_produto_imposto].pauta_icmsst
-            produto_item.base_icmsst = impostos.produtos[id_produto_imposto].base_icmsst
-            produto_item.valor_icmsst = impostos.produtos[id_produto_imposto].valor_icmsst
-            produto_item.regra_ipi = impostos.produtos[id_produto_imposto].regra_ipi
-            produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi
-            produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi
-            produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi
-            produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp
-            produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp
-            produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp
-            produto_item.valor_fcp = impostos.produtos[id_produto_imposto].valor_fcp
-            produto_item.valor_recolhimento = impostos.produtos[id_produto_imposto].valor_recolhimento
+            produto_item.regra_pis_cofins = impostos.produtos[id_produto_imposto].regra_pis_cofins||0
+            produto_item.aliquota_pis = impostos.produtos[id_produto_imposto].aliquota_pis||0
+            produto_item.incidencia_pis = impostos.produtos[id_produto_imposto].incidencia_pis||0
+            produto_item.base_pis = impostos.produtos[id_produto_imposto].base_pis||0
+            produto_item.valor_pis = impostos.produtos[id_produto_imposto].valor_pis||0
+            produto_item.cst_pis = impostos.produtos[id_produto_imposto].cst_pis||0
+            produto_item.aliquota_cofins = impostos.produtos[id_produto_imposto].aliquota_cofins||0
+            produto_item.incidencia_cofins = impostos.produtos[id_produto_imposto].incidencia_cofins||0
+            produto_item.base_cofins = impostos.produtos[id_produto_imposto].base_cofins||0
+            produto_item.valor_cofins = impostos.produtos[id_produto_imposto].valor_cofins||0
+            produto_item.cst_cofins = impostos.produtos[id_produto_imposto].cst_cofins||0
+            produto_item.aliquota_difal = impostos.produtos[id_produto_imposto].aliquota_difal||0
+            produto_item.base_difal = impostos.produtos[id_produto_imposto].base_difal||0
+            produto_item.valor_difal = impostos.produtos[id_produto_imposto].valor_difal||0
+            produto_item.regra_icms = impostos.produtos[id_produto_imposto].regra_icms||0
+            produto_item.aliquota_icms = impostos.produtos[id_produto_imposto].aliquota_icms||0
+            produto_item.incidencia_icms = impostos.produtos[id_produto_imposto].incidencia_icms||0
+            produto_item.base_icms = impostos.produtos[id_produto_imposto].base_icms||0
+            produto_item.valor_icms = impostos.produtos[id_produto_imposto].valor_icms||0
+            produto_item.cst_icms = impostos.produtos[id_produto_imposto].cst_icms||0
+            produto_item.aliquota_icms_subtracao = impostos.produtos[id_produto_imposto].aliquota_icms_subtracao||0
+            produto_item.incidencia_icms_subtracao = impostos.produtos[id_produto_imposto].incidencia_icms_subtracao||0
+            produto_item.aliquota_icmsst = impostos.produtos[id_produto_imposto].aliquota_icmsst||0
+            produto_item.incidencia_icmsst = impostos.produtos[id_produto_imposto].incidencia_icmsst||0
+            produto_item.margem_icmsst = impostos.produtos[id_produto_imposto].margem_icmsst||0
+            produto_item.pauta_icmsst = impostos.produtos[id_produto_imposto].pauta_icmsst||0
+            produto_item.base_icmsst = impostos.produtos[id_produto_imposto].base_icmsst||0
+            produto_item.valor_icmsst = impostos.produtos[id_produto_imposto].valor_icmsst||0
+            produto_item.regra_ipi = impostos.produtos[id_produto_imposto].regra_ipi||0
+            produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi||0
+            produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
+            produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi||0
+            produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp||0
+            produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp||0
+            produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp||0
+            produto_item.valor_fcp = impostos.produtos[id_produto_imposto].valor_fcp||0
+            produto_item.valor_recolhimento = impostos.produtos[id_produto_imposto].valor_recolhimento||0
             
         }
         
@@ -2002,7 +2113,6 @@ async function Salvar(){
 
         total_produtos += prod_total[i].innerText.replace(',','.')
     }
-
 
     let serv_id = $('.servicos_id')
     let serv_seq = $('.servicos_seq')
@@ -2040,7 +2150,6 @@ async function Salvar(){
             faturado: 'N'
         })
     }
-
        
     if(!erro){
         let pedido = {
@@ -2125,21 +2234,21 @@ async function Salvar(){
             desconto_servico: $('#desconto_servico').val().replace('.','').replace(',','.'),
             adic_financeiro: $('#adic_financeiro').val().replace('.','').replace(',','.'),
             total_geral: $('#total_geral').val().replace('.','').replace(',','.'),
-            situacao: "AI",
             data_cancelamento: null,
             
             destacar: "N",
             data_inicio_separacao: null,
             status: 0,
-            peso_bruto: "65.80",
-            peso_liquido: "65.80",
-            data_pedido: "2023-02-22",
-            hora_pedido: "09:39:39",
-            data_aprov: "2023-02-22",
-            hora_aprov: "09:39:39",
-            data_prazo_faturamento: "2023-02-26",
-            ultima_atualizacao: "2023-02-22 12:39:46",
+            peso_bruto: 0,
+            peso_liquido: 0,
+            data_pedido: $('#data_cadastro').val(),
+            hora_pedido: $('#hora_cadastro').val(),
+            data_aprov: "0000-00-00",
+            hora_aprov: "00:00:00",
+            data_prazo_faturamento: "1870-01-01",
+            ultima_atualizacao: $('#data_cadastro').val()+' '+$('#hora_cadastro').val(),
             data_atualizacao_integracao: "1899-12-30 00:00:00",
+            situacao,
 
 
             produtos,
@@ -2207,8 +2316,11 @@ $(document).ready(function() {
     $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
     $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
     
-    
+
+    $('#filial_id').val(1)
+    GetEmpresaId()
     GetSerie()
+    GetParametros()
 
     
     $('#transportadora_id').on('blur', ()=>{ GetTransportadoraId() })
@@ -2235,7 +2347,7 @@ $(document).ready(function() {
     $('#m_quantidade').on('change',()=>{ CalculaValoresProduto() })
     $('#m_preco').on('change',()=>{ CalculaValoresProduto() })
     $('#m_per_desc').on('change',()=>{ CalculaValoresProduto() })
-    $('#m_desconto').on('change',()=>{ CalculaValoresProduto() })
+    $('#m_desconto').on('change',()=>{ CalculaValoresProduto('desconto') })
 
     $('.modalProdutoInput').on('keyup',(e)=>{
         produtoMascara(e.target)
@@ -2249,20 +2361,7 @@ $(document).ready(function() {
     
     $('#padronizado_id').on('blur', ()=>{ GetPadronizadoId() })
     $('#padronizado_btn').on('click',()=>{ getPadronizados() })
-/*
-    $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
-    $('#tabela_ref').on('click',()=>{ getTabPrecoProduto() })
-    $('#m_tabela_btn').on('click',()=>{ getTabPrecoProduto() })
 
-    $('#m_quantidade').on('change',()=>{ CalculaValoresProduto() })
-    $('#m_preco').on('change',()=>{ CalculaValoresProduto() })
-    $('#m_per_desc').on('change',()=>{ CalculaValoresProduto() })
-    $('#m_desconto').on('change',()=>{ CalculaValoresProduto() })
-
-    $('.modalProdutoInput').on('keyup',(e)=>{
-        produtoMascara(e.target)
-    })
-    */
     $('#btnPadronizadoAdd').on('click',()=>{ modalPadronizadoSalvar() })
 
 
@@ -2285,7 +2384,7 @@ $(document).ready(function() {
     $('#m_servico_qtd').on('change',()=>{ CalculaValoresServico() })
     $('#m_servico_preco').on('change',()=>{ CalculaValoresServico() })
     $('#m_servico_per_desc').on('change',()=>{ CalculaValoresServico() })
-    $('#m_servico_desconto').on('change',()=>{ CalculaValoresServico() })
+    $('#m_servico_desconto').on('change',()=>{ CalculaValoresServico('desconto') })
 
     $('#btnServicoAdd').on('click',()=>{ modalServicoSalvar() })
 
@@ -2378,35 +2477,64 @@ $(document).ready(function() {
     
     Impostos()
 
-    ProdutoTotais()
-    ServicoTotais()
+    ProdutoTotais(false)
+    ServicoTotais(false)
 
-    SetParcelas()
-
-    ParcelasEventos()
+    //SetParcelas()
+    //ParcelasEventos()
 
     $('#per_desconto_produto').on('change',()=>{
         let perc = $('#per_desconto_produto').val().replace(',','.')
         let total =  $('#total_produtos').val().replace(',','.')
+        let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
+    
+        if(perc > desc_max){
+            perc = desc_max
+            $('#per_desconto_produto').val(DecimalInterno(desc_max, $('#decimal_prod_unit_vendas').val()))
+        }
 
         $('#desconto_produto').val(((perc/100)*total).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     })
     $('#desconto_produto').on('change',()=>{
         let desc = $('#desconto_produto').val().replace(',','.')
         let total =  $('#total_produtos').val().replace(',','.')
+        let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
+        let perc = desc/total*100
 
-        $('#per_desconto_produto').val((desc/total*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        if(perc > desc_max){
+            perc = desc_max
+            $('#per_desconto_produto').val(DecimalInterno(desc_max, $('#decimal_prod_unit_vendas').val()))
+            $('#desconto_produto').val(((perc/100)*total).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        }else{
+            $('#per_desconto_produto').val(perc.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        }
     })
 
     $('#per_desconto_servico').on('change',()=>{
         let perc = $('#per_desconto_servico').val().replace(',','.')
         let total =  $('#total_servico').val().replace(',','.')
+        let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
+    
+        if(perc > desc_max){
+            perc = desc_max
+            $('#per_desconto_servico').val(DecimalInterno(desc_max, $('#decimal_prod_unit_vendas').val()))
+        }
 
         $('#desconto_servico').val(((perc/100)*total).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     })
     $('#desconto_servico').on('change',()=>{
         let desc = $('#desconto_servico').val().replace(',','.')
         let total =  $('#total_servico').val().replace(',','.')
+        let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
+        let perc = desc/total*100
+
+        if(perc > desc_max){
+            perc = desc_max
+            $('#per_desconto_servico').val(DecimalInterno(desc_max, $('#decimal_prod_unit_vendas').val()))
+            $('#desconto_servico').val(((perc/100)*total).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        }else{
+            $('#per_desconto_servico').val(perc.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        }
 
         $('#per_desconto_servico').val((desc/total*100).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     })
@@ -2443,4 +2571,5 @@ $(document).ready(function() {
 
 
     $('#salvar_btn').on('click',()=>{ Salvar() })
+    $('#salvar_finalizar_btn').on('click',()=>{ Salvar("AI") })
 });

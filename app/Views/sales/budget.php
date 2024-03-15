@@ -296,8 +296,8 @@
                                         <!-- Data de Prev. Entrega -->
                                         <div class="col-sm-2">
                                             <div class="form-group has-error">
-                                                <label for="previsao_entrega">Data de Prev. Entrega <span class="text-danger font-weight-bold">*</span></label>
-                                                <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= (isset($venda)) ? $venda->previsao_entrega : '' ?>" required>
+                                                <label for="previsao_entrega">Data de Prev. Entrega</label>
+                                                <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= (isset($venda)) ? $venda->previsao_entrega : '' ?>">
                                             </div>
                                         </div>
                                         <!-- Dados complementares -->
@@ -984,6 +984,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
+
                                                     <!-- Produtos -->
                                                     <div class="card">
                                                         <div class="card-header">
@@ -1006,7 +1007,8 @@
                                                                 <div class="col-sm-3">
                                                                     <div class="form-group has-error">
                                                                         <label for="per_desconto_produto">% desconto </label>
-                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_produto" value="<?= (isset($venda)) ? number_format($venda->per_desconto_produto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
+                                                                        <input type="text" class="form-control decimalUnitVendas" id="per_desconto_produto" value="<?= (isset($venda)) ? number_format($venda->per_desconto_produto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">          
+                                                                        <span class="per_desc_max"></span>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
@@ -1018,6 +1020,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
+
                                                     <!-- Serviços -->
                                                     <div class="card">
                                                         <div class="card-header">
@@ -1041,6 +1044,7 @@
                                                                     <div class="form-group has-error">
                                                                         <label for="per_desconto_servico">% desconto </label>
                                                                         <input type="text" class="form-control decimalUnitVendas" id="per_desconto_servico" value="<?= (isset($venda)) ? number_format($venda->per_desconto_servico, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".") : '0,00' ?>">
+                                                                        <span class="per_desc_max"></span>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-sm-3">
@@ -1089,12 +1093,12 @@
                                                 <div class="panel-body">
                                                     <div class="row mb-4">
                                                         <div class="col-sm-6">
-                                                            <label for="forma_pagamento_id">Forma de pagamento</label>
+                                                            <label for="forma_pagamento_id">Forma de pagamento <span class="text-danger font-weight-bold">*</span></label>
 
                                                             <div class="row">
                                                                 <div class="col-sm-2">
                                                                     <div class="input-group">
-                                                                        <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="<?= (isset($venda->forma_pagamento)) ? $venda->forma_pagamento->codigo : '' ?>">
+                                                                        <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="<?= (isset($venda->forma_pagamento)) ? $venda->forma_pagamento->codigo : '' ?>" required>
                                                                         <div id="forma_pagamento_spin" class="input-group-append" style="display:none">
                                                                             <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                                         </div>
@@ -1112,6 +1116,7 @@
                                                                 </div>
                                                             </div>
                                                             <p id="forma_pagamento_p" class="text-danger"></p>
+                                                            <div class="invalid-feedback">Por favor preencha o campo!</div>
                                                         </div>
                                                     </div>
 
@@ -1133,6 +1138,9 @@
 
                                                                 $cnt = 0;
                                                                 foreach($venda->parcelas as $parcela){
+                                                                    // echo "<pre>";
+                                                                    // var_dump($parcela);
+                                                                    // echo "</pre>";
                                                                     $data_inicio = new DateTime();
                                                                     $data_fim = new DateTime($parcela->vencimento);
                                                                     $dateInterval = $data_inicio->diff($data_fim);
@@ -1163,7 +1171,8 @@
                                         </div>
                                     </div>
                                     
-                                    <button type="button" id="salvar_btn" class="btn btn-primary">Salvar</button>
+                                    <button type="button" id="salvar_btn" class="btn btn-primary mr-2">Salvar</button>
+                                    <button type="button" id="salvar_finalizar_btn" class="btn btn-secondary">Salvar e Finalizar</button>
                                 </form>
                             </div>
                             
@@ -1228,6 +1237,7 @@
                             <th>Código</th>
                             <th>Tipo</th>
                             <th>Nome</th>
+                            <th>Apelido</th>
                             <th>Documento</th>
                             <th>Ativo</th>
                             <th>Data Cadastro</th>
@@ -1459,11 +1469,12 @@
                         <div class="form-group">
                             <label for="m_per_desc">% de desc</label>
                             <div class="input-group">
-                            <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">%</span>
                                 </div>
                             </div>
+                            <span class="per_desc_max"></span>
                         </div>
                     </div>
                     <div class="col-sm-3">
@@ -1695,11 +1706,12 @@
                         <div class="form-group">
                             <label for="m_servico_per_desc">% de desc</label>
                             <div class="input-group">
-                            <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_per_desc" placeholder="% de desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_per_desc" placeholder="% de desconto">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">%</span>
                                 </div>
                             </div>
+                            <span class="per_desc_max"></span>
                         </div>
                     </div>
                     <div class="col-sm-4">
