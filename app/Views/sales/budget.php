@@ -14,6 +14,19 @@
                 padding: .50rem 1.25rem;
                 background: #eee;
             }
+
+            .overlay-spinner {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                margin-top: -1rem;
+                margin-left: -1rem;
+                z-index: 10;
+                background-color: rgba(0, 0, 0, 0);
+            }
+            .parametro_campo {
+                display: none;
+            }
         </style>
 
         <div class="content-header">
@@ -205,7 +218,7 @@
                                             </div>
                                         </div>
                                         
-                                        <div class="col-sm-4">
+                                        <div class="col-sm-4 parametro_campo" id="campo_centro_custo">
                                             <div class="form-group has-error">
                                                 <label for="centro_custo">Centro de custo</label>
                                                 <div class="row">
@@ -233,7 +246,7 @@
                                             </div>
                                         </div>
                                         
-                                        <div class="col-sm-4">
+                                        <div class="col-sm-4 parametro_campo" id="campo_tipo_pedido">
                                             <div class="form-group has-error">
                                                 <label for="tipo_pedido">Tipo de pedido</label>
 
@@ -301,14 +314,14 @@
                                             </div>
                                         </div>
                                         <!-- Dados complementares -->
-                                        <div class="col-sm-4">
+                                        <div class="col-sm-4 parametro_campo" id="campo_complemento">
                                             <div class="form-group has-error">
                                                 <label for="complemento">Dados complementares</label>
                                                 <input type="text" class="form-control" id="complemento" value="<?= (isset($venda)) ? $venda->complemento : '' ?>">
                                             </div>
                                         </div>
                                         <!-- Série -->
-                                        <div class="col-sm-2">
+                                        <div class="col-sm-2 parametro_campo" id="campo_serie">
                                             <div class="form-group has-error">
                                                 <label for="serie">Série</label>
                                                 <select class="form-control" id="serie"></select>
@@ -317,7 +330,7 @@
                                     </div>
                                      
                                     <!-- Tabela Produtos -->
-                                    <div class="card card-default">
+                                    <div class="card card-default parametro_campo" id="campo_bloco_produtos">
                                         <div class="card-header">
                                             Produtos
                                             <div class="btn-group ml-2">
@@ -429,7 +442,7 @@
                                     </div>
                                     
                                     <!-- Tabela Serviços -->
-                                    <div class="card card-default">
+                                    <div class="card card-default parametro_campo" id="campo_bloco_servicos">
                                         <div class="card-header">
                                             Serviços
                                             <div class="btn-group ml-2">
@@ -568,7 +581,7 @@
                                                                 </select>
                                                             </div>
                                                         </div>
-                                                        <div class="col-sm-4">
+                                                        <div class="col-sm-4 parametro_campo" id="campo_intermediador_marketplace">
                                                             <div class="form-group has-error">
                                                                 <label for="intermediador_marketplace_id">Marketplace/Intermediador <span id="intermediador_marketplace_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
                                                                 <div class="row">
@@ -595,7 +608,7 @@
                                                                 <div class="invalid-feedback">Por favor preencha o campo!</div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-sm-4">
+                                                        <div class="col-sm-4 parametro_campo" id="campo_intermediador_pagamento">
                                                             <div class="form-group has-error">
                                                                 <label for="intermediador_pagamento_id">Intermediador de pagamentos <span id="intermediador_pagamentos_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
                                                                 <div class="row">

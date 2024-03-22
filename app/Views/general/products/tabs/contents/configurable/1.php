@@ -29,8 +29,8 @@
   <div class="row">
     <div class="col-sm-4">
       <div class="form-group">
-        <label for="num_fabricante">Cód. Barras <span class="text-danger font-weight-bold">*</span></label>
-        <input type="text" class="form-control" id="num_fabricante" name="num_fabricante" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+        <label for="num_fabricante">Cód. Barras</label>
+        <input type="text" class="form-control" id="num_fabricante" name="num_fabricante" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
       </div>
     </div>
     <div class="col-sm-4">
@@ -107,10 +107,40 @@
     </div>
   </div>
   <div class="row">
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label for="projeto">Projeto</label>
+        <div class="input-group">
+          <input type="hidden" name="id_projeto" value="">
+          <input type="search" class="form-control" id="projeto" name="projeto" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+          <div class="input-group-append">
+              <button type="button" class="btn btn-default" id="btn-get-projeto">
+                <i class="fa fa-search"></i>
+              </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label for="atividade">Atividade</label>
+        <div class="input-group">
+          <input type="hidden" name="id_atividade" value="">
+          <input type="search" class="form-control" id="atividade" name="atividade" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+          <div class="input-group-append">
+              <button type="button" class="btn btn-default" id="btn-get-atividade">
+                <i class="fa fa-search"></i>
+              </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
     <div class="col-sm-2">
       <div class="form-group">
         <label for="peso">Peso</label>
-        <input type="text" class="form-control decimal" name="peso" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+        <input type="text" class="form-control decimal" id="peso" name="peso" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
       </div>
     </div>
   </div>

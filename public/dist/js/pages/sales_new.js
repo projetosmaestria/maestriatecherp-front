@@ -61,14 +61,17 @@ function DecimalInterno(valor, decimal = 2){
 }
 
 function SelectIndicadorPresenca(id){
-    if($('#cliente_id').val() == ''){
-        let options = $('#indicador_presenca')[0].children
-        for(let i = 0; i < options.length; i++){
-            if(options[i].value == id){
-                options[i].selected = true
-            }
-        }
+    if(!$('#indicador_presenca').val() || !$('#cliente_id').val()){
+        $('#indicador_presenca').val(id)
     }
+    // if($('#cliente_id').val() == ''){
+    //     let options = $('#indicador_presenca')[0].children
+    //     for(let i = 0; i < options.length; i++){
+    //         if(options[i].value == id){
+    //             options[i].selected = true
+    //         }
+    //     }
+    // }
 }
 
 
@@ -85,26 +88,45 @@ function GetParametros(){
     })
 }
 
-function GetEmpresaId(){
+async function GetEmpresaId(){
+    let filial_id = $('#filial_id').val()
     $('#filial_spin').show()
-    api_get('/empresa/'+$('#filial_id').val(), { ativo: 'S' }).then(response => {
-        $('#filial_spin').hide()
-        
-        if(response != null){
-            $('#filial').text(response.razao_social);
-            $('#empresa_p').text('')
 
-            SelectIndicadorPresenca(response.indicador_presenca)
-
-            GetSerie()
-            SetEmpresaDecimal(response.codigo)
-            Impostos()
-        }else{
-            $('#filial_id').val('')
-            $('#filial').text('')
-            $('#empresa_p').text('Empresa não encontrada')
-        }
+    if(!filial_id){
+        await api_get('/empresa/', { ativo: 'S' }).then(response => {
+            //GetEmpresaIdData(response.data[0])
+            filial_id = response.data[0].codigo
+        })
+    }
+    api_get('/empresa/'+filial_id, { ativo: 'S' }).then(response => {
+        GetEmpresaIdData(response)
     })
+}
+
+function GetEmpresaIdData(response){
+    $('#filial_spin').hide()
+    
+    if(response != null){
+        $('#filial_id').val(response.codigo);
+        $('#filial').text(response.razao_social);
+        $('#empresa_p').text('')
+
+        $('.parametro_campo').hide()
+        response.parametro_campos.map(r=>{
+            if(r.ativo == 'S'){
+                $('#campo_'+r.campo).show()
+            }
+        })
+
+        SelectIndicadorPresenca(response.indicador_presenca)
+        GetSerie()
+        SetEmpresaDecimal(response.codigo)
+        Impostos()
+    }else{
+        $('#filial_id').val('')
+        $('#filial').text('')
+        $('#empresa_p').text('Empresa não encontrada')
+    }
 }
 
 function getEmpresa() {
@@ -179,14 +201,16 @@ function GetClienteId(){
             $('#frete').val(response.frete)
             
             // tabela de preços
+            let tabelas_id = []
             if(response.tabelas != null && response.tabelas.length > 0){
                 let tabOk = false
                 for(let i = 0; i < response.tabelas.length; i++){
-                    if(response.tabelas[i].padrao == 'S'){
+                    tabelas_id.push(response.tabelas[i].codigo)
+
+                    if(response.tabelas[i].padrao == 'S' && !tabOk){
                         $('#tabela_id').val(response.tabelas[i].codigo)
                         $('#tabela').text(response.tabelas[i].descricao)
                         tabOk = true
-                        break
                     }
                 }
 
@@ -197,10 +221,13 @@ function GetClienteId(){
             }else{
                 // Carrega tabela padrão
                 api_get('/tabela_precos/', { padrao: 'S', ordem: { ordem:'asc' }}).then(tabelas => {
+                    tabelas_id.push(tabelas.data[0].codigo)
+
                     $('#tabela_id').val(tabelas.data[0].codigo)
                     $('#tabela').text(tabelas.data[0].descricao)
                 })
             }
+            ClienteProdutoTabPreco(tabelas_id)
 
             // forma de pagamento
             if(response.forma_pagamento != null){
@@ -241,6 +268,49 @@ function SetCliente(data){
     $("#cliente").text(data[3].innerText + ' / ' + data[2].innerText);
 
     GetClienteId()
+}
+
+async function ClienteProdutoTabPreco(tabelas){
+    var s = '<div class="spinner-border mt-2"><span class="sr-only">Loading...</span></div>';
+    $('#datatable-produtos').append('<div class="overlay-spinner text-center">' + s + '</div>');
+
+    let remover = []
+
+    let produtos = $('.produtos_id')
+    for(let i = 0; i < produtos.length; i++){
+        let tab_prod = []
+        let prod = await api_get('/produto/'+produtos[i].value, {})
+        
+        // tabela padrão
+        tab_prod.push(prod.tabela.codigo)
+        
+        // tabelas relacionadas
+        for(let x = 0; x < prod.tabelas.length; x++){
+            tab_prod.push(prod.tabelas[x].codigo)
+        }
+        
+        const set1 = new Set(tabelas);
+        const commonItems = tab_prod.filter(item => set1.has(item));
+        
+        if(commonItems.length == 0){
+            remover.push(prod.codigo)
+        }
+    }
+    
+    if(remover.length > 0){
+        //sweetalert informando que os produtos serão removidos
+        Swal.fire({
+            title: "Remoção de produtos",
+            text: "Os produtos que não possuem a mesma tabela de preços serão removidos",
+            icon: "warning"
+        });
+        remover.map(r=>{
+            $('#'+r).remove()
+            ProdutoTotais()
+        })
+    }
+
+    $('.overlay-spinner').remove()
 }
 
 
@@ -970,7 +1040,7 @@ async function modalProdutoSalvar(){
 function produtoRemove(id){
     let strct = id.split('_')
     $('#'+strct[strct.length-1]).remove()
-    ServicoTotais()
+    ProdutoTotais()
 }
 
 function produtoMascara(e){
@@ -1032,7 +1102,11 @@ function getProdutos() {
                 ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                 texto: data.search.value,
                 ativo: 'S'
-          };
+            };
+            
+            if($('#m_tabela').val()){
+                params_get.tabela = $('#m_tabela').val()
+            }
 
             api_get('/produto/', params_get).then(response => {
                 const objs = [];
@@ -1811,8 +1885,9 @@ async function getImpostos(){
             produtos
         }
 
-        if($('#filial_id').val() != '' && $('#cliente_id').val() != ''){
-            return await api_post("/pedido/imposto", JSON.stringify(pedido))
+        if(!$('#filial_id').val() && !$('#cliente_id').val() && produtos.length > 0){
+            let result = await api_post("/pedido/imposto", JSON.stringify(pedido))
+            return result
         }else{
             return null
         }
@@ -1831,30 +1906,32 @@ async function Impostos(){
                 $('#total_ipi').val(getDecimal(result.valor_ipi))
                 $('#confins_dest').val(getDecimal(result.valor_cofins))
                 $('#pis_dest').val(getDecimal(result.valor_pis))
-                $('#base_icms_sub').val(getDecimal(result.base_icms))
-                $('#valor_icms_sub').val(getDecimal(result.valor_icms))
-                $('#base_icmsst').val(getDecimal(result.base_icmsst))
-                $('#valor_icmsst').val(getDecimal(result.valor_icmsst))
+                $('#base_icms').val(getDecimal(result.base_icms))
+                $('#valor_icms').val(getDecimal(result.valor_icms))
+                $('#base_icms_sub').val(getDecimal(result.base_icmsst))
+                $('#valor_icms_sub').val(getDecimal(result.valor_icmsst))
                 $('#valor_icms_rec').val(getDecimal(result.valor_recolhimento))
                 $('#base_fcp').val(getDecimal(result.base_fcp))
                 $('#valor_fcp').val(getDecimal(result.valor_fcp))
                 $('#valor_difal').val(getDecimal(result.valor_difal))
             }else{
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'Erro ao calcular os impostos!',
-                    confirmButtonColor: '#516480'
-                })
+                // Swal.fire({
+                //     icon: 'error',
+                //     title: 'Oops...',
+                //     text: 'Erro ao calcular os impostos!',
+                //     confirmButtonColor: '#516480'
+                // })
+                toastr.danger('Erro ao calcular os impostos!')
             }
         }
     }catch(error){
-        Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: 'Erro ao calcular os impostos!',
-            confirmButtonColor: '#516480'
-        })
+        // Swal.fire({
+        //     icon: 'error',
+        //     title: 'Oops...',
+        //     text: 'Erro ao calcular os impostos!',
+        //     confirmButtonColor: '#516480'
+        // })
+        toastr.danger('Erro ao calcular os impostos!')
     }
 }
 
@@ -2032,11 +2109,11 @@ async function Salvar(situacao = "EA"){
     let prod_total = $('.produtos_total')
 
     let impostos = null
-    // if(prod_id.length > 0){
-    //     try{
-    //         impostos = await getImpostos();
-    //     }catch{}
-    // }
+    if(prod_id.length > 0){
+        try{
+            impostos = await getImpostos();
+        }catch{}
+    }
     
     let total_produtos = 0;
     let produtos = []
@@ -2317,7 +2394,6 @@ $(document).ready(function() {
     $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
     
 
-    $('#filial_id').val(1)
     GetEmpresaId()
     GetSerie()
     GetParametros()

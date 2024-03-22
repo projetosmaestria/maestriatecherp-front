@@ -162,15 +162,26 @@ function get_params_list() {
                               obj.push(value.cnpj);
                               obj.push((value.situacao == "A") ? "Ativa" : "Inativa");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
-                              obj.push('<div class="btn-company">'+
-                                  '<a href="'+base_url+'/param/companies/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                                  // '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                                  //  '<span class="sr-only">Toggle Dropdown</span>'+
-                                  //'</button>'+
-                                  //'<div class="dropdown-menu" role="menu" style="">'+
-                                    // '<a class="dropdown-item" href="'+base_url+'/general/clients/edit/'+value.codigo+'">Editar</a>'+
-                                //  '</div>'+
-                               '</div>');
+                              // obj.push('<div class="btn-company">'+
+                              //     '<a href="'+base_url+'/param/companies/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                              //     '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                              //      '<span class="sr-only">Toggle Dropdown</span>'+
+                              //     '</button>'+
+                              //     '<div class="dropdown-menu" role="menu" style="">'+
+                              //       '<a class="dropdown-item" href="'+base_url+'/general/clients/edit/'+value.codigo+'">Editar</a>'+
+                              //    '</div>'+
+                              //  '</div>');
+
+                              obj.push('<div class="btn-group">' +
+                              '    <a class="btn btn-default" href="'+base_url+'/param/companies/view/'+value.codigo+'">Ver</a>' +
+                              '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">' +
+                              '        <span class="sr-only">Toggle Dropdown</span>' +
+                              '    </button>' +
+                              '    <div class="dropdown-menu" role="menu">' +
+                              '        <a class="dropdown-item" href="'+base_url+'/param/companies/campos/'+value.codigo+'">Campos</a>' +
+                              '    </div>' +
+                              '</div>')
+
                               objs.push(obj);
                         });
                         var json_data = {

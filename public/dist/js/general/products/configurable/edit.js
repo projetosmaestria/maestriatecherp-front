@@ -4,7 +4,6 @@ import { api_put } from "../../../helpers/api/put.js";
 
 $(function () {
   api_get_id('/grade/', $("#id").val()).then(response => {
-    console.log(response)
 
     if(response.carac_grade) {
       response.carac_grade.forEach(function(item) {
@@ -41,6 +40,14 @@ $(function () {
     if(response.categoria) {
       $("input[name=categoria_id]").val(response.categoria.codigo);
       $("input[name=categoria]").val(response.categoria.codigo + " - " + response.categoria.descricao);
+    }
+    if(response.projeto) {
+      $("input[name=id_projeto]").val(response.projeto.id_projeto);
+      $("input[name=projeto]").val(response.projeto.id_projeto + " - " + response.projeto.descricao);
+    }
+    if(response.projeto_atividade) {
+      $("input[name=id_atividade]").val(response.projeto_atividade.id_atividade);
+      $("input[name=atividade]").val(response.projeto_atividade.id_atividade + " - " + response.projeto_atividade.descricao);
     }
     $("input[name=peso]").val(response.peso);
     $("input[name=descricao_ecommerce]").val(response.descricao_ecommerce);

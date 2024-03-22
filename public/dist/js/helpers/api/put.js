@@ -1,8 +1,6 @@
 import { showSpinner, hideSpinner } from "../form.js";
 
 async function api_put(endpoint, id, body) {
-  console.log(api_url + endpoint + id)
-  console.log(headers)
   try {
     showSpinner();
     const response = await fetch(api_url + endpoint + id, {

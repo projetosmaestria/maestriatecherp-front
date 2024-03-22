@@ -2,6 +2,8 @@ import { datatable_html_groups, datatable_groups } from "../../groups/utils/data
 import { datatable_html_subs, datatable_subs } from "../../subgroups/utils/datatable.js";
 import { datatable_html_brands, datatable_brands } from "../../brands/utils/datatable.js";
 import { datatable_html_cats, datatable_cats } from "../../categories/utils/datatable.js";
+import { datatable_html_projects, datatable_projects } from "../../projects/utils/datatable.js";
+import { datatable_html_activities, datatable_activities } from "../../projects_ativities/utils/datatable.js";
 
 $(function () {
 
@@ -19,6 +21,8 @@ $(function () {
   $(".content-wrapper").append(datatable_html_subs(true));
   $(".content-wrapper").append(datatable_html_brands(true));
   $(".content-wrapper").append(datatable_html_cats(true));
+  $(".content-wrapper").append(datatable_html_projects(true));
+  $(".content-wrapper").append(datatable_html_activities(true));
 
 });
 
@@ -115,5 +119,57 @@ function getCategoria() {
         $("input[name='categoria_id']").val(dt_categoria.row( this ).data()[0]);
         $("input[name='categoria']").val(dt_categoria.row( this ).data()[0] + " - " + dt_categoria.row( this ).data()[1]);
         $( "#modal-dt-cats" ).modal( "hide" );
+  });
+}
+
+$( "#projeto" ).focus(function() {
+  getProjeto();
+});
+$( "#btn-get-projeto" ).click(function() {
+  getProjeto();
+});
+
+function getProjeto() {
+  $( "#modal-dt-projects" ).modal( "show" );
+
+  if ( ! $.fn.DataTable.isDataTable( '#datatable-projects' ) ) {
+    var dt_projeto = datatable_projects(true);
+  } else {
+    var dt_projeto = $("#datatable-projects").DataTable();
+  }
+
+  $('#modal-dt-projects').find('#datatable-projects tbody').on('click', 'tr', function () {
+    $("input[name='id_projeto']").val(dt_projeto.row( this ).data()[0]);
+    $("input[name='projeto']").val(dt_projeto.row( this ).data()[0] + " - " + dt_projeto.row( this ).data()[1]);
+
+    $("input[name='id_atividade']").val('');
+    $("input[name='atividade']").val('');
+
+    $( "#modal-dt-projects" ).modal( "hide" );
+  });
+}
+
+$( "#atividade" ).focus(function() {
+  getAtividade();
+});
+$( "#btn-get-atividade" ).click(function() {
+  getAtividade();
+});
+
+function getAtividade() {
+  $("#modal-dt-activities" ).modal( "show" );
+  $("#datatable-activities").DataTable().destroy();
+  datatable_activities(true);
+
+  // if ( ! $.fn.DataTable.isDataTable( '#datatable-activities' ) ) {
+  //   var dt_atividade = datatable_activities(true);
+  // } else {
+  //   var dt_atividade = $("#datatable-activities").DataTable();
+  // }
+
+  $('#modal-dt-activities').find('#datatable-activities tbody').on('click', 'tr', function () {
+    $("input[name='id_atividade']").val(this.childNodes[0].innerText);
+    $("input[name='atividade']").val(this.childNodes[0].innerText + " - " + this.childNodes[1].innerText);
+    $( "#modal-dt-activities" ).modal( "hide" );
   });
 }

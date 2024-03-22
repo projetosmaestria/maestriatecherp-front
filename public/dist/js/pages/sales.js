@@ -103,7 +103,9 @@ $(document).ready(function() {
                         if(data.order[0].column == 6)
                               column_to_order = "situacao";
                               
-                        var params_get = {};
+                        var params_get = {
+                              situacao: $('#situacao').val()
+                        };
             
                         api_get('/pedido/', params_get).then(response => {
                               const objs = [];
@@ -118,6 +120,7 @@ $(document).ready(function() {
                                     html += '    </div>'
                                     html += '</div>'
 
+
                                     let obj = [];
                                     obj.push(value.codigo);
                                     obj.push(value.id_interna);
@@ -125,7 +128,7 @@ $(document).ready(function() {
                                     obj.push(value.cliente.nome);
                                     obj.push(value.total_geral);
                                     obj.push((moment(value.previsao_entrega).isValid()) ? moment(value.previsao_entrega).format('DD/MM/YYYY') : "");
-                                    obj.push(value.situacao);
+                                    obj.push(StatusPedidoExtenso(value.situacao));
                                     obj.push(html);
                                     objs.push(obj);
                               });

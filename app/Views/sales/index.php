@@ -109,7 +109,7 @@
                     <div class="form-group validated col-sm-12 col-lg-12">
                       <label class="col-form-label">Situação</label>
                       <div class="">
-                        <select name="situacao" class="form-control select2" multiple="multiple">
+                        <select id="situacao" name="situacao" class="form-control select2" multiple="multiple">
                           <?php foreach($situacoes as $key_sit => $value_sit): ?>
                             <option value="<?= $key_sit ?>" 
                               <?php if($key_sit != "BM" && $key_sit != "CA" && $key_sit != "RE" && $key_sit != "FI"): ?>
