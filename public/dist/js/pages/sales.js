@@ -63,6 +63,7 @@ $(document).ready(function() {
                         { "responsivePriority": 6, "targets": 5 },
                         { "responsivePriority": 7, "targets": 6 },
                         { "responsivePriority": 8, "targets": 7 },
+                        { "responsivePriority": 9, "targets": 8 },
                         { orderable: false, targets: [ -1 ] }
                   ],
                   "lengthChange": true, 
@@ -97,10 +98,12 @@ $(document).ready(function() {
                         if(data.order[0].column == 3)
                               column_to_order = "cliente";
                         if(data.order[0].column == 4)
-                              column_to_order = "total_geral";
+                              column_to_order = "vendedor";
                         if(data.order[0].column == 5)
-                              column_to_order = "previsao_entrega";
+                              column_to_order = "total_geral";
                         if(data.order[0].column == 6)
+                              column_to_order = "previsao_entrega";
+                        if(data.order[0].column == 7)
                               column_to_order = "situacao";
                               
                         var params_get = {
@@ -126,6 +129,7 @@ $(document).ready(function() {
                                     obj.push(value.id_interna);
                                     obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                                     obj.push(value.cliente.nome);
+                                    obj.push(value.vendedor.nome);
                                     obj.push(value.total_geral);
                                     obj.push((moment(value.previsao_entrega).isValid()) ? moment(value.previsao_entrega).format('DD/MM/YYYY') : "");
                                     obj.push(StatusPedidoExtenso(value.situacao));

@@ -819,11 +819,11 @@
                                                     <div class="card">
                                                         <div class="card-header">
                                                             <div class="form-check">
-                                                                <input class="form-check-input" type="checkbox" id="tributos" <?= (isset($venda) && $venda->tributos == 'S') ? 'checked' : '' ?>>
+                                                                <input class="form-check-input" type="checkbox" id="tributos" <?= isset($venda)? ($venda->tributos == 'S' ? 'checked' : '') : 'checked' ?>>
                                                                 <label for="tributos" class="form-check-label mb-2">Tributos</label>
                                                             </div>
                                                         </div>
-                                                        <div id="dvTributos" class="card-body" <?= (!isset($venda) || $venda->tributos != 'S') ? "style='display:none'" : '' ?>>
+                                                        <div id="dvTributos" class="card-body" <?= (isset($venda) && $venda->tributos != 'S') ? "style='display:none'" : '' ?>>
                                                             <!-- Tributos Federais -->
                                                             <div class="card">
                                                                 <div class="card-header">
@@ -1461,7 +1461,7 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
-                            <input type="text" class="form-control modalProdutoInput decimalQtdeVendas" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
                         </div>
                     </div>
                 </div>
@@ -1527,6 +1527,261 @@
             <div class="modal-footer">
                 <input type="hidden" id="position">
                 <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Produto Impostos -->
+<div class="modal fade" id="modal-impostos" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Impostos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Tributos Federais -->
+                <div class="card">
+                    <div class="card-header">
+                        Tributos Federais
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de IPI</label>
+                                    <span id="m_base_ipi"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de IPI</label>
+                                    <span id="m_valor_ipi"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Regra PIS / CONFINS</label>
+                                    <span id="m_regra_pis_cofins"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de PIS</label>
+                                    <span id="m_aliquota_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de PIS</label>
+                                    <span id="m_incidencia_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de PIS</label>
+                                    <span id="m_base_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de PIS</label>
+                                    <span id="m_valor_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>CST PIS</label>
+                                    <span id="m_cst_pis"></span>
+                                </div>
+                            </div>
+                            
+
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de COFINS</label>
+                                    <span id="m_aliquota_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de COFINS</label>
+                                    <span id="m_incidencia_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de COFINS</label>
+                                    <span id="m_base_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de COFINS</label>
+                                    <span id="m_valor_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>CST COFINS</label>
+                                    <span id="m_cst_cofins"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tributos Estaduais -->
+                <div class="card">
+                    <div class="card-header">
+                        Tributos Estaduais
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Regra ICMS</label>
+                                    <span id="m_regra_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de ICMS</label>
+                                    <span id="m_aliquota_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de ICMS</label>
+                                    <span id="m_incidencia_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de ICMS</label>
+                                    <span id="m_base_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de ICMS</label>
+                                    <span id="m_valor_icms"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de ICMS Subtração</label>
+                                    <span id="m_aliquota_icms_subtracao"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de ICMS Subtração</label>
+                                    <span id="m_incidencia_icms_subtracao"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de ICMS ST</label>
+                                    <span id="m_aliquota_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de ICMS ST</label>
+                                    <span id="m_incidencia_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Margem de ICMS ST</label>
+                                    <span id="m_margem_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Pauta de ICMS ST</label>
+                                    <span id="m_pauta_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de ICMS ST</label>
+                                    <span id="m_base_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de ICMS ST</label>
+                                    <span id="m_valor_icmsst"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Regra FCP</label>
+                                    <span id="m_regra_fcp"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de FCP</label>
+                                    <span id="m_aliquota_fcp"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de FCP</label>
+                                    <span id="m_base_fcp"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de FCP</label>
+                                    <span id="m_valor_fcp"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Alíquota de DIFAL</label>
+                                    <span id="m_aliquota_difal"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Base de DIFAL</label>
+                                    <span id="m_base_difal"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Valor de DIFAL</label>
+                                    <span id="m_valor_difal"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="position">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>
@@ -1972,6 +2227,7 @@
                             <th>Descrição</th>
                             <th>Grade</th>
                             <th>Preço</th>
+                            <th>Fracionável</th>
                         </tr>
                     </thead>
                     <tbody>

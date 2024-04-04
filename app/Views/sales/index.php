@@ -56,6 +56,7 @@
                     <th>Cód. Interno</th>
                     <th>Data</th>
                     <th>Cliente</th>
+                    <th>Vendedor</th>
                     <th>Total</th>
                     <th>Prazo Faturamento</th>
                     <th>Situação</th>
