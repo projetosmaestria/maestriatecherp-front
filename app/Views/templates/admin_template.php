@@ -68,7 +68,8 @@
                 <div class="dropdown-menu">
                     <a class="dropdown-item" href="<?= base_url('users/profile') ?>">Perfil</a>
                     <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#modalAltSenha">Alterar Senha</a>
-                    <a class="dropdown-item" href="<?= base_url('auth/logout') ?>">Sair</a>
+                    <!-- <a class="dropdown-item" href="<?= base_url('auth/logout') ?>">Sair</a> -->
+                    <a class="dropdown-item" href="javascript:void(0)" onclick="Logout()">Sair</a>
                 </div>
             </li>
         </ul>
@@ -190,6 +191,17 @@
 
 <!-- Sweet Alert 2 -->
 <script src=" https://cdn.jsdelivr.net/npm/sweetalert2@11.7.5/dist/sweetalert2.all.min.js "></script>
+
+<script>
+if(localStorage.getItem("x-access-token") == null){
+    localStorage.setItem("x-access-token","<?=session()->get('token')?>")
+}
+
+function Logout(){
+    localStorage.setItem('x-access-token', null)
+    location.href = '/auth/logout'
+}
+</script>
 
 <?php
     if(isset($scripts_m))

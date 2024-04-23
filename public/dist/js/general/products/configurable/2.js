@@ -3,6 +3,7 @@ import { datatable_html_unids, datatable_unids } from "../../unit_measurement/ut
 $(function () {
   
   $(".content-wrapper").append(datatable_html_unids(true));  
+  CarregaUnidadeMedida()
 
 });
 
@@ -12,6 +13,22 @@ $( "#unidade_medida" ).focus(function() {
 $( "#btn-get-unidade_medida" ).click(function() {
   getUnidadeMedida();
 });
+
+function CarregaUnidadeMedida(){
+  if($('.dt-unidades-medida-add tbody')[0].children.length == 0){
+    $.ajax({
+      url: '/api/measurement_unit',
+      method: 'get',
+      success: result=>{
+        let unidade = result.data[result.data.length-1]
+        InsreUnidade(unidade.codigo, unidade.descricao)
+      },
+      error: result=>{
+        console.log('erro',result)
+      }
+    })
+  }
+}
 
 function getUnidadeMedida() {
   $( "#modal-dt-unids" ).modal( "show" );
@@ -32,9 +49,15 @@ function getUnidadeMedida() {
 }
 
 $( ".addUnidadeMedida" ).click(function() {
+  
   var unidade_medida_id = $("input[name='hidden_unidade_medida_id']").val();
   var descricao_unidade_medida = $("input[name='hidden_descricao_unidade_medida']").val();
   
+  InsreUnidade(unidade_medida_id, descricao_unidade_medida)
+})
+
+function InsreUnidade(unidade_medida_id, descricao_unidade_medida){
+
   if($('#unidade_medida_id-'+unidade_medida_id).length > 0) {
     alert("Esta unidade já está inclusa: " + descricao_unidade_medida);
     return false;
@@ -106,7 +129,7 @@ $( ".addUnidadeMedida" ).click(function() {
     .find("input.decimal")
        .val('1')
        .end();
-});
+}
 
 $('.dt-unidades-medida-add tbody').on( 'click', 'i.fa-times', function () {
   var dt = $(this).closest('table').DataTable();

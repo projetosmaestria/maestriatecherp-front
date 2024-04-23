@@ -65,7 +65,7 @@
         <div class="login login-2 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid" id="kt_login">
             
             <!-- sidebar left start -->
-            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 d-none d-lg-block">
+            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 d-lg-block">
                 
                 <div class="bg-dark-aside py-10 px-4 w-100 h-100">
                     <ul class="nav flex-column text-center">
@@ -78,14 +78,14 @@
                         <li class="nav-item">
                             <a class="nav-link" href="javascript:void(0)" onclick="ChangeAdmin()"><img src="/login2/images/icons/iconLock.png" class="img-responsive max-w-30px"></a>
                         </li>
-                        <li class="nav-item my-10">
+                        <li class="nav-item my-10 l-none">
                             <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo date("d") ?></h3>
                             <hr class="m-0 border-white">
                             <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo strtoupper(date("M")) ?></h3>
                             <hr class="m-0 border-white">
                             <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest"><?php echo date("Y") ?></h2>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item l-none">
                             <a class="nav-link"><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
                         </li>
                     </ul>
@@ -110,6 +110,7 @@
                         <form action="<?= base_url('auth/check') ?>" method="post">
                             <?= csrf_field() ?>
 			                <input type="hidden" id="modo" name="modo" value="">
+			                <input type="hidden" id="mobile" name="mobile">
 
                             <div class="pb-8">
                                 <h2 id="headForm" class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest">Seja bem vindo</h2>
@@ -188,16 +189,51 @@
 
     <script>
         function ChangeAdmin(){
-            if(document.getElementById('modo').value == ''){
+            if(document.getElementById('modo').value == '')
+            {
                 document.getElementById('modo').value = 'admin'
                 document.getElementById('headForm').innerText = 'Acesso restrito'
+                document.getElementById('headForm').style = "color: #c00 !important"
                 document.getElementById('login').setAttribute('placeholder','E-mail')
-            }else{
+            }
+            else
+            {
                 document.getElementById('modo').value = ''
                 document.getElementById('headForm').innerText = 'Seja bem vindo'
+                document.getElementById('headForm').removeAttribute('style')
                 document.getElementById('login').setAttribute('placeholder','Usuário')
             }
         }
+
+        function WindowSize(){
+            if(window.innerWidth < 990)
+            {
+                let navItens = document.getElementsByClassName('l-none')
+                for(let i = 0; i < navItens.length; i++){ navItens[i].style = "display:none" }
+                
+                document.getElementsByClassName('nav')[0].style = "display: ruby"
+                document.getElementsByClassName('bg-dark-aside')[0].style = "padding: 0 !important"
+
+                if(document.getElementById('mobile')) document.getElementById('mobile').value = 'mobile'
+            }
+            else
+            {
+                let navItens = document.getElementsByClassName('l-none')
+                for(let i = 0; i < navItens.length; i++){ navItens[i].removeAttribute('style') }
+                
+                document.getElementsByClassName('nav')[0].removeAttribute('style')
+                document.getElementsByClassName('bg-dark-aside')[0].removeAttribute('style')
+
+                if(document.getElementById('mobile')) document.getElementById('mobile').value = ''
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', ()=>{
+            WindowSize()
+        })
+        window.addEventListener('resize', function(event) {
+            WindowSize()
+        }, true);
     </script>
 </body>
 </html>

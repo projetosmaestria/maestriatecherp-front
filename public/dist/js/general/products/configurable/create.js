@@ -41,7 +41,7 @@ $(function () {
             });
           }
         });
-
+        
         var aux_cod_barras = $(value[1]).get(0);
         var aux_peso = $(value[2]).get(0);
 
@@ -49,7 +49,7 @@ $(function () {
         var aux_peso = $(aux_peso).attr('id');
 
         produtos.push({
-          cod_barras: $("#"+aux_cod_barras).val(),
+          cod_barras: $('#num_fabricante').val() + '-' + $("#"+aux_cod_barras).val(),
           peso: $("#"+aux_peso).val(),
           itens_grade: itens_grade
         });
@@ -106,13 +106,17 @@ $(function () {
       entries.caracteristicas_grade = caracteristicas_grade;
       entries.produtos = produtos;
       entries.ativo = $('[name="ativo"]').is(":checked") ? 'S' : 'N';
-      console.log(entries)
       
       var body = JSON.stringify(entries);
       api_post('/grade/', body).then(response => {
         toastr["success"]("Produto #"+response.codigo+" criado.", "Sucesso");
-        window.history.go(-2);
-        console.log(response)
+        window.onbeforeunload = null
+        if(confirm('Deseja continuar cadastrando?')){
+          location.href = '/general/products/create_configurable'
+        }else{
+          //window.history.go(-2);
+          location.href = '/general/products/index_configurable'
+        }
       });
     } else {
       var html_warning = '';
@@ -251,3 +255,7 @@ function getCaraGrade() {
   }
 
 }
+
+window.onbeforeunload = function() {
+    return "Se você atualizar a página, seus dados serão perdidos! Deseja atualizar?";
+};

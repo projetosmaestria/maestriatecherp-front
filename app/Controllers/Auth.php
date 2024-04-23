@@ -71,6 +71,7 @@ class Auth extends BaseController
 
             session()->set($session_user);
             session()->set('token', $body->token);
+            session()->set('mobile', $this->request->getPost('mobile'));
             
             return redirect()->to('/modulos');
         }

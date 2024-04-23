@@ -17,6 +17,16 @@ $(function () {
     'radixPoint': ','
   });
 
+  $('.decimal4').inputmask({
+    'alias':          'decimal',
+    'groupSeparator': ',',
+    'autoGroup':      true, 
+    'digits':         4,
+    'digitsOptional': false,
+    'placeholder':    '0,0000',
+    'radixPoint': ','
+  });
+
   $(".content-wrapper").append(datatable_html_groups(true));
   $(".content-wrapper").append(datatable_html_subs(true));
   $(".content-wrapper").append(datatable_html_brands(true));

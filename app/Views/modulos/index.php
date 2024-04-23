@@ -79,15 +79,11 @@
         }
         gtag('js', new Date());
         gtag('config', 'UA-37564768-1');
-    </script>
 
-
-    <script>
         if(localStorage.getItem("x-access-token") == null){
             localStorage.setItem("x-access-token","<?=session()->get('token')?>")
         }
     </script>
-
 
 </head>
     
@@ -100,7 +96,7 @@
             
             <img width="100" alt="Logo" src="../../imgs/xkey-03.png" />
             
-            <img width="120" height="45" alt="Logo" src="/logos/{{$logo}}" />
+            <!-- <img width="120" height="45" alt="Logo" src="/logos/{{$logo}}" /> -->
             
         </a>
         <div class="d-flex align-items-center">

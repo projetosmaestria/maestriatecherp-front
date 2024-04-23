@@ -159,6 +159,10 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('companies/edit/(:num)', 'Companies::edit/$1');
         $routes->get('companies/view/(:num)', 'Companies::view/$1');
     });
+
+    $routes->group('api', function($routes) {
+        $routes->get('measurement_unit', 'API::measurement_unit');
+    });
 });
 
 $routes->group('', ['filter'=>'logged'], function($routes) {

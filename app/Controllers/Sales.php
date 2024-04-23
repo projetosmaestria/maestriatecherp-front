@@ -49,7 +49,7 @@ class Sales extends BaseController
     }
 
     public function index(){
-        $this->context['situacoes'] = get_situacoes_pedido_sem_ea();
+        $this->context['situacoes'] = get_situacoes_pedido();
         return view('sales/index', $this->context);
     }
 
@@ -333,7 +333,11 @@ class Sales extends BaseController
         $this->context['venda'] = $body;
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
-        return view('sales/budget', $this->context);
+        if(session()->get('mobile')=='mobile'){
+            return view('sales/m_budget', $this->context);
+        }else{
+            return view('sales/budget', $this->context);
+        }
     }
 
     public function view($id)

@@ -140,7 +140,7 @@
     <div class="col-sm-2">
       <div class="form-group">
         <label for="peso">Peso</label>
-        <input type="text" class="form-control decimal" id="peso" name="peso" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+        <input type="text" class="form-control decimal4" id="peso" name="peso" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
       </div>
     </div>
   </div>

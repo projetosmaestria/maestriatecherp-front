@@ -1,6 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
+
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
@@ -233,6 +234,7 @@ function GetClienteId(){
             if(response.forma_pagamento != null){
                 $('#forma_pagamento_id').val(response.forma_pagamento.codigo)
                 $('#forma_pagamento').text(response.forma_pagamento.descricao)
+                SetParcelas()
             }
 
             // tipo de recebimento
@@ -2250,9 +2252,11 @@ async function Salvar(situacao = "EA"){
             produto_item.base_icmsst = impostos.produtos[id_produto_imposto].base_icmsst||0
             produto_item.valor_icmsst = impostos.produtos[id_produto_imposto].valor_icmsst||0
             produto_item.regra_ipi = impostos.produtos[id_produto_imposto].regra_ipi||0
-            produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi||0
-            produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
+            // produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi||0
+            // produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
             produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi||0
+            produto_item.tipo_tributo_ipi = 'V'
+            produto_item.aliq_val_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
             produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp||0
             produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp||0
             produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp||0
