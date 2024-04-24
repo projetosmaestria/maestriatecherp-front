@@ -198,7 +198,7 @@ if(localStorage.getItem("x-access-token") == null){
 }
 
 function Logout(){
-    localStorage.setItem('x-access-token', null)
+    localStorage.removeItem('x-access-token', null)
     location.href = '/auth/logout'
 }
 </script>
