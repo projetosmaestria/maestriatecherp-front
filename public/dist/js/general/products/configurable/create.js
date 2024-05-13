@@ -49,7 +49,7 @@ $(function () {
         var aux_peso = $(aux_peso).attr('id');
 
         produtos.push({
-          cod_barras: $('#num_fabricante').val() + '-' + $("#"+aux_cod_barras).val(),
+          cod_barras: $("#"+aux_cod_barras).val(),
           peso: $("#"+aux_peso).val(),
           itens_grade: itens_grade
         });

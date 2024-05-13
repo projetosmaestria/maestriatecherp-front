@@ -8,6 +8,15 @@ async function api_post(endpoint, body) {
             headers: headers,
             body: body
         });
+        
+        // const response = await fetch('/api/request', {
+        //     method: "post",
+        //     body: JSON.stringify({
+        //         method: 'post',
+        //         url: endpoint,
+        //         params: body
+        //     })
+        // });
 
         if (response.ok) {
             let json = await response.json();
@@ -16,7 +25,8 @@ async function api_post(endpoint, body) {
             return `HTTP error: ${response.status}`;
         }
     } catch (err) {
-        throw new err
+        console.log(err)
+        throw err
         //console.error(err);
     } finally {
         hideSpinner();

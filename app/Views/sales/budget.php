@@ -1252,6 +1252,7 @@
                             <th>Nome</th>
                             <th>Apelido</th>
                             <th>Documento</th>
+                            <th>Cidade</th>
                             <th>Ativo</th>
                             <th>Data Cadastro</th>
                         </tr>

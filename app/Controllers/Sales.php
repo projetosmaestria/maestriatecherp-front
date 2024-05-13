@@ -71,6 +71,9 @@ class Sales extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
+        if(session()->get('mobile')){
+            return view('sales/m_budget', $this->context);    
+        }
         return view('sales/budget', $this->context);
     }
 
@@ -322,7 +325,7 @@ class Sales extends BaseController
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
         $params = [];
-
+        
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200

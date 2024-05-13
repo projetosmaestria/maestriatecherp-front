@@ -162,6 +162,7 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
 
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
+        $routes->post('request', 'API::request');
     });
 });
 

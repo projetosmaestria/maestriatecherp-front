@@ -27,4 +27,23 @@ class API extends ResourceController
         
         return $this->respond($body);
     }
+
+    public function request(){
+        $data = json_decode($this->request->getBody());
+
+        $client = $this->curl;
+        $response = $client->request(
+            $data->method?$data->method:'GET', 
+            $data->url,
+            isset($data->params)&&is_array($data->params)?$data->params:[]
+        );
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+        if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
+            $body = json_decode($body);
+        }
+        
+        return $this->respond($body);
+    }
 }

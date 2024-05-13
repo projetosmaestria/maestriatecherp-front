@@ -21,7 +21,7 @@ function Decimal(valor, decimal = 2){
     for(let i = 0; i < valor.length; i++){
         if((remove_zero && valor.charAt(i) != 0) || !remove_zero) {
             remove_zero = false;
-            if(valor.charCodeAt(i) >= 48 && valor.charCodeAt(i) <= 58){
+            if((valor.charCodeAt(i) >= 48 && valor.charCodeAt(i) <= 58)){
                 tmp += valor.charAt(i)
             }
         }
@@ -45,10 +45,13 @@ function Decimal(valor, decimal = 2){
         tmp = tmp.substring(0, tmp.length-decimal)+','+tmp.substring(tmp.length-decimal);
     }
 
-    // adiciona ponto a cada 3 casas
-    for(let i = casas_ponto; i > 0; i -= 3){
-        tmp = tmp.substring(0, i)+'.'+tmp.substring(i);
-    }
+    // // adiciona ponto a cada 3 casas
+    // for(let i = tmp.indexOf(',')-3; i > 0; i -= 3){
+    //     tmp = tmp.substring(0, i)+'.'+tmp.substring(i)
+    // }
+    // for(let i = casas_ponto; i > 0; i -= 3){
+    //     tmp = tmp.substring(0, i)+'.'+tmp.substring(i);
+    // }3578122,22
 
     return tmp
 }
@@ -981,7 +984,7 @@ function modalProduto(id = null){
         $('#produto_ref').text('')
         $('#preco_ref').text('')
         $('#produto_id').val(prod_id)
-        $('#m_quantidade').val(parseFloat(prod_qtd).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        $('#m_quantidade').val(parseFloat(prod_qtd).toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
         $('#m_preco').val(prod_preco)
         $('#m_per_desc').val(0)
         $('#m_desconto').val(prod_desc)
@@ -1014,7 +1017,6 @@ function modalProduto(id = null){
     $("#tabela_ref").text($('#tabela').text());
 
     $('#produto_img').removeAttr('src')
-
 }
 
 async function modalProdutoSalvar(){
@@ -1213,8 +1215,10 @@ function getProdutos() {
                 }
             }
         }
+        
         SetProduto(produto)
         CalculaValoresProduto()
+
         $( "#modalAddProduct" ).modal( "hide" );
     });
 
@@ -1231,7 +1235,7 @@ function SetProduto(produto, override = true){
             }
             
             if(override){
-                $('#m_preco').val(parseFloat(produto.tabela.produto.preco).toFixed(2).replace('.',','))
+                $('#m_preco').val(Decimal(parseFloat(produto.tabela.produto.preco),$('#decimal_prod_unit_vendas').val()))
                 //$('#m_preco').val(produto.tabela.produto.preco.toLocaleString('pt-BR'))
             }
         }
@@ -1244,15 +1248,15 @@ function SetProduto(produto, override = true){
         }
         
         if(fracionavel == 'S'){
-            $('#m_quantidade').val(Decimal($('#m_quantidade').val(), $('#decimal_prod_qtde_vendas').val()))
+            $('#m_quantidade').val(Decimal(parseFloat($('#m_quantidade').val().replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_vendas').val()))
             $('#m_quantidade').on('keyup',(e)=>{
                 let elem = e.currentTarget
-                elem.value = Decimal(elem.value, $('#decimal_prod_qtde_vendas').val())
+                elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_vendas').val())
             })
         }else{
             $('#m_quantidade').off('keyup')
         }
-
+        
         if(produto.codigo != undefined){
             $("#produto_id").val(produto.codigo)
             $('#produto_ref').text(produto.codigo + ' / ' + produto.descricao);
@@ -1265,10 +1269,10 @@ function SetProduto(produto, override = true){
 }
 
 function CalculaValoresProduto(campo = null){
-    let quantidade = $('#m_quantidade').val().replace('.','').replace(',','.')
-    let preco = parseFloat($('#m_preco').val().replace('.','').replace(',','.'))
-    let per_desc = parseFloat($('#m_per_desc').val().replace('.','').replace(',','.'))
-    let desconto = parseFloat($('#m_desconto').val().replace('.','').replace(',','.'))
+    let quantidade = $('#m_quantidade').val().replaceAll('.','').replace(',','.')
+    let preco = parseFloat($('#m_preco').val().replaceAll('.','').replace(',','.'))
+    let per_desc = parseFloat($('#m_per_desc').val().replaceAll('.','').replace(',','.'))
+    let desconto = parseFloat($('#m_desconto').val().replaceAll('.','').replace(',','.'))
     let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
     
     if(campo == 'desconto'){
@@ -1954,14 +1958,13 @@ async function getImpostos(id = null){
                 })
             }
         }
-        console.log(produtos)
+        
         let pedido = {
             filial_id: $('#filial_id').val(),
             cliente_id: $('#cliente_id').val(),
             produtos
         }
 
-        console.log()
         if(pedido.filial_id && pedido.cliente_id && pedido.produtos.length > 0){
             let result = await api_post("/pedido/imposto", JSON.stringify(pedido))
             return result
@@ -1998,7 +2001,7 @@ async function Impostos(){
                 //     text: 'Erro ao calcular os impostos!',
                 //     confirmButtonColor: '#516480'
                 // })
-                toastr.danger('Erro ao calcular os impostos!')
+                toastr.error('Erro ao calcular os impostos!')
             }
         }
     }catch(error){
@@ -2008,7 +2011,7 @@ async function Impostos(){
         //     text: 'Erro ao calcular os impostos!',
         //     confirmButtonColor: '#516480'
         // })
-        toastr.danger('Erro ao calcular os impostos!')
+        toastr.error('Erro ao calcular os impostos!')
     }
 }
 
@@ -2572,27 +2575,28 @@ $(document).ready(function() {
 
     $('.decimalUnit').on('keyup',(e)=>{
         let elem = e.currentTarget
-        elem.value = Decimal(elem.value, $('#decimal_prod_unit').val())
+        elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_unit').val())
     })
     $('.decimalQtde').on('keyup',(e)=>{
         let elem = e.currentTarget
-        elem.value = Decimal(elem.value, $('#decimal_prod_qtde').val())
+        elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde').val())
     })
     $('.decimalUnitCompras').on('keyup',(e)=>{
         let elem = e.currentTarget
-        elem.value = Decimal(elem.value, $('#decimal_prod_unit_compras').val())
+        elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_unit_compras').val())
     })
     $('.decimalQtdeCompras').on('keyup',(e)=>{
         let elem = e.currentTarget
-        elem.value = Decimal(elem.value, $('#decimal_prod_qtde_compras').val())
+        elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_compras').val())
     })
     $('.decimalUnitVendas').on('keyup',(e)=>{
         let elem = e.currentTarget
-        elem.value = Decimal(elem.value, $('#decimal_prod_unit_vendas').val())
+        console.log(elem.value)
+        elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_unit_vendas').val())
     })
     $('.decimalQtdeVendas').on('keyup',(e)=>{
         let elem = e.currentTarget
-        elem.value = Decimal(elem.value, $('#decimal_prod_qtde_vendas').val())
+        elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_vendas').val())
     })
 
 
