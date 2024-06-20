@@ -74,10 +74,18 @@ class Products extends BaseController
 
     public function create_simple()
     {
+        $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/dist/js/general/pages/product_contents.js';
-        $this->scripts[] = '/dist/js/general/pages/product_simple.js';
+        $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/create.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/1.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/2.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/3.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/4.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/5.js';
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
 
         return view('general/products/form_simple', $this->context);
     }
@@ -103,27 +111,21 @@ class Products extends BaseController
 
     public function edit_simple($id)
     {
-        $this->scripts[] = '/plugins/bs-custom-file-input/bs-custom-file-input.min.js';
-        $this->scripts[] = '/dist/js/pages/product_contents.js';
-        $this->scripts[] = '/dist/js/pages/product_simple.js';
+        $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/edit.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/1.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/2.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/3.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/4.js';
+        $this->scripts_m[] = '/dist/js/general/products/simple/5.js';
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['id'] = $id;
 
-        $params = ['id' => $id];
-        $client = $this->curl;
-        $response = $client->request('GET', 'produto', ['form_params' => $params]);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
-        $body = $response->getBody();
-
-        if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-            $body = json_decode($body);
-        }
-
-        //exit("<pre>".print_r($body,true)."</pre>");
-
-        $this->context['produto'] = $body->produtos[0];
-
-        return view('products/create_simple', $this->context);
+        return view('general/products/form_simple', $this->context);
     }
 
     public function edit_configurable($id)
@@ -145,8 +147,6 @@ class Products extends BaseController
 
         return view('general/products/form_configurable', $this->context);
     }
-
-
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';

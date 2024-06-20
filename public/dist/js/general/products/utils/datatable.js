@@ -160,8 +160,8 @@ function get_params_list() {
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
-                                  '<div class="dropdown-menu" role="menu" style="">';
-                                    //'<a class="dropdown-item" href="'+base_url+'/general/products/edit/'+value.codigo+'">Editar</a>
+                                  '<div class="dropdown-menu" role="menu" style="">'+
+                                  '<a class="dropdown-item" href="'+base_url+'/general/products/edit_simple/'+value.codigo+'">Editar</a>';
                               if(value.grade != 0)
                                     btn += '<a class="dropdown-item" href="'+base_url+'/general/products/edit_configurable/'+value.grade+'">Grade</a>';
                               btn += '<a class="dropdown-item" href="'+base_url+'/general/products/integrations/'+value.codigo+'/simple">Integrações</a>';
