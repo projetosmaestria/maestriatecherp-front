@@ -1,3 +1,6 @@
+import { api_post } from "../../helpers/api/post.js";
+import { getDecimal } from "./helper.js"
+
 async function GetImpostos(id = null){
     try{
         let produtos = []
@@ -73,6 +76,7 @@ async function Impostos(){
         //     text: 'Erro ao calcular os impostos!',
         //     confirmButtonColor: '#516480'
         // })
+        console.log(error)
         toastr.error('Erro ao calcular os impostos!')
     }
 }

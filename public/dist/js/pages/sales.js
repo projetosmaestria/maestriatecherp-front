@@ -1,22 +1,6 @@
-var dataTable;
+import { api_get } from "../helpers/api/get.js";
 
-async function api_get(endpoint, params) {
-    //const response = await fetch(api_url + endpoint+'?' + new URLSearchParams(params), {
-    const response = await fetch('/api/request', {
-        method: "post",
-        body: JSON.stringify({
-            method: 'get',
-            url: endpoint+'?' + new URLSearchParams(params)
-        })
-    });
-  
-    if (response.ok) {
-        let json = await response.json();
-        return json;
-    } else {
-        return `HTTP error: ${response.status}`;
-    }
-  }
+var dataTable;
   
 $(document).ready(function() {
     $( "body" ).keydown(function(e){
@@ -50,7 +34,8 @@ $(document).ready(function() {
           .each(function() {
             $(this).val('');
           });
-        $(".select2").val(["AI", "AP", "FP"]).change();
+        $("#situacao").val(["AI", "AP", "FP"]).change();
+        $("#tipo").val(["1"]).change();
         dataTable.clear().destroy();
         dataTable = init_datatable();
     });
@@ -82,7 +67,7 @@ $(document).ready(function() {
             "sDom": "rtipl",
             "processing": true,
             "serverSide": true,
-            "aaSorting": [ [5,'desc'] ],
+            "aaSorting": [ [2,'desc'] ],
             // "ajax": {
             //     "url": "../sales/api_get", 
             //     "dataType": "json", 
@@ -110,12 +95,16 @@ $(document).ready(function() {
                 if(data.order[0].column == 7)
                     column_to_order = "situacao";
                     
-                var params_get = {
-                    situacao: $('#situacao').val()
+                var params_get = { 
+                    offset: data.start, 
+                    limit: data.length, 
+                    ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                    situacao: $('#situacao').val(), tipo: $('#tipo').val()
                 };
 
                 api_get('/pedido/', params_get).then(response => {
                     const objs = [];
+                    console.log(response)
                     $.each(response.data, function (index, value) {
                         let html = '<div class="btn-group">'
                         html += '    <a class="btn btn-default" href="/sales/details/' + value.codigo + '">Ver</a>'
@@ -136,7 +125,21 @@ $(document).ready(function() {
                         obj.push(value.vendedor.nome);
                         obj.push(value.total_geral);
                         obj.push((moment(value.previsao_entrega).isValid()) ? moment(value.previsao_entrega).format('DD/MM/YYYY') : "");
-                        obj.push(StatusPedidoExtenso(value.situacao));
+                        var txt_situacao = StatusPedidoExtenso(value.situacao);
+                        var class_situacao = "badge-secondary";
+                        if(txt_situacao == "Em andamento")
+                            class_situacao = "badge-warning";
+                        else if(txt_situacao == "Aprovado Parcial")
+                            class_situacao = "badge-success";
+                        else if(txt_situacao == "Aprovado Integral")
+                            class_situacao = "badge-success";
+                        else if(txt_situacao == "Faturado Parcial")
+                            class_situacao = "badge-info";
+                        else if(txt_situacao == "Faturado Integral")
+                            class_situacao = "badge-warning-light";
+                        else if(txt_situacao == "Cancelado")
+                            class_situacao = "badge-danger";
+                        obj.push('<span class="badge '+class_situacao+'">'+txt_situacao+'</span>');
                         obj.push(html);
                         objs.push(obj);
                     });

@@ -1,4 +1,5 @@
 import { GetListSpan } from "./helper.js"
+import { api_get } from "../../helpers/api/get.js";
 
 function GetSetorEstoqueId(){
     $('#setor_spin').show()

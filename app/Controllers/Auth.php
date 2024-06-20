@@ -40,7 +40,6 @@ class Auth extends BaseController
         } else {
             $client = $this->curl;
             
-            //$response = $client->request('GET', 'loginDropship', [
             $response = $client->request('POST', 'auth', [
                 'json' => [
                     'usuario'=>trim($this->request->getPost('login')), 
@@ -58,14 +57,14 @@ class Auth extends BaseController
                 session()->setFlashdata('error', $body->mensagem);
                 return redirect()->to('/auth')->withInput();
             }
-            
+            //exit("<pre>".print_r($body,true)."</pre>");
             $session_user = [
                 'logged_in' => true,
                 'user_data' => [
                     'id' => $body->usuario->codigo,
                     'nome' => $body->usuario->apelido,
-                    'marcas' => [],
-                    'fornecedores' => []
+                    'tipo' => $body->usuario->tipo,
+                    'permissoes' => []
                 ]
             ];
 

@@ -8,15 +8,6 @@ async function api_put(endpoint, id, body) {
           headers: headers,
           body: body
         });
-        
-        // const response = await fetch('/api/request', {
-        //     method: "post",
-        //     body: JSON.stringify({
-        //         method: 'put',
-        //         url: endpoint + id,
-        //         params: body
-        //     })
-        // });
 
         if (response.ok) {
             let json = await response.json();

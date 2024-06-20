@@ -17,7 +17,7 @@ if (file_exists(SYSTEMPATH . 'Config/Routes.php')) {
  * --------------------------------------------------------------------
  */
 $routes->setDefaultNamespace('App\Controllers');
-$routes->setDefaultController('Dashboard');
+$routes->setDefaultController('modulos');
 $routes->setDefaultMethod('index');
 $routes->setTranslateURIDashes(false);
 $routes->set404Override();
@@ -33,12 +33,11 @@ $routes->setAutoRoute(true);
 // route since we don't have to scan directories.
 
 $routes->group('', ['filter'=>'auth'], function($routes) {
-    $routes->get('/', 'Dashboard::index');
-    $routes->group('dashboard', function($routes) {
-        $routes->get('', 'Dashboard::index');
-        $routes->post('api_get', 'Dashboard::api_get');
-    });
     $routes->get('modulos', 'Modulos::index');
+    $routes->get('modulos/(:num)', 'Modulos::index/$1');
+});
+
+$routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('products', function($routes) {
         $routes->get('', 'Products::index');
         $routes->get('type', 'Products::type');
@@ -57,13 +56,6 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
         $routes->get('download_planilha', 'Products::download_planilha');
         $routes->post('upload_planilha', 'Products::upload_planilha');
     });
-    $routes->group('sales', function($routes) {
-        $routes->get('', 'Sales::index');
-        $routes->get('stock', 'Sales::stock');
-        $routes->post('api_get', 'Sales::api_get');
-        $routes->get('details/(:num)', 'Sales::details/$1');
-        $routes->get('tag/(:num)', 'Sales::tag/$1');
-    });
     $routes->group('purchases', function($routes) {
         $routes->get('', 'Purchases::index');
         $routes->post('api_get', 'Purchases::api_get');
@@ -75,6 +67,10 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
     });
     $routes->group('configs', function($routes) {
         $routes->get('api_get_categorias', 'Configs::api_get_categorias');
+    });
+
+    $routes->group('sales', ["namespace" => "App\Controllers\Sales"], function($routes) {
+        $routes->get('dashboard', 'Dashboard::index');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {

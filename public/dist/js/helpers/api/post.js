@@ -9,15 +9,6 @@ async function api_post(endpoint, body) {
             body: body
         });
         
-        // const response = await fetch('/api/request', {
-        //     method: "post",
-        //     body: JSON.stringify({
-        //         method: 'post',
-        //         url: endpoint,
-        //         params: body
-        //     })
-        // });
-
         if (response.ok) {
             let json = await response.json();
             return json;

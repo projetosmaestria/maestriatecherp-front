@@ -9,7 +9,8 @@
   "require": {
     "php": "^7.3 || ^8.0",
     "codeigniter4/framework": "^4",
-    "phpoffice/phpspreadsheet": "^1.23"
+    "phpoffice/phpspreadsheet": "^1.23",
+    "dompdf/dompdf": "^3.0"
   },
   "require-dev": {
     "fakerphp/faker": "^1.9",

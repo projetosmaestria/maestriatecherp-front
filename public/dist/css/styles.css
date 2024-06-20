@@ -294,3 +294,75 @@ div.dataTables_wrapper div.dataTables_processing {
   padding: 3px;
   border-radius: 3px; */
 }
+
+#datatable-produtos .produto_tr td:has(span.produtos_preco), 
+#datatable-produtos .produto_tr td:has(span.produtos_p_desc), 
+#datatable-produtos .produto_tr td:has(span.produtos_desc), 
+#datatable-produtos .produto_tr td:has(span.produtos_total),
+td:has(span#produtos_desc), 
+td:has(span#produtos_total) {
+  text-align: right;
+}
+
+.select2-selection__rendered li[title="Em andamento"] {
+  background-color: #ffc107 !important;
+  border-color: #ffc107 !important;
+  color: #212529 !important;
+}
+.select2-selection__rendered li[title="Aprovado Parcial"] {
+  background-color: #6ef06e !important;
+  border-color: #6ef06e !important;
+  color: #212529 !important;
+}
+.select2-selection__rendered li[title="Aprovado Integral"] {
+  background-color: #28a745 !important;
+  border-color: #28a745 !important;
+}
+.select2-selection__rendered li[title="Faturado Parcial"] {
+  background-color: #007bff !important;
+  border-color: #007bff !important;
+}
+.select2-selection__rendered li[title="Faturado Integral"] {
+  background-color: #ca8300 !important;
+  border-color: #ca8300 !important;
+}
+.select2-selection__rendered li[title="Cancelado"] {
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+.badge-warning-light {
+  color: #fff;
+  background-color: #ca8300;
+}
+.nav-sidebar .nav-treeview > .nav-item > .nav-link > .nav-icon {
+  font-size: 12px;
+}
+.nav-treeview > .nav-item > .nav-link {
+  font-size: 12px;
+}
+
+.kanban-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+.kanban-column {
+  flex: 1 1;
+  margin: 10px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+}
+.kanban-column h4 {
+  text-align: center;
+}
+.kanban-container .card {
+  margin-bottom: 10px;
+}
+.kanban-container .card p {
+  margin: 0px;
+}
+.kanban-container .card .btn {
+  margin-top: 10px;
+}

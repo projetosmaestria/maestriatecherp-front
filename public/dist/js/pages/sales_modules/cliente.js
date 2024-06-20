@@ -1,4 +1,5 @@
 import { GetListSpan } from "./helper.js"
+import { api_get } from "../../helpers/api/get.js";
 
 function GetClienteId(){
     $('#cliente_spin').show()
@@ -94,7 +95,6 @@ function GetClienteId(){
 
 function GetClienteMobile() {
     $("#modal-cliente").modal( "show" );
-    
     
     var params_get = { 
         // offset: data.start, 

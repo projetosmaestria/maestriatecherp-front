@@ -1,4 +1,5 @@
 import { GetListSpan } from "./helper.js"
+import { api_get } from "../../helpers/api/get.js";
 
 async function GetEmpresaId(){
     let filial_id = $('#filial_id').val()

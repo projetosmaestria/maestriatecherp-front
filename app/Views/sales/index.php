@@ -122,6 +122,23 @@
                       </div>
                     </div>
                   </div>
+
+                  <div class="row">
+                    <div class="form-group validated col-sm-12 col-lg-12">
+                      <label class="col-form-label">Tipo</label>
+                      <div class="">
+                        <select id="tipo" name="tipo" class="form-control select2" multiple="multiple">
+                          <?php foreach($tipos as $key_tip => $value_tip): ?>
+                            <option value="<?= $key_tip ?>" 
+                              <?php if($key_tip == "1"): ?>
+                                selected
+                              <?php endif ?>
+                              ><?= $value_tip ?></option>
+                          <?php endforeach; ?>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
                   
                   <div class="row">
 

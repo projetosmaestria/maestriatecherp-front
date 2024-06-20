@@ -1,5 +1,6 @@
 <?php
 namespace App\Controllers;
+use Dompdf\Dompdf;
 
 class Sales extends BaseController
 {
@@ -32,16 +33,18 @@ class Sales extends BaseController
             '/plugins/datatables-buttons/js/buttons.colVis.min.js',
             '/plugins/moment/moment.min.js',
             '/plugins/select2/js/select2.full.min.js',
-            '/plugins/inputmask/jquery.inputmask.min.js',
-            '/dist/js/pages/sales.js'
+            '/plugins/inputmask/jquery.inputmask.min.js'
         ];
+
+        $this->scripts_m = [];
 
         $this->context = [
             'pagetitle' => "Vendas",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
-            'scripts' => $this->scripts
+            'scripts' => $this->scripts,
+            'scripts_m' => $this->scripts_m
         ];
 
         helper(['url', 'Form', 'Curl', 'Params']);
@@ -50,6 +53,9 @@ class Sales extends BaseController
 
     public function index(){
         $this->context['situacoes'] = get_situacoes_pedido();
+        $this->context['tipos'] = get_tipos_pedido();
+        $this->scripts_m[] = '/dist/js/pages/sales.js';
+        $this->context['scripts_m'] = $this->scripts_m;
         return view('sales/index', $this->context);
     }
 
@@ -61,6 +67,8 @@ class Sales extends BaseController
         $this->scripts[] = '/plugins/datatables/dataTables.editor.min.js';
         $this->scripts[] = '/dist/js/pages/sales_contents.js';
         $this->scripts[] = '/dist/js/pages/sales_new.js';
+        $this->scripts_m[] = '/dist/js/pages/sales.js';
+        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['scripts'] = $this->scripts;
 
         return view('sales/create', $this->context);
@@ -68,6 +76,15 @@ class Sales extends BaseController
 
     public function budget(){
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
+        else
+            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+
+        $this->scripts_m[] = '/dist/js/pages/sales.js';
+        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['styles'] = $this->styles;
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
@@ -77,250 +94,20 @@ class Sales extends BaseController
         return view('sales/budget', $this->context);
     }
 
-    public function stock(){
-        return view('sales/stock', $this->context);
-    }
-
-    public function api_get() {
-        
-        $pedidos = [];
-
-        // $columns = array( 
-        //     0 => 'id', 
-        //     1 => 'identificacao_interna', 
-        //     2 => 'data_cadastro',
-        //     3 => 'cliente.nome',
-        //     4 => 'valor_total_geral',
-        //     5 => 'data_prazo_faturamento',
-        //     6 => 'situacao',
-        //     7 => 'actions'
-        // );
-        $columns = array( 
-            0 => 'codigo', 
-            1 => 'id_interna', 
-            2 => 'data_cadastro',
-            3 => 'nome.nome',
-            4 => 'valor_total_geral',
-            5 => 'previsao_entrega',
-            6 => 'situacao',
-            7 => 'actions'
-        );
-        
-        $params = array_merge(gen_initial_params_api($columns), gen_sales_params_api());
-        //exit("<pre>".print_r($params,true)."</pre>");
-
-        $client = $this->curl;
-        $response = $client->request('GET', 'pedidoDropship', ['form_params' => $params]);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
-        $body = $response->getBody();
-
-        if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-            $body = json_decode($body);
-        }
-
-        /*if($body->erro == true) {
-            session()->setFlashdata('error', $body->mensagem);
-            return redirect()->to('/dashboard')->withInput();
-        }*/
-
-        //exit("<pre>".print_r($params,true)."</pre>");
-
-        //$totalData = count($body->pedidos);
-        $totalData = $body->total_count;
-        $totalFiltered = $totalData;
-
-        $data = array();
-        if(!empty($body->pedidos))
-        {
-            foreach ($body->pedidos as $pedido)
-            {
-                // $nestedData[0] = $pedido->id;
-                // $nestedData[1] = $pedido->identificacao_interna;
-                // $nestedData[2] = date("d/m/Y", strtotime($pedido->data_cadastro));
-                // //$nestedData[3] = $pedido->cliente->id." / ".utf8_decode($pedido->cliente->nome);
-                // $nestedData[3] = $pedido->cliente->id." / ".$pedido->cliente->nome;
-                // $nestedData[4] = "R$".number_format($pedido->valor_total_geral, 2, ',', '.');
-                // $nestedData[5] = date("d/m/Y", strtotime($pedido->data_prazo_faturamento));
-                // $nestedData[6] = get_situacoes_pedido($pedido->situacao);
-
-                $nestedData[0] = $pedido->codigo;
-                $nestedData[1] = $pedido->id_interna;
-                $nestedData[2] = date("d/m/Y", strtotime($pedido->data_cadastro));
-                //$nestedData[3] = $pedido->cliente->id." / ".utf8_decode($pedido->cliente->nome);
-                $nestedData[3] = $pedido->cliente->nome;
-                $nestedData[4] = "R$".number_format($pedido->valor_total_geral, 2, ',', '.');
-                $nestedData[5] = date("d/m/Y", strtotime($pedido->previsao_entrega));
-                $nestedData[6] = get_situacoes_pedido($pedido->situacao);
-                $nestedData[7] = '
-                    <div class="btn-group">
-                        <a class="btn btn-default" href="'.base_url('sales/details/'.$pedido->id).'">Ver</a>
-                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                            <span class="sr-only">Toggle Dropdown</span>
-                        </button>
-                        <div class="dropdown-menu" role="menu">
-                            <a class="dropdown-item" href="'.base_url('sales/tag/'.$pedido->id).'" target="_blank">Etiqueta</button>
-                        </div>
-                    </div>';
-                $data[] = $nestedData;
-            }
-        }
-
-        $json_data = array(
-              "draw"            => intval($_POST['draw']),  
-              "recordsTotal"    => intval($totalData),  
-              "recordsFiltered" => intval($totalFiltered), 
-              "data"            => $data   
-        );
-              
-        exit(json_encode($json_data)); 
-
-    }
-
-    public function api_get_cliente() {
-            $columns = array( 
-                0 => 'cod', 
-                1 => 'nome',
-                2 => 'doc',
-                3 => 'rg'
-            );
-            
-            $params = gen_initial_params_api($columns);
-            $params['ativo'] = 1;
-            $client = $this->curl;
-            $response = $client->request('GET', 'cliente', ['form_params' => $params]);
-            $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
-            $body = $response->getBody();
-
-            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-                $body = json_decode($body);
-            }
-            
-            $totalData = $body->total_count;
-            $totalFiltered = $totalData;
-
-            $data = array();
-            
-            foreach ($body->clientes as $cliente)
-            {
-                $nestedData[0] = $cliente->id;
-                $nestedData[1] = $cliente->nome;
-                $nestedData[2] = $cliente->cpf_cnpj;
-                $nestedData[3] = $cliente->rg;
-                $data[] = $nestedData;
-            }
-
-            $json_data = array(
-                  "recordsTotal"    => intval($totalData),  
-                  "recordsFiltered" => intval($totalFiltered), 
-                  "data"            => $data   
-            );
-
-            exit(json_encode($json_data));
-
-    }
-
-    public function api_get_estoque() {
-        if($_POST["sales_id"]) {
-            $params = ['sales_id' => $_POST['sales_id']];
-            
-            $estoques = [];
-            foreach(session()->get('user_data')['fornecedores'] as $forn) {
-                if($forn->setor_estoque_dropship->ativo) {
-                    $estoques[] = $forn->setor_estoque_dropship->id;
-                }
-            }
-            if($estoques) {
-                /*$params['search'][] = [
-                    'field' => ['estoque'],
-                    'condition' => 'in',
-                    'value' => implode(',', $estoques)
-                ];*/
-                $params['setor_estoque_id'] = implode(',', $estoques);
-            }
-
-            $client = $this->curl;
-            $response = $client->request('GET', 'estoque', ['form_params' => $params]);
-            $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
-            $body = $response->getBody();
-
-            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-                $body = json_decode($body);
-            }
-
-            $totalData = count($estoques);
-            $totalFiltered = $totalData;
-
-            $data = array();
-            if(!empty($body->estoques))
-            {
-                foreach ($body->estoques as $estoque)
-                {
-                    $nestedData["DT_RowId"] = $estoque->setor_estoque_id;
-                    $nestedData["setor"] = $estoque->descricao_setor_estoque;
-                    $data[] = $nestedData;
-                }
-            }
-
-            $json_data = array(
-                  "draw"            => intval($_POST['draw']),  
-                  "recordsTotal"    => intval($totalData),  
-                  "recordsFiltered" => intval($totalFiltered), 
-                  "data"            => $data   
-            );
-            
-            exit(json_encode($json_data)); 
-        }
-        else exit(json_encode(['erro'=>true]));
-    }
-
-    public function api_get_vendedor() {
-            $columns = array( 
-                0 => 'cod', 
-                1 => 'nome',
-            );
-            
-            $params = gen_initial_params_api($columns);
-            $params['ativo'] = 1;
-            $client = $this->curl;
-            $response = $client->request('GET', 'vendedor', ['form_params' => $params]);
-            $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
-            $body = $response->getBody();
-
-            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-                $body = json_decode($body);
-            }
-            
-            $totalData = $body->total_count;
-            $totalFiltered = $totalData;
-
-            $data = array();
-            
-            foreach ($body->vendedor as $vendedor)
-            {
-                $nestedData[0] = $vendedor->id;
-                $nestedData[1] = $vendedor->nome;
-                $data[] = $nestedData;
-            }
-
-            $json_data = array(
-                  "recordsTotal"    => intval($totalData),  
-                  "recordsFiltered" => intval($totalFiltered), 
-                  "data"            => $data   
-            );
-
-            exit(json_encode($json_data));
-
-    }
-
-
     public function details($id)
     {
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+
+        if(session()->get('mobile') == 'mobile')
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
+        else
+            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+
+        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
         $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
 
         $can_view = false;
         $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
@@ -341,6 +128,46 @@ class Sales extends BaseController
         }else{
             return view('sales/budget', $this->context);
         }
+    }
+
+    public function checklist($id)
+    {
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+        $this->scripts_m[] = '/dist/js/pages/sales_modules/checklist.js';
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['scripts'] = $this->scripts;
+
+        $client = $this->curl;
+        $response = $client->request('GET', 'pedido/'.$id);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+        
+        $body = json_decode($body);
+        $this->context['venda'] = $body;
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+        
+        return view('sales/checklist', $this->context);
+    }
+
+    public function print($id) {
+
+        $client = $this->curl;
+        $response = $client->request('GET', 'pedido/'.$id);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+        
+        $body = json_decode($body);
+        $this->context['venda'] = $body;
+
+        $dompdf = new Dompdf();
+        
+        $html = view('sales/print', $this->context);
+        $dompdf->loadHtml($html);
+        $dompdf->render();
+        $dompdf->stream($id, [ 'Attachment' => false ]);
     }
 
     public function view($id)

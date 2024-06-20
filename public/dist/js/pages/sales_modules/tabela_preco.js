@@ -1,0 +1,38 @@
+import { GetListSpan } from "./helper.js"
+import { api_get } from "../../helpers/api/get.js";
+
+function GetTabelaPrecoMobile(prod = false) {
+    $( "#modal-tabela_precos" ).modal( "show" );
+    let params = {
+        cliente: $('#cliente_id').val(),
+        vendedor: $('#vendedor_id').val(),
+        ativo: 'S'
+    }
+
+    api_get('/tabela_precos/', params).then(response => {
+        let html = ''
+        response.data.map(r=>{
+            html += '<li class="list-group-item">'
+            html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
+            html += '    <b>Desc.:</b> <span>' + r.descricao + '</span>'
+            html += '</li>'
+        })
+        $('#lista-tabela_precos').html(html)
+    })
+
+    $('#lista-tabela_precos').on('click', 'li', function () {
+        let lista = GetListSpan(this.childNodes)
+
+        if(prod) {
+            $("#m_tabela").val(lista[0].innerText);
+            $("#tabela_ref").text(lista[1].innerText);
+        } else {
+            $("#tabela_id").val(lista[0].innerText);
+            $("#tabela").text(lista[0].innerText + ' / ' + lista[1].innerText);
+        }
+
+        $( "#modal-tabela_precos" ).modal( "hide" );
+    });
+}
+
+export { GetTabelaPrecoMobile }

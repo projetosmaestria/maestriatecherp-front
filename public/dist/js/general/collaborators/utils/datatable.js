@@ -54,13 +54,26 @@ function get_params_modal(id) {
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
+
+                              var tipo = "";
+                              if(value.tipo == "V")
+                                    tipo = "Vendedor";
+                              else if(value.tipo == "F")
+                                    tipo = "Funcionário";
+                              else if(value.tipo == "I")
+                                    tipo = "Indicação";
+                              else if(value.tipo == "P")
+                                    tipo = "Professor";
+                              else if(value.tipo == "T")
+                                    tipo = "Técnico";
+                        
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.nome);
                               obj.push(value.apelido);
                               obj.push(value.cidade);
                               obj.push(value.estado);
-                              obj.push((value.tipo == "V") ? "Vendedor" : "Funcionário");
+                              obj.push(tipo);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               objs.push(obj);
                         });
@@ -158,6 +171,19 @@ function get_params_list() {
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
+
+                              var tipo = "";
+                              if(value.tipo == "V")
+                                    tipo = "Vendedor";
+                              else if(value.tipo == "F")
+                                    tipo = "Funcionário";
+                              else if(value.tipo == "I")
+                                    tipo = "Indicação";
+                              else if(value.tipo == "P")
+                                    tipo = "Professor";
+                              else if(value.tipo == "T")
+                                    tipo = "Técnico";
+
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.codigo);
@@ -165,7 +191,7 @@ function get_params_list() {
                               obj.push(value.apelido);
                               obj.push(value.cidade);
                               obj.push(value.estado);
-                              obj.push((value.tipo == "V") ? "Vendedor" : "Funcionário");
+                              obj.push(tipo);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/general/collaborators/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
@@ -184,7 +210,7 @@ function get_params_list() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        console.log(json_data);
+                        
                         callback(json_data);
                   })
             }

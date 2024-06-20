@@ -25,6 +25,7 @@ class Filters extends BaseConfig
         'secureheaders' => SecureHeaders::class,
         'auth'          => \App\Filters\AuthFilter::class,
         'logged'        => \App\Filters\LoggedFilter::class,
+        'modulo'        => \App\Filters\ModuloFilter::class,
     ];
 
     /**
@@ -35,6 +36,8 @@ class Filters extends BaseConfig
      */
     public $globals = [
         'before' => [
+            'auth' => ['except' => ['auth', 'auth/check']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'auth', 'auth/check', 'auth/logout']],
             //'honeypot',
             // 'csrf',
             // 'invalidchars',

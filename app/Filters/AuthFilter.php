@@ -10,6 +10,7 @@ class AuthFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
+        //exit("<pre>".print_r(session()->get('user_data'),true)."</pre>");
         if(!session()->has('logged_in')) {
             return redirect()->to('/auth');
         }

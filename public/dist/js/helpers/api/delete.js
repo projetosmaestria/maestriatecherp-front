@@ -1,16 +1,9 @@
 async function api_delete(endpoint, id) {
     try {
-        // const response = await fetch(api_url + endpoint + id, {
-        //     method: "delete",
-        //     headers: headers
-        // });
-        const response = await fetch('/api/request', {
-          method: "post",
-          body: JSON.stringify({
-              method: 'delete',
-              url: endpoint + id
-          })
-      });
+        const response = await fetch(api_url + endpoint + id, {
+            method: "delete",
+            headers: headers
+        });
 
         if (response.ok) {
             let json = await response.json();

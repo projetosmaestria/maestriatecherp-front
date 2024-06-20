@@ -288,6 +288,20 @@
         return $map;
     }
 
+    function get_tipos_pedido($index = "") {
+        $map = [
+            '1' => 'Orçamento (gerado no sistema)',
+            //'2' => 'Orçamento (gerado fora do sistema)',
+            '3' => 'Ordem de Serviço',
+            '4' => 'Contrato de Prestação de Serviços',
+            //'5' => 'Devolução'
+        ];
+        if($index != "") {
+            return $map[$index];
+        }
+        return $map;
+    }
+
     function get_situacoes_custos($index = "") {
         $map = [
             'RASCUNHO' => 'RASCUNHO',
