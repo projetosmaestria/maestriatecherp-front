@@ -1489,14 +1489,15 @@ function GetFormaPagamento() {
     $('#datatable-forma_pagamento').DataTable().destroy();
     dtFormaPagamento(true, "#datatable-forma_pagamento");
     
-    $('#datatable-forma_pagamento tbody').on('click', 'tr', function () {
-        $("#forma_pagamento_id").val(this.childNodes[0].innerText);
-        $("#forma_pagamento").text(this.childNodes[1].innerText);
-        $( "#modal-forma_pagamento" ).modal( "hide" );
-
-        SetParcelas()
-    });
+    
 }
+$('#datatable-forma_pagamento tbody').on('click', 'tr', function () {
+    $("#forma_pagamento_id").val(this.childNodes[0].innerText);
+    $("#forma_pagamento").text(this.childNodes[1].innerText);
+    $( "#modal-forma_pagamento" ).modal( "hide" );
+
+    SetParcelas()
+});
 
 function IndicadorPresenca(){
     if($('#indicador_presenca').val() >= 2){
@@ -1581,7 +1582,7 @@ function PrazoParcela(data, id){
 }
 
 async function ParcelasEventos(){
-    let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val() })
+    let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val(), cliente: $('#cliente_id').val() })
     
     if(tipo_recebimento != null){
         let parcelas = $('.parcelas_seq')

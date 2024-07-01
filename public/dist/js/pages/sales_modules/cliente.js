@@ -70,9 +70,9 @@ function GetClienteId(){
             //ClienteProdutoTabPreco(tabelas_id)
 
             // forma de pagamento
-            if(response.forma_pagamento != null){
-                $('#forma_pagamento_id').val(response.forma_pagamento.codigo)
-                $('#forma_pagamento').text(response.forma_pagamento.descricao)
+            if(response.forma_pagamento_padrao != null){
+                $('#forma_pagamento_id').val(response.forma_pagamento_padrao.codigo)
+                $('#forma_pagamento').text(response.forma_pagamento_padrao.descricao)
                 //SetParcelas()
             }
 

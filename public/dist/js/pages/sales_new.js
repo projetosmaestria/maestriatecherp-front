@@ -171,7 +171,7 @@ function GetClienteId(){
                     $('#tabela_id').val(response.tabelas[0].codigo)
                     $('#tabela').text(response.tabelas[0].descricao)
                 }
-            }else{
+            } else{
                 // Carrega tabela padrão
                 api_get('/tabela_precos/', { padrao: 'S' }).then(tabelas => {
                     tabelas_id.push(tabelas.data[0].codigo)
@@ -183,9 +183,9 @@ function GetClienteId(){
             ClienteProdutoTabPreco(tabelas_id)
 
             // forma de pagamento
-            if(response.forma_pagamento != null){
-                $('#forma_pagamento_id').val(response.forma_pagamento.codigo)
-                $('#forma_pagamento').text(response.forma_pagamento.descricao)
+            if(response.forma_pagamento_padrao != null){
+                $('#forma_pagamento_id').val(response.forma_pagamento_padrao.codigo)
+                $('#forma_pagamento').text(response.forma_pagamento_padrao.descricao)
                 SetParcelas()
             }
 
@@ -212,7 +212,7 @@ function getCliente() {
     $('#datatable-cliente tbody').on('click', 'tr', function () {
         SetCliente(this.childNodes)
         GetTabelaPrecoId()
-        Impostos()
+        //Impostos()
         $( "#modal-cliente" ).modal( "hide" );
     });
 }
