@@ -868,7 +868,7 @@ async function Salvar(situacao = "EA"){
 
             if(!erro) {
                 if($("#tecnico_id").val() != undefined && $('#imprimir')[0].checked && $('#codigo').val()) {
-                    window.open('../print/'+$('#codigo').val(), '_blank');
+                    window.open('../print_tec/'+$('#codigo').val(), '_blank');
                 }
             }
             

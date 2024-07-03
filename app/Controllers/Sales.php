@@ -151,7 +151,25 @@ class Sales extends BaseController
         return view('sales/checklist', $this->context);
     }
 
-    public function print($id) {
+    public function print() {
+        //ini_set("memory_limit", "2G"); 
+        $client = $this->curl;
+        $response = $client->request('GET', 'pedido/imprimir/'.$_POST['sale_id'].'/'.$_POST['imprimir_config']);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+    
+        $body = json_decode($body);
+
+        // $dompdf = new Dompdf();
+        // $dompdf->loadHtml($body);
+        // $dompdf->render();
+        // $dompdf->stream('', [ 'Attachment' => true ]);
+
+        return $body.'<script>window.onload = function() {window.print();};</script>';
+    }
+
+    public function print_tec($id) {
 
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/'.$id);
@@ -164,7 +182,7 @@ class Sales extends BaseController
 
         $dompdf = new Dompdf();
         
-        $html = view('sales/print', $this->context);
+        $html = view('sales/print_tec', $this->context);
         $dompdf->loadHtml($html);
         $dompdf->render();
         $dompdf->stream($id, [ 'Attachment' => false ]);
