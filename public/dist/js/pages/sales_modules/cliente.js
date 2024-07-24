@@ -77,8 +77,8 @@ function GetClienteId(){
             }
 
             // tipo de recebimento
-            if(response.tipo_recebimento != null){
-                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento.codigo)
+            if(response.tipo_recebimento_padrao != null){
+                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento_padrao.codigo)
             }
 
             // Indicador de presença

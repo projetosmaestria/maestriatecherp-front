@@ -161,6 +161,10 @@ class Sales extends BaseController
     
         $body = json_decode($body);
 
+        $pattern = '/<img\s+([^>]*)src=("|\')([^"\']+)("|\')([^>]*)>/i';
+        $replacement = '<img height="100" ${1}src="'.base_url('dist/img/logo.jpg').'"${5}>';
+        $body = preg_replace($pattern, $replacement, $body);
+
         // $dompdf = new Dompdf();
         // $dompdf->loadHtml($body);
         // $dompdf->render();

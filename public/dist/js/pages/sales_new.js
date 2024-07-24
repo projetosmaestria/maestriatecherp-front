@@ -190,8 +190,8 @@ function GetClienteId(){
             }
 
             // tipo de recebimento
-            if(response.tipo_recebimento != null){
-                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento.codigo)
+            if(response.tipo_recebimento_padrao != null){
+                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento_padrao.codigo)
             }
 
             SelectIndicadorPresenca(response.indicador_presenca)
@@ -676,7 +676,7 @@ async function Salvar(situacao = "EA"){
             produto_item.incidencia_icms = impostos.produtos[id_produto_imposto].incidencia_icms||0
             produto_item.base_icms = impostos.produtos[id_produto_imposto].base_icms||0
             produto_item.valor_icms = impostos.produtos[id_produto_imposto].valor_icms||0
-            produto_item.cst_icms = impostos.produtos[id_produto_imposto].cst_icms||0
+            produto_item.cst = impostos.produtos[id_produto_imposto].cst_icms||0
             produto_item.aliquota_icms_subtracao = impostos.produtos[id_produto_imposto].aliquota_icms_subtracao||0
             produto_item.incidencia_icms_subtracao = impostos.produtos[id_produto_imposto].incidencia_icms_subtracao||0
             produto_item.aliquota_icmsst = impostos.produtos[id_produto_imposto].aliquota_icmsst||0
@@ -689,14 +689,15 @@ async function Salvar(situacao = "EA"){
             // produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi||0
             // produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
             produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi||0
-            produto_item.tipo_tributo_ipi = 'V'
-            produto_item.aliq_val_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
+            produto_item.tipo_tributo_ipi = 'A'
+            produto_item.aliq_val_ipi = impostos.produtos[id_produto_imposto].aliquota_ipi||0
             produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp||0
             produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp||0
             produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp||0
             produto_item.valor_fcp = impostos.produtos[id_produto_imposto].valor_fcp||0
             produto_item.valor_recolhimento = impostos.produtos[id_produto_imposto].valor_recolhimento||0
-            
+            produto_item.total_liq = impostos.produtos[id_produto_imposto].valor_total_liquido||0
+            produto_item.difer = impostos.produtos[id_produto_imposto].diferimento_icms||0
         }
         
         produtos.push(produto_item)
@@ -830,10 +831,10 @@ async function Salvar(situacao = "EA"){
             data_inicio_separacao: null,
             peso_bruto: 0,
             peso_liquido: 0,
-            data_pedido: $('#data_cadastro').val(),
-            hora_pedido: $('#hora_cadastro').val(),
-            data_aprov: $('#data_cadastro').val(),
-            hora_aprov: $('#hora_cadastro').val(),
+            //data_pedido: $('#data_cadastro').val(),
+            //hora_pedido: $('#hora_cadastro').val(),
+            //data_aprov: $('#data_cadastro').val(),
+            //hora_aprov: $('#hora_cadastro').val(),
             data_prazo_faturamento: "1870-01-01",
             ultima_atualizacao: $('#data_cadastro').val()+' '+$('#hora_cadastro').val(),
             data_atualizacao_integracao: "1899-12-30 00:00:00",

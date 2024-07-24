@@ -1,5 +1,6 @@
 import { api_post } from "../../helpers/api/post.js";
 import { getDecimal } from "./helper.js"
+import { TotalGeral } from "./helper_form_sale.js";
 
 async function GetImpostos(id = null){
     try{
@@ -59,6 +60,7 @@ async function Impostos(){
                 $('#base_fcp').val(getDecimal(result.base_fcp))
                 $('#valor_fcp').val(getDecimal(result.valor_fcp))
                 $('#valor_difal').val(getDecimal(result.valor_difal))
+                TotalGeral();
             }else{
                 // Swal.fire({
                 //     icon: 'error',
