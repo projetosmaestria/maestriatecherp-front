@@ -171,7 +171,7 @@ function GetClienteId(){
                     $('#tabela_id').val(response.tabelas[0].codigo)
                     $('#tabela').text(response.tabelas[0].descricao)
                 }
-            }else{
+            } else{
                 // Carrega tabela padrão
                 api_get('/tabela_precos/', { padrao: 'S' }).then(tabelas => {
                     tabelas_id.push(tabelas.data[0].codigo)
@@ -183,15 +183,15 @@ function GetClienteId(){
             ClienteProdutoTabPreco(tabelas_id)
 
             // forma de pagamento
-            if(response.forma_pagamento != null){
-                $('#forma_pagamento_id').val(response.forma_pagamento.codigo)
-                $('#forma_pagamento').text(response.forma_pagamento.descricao)
+            if(response.forma_pagamento_padrao != null){
+                $('#forma_pagamento_id').val(response.forma_pagamento_padrao.codigo)
+                $('#forma_pagamento').text(response.forma_pagamento_padrao.descricao)
                 SetParcelas()
             }
 
             // tipo de recebimento
-            if(response.tipo_recebimento != null){
-                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento.codigo)
+            if(response.tipo_recebimento_padrao != null){
+                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento_padrao.codigo)
             }
 
             SelectIndicadorPresenca(response.indicador_presenca)
@@ -212,7 +212,7 @@ function getCliente() {
     $('#datatable-cliente tbody').on('click', 'tr', function () {
         SetCliente(this.childNodes)
         GetTabelaPrecoId()
-        Impostos()
+        //Impostos()
         $( "#modal-cliente" ).modal( "hide" );
     });
 }
@@ -676,7 +676,7 @@ async function Salvar(situacao = "EA"){
             produto_item.incidencia_icms = impostos.produtos[id_produto_imposto].incidencia_icms||0
             produto_item.base_icms = impostos.produtos[id_produto_imposto].base_icms||0
             produto_item.valor_icms = impostos.produtos[id_produto_imposto].valor_icms||0
-            produto_item.cst_icms = impostos.produtos[id_produto_imposto].cst_icms||0
+            produto_item.cst = impostos.produtos[id_produto_imposto].cst_icms||0
             produto_item.aliquota_icms_subtracao = impostos.produtos[id_produto_imposto].aliquota_icms_subtracao||0
             produto_item.incidencia_icms_subtracao = impostos.produtos[id_produto_imposto].incidencia_icms_subtracao||0
             produto_item.aliquota_icmsst = impostos.produtos[id_produto_imposto].aliquota_icmsst||0
@@ -689,14 +689,15 @@ async function Salvar(situacao = "EA"){
             // produto_item.base_ipi = impostos.produtos[id_produto_imposto].base_ipi||0
             // produto_item.valor_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
             produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi||0
-            produto_item.tipo_tributo_ipi = 'V'
-            produto_item.aliq_val_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
+            produto_item.tipo_tributo_ipi = 'A'
+            produto_item.aliq_val_ipi = impostos.produtos[id_produto_imposto].aliquota_ipi||0
             produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp||0
             produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp||0
             produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp||0
             produto_item.valor_fcp = impostos.produtos[id_produto_imposto].valor_fcp||0
             produto_item.valor_recolhimento = impostos.produtos[id_produto_imposto].valor_recolhimento||0
-            
+            produto_item.total_liq = impostos.produtos[id_produto_imposto].valor_total_liquido||0
+            produto_item.difer = impostos.produtos[id_produto_imposto].diferimento_icms||0
         }
         
         produtos.push(produto_item)
@@ -830,10 +831,10 @@ async function Salvar(situacao = "EA"){
             data_inicio_separacao: null,
             peso_bruto: 0,
             peso_liquido: 0,
-            data_pedido: $('#data_cadastro').val(),
-            hora_pedido: $('#hora_cadastro').val(),
-            data_aprov: $('#data_cadastro').val(),
-            hora_aprov: $('#hora_cadastro').val(),
+            //data_pedido: $('#data_cadastro').val(),
+            //hora_pedido: $('#hora_cadastro').val(),
+            //data_aprov: $('#data_cadastro').val(),
+            //hora_aprov: $('#hora_cadastro').val(),
             data_prazo_faturamento: "1870-01-01",
             ultima_atualizacao: $('#data_cadastro').val()+' '+$('#hora_cadastro').val(),
             data_atualizacao_integracao: "1899-12-30 00:00:00",
@@ -868,7 +869,7 @@ async function Salvar(situacao = "EA"){
 
             if(!erro) {
                 if($("#tecnico_id").val() != undefined && $('#imprimir')[0].checked && $('#codigo').val()) {
-                    window.open('../print/'+$('#codigo').val(), '_blank');
+                    window.open('../print_tec/'+$('#codigo').val(), '_blank');
                 }
             }
             

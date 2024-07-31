@@ -113,7 +113,7 @@
 
                                         <div class="form-group has-error">
                                             <label for="hora_cadastro">Hora de Cadastro <span class="text-danger font-weight-bold">*</span></label>
-                                            <input type="time" class="form-control" id="hora_cadastro" name="hora_cadastro" value="<?= (isset($venda)) ? $venda->hora_cadastro : date('H:i:s') ?>" required>
+                                            <input type="time" class="form-control" id="hora_cadastro" name="hora_cadastro" value="<?= (isset($venda)) ? $venda->hora_cadastro : date('H:i:s') ?>" readonly>
                                         </div>
                                         
                                         <!-- Cliente -->

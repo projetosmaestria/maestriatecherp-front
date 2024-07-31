@@ -70,15 +70,15 @@ function GetClienteId(){
             //ClienteProdutoTabPreco(tabelas_id)
 
             // forma de pagamento
-            if(response.forma_pagamento != null){
-                $('#forma_pagamento_id').val(response.forma_pagamento.codigo)
-                $('#forma_pagamento').text(response.forma_pagamento.descricao)
+            if(response.forma_pagamento_padrao != null){
+                $('#forma_pagamento_id').val(response.forma_pagamento_padrao.codigo)
+                $('#forma_pagamento').text(response.forma_pagamento_padrao.descricao)
                 //SetParcelas()
             }
 
             // tipo de recebimento
-            if(response.tipo_recebimento != null){
-                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento.codigo)
+            if(response.tipo_recebimento_padrao != null){
+                $('.parcelas_tipo_recebimento').val(response.tipo_recebimento_padrao.codigo)
             }
 
             // Indicador de presença

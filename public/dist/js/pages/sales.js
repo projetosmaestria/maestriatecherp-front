@@ -112,7 +112,8 @@ $(document).ready(function() {
                         html += '      <span class="sr-only">Toggle Dropdown</span>'
                         html += '    </button>'
                         html += '    <div class="dropdown-menu" role="menu">'
-                        html += '      <a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</button>'
+                        html += '      <a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'
+                        html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'
                         html += '    </div>'
                         html += '</div>'
 
@@ -179,5 +180,34 @@ $(document).ready(function() {
         "processing": true,
         "aaSorting": [ [1,'desc'] ],
     });
+
+    $('#printModal').on('shown.bs.modal', function (e) {
+        var sale_id = $(e.relatedTarget).data('id');
+        api_get('/pedido/imprimir/configuracao').then(response => {
+            $('.overlay').hide()
+            if(response.configuracoes) {
+                var html = '';
+                $.each(response.configuracoes, function (index, value) {
+                    if(value.tipo_documento == "PV") {
+                        html += '<div class="form-check">'+
+                            '<input class="form-check-input" type="radio" name="imprimir_config" id="imprimir_config-'+value.id+'" value="'+value.id+'"';
+                        if(value.padrao == 'X')
+                            html += ' checked';    
+                        html += '><label class="form-check-label" for="imprimir_config-'+value.id+'">'+
+                                value.descricao+
+                            '</label>'+
+                          '</div>';
+                    }
+                });
+                $('#sale_id').val(sale_id);
+                $('#printModal .modal-body').html(html);
+            }
+        })
+    })
+
+    $('#printModal').on('hidden.bs.modal', function (e) {
+        $('.overlay').show()
+        $('#printModal .modal-body').html('')
+    })
 
 });

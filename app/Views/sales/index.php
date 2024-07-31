@@ -181,4 +181,30 @@
           </div>
       </div>
   </div>
+
+  <div class="modal fade" id="printModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Configuração da impressão</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form id="form-sale-print" action="<?= site_url('sales/print') ?>" method="post" target="_blank">
+          <input type="hidden" id="sale_id" name="sale_id" value="">
+          <div class="modal-body">
+
+          </div>
+          <div class="modal-footer">
+            <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
+            <button type="submit" class="btn btn-primary">Imprimir</button>
+          </div>
+        </form>
+        <div class="overlay">
+            <i class="fas fa-2x fa-sync fa-spin"></i>
+          </div>
+      </div>
+    </div>
+  </div>
 <?= $this->endSection() ?>

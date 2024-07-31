@@ -353,14 +353,14 @@ function SetProduto(produto, override = true){
         let preco = ''
         
         if(produto.tabela != undefined){
-            preco = 'Preço: R$' + produto.tabela.produto.preco
-            preco += ' | Preço mínimo: R$' + produto.tabela.produto.preco_minimo
+            preco = 'Preço: R$' + getDecimal(produto.tabela.produto.preco)
+            preco += ' | Preço mínimo: R$' + getDecimal(produto.tabela.produto.preco_minimo)
             if(produto.tabela.produto.promocional_marcado == 'S'){
-                preco += ' | Preço promocional: R$' + produto.tabela.produto.promocao
+                preco += ' | Preço promocional: R$' + getDecimal(produto.tabela.produto.promocao)
             }
             
             if(override){
-                $('#m_preco').val(produto.tabela.produto.preco)
+                $('#m_preco').val(getDecimal(produto.tabela.produto.preco))
             }
         }
 
@@ -496,7 +496,7 @@ function getProdutos() {
             fracionavel: this.childNodes[4].innerText,
             tabela: {
                 produto: {
-                    preco: this.childNodes[3].innerText,
+                    preco: DecimalToFloat(this.childNodes[3].innerText),
                     preco_minimo: 0,
                     promocional_marcado: 'N',
                     promocao: 0
@@ -660,7 +660,6 @@ function TotalGeral(){
     let total_servicos = $('#total_servico').val().replace('.','').replace(',','.') - $('#desconto_servico').val().replace('.','').replace(',','.')
 
     let adic_financeiro = $('#adic_financeiro').val().replace('.','').replace(',','.')
-
 
     $('#total_geral').val(
         getDecimal(
@@ -1489,14 +1488,15 @@ function GetFormaPagamento() {
     $('#datatable-forma_pagamento').DataTable().destroy();
     dtFormaPagamento(true, "#datatable-forma_pagamento");
     
-    $('#datatable-forma_pagamento tbody').on('click', 'tr', function () {
-        $("#forma_pagamento_id").val(this.childNodes[0].innerText);
-        $("#forma_pagamento").text(this.childNodes[1].innerText);
-        $( "#modal-forma_pagamento" ).modal( "hide" );
-
-        SetParcelas()
-    });
+    
 }
+$('#datatable-forma_pagamento tbody').on('click', 'tr', function () {
+    $("#forma_pagamento_id").val(this.childNodes[0].innerText);
+    $("#forma_pagamento").text(this.childNodes[1].innerText);
+    $( "#modal-forma_pagamento" ).modal( "hide" );
+
+    SetParcelas()
+});
 
 function IndicadorPresenca(){
     if($('#indicador_presenca').val() >= 2){
@@ -1581,7 +1581,7 @@ function PrazoParcela(data, id){
 }
 
 async function ParcelasEventos(){
-    let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val() })
+    let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val(), cliente: $('#cliente_id').val() })
     
     if(tipo_recebimento != null){
         let parcelas = $('.parcelas_seq')
