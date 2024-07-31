@@ -27,6 +27,11 @@
             .parametro_campo {
                 display: none;
             }
+            .modal {
+                max-width: 300px;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
         </style>
 
         <div class="content-header">
@@ -258,112 +263,28 @@
                                                 <button type="button" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown">
                                                     Compras anteriores
                                                 </button>
-                                                <div class="dropdown-menu">
+                                                <!-- <div class="dropdown-menu">
                                                     <button type="button" class="dropdown-item" id="produtosComprasCliente">Cliente</button>
                                                     <button type="button" class="dropdown-item" id="produtosComprasRede">Rede</button>
-                                                </div>
+                                                </div> -->
                                             </div>
                                         </div>
-                                        <div class="card-body table-responsive">
-                                            <table class="table table-sm table-bordered table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th></th>
-                                                        <th>Sequência</th>
-                                                        <th>Código</th>
-                                                        <th>Descrição</th>
-                                                        <th>Quant.</th>
-                                                        <th>Unid.</th>
-                                                        <th>Val. Unit.</th>
-                                                        <th>% de desc.</th>
-                                                        <th>Desconto</th>
-                                                        <th>Total</th>
-                                                        <th></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="datatable-produtos">
-                                                    <?php 
-                                                        $total_desconto = 0;
-                                                        $total = 0;
-                                                        if(isset($venda->produtos)){ 
-                                                            foreach($venda->produtos as $produto){
-                                                                ?>
-                                                            <tr class="produto_tr" id="<?=$produto->produto->codigo?>">
-                                                            <td width="60px">
-                                                                <img class="produto_img" src="<?=$baseURI?>/produto/foto/<?=$produto->codigo?>" width="100%">
-                                                            </td>
-                                                            <td class="produto_sequencia"><?=$produto->sequencia?></td>
-                                                            <td>
-                                                                <input type='hidden' class='produtos_id' value="<?=$produto->produto->codigo?>">
-                                                                <input type='hidden' class='produtos_seq' value="<?=$produto->sequencia?>">
-                                                                <!-- <input type='hidden' class='produtos_qtd' value="<?=$produto->quantidade?>">
-                                                                <input type='hidden' class='produtos_preco' value="<?=$produto->unitario?>">
-                                                                <input type='hidden' class='produtos_p_desc' value="">
-                                                                <input type='hidden' class='produtos_desc' value="<?=$produto->desconto?>">
-                                                                <input type='hidden' class='produtos_total' value="<?=$produto->total_liq?>"> -->
-                                                                <span class='produto_span'><?=$produto->codigo?></span>
-                                                            </td>
-                                                            <td><?=$produto->produto->codigo?> / <?=$produto->produto->descricao?></td>
-                                                            <td><span class="produtos_qtd"><?=number_format($produto->quantidade, isset($venda->filial)?$venda->filial->decimal_prod_qtde_vendas:2,",",".")?></span></td>
-                                                            <td><?=$produto->unidade?></td>
-                                                            <td><span class="produtos_preco"><?=number_format($produto->unitario, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?></span></td>
-                                                            <td><span class="produtos_p_desc"></span></td>
-                                                            <td>
-                                                                <span class="produtos_desc">
-                                                                <?php
-                                                                $total_desconto += $produto->desconto;
-                                                                echo number_format($produto->desconto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".");
-                                                                ?>
-                                                                </span>
-                                                            </td>
-                                                            <td>
-                                                                <span class="produtos_total">
-                                                                <?php
-                                                                $total += $produto->total_liq*$produto->quantidade;
-                                                                echo number_format($produto->total_liq, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".");
-                                                                ?>
-                                                                </span>
-                                                            </td>
-                                                            <td>
-                                                                <div class="btn-group">
-                                                                    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                                                                        <span class="sr-only">Toggle Dropdown</span>
-                                                                    </button>
-                                                                    <div class="dropdown-menu" role="menu">
-                                                                        <a class="dropdown-item editar_produto text-primary" href="javascript:void(0)" id="editar_produto_<?=$produto->produto->codigo?>">Editar</a>
-                                                                        <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_<?=$produto->produto->codigo?>">Excluir</a>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    <?php }} ?>
-                                                </tbody>
-                                                <tfoot>
-                                                    <tr>
-                                                        <td colspan="8" class="text-right">TOTAL:</td>
-                                                        <td>
-                                                            <span id="produtos_desc">
-                                                                <?=number_format($total_desconto, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?>
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <span id="produtos_total">
-                                                                <?=number_format($total, isset($venda->filial)?$venda->filial->decimal_prod_unit_vendas:2,",",".")?>
-                                                            </span>
-                                                        </td>
-                                                        <td></td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table> 
+                                        <div class="card-body">
+                                            <ul class="list-group" id="lista-produtos"></ul>
+
+                                            <div id="total_produtos_div" style="display:none">
+                                                <label>Total:</label>
+                                                <span id="total_produtos_lista">R$ 0,00</span>
+                                            </div>
 
                                             <div class="btn-group mt-2">
                                                 <button type="button" id="btnModalProduto" class="btn btn-s btn-default">
                                                     <i class="fas fa-plus"></i> produto
                                                 </button>
 
-                                                <button type="button" id="btnModalPadronizado" class="btn btn-s btn-default">
+                                                <!-- <button type="button" id="btnModalPadronizado" class="btn btn-s btn-default">
                                                     <i class="fas fa-plus"></i> padronizado
-                                                </button>
+                                                </button> -->
                                             </div>
 
                                         </div>
@@ -982,16 +903,6 @@
                                                         </div>
 
                                                         <ul class="list-group" id="tb_parcelas">
-                                                            <!-- <li class="list-group-item">
-                                                                <b>Parcela:</b> <span></span><br>
-                                                                <b>Valor:</b> <span></span><br>
-                                                                <b>Vencimento:</b> <span></span><br>
-                                                                <b>Dia:</b> <span></span><br>
-                                                                <b>Prazo:</b> <span></span><br>
-                                                                <b>Tipo de recebimento:</b> <span></span><br>
-                                                            </li> -->
-                                                        
-
                                                             <?php
                                                             if(isset($venda) && count($venda->parcelas) > 0){
                                                                 $semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -1212,7 +1123,7 @@
 
 <!-- Produto -->
 <div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Produto</h5>
@@ -1247,11 +1158,12 @@
                 <div class="row">
                     <div class="col-sm-4">
                         <div class="form-group has-error">
+                            <input type="hidden" id="produto_id">
                             <label for="m_produto">Produto</label>
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div class="input-group">
-                                        <input type="text" id="produto_id" class="form-control">
+                                        <span class="form-control span_input" id="produto"></span>
                                         <div class="input-group-append">
                                             <button type="button" id="produto_btn" class="btn btn-default">
                                                 <i class="fa fa-search"></i>
@@ -1333,6 +1245,28 @@
             <div class="modal-footer">
                 <input type="hidden" id="position">
                 <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Produtos -->
+<div class="modal fade" id="modal-addProduto" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Produtos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group" id="lista-addProduto">
+                    <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
+                </ul>
+            </div>
+            <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>
@@ -1887,21 +1821,9 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-marketplace" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Razão social</th>
-                            <th>Nome fantasía</th>
-                            <th>Tipo</th>
-                            <th>Para o consumo</th>
-                            <th>Contribuinte</th>
-                            <th>Ativo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
+                <ul class="list-group" id="lista-marketplace">
+                    <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
@@ -1921,21 +1843,9 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-inter_pagamento" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Razão social</th>
-                            <th>Nome fantasía</th>
-                            <th>Tipo</th>
-                            <th>Para o consumo</th>
-                            <th>Contribuinte</th>
-                            <th>Ativo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
+                <ul class="list-group" id="lista-inter_pagamento">
+                    <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
@@ -1955,17 +1865,9 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-transportadora" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Razão social</th>
-                            <th>Nome fantasía</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
+                <ul class="list-group" id="lista-transportadora">
+                    <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
@@ -1985,52 +1887,9 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-forma_pagamento" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Descrição</th>
-                            <th>Prazo médio</th>
-                            <th>Acréscimo</th>
-                            <th>Desconto</th>
-                            <th>Desc. máximo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Add Produtos -->
-<div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Produtos</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <table id="datatable-add_product" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Cód.</th>
-                            <th>Descrição</th>
-                            <th>Grade</th>
-                            <th>Preço</th>
-                            <th>Fracionável</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
+                <ul class="list-group" id="lista-forma_pagamento">
+                    <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>

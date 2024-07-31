@@ -7,6 +7,7 @@ class Sales extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
     protected $curl;
 
     public function __construct() {
@@ -76,7 +77,7 @@ class Sales extends BaseController
 
     public function budget(){
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
-        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+        //$this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
 
         if(session()->get('mobile'))
             $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';

@@ -1,4 +1,4 @@
-import { Impostos } from "./sales_modules/impostos.js"
+import { GetImpostos, Impostos } from "./sales_modules/impostos.js"
 import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js"
 import { GetClienteMobile } from "./sales_modules/cliente.js"
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js"
@@ -6,7 +6,13 @@ import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js"
 import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js"
 import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js"
 import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js"
+import { GetAddProdutoMobile, ModalProduto, CalculaValoresProdutos, ProdutoSalvar, ProdutoRemover, ProdutoTotais } from "./sales_modules/produto.js"
+import { GetMarketplace } from "./sales_modules/marketplace.js"
+import { GetInterPagamento } from "./sales_modules/inter_pagamento.js"
+import { GetTransportadora } from "./sales_modules/transportadora.js"
+import { GetFormaPagamento } from "./sales_modules/forma_pagamento.js"
 import { api_get } from "../helpers/api/get.js";
+
 
 function GetSerie() {
     if($('#filial_id').val() != ''){
@@ -34,6 +40,53 @@ function GetParametros(){
             localStorage.setItem('desconto_maximo', 100)
         }
     })
+}
+
+async function ModalProdutoSalvar(){
+    let item = {
+        id: $('#produto_id').val(),
+        quantidade: $('#m_quantidade').val(),
+        preco: $('#m_preco').val(),
+        per_desc: $('#m_per_desc').val(),
+        desconto: $('#m_desconto').val(),
+        total: $('#m_total').val(),
+    }
+    
+    await ProdutoSalvar(item)
+                
+    ProdutoTotais()
+    // Impostos()
+    TotalGeral()
+    
+    if($('#position').val() != ''){
+        $('#modal-produto').modal('hide')
+    }else{
+        ModalProduto()
+    }
+}
+
+function TotalGeral(){
+    let ipi = $('#total_ipi').val().replace('.','').replace(',','.')
+    let frete_seguro = $('#frete_seguro').val().replace('.','').replace(',','.')
+    let outras_despesas = $('#outras_despesas').val().replace('.','').replace(',','.')
+
+    let total_produtos = $('#total_produtos').val().replace('.','').replace(',','.') - $('#desconto_produto').val().replace('.','').replace(',','.')
+    let total_servicos = $('#total_servico').val().replace('.','').replace(',','.') - $('#desconto_servico').val().replace('.','').replace(',','.')
+
+    let adic_financeiro = $('#adic_financeiro').val().replace('.','').replace(',','.')
+
+    $('#total_geral').val(
+        (
+            parseFloat(ipi) +
+            parseFloat(frete_seguro) + 
+            parseFloat(outras_despesas) + 
+            parseFloat(total_produtos) + 
+            parseFloat(total_servicos) + 
+            parseFloat(adic_financeiro)
+        ).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
+    )
+
+    //CalculaValorParcelas()
 }
 
 
@@ -74,7 +127,7 @@ $(document).ready(()=>{
     GetParametros()
 
     Impostos()
-    //ProdutoTotais(false)
+    ProdutoTotais()
     //ServicoTotais(false)
 
     Background()
@@ -103,6 +156,46 @@ $(document).ready(()=>{
     $('#tabela_ref').on('click',()=>{ GetTabelaPrecoMobile(true) })
     $('#m_tabela_btn').on('click',()=>{ GetTabelaPrecoMobile(true) })
 
+    $('#btnModalProduto').on('click',()=>{ ModalProduto() })
+    $('#btnProdutoAdd').on('click',()=>{ ModalProdutoSalvar() })
+    
+    $('#produto').on('click',()=>{ GetAddProdutoMobile() })
+    $('#produto_btn').on('click',()=>{ GetAddProdutoMobile() })
+
+    $('.modalProdutoInput').on('change',e=>{ CalculaValoresProdutos(e.currentTarget.id) })
+    
+    $('#lista-produtos').on('click', e=>{
+        if (e.target.nodeName == 'A') {
+            let strct = e.target.id.split('-')
+            switch (strct[0]) {
+                case 'editar_produto': ModalProduto(strct[1]); break;
+                case 'remover_produto': ProdutoRemover(strct[1]); break;
+                case 'impostos_produto': 
+                    GetImpostos(strct[1]);
+                    $('#modal-impostos').modal('show');
+                    break;
+            }
+        }
+    })
+
+    $('.decimalUnitVendas').on('change', ()=>{
+        TotalGeral();
+    })
+
+    
+    $('#intermediador_marketplace').on('click',()=>{ GetMarketplace() })
+    $('#intermediador_marketplace_btn').on('click',()=>{ GetMarketplace() })
+    
+    $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
+    $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
+    
+    $('#transportadora').on('click',()=>{ GetTransportadora() })
+    $('#transportadora_btn').on('click',()=>{ GetTransportadora() })
+    
+    $('#forma_pagamento').on('click',()=>{ GetFormaPagamento() })
+    $('#forma_pagamento_btn').on('click',()=>{ GetFormaPagamento() })
+
+    
     $('#salvar_btn').on('click',()=>{
         Salvar()
     })

@@ -2,7 +2,7 @@ import { api_post } from "../../helpers/api/post.js";
 import { getDecimal } from "./helper.js"
 
 async function GetImpostos(id = null){
-    try{
+    // try{
         let produtos = []
 
         for(let i = 0; i < $('.produtos_id').length; i++){
@@ -32,13 +32,14 @@ async function GetImpostos(id = null){
 
         if(pedido.filial_id && pedido.cliente_id && pedido.produtos.length > 0){
             let result = await api_post("/pedido/imposto", JSON.stringify(pedido))
+            console.log(result)
             return result
         }else{
             return null
         }
-    }catch(error){
-        throw new error
-    }
+    // }catch(error){
+    //     throw new error
+    // }
 }
 
 async function Impostos(){
