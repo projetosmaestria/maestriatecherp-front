@@ -39,14 +39,13 @@ async function GetEmpresaId(){
     })
 }
 
-function GetEmpresaMobile() {
-    $( "#modal-empresa" ).modal( "show" );
+function Lista() {
 
     var params_get = { 
         //offset: data.start, 
         //limit: data.length, 
         //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        //texto: data.search.value,
+        texto: $('#m_busca-empresas').val(),
         situacao: 'A'
     };
     
@@ -64,6 +63,16 @@ function GetEmpresaMobile() {
         })
         $('#lista-empresas').html(html)
     })
+
+}
+
+function GetEmpresaMobile() {
+    $( "#modal-empresa" ).modal( "show" );
+
+    Lista();
+    $('#m_busca-empresas').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-empresas').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

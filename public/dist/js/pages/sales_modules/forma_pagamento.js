@@ -27,14 +27,13 @@ function FormatarData(data){
     return [yyyy,mm,dd].join('-')
 }
 
-function GetFormaPagamento() {
-    $( "#modal-forma_pagamento" ).modal( "show" );
-
+function Lista(){
     var params_get = { 
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        // texto : data.search.value
+        // texto : data.search.value,
+        texto: $('#m_busca-forma_pagamento').val()
     }
 
     api_get('/forma_pagamento/', params_get).then(response => {
@@ -52,6 +51,15 @@ function GetFormaPagamento() {
 
         $('#lista-forma_pagamento').html(html)
     })
+}
+
+function GetFormaPagamento() {
+    $( "#modal-forma_pagamento" ).modal( "show" );
+
+    Lista();
+    $('#m_busca-forma_pagamento').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-forma_pagamento').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

@@ -1,17 +1,16 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 
-
-function GetInterPagamento() {
-    $( "#modal-inter_pagamento" ).modal( "show" );
-
+function Lista() {
+    
     var params_get = { 
         // vendedor: $('#vendedor_id').val(),
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
         // texto : data.search.value
-        ativo: 'S'
+        ativo: 'S',
+        texto: $('#m_busca-inter_pagamento').val()
     }
 
     api_get('/fornecedor/', params_get).then(response => {
@@ -29,6 +28,16 @@ function GetInterPagamento() {
 
         $('#lista-inter_pagamento').html(html)
     })
+
+}
+
+function GetInterPagamento() {
+    $( "#modal-inter_pagamento" ).modal( "show" );
+
+    Lista();
+    $('#m_busca-inter_pagamento').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-inter_pagamento').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

@@ -1,12 +1,12 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 
-function GetTabelaPrecoMobile(prod = false) {
-    $( "#modal-tabela_precos" ).modal( "show" );
+function Lista() {
     let params = {
         cliente: $('#cliente_id').val(),
         vendedor: $('#vendedor_id').val(),
-        ativo: 'S'
+        ativo: 'S',
+        texto: $('#m_busca-tabela_precos').val()
     }
 
     api_get('/tabela_precos/', params).then(response => {
@@ -19,6 +19,15 @@ function GetTabelaPrecoMobile(prod = false) {
         })
         $('#lista-tabela_precos').html(html)
     })
+}
+
+function GetTabelaPrecoMobile(prod = false) {
+    $( "#modal-tabela_precos" ).modal( "show" );
+    
+    Lista();
+    $('#m_busca-tabela_precos').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-tabela_precos').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

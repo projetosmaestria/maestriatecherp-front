@@ -28,19 +28,17 @@ function GetVendedorId(){
     })
 }
 
-function GetVendedorMobile() {
-    $( "#modal-vendedor" ).modal( "show" );
+function ListaVendedores(){
 
     var params_get = { 
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        // texto: data.search.value,
+        texto: $('#m_busca-vendedores').val(),
         ativo: 'S'
     };
 
     api_get('/colaborador/', params_get).then(response => {
-        console.log(response)
         let html = ''
         response.data.map(r=>{
             html += '<li class="list-group-item">'
@@ -55,6 +53,17 @@ function GetVendedorMobile() {
         })
         $('#lista-vendedores').html(html)
     })
+
+}
+
+function GetVendedorMobile() {
+    $( "#modal-vendedor" ).modal( "show" );
+
+    ListaVendedores()
+
+    $('#m_busca-vendedores').on('keyup', ()=>{
+        ListaVendedores();
+    });
 
     $('#lista-vendedores').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

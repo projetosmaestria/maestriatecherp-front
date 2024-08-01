@@ -17,16 +17,13 @@ function GetProdutoId(){
     })
 }
 
-function GetAddProdutoMobile() {
-    $( "#modal-addProduto .modal-title" ).html( "Produto" );
-    $( "#modal-addProduto" ).modal( "show" );
-
+function Lista() {
     var params_get = { 
         tabela: $('#tabela_id').val(),
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        // texto : data.search.value
+        texto: $('#m_busca-addProduto').val()
     }
 
     api_get('/produto/', params_get).then(response => {
@@ -48,6 +45,16 @@ function GetAddProdutoMobile() {
         })
         $('#lista-addProduto').html(html)
     })
+}
+
+function GetAddProdutoMobile() {
+    $( "#modal-addProduto .modal-title" ).html( "Produto" );
+    $( "#modal-addProduto" ).modal( "show" );
+
+    Lista();
+    $('#m_busca-addProduto').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-addProduto').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)
@@ -98,6 +105,7 @@ function ModalProduto(id = null){
         $('#produto_ref').text('')
         $('#preco_ref').text('')
         $('#produto_id').val('')
+        $('#produto').text('')
         //$('#m_quantidade').val(parseFloat(1).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
         $('#m_quantidade').val(1)
         $('#m_preco').val(0)
@@ -246,6 +254,53 @@ function ProdutoTotais(){
     }
 }
 
+async function ModalProdutoSalvar(){
+    let item = {
+        id: $('#produto_id').val(),
+        quantidade: $('#m_quantidade').val(),
+        preco: $('#m_preco').val(),
+        per_desc: $('#m_per_desc').val(),
+        desconto: $('#m_desconto').val(),
+        total: $('#m_total').val(),
+    }
+    
+    await ProdutoSalvar(item)
+                
+    ProdutoTotais()
+    // Impostos()
+    // TotalGeral()
+    
+    if($('#position').val() != ''){
+        $('#modal-produto').modal('hide')
+    }else{
+        ModalProduto()
+    }
+}
+
+function TotalGeral(){
+    let ipi = $('#total_ipi').val().replace('.','').replace(',','.')
+    let frete_seguro = $('#frete_seguro').val().replace('.','').replace(',','.')
+    let outras_despesas = $('#outras_despesas').val().replace('.','').replace(',','.')
+
+    let total_produtos = $('#total_produtos').val().replace('.','').replace(',','.') - $('#desconto_produto').val().replace('.','').replace(',','.')
+    let total_servicos = $('#total_servico').val().replace('.','').replace(',','.') - $('#desconto_servico').val().replace('.','').replace(',','.')
+
+    let adic_financeiro = $('#adic_financeiro').val().replace('.','').replace(',','.')
+
+    $('#total_geral').val(
+        (
+            parseFloat(ipi) +
+            parseFloat(frete_seguro) + 
+            parseFloat(outras_despesas) + 
+            parseFloat(total_produtos) + 
+            parseFloat(total_servicos) + 
+            parseFloat(adic_financeiro)
+        ).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
+    )
+
+    //CalculaValorParcelas()
+}
+
 export {
     GetProdutoId,
     GetAddProdutoMobile,
@@ -253,5 +308,7 @@ export {
     ProdutoSalvar,
     CalculaValoresProdutos,
     ProdutoRemover,
-    ProdutoTotais
+    ProdutoTotais,
+    ModalProdutoSalvar,
+    TotalGeral
 }

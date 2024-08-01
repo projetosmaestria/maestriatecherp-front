@@ -17,16 +17,13 @@ function GetSetorEstoqueId(){
     })
 }
 
-function GetSetorEstoqueMobile() {
-    $( "#modal-setEstoque .modal-title" ).html( "Setor Estoque" );
-    $( "#modal-setEstoque" ).modal( "show" );
-
+function Lista(){
     var params_get = { 
         vendedor: $('#vendedor_id').val(),
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        // texto : data.search.value
+        texto : $('#m_busca-setor_estoque').val()
     }
 
     api_get('/setor/', params_get).then(response => {
@@ -39,6 +36,17 @@ function GetSetorEstoqueMobile() {
         })
         $('#lista-setor_estoque').html(html)
     })
+
+}
+
+function GetSetorEstoqueMobile() {
+    $( "#modal-setEstoque .modal-title" ).html( "Setor Estoque" );
+    $( "#modal-setEstoque" ).modal( "show" );
+
+    Lista();
+    $('#m_busca-setor_estoque').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-setor_estoque').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

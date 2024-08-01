@@ -17,10 +17,10 @@ function GetTipoPedidoId(){
     })
 }
 
-function GetTipoPedidoMobile() {
-    $( "#modal-tipo_pedido" ).modal( "show" );
+function Lista() {
     var params_get = { 
-        ativo: '1'
+        ativo: '1',
+        texto: $('#m_busca-tipo_pedido').val()
     };
 
     api_get('/tipo_pedido/', params_get).then(response => {
@@ -33,6 +33,15 @@ function GetTipoPedidoMobile() {
         })
         $('#lista-tipo_pedido').html(html)
     })
+}
+
+function GetTipoPedidoMobile() {
+    $( "#modal-tipo_pedido" ).modal( "show" );
+    
+    Lista();
+    $('#m_busca-tipo_pedido').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-tipo_pedido').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

@@ -17,10 +17,10 @@ function GetCentroCustoId(){
     })
 }
 
-function GetCentroCustoMobile() {
-    $( "#modal-centro_custo" ).modal( "show" );
+function Lista() {
     var params_get = { 
-        ativo: 'S'
+        ativo: 'S',
+        texto: $('#m_busca-centro_custo').val()
     };
 
     api_get('/centro_custo/', params_get).then(response => {
@@ -33,6 +33,15 @@ function GetCentroCustoMobile() {
         })
         $('#lista-centro_custo').html(html)
     })
+}
+
+function GetCentroCustoMobile() {
+    $( "#modal-centro_custo" ).modal( "show" );
+    
+    Lista();
+    $('#m_busca-centro_custo').on('keyup', ()=>{
+        Lista();
+    });
 
     $('#lista-centro_custo').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)

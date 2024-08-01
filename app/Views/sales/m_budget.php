@@ -996,6 +996,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-empresas" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+                
                 <ul class="list-group" id="lista-empresas">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1018,6 +1022,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-clientes" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+                
                 <ul class="list-group" id="lista-clientes">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1040,6 +1048,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-vendedores" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+                
                 <ul class="list-group" id="lista-vendedores">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1066,6 +1078,10 @@
                     </button>
                 </div>
                 <div class="modal-body">
+                    <div class="mb-2">
+                        <input type="text" id="m_busca-setor_estoque" class="form-control form-control-sm" placeholder="Buscar">
+                    </div>
+                
                     <ul class="list-group" id="lista-setor_estoque">
                         <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                     </ul>
@@ -1088,6 +1104,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-centro_custo" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-centro_custo">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1110,6 +1130,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-tipo_pedido" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-tipo_pedido">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1262,6 +1286,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-addProduto" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-addProduto">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1799,6 +1827,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-tabela_precos" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-tabela_precos">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1821,6 +1853,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-marketplace" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-marketplace">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1843,6 +1879,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-inter_pagamento" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-inter_pagamento">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1865,6 +1905,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-transportadora" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-transportadora">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>
@@ -1887,6 +1931,10 @@
                 </button>
             </div>
             <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-forma_pagamento" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
                 <ul class="list-group" id="lista-forma_pagamento">
                     <li class="list-group-item"><div class="spinner-border spinner-border-sm"></div></li>
                 </ul>

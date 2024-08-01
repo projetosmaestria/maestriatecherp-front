@@ -93,14 +93,12 @@ function GetClienteId(){
     })
 }
 
-function GetClienteMobile() {
-    $("#modal-cliente").modal( "show" );
-    
+function ListaClientes(){
     var params_get = { 
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        // texto: data.search.value,
+        texto: $('#m_busca-clientes').val(),
         ativo: 'S'
     };
 
@@ -119,6 +117,16 @@ function GetClienteMobile() {
         })
         $('#lista-clientes').html(html)
     })
+}
+
+function GetClienteMobile() {
+    $("#modal-cliente").modal( "show" );
+    
+    ListaClientes();
+
+    $('#m_busca-clientes').on('keyup', ()=>{
+        ListaClientes();
+    });
 
     $('#lista-clientes').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)
