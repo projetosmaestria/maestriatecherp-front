@@ -881,6 +881,60 @@ async function Salvar(situacao = "EA"){
     }
 }
 
+async function EnviarDetalhesCliente() {
+    if ($('#cliente_id').val() != '')
+    {
+        api_get(
+            '/cliente/'+$('#cliente_id').val(), 
+            { ativo: 'S' }
+        ).then(response => {
+            Swal.fire({
+                title: "Enviar detalhes do pedido ao e-mail do cliente",
+                input: "text",
+                inputValue: response.email,
+                showCancelButton: true,
+                confirmButtonText: "Enviar",
+                confirmButtonColor: "#28a745",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    api_post(
+                        '/pedido/enviar_email', 
+                        JSON.stringify({
+                            codigo: $('#cliente_id').val(),
+                            email: result.value
+                        })
+                    ).then(response => {
+                        console.log('response', response)
+                        if (response.status)
+                        {
+                            Swal.fire({
+                                title: "E-mail enviado com sucesso",
+                                confirmButtonColor: "#28a745",
+                                icon: 'success'
+                            });
+                        }
+                        else
+                        {
+                            Swal.fire({
+                                title: response.mensagem,
+                                confirmButtonColor: "#dc3545",
+                                icon: 'error'
+                            });
+                        }
+                    });
+                }
+            });
+        })
+    }
+    else
+    {
+        Swal.fire({
+            title: "Selecione o cliente",
+            confirmButtonColor: "#dc3545",
+            icon: 'error'
+        });
+    }
+}
 
 $(document).ready(function() {
     $('#filial_id').on('blur', ()=>{ GetEmpresaId() })
@@ -1090,6 +1144,11 @@ $(document).ready(function() {
         $("#iColParcelas").html('<i class="fas fa-angle-up"></i>');
     });
 
+
+    $('#btnEnviarDetalhes').on('click', ()=>{
+        EnviarDetalhesCliente()
+    })
+    
 
     $('#salvar_btn').on('click',()=>{
         Salvar()

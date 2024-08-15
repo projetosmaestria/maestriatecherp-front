@@ -54,7 +54,11 @@
                     <div class="col-md-12">
                         <div class="card card-default">
                             <div class="card-header">
-                                <h3 class="card-title"><?= (!isset($venda)) ? 'Criando Novo Orçamento' : 'Editando Orçamento id '.$venda->codigo ?></h3>
+                                <h2 class="card-title"><?= (!isset($venda)) ? 'Criando Novo Orçamento' : 'Editando Orçamento id '.$venda->codigo ?></h2>
+
+                                <div class="text-right">
+                                    <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao cliente</button>
+                                </div>
                             </div>
                             
                             <div class="card-body">

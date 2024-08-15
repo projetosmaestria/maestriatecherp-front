@@ -869,7 +869,7 @@
                     <div class="card card-default">
                         <div class="card-body">
                             <div class="owl-carousel owl-theme">
-                            <?php 
+                            <?php /*
                                 foreach($produtos->items as $produto){ 
                                     $url = "https://loja.chavenco.com.br/";
                                     foreach($produto->custom_attributes as $attr){
@@ -883,7 +883,7 @@
                                         <div class="listaProdutosItemTitulo"><a href="<?=$url?>" target="_blank"><?=$produto->name?></a></div>
                                         <div class="listaProdutosItemPreco"><a href="<?=$url?>" target="_blank">R$ <?=$produto->price?></a></div>
                                     </div>
-                                <?php } ?>
+                                <?php }*/ ?>
                             </div>
 
                         </div>

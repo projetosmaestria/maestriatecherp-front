@@ -218,8 +218,9 @@ class Sales extends BaseController
         $reason = $response->getReason(); // OK
         $venda = $response->getBody();
 
-        $response = $client->request('GET', 'chavenco/destaques');
-        $produtos = $response->getBody();
+        // $response = $client->request('GET', 'chavenco/destaques');
+        // $produtos = $response->getBody();
+        $produtos = "";
 
         $venda = json_decode($venda);
         
