@@ -8,6 +8,8 @@ class Providers extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
 
     public function __construct() {
         $this->styles = [
@@ -43,6 +45,9 @@ class Providers extends BaseController
             'scripts' => $this->scripts,
             'scripts_m' => $this->scripts_m
         ];
+
+        helper(['url', 'Form', 'Curl', 'Params']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
     public function index() {
@@ -66,6 +71,16 @@ class Providers extends BaseController
     }
 
     public function edit($id) {
+        $params = [];
+        
+        $client = $this->curl;
+        $response = $client->request('GET', 'fornecedor/'.$id, ['form_params' => $params]);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+        
+        $body = json_decode($body);
+        $this->context['fornecedor'] = $body;
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/general/providers/edit.js';
         $this->context['scripts'] = $this->scripts;

@@ -22,8 +22,9 @@ $(function () {
     $("input[name=inscricao]").val(response.inscricao);
     $("input[name=cod_cidade_ibge]").val(response.cod_cidade_ibge);
     $("input[name=telefone]").val(response.telefone);
+    $("input[name=email]").val(response.email);
     $("input[name=cep]").val(response.cep);
-    $("input[name=endereco]").val(response.endereco);
+    $("input[name=logradouro]").val(response.endereco);
     $("input[name=numero]").val(response.numero);
     $("input[name=bairro]").val(response.bairro);
     $("input[name=complemento]").val(response.complemento);

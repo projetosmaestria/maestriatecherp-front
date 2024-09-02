@@ -1,70 +1,85 @@
 function findLocation(cep){
-  cep = cep.replace('-', '');
+    cep = cep.replace('-', '');
 
-  $.ajax({
-    url: 'https://viacep.com.br/ws/'+cep+'/json/',
-    method: 'get',
-    dataType: 'json',
-    success: function (result) {
-      $('#logradouro').val(result.logradouro);
-      $('#endereco').val(result.logradouro);
-      $('#bairro').val(result.bairro);
-      $('#complemento').val(result.complemento);
-      $('#cidade').val(result.localidade);
-      $('#estado').val(result.uf);
-    },
-    error: function (result) {
-      console.log('Erro',result);
-    }
-  });
+    $.ajax({
+        url: 'https://viacep.com.br/ws/'+cep+'/json/',
+        method: 'get',
+        dataType: 'json',
+        success: function (result) {
+            $('#logradouro').val(result.logradouro);
+            $('#endereco').val(result.logradouro);
+            $('#bairro').val(result.bairro);
+            $('#complemento').val(result.complemento);
+            $('#cidade').val(result.localidade);
+            $('#estado').val(result.uf);
+        },
+        error: function (result) {
+            console.log('Erro',result);
+        }
+    });
 }
 
 $(document).ready(function() {
-  try{
-    $('[data-mask]').inputmask();
+    try{
+        $('[data-mask]').inputmask();
 
-    $('input[type="text"][name="doc"]').inputmask("99.999.999-99");
-
-    $('input[type="radio"][name="tipo"]').change(function(e) {
-      var value = $(this).val();
-      if(value == "F")
         $('input[type="text"][name="doc"]').inputmask("99.999.999-99");
-      else
-        $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
-    });
-  }catch{}
+
+        $('input[type="radio"][name="tipo"]').change(function(e) {
+            var value = $(this).val();
+            if(value == "F")
+                $('input[type="text"][name="doc"]').inputmask("99.999.999-99");
+            else
+              $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
+        });
+    }catch{}
 });
 
 function findCNPJ(cnpj){
-  cnpj = cnpj.replaca('-', '');
+    cnpj = cnpj.replaca('-', '');
 
-  $.ajax({
-    url: 'https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp',
-    method: 'get',
-    dataType: 'json',
+    $.ajax({
+        url: 'https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp',
+        method: 'get',
+        dataType: 'json',
 
-  })
+    })
 }
 
 function checkCNPJ(cnpj) {
-  cnpj = cnpj.replace('-', '/', '');
+    cnpj = cnpj.replace('-', '/', '');
 
-  $.ajax ({
-    url: 'https://publica.cnpj.ws/cnpj/'+ cnpj.replace(/[^0-9]/g, ''),
-    method: 'get', 
-    datatype: 'json',
-    success: function (result) {
-      $('#razao_social').val(result.razao_social);
-      $('#nome_fantasia').val(result.estabelecimento.nome_fantasia);
-      // $('#cnpj').val(result.cnpj);
-      $('#inscricao').val(result.estabelecimento.inscricoes_estaduais[0].inscricao_estadual);
-      $('#telefone').val(result.estabelecimento.telefone1);
-      $('#cep').val(result.estabelecimento.cep);
-    },
-    error: function (result) {
-      console.log('Erro',result);
-    }
-  })
+    $.ajax ({
+        url: 'https://publica.cnpj.ws/cnpj/'+ cnpj.replace(/[^0-9]/g, ''),
+        method: 'get', 
+        datatype: 'json',
+        success: function (result) {
+            $('#razao_social').val(result.razao_social);
+            if(result.estabelecimento.nome_fantasia)
+                $('#nome_fantasia').val(result.estabelecimento.nome_fantasia);
+            else
+                $('#nome_fantasia').val(result.razao_social);
+            
+            if (result.estabelecimento.inscricoes_estaduais.length > 0)
+                $('#inscricao').val(result.estabelecimento.inscricoes_estaduais[0].inscricao_estadual);
+            else
+                $('#inscricao').val('0')
+
+            $('#telefone').val(result.estabelecimento.ddd1 + result.estabelecimento.telefone1);
+            $('#email').val(result.estabelecimento.email);
+            $('#cep').val(result.estabelecimento.cep);
+            $('#logradouro').val(result.estabelecimento.logradouro);
+            $('#numero').val(result.estabelecimento.numero);
+            $('#complemento').val(result.estabelecimento.complemento);
+            $('#bairro').val(result.estabelecimento.bairro);
+            $('#cidade').val(result.estabelecimento.cidade.nome);
+            $('#cod_cidade_ibge').val(result.estabelecimento.cidade.ibge_id);
+            $('#estado').val(result.estabelecimento.estado.nome);
+        },
+        error: function (result) {
+          console.log('Erro',result);
+        }
+    })
 }
 
 function combinations (arr, n) {
