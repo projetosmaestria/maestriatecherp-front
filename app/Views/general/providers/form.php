@@ -1,6 +1,11 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<style>
+    span.form-control {
+        display: table;
+    }
+</style>
     <div class="content-header">
         <div class="container-fluid">
             <div class="row mb-2">
@@ -31,9 +36,10 @@
                                     <li class="nav-item"><a class="nav-link" href="#tab_2" data-toggle="tab">Endereços</a></li>
                                     <li class="nav-item"><a class="nav-link" href="#tab_3" data-toggle="tab">Outros Dados</a></li>
                                     <li class="nav-item"><a class="nav-link" href="#tab_4" data-toggle="tab">Bancárias</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">Anexos</a></li>
+                                    
+                                    <!-- <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">Anexos</a></li> -->
                                     <li class="nav-item"><a class="nav-link" href="#tab_6" data-toggle="tab">CT-e</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Integrações</a></li>
+                                    <!-- <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Integrações</a></li> -->
                                 </ul>
                         </div>
                         <?php if($method == "create" || $method == "edit"): ?>
@@ -42,6 +48,7 @@
                         <?php if($method == "view" || $method == "edit"): ?>
                             <input type="hidden" name="id" id="id" value="<?= $id ?>">
                         <?php endif ?>
+
                             <div class="card-body">
                                 <div class="tab-content">
                                     <div class="tab-pane active" id="tab_1">
@@ -109,7 +116,7 @@
                                         <div class="row">
                                             <div class="col-sm-4">
                                                 <label for="cnpj">C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
-                                                        <input type="text" class="form-control" id="cnpj" name="cnpj" value="" onblur="checkCNPJ(this.value)" required data-inputmask='"mask": "99.999.999/9999-99"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                <input type="text" class="form-control" id="cnpj" name="cnpj" value="" onblur="checkCNPJ(this.value)" required data-inputmask='"mask": "99.999.999/9999-99"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group">
@@ -146,7 +153,6 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        
                                     </div>
 
                                     <div class="tab-pane" id="tab_2">
@@ -221,13 +227,13 @@
                                                     </select>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-2">
+                                            <div class="col-sm-3">
                                                 <div class="form-group">
-                                                    <label for="cod_cidade_ibge">Código IBGE <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="cod_cidade_ibge" name="cod_cidade_ibge" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                    <label for="cod_cidade_ibge">Código IBGE do município <span class="text-danger font-weight-bold">*</span></label>
+                                                    <input type="text" class="form-control" id="cod_cidade_ibge" name="cod_cidade_ibge" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div> 
                                         <div class="row">
                                             <div class="col-sm-8">
                                                 <div class="form-group">
@@ -235,54 +241,297 @@
                                                     <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 </div>
                                             </div>
-                                        </div> 
+                                        </div>
                                     </div>
 
                                     <div class="tab-pane" id="tab_3">
-                                    
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="cnae">Atividade <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="cnae" name="cnae">
+                                                        <span id="cnae-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="cnae-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="cliente_copia_id">Cliente de origem <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="cliente_copia_id" name="cliente_copia_id">
+                                                        <span id="cliente_copia-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="cliente_copia-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="transportadora_id">Transportadora <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="transportadora_id" name="transportadora_id">
+                                                        <span id="transportadora-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="transportadora-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="rede_grupo_id">Rede/Grupo <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="rede_grupo_id" name="rede_grupo_id">
+                                                        <span id="rede_grupo-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="rede_grupo-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="centro_custo_id">Conta financeira <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="centro_custo_id" name="centro_custo_id">
+                                                        <span id="centro_custo-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="centro_custo-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="depart_id">Centro de custo <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="depart_id" name="depart_id">
+                                                        <span id="depart-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="depart-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="projeto_id">Projeto <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="projeto_id" name="projeto_id">
+                                                        <span id="projeto-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="projeto-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="atividade_id">Atividade <span class="text-danger font-weight-bold"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="hidden" id="atividade_id" name="atividade_id">
+                                                        <span id="atividade-texto" class="form-control"></span>
+                                                        <div class="input-group-append">
+                                                            <button type="button" id="atividade-buscar" class="btn btn-default">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="observacoes">Observações <span class="text-danger font-weight-bold"></span></label>
+                                            <textarea id="observacoes" name="observacoes" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="observacoes2">Observações 2 <span class="text-danger font-weight-bold"></span></label>
+                                            <textarea id="observacoes2" name="observacoes2" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
+                                        </div>
 
+                                        <div class="card">
+                                            <div class="card-header">
+                                                Compra automática
+                                            </div> 
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label for="email_compra_automatica">E-Mail <span class="text-danger font-weight-bold"></span></label>
+                                                            <input type="text" id="email_compra_automatica" name="email_compra_automatica" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label for="forma_pgto_compra_automatica_id">Forma de pagamento <span class="text-danger font-weight-bold"></span></label>
+                                                            <div class="input-group">
+                                                                <input type="hidden" id="forma_pgto_compra_automatica_id" name="forma_pgto_compra_automatica_id">
+                                                                <span id="forma_pgto_compra_automatica-texto" class="form-control"></span>
+                                                                <div class="input-group-append">
+                                                                    <button type="button" id="forma_pgto_compra_automatica-buscar" class="btn btn-default">
+                                                                        <i class="fa fa-search"></i>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label for="tipo_pgto_compra_automatica_id">Tipo de pagamento <span class="text-danger font-weight-bold"></span></label>
+                                                            <div class="input-group">
+                                                                <input type="hidden" id="tipo_pgto_compra_automatica_id" name="tipo_pgto_compra_automatica_id">
+                                                                <span id="tipo_pgto_compra_automatica-texto" class="form-control"></span>
+                                                                <div class="input-group-append">
+                                                                    <button type="button" id="tipo_pgto_compra_automatica-buscar" class="btn btn-default">
+                                                                        <i class="fa fa-search"></i>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label for="prev_entrega_compra_automatica">Previsão de entrega (dias) <span class="text-danger font-weight-bold"></span></label>
+                                                            <input type="number" id="prev_entrega_compra_automatica" name="prev_entrega_compra_automatica" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                        </div>
+                                                    </div>
+                                                </div> 
+                                            </div> 
+                                        </div> 
 
+                                        
+                                        <div class="card">
+                                            <div class="card-header">
+                                                Prazos de entrega por estado
+                                            </div> 
+                                            <div class="card-body">
+                                                <table class="table table-bordered table-striped mb-2">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Estado</th>
+                                                            <th>Localidade</th>
+                                                            <th>Previsão de entrega (dias)</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="prazo_estado_tb"></tbody>
+                                                    <tfooter>
+                                                        <tr>
+                                                            <td>
+                                                                <select id="prazo_estado_uf" class="form-control prazo_estado_tf">
+                                                                    <option value="">Selecione</option>
+                                                                    <option>AL</option>
+                                                                    <option>AC</option>
+                                                                    <option>AM</option>
+                                                                    <option>AP</option>
+                                                                    <option>BA</option>
+                                                                    <option>CE</option>
+                                                                    <option>DF</option>
+                                                                    <option>ES</option>
+                                                                    <option>GO</option>
+                                                                    <option>MA</option>
+                                                                    <option>MG</option>
+                                                                    <option>MT</option>
+                                                                    <option>MS</option>
+                                                                    <option>PA</option>
+                                                                    <option>PB</option>
+                                                                    <option>PE</option>
+                                                                    <option>PI</option>
+                                                                    <option>PR</option>
+                                                                    <option>RJ</option>
+                                                                    <option>RN</option>
+                                                                    <option>RO</option>
+                                                                    <option>RR</option>
+                                                                    <option>RS</option>
+                                                                    <option>SC</option>
+                                                                    <option>SE</option>
+                                                                    <option>SP</option>
+                                                                    <option>TO</option>
+                                                                </select>
+                                                            </td>
+                                                            <td>
+                                                                <select id="prazo_estado_local" class="form-control prazo_estado_tf">
+                                                                    <option>Capital</option>
+                                                                    <option>Interior</option>
+                                                                </select>
+                                                            </td>
+                                                            <td>
+                                                                <input type="number" id="prazo_estado_dias" class="form-control prazo_estado_tf">
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" id="prazo_estado_btn" class="btn btn-success prazo_estado_tf"><i class="fa fa-plus"></i></button>
+                                                            </td>
+                                                        </tr>
+                                                    </tfooter>
+                                                </table>
+                                            </div> 
+                                        </div> 
                                     </div> 
 
                                     <div class="tab-pane" id="tab_4">
                                         
                                         <div class="row">
-                                            <div class="col-sm-2">
-                                                <label for="">Banco <span class="text-danger font-weight-bold"></span></label>
-                                                <div class="input-group">
-                                                        <input type="text" class="form-control" id="" name="" placeholder="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <div class="input-group-append">
-                                                                <button type="submit" class="btn btn-default">
-                                                                        <i class="fa fa-search"></i>
-                                                                </button>
-                                                        </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2"></div>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label for="">Agência <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
                                             <div class="col-sm-6">
+                                                <label for="banco">Banco <span class="text-danger font-weight-bold"></span></label>
+                                                <div class="input-group">
+                                                    <input type="hidden" id="banco" name="banco">
+                                                    <span id="banco-texto" class="form-control"></span>
+                                                    <div class="input-group-append">
+                                                        <button type="button" id="banco-buscar" class="btn btn-default">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
                                                 <div class="form-group">
-                                                    <label for="">Conta <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                    <label for="agencia">Agência <span class="text-danger font-weight-bold"></span></label>
+                                                    <input type="text" class="form-control" id="agencia" name="agencia" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="conta">Conta <span class="text-danger font-weight-bold"></span></label>
+                                                    <input type="text" class="form-control" id="conta" name="conta" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
-                                                    <label for="">Titular <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                    <label for="titular">Titular <span class="text-danger font-weight-bold"></span></label>
+                                                    <input type="text" class="form-control" id="titular" name="titular" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="form-group">
+                                                    <label for="chave_pix">Chave PIX <span class="text-danger font-weight-bold"></span></label>
+                                                    <input type="text" class="form-control" id="chave_pix" name="chave_pix" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 </div>
                                             </div>
                                         </div>
-
                                     </div>
-
+<!-- 
                                     <div class="tab-pane" id="tab_5">
                                         
                                         <div class="row">
@@ -307,25 +556,25 @@
                                         </div>
 
                                     </div>
-
+                                                        -->
                                     <div class="tab-pane" id="tab_6">
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
-                                                    <label for="">Termo de Autorização de Fretamento - TAF<span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                    <label for="taf">Termo de Autorização de Fretamento - TAF<span class="text-danger font-weight-bold"></span></label>
+                                                    <input type="text" class="form-control" id="taf" name="taf" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="form-group">
-                                                    <label for="">Número do Registro Estadual <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                    <label for="regestadual">Número do Registro Estadual <span class="text-danger font-weight-bold"></span></label>
+                                                    <input type="text" class="form-control" id="regestadual" name="regestadual" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="tab-pane" id="tab_7">
+                                    <!-- <div class="tab-pane" id="tab_7">
 
                                         <div class="row">
                                             
@@ -486,14 +735,13 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <!-- /.card -->
                                                 </div>
                                             </div>
 
                                         </div>
 
 
-                                    </div>
+                                    </div> -->
                             </div>
                         </div>
                             <div class="card-footer">
@@ -515,10 +763,298 @@
         <!-- /.container-fluid -->
     </div>
     <!-- /.container -->
+
+    
+    <!-- Modal Atividade -->
+    <div class="modal fade" id="modal-listagem-cnae" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Atividades</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-cnae" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>CNAE</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Clientes -->
+    <div class="modal fade" id="modal-listagem-cliente_copia_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Clientes</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-cliente_copia_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                                <th>Documento</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Transportadora -->
+    <div class="modal fade" id="modal-listagem-transportadora_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Transportadoras</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-transportadora_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Redes e Grupos -->
+    <div class="modal fade" id="modal-listagem-rede_grupo_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Redes e grupos</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-rede_grupo_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Centros de custos -->
+    <div class="modal fade" id="modal-listagem-depart_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Centros de custo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-depart_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Contas financeiras -->
+    <div class="modal fade" id="modal-listagem-centro_custo_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Contas financeiras</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-centro_custo_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projetos -->
+    <div class="modal fade" id="modal-listagem-projeto_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Projetos</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-projeto_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forma de pagamento -->
+    <div class="modal fade" id="modal-listagem-forma_pgto_compra_automatica_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Formas de pagamento</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-forma_pgto_compra_automatica_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tipo de pagamento -->
+    <div class="modal fade" id="modal-listagem-tipo_pgto_compra_automatica_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tipos de pagamento</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-tipo_pgto_compra_automatica_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <!-- Banco -->
+    <div class="modal fade" id="modal-listagem-banco" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Bancos</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-banco" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
     <script>
-
-        
-
-
+        function PrazoEntregaEstadoRemove(id){
+            if(confirm('Tem certeza que deseja remover ste item?'))
+                $('#'+id).remove()
+        }
     </script>
 <?= $this->endSection() ?>

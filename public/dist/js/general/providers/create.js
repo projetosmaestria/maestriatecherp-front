@@ -1,6 +1,11 @@
 import { api_post } from "../../helpers/api/post.js";
+import { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd, ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos, ModalFormaPgtoCA, ModalTipoPgtoCA } from "./form/outros_dados.js";
+import { CarregaBancos, SalvarBancos, ModalBancos } from "./form/banco.js";
 
-$(function () {
+$(async function () {
+    await CarregaOutrosDados()
+    await CarregaBancos()
+
     $("input[data-bootstrap-switch]").each(function(){
         $(this).bootstrapSwitch('state', $(this).prop('checked'));
     });
@@ -8,7 +13,7 @@ $(function () {
     $('form').on('submit', function(e){
         e.preventDefault();
         var form = $(this)[0];
-        var body = JSON.stringify({
+        var fornecedor = {
             razao_social: $('input[name="razao_social"]').val(),
             nome_fantasia: $('input[name="nome_fantasia"]').val(),
             fis_jur: $('select[name="fis_jur"]').val(),
@@ -30,15 +35,59 @@ $(function () {
             cidade: $('input[name="cidade"]').val(),
             estado: $('select[name="estado"]').val(),
             suframa: $('input[name="suframa"]').val(),
-            pais: '1058'
-        });
+            pais: '1058',
 
-        api_post('/fornecedor/', body).then(response => {
+            // CT-e
+            taf: $('#taf').val(),
+            regestadual: $('#regestadual').val(),
+        }
+
+        fornecedor = SalvarOutrosDados(fornecedor)
+        fornecedor = SalvarBancos(fornecedor)
+
+        api_post('/fornecedor/', JSON.stringify(fornecedor)).then(response => {
             // toastr["success"]("Fornecedor #"+response.codigo+" criado.", "Sucesso");
             // window.history.back();
-            location.href('/general/providers')
+            location.href = '/general/providers'
         });
     });
+
+    $('#prazo_estado_btn').on('click', ()=>{
+        PrazoEntregaEstadoAdd()
+    })
+    
+    $('#cnae-texto').on('click', ()=>{ ModalAtividades() })
+    $('#cnae-buscar').on('click', ()=>{ ModalAtividades() })
+
+    $('#cliente_copia-texto').on('click', ()=>{ ModalClientes() })
+    $('#cliente_copia-buscar').on('click', ()=>{ ModalClientes() })
+
+    $('#transportadora-texto').on('click', ()=>{ ModalTransportadoras() })
+    $('#transportadora-buscar').on('click', ()=>{ ModalTransportadoras() })
+
+    $('#rede_grupo-texto').on('click', ()=>{ ModalRedeGrupos() })
+    $('#rede_grupo-buscar').on('click', ()=>{ ModalRedeGrupos() })
+
+    $('#depart-texto').on('click', ()=>{ ModalDeparts() })
+    $('#depart-buscar').on('click', ()=>{ ModalDeparts() })
+
+    $('#centro_custo-texto').on('click', ()=>{ ModalCentrosCusto() })
+    $('#centro_custo-buscar').on('click', ()=>{ ModalCentrosCusto() })
+
+    $('#projeto-texto').on('click', ()=>{ ModalProjetos() })
+    $('#projeto-buscar').on('click', ()=>{ ModalProjetos() })
+
+    $('#forma_pgto_compra_automatica-texto').on('click', ()=>{ ModalFormaPgtoCA() })
+    $('#forma_pgto_compra_automatica-buscar').on('click', ()=>{ ModalFormaPgtoCA() })
+
+    $('#tipo_pgto_compra_automatica-texto').on('click', ()=>{ ModalTipoPgtoCA() })
+    $('#tipo_pgto_compra_automatica-buscar').on('click', ()=>{ ModalTipoPgtoCA() })
+
+    // $('#atividade-texto').on('click', ()=>{ ModalAtividades() })
+    // $('#atividade-buscar').on('click', ()=>{ ModalAtividades() })
+
+    $('#banco-texto').on('click', ()=>{ ModalBancos() })
+    $('#banco-buscar').on('click', ()=>{ ModalBancos() })
 });
 
 

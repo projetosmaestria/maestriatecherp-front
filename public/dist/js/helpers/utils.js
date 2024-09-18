@@ -12,6 +12,7 @@ function findLocation(cep){
             $('#complemento').val(result.complemento);
             $('#cidade').val(result.localidade);
             $('#estado').val(result.uf);
+            $('#cod_cidade_ibge').val(result.ibge);
         },
         error: function (result) {
             console.log('Erro',result);
