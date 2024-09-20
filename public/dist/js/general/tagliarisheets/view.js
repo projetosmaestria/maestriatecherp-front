@@ -1,0 +1,52 @@
+import { api_get_id } from "../../helpers/api/get_id.js";
+
+$(function () {
+    api_get_id('/tagliari_planilha/', $("#id").val()).then(response => {
+        let mes = response.mes_emplacamentos.split('-')
+
+        $('#codigo_municipio').text(response.codigo_municipio)
+        $('#mes_emplacamentos').text(mes[1]+'/'+mes[0])
+        $('#regiao').text(response.regiao)
+        $('#regiao_estado').text(response.regiao_estado)
+        $('#municipio').text(response.municipio)
+        $('#fabricante').text(response.fabricante)
+        $('#produto').text(response.produto)
+        $('#familia_produtos').text(response.familia_produtos)
+        $('#tipo_veiculo').text(response.tipo_veiculo)
+        $('#chassi').text(response.chassi)
+        $('#placa').text(response.placa)
+        $('#quant').text(response.quant)
+        $('#distribuidores').text(response.distribuidores)
+        $('#marca_modelo').text(response.marca_modelo)
+        $('#documento').text(response.documento)
+        $('#proprietario').text(response.proprietario)
+        //$('#motivo_vendas_perdidas').text(response.motivo_vendas_perdidas)
+        $('#observacoes').text(response.observacoes)
+        $('#atividade_economica').text(response.atividade_economica)
+        $('#endereco').text(response.endereco)
+        $('#bairro').text(response.bairro)
+        $('#cidade').text(response.cidade)
+        $('#estado').text(response.estado)
+        $('#cep').text(response.cep)
+        $('#cel_1').text(response.cel_1)
+        $('#cel_2').text(response.cel_2)
+        $('#cel_3').text(response.cel_3)
+        $('#email_1').text(response.email_1)
+        $('#email_2').text(response.email_2)
+        $('#tel_1').text(response.tel_1)
+        $('#tel_2').text(response.tel_2)
+        $('#tel_3').text(response.tel_3)
+        $('#tel_4').text(response.tel_4)
+        $('#tel_5').text(response.tel_5)
+
+        let options = $('#motivo_vendas_perdidas')[0]
+        for (let i = 0; i < options.length; i++)
+        {
+            if (options[i].value.toLowerCase() == response.motivo_vendas_perdidas.toLowerCase())
+                options[i].selected = true
+        }
+    })
+
+    $('#motivo_vendas_perdidas').attr('disabled', 'disabled')
+    $('#observacoes').attr('disabled', 'disabled')
+});

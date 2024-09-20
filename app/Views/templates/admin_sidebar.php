@@ -352,6 +352,38 @@
 		    </ul>
 	  	</li>
 	  	<?php } ?>
+
+		
+		<?php
+				$menu_open = false;
+				if($controller == "\App\Controllers\General\Microregions" || 
+			  		$controller == "\App\Controllers\General\Microregions")
+		  			$menu_open = true;
+		  	?>
+			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+			    <a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			      <i class="nav-icon">T</i>
+			      <p>
+				  Tagliari
+			        <i class="right fas fa-angle-left"></i>
+			      </p>
+			    </a>
+			    <ul class="nav nav-treeview">
+			    	<li class="nav-item">
+			        	<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\TagliariSheets" && $method == "index") ? 'active' : '' ?>">
+			          		<i class="fas fa-file-excel nav-icon"></i>
+			          		<p>Vendas</p>
+			        	</a>
+			     	</li>
+			     	<li class="nav-item">
+			        	<a href="<?= base_url('general/Microregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Microregions" && $method == "index") ? 'active' : '' ?>">
+							<i class="fas fa-map-marker-alt nav-icon"></i>
+			          		<p>Microrregiões</p>
+			        	</a>
+			     	</li>
+			   	</ul>
+			</li>
+	  	
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->
