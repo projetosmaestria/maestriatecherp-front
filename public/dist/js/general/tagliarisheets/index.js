@@ -1,44 +1,60 @@
+import { api_get } from "../../helpers/api/get.js";
 import { datatable_html, datatable } from "./utils/datatable.js";
 import { filters } from "../../helpers/filters.js";
 
 var dataTable;
 
-function Upload(){
-    if($('#planilha').val() == '')
-        $('#planilha_erro').show()
-    else
-    {
-        alert('Wheeeeeee')
-        $('#modal_upload').modal('hide')
-    }
+async function ModalDownload(){
+    $('#mes').val('')
+    $('#mes_erro').hide()
+    $('#modal_download').modal('show')
+
+    let response = await api_get('/tagliari_planilha/meses', {})
+
+    let html = ''
+    response.map(r=>{
+        let mes = r.split('-')
+        html += '<option value="' + r + '">' + mes[1] + '/' + mes[0] + '</option>'
+    })
+    $('#mes').html(html)
 }
 
 function Download(){
+    location.href = api_url + '/tagliari_planilha/planilha/' + $('#mes').val() + '.xlsx'
     $('#modal_download').modal('hide')
 }
 
+async function Microrregiao() {
+    let microrregioes = await api_get('/microrregiao/', {limit: -1})
+    
+    let html = '<option value=""></option>'
+    microrregioes.data.map(r=>{
+        html += '<option value="' + r.codigo + '">' + r.descricao + '</option>'
+    })
+    $('#microrregiao').html(html)
+}
+
 $(document).ready(function() {
+    Microrregiao()
 
     //$("#datatable-list-microregions").html(datatable_html());
     dataTable = datatable();
-    filters(dataTable, '/tagliarisheets/');
+    //filters(dataTable, '/tagliarisheets/');
     
+    $('#btn_filter_microrregiao').on('click',()=>{
+        dataTable.destroy()
+        dataTable = datatable();
+    })
+
     // Upload
     $('#btn_upload').on('click', ()=>{
         $('#planilha').val('')
         $('#planilha_erro').hide()
         $('#modal_upload').modal('show')
     })
-
-    $('#btn_upload_enviar').on('click', ()=>{ Upload() })
-
     
     // Download
-    $('#btn_download').on('click', ()=>{
-        $('#mes').val('')
-        $('#mes_erro').hide()
-        $('#modal_download').modal('show')
-    })
+    $('#btn_download').on('click', ()=>{ ModalDownload() })
 
     $('#btn_download_enviar').on('click', ()=>{ Download() })
 

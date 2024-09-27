@@ -9,6 +9,7 @@ class TagliariSheets extends BaseController
     protected $styles = [];
     protected $scripts = [];
     protected $scripts_m = [];
+    protected $curl = null;
 
     public function __construct() {
         $this->styles = [
@@ -44,6 +45,9 @@ class TagliariSheets extends BaseController
             'scripts' => $this->scripts,
             'scripts_m' => $this->scripts_m
         ];
+
+        helper(['url', 'Form', 'Curl', 'Params']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
     public function index() {
@@ -86,4 +90,21 @@ class TagliariSheets extends BaseController
         return view('general/tagliarisheets/form', $this->context);
     }
 
+    public function upload() {
+        $curlFile = new \CURLFile($_FILES['planilha']['tmp_name'], $_FILES['planilha']['type'], $_FILES['planilha']['name']);
+
+        $ch = curl_init(curl_opts()["baseURI"] . '/tagliari_planilha/planilha');
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, [
+            'planilha' => $curlFile,
+        ]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'token-api-sax: ' . curl_opts()["headers"]["token-api-sax"],
+            'x-access-token: ' . curl_opts()["headers"]["x-access-token"]
+        ]);
+        
+        $result = curl_exec($ch);
+
+        return redirect()->to(base_url('general/TagliariSheets')); 
+    }
 }

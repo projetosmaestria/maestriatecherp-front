@@ -228,15 +228,15 @@
                       <div class="col-sm-2">
                         <div class="form-group has-error">
                           <label for="">
-                              Centro de Custo <span class="text-danger font-weight-bold">*</span>
+                            Centro de Custo <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="centrocusto_id" value="">
                             <input type="search" class="form-control" id="centrocusto" name="centrocusto" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getCentroCusto()">
-                                    <i class="fa fa-search"></i>
-                                </button>
+                              <button type="button" class="btn btn-default" onclick="getCentroCusto()">
+                                <i class="fa fa-search"></i>
+                              </button>
                             </div>
                           </div>
                           <div class="invalid-feedback">Por favor preencha o campo!</div>
@@ -245,7 +245,7 @@
                       <div class="col-sm-2">
                         <div class="form-group has-error">
                           <label for="setEstoque">
-                              Setor no Orçamento <span class="text-danger font-weight-bold">*</span>
+                            Setor no Orçamento <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setestoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
@@ -256,13 +256,13 @@
                                 </button>
                               </div>
                           </div>
-                              <div class="invalid-feedback">Por favor preencha o campo!</div>
+                          <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>
                       <div class="col-sm-3">
                         <div class="form-group has-error">
                           <label for="setEstoque">
-                              Tipo Pedido no Orçamento <span class="text-danger font-weight-bold">*</span>
+                            Tipo Pedido no Orçamento <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
@@ -273,13 +273,13 @@
                                 </button>
                               </div>
                           </div>
-                              <div class="invalid-feedback">Por favor preencha o campo!</div>
+                          <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>
                       <div class="col-sm-3">
                         <div class="form-group has-error">
                           <label for="setEstoque">
-                              Grupo de Usuário (Permissões) <span class="text-danger font-weight-bold">*</span>
+                            Grupo de Usuário (Permissões) <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
@@ -290,13 +290,13 @@
                                 </button>
                               </div>
                           </div>
-                              <div class="invalid-feedback">Por favor preencha o campo!</div>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>
                       <div class="col-sm-2">
                         <div class="form-group has-error">
                           <label for="setEstoque">
-                              Departamento <span class="text-danger font-weight-bold">*</span>
+                            Departamento <span class="text-danger font-weight-bold">*</span>
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
@@ -307,7 +307,7 @@
                                 </button>
                               </div>
                           </div>
-                              <div class="invalid-feedback">Por favor preencha o campo!</div>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>
                     </div>
@@ -324,7 +324,7 @@
                       <div class="col-sm-2">
                           <div class="form-group has-error">
                             <label for="setEstoque">
-                                Cliente Vinculado <span class="text-danger font-weight-bold">*</span>
+                              Cliente Vinculado <span class="text-danger font-weight-bold">*</span>
                             </label>
                             <div class="input-group">
                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
@@ -335,7 +335,7 @@
                                   </button>
                                 </div>
                             </div>
-                                <div class="invalid-feedback">Por favor preencha o campo!</div>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
                           </div>
                         </div>
                       </div>  

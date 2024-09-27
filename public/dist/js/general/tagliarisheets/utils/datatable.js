@@ -143,13 +143,15 @@ function get_params_list() {
             if(data.order[0].column == 6)
                 column_to_order = "estado";
             
-            
             var params_get = { 
                 offset: data.start, 
                 limit: data.length, 
                 ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                 texto : $('#datatable_filter input')[0].value, 
             };
+
+            if ($('#microrregiao').val())
+                params_get.microrregiao = $('#microrregiao').val()
 
             api_get('/tagliari_planilha/', params_get).then(response => {
                 const objs = [];

@@ -31,6 +31,15 @@
                                     <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
                                         <button type="button" id="btn_upload" class="btn btn-default mr-2">Upload</button>
                                         <button type="button" id="btn_download" class="btn btn-default mr-2">Download</button>
+
+                                        <div style="width:300px">
+                                            <div class="input-group">
+                                                <select id="microrregiao" placeholder="Microrregião" class="form-control"></select>
+                                                <div class="input-group-append">
+                                                    <button type="button" id="btn_filter_microrregiao" class="btn btn-default"><i class="fa fa-filter"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -71,6 +80,7 @@
     <div class="modal" id="modal_upload">
         <div class="modal-dialog">
             <div class="modal-content">
+                <form action="/general/TagliariSheets/upload" method="post" enctype="multipart/form-data">
 
                 <!-- Modal Header -->
                 <div class="modal-header">
@@ -82,7 +92,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="planilha">Paniha XLS</label>
-                        <input type="file" id="planilha" class="form-control" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                        <input type="file" id="planilha" name="planilha" class="form-control" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
                         <p id="planilha_erro" class="text-danger" style="display:none">O Selecione o arquivo</p>
                     </div>
                 </div>
@@ -90,8 +100,10 @@
                 <!-- Modal footer -->
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-success" id="btn_upload_enviar">Enviar</button>
+                    <button type="submit" class="btn btn-success">Enviar</button>
                 </div>
+
+                </form>
             </div>
         </div>
     </div>

@@ -355,6 +355,7 @@
 
 		
 		<?php
+			if (getenv('SCHEMA') == 'tagliari') {
 				$menu_open = false;
 				if($controller == "\App\Controllers\General\Microregions" || 
 			  		$controller == "\App\Controllers\General\Microregions")
@@ -383,7 +384,7 @@
 			     	</li>
 			   	</ul>
 			</li>
-	  	
+	  	<?php } ?>
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->
