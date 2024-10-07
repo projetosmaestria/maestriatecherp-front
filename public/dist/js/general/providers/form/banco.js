@@ -45,10 +45,12 @@ async function CarregaBancos(fornecedor = null) {
     if (fornecedor != null)
     {
         if (fornecedor.banco != '')
-        api_get_id('/banco/', fornecedor.banco).then(response => {
-            $('#banco').val(response.codigo)
-            $('#banco-texto').text(response.codigo + ' - ' + response.nome)
-        })
+            api_get_id('/banco/', fornecedor.banco).then(response => {
+                if (response) {
+                    $('#banco').val(response.codigo)
+                    $('#banco-texto').text(response.codigo + ' - ' + response.nome)
+                }
+            })
 
         $('#agencia').val(fornecedor.agencia)
         $('#conta').val(fornecedor.conta)

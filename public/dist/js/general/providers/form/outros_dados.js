@@ -246,39 +246,78 @@ function ModalProjetos(){
     let ajax = async (data, callback) => {
         var column_to_order = "";
         if(data.order[0].column == 0)
-              column_to_order = "id_projeto";
+            column_to_order = "id_projeto";
         if(data.order[0].column == 1)
-              column_to_order = "nome";
+            column_to_order = "descricao";
 
         var params_get = { 
-              offset: data.start, 
-              limit: data.length, 
-              ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-              texto : data.search.value,
-              ativo: 'S'
+            offset: data.start, 
+            limit: data.length, 
+            ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+            texto : data.search.value,
+            ativo: 'S'
         };
         
         api_get('/projeto/', params_get).then(response => {
-              const objs = [];
-              
-              $.each(response.data, function (index, value) {
-                    let obj = [];
-                    obj.push(value.id_projeto);
-                    obj.push(value.nome);
-                    objs.push(obj);
-              });
-              var json_data = {
-                    "draw"            : data.draw,  
-                    "recordsTotal"    : response.total,  
-                    "recordsFiltered" : response.total, 
-                    "data"            : objs
-              };
-              
-              callback(json_data);
+            const objs = [];
+            
+            $.each(response.data, function (index, value) {
+                let obj = [];
+                obj.push(value.id_projeto);
+                obj.push(value.descricao);
+                objs.push(obj);
+            });
+            var json_data = {
+                "draw"            : data.draw,  
+                "recordsTotal"    : response.total,  
+                "recordsFiltered" : response.total, 
+                "data"            : objs
+            };
+            
+            callback(json_data);
         })
     }
 
     Datatable('projeto_id', 'projeto-texto', ajax)
+}
+
+function ModalProjetoAtividades(){
+    let ajax = async (data, callback) => {
+        var column_to_order = "";
+        if(data.order[0].column == 0)
+            column_to_order = "id_atividade";
+        if(data.order[0].column == 1)
+            column_to_order = "descricao";
+
+        var params_get = { 
+            offset: data.start, 
+            limit: data.length, 
+            ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+            texto : data.search.value,
+            id_projeto: $('#projeto_id').val()
+        };
+        
+        api_get('/projeto_atividade/', params_get).then(response => {
+            const objs = [];
+            
+            $.each(response.data, function (index, value) {
+                let obj = [];
+                obj.push(value.id_atividade);
+                obj.push(value.descricao);
+                objs.push(obj);
+            });
+            var json_data = {
+                "draw"            : data.draw,  
+                "recordsTotal"    : response.total,  
+                "recordsFiltered" : response.total, 
+                "data"            : objs
+            };
+            
+            callback(json_data);
+        })
+    }
+
+    Datatable('atividade_id', 'atividade-texto', ajax)
 }
 
 function ModalFormaPgtoCA(){
@@ -407,7 +446,14 @@ async function CarregaOutrosDados(fornecedor = null) {
         api_get_id('/projeto/', fornecedor.projeto_id).then(response => {
             if(response){
                 $('#projeto_id').val(response.id_projeto)
-                $('#projeto-texto').text(response.id_projeto + ' - ' + response.nome)
+                $('#projeto-texto').text(response.id_projeto + ' - ' + response.descricao)
+            }
+        })
+        
+        api_get_id('/projeto_atividade/', fornecedor.atividade_id).then(response => {
+            if(response){
+                $('#atividade_id').val(response.id_atividade)
+                $('#atividade-texto').text(response.id_atividade + ' - ' + response.descricao)
             }
         })
         
@@ -491,7 +537,7 @@ function PrazoEntregaEstadoTb(uf, local, dias){
         '<td><span class="prazo_estado_uf">' + uf + '</span></td>' +
         '<td><span class="prazo_estado_local">' + local + '</span></td>' +
         '<td><span class="prazo_estado_dias">' + dias + '</span></td>' +
-        '<td><a href="javascript:void(0)" class="text-danger" onclick="PrazoEntregaEstadoRemove(\''+id+'\')"><i class="fa fa-trash"></i></a></td>' +
+        '<td><a href="javascript:void(0)" class="text-danger" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a></td>' +
     '</tr>'
 
     $('#prazo_estado_tb').append(html)
@@ -534,4 +580,4 @@ function PrazoEntregaEstadoAdd(){
 }
 
 export { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd, 
-    ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos, ModalFormaPgtoCA, ModalTipoPgtoCA }
+    ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos, ModalProjetoAtividades, ModalFormaPgtoCA, ModalTipoPgtoCA }

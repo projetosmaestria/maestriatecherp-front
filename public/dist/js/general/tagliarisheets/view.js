@@ -39,6 +39,13 @@ $(function () {
         $('#tel_4').text(response.tel_4)
         $('#tel_5').text(response.tel_5)
 
+        let situacao = $('#situacao')[0]
+        for (let i = 0; i < situacao.length; i++)
+        {
+            if (situacao[i].value.toLowerCase() == response.situacao)
+                situacao[i].selected = true
+        }
+
         let options = $('#motivo_vendas_perdidas')[0]
         for (let i = 0; i < options.length; i++)
         {
@@ -47,6 +54,7 @@ $(function () {
         }
     })
 
+    $('#situacao').attr('disabled', 'disabled')
     $('#motivo_vendas_perdidas').attr('disabled', 'disabled')
     $('#observacoes').attr('disabled', 'disabled')
 });

@@ -594,6 +594,12 @@
                                                             <li class="nav-item">
                                                                 <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_dropship" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Dropship</a>
                                                             </li>
+                                                            <li class="nav-item">
+                                                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_mercos" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Mercos</a>
+                                                            </li>
+                                                            <li class="nav-item">
+                                                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_banco_brasil" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Banco do Brasil</a>
+                                                            </li>
                                                         </ul>
                                                     </div>
                                                     <div class="card-body">
@@ -655,23 +661,43 @@
                                                             <div class="tab-pane fade" id="tab_mktinter" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
                                                                 <div class="row">
                                                                     <div class="col-sm-12">
-                                                                        <label for="">Vínculo dos Martketplaces/Intermediários <span class="text-danger font-weight-bold"></span></label>
-                                                                        <div class="card">
-                                                                            <div class="card-body">
-                                                                                <table id="datatable" class="table table-striped" style="cursor:pointer">
-                                                                                    <thead>
-                                                                                        <tr>
-                                                                                            <th>Item</th>
-                                                                                            <th>Marketplace</th>
-                                                                                            <th>Marketplac/Intermediário ID</th>
-                                                                                            <th>Filial</th>
-                                                                                            <th>Centro Custo</th>
-                                                                                            <th>Descrição</th>
-                                                                                        </tr>
-                                                                                    </thead>
-                                                                                </table>
-                                                                            </div>
-                                                                        </div> 
+                                                                        <label>Vínculo dos Martketplaces/Intermediários <span class="text-danger font-weight-bold"></span></label>
+                                                                        
+                                                                        <table class="table table-sm table-bordered table-striped">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>Marketplace</th>
+                                                                                    <th>Marketplac/Intermediário ID</th>
+                                                                                    <th></th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody id="marketplace_tb"></tbody>
+                                                                            <tfooter>
+                                                                                <tr>
+                                                                                    <td>
+                                                                                        <div class="form-group">
+                                                                                            <div class="input-group">
+                                                                                                <input type="hidden" id="marketplace_id" name="marketplace_id">
+                                                                                                <span id="marketplace_id-texto" class="form-control"></span>
+                                                                                                <div class="input-group-append">
+                                                                                                    <button type="button" id="marketplace_id-buscar" class="btn btn-default">
+                                                                                                        <i class="fa fa-search"></i>
+                                                                                                    </button>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="form-group">
+                                                                                            <input type="text" id="marketplace" class="form-control">
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <button type="button" id="marketplace-btn" class="btn btn-success prazo_estado_tf"><i class="fa fa-plus"></i></button>
+                                                                                    </td>
+                                                                                </tr>
+                                                                            </tfooter>
+                                                                        </table>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -733,14 +759,172 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
+                                                            <div class="tab-pane fade" id="tab_mercos" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                                                <table class="table table-sm table-bordered table-striped">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>Filial</th>
+                                                                            <th>Código</th>
+                                                                            <th>Transportadora</th>
+                                                                            <th></th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody id="transportadora_mercos_filial_tb"></tbody>
+                                                                    <tfooter>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="form-group">
+                                                                                    <div class="input-group">
+                                                                                        <input type="hidden" id="transportadora_mercos_filial" name="transportadora_mercos_filial">
+                                                                                        <span id="transportadora_mercos_filial-texto" class="form-control"></span>
+                                                                                        <div class="input-group-append">
+                                                                                            <button type="button" id="transportadora_mercos_filial-buscar" class="btn btn-default">
+                                                                                                <i class="fa fa-search"></i>
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="form-group">
+                                                                                    <input type="number" id="transportadora_mercos_id" class="form-control">
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="form-group">
+                                                                                    <input type="text" id="transportadora_mercos_descricao" class="form-control">
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <button type="button" id="transportadora_mercos_filial-btn" class="btn btn-success prazo_estado_tf"><i class="fa fa-plus"></i></button>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tfooter>
+                                                                </table>
+                                                                <div class="card">
+                                                                    <div class="card-body">
+                                                                        <div class="row">
+                                                                            <div class="col-sm-5">
+                                                                                
+                                                                            </div>
+                                                                            <div class="col-sm-2">
+                                                                                
+                                                                            </div>
+                                                                            <div class="col-sm-5">
+                                                                                
+                                                                            </div>
+                                                                        </div> 
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="tab-pane fade" id="tab_banco_brasil" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                                                <div class="row">
+                                                                    <div class="col-sm-4">
+                                                                        <div class="form-group has-error">
+                                                                            <label for="">% Split</label>
+                                                                            <input type="number" id="percentual_split" class="form-control">
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-sm-4">
+                                                                        <div class="form-group">
+                                                                            <label for="tipo_pagamento_split_id">Tipo de pagamento</label>
+                                                                            <div class="input-group">
+                                                                                <input type="hidden" id="tipo_pagamento_split_id" name="tipo_pagamento_split_id">
+                                                                                <span id="tipo_pagamento_split-texto" class="form-control"></span>
+                                                                                <div class="input-group-append">
+                                                                                    <button type="button" id="tipo_pagamento_split-buscar" class="btn btn-default">
+                                                                                        <i class="fa fa-search"></i>
+                                                                                    </button>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-4">
+                                                                        <div class="form-group">
+                                                                            <label for="plano_financeiro_split_id">Plano financeiro</label>
+                                                                            <div class="input-group">
+                                                                                <input type="hidden" id="plano_financeiro_split_id" name="plano_financeiro_split_id">
+                                                                                <span id="plano_financeiro_split-texto" class="form-control"></span>
+                                                                                <div class="input-group-append">
+                                                                                    <button type="button" id="plano_financeiro_split-buscar" class="btn btn-default">
+                                                                                        <i class="fa fa-search"></i>
+                                                                                    </button>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-4">
+                                                                        <div class="form-group">
+                                                                            <label for="centro_custo_split_id">Centro de custo</label>
+                                                                            <div class="input-group">
+                                                                                <input type="hidden" id="centro_custo_split_id" name="centro_custo_split_id">
+                                                                                <span id="centro_custo_split-texto" class="form-control"></span>
+                                                                                <div class="input-group-append">
+                                                                                    <button type="button" id="centro_custo_split-buscar" class="btn btn-default">
+                                                                                        <i class="fa fa-search"></i>
+                                                                                    </button>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-sm-12">
+                                                                        <div class="form-group">
+                                                                            <div class="form-check">
+                                                                                <input class="form-check-input" id="projetoatividade_ct_receb_split" type="checkbox" name="projetoatividade_ct_receb_split" value="S" checked="">
+                                                                                <label class="form-check-label" for="projetoatividade_ct_receb_split">Utilizar Projeto/Atividade da conta a receber</label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-sm-12">
+                                                                        <label>Projeto/Atividade</label>
+                                                                        <div class="card">
+                                                                            <div class="card-body">
+                                                                                <div class="row">
+                                                                                    <div class="col-sm-6">
+                                                                                        <div class="form-group">
+                                                                                            <label for="projeto_split_id">Projeto</label>
+                                                                                            <div class="input-group">
+                                                                                                <input type="hidden" id="projeto_split_id" name="projeto_split_id">
+                                                                                                <span id="projeto_split-texto" class="form-control"></span>
+                                                                                                <div class="input-group-append">
+                                                                                                    <button type="button" id="projeto_split-buscar" class="btn btn-default">
+                                                                                                        <i class="fa fa-search"></i>
+                                                                                                    </button>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-sm-6">
+                                                                                        <div class="form-group">
+                                                                                            <label for="atividade_split_id">Atividade</label>
+                                                                                            <div class="input-group">
+                                                                                                <input type="hidden" id="atividade_split_id" name="atividade_split_id">
+                                                                                                <span id="atividade_split-texto" class="form-control"></span>
+                                                                                                <div class="input-group-append">
+                                                                                                    <button type="button" id="atividade_split-buscar" class="btn btn-default">
+                                                                                                        <i class="fa fa-search"></i>
+                                                                                                    </button>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div> 
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-
                                         </div>
-
-
                                     </div> -->
                             </div>
                         </div>
@@ -963,6 +1147,62 @@
         </div>
     </div>
 
+    <!-- Projetos -->
+    <div class="modal fade" id="modal-listagem-projeto_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Projetos</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-projeto_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projeto atividades -->
+    <div class="modal fade" id="modal-listagem-atividade_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Atividades</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-atividade_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Forma de pagamento -->
     <div class="modal fade" id="modal-listagem-forma_pgto_compra_automatica_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl" role="document">
@@ -1051,9 +1291,207 @@
 
 
 
+    <!-- Integração - Banco do Brasil -->
+    <!-- Marketplace -->
+    <div class="modal fade" id="modal-listagem-marketplace_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Marketplace</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-marketplace_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filial -->
+    <div class="modal fade" id="modal-listagem-transportadora_mercos_filial" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filial</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-transportadora_mercos_filial" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tipo de pagamento -->
+    <div class="modal fade" id="modal-listagem-tipo_pagamento_split_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tipo de pagamento</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-tipo_pagamento_split_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Plano financeiro -->
+    <div class="modal fade" id="modal-listagem-plano_financeiro_split_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Plano financeiro</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-plano_financeiro_split_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Centro de custo -->
+    <div class="modal fade" id="modal-listagem-centro_custo_split_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Centro de custo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-centro_custo_split_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projeto -->
+    <div class="modal fade" id="modal-listagem-projeto_split_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Projeto</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-projeto_split_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atividade -->
+    <div class="modal fade" id="modal-listagem-atividade_split_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Atividade</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table id="modal-listagem-datatable-atividade_split_id" class="table" style="cursor:pointer">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <script>
-        function PrazoEntregaEstadoRemove(id){
-            if(confirm('Tem certeza que deseja remover ste item?'))
+        function TableItemRemove(id){
+            if(confirm('Tem certeza que deseja remover este item?'))
                 $('#'+id).remove()
         }
     </script>

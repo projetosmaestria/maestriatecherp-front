@@ -155,11 +155,11 @@ function get_params_list() {
                 data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
                 data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
             };
-
+            
             api_get('/microrregiao/', params_get).then(response => {
                 const objs = [];
-
-                $.each(response.data.data, function (index, value) {
+                
+                $.each(response.data, function (index, value) {
                     let obj = [];
                     obj.push(value.codigo);
                     obj.push(value.descricao);
@@ -182,8 +182,8 @@ function get_params_list() {
                 });
                 var json_data = {
                     "draw"        : data.draw,  
-                    "recordsTotal"    : response.data.total,  
-                    "recordsFiltered" : response.data.total, 
+                    "recordsTotal"    : response.total,  
+                    "recordsFiltered" : response.total, 
                     "data"        : objs
                 };
                 

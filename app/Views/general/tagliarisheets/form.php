@@ -195,19 +195,35 @@
                             <div class="card">
                                 <div class="card-header" style="background: #eee">Motivo da perdida</div>
                                 <div class="card-body">
-                                    <div class="form-group">
-                                        <select id="motivo_vendas_perdidas" class="form-control">
-                                            <option></option>
-                                            <option>Projeto/Portfólio</option>
-                                            <option>Cliente desconhecido</option>
-                                            <option>Não cotou/participou</option>
-                                            <option>Preço</option>
-                                            <option>Condição de pagamento</option>
-                                            <option>Produto usado</option>
-                                            <option>Outro - Descreva</option>
-                                        </select>
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label for="situacao">Situação</label>
+                                                <select id="situacao" class="form-control">
+                                                    <option value='0'>Pendente</option>
+                                                    <option value='1'>Vendido</option>
+                                                    <option value='2'>Perdido</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label for="motivo_vendas_perdidas">Motivo</label>
+                                                <select id="motivo_vendas_perdidas" class="form-control">
+                                                    <option></option>
+                                                    <option>Projeto/Portfólio</option>
+                                                    <option>Cliente desconhecido</option>
+                                                    <option>Não cotou/participou</option>
+                                                    <option>Preço</option>
+                                                    <option>Condição de pagamento</option>
+                                                    <option>Produto usado</option>
+                                                    <option>Outro - Descreva</option>
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="form-group">
+                                        <label for="observacoes">Observações</label>
                                         <textarea id="observacoes" placeholder="Observações" class="form-control"></textarea>
                                     </div>
                                 </div>

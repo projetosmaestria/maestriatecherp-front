@@ -40,6 +40,13 @@ $(function () {
         $('#tel_4').text(response.tel_4)
         $('#tel_5').text(response.tel_5)
 
+        let situacao = $('#situacao')[0]
+        for (let i = 0; i < situacao.length; i++)
+        {
+            if (situacao[i].value.toLowerCase() == response.situacao)
+                situacao[i].selected = true
+        }
+
         let options = $('#motivo_vendas_perdidas')[0]
         for (let i = 0; i < options.length; i++)
         {
@@ -55,13 +62,14 @@ $(function () {
         var form = $(this)[0];
         var body = JSON.stringify({
             chassi: $('#id').val(),
+            situacao: $('#situacao').val(),
             motivo_vendas_perdidas: $('#motivo_vendas_perdidas').val(),
             observacoes: $('#observacoes').val()
         });
         api_put('/tagliari_planilha/', $("#id").val(), body).then(response => {
             toastr["success"]("Registro #"+$("#id").val()+" editado.", "Sucesso");
             //window.history.back();
-            location.href = '/general/tagliarisheets'
+            location.href = '/general/TagliariSheets'
         });
     });
 });

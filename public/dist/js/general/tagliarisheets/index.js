@@ -44,6 +44,7 @@ $(document).ready(function() {
     $('#btn_filter_microrregiao').on('click',()=>{
         dataTable.destroy()
         dataTable = datatable();
+        $('#modalFiltroList').modal('hide')
     })
 
     // Upload
