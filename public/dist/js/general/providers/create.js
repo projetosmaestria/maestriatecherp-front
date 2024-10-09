@@ -1,6 +1,7 @@
 import { api_post } from "../../helpers/api/post.js";
 import { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd, ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos, ModalFormaPgtoCA, ModalTipoPgtoCA } from "./form/outros_dados.js";
 import { CarregaBancos, SalvarBancos, ModalBancos } from "./form/banco.js";
+import { ModalMarketplace, ModalTipoPgtoInt, ModalPlanoFinanceiroInt, ModalCentrosCustoInt, ModalProjetoInt, ModalAtividadeInt, CarregaIntegracao, SalvarIntegracao, ModalFilial, TransportadoraMercosAdd, MarketplaceAdd } from "./form/integracoes.js"
 
 $(async function () {
     await CarregaOutrosDados()
@@ -44,11 +45,12 @@ $(async function () {
 
         fornecedor = SalvarOutrosDados(fornecedor)
         fornecedor = SalvarBancos(fornecedor)
-
+        fornecedor = SalvarIntegracao(fornecedor)
+        console.log(fornecedor)
         api_post('/fornecedor/', JSON.stringify(fornecedor)).then(response => {
             // toastr["success"]("Fornecedor #"+response.codigo+" criado.", "Sucesso");
             // window.history.back();
-            location.href = '/general/providers'
+            //location.href = '/general/providers'
         });
     });
 
@@ -88,6 +90,59 @@ $(async function () {
 
     $('#banco-texto').on('click', ()=>{ ModalBancos() })
     $('#banco-buscar').on('click', ()=>{ ModalBancos() })
+
+    
+    // Integração - Banco do Brasil
+    $('#projetoatividade_ct_receb_split').on('click', e=>{
+        if (e.target.checked)
+        {
+            $('#projeto_split-texto').removeAttr('style')
+            $('#projeto_split-buscar').show()
+            
+            $('#atividade_split-texto').removeAttr('style')
+            $('#atividade_split-buscar').show()
+        }
+        else
+        {
+            $('#projeto_split-texto').attr('style','background:#eee')
+            $('#projeto_split-buscar').hide()
+
+            $('#atividade_split-texto').attr('style','background:#eee')
+            $('#atividade_split-buscar').hide()
+        }
+    })
+
+    $('#marketplace_id-texto').on('click', ()=>{ ModalMarketplace() })
+    $('#marketplace_id-buscar').on('click', ()=>{ ModalMarketplace() })
+
+    $('#marketplace-btn').on('click', ()=>{ MarketplaceAdd() })
+
+    $('#transportadora_mercos_filial-texto').on('click', ()=>{ ModalFilial() })
+    $('#transportadora_mercos_filial-buscar').on('click', ()=>{ ModalFilial() })
+
+    $('#transportadora_mercos_filial-btn').on('click', ()=>{ TransportadoraMercosAdd() })
+    
+
+    $('#tipo_pagamento_split-texto').on('click', ()=>{ ModalTipoPgtoInt() })
+    $('#tipo_pagamento_split-buscar').on('click', ()=>{ ModalTipoPgtoInt() })
+
+    $('#plano_financeiro_split-texto').on('click', ()=>{ ModalPlanoFinanceiroInt() })
+    $('#plano_financeiro_split-buscar').on('click', ()=>{ ModalPlanoFinanceiroInt() })
+
+    $('#centro_custo_split-texto').on('click', ()=>{ ModalCentrosCustoInt() })
+    $('#centro_custo_split-buscar').on('click', ()=>{ ModalCentrosCustoInt() })
+
+    $('#projeto_split-texto').on('click', ()=>{ ModalProjetoInt() })
+    $('#projeto_split-buscar').on('click', ()=>{ ModalProjetoInt() })
+
+    $('#modal-listagem-datatable-projeto_split_id tbody').on('click', 'tr', ()=>{
+        $("#atividade_split_id").val('');
+        $("#atividade_split-texto").text('');
+    });
+
+    $('#atividade_split-texto').on('click', ()=>{ ModalAtividadeInt() })
+    $('#atividade_split-buscar').on('click', ()=>{ ModalAtividadeInt() })
+
 });
 
 

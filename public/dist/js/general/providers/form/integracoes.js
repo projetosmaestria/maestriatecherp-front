@@ -276,21 +276,7 @@ function ModalAtividadeInt(){
     Datatable('atividade_split_id', 'atividade_split-texto', ajax)
 }
 
-async function CarregaIntegracao(fornecedor = null){
-    api_get_id('/fornecedor/', fornecedor.marketplace_id).then(response => {
-        if(response){
-            $('#marketplace_id').val(response.codigo)
-            $('#marketplace_id-texto').text(response.codigo + ' - ' + response.nome)
-        }
-    })
-
-    api_get_id('/empresa/', fornecedor.transportadora_mercos_filial).then(response => {
-        if(response){
-            $('#transportadora_mercos_filial').val(response.codigo)
-            $('#transportadora_mercos_filial-texto').text(response.codigo + ' - ' + response.nome)
-        }
-    })
-
+async function CarregaIntegracao(fornecedor = null, view = true){
     api_get_id('/tipo_recebimento/', fornecedor.tipo_pagamento_split_id).then(response => {
         if(response){
             $('#tipo_pagamento_split_id').val(response.codigo)
@@ -328,9 +314,124 @@ async function CarregaIntegracao(fornecedor = null){
     
     $('#percentual_split').val(fornecedor.percentual_split)
     $('#projetoatividade_ct_receb_split')[0].checked = fornecedor.projetoatividade_ct_receb_split == 'S'
+
+
+    // Marketplace
+    for(let i = 0; i < fornecedor.marketplace.length; i++)
+    {
+        let marketplace = fornecedor.marketplace[i]
+
+        let mktForn = await api_get_id('/fornecedor/', marketplace.marketplace_id)
+        
+        MarketplaceTb(
+            marketplace.marketplace_id, 
+            mktForn.codigo + ' - ' + mktForn.razao_social, 
+            marketplace.marketplace,
+            view
+        )
+    }
+    
+    // Mercos
+    for(let i = 0; i < fornecedor.transportadora_mercos.length; i++)
+    {
+        let mercos = fornecedor.transportadora_mercos[i]
+
+        let filial = await api_get_id('/empresa/', mercos.filial)
+        
+        TransportadoraMercosTb(
+            mercos.filial, 
+            filial.codigo + ' - ' + filial.razao_social, 
+            mercos.mercos_id, 
+            mercos.descricao,
+            view
+        )
+    }
 }
 
-function TransportadoraMercosTb(filial, texto, codigo, descricao){
+function MarketplaceTb(marketplace_id, texto, marketplace, view = true){
+    let id = 'transportadora_mercos_tb_' + Math.floor(Math.random()*10000000)
+
+    let html = '<tr id="' + id + '">' +
+        '<td><span class="marketplace_id" style="display:none">' + marketplace_id + '</span>' +
+        '<span class="marketplace_id-texto">' + texto + '</span></td>' +
+        '<td><span class="marketplace">' + marketplace + '</span></td>' +
+        '<td>' + (view ? '<a href="javascript:void(0)" class="text-danger form_tf" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a>' : '') + '</td>' +
+    '</tr>'
+
+    $('#marketplace_tb').append(html)
+}
+
+function MarketplaceAdd(){
+    let erro = false
+
+    if($('#marketplace_id').val() == '') {
+        erro = true
+        $('#marketplace_id-texto').addClass('is-invalid')
+    }
+
+    if($('#marketplace').val() == '') {
+        erro = true
+        $('#marketplace').addClass('is-invalid')
+    }
+
+    if(!erro)
+    {
+        MarketplaceTb(
+            $('#marketplace_id').val(),
+            $('#marketplace_id-texto').text(),
+            $('#marketplace').val(),
+        )
+
+        $('#marketplace_id').val('')
+        $('#marketplace_id-texto').text('')
+        $('#marketplace').val('')
+
+        $('#marketplace_id-texto').removeClass('is-invalid')
+        $('#marketplace').removeClass('is-invalid')
+    }
+}
+
+function SalvarIntegracao(fornecedor){
+    fornecedor.marketplaces = []
+    let marketplace_id = $('.marketplace_id')
+    let marketplace = $('.marketplace')
+
+    for(let i = 0; i < marketplace_id.length; i++)
+    {
+        fornecedor.marketplaces.push({
+            marketplace_id: marketplace_id[i].innerText,
+            marketplace: marketplace[i].innerText.toUpperCase(),
+        })
+    }
+
+
+    fornecedor.transportadora_mercos = []
+    let transportadora_mercos_filial = $('.transportadora_mercos_filial')
+    let transportadora_mercos_id = $('.transportadora_mercos_id')
+    let transportadora_mercos_descricao = $('.transportadora_mercos_descricao')
+
+    for(let i = 0; i < transportadora_mercos_filial.length; i++)
+    {
+        fornecedor.transportadora_mercos.push({
+            filial: transportadora_mercos_filial[i].innerText,
+            mercos_id: transportadora_mercos_id[i].innerText.toUpperCase(),
+            descricao: transportadora_mercos_descricao[i].innerText
+        })
+    }
+
+    
+    fornecedor.percentual_split = $('#percentual_split').val()
+    fornecedor.tipo_pagamento_split_id = $('#tipo_pagamento_split_id').val()
+    fornecedor.plano_financeiro_split_id = $('#plano_financeiro_split_id').val()
+    fornecedor.centro_custo_split_id = $('#centro_custo_split_id').val()
+    fornecedor.projetoatividade_ct_receb_split = $('#projetoatividade_ct_receb_split').is(":checked") ? 'S' : 'N'
+    fornecedor.projeto_split_id = $('#projeto_split_id').val()
+    fornecedor.atividade_split_id = $('#atividade_split_id').val()
+
+    return fornecedor
+}
+
+function TransportadoraMercosTb(filial, texto, codigo, descricao, view = true){
     let id = 'transportadora_mercos_tb_' + Math.floor(Math.random()*10000000)
 
     let html = '<tr id="' + id + '">' +
@@ -338,7 +439,7 @@ function TransportadoraMercosTb(filial, texto, codigo, descricao){
         '<span class="transportadora_mercos_filial-texto">' + texto + '</span></td>' +
         '<td><span class="transportadora_mercos_id">' + codigo + '</span></td>' +
         '<td><span class="transportadora_mercos_descricao">' + descricao + '</span></td>' +
-        '<td><a href="javascript:void(0)" class="text-danger" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a></td>' +
+        '<td>' + (view ? '<a href="javascript:void(0)" class="text-danger" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a>' : '') + '</td>' +
     '</tr>'
 
     $('#transportadora_mercos_filial_tb').append(html)
@@ -380,89 +481,6 @@ function TransportadoraMercosAdd(){
         $('#transportadora_mercos_id').removeClass('is-invalid')
         $('#transportadora_mercos_descricao').removeClass('is-invalid')
     }
-}
-
-function MarketplaceTb(marketplace_id, texto, marketplace){
-    let id = 'transportadora_mercos_tb_' + Math.floor(Math.random()*10000000)
-
-    let html = '<tr id="' + id + '">' +
-        '<td><span class="marketplace_id" style="display:none">' + marketplace_id + '</span>' +
-        '<span class="marketplace_id-texto">' + texto + '</span></td>' +
-        '<td><span class="marketplace">' + marketplace + '</span></td>' +
-        '<td><a href="javascript:void(0)" class="text-danger" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a></td>' +
-    '</tr>'
-
-    $('#marketplace_tb').append(html)
-}
-
-function MarketplaceAdd(){
-    let erro = false
-
-    if($('#marketplace_id').val() == '') {
-        erro = true
-        $('#marketplace_id-texto').addClass('is-invalid')
-    }
-
-    if($('#marketplace').val() == '') {
-        erro = true
-        $('#marketplace').addClass('is-invalid')
-    }
-
-    if(!erro)
-    {
-        MarketplaceTb(
-            $('#marketplace_id').val(),
-            $('#marketplace_id-texto').text(),
-            $('#marketplace').val(),
-        )
-
-        $('#marketplace_id').val('')
-        $('#marketplace_id-texto').text('')
-        $('#marketplace').val('')
-
-        $('#marketplace_id-texto').removeClass('is-invalid')
-        $('#marketplace').removeClass('is-invalid')
-    }
-}
-
-function SalvarIntegracao(fornecedor){
-    fornecedor.marketplace = []
-    let marketplace_id = $('.marketplace_id')
-    let marketplace = $('.marketplace')
-
-    for(let i = 0; i < marketplace_id.length; i++)
-    {
-        fornecedor.marketplace.push({
-            marketplace_id: marketplace_id[i].innerText,
-            marketplace: marketplace[i].innerText.toUpperCase(),
-        })
-    }
-
-
-    fornecedor.transportadora_mercos = []
-    let transportadora_mercos_filial = $('.transportadora_mercos_filial')
-    let transportadora_mercos_id = $('.transportadora_mercos_id')
-    let transportadora_mercos_descricao = $('.transportadora_mercos_descricao')
-
-    for(let i = 0; i < transportadora_mercos_filial.length; i++)
-    {
-        fornecedor.transportadora_mercos.push({
-            filial: transportadora_mercos_filial[i].innerText,
-            mercos_id: transportadora_mercos_id[i].innerText.toUpperCase(),
-            descricao: transportadora_mercos_descricao[i].innerText
-        })
-    }
-
-    
-    fornecedor.percentual_split = $('#percentual_split').val()
-    fornecedor.tipo_pagamento_split_id = $('#tipo_pagamento_split_id').val()
-    fornecedor.plano_financeiro_split_id = $('#plano_financeiro_split_id').val()
-    fornecedor.centro_custo_split_id = $('#centro_custo_split_id').val()
-    fornecedor.projetoatividade_ct_receb_split = $('#projetoatividade_ct_receb_split').is(":checked") ? 'S' : 'N'
-    fornecedor.projeto_split_id = $('#projeto_split_id').val()
-    fornecedor.atividade_split_id = $('#atividade_split_id').val()
-
-    return fornecedor
 }
 
 export { 

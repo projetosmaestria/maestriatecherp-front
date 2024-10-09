@@ -1,6 +1,7 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { CarregaOutrosDados } from "./form/outros_dados.js";
 import { CarregaBancos } from "./form/banco.js";
+import { CarregaIntegracao } from "./form/integracoes.js"
 
 $(function () {
     $("input[data-bootstrap-switch]").each(function(){
@@ -38,8 +39,9 @@ $(function () {
         $('#taf').val(response.taf)
         $('#regestadual').val(response.regestadual)
         
-        await CarregaOutrosDados(response)
+        await CarregaOutrosDados(response, false)
         await CarregaBancos(response)
+        await CarregaIntegracao(response, false)
     })
 
     let ids2hide = [
@@ -53,7 +55,12 @@ $(function () {
         'forma_pgto_compra_automatica',
         'tipo_pgto_compra_automatica',
         'atividade',
-        'banco'
+        'banco',
+        'tipo_pagamento_split',
+        'plano_financeiro_split',
+        'centro_custo_split',
+        'projeto_split',
+        'atividade_split',
     ]
     
     ids2hide.map(id=>{
@@ -61,5 +68,5 @@ $(function () {
         $('#' + id + '-buscar').hide()
     })
 
-    $('.prazo_estado_tf').hide()
+    $('.form_tf').hide()
 });

@@ -77,7 +77,7 @@ $(function () {
         fornecedor = SalvarOutrosDados(fornecedor)
         fornecedor = SalvarBancos(fornecedor)
         fornecedor = SalvarIntegracao(fornecedor)
-        console.log(fornecedor)
+        
         api_put('/fornecedor/', $("#id").val(), JSON.stringify(fornecedor)).then(response => {
             // toastr["success"]("Fornecedor #"+$("#id").val()+" editado.", "Sucesso");
             // window.history.back();

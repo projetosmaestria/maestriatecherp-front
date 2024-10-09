@@ -398,7 +398,7 @@ function ModalTipoPgtoCA(){
     Datatable('tipo_pgto_compra_automatica_id', 'tipo_pgto_compra_automatica-texto', ajax)
 }
 
-async function CarregaOutrosDados(fornecedor = null) {
+async function CarregaOutrosDados(fornecedor = null, view = true) {
     if (fornecedor != null)
     {
         api_get_id('/atividade/', fornecedor.cnae).then(response => {
@@ -486,7 +486,8 @@ async function CarregaOutrosDados(fornecedor = null) {
             PrazoEntregaEstadoTb(
                 prazo.estado,
                 prazo.capital_interior,
-                prazo.prazo
+                prazo.prazo,
+                view
             )
         }
     }
@@ -531,13 +532,13 @@ function SalvarOutrosDados(fornecedor){
     return fornecedor
 }
 
-function PrazoEntregaEstadoTb(uf, local, dias){
+function PrazoEntregaEstadoTb(uf, local, dias, view = true){
     let id = 'prazo_estado_tb_' + Math.floor(Math.random()*10000000)
     let html = '<tr id="' + id + '">' +
         '<td><span class="prazo_estado_uf">' + uf + '</span></td>' +
         '<td><span class="prazo_estado_local">' + local + '</span></td>' +
         '<td><span class="prazo_estado_dias">' + dias + '</span></td>' +
-        '<td><a href="javascript:void(0)" class="text-danger" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a></td>' +
+        '<td>' + (view ? '<a href="javascript:void(0)" class="text-danger" onclick="TableItemRemove(\''+id+'\')"><i class="fa fa-trash"></i></a>' : '') + '</td>' +
     '</tr>'
 
     $('#prazo_estado_tb').append(html)

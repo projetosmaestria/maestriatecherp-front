@@ -39,7 +39,7 @@
                                     
                                     <!-- <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">Anexos</a></li> -->
                                     <li class="nav-item"><a class="nav-link" href="#tab_6" data-toggle="tab">CT-e</a></li>
-                                    <!-- <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Integrações</a></li> -->
+                                    <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Integrações</a></li>
                                 </ul>
                         </div>
                         <?php if($method == "create" || $method == "edit"): ?>
@@ -435,10 +435,10 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody id="prazo_estado_tb"></tbody>
-                                                    <tfooter>
+                                                    <tfooter id="prazo_estado_tf">
                                                         <tr>
                                                             <td>
-                                                                <select id="prazo_estado_uf" class="form-control prazo_estado_tf">
+                                                                <select id="prazo_estado_uf" class="form-control form_tf">
                                                                     <option value="">Selecione</option>
                                                                     <option>AL</option>
                                                                     <option>AC</option>
@@ -470,16 +470,16 @@
                                                                 </select>
                                                             </td>
                                                             <td>
-                                                                <select id="prazo_estado_local" class="form-control prazo_estado_tf">
+                                                                <select id="prazo_estado_local" class="form-control form_tf">
                                                                     <option>Capital</option>
                                                                     <option>Interior</option>
                                                                 </select>
                                                             </td>
                                                             <td>
-                                                                <input type="number" id="prazo_estado_dias" class="form-control prazo_estado_tf">
+                                                                <input type="number" id="prazo_estado_dias" class="form-control form_tf">
                                                             </td>
                                                             <td>
-                                                                <button type="button" id="prazo_estado_btn" class="btn btn-success prazo_estado_tf"><i class="fa fa-plus"></i></button>
+                                                                <button type="button" id="prazo_estado_btn" class="btn btn-success form_tf"><i class="fa fa-plus"></i></button>
                                                             </td>
                                                         </tr>
                                                     </tfooter>
@@ -574,7 +574,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- <div class="tab-pane" id="tab_7">
+                                    <div class="tab-pane" id="tab_7">
 
                                         <div class="row">
                                             
@@ -582,18 +582,18 @@
                                                 <div class="card card-primary card-outline card-outline-tabs">
                                                     <div class="card-header p-0 border-bottom-0">
                                                         <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
-                                                            <li class="nav-item">
+                                                            <!--<li class="nav-item">
                                                                 <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#tab_precode" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Precode</a>
                                                             </li>
-                                                            <li class="nav-item">
+                                                             <li class="nav-item">
                                                                 <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_tray" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Tray</a>
-                                                            </li>
+                                                            </li> -->
                                                             <li class="nav-item">
-                                                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_mktinter" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Marketplaca/Intermediário</a>
+                                                                <a class="nav-link active" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_mktinter" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Marketplaca/Intermediário</a>
                                                             </li>
-                                                            <li class="nav-item">
+                                                            <!-- <li class="nav-item">
                                                                 <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_dropship" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Dropship</a>
-                                                            </li>
+                                                            </li> -->
                                                             <li class="nav-item">
                                                                 <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_mercos" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Mercos</a>
                                                             </li>
@@ -604,7 +604,7 @@
                                                     </div>
                                                     <div class="card-body">
                                                         <div class="tab-content" id="custom-tabs-four-tabContent">
-                                                            <div class="tab-pane fade show active" id="tab_precode" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
+                                                            <!-- <div class="tab-pane fade show active" id="tab_precode" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
                                                                 <div class="row">
                                                                     <div class="col-sm-2">
                                                                         <div class="form-group">
@@ -647,7 +647,6 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            
                                                             <div class="tab-pane fade" id="tab_tray" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
                                                                 <div class="row">
                                                                     <div class="col-sm-2">
@@ -657,8 +656,8 @@
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                            <div class="tab-pane fade" id="tab_mktinter" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                                            </div> -->
+                                                            <div class="tab-pane fade show active" id="tab_mktinter" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
                                                                 <div class="row">
                                                                     <div class="col-sm-12">
                                                                         <label>Vínculo dos Martketplaces/Intermediários <span class="text-danger font-weight-bold"></span></label>
@@ -675,7 +674,7 @@
                                                                             <tfooter>
                                                                                 <tr>
                                                                                     <td>
-                                                                                        <div class="form-group">
+                                                                                        <div class="form-group form_tf">
                                                                                             <div class="input-group">
                                                                                                 <input type="hidden" id="marketplace_id" name="marketplace_id">
                                                                                                 <span id="marketplace_id-texto" class="form-control"></span>
@@ -688,12 +687,12 @@
                                                                                         </div>
                                                                                     </td>
                                                                                     <td>
-                                                                                        <div class="form-group">
+                                                                                        <div class="form-group form_tf">
                                                                                             <input type="text" id="marketplace" class="form-control">
                                                                                         </div>
                                                                                     </td>
                                                                                     <td>
-                                                                                        <button type="button" id="marketplace-btn" class="btn btn-success prazo_estado_tf"><i class="fa fa-plus"></i></button>
+                                                                                        <button type="button" id="marketplace-btn" class="btn btn-success form_tf"><i class="fa fa-plus"></i></button>
                                                                                     </td>
                                                                                 </tr>
                                                                             </tfooter>
@@ -701,7 +700,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <div class="tab-pane fade" id="tab_dropship" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                                                            <!-- <div class="tab-pane fade" id="tab_dropship" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
                                                                 <div class="row">
                                                                     <div class="col-sm-2">
                                                                         <div class="form-group has-error">
@@ -758,7 +757,7 @@
                                                                         </div> 
                                                                     </div>
                                                                 </div>
-                                                            </div>
+                                                            </div> -->
                                                             <div class="tab-pane fade" id="tab_mercos" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
                                                                 <table class="table table-sm table-bordered table-striped">
                                                                     <thead>
@@ -773,7 +772,7 @@
                                                                     <tfooter>
                                                                         <tr>
                                                                             <td>
-                                                                                <div class="form-group">
+                                                                                <div class="form-group form_tf">
                                                                                     <div class="input-group">
                                                                                         <input type="hidden" id="transportadora_mercos_filial" name="transportadora_mercos_filial">
                                                                                         <span id="transportadora_mercos_filial-texto" class="form-control"></span>
@@ -786,43 +785,28 @@
                                                                                 </div>
                                                                             </td>
                                                                             <td>
-                                                                                <div class="form-group">
+                                                                                <div class="form-group form_tf">
                                                                                     <input type="number" id="transportadora_mercos_id" class="form-control">
                                                                                 </div>
                                                                             </td>
                                                                             <td>
-                                                                                <div class="form-group">
+                                                                                <div class="form-group form_tf">
                                                                                     <input type="text" id="transportadora_mercos_descricao" class="form-control">
                                                                                 </div>
                                                                             </td>
                                                                             <td>
-                                                                                <button type="button" id="transportadora_mercos_filial-btn" class="btn btn-success prazo_estado_tf"><i class="fa fa-plus"></i></button>
+                                                                                <button type="button" id="transportadora_mercos_filial-btn" class="btn btn-success form_tf"><i class="fa fa-plus"></i></button>
                                                                             </td>
                                                                         </tr>
                                                                     </tfooter>
                                                                 </table>
-                                                                <div class="card">
-                                                                    <div class="card-body">
-                                                                        <div class="row">
-                                                                            <div class="col-sm-5">
-                                                                                
-                                                                            </div>
-                                                                            <div class="col-sm-2">
-                                                                                
-                                                                            </div>
-                                                                            <div class="col-sm-5">
-                                                                                
-                                                                            </div>
-                                                                        </div> 
-                                                                    </div>
-                                                                </div>
                                                             </div>
                                                             <div class="tab-pane fade" id="tab_banco_brasil" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
                                                                 <div class="row">
                                                                     <div class="col-sm-4">
                                                                         <div class="form-group has-error">
                                                                             <label for="">% Split</label>
-                                                                            <input type="number" id="percentual_split" class="form-control">
+                                                                            <input type="number" id="percentual_split" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -874,7 +858,7 @@
                                                                     <div class="col-sm-12">
                                                                         <div class="form-group">
                                                                             <div class="form-check">
-                                                                                <input class="form-check-input" id="projetoatividade_ct_receb_split" type="checkbox" name="projetoatividade_ct_receb_split" value="S" checked="">
+                                                                                <input class="form-check-input" id="projetoatividade_ct_receb_split" type="checkbox" name="projetoatividade_ct_receb_split" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                                                                 <label class="form-check-label" for="projetoatividade_ct_receb_split">Utilizar Projeto/Atividade da conta a receber</label>
                                                                             </div>
                                                                         </div>
@@ -925,7 +909,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div> -->
+                                    </div>
                             </div>
                         </div>
                             <div class="card-footer">
