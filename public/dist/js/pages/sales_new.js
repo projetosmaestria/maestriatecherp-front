@@ -277,8 +277,11 @@ function GetVendedorId(){
             $('#vendedor').text(response.nome);
             $('#vendedor_p').text('')
 
-            $("#setor_id").val(response.setores[0].codigo)
-            $("#setor").text(response.setores[0].nome)
+            if (response.setores && response.setores.length > 0)
+            {
+                $("#setor_id").val(response.setores[0].codigo)
+                $("#setor").text(response.setores[0].nome)
+            }
 
             response.setores.map(r=>{
                 if(r.padrao == 'S'){
@@ -547,19 +550,23 @@ function SalvarValidaCampos(){
     if($('#filial_id').val() == ''){
         $('#filial_id').addClass('is-invalid')
         erro = true;
+        alert('Selecione a filial')
     }
     // data_cadastro
     if($('#hora_cadastro').val() == ''){
         $('#hora_cadastro').addClass('is-invalid')
         erro = true;
+        alert('Selecione a hora de cadastro')
     }
     if($('#cliente_id').val() == ''){
         //$('#cliente').addClass('is-invalid')
         erro = true;
+        alert('Selecione o cliente')
     }
     if($('#vendedor_id').val() == ''){
         //$('#vendedor').addClass('is-invalid')
         erro = true;
+        alert('Selecione o vendedor')
     }
     // if($('#previsao_entrega').val() == ''){
     //     $('#previsao_entrega').addClass('is-invalid')
@@ -568,10 +575,12 @@ function SalvarValidaCampos(){
     if($('#hora_previsao').val() == ''){
         $('#hora_previsao').addClass('is-invalid')
         erro = true;
+        alert('Selecione previsão de entrega')
     }
     if($('#setor_id').val() == ''){
         //$('#setor').addClass('is-invalid')
         erro = true;
+        alert('Selecione o setor')
     }
     // if($('#tabela_id').val() == ''){
     //     $('#tabela').addClass('is-invalid')
@@ -581,6 +590,7 @@ function SalvarValidaCampos(){
     if($('#forma_pagamento_id').val() == ''){
         //$('#forma_pagamento').addClass('is-invalid')
         erro = true;
+        alert('Selecione a forma de pagamento')
     }
 
     // setEstoque_id
@@ -592,11 +602,13 @@ function SalvarValidaCampos(){
         if($('#intermediador_marketplace_id').val() == ''){
             $('#intermediador_marketplace_id').addClass('is-invalid')
             $('#intermediador_marketplace').addClass('is-invalid')
+            alert('Selecione o marketplace')
             erro = true;
         }
         if($('#intermediador_pagamento_id').val() == ''){
             $('#intermediador_pagamento_id').addClass('is-invalid')
             $('#intermediador_pagamento').addClass('is-invalid')
+            alert('Selecione o intermediador de pagamento')
             erro = true;
         }
     }
@@ -609,9 +621,9 @@ async function Salvar(situacao = "EA"){
     $('#salvar_btn').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...')
     $('#salvar_finalizar_btn').attr('disabled', true)
     $('#salvar_finalizar_btn').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...')
-
+    
     let erro = SalvarValidaCampos()
-
+    
     let prod_id = $('.produtos_id')
     let prod_seq = $('.produtos_seq')
     let prod_qtd = $('.produtos_qtd')
@@ -704,7 +716,7 @@ async function Salvar(situacao = "EA"){
 
         total_produtos += prod_total[i].innerText.replace(',','.')
     }
-
+    
     let serv_id = $('.servicos_id')
     let serv_seq = $('.servicos_seq')
     let serv_qtd = $('.servicos_qtd')
@@ -724,7 +736,6 @@ async function Salvar(situacao = "EA"){
         })
     }
 
-    
     let parcelas_seq = $('.parcelas_seq')
     let parcelas_valor = $('.parcelas_valor')
     let parcelas_vencimento = $('.parcelas_vencimento')
@@ -741,7 +752,7 @@ async function Salvar(situacao = "EA"){
             faturado: 'N'
         })
     }
-       
+    
     if(!erro){
         let pedido = {
             codigo: $('#codigo').val(),
@@ -844,7 +855,7 @@ async function Salvar(situacao = "EA"){
             servicos,
             parcelas,
         }
-
+        console.log(pedido)
         if($("#status").val() != undefined)
             pedido.status = $("#status").val();
         if($("#tecnico_id").val() != undefined)
@@ -879,6 +890,11 @@ async function Salvar(situacao = "EA"){
             alert('Erro')
         }
     }
+
+    $('#salvar_btn').removeAttr('disabled')
+    $('#salvar_btn').html('Salvar')
+    $('#salvar_finalizar_btn').removeAttr('disabled')
+    $('#salvar_finalizar_btn').html('Salvar e Finalizar')
 }
 
 async function EnviarDetalhesCliente() {

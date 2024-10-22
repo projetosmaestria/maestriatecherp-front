@@ -46,11 +46,11 @@ $(async function () {
         fornecedor = SalvarOutrosDados(fornecedor)
         fornecedor = SalvarBancos(fornecedor)
         fornecedor = SalvarIntegracao(fornecedor)
-        console.log(fornecedor)
+        
         api_post('/fornecedor/', JSON.stringify(fornecedor)).then(response => {
             // toastr["success"]("Fornecedor #"+response.codigo+" criado.", "Sucesso");
             // window.history.back();
-            //location.href = '/general/providers'
+            location.href = '/general/providers'
         });
     });
 

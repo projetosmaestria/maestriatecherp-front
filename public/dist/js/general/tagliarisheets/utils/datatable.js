@@ -100,7 +100,6 @@ function get_params_list() {
             { "responsivePriority": 5, "targets": 4 },
             { "responsivePriority": 6, "targets": 5 },
             { "responsivePriority": 7, "targets": 6 },
-            { "responsivePriority": 8, "targets": 7 },
         ],
         "select": {'style': 'multi'},
         //"sDom": 'Brtipl',
@@ -131,18 +130,16 @@ function get_params_list() {
             if(data.order[0].column == 0)
                 column_to_order = "mes_emplacamentos";
             if(data.order[0].column == 1)
-                column_to_order = "chassi";
-            if(data.order[0].column == 2)
                 column_to_order = "placa";
-            if(data.order[0].column == 3)
+            if(data.order[0].column == 2)
                 column_to_order = "produto";
-            if(data.order[0].column == 4)
+            if(data.order[0].column == 3)
                 column_to_order = "proprietario";
-            if(data.order[0].column == 5)
+            if(data.order[0].column == 4)
                 column_to_order = "cidade";
-            if(data.order[0].column == 6)
+            if(data.order[0].column == 5)
                 column_to_order = "estado";
-            if(data.order[0].column == 7)
+            if(data.order[0].column == 6)
                 column_to_order = "situacao";
             
             var params_get = { 
@@ -157,41 +154,54 @@ function get_params_list() {
 
             api_get('/tagliari_planilha/', params_get).then(response => {
                 const objs = [];
+                let contador = 0;
                 
                 $.each(response.data, function (index, value) {
-                    let obj = [];
-                    let mes = value.mes_emplacamentos.split('-')
-                    
-                    let situacao = '<span class="bg-secondary px-1">Pendente</span>'
-                    switch(value.situacao)
+                    if (value.subgrupo_id)
                     {
-                        case 1: situacao = '<span class="bg-success px-1">Vendido</span>'; break;
-                        case 2: situacao = '<span class="bg-danger px-1">Perdido</span>'; break;
-                    }
+                        let obj = [];
+                        let mes = value.mes_emplacamentos.split('-')
+                        
+                        let situacao = '<span class="bg-secondary px-1">Pendente</span>'
+                        switch(value.situacao)
+                        {
+                            case 1: situacao = '<span class="bg-success px-1">Vendido</span>'; break;
+                            case 2: situacao = '<span class="bg-danger px-1">Perdido</span>'; break;
+                        }
 
-                    obj.push(mes[1]+'/'+mes[0]);
-                    obj.push(value.chassi);
-                    obj.push(value.placa);
-                    obj.push(value.produto);
-                    obj.push(value.proprietario);
-                    obj.push(value.cidade);
-                    obj.push(value.estado);
-                    obj.push(situacao);
-                    obj.push('<div class="btn-group">'+
-                        '<a href="'+base_url+'/general/TagliariSheets/view/'+value.chassi+'" class="btn btn-default">Ver</a>'+
-                        '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                        '<span class="sr-only">Toggle Dropdown</span>'+
-                        '</button>'+
-                        '<div class="dropdown-menu" role="menu" style="">'+
-                        '<a class="dropdown-item" href="'+base_url+'/general/TagliariSheets/edit/'+value.chassi+'">Editar</a>'+
-                        '</div>'+
-                      '</div>');
-                    objs.push(obj);
+
+                        let html = ''
+                        if (!value.subregiao_id)
+                            html += '<span class="text-warning mr-1" title="Item sem subregião"><i class="fas fa-exclamation-triangle"></i></span>'
+
+                        html += '<div class="btn-group">'+
+                            '<a href="'+base_url+'/general/TagliariSheets/view/'+value.chassi+'" class="btn btn-default">Ver</a>'+
+                            '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                            '<span class="sr-only">Toggle Dropdown</span>'+
+                            '</button>'+
+                            '<div class="dropdown-menu" role="menu" style="">'+
+                            '<a class="dropdown-item" href="'+base_url+'/general/TagliariSheets/edit/'+value.chassi+'">Editar</a>'+
+                            '</div>'+
+                        '</div>'
+
+
+                        obj.push(mes[1]+'/'+mes[0]);
+                        obj.push(value.placa);
+                        obj.push(value.produto);
+                        obj.push(value.proprietario);
+                        obj.push(value.cidade);
+                        obj.push(value.estado);
+                        obj.push(situacao);
+                        obj.push(html);
+                        objs.push(obj);
+                        contador++;
+                    }
                 });
+
                 var json_data = {
                     "draw"        : data.draw,  
                     "recordsTotal"    : response.total,  
-                    "recordsFiltered" : response.total, 
+                    "recordsFiltered" : contador, 
                     "data"        : objs
                 };
                 

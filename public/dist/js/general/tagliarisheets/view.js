@@ -1,9 +1,34 @@
+import { api_get } from "../../helpers/api/get.js";
 import { api_get_id } from "../../helpers/api/get_id.js";
+
+function Regiao(id) {
+    api_get('/regiao/', {}).then(async response => {
+        let html = '<option></option>'
+        await response.data.map(r=>{
+            html += '<option value="' + r.codigo + '" ' + (id == r.codigo ? 'selected' : '') + '>' + r.nome + '</option>'
+        })
+
+        $('#slc_regiao').html(html)
+    })
+}
+
+function Subregiao(regiao_id, subregiao_id = null) {
+    api_get_id('/regiao/', regiao_id).then(async response => {
+        if (!response) return
+
+        let html = '<option></option>'
+        await response.subregioes.map(r=>{
+            html += '<option value="' + r.codigo + '" ' + (subregiao_id == r.codigo ? 'selected' : '') + '>' + r.nome + '</option>'
+        })
+
+        $('#slc_subregiao').html(html)
+    })
+}
 
 $(function () {
     api_get_id('/tagliari_planilha/', $("#id").val()).then(response => {
         let mes = response.mes_emplacamentos.split('-')
-
+        
         $('#codigo_municipio').text(response.codigo_municipio)
         $('#mes_emplacamentos').text(mes[1]+'/'+mes[0])
         $('#regiao').text(response.regiao)
@@ -20,7 +45,7 @@ $(function () {
         $('#marca_modelo').text(response.marca_modelo)
         $('#documento').text(response.documento)
         $('#proprietario').text(response.proprietario)
-        //$('#motivo_vendas_perdidas').text(response.motivo_vendas_perdidas)
+        //$('#motivo_vendas_perdidas').val(response.motivo_vendas_perdidas)
         $('#observacoes').text(response.observacoes)
         $('#atividade_economica').text(response.atividade_economica)
         $('#endereco').text(response.endereco)
@@ -49,12 +74,18 @@ $(function () {
         let options = $('#motivo_vendas_perdidas')[0]
         for (let i = 0; i < options.length; i++)
         {
-            if (options[i].value.toLowerCase() == response.motivo_vendas_perdidas.toLowerCase())
+            if (response.motivo_vendas_perdidas && options[i].value.toLowerCase() == response.motivo_vendas_perdidas.toLowerCase())
                 options[i].selected = true
         }
+
+        let subregiao = {
+            codigo: response.subregiao ? response.subregiao.codigo : null,
+            regiao_id: response.subregiao ? response.subregiao.regiao_id : null
+        }
+        
+        Regiao(subregiao.regiao_id)
+        Subregiao(subregiao.regiao_id, subregiao.codigo)
     })
 
-    $('#situacao').attr('disabled', 'disabled')
-    $('#motivo_vendas_perdidas').attr('disabled', 'disabled')
-    $('#observacoes').attr('disabled', 'disabled')
+    $('.form-control').attr('disabled', 'disabled')
 });

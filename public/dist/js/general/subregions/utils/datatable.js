@@ -98,10 +98,6 @@ function get_params_list() {
             { "responsivePriority": 3, "targets": 2 },
             { "responsivePriority": 4, "targets": 3 },
             { "responsivePriority": 5, "targets": 4 },
-            { "responsivePriority": 6, "targets": 5 },
-            { "responsivePriority": 7, "targets": 6 },
-            { "responsivePriority": 8, "targets": 7 },
-            { "responsivePriority": 9, "targets": 8 },
         ],
         "select": {'style': 'multi'},
         "sDom": 'Brtipl',
@@ -136,14 +132,6 @@ function get_params_list() {
             if(data.order[0].column == 2)
                 column_to_order = "vendedor";
             if(data.order[0].column == 3)
-                column_to_order = "cidade";
-            if(data.order[0].column == 4)
-                column_to_order = "estado";
-            if(data.order[0].column == 5)
-                column_to_order = "cep_inicial";
-            if(data.order[0].column == 6)
-                column_to_order = "cep_final";
-            if(data.order[0].column == 7)
                 column_to_order = "ativo";
             
             var params_get = { 
@@ -151,31 +139,25 @@ function get_params_list() {
                 limit: data.length, 
                 ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                 texto : $("input[name=qtxt]").val(), 
-                ativo : $("select[name=ativo]").val(), 
-                data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
-                data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
             };
             
-            api_get('/microrregiao/', params_get).then(response => {
+            api_get('/subregiao/', params_get).then(response => {
                 const objs = [];
                 
                 $.each(response.data, function (index, value) {
                     let obj = [];
+
                     obj.push(value.codigo);
-                    obj.push(value.descricao);
-                    obj.push(value.vendedor.nome);
-                    obj.push(value.cidade);
-                    obj.push(value.estado);
-                    obj.push(value.cep_inicial);
-                    obj.push(value.cep_final);
-                    obj.push((value.ativo == "S") ? "Sim" : "Não");
+                    obj.push(value.regiao.nome);
+                    obj.push(value.nome);
+                    obj.push(value.vendedor ? value.vendedor.nome : '');
                     obj.push('<div class="btn-group">'+
-                        '<a href="'+base_url+'/general/microregions/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                        '<a href="'+base_url+'/general/Subregions/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                         '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                         '<span class="sr-only">Toggle Dropdown</span>'+
                         '</button>'+
                         '<div class="dropdown-menu" role="menu" style="">'+
-                        '<a class="dropdown-item" href="'+base_url+'/general/microregions/edit/'+value.codigo+'">Editar</a>'+
+                        '<a class="dropdown-item" href="'+base_url+'/general/Subregions/edit/'+value.codigo+'">Editar</a>'+
                         '</div>'+
                       '</div>');
                     objs.push(obj);
@@ -199,6 +181,7 @@ function get_html_list() {
         '<thead>'+
             '<tr>'+
                 '<th>Cód.</th>'+
+                '<th>Região</th>'+
                 '<th>Descrição</th>'+
                 '<th>Vendedor</th>'+
                 '<th>Cidade</th>'+
@@ -307,10 +290,8 @@ function ModalVendedores(){
             if(data.order[0].column == 1)
                 column_to_order = "nome";
             if(data.order[0].column == 2)
-                column_to_order = "apelido";
-            if(data.order[0].column == 3)
                 column_to_order = "cidade";
-            if(data.order[0].column == 4)
+            if(data.order[0].column == 3)
                 column_to_order = "estado";
     
             var params_get = { 
@@ -329,7 +310,6 @@ function ModalVendedores(){
                     let obj = [];
                     obj.push(value.codigo);
                     obj.push(value.nome);
-                    obj.push(value.apelido);
                     obj.push(value.cidade);
                     obj.push(value.estado);
                     objs.push(obj);
@@ -354,4 +334,72 @@ function ModalVendedores(){
     });
 }
 
-export { datatable_html, datatable, ModalVendedores };
+function ModalRegioes(){
+    $('#modal-regiao').modal('show')
+
+    $('#datatable-regiao').DataTable().destroy();
+    $('#datatable-regiao').DataTable({
+        "responsive": true, 
+        "lengthChange": true, 
+        "pageLength" : 10,
+        "autoWidth": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+        },
+        "searching": true,
+        "processing": true,
+        "serverSide": true,
+        // "columnDefs": [
+        //    { "responsivePriority": 1, "targets": 0 },
+        //    { "responsivePriority": 2, "targets": 1 },
+        // ],
+        "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
+        "aaSorting": [ [0,'asc'] ],
+        "initComplete": function () {
+            $('datatable-vendedor_filter label input').focus();
+        },
+        "ajax": async (data, callback) => {
+            var column_to_order = "";
+            if(data.order[0].column == 0)
+                column_to_order = "codigo";
+            if(data.order[0].column == 1)
+                column_to_order = "nome";
+    
+            var params_get = { 
+                offset: data.start, 
+                limit: data.length, 
+                ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                texto : data.search.value,
+            };
+            
+            api_get('/regiao/', params_get).then(response => {
+                const objs = [];
+                
+                $.each(response.data, function (index, value) {
+                    let obj = [];
+                    obj.push(value.codigo);
+                    obj.push(value.nome);
+                    objs.push(obj);
+                });
+                
+                var json_data = {
+                    "draw" : data.draw,
+                    "recordsTotal" : response.total,
+                    "recordsFiltered" : response.total, 
+                    "data" : objs
+                };
+                
+                callback(json_data);
+            })
+        }
+    })
+    
+    $('#datatable-regiao tbody').on('click', 'tr', function () {
+        $("#regiao").val(this.childNodes[0].innerText);
+        $("#regiao-texto").text(this.childNodes[0].innerText + ' - ' + this.childNodes[1].innerText);
+        $("#modal-regiao").modal("hide");
+    });
+}
+
+export { datatable_html, datatable, ModalVendedores, ModalRegioes };

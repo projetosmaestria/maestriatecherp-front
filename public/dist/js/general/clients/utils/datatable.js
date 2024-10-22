@@ -272,4 +272,73 @@ function datatable(is_modal = false, id = "#datatable") {
       return $(id).DataTable(params);
 };
 
-export { datatable_html, datatable };
+
+function ModalSubregioes(){
+      $('#modal-subregiao').modal('show')
+  
+      $('#datatable-subregiao').DataTable().destroy();
+      $('#datatable-subregiao').DataTable({
+          "responsive": true, 
+          "lengthChange": true, 
+          "pageLength" : 10,
+          "autoWidth": false,
+          "ordering": true,
+          "language": {
+              "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+          },
+          "searching": true,
+          "processing": true,
+          "serverSide": true,
+          // "columnDefs": [
+          //    { "responsivePriority": 1, "targets": 0 },
+          //    { "responsivePriority": 2, "targets": 1 },
+          // ],
+          "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
+          "aaSorting": [ [0,'asc'] ],
+          "initComplete": function () {
+              $('datatable-vendedor_filter label input').focus();
+          },
+          "ajax": async (data, callback) => {
+              var column_to_order = "";
+              if(data.order[0].column == 0)
+                  column_to_order = "codigo";
+              if(data.order[0].column == 1)
+                  column_to_order = "nome";
+      
+              var params_get = { 
+                  offset: data.start, 
+                  limit: data.length, 
+                  ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                  texto : data.search.value
+              };
+              
+              api_get('/subregiao/', params_get).then(response => {
+                  const objs = [];
+                  
+                  $.each(response.data, function (index, value) {
+                      let obj = [];
+                      obj.push(value.codigo);
+                      obj.push(value.nome);
+                      objs.push(obj);
+                  });
+                  
+                  var json_data = {
+                      "draw" : data.draw,
+                      "recordsTotal" : response.total,
+                      "recordsFiltered" : response.total, 
+                      "data" : objs
+                  };
+                  
+                  callback(json_data);
+              })
+          }
+      })
+      
+      $('#datatable-subregiao tbody').on('click', 'tr', function () {
+          $("#subregiao_id").val(this.childNodes[0].innerText);
+          $("#subregiao-texto").text(this.childNodes[0].innerText + ' - ' + this.childNodes[1].innerText);
+          $("#modal-subregiao").modal("hide");
+      });
+  }
+  
+export { datatable_html, datatable, ModalSubregioes };

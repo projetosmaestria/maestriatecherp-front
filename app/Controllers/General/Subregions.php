@@ -3,7 +3,7 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 
-class Microregions extends BaseController
+class Subregions extends BaseController
 {
     protected $context = [];
     protected $styles = [];
@@ -37,7 +37,7 @@ class Microregions extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Microrregiões",
+            'pagetitle' => "Subregiões",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
@@ -49,41 +49,41 @@ class Microregions extends BaseController
     public function index() {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/microregions/index.js';
+        $this->scripts_m[] ='/dist/js/general/subregions/index.js';
         $this->scripts_m[] ='/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/microregions/index', $this->context);
+        return view('general/subregions/index', $this->context);
     }
 
     public function create() {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/microregions/create.js';
+        $this->scripts_m[] = '/dist/js/general/subregions/create.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['estados'] = get_uf();
-        return view('general/microregions/form', $this->context);
+        return view('general/subregions/form', $this->context);
     }
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/microregions/edit.js';
+        $this->scripts_m[] = '/dist/js/general/subregions/edit.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         $this->context['estados'] = get_uf();
-        return view('general/microregions/form', $this->context);
+        return view('general/subregions/form', $this->context);
     }
 
     public function view($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/microregions/view.js';
+        $this->scripts_m[] = '/dist/js/general/subregions/view.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         $this->context['estados'] = get_uf();
-        return view('general/microregions/form', $this->context);
+        return view('general/subregions/form', $this->context);
     }
 
 }

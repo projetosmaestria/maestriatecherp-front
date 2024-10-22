@@ -5,13 +5,13 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">Microregiões</h1>
+                    <h1 class="m-0">Subregiões</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="#">Home</a></li>
-                        <li class="breadcrumb-item">Microregiões</li>
-                        <li class="breadcrumb-item active">Listar Microregiões</li>
+                        <li class="breadcrumb-item">Subregiões</li>
+                        <li class="breadcrumb-item active">Listar Subregiões</li>
                     </ol>
                 </div><!-- /.col -->
             </div><!-- /.row -->
@@ -60,13 +60,9 @@
                                 <thead>
                                     <tr>
                                         <th>Cód.</th>
-                                        <th>Descrição</th>
+                                        <th>Região</th>
+                                        <th>Subregião</th>
                                         <th>Vendedor</th>
-                                        <th>Cidade</th>
-                                        <th>Estado</th>
-                                        <th>CEP inicial</th>
-                                        <th>CEP final</th>
-                                        <th>Ativo</th>
                                         <th>Ações</th>
                                     </tr>
                                 </thead>

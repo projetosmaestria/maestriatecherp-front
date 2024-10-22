@@ -107,7 +107,8 @@
 			<?php
 		  		$menu_open = false;
 		  		if($controller == "\App\Controllers\General\Clients" || 
-		  			$controller == "\App\Controllers\General\Group_mesh")
+		  			$controller == "\App\Controllers\General\Group_mesh" ||
+					$controller == "\App\Controllers\General\Subregions")
 		  			$menu_open = true;
 		  	?>
 	  		<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -119,18 +120,24 @@
 			      </p>
 			    </a>
 			    <ul class="nav nav-treeview">
-			      <li class="nav-item">
-			        <a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
-			          <i class="fas fa-user-plus nav-icon"></i>
-			          <p>Clientes</p>
-			        </a>
-			      </li>
-			      <li class="nav-item">
-			        <a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
-			          <i class="fas fa-network-wired nav-icon"></i>
-			          <p>Rede e Grupos</p>
-			        </a>
-			      </li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
+							<i class="fas fa-user-plus nav-icon"></i>
+							<p>Clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
+							<i class="fas fa-network-wired nav-icon"></i>
+							<p>Rede e Grupos</p>
+						</a>
+					</li>
+			     	<li class="nav-item">
+			        	<a href="<?= base_url('general/Subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
+							<i class="fas fa-map-marker-alt nav-icon"></i>
+			          		<p>Subregiões</p>
+			        	</a>
+			     	</li>
 			    </ul>
 			</li>
 
@@ -311,18 +318,18 @@
 			      </p>
 			    </a>
 			    <ul class="nav nav-treeview">
-			      <li class="nav-item">
-			        <a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
-			          <i class="fas fa-user-plus nav-icon"></i>
-			          <p>Clientes</p>
-			        </a>
-			      </li>
-			      <li class="nav-item">
-			        <a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
-			          <i class="fas fa-network-wired nav-icon"></i>
-			          <p>Rede e Grupos</p>
-			        </a>
-			      </li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
+							<i class="fas fa-user-plus nav-icon"></i>
+							<p>Clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
+							<i class="fas fa-network-wired nav-icon"></i>
+							<p>Rede e Grupos</p>
+						</a>
+					</li>
 			    </ul>
 			</li>
 	  	<?php } ?>
@@ -356,33 +363,19 @@
 		
 		<?php
 			if (getenv('SCHEMA') == 'tagliari') {
-				$menu_open = false;
-				if($controller == "\App\Controllers\General\Microregions" || 
-			  		$controller == "\App\Controllers\General\Microregions")
-		  			$menu_open = true;
+				$menu_open = in_array(
+					$controller, [
+						"\App\Controllers\General\TagliariSheets",
+						"\App\Controllers\General\Microregions"
+					]
+				) ? true : false;
+				
 		  	?>
 			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-			    <a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
-			      <i class="nav-icon">T</i>
-			      <p>
-				  Tagliari
-			        <i class="right fas fa-angle-left"></i>
-			      </p>
+			    <a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+					<i class="nav-icon">T</i>
+					<p>Tagliari</p>
 			    </a>
-			    <ul class="nav nav-treeview">
-			    	<li class="nav-item">
-			        	<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\TagliariSheets" && $method == "index") ? 'active' : '' ?>">
-			          		<i class="fas fa-file-excel nav-icon"></i>
-			          		<p>Vendas</p>
-			        	</a>
-			     	</li>
-			     	<li class="nav-item">
-			        	<a href="<?= base_url('general/Microregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Microregions" && $method == "index") ? 'active' : '' ?>">
-							<i class="fas fa-map-marker-alt nav-icon"></i>
-			          		<p>Microrregiões</p>
-			        	</a>
-			     	</li>
-			   	</ul>
 			</li>
 	  	<?php } ?>
 	</ul>

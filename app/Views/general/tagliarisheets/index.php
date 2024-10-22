@@ -42,13 +42,18 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
+                            <div id="subgrupos_inexistentes" class="alert alert-danger alert-dismissible fade show" style="display:none;">
+                                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                <p>Os seguintes subgrupos não foram encontrados:</p>
+                                <div></div>
+                            </div>
+
                             <table id="datatable" class="table table-striped">
                                 <thead>
                                     <tr>
                                         <th>Mês</th>
-                                        <th>Chassi</th>
                                         <th>Placa</th>
-                                        <th>Produto</th>
+                                        <th>Subgrupo de produtos</th>
                                         <th>Proprietário</th>
                                         <th>Cidade</th>
                                         <th>Estado</th>

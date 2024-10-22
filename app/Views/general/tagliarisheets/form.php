@@ -191,6 +191,23 @@
                                 </div>
                             </div>
 
+                            <!-- Subregião -->
+                            <div class="card">
+                                <div class="card-header" style="background: #eee">Subregião</div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6 form-group">
+                                            <label>Região: </label>
+                                            <select id="slc_regiao" class="form-control"></select>
+                                        </div>
+                                        <div class="col-sm-6 form-group">
+                                            <label>Subregião: </label>
+                                            <select id="slc_subregiao" class="form-control"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Motivo da perdida -->
                             <div class="card">
                                 <div class="card-header" style="background: #eee">Motivo da perdida</div>

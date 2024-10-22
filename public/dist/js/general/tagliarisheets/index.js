@@ -34,8 +34,29 @@ async function Microrregiao() {
     $('#microrregiao').html(html)
 }
 
+function SubgruposInexistentes(){
+    api_get('/tagliari_planilha/', { offset: 0, limit: -1 }).then(response => {
+        const subgrupos = []
+
+        $.each(response.data, function (index, value) {
+            if (!value.subgrupo_id)
+            {
+                if (!subgrupos.includes(value.produto))
+                    subgrupos.push(value.produto)
+            }
+        })
+
+        if (subgrupos.length > 0)
+        {
+            $('#subgrupos_inexistentes').show()
+            $('#subgrupos_inexistentes div').append(subgrupos.join(', '))
+        }
+    })
+}
+
 $(document).ready(function() {
     Microrregiao()
+    SubgruposInexistentes()
 
     //$("#datatable-list-microregions").html(datatable_html());
     dataTable = datatable();

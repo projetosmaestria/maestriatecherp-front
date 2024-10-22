@@ -38,7 +38,7 @@ class TagliariSheets extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Microrregiões",
+            'pagetitle' => "Tagliari",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
@@ -50,7 +50,7 @@ class TagliariSheets extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    public function index() {
+    public function index($upload = null) {
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] ='/dist/js/general/tagliarisheets/index.js';
@@ -58,6 +58,8 @@ class TagliariSheets extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['upload'] = $upload;
+
         return view('general/tagliarisheets/index', $this->context);
     }
 
