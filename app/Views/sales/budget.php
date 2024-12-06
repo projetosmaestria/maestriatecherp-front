@@ -176,7 +176,7 @@
                                                     <div class="row">
                                                         <div class="col-sm-4">
                                                             <div class="input-group">
-                                                                <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>" required>
+                                                                <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?= (isset($venda->vendedor)) ? $venda->vendedor->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
                                                                 <div id="vendedor_spin" class="input-group-append" style="display:none">
                                                                     <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                                 </div>
@@ -184,7 +184,7 @@
                                                         </div>
                                                         <div class="col-sm-8">
                                                             <div class="input-group">
-                                                                <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ''?></span>
+                                                                <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['nome'] : '')?></span>
                                                                 <div class="input-group-append">
                                                                     <button type="button" id="vendedor_btn" class="btn btn-default">
                                                                         <i class="fa fa-search"></i>

@@ -210,6 +210,8 @@ function Logout(){
 </script>
 
 <?php
+    define('VERSION', '0.0.2');
+
     if(isset($scripts_m))
     {
             foreach($scripts_m as $script_m)
@@ -221,7 +223,7 @@ function Logout(){
     {
             foreach($scripts as $script)
             {
-                    echo '<script src="'.$script.'"></script>';
+                    echo '<script src="'.$script.'?'.VERSION.'"></script>';
             }
     }
 ?>

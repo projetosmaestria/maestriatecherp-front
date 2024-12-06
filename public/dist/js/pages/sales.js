@@ -42,7 +42,13 @@ $(document).ready(function() {
 
     function init_datatable() {
         return $("#datatable").DataTable({
-            "responsive": true, 
+            "responsive": {
+                details: {
+                    display: DataTable.Responsive.display.childRowImmediate,
+                    target: '',
+                    type: 'none'
+                }
+            },
             "columnDefs": [
                 { "responsivePriority": 1, "targets": 0 },
                 { "responsivePriority": 2, "targets": 1 },

@@ -19,6 +19,16 @@ function GetVendedorId(){
                     $("#setor").text(r.nome)
                 }
             })
+
+            if(response.tipo_pedido != 0) {
+                $("#tipo_pedido_id").val(response.tipo_pedido_model.codigo)
+                $("#tipo_pedido").text(response.tipo_pedido_model.tipo)
+            }
+
+            if(response.depart != 0) {
+                $("#centro_custo_id").val(response.centro_custo_model.codigo)
+                $("#centro_custo").text(response.centro_custo_model.nome)
+            }
             
         }else{
             $('#vendedor_id').val('')

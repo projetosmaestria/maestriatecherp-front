@@ -143,10 +143,10 @@
                                         <!-- Vendedor -->
                                         <div class="form-group has-error">
                                             <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
-                                            <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>">
+                                            <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '')?>">
                                             
                                             <div class="input-group">
-                                                <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ''?></span>
+                                                <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['nome'] : '')?></span>
                                                 <div class="input-group-append">
                                                     <button type="button" id="vendedor_btn" class="btn btn-default">
                                                         <i class="fa fa-search"></i>

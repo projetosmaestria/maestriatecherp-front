@@ -2,6 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js"
+import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js"
 
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
@@ -265,37 +266,6 @@ async function ClienteProdutoTabPreco(tabelas){
     }
 
     $('.overlay-spinner').remove()
-}
-
-
-function GetVendedorId(){
-    $('#vendedor_spin').show()
-    api_get('/colaborador/'+$('#vendedor_id').val(), { ativo: 'S' }).then(response => {
-        $('#vendedor_spin').hide()
-        
-        if(response != null){
-            $('#vendedor').text(response.nome);
-            $('#vendedor_p').text('')
-
-            if (response.setores && response.setores.length > 0)
-            {
-                $("#setor_id").val(response.setores[0].codigo)
-                $("#setor").text(response.setores[0].nome)
-            }
-
-            response.setores.map(r=>{
-                if(r.padrao == 'S'){
-                    $("#setor_id").val(r.codigo)
-                    $("#setor").text(r.nome)
-                }
-            })
-            
-        }else{
-            $('#vendedor_id').val('')
-            $('#vendedor').text('')
-            $('#vendedor_p').text('Vendedor não encontrado')
-        }
-    })
 }
 
 function getVendedor() {
@@ -984,7 +954,10 @@ $(document).ready(function() {
     GetSerie()
     GetParametros()
     
-
+    if($("#vendedor_id").val() != "") {
+        GetVendedorId();
+    }
+    
     // $('.modalProdutoInput').on('keyup',(e)=>{
     //     produtoMascara(e.target)
     // })
