@@ -621,15 +621,17 @@ function ProdutoTotais(loadTotal = true){
     
     let produtos_preco = $('.produtos_preco');
     for(let i = 0; i < produtos_preco.length; i++){
-        preco += parseFloat((
+        preco += parseFloat(
             produtos_preco[i].innerText.replace('.','').replace(',','.') *
             produtos_qtd[i].innerText.replace('.','').replace(',','.')
-        ))
+        )
     }
 
     let produtos_desc = $('.produtos_desc');
     for(let i = 0; i < produtos_desc.length; i++){
-        desconto += parseFloat(produtos_desc[i].innerText.replace('.','').replace(',','.'))
+        desconto += parseFloat(produtos_desc[i].innerText.replace('.','').replace(',','.') *
+            produtos_qtd[i].innerText.replace('.','').replace(',','.')
+        )
     }
 
     let per_desconto_produto = 0
@@ -638,7 +640,7 @@ function ProdutoTotais(loadTotal = true){
     }
     
     $('#produtos_desc').text(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#produtos_total').text(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#produtos_total').text((preco - desconto).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
 
     //$('#qtde_produtos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
     $('#qtde_produtos').val(quantidade)
@@ -1225,7 +1227,9 @@ function ServicoTotais(loadTotal = true){
 
     let servicos_desc = $('.servicos_desc');
     for(let i = 0; i < servicos_desc.length; i++){
-        desconto += parseFloat(servicos_desc[i].innerText.replace('.','').replace(',','.'))
+        desconto += parseFloat(servicos_desc[i].innerText.replace('.','').replace(',','.') *
+            servicos_qtd[i].innerText.replace('.','').replace(',','.')
+        )
     }
 
     let per_desconto_servico = 0
@@ -1238,7 +1242,7 @@ function ServicoTotais(loadTotal = true){
 
     $('#qtde_servicos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
     $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#desconto_servico').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#desconto_servico').val((preco - desconto).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     
     if(loadTotal){
@@ -1246,60 +1250,59 @@ function ServicoTotais(loadTotal = true){
     }
 }
 
-async function modalImpostosProduto(id){
-    let imposto = await GetImpostos()
-    if(imposto){
-
-        // Tributos Federais
-        $('#m_base_ipi').text(Decimal(imposto.produtos[0].base_ipi, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_ipi').text(Decimal(imposto.produtos[0].valor_ipi, $('#decimal_prod_valor_vendas').val()))
-
-        $('#m_regra_pis_cofins').text(imposto.produtos[0].regra_pis_cofins)
-
-        $('#m_aliquota_pis').text(Decimal(imposto.produtos[0].aliquota_pis, $('#decimal_prod_valor_vendas').val()))
-        $('#m_incidencia_pis').text(Decimal(imposto.produtos[0].incidencia_pis, $('#decimal_prod_valor_vendas').val()))
-        $('#m_base_pis').text(Decimal(imposto.produtos[0].base_pis, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_pis').text(Decimal(imposto.produtos[0].valor_pis, $('#decimal_prod_valor_vendas').val()))
-        $('#m_cst_pis').text(imposto.produtos[0].cst_pis)
+async function modalImpostosProduto(id) {
+    let imposto = await GetImpostos(id);
+    
+    if (imposto && imposto.produtos.length > 0) {
+        let produto = imposto.produtos.find(p => p.produto_id == id);
         
-        $('#m_aliquota_cofins').text(Decimal(imposto.produtos[0].aliquota_cofins, $('#decimal_prod_valor_vendas').val()))
-        $('#m_incidencia_cofins').text(Decimal(imposto.produtos[0].incidencia_cofins, $('#decimal_prod_valor_vendas').val()))
-        $('#m_base_cofins').text(Decimal(imposto.produtos[0].base_cofins, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_cofins').text(Decimal(imposto.produtos[0].valor_cofins, $('#decimal_prod_valor_vendas').val()))
-        $('#m_cst_cofins').text(imposto.produtos[0].cst_cofins)
+        if (produto) {
+            // Tributos Federais
+            $('#m_base_ipi').text(Decimal(produto.base_ipi, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_ipi').text(Decimal(produto.valor_ipi, $('#decimal_prod_valor_vendas').val()));
+            $('#m_regra_pis_cofins').text(produto.regra_pis_cofins);
+            $('#m_aliquota_pis').text(Decimal(produto.aliquota_pis, $('#decimal_prod_valor_vendas').val()));
+            $('#m_incidencia_pis').text(Decimal(produto.incidencia_pis, $('#decimal_prod_valor_vendas').val()));
+            $('#m_base_pis').text(Decimal(produto.base_pis, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_pis').text(Decimal(produto.valor_pis, $('#decimal_prod_valor_vendas').val()));
+            $('#m_cst_pis').text(produto.cst_pis);
+            $('#m_aliquota_cofins').text(Decimal(produto.aliquota_cofins, $('#decimal_prod_valor_vendas').val()));
+            $('#m_incidencia_cofins').text(Decimal(produto.incidencia_cofins, $('#decimal_prod_valor_vendas').val()));
+            $('#m_base_cofins').text(Decimal(produto.base_cofins, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_cofins').text(Decimal(produto.valor_cofins, $('#decimal_prod_valor_vendas').val()));
+            $('#m_cst_cofins').text(produto.cst_cofins);
 
-
-        // Tributos Estaduais
-        $('#m_regra_icms').text(imposto.produtos[0].regra_icms)
-        $('#m_aliquota_icms').text(Decimal(imposto.produtos[0].aliquota_icms, $('#decimal_prod_valor_vendas').val()))
-        $('#m_incidencia_icms').text(Decimal(imposto.produtos[0].incidencia_icms, $('#decimal_prod_valor_vendas').val()))
-        $('#m_base_icms').text(Decimal(imposto.produtos[0].base_icms, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_icms').text(Decimal(imposto.produtos[0].valor_icms, $('#decimal_prod_valor_vendas').val()))
-        $('#m_cst_icms').text(imposto.produtos[0].cst_icms)
-
-        $('#m_aliquota_icms_subtracao').text(Decimal(imposto.produtos[0].aliquota_icms_subtracao, $('#decimal_prod_valor_vendas').val()))
-        $('#m_incidencia_icms_subtracao').text(Decimal(imposto.produtos[0].incidencia_icms_subtracao, $('#decimal_prod_valor_vendas').val()))
-
-        $('#m_aliquota_icmsst').text(Decimal(imposto.produtos[0].aliquota_icmsst, $('#decimal_prod_valor_vendas').val()))
-        $('#m_incidencia_icmsst').text(Decimal(imposto.produtos[0].incidencia_icmsst, $('#decimal_prod_valor_vendas').val()))
-        $('#m_margem_icmsst').text(Decimal(imposto.produtos[0].margem_icmsst, $('#decimal_prod_valor_vendas').val()))
-        $('#m_pauta_icmsst').text(Decimal(imposto.produtos[0].pauta_icmsst, $('#decimal_prod_valor_vendas').val()))
-        $('#m_base_icmsst').text(Decimal(imposto.produtos[0].base_icmsst, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_icmsst').text(Decimal(imposto.produtos[0].valor_icmsst, $('#decimal_prod_valor_vendas').val()))
-        $('#m_cst_icmsst').text(imposto.produtos[0].cst_icmsst)
-
-        $('#m_regra_fcp').text(imposto.produtos[0].regra_fcp)
-        $('#m_aliquota_fcp').text(Decimal(imposto.produtos[0].aliquota_fcp, $('#decimal_prod_valor_vendas').val()))
-        $('#m_base_fcp').text(Decimal(imposto.produtos[0].base_fcp, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_fcp').text(Decimal(imposto.produtos[0].valor_fcp, $('#decimal_prod_valor_vendas').val()))
-        
-        $('#m_aliquota_difal').text(Decimal(imposto.produtos[0].aliquota_difal, $('#decimal_prod_valor_vendas').val()))
-        $('#m_base_difal').text(Decimal(imposto.produtos[0].base_difal, $('#decimal_prod_valor_vendas').val()))
-        $('#m_valor_difal').text(Decimal(imposto.produtos[0].valor_difal, $('#decimal_prod_valor_vendas').val()))
-
+            // Tributos Estaduais
+            $('#m_regra_icms').text(produto.regra_icms);
+            $('#m_aliquota_icms').text(Decimal(produto.aliquota_icms, $('#decimal_prod_valor_vendas').val()));
+            $('#m_incidencia_icms').text(Decimal(produto.incidencia_icms, $('#decimal_prod_valor_vendas').val()));
+            $('#m_base_icms').text(Decimal(produto.base_icms, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_icms').text(Decimal(produto.valor_icms, $('#decimal_prod_valor_vendas').val()));
+            $('#m_cst_icms').text(produto.cst_icms);
+            $('#m_aliquota_icms_subtracao').text(Decimal(produto.aliquota_icms_subtracao, $('#decimal_prod_valor_vendas').val()));
+            $('#m_incidencia_icms_subtracao').text(Decimal(produto.incidencia_icms_subtracao, $('#decimal_prod_valor_vendas').val()));
+            $('#m_aliquota_icmsst').text(Decimal(produto.aliquota_icmsst, $('#decimal_prod_valor_vendas').val()));
+            $('#m_incidencia_icmsst').text(Decimal(produto.incidencia_icmsst, $('#decimal_prod_valor_vendas').val()));
+            $('#m_margem_icmsst').text(Decimal(produto.margem_icmsst, $('#decimal_prod_valor_vendas').val()));
+            $('#m_pauta_icmsst').text(Decimal(produto.pauta_icmsst, $('#decimal_prod_valor_vendas').val()));
+            $('#m_base_icmsst').text(Decimal(produto.base_icmsst, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_icmsst').text(Decimal(produto.valor_icmsst, $('#decimal_prod_valor_vendas').val()));
+            $('#m_cst_icmsst').text(produto.cst_icmsst);
+            $('#m_regra_fcp').text(produto.regra_fcp);
+            $('#m_aliquota_fcp').text(Decimal(produto.aliquota_fcp, $('#decimal_prod_valor_vendas').val()));
+            $('#m_base_fcp').text(Decimal(produto.base_fcp, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_fcp').text(Decimal(produto.valor_fcp, $('#decimal_prod_valor_vendas').val()));
+            $('#m_aliquota_difal').text(Decimal(produto.aliquota_difal, $('#decimal_prod_valor_vendas').val()));
+            $('#m_base_difal').text(Decimal(produto.base_difal, $('#decimal_prod_valor_vendas').val()));
+            $('#m_valor_difal').text(Decimal(produto.valor_difal, $('#decimal_prod_valor_vendas').val()));
+        } else {
+            console.warn("Produto não encontrado na resposta do imposto.");
+        }
+    } else {
+        console.warn("Nenhum imposto encontrado para o produto especificado.");
     }
 
-    $('#modal-impostos').modal('show')
+    $('#modal-impostos').modal('show');
 }
 
 function GetTransportadoraId(){

@@ -143,10 +143,10 @@
                                         <!-- Vendedor -->
                                         <div class="form-group has-error">
                                             <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
-                                            <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '')?>">
+                                            <input type="hidden" id="vendedor_id" name="vendedor_id" value="<?=(isset($venda->vendedor)) ? $venda->vendedor->codigo : ''?>">
                                             
                                             <div class="input-group">
-                                                <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['nome'] : '')?></span>
+                                                <span class="form-control span_input" id="vendedor"><?=(isset($venda->vendedor)) ? $venda->vendedor->apelido : ''?></span>
                                                 <div class="input-group-append">
                                                     <button type="button" id="vendedor_btn" class="btn btn-default">
                                                         <i class="fa fa-search"></i>
@@ -308,7 +308,7 @@
                                                         <th>Quant.</th>
                                                         <th>Val. Unit.</th>
                                                         <th>% de desc.</th>
-                                                        <th>Desconto</th>
+                                                        <th>Desc. Unit.</th>
                                                         <th>Total</th>
                                                         <th></th>
                                                     </tr>
@@ -1234,7 +1234,7 @@
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
-                            <label for="m_desconto">Desconto</label>
+                            <label for="m_desconto">Desc. Unit.</label>
                             <div class="input-group">
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
@@ -1752,7 +1752,7 @@
                     </div>
                     <div class="col-sm-4">
                         <div class="form-group">
-                            <label for="m_servico_desconto">Desconto</label>
+                            <label for="m_servico_desconto">Desc. Unit.</label>
                             <div class="input-group">
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>

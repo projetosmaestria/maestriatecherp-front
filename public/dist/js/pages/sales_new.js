@@ -616,11 +616,14 @@ async function Salvar(situacao = "EA"){
     let total_produtos = 0;
     let produtos = []
     for(let i = 0; i < prod_id.length; i++){
+        var desc = prod_desc[i].innerText.replace('.','').replace(',','.');
+        var qtd = prod_qtd[i].innerText.replace('.','').replace(',','.');
+        var desc_qtd = desc * qtd;
         let produto_item = {
             sequencia: prod_seq[i].value,
             produto: prod_id[i].value,
             quantidade: prod_qtd[i].innerText.replace('.','').replace(',','.'),
-            desconto: prod_desc[i].innerText.replace('.','').replace(',','.'),
+            desconto: desc_qtd,
             unitario: prod_preco[i].innerText.replace('.','').replace(',','.'),
             total_liq: prod_total[i].innerText.replace('.','').replace(',','.'),
             
@@ -701,12 +704,15 @@ async function Salvar(situacao = "EA"){
 
     let servicos = []
     for(let i = 0; i < serv_id.length; i++){
+        var desc = serv_desc[i].innerText.replace('.','').replace(',','.');
+        var qtd = serv_qtd[i].innerText.replace('.','').replace(',','.');
+        var desc_qtd = desc * qtd;
         servicos.push({
             servico: serv_id[i].value,
             sequencia: serv_seq[i].value,
             quantidade: serv_qtd[i].innerText.replace('.','').replace(',','.'),
             unitario: serv_preco[i].innerText.replace('.','').replace(',','.'),
-            desconto: serv_desc[i].innerText.replace('.','').replace(',','.'),
+            desconto: desc_qtd,
             complemento: ""
         })
     }
@@ -806,7 +812,6 @@ async function Salvar(situacao = "EA"){
             per_desconto_produto: $('#per_desconto_produto').val().replace('.','').replace(',','.'),
             desconto_produto: $('#desconto_produto').val().replace('.','').replace(',','.'),
             qtde_servicos: $('#qtde_servicos').val().replace('.','').replace(',','.'),
-            per_desconto_produto: $('#per_desconto_produto').val().replace('.','').replace(',','.'),
             per_desconto_servico: $('#per_desconto_servico').val().replace('.','').replace(',','.'),
             desconto_servico: $('#desconto_servico').val().replace('.','').replace(',','.'),
             adic_financeiro: $('#adic_financeiro').val().replace('.','').replace(',','.'),

@@ -8,13 +8,16 @@ async function GetImpostos(id = null){
 
         for(let i = 0; i < $('.produtos_id').length; i++){
             if((id && $('.produtos_id')[i].value == id) || !id){
+                var desc = $('.produtos_desc')[i].innerText.replace('.','').replace(',','.');
+                var qtd = $('.produtos_qtd')[i].innerText.replace('.','').replace(',','.');
+                var desc_qtd = desc * qtd;
                 produtos.push({
                     sequencia:              $('.produtos_seq')[i].value,
                     produto_id:             $('.produtos_id')[i].value,
                     quantidade:             $('.produtos_qtd')[i].innerText.replace('.','').replace(',','.'),
                     valor_unitario:         $('.produtos_preco')[i].innerText.replace('.','').replace(',','.'),
                     valor_frete:            $('#valor_frete').val().replace('.','').replace(',','.'),
-                    desconto:               $('.produtos_desc')[i].innerText.replace('.','').replace(',','.'),
+                    desconto:               desc_qtd,
                     outras_despesas:        $('#outras_despesas').val().replace('.','').replace(',','.'),
                     valor_total_liquido:    $('.produtos_total')[i].innerText.replace('.','').replace(',','.'),
                     seguro:                 $('#valor_seguro').val().replace('.','').replace(',','.'),

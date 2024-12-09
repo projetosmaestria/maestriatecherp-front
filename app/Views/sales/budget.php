@@ -54,7 +54,7 @@
                     <div class="col-md-12">
                         <div class="card card-default">
                             <div class="card-header">
-                                <h2 class="card-title"><?= (!isset($venda)) ? 'Criando Novo Orçamento' : 'Editando Orçamento id '.$venda->codigo ?></h2>
+                                <h3 class="card-title"><?= (!isset($venda)) ? 'Criando Novo Orçamento' : 'Editando Orçamento id '.$venda->codigo ?></h3>
 
                                 <div class="text-right">
                                     <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao cliente</button>
@@ -362,7 +362,7 @@
                                                         <th>Unid.</th>
                                                         <th>Val. Unit.</th>
                                                         <th>% de desc.</th>
-                                                        <th>Desconto</th>
+                                                        <th>Desc. Unit.</th>
                                                         <th>Total</th>
                                                         <th></th>
                                                     </tr>
@@ -471,7 +471,7 @@
                                                         <th>Quant.</th>
                                                         <th>Val. Unit.</th>
                                                         <th>% de desc.</th>
-                                                        <th>Desconto</th>
+                                                        <th>Desc. Unit.</th>
                                                         <th>Total</th>
                                                         <th></th>
                                                     </tr>
@@ -1520,7 +1520,7 @@
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
-                            <label for="m_desconto">Desconto</label>
+                            <label for="m_desconto">Desc. Unit.</label>
                             <div class="input-group">
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
