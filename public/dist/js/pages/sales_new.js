@@ -556,12 +556,6 @@ function SalvarValidaCampos(){
     //     $('#tabela').addClass('is-invalid')
     //     erro = true;
     // }
-    
-    if($('#forma_pagamento_id').val() == ''){
-        //$('#forma_pagamento').addClass('is-invalid')
-        erro = true;
-        alert('Selecione a forma de pagamento')
-    }
 
     // setEstoque_id
     // centro_custo_id
@@ -570,17 +564,28 @@ function SalvarValidaCampos(){
 
     if($('#indicador_presenca').val() >= 2){
         if($('#intermediador_marketplace_id').val() == ''){
+            $('#intermediador_marketplace').closest('.panel-collapse').show();
             $('#intermediador_marketplace_id').addClass('is-invalid')
             $('#intermediador_marketplace').addClass('is-invalid')
             alert('Selecione o marketplace')
             erro = true;
         }
         if($('#intermediador_pagamento_id').val() == ''){
+            $('#intermediador_pagamento_id').closest('.panel-collapse').show();
             $('#intermediador_pagamento_id').addClass('is-invalid')
             $('#intermediador_pagamento').addClass('is-invalid')
             alert('Selecione o intermediador de pagamento')
             erro = true;
         }
+    }
+    
+    if($('#forma_pagamento_id').val() == ''){
+        //$('#forma_pagamento').addClass('is-invalid')
+        $('#forma_pagamento_id').closest('.panel-collapse').show();
+        $('#forma_pagamento').addClass('is-invalid')
+        $('#forma_pagamento_id').addClass('is-invalid')
+        erro = true;
+        alert('Selecione a forma de pagamento')
     }
     
     return erro;

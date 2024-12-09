@@ -60,7 +60,7 @@ function GetClienteId(){
                 }
             }else{
                 // Carrega tabela padrão
-                api_get('/tabela_precos/', { padrao: 'S', ordem: { ordem:'asc' }}).then(tabelas => {
+                api_get('/tabela_precos/', { padrao: 'S' }).then(tabelas => {
                     tabelas_id.push(tabelas.data[0].codigo)
 
                     $('#tabela_id').val(tabelas.data[0].codigo)

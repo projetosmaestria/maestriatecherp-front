@@ -8,7 +8,7 @@ async function Salvar(situacao = "EA"){
     $('#salvar_finalizar_btn').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...')
 
     let erro = SalvarValidaCampos()
-
+    console.log(erro)
     let prod_id = $('.produtos_id')
     let prod_seq = $('.produtos_seq')
     let prod_qtd = $('.produtos_qtd')
@@ -271,6 +271,11 @@ async function Salvar(situacao = "EA"){
             alert('Erro')
         }
     }
+
+    $('#salvar_btn').removeAttr('disabled')
+    $('#salvar_btn').html('Salvar')
+    $('#salvar_finalizar_btn').removeAttr('disabled')
+    $('#salvar_finalizar_btn').html('Salvar e Finalizar')
 }
 
 function SalvarValidaCampos(){
@@ -311,11 +316,6 @@ function SalvarValidaCampos(){
     //     $('#tabela').addClass('is-invalid')
     //     erro = true;
     // }
-    
-    if($('#forma_pagamento_id').val() == ''){
-        //$('#forma_pagamento').addClass('is-invalid')
-        erro = true;
-    }
 
     // setEstoque_id
     // centro_custo_id
@@ -324,15 +324,25 @@ function SalvarValidaCampos(){
 
     if($('#indicador_presenca').val() >= 2){
         if($('#intermediador_marketplace_id').val() == ''){
+            $('#intermediador_marketplace').closest('.panel-collapse').show();
             $('#intermediador_marketplace_id').addClass('is-invalid')
             $('#intermediador_marketplace').addClass('is-invalid')
             erro = true;
         }
         if($('#intermediador_pagamento_id').val() == ''){
+            $('#intermediador_pagamento_id').closest('.panel-collapse').show();
             $('#intermediador_pagamento_id').addClass('is-invalid')
             $('#intermediador_pagamento').addClass('is-invalid')
             erro = true;
         }
+    }
+    
+    if($('#forma_pagamento_id').val() == ''){
+        //$('#forma_pagamento').addClass('is-invalid')
+        $('#forma_pagamento_id').closest('.panel-collapse').show();
+        $('#forma_pagamento').addClass('is-invalid')
+        $('#forma_pagamento_id').addClass('is-invalid')
+        erro = true;
     }
     
     return erro;
