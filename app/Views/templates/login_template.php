@@ -70,23 +70,23 @@
                 <div class="bg-dark-aside py-10 px-4 w-100 h-100">
                     <ul class="nav flex-column text-center">
                         <li class="nav-item">
-                            <a class="nav-link active" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link active" aria-label="Home" title="Home" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link"  target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link"  title="Suporte Ténico" aria-label="Suporte Ténico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="javascript:void(0)" onclick="ChangeAdmin()"><img src="/login2/images/icons/iconLock.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link restrito" aria-label="Solicitar acesso restrito" title="Solicitar acesso restrito" href="javascript:void(0)" onclick="ChangeAdmin()"><img src="/login2/images/icons/iconUnlock.png" class="img-responsive max-w-30px"></a>
                         </li>
-                        <li class="nav-item my-10 l-none">
-                            <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo date("d") ?></h3>
+                        <li class="nav-item my-10 l-none" aria-label="Data atual" title="Data atual">
+                            <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light" style="cursor: default !important;"><?php echo date("d") ?></h3>
                             <hr class="m-0 border-white">
-                            <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light"><?php echo strtoupper(date("M")) ?></h3>
+                            <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light" style="cursor: default !important;"><?php echo strtoupper(date("M")) ?></h3>
                             <hr class="m-0 border-white">
-                            <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest"><?php echo date("Y") ?></h2>
+                            <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest" style="cursor: default !important;"><?php echo date("Y") ?></h2>
                         </li>
                         <li class="nav-item l-none">
-                            <a class="nav-link"><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" target="_blank" title="Ajuda/Wiki" arial-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/" ><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
                         </li>
                     </ul>
                 </div>
@@ -188,22 +188,27 @@
     </div>    
 
     <script>
-        function ChangeAdmin(){
-            if(document.getElementById('modo').value == '')
-            {
-                document.getElementById('modo').value = 'admin'
-                document.getElementById('headForm').innerText = 'Acesso restrito'
-                document.getElementById('headForm').style = "color: #c00 !important"
-                document.getElementById('login').setAttribute('placeholder','E-mail')
-            }
-            else
-            {
-                document.getElementById('modo').value = ''
-                document.getElementById('headForm').innerText = 'Seja bem vindo'
-                document.getElementById('headForm').removeAttribute('style')
-                document.getElementById('login').setAttribute('placeholder','Usuário')
-            }
+        function ChangeAdmin() {
+        const imgElement = document.querySelector('.restrito img');
+
+        if (document.getElementById('modo').value === '') {
+            document.getElementById('modo').value = 'admin';
+            document.getElementById('headForm').innerText = 'Acesso restrito';
+            document.getElementById('headForm').style = "color: #c00 !important";
+            document.getElementById('login').setAttribute('placeholder', 'E-mail');
+            
+           
+            imgElement.setAttribute('src', '/login2/images/icons/iconLock.png');
+        } else {
+            document.getElementById('modo').value = '';
+            document.getElementById('headForm').innerText = 'Seja bem vindo';
+            document.getElementById('headForm').removeAttribute('style');
+            document.getElementById('login').setAttribute('placeholder', 'Usuário');
+            
+            imgElement.setAttribute('src', '/login2/images/icons/iconUnlock.png');
         }
+    }
+
 
         function WindowSize(){
             if(window.innerWidth < 990)
