@@ -5,7 +5,8 @@ namespace App\Controllers;
 class Modulos extends BaseController
 {
     public function index($id = null)
-    {
+    {   
+        $this->scripts_m[] = '/dist/js/param/companies/view.js';
         if($id != null) {
             session()->set('modulo', $id);
 

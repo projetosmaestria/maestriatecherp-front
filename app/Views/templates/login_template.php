@@ -60,14 +60,14 @@
     
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
 
-    <div class="d-flex flex-column flex-root">
+    <div class="d-flex flex-column flex-root justify-content-center">
 
         <div class="login login-2 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid" id="kt_login">
             
             <!-- sidebar left start -->
-            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 d-lg-block">
+            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex">
                 
-                <div class="bg-dark-aside py-10 px-4 w-100 h-100">
+                <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center">
                     <ul class="nav flex-column text-center">
                         <li class="nav-item">
                             <a class="nav-link active" aria-label="Home" title="Home" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
@@ -94,7 +94,7 @@
             </div>
             <!-- sidebar left start -->
 
-            <div class="content order-1 order-lg-2 d-flex flex-column w-100 pb-0 px-15">
+            <div class="content order-1 order-lg-2 d-flex flex-column w-100 py-20 px-15 justify-content-center align-items-left">
                 
                 <!-- logo start -->
                 <a href="#" class="pt-2">
@@ -189,25 +189,25 @@
 
     <script>
         function ChangeAdmin() {
-        const imgElement = document.querySelector('.restrito img');
+            const imgElement = document.querySelector('.restrito img');
 
-        if (document.getElementById('modo').value === '') {
-            document.getElementById('modo').value = 'admin';
-            document.getElementById('headForm').innerText = 'Acesso restrito';
-            document.getElementById('headForm').style = "color: #c00 !important";
-            document.getElementById('login').setAttribute('placeholder', 'E-mail');
+            if (document.getElementById('modo').value === '') {
+                document.getElementById('modo').value = 'admin';
+                document.getElementById('headForm').innerText = 'Acesso restrito';
+                document.getElementById('headForm').style = "color: #c00 !important;";
+                document.getElementById('login').setAttribute('placeholder', 'E-mail');
+                
             
-           
-            imgElement.setAttribute('src', '/login2/images/icons/iconLock.png');
-        } else {
-            document.getElementById('modo').value = '';
-            document.getElementById('headForm').innerText = 'Seja bem vindo';
-            document.getElementById('headForm').removeAttribute('style');
-            document.getElementById('login').setAttribute('placeholder', 'Usuário');
-            
-            imgElement.setAttribute('src', '/login2/images/icons/iconUnlock.png');
+                imgElement.setAttribute('src', '/login2/images/icons/iconLock.png');
+            } else {
+                document.getElementById('modo').value = '';
+                document.getElementById('headForm').innerText = 'Seja bem vindo';
+                document.getElementById('headForm').removeAttribute('style');
+                document.getElementById('login').setAttribute('placeholder', 'Usuário');
+                
+                imgElement.setAttribute('src', '/login2/images/icons/iconUnlock.png');
+            }
         }
-    }
 
 
         function WindowSize(){
