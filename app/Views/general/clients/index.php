@@ -37,7 +37,7 @@
                                             <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
                                                 <span class="sr-only">Toggle Dropdown</span>
                                             </button>
-                                            <div class="dropdown-menu" role="menu" style="">
+                                            <div class="dropdown-menu" role="menu">
                                                 <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
                                                 <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
                                             </div>
