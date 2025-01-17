@@ -199,7 +199,7 @@ function get_html_list() {
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
-            '<tbody></tbody>'+
+            '<tbody style="cursor: pointer;"></tbody>'+
       '</table>';
 }
 

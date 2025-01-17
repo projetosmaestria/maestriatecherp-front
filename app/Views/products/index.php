@@ -61,9 +61,7 @@
                     <th>Ações</th>
                   </tr>
                 </thead>
-                <tbody>
-                
-                </tbody>
+                <tbody></tbody>
               </table>
             </div>
             <!-- /.card-body -->
