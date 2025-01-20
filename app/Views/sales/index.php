@@ -37,7 +37,16 @@
                     <a href="<?= base_url('sales/budget') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
                     </a>
-
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-default">Outras Opções</button>
+                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                        <span class="sr-only">Toggle Dropdown</span>
+                      </button>
+                      <div class="dropdown-menu" role="menu" style="">
+                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
+                          <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
+                      </div>
+                    </div>
                   </div>
                   <div class="d-flex align-items-center buttons-grade">
                     <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
@@ -57,8 +66,10 @@
                     <th>Data</th>
                     <th>Cliente</th>
                     <th>Vendedor</th>
-                    <th>Total</th>
-                    <th>Prazo Faturamento</th>
+                    <th>Produtos</th>
+                    <th>Serviços</th>
+                    <th>Desconto</th>
+                    <th>Total Geral</th>
                     <th>Situação</th>
                     <th>Ações</th>
                   </tr>
@@ -113,7 +124,7 @@
                         <select id="situacao" name="situacao" class="form-control select2" multiple="multiple">
                           <?php foreach($situacoes as $key_sit => $value_sit): ?>
                             <option value="<?= $key_sit ?>" 
-                              <?php if($key_sit != "BM" && $key_sit != "CA" && $key_sit != "RE" && $key_sit != "FI"): ?>
+                              <?php if($key_sit != "BM" && $key_sit != "CA" && $key_sit != "RE" && $key_sit != "FI" && $key_sit != "AP"): ?>
                                 selected
                               <?php endif ?>
                               ><?= $value_sit ?></option>
@@ -207,4 +218,71 @@
       </div>
     </div>
   </div>
+  <?= $this->section('columns_content') ?>
+        <div class="row">
+            <div class="form-group">
+                <div class="form-check">
+                    <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+                    <label for="codigo" class="form-check-label">Código</label>
+                </div>
+                <div class="form-check">
+                    <input id="id_interno" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+                    <label for="id_interno" class="form-check-label">Cód. Interno</label>
+                </div>
+                <div class="form-check">
+                    <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+                    <label for="data_cadastro" class="form-check-label">Data</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Cliente</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Vendedor</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Produtos</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Serviços</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Desconto</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Total Geral</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Situação</label>
+                </div>
+            </div>
+        </div>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/columns') ?>
+
+    <?= $this->section('delete_content') ?>
+        <div class="row col-sm-12">
+            <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
+        </div>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/delete') ?>
 <?= $this->endSection() ?>
+
+<script>
+  $(document).ready(function() {
+    // Inicializa a DataTable
+    var table = $('#datatable').DataTable();
+
+    // Manipula a visibilidade das colunas ao clicar nos checkboxes
+    $('.toggle-vis').on('change', function() {
+      var column = table.column($(this).data('column')); // Obtém a coluna correspondente
+      column.visible($(this).is(':checked')); // Mostra ou esconde a coluna com base no checkbox
+    });
+  });
+</script>

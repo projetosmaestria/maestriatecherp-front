@@ -5266,6 +5266,21 @@ a.badge-success:focus, a.badge-success.focus {
   box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.5);
 }
 
+.badge-orange {
+  background-color: var(--orange);
+  color: var(--white);
+}
+
+a.badge-orange:hover, a.badge-orange:focus {
+  background-color: var(--orange);
+  color: var(--white);
+}
+
+a.badge-orange:focus, a.badge-orange.focus {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.5);
+}
+
 .badge-info {
   color: #fff;
   background-color: #17a2b8;

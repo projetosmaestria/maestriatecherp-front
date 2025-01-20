@@ -34,7 +34,7 @@ $(document).ready(function() {
           .each(function() {
             $(this).val('');
           });
-        $("#situacao").val(["AI", "AP", "FP"]).change();
+        $("#situacao").val(["AI", "FP"]).change();
         $("#tipo").val(["1"]).change();
         dataTable.clear().destroy();
         dataTable = init_datatable();
@@ -70,7 +70,30 @@ $(document).ready(function() {
                 "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
             },
             "searching": true,
-            "sDom": "rtipl",
+            "select": {'style': 'multi'},
+            "sDom": 'Brtipl',
+            "buttons": [
+                  {
+                        extend: 'excelHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(0), :eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'csvHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(0), :eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'pdfHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(0), :eq(-1))']
+                        }
+                  }
+            ],
+            "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
+            "aaSorting": [ [1,'desc'] ],
             "processing": true,
             "serverSide": true,
             "aaSorting": [ [2,'desc'] ],
@@ -95,10 +118,14 @@ $(document).ready(function() {
                 if(data.order[0].column == 4)
                     column_to_order = "vendedor";
                 if(data.order[0].column == 5)
-                    column_to_order = "total_geral";
+                    column_to_order = "total_produtos";
                 if(data.order[0].column == 6)
-                    column_to_order = "previsao_entrega";
+                    column_to_order = "total_servicos";
                 if(data.order[0].column == 7)
+                    column_to_order = "desconto_produto";
+                if(data.order[0].column == 8)
+                    column_to_order = "total_geral";
+                if(data.order[0].column == 9)
                     column_to_order = "situacao";
                     
                 var params_get = { 
@@ -110,7 +137,7 @@ $(document).ready(function() {
 
                 api_get('/pedido/', params_get).then(response => {
                     const objs = [];
-                    console.log(response)
+                    console.log(response);
                     $.each(response.data, function (index, value) {
                         let html = '<div class="btn-group">'
                         html += '    <a class="btn btn-default" href="/sales/details/' + value.codigo + '">Ver</a>'
@@ -120,45 +147,53 @@ $(document).ready(function() {
                         html += '    <div class="dropdown-menu" role="menu">'
                         html += '      <a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'
                         html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'
+                        html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Situação</a>'
                         html += '    </div>'
-                        html += '</div>'
-
-
+                        html += '</div>';
+                
                         let obj = [];
                         obj.push(value.codigo);
                         obj.push(value.id_interna);
                         obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                         obj.push(value.cliente.nome);
                         obj.push(value.vendedor.nome);
-                        obj.push(value.total_geral);
-                        obj.push((moment(value.previsao_entrega).isValid()) ? moment(value.previsao_entrega).format('DD/MM/YYYY') : "");
-                        var txt_situacao = StatusPedidoExtenso(value.situacao);
-                        var class_situacao = "badge-secondary";
-                        if(txt_situacao == "Em andamento")
-                            class_situacao = "badge-warning";
-                        else if(txt_situacao == "Aprovado Parcial")
-                            class_situacao = "badge-success";
+                        obj.push('R$ ' + value.total_produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push('R$ ' + value.total_servico.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push('R$ ' + value.desconto_produto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push('R$ ' + value.total_geral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        var txt_situacao = StatusPedidoExtenso(value.situacao, value.tipo);
+                        var class_situacao = "badge-secondary"; 
+                        if(txt_situacao == "Em andamento") {
+                            class_situacao = "badge-primary"; 
+                        } else if(txt_situacao == "Orçamento") {
+                            class_situacao = "badge-info";
+                        } else if(txt_situacao == "Ordem de Serviço") {
+                            class_situacao = "badge-primary";
+                        }// } else if(txt_situacao == "Aprovado Parcial")
+                        //     class_situacao = "badge-success";
                         else if(txt_situacao == "Aprovado Integral")
                             class_situacao = "badge-success";
                         else if(txt_situacao == "Faturado Parcial")
-                            class_situacao = "badge-info";
-                        else if(txt_situacao == "Faturado Integral")
+                            class_situacao = "badge-info"; 
+                        else if(txt_situacao == "Faturado")
                             class_situacao = "badge-warning-light";
                         else if(txt_situacao == "Cancelado")
-                            class_situacao = "badge-danger";
-                        obj.push('<span class="badge '+class_situacao+'">'+txt_situacao+'</span>');
+                            class_situacao = "badge-danger"; 
+                
+                        obj.push('<span class="badge ' + class_situacao + '">' + txt_situacao + '</span>');
                         obj.push(html);
                         objs.push(obj);
                     });
+                
                     var json_data = {
-                        "draw"      : data.draw,  
-                        "recordsTotal"    : response.total,  
-                        "recordsFiltered" : response.total, 
-                        "data"      : objs
+                        "draw": data.draw,
+                        "recordsTotal": response.total,
+                        "recordsFiltered": response.total,
+                        "data": objs
                     };
-
+                
                     callback(json_data);
-                })
+                });
             },
         });
     }
@@ -216,4 +251,24 @@ $(document).ready(function() {
         $('#printModal .modal-body').html('')
     })
 
+    function StatusPedidoExtenso(index, tipo) {
+        switch(index) {
+            case 'AI': return 'Aprovado Integral';
+            case 'EA': 
+                // Verificando o tipo do pedido
+                if(tipo === "1") {
+                    return 'Orçamento';
+                } else if(tipo === "3") {
+                    return 'Ordem de Serviço';
+                }
+                return '';
+            // case 'AP': return 'Aprovado Parcial';
+            case 'RE': return 'Reprovado';
+            case 'FI': return 'Faturado';
+            case 'FP': return 'Faturado Parcial';
+            case 'BM': return 'Baixa Manual';
+            case 'CA': return 'Cancelado';
+            default: return 'Status Desconhecido';
+        }
+    }
 });
