@@ -46,6 +46,7 @@ class Status extends BaseController
     }
 
     public function index() {
+
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] ='/dist/js/general/status/index.js';
@@ -70,7 +71,7 @@ class Status extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/statuss/form', $this->context);
+        return view('general/status/form', $this->context);
     }
 
     public function view($id) {

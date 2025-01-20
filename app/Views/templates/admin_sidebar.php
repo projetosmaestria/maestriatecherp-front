@@ -44,8 +44,8 @@
 			      <p>Expedição</p>
 			    </a>
 		  	</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\Status") ? 'menu-open' : '' ?>">
-			    <a href="<?= base_url('status') ?>" class="nav-link <?= ($controller == "\App\Controllers\Status") ? 'active' : '' ?>">
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Status") ? 'menu-open' : '' ?>">
+			    <a href="<?= base_url('general/status') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Status") ? 'active' : '' ?>">
 			      <i class="nav-icon fas fa-grip-horizontal"></i>
 			      <p>Status</p>
 			    </a>

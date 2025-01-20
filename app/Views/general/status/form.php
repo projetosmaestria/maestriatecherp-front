@@ -36,16 +36,23 @@
             <?php endif ?>
             <div class="card-body">
                 <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <input type="checkbox" name="situacao" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
                     <div class="col-sm-6">
                         <div class="form-group">
                             <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
                             <input type="text" class="form-control" id="descricao" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
-                    <div class="col-sm-1">
+                    <div class="col-sm-2">
                         <div class="form-group">
-                            <label for="cor">Cor <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="color" class="form-control" id="cor" name="cor" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <label for="colorBox">Cor <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="color" class="form-control" id="colorBox" name="colorBox" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                 </div>
@@ -70,7 +77,7 @@
                 </div>
             <div class="card-footer">
               <?php if($method == "create" || $method == "edit"): ?>
-                <button type="button" class="btn btn-primary btnSave">Salvar</button>
+                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
               <?php endif ?>
               <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
             </div>

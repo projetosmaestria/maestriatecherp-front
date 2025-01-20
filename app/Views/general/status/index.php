@@ -113,10 +113,5 @@
       </div>
   </div>
 
-<script> 
-function drag(ev) {
-    ev.dataTransfer.setData("elem_id", ev.target.id);
-}
-</script>
 <script src='/dist/js/pages/status.js' type='module'></script>
 <?= $this->endSection() ?>

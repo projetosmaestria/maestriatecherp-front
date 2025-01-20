@@ -46,7 +46,8 @@ function get_params_modal() {
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.descricao);
-                              obj.push((value.situcao == "True") ? "Sim" : "Não");
+                              obj.push(value.cor);
+                              obj.push((value.situcao == "True") ? "Ativo" : "Inativo");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -79,12 +80,10 @@ function get_params_list() {
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0, 'checkboxes': {'selectRow': true}, 'orderable': false },
                   { "responsivePriority": 2, "targets": 1 },
-                  { "responsivePriority": 3, "targets": 2, "visible": false },
+                  { "responsivePriority": 3, "targets": 2},
                   { "responsivePriority": 4, "targets": 3 },
-                  { "responsivePriority": 5, "targets": 4, "visible": false },
-                  { "responsivePriority": 6, "targets": 5, "visible": false },
-                  { "responsivePriority": 7, "targets": 6 },
-                  { "responsivePriority": 8, "targets": 7 },
+                  { "responsivePriority": 5, "targets": 4},
+                  { "responsivePriority": 6, "targets": 5},
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -134,7 +133,7 @@ function get_params_list() {
                         data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
 
-                  api_get('/produto/', params_get).then(response => {
+                  api_get('/status/', params_get).then(response => {
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -142,8 +141,10 @@ function get_params_list() {
                               obj.push(value.codigo);
                               obj.push(value.codigo);
                               obj.push(value.descricao);
-                              obj.push(value.cor);
-                              obj.push((value.situacao == "True") ? "Sim" : "Não");
+                              let hexColor = "#" + parseInt(value.cor).toString(16).padStart(6, '0');
+                              let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
+                              obj.push(colorBox);
+                              obj.push((value.situacao == "True") ? "Ativo" : "Inativo");
                               
                               let btn = '<div class="btn-group">'+
                                   '<a href="'+base_url+'/general/status/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
@@ -202,6 +203,7 @@ function get_html_modal() {
                   '<tr>'+
                         '<th>Cód.</th>'+
                         '<th>Descrição</th>'+
+                        '<th>Cor</th>'+
                         '<th>Situação</th>'+
                   '</tr>'+
                 '</thead>'+
