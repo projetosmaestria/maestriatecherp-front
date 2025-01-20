@@ -114,4 +114,36 @@
   </div>
 
 <script src='/dist/js/pages/status.js' type='module'></script>
+
+<?= $this->section('columns_content') ?>
+        <div class="row">
+            <div class="form-group">
+                <div class="form-check">
+                    <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+                    <label for="codigo" class="form-check-label">Código</label>
+                </div>
+                <div class="form-check">
+                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+                    <label for="descricao" class="form-check-label">Descrição</label>
+                </div>
+                <div class="form-check">
+                    <input id="colorBox" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+                    <label for="colorBox" class="form-check-label">Cor</label>
+                </div>
+                <div class="form-check">
+                    <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="situacao" class="form-check-label">Situação</label>
+                </div>
+            </div>
+        </div>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/columns') ?>
+
+    <?= $this->section('delete_content') ?>
+        <div class="row col-sm-12">
+            <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
+        </div>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/delete') ?>
+
 <?= $this->endSection() ?>
