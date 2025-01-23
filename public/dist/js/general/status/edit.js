@@ -20,7 +20,7 @@ $(function () {
   $('form').on('submit', function(e) {
     e.preventDefault();
     var form = $(this)[0];
-    const hexColor = $('input[name="coloBox"]').val().replace('#', '');
+    const hexColor = $('input[name="colorBox"]').val().replace('#', '');
     const decimaColor = parseInt(hexColor, 16);
 
     var body = JSON.stringify({

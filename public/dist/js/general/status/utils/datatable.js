@@ -46,8 +46,10 @@ function get_params_modal() {
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.descricao);
-                              obj.push(value.cor);
-                              obj.push((value.situcao == "True") ? "Ativo" : "Inativo");
+                              let hexColor = "#" + parseInt(value.cor).toString(16).padStart(6, '0');
+                              let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
+                              obj.push(colorBox);
+                              obj.push((value.situacao == "True") ? "Ativo" : "Inativo");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -56,7 +58,7 @@ function get_params_modal() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        
+                        console.log(json_data);
                         callback(json_data);
                   })
             }
@@ -134,6 +136,7 @@ function get_params_list() {
                   };
 
                   api_get('/status/', params_get).then(response => {
+                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -198,7 +201,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-status" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
