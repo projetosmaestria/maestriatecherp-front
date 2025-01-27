@@ -32,8 +32,8 @@
 			      <p>Dashboard</p>
 			    </a>
 		  	</li>
-		  	<li class="nav-item <?= ($controller == "\App\Controllers\Sales") ? 'menu-open' : '' ?>">
-			    <a href="<?= base_url('sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales") ? 'active' : '' ?>">
+		  	<li class="nav-item <?= ($controller == "\App\Controllers\General\Sales") ? 'menu-open' : '' ?>">
+			    <a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
 			      <i class="nav-icon fas fa-shopping-cart"></i>
 			      <p>Vendas</p>
 			    </a>

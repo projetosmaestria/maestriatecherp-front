@@ -147,7 +147,15 @@ async function Salvar(situacao = "EA"){
         })
     }
        
-    if(!erro){
+    if (!erro) {
+        let tipo = 0;
+        const currentPage = window.location.pathname;
+        if (currentPage.includes('budget')) {
+            tipo = 1;
+        } else if (currentPage.includes('work_order')) {
+            tipo = 3;
+        }
+        
         let pedido = {
             codigo: $('#codigo').val(),
             id_interna: $('#id_interna').val(),
@@ -161,6 +169,7 @@ async function Salvar(situacao = "EA"){
             contato: $('#contato').val(),
             setor_id: $('#setor_id').val(),
             centro_custo_id: $('#centro_custo_id').val(),
+            tipo: tipo,
             tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             tabela_id: $('#tabela_id').val(),
             forma_pagamento_id: $('#forma_pagamento_id').val(),

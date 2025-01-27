@@ -1,0 +1,1297 @@
+<?= $this->extend('templates/admin_template') ?>
+
+<?= $this->section('content') ?>
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Ordem de Serviço</h1>
+            </div><!-- /.col -->
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item">Ordem de Serviço</li>
+                    <li class="breadcrumb-item active"><?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editar Ordem de Serviço' ?></li>
+                </ol>
+            </div><!-- /.col -->
+        </div><!-- /.row -->
+    </div><!-- /.container-fluid -->
+</div>
+<!-- /.content-header -->
+
+<!-- Main content -->
+<div class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-default">
+                    <div class="card-header">
+                        <h3 class="card-title"><?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editando Ordem de Serviço id ' . $venda->codigo ?></h3>
+
+                        <div class="text-right">
+                            <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao cliente</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form id="desc-form" class="needs-validation" onSubmit="return false" novalidate>
+                            <div class="<?= (session()->get('user_data')['tipo'] != "T") ? '' : 'd-none' ?>">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="bs-stepper">
+                                            <div class="bs-stepper-header" role="tablist">
+                                                <!-- your steps here -->
+                                                <?= $this->include('general/sales/work_order/navs/1') ?>
+                                                <?= $this->include('general/sales/work_order/navs/2') ?>
+                                                <?= $this->include('general/sales/work_order/navs/3') ?>
+                                            </div>
+                                            <div class="bs-stepper-content">
+                                                <!-- your steps content here -->
+                                                <?= $this->include('general/sales/work_order/contents/1') ?>
+                                                <?= $this->include('general/sales/work_order/contents/2') ?>
+                                                <?= $this->include('general/sales/work_order/contents/3') ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- /.card-body -->
+                    <div class="overlay d-none">
+                        <i class="fas fa-2x fa-sync fa-spin"></i>
+                    </div>
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+    </div>
+    <!-- /.container-fluid -->
+</div>
+<!-- /.container -->
+
+<script>
+    
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function() {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Code Start
+    Dropzone.autoDiscover = false
+
+
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, {
+        url: "/target-url", // Defina uma url para salvar os arquivos
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Ativa/Desativa upload automático
+        previewsContainer: "#previews", // Remover caso não queira pré-visualização das fotos
+        clickable: ".fileinput-button"
+    })
+
+    myDropzone.on("addedfile", function(file) {
+        file.previewElement.querySelector(".start").onclick = function() {
+            myDropzone.enqueueFile(file)
+        }
+    })
+
+    myDropzone.on("totaluploadprogress", function(progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function(file) {
+        document.querySelector("#total-progress").style.opacity = "1"
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    myDropzone.on("queuecomplete", function(progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    document.querySelector("#actions .start").onclick = function() {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function() {
+        myDropzone.removeAllFiles(true)
+    }
+</script>
+
+<!-- Modal Cliente -->
+<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Clientes</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-cliente" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Tipo</th>
+                            <th>Nome</th>
+                            <th>Apelido</th>
+                            <th>Documento</th>
+                            <th>Cidade</th>
+                            <th>Ativo</th>
+                            <th>Data Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Vendedor -->
+<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vendedor</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-vendedor" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Nome</th>
+                            <th>Apelido</th>
+                            <th>Cidade</th>
+                            <th>Estado</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal tecnico ex -->
+<div class="modal fade" id="modal-tecnicoex" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Técnico Externo</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tecnicoex" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Nome</th>
+                            <th>Apelido</th>
+                            <th>Cidade</th>
+                            <th>Estado</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal tecnico os -->
+<div class="modal fade" id="modal-tecnicoos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Técnico Orçamento</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tecnicoos" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Nome</th>
+                            <th>Apelido</th>
+                            <th>Cidade</th>
+                            <th>Estado</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Setor de estoque -->
+<div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <input type="hidden" name="sales_id" id="sale_id" value="">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="overlay d-none">
+                <i class="fas fa-3x fa-sync fa-spin"></i>
+            </div>
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-dt_setEstoque" class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Setor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Centro de custo -->
+<div class="modal fade" id="modal-centro_custo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Centro de custo</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-centro_custo" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Ativo</th>
+                            <th>Data de cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tipo pedido -->
+<div class="modal fade" id="modal-tipo_pedido" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tipo de pedido</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tipo_pedido" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descricao</th>
+                            <th>Ativo</th>
+                            <th>Compras</th>
+                            <th>Vendas</th>
+                            <th>Data de cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tipo OS -->
+<div class="modal fade" id="modal-tipos_os" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tipo de Ordem de serviço</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tipos_os" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descricao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Produto -->
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Produto</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group has-error">
+                            <label for="tabela_ref">Tabela de Preços</label>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="input-group">
+                                        <input type="text" id="m_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                        <div id="m_tabela_spin" class="input-group-append" style="display:none">
+                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-10">
+                                    <div class="input-group">
+                                        <span class="form-control span_input" id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
+                                        <div class="input-group-append">
+                                            <button type="button" id="m_tabela_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="m_tabela_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">
+                            <label for="m_produto">Produto</label>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="input-group">
+                                        <input type="text" id="produto_id" class="form-control">
+                                        <div class="input-group-append">
+                                            <button type="button" id="produto_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="produto_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_quantidade">Quantidade</label>
+                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_preco">Preço</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_preco" name="m_preco" placeholder="Preço">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_per_desc">% de desc</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <span class="per_desc_max"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_desconto">Desc. Unit.</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_desconto" name="m_desconto" placeholder="Desconto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="m_total">Total</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_total" name="m_total" placeholder="Total" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-2">
+                        <img id="produto_img" src="" width="100%">
+                    </div>
+                    <div class="col-sm-10">
+                        <p id="produto_ref">
+                        <p>
+                        <p id="preco_ref">
+                        <p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="position">
+                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Produto Impostos -->
+<div class="modal fade" id="modal-impostos" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Impostos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Tributos Federais -->
+                <div class="card">
+                    <div class="card-header">
+                        Tributos Federais
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de IPI</label>
+                                    <span id="m_base_ipi"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de IPI</label>
+                                    <span id="m_valor_ipi"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Regra PIS / CONFINS</label>
+                                    <span id="m_regra_pis_cofins"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de PIS</label>
+                                    <span id="m_aliquota_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de PIS</label>
+                                    <span id="m_incidencia_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de PIS</label>
+                                    <span id="m_base_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de PIS</label>
+                                    <span id="m_valor_pis"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>CST PIS</label>
+                                    <span id="m_cst_pis"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de COFINS</label>
+                                    <span id="m_aliquota_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de COFINS</label>
+                                    <span id="m_incidencia_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de COFINS</label>
+                                    <span id="m_base_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de COFINS</label>
+                                    <span id="m_valor_cofins"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>CST COFINS</label>
+                                    <span id="m_cst_cofins"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tributos Estaduais -->
+                <div class="card">
+                    <div class="card-header">
+                        Tributos Estaduais
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Regra ICMS</label>
+                                    <span id="m_regra_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de ICMS</label>
+                                    <span id="m_aliquota_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de ICMS</label>
+                                    <span id="m_incidencia_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de ICMS</label>
+                                    <span id="m_base_icms"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de ICMS</label>
+                                    <span id="m_valor_icms"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de ICMS Subtração</label>
+                                    <span id="m_aliquota_icms_subtracao"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de ICMS Subtração</label>
+                                    <span id="m_incidencia_icms_subtracao"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de ICMS ST</label>
+                                    <span id="m_aliquota_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Incidência de ICMS ST</label>
+                                    <span id="m_incidencia_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Margem de ICMS ST</label>
+                                    <span id="m_margem_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Pauta de ICMS ST</label>
+                                    <span id="m_pauta_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de ICMS ST</label>
+                                    <span id="m_base_icmsst"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de ICMS ST</label>
+                                    <span id="m_valor_icmsst"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Regra FCP</label>
+                                    <span id="m_regra_fcp"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Alíquota de FCP</label>
+                                    <span id="m_aliquota_fcp"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Base de FCP</label>
+                                    <span id="m_base_fcp"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group has-error">
+                                    <label>Valor de FCP</label>
+                                    <span id="m_valor_fcp"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Alíquota de DIFAL</label>
+                                    <span id="m_aliquota_difal"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Base de DIFAL</label>
+                                    <span id="m_base_difal"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Valor de DIFAL</label>
+                                    <span id="m_valor_difal"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="position">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Padronizado -->
+<div class="modal fade" id="modal-padronizado" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Padronizado</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group has-error">
+                            <label for="tabela_ref">Tabela de Preços</label>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="input-group">
+                                        <input type="text" id="mp_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                        <div id="mp_tabela_spin" class="input-group-append" style="display:none">
+                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-10">
+                                    <div class="input-group">
+                                        <span class="form-control span_input" id="mp_tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
+                                        <div class="input-group-append">
+                                            <button type="button" id="mp_tabela_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="mp_tabela_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                </div> -->
+
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">
+                            <label for="mp_padronizado">Padronizado</label>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="input-group">
+                                        <input type="text" id="padronizado_id" class="form-control">
+                                        <div class="input-group-append">
+                                            <button type="button" id="padronizado_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="padronizado_spin" class="input-group-append" style="display:none">
+                                        <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="padronizado_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="mp_quantidade">Quantidade</label>
+                            <input type="text" class="form-control modalPadronizadoInput decimalQtdeVendas" id="mp_quantidade" name="mp_quantidade" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="mp_preco">Preço</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalPadronizadoInput decimalUnitVendas" id="mp_preco" name="mp_preco" placeholder="Preço">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="mp_per_desc">% de desc</label>
+                            <div class="input-group">
+                            <input type="text" class="form-control modalPadronizadoInput decimalUnitVendas" id="mp_per_desc" name="mp_per_desc" placeholder="% de desconto">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="mp_desconto">Desconto</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalPadronizadoInput decimalUnitVendas" id="mp_desconto" name="mp_desconto" placeholder="Desconto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="mp_total">Total</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalPadronizadoInput decimalUnitVendas" id="mp_total" name="mp_total" placeholder="Total" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <p id="padronizado_ref">
+                        <p>
+                        <p id="mp_preco_ref">
+                        <p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="position">
+                <button type="button" id="btnPadronizadoAdd" class="btn btn-primary">Adicionar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Servico -->
+<div class="modal fade" id="modal-servico" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Serviço</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">
+                            <label for="m_servico">Serviço</label>
+                            <div class="input-group">
+                                <input type="text" id="servico_id" class="form-control">
+                                <div class="input-group-append">
+                                    <button type="button" id="servico_btn" class="btn btn-default">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="servico_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_qtd">Quantidade</label>
+                            <input type="text" class="form-control modalProdutoInput decimalQtdeVendas" id="m_servico_qtd" placeholder="Quantidade">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_preco">Preço</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_preco" placeholder="Preço">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_per_desc">% de desc</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_per_desc" placeholder="% de desconto">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <span class="per_desc_max"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_desconto">Desconto</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_desconto" placeholder="Desconto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_servico_total">Total</label>
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">R$</span>
+                                </div>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_total" placeholder="Total" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="servico_ref">
+                <p>
+                <p id="servico_preco_ref">
+                <p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnServicoAdd" class="btn btn-primary">Adicionar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Produtos/Serviços das ultimas compras -->
+<div class="modal fade" id="modal-produtos_servicos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal_title-produtos_servicos">Produtos comprados pelo cliente</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-produtos_servicos" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Pedido</th>
+                            <th>Data</th>
+                            <th>Quantidade</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tabela de preços -->
+<div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tabela de preços</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-tabela_precos" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Padrão</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Intermediador de pagamento -->
+<div class="modal fade" id="modal-inter_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Intermediador de pagamento</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-inter_pagamento" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Razão social</th>
+                            <th>Nome fantasía</th>
+                            <th>Tipo</th>
+                            <th>Para o consumo</th>
+                            <th>Contribuinte</th>
+                            <th>Ativo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Transportadora -->
+<div class="modal fade" id="modal-transportadora" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Transportadora</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-transportadora" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Razão social</th>
+                            <th>Nome fantasía</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Forma de pagamento -->
+<div class="modal fade" id="modal-forma_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Forma de pagamento</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-forma_pagamento" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                            <th>Prazo médio</th>
+                            <th>Acréscimo</th>
+                            <th>Desconto</th>
+                            <th>Desc. máximo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add Produtos -->
+<div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Produtos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-add_product" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Grade</th>
+                            <th>Preço</th>
+                            <th>Fracionável</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add Padronizados -->
+<div class="modal fade" id="modalAddPadronizado" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Padronizado</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-add_padronizado" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Preço</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add Servicos -->
+<div class="modal fade" id="modalAddServico" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Serviço</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-add_servico" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descrição</th>
+                            <th>Grade</th>
+                            <th>Preço</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add Colaborador -->
+<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Colaboradores</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-vendedor" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Nome</th>
+                            <th>Apelido</th>
+                            <th>Cidade</th>
+                            <th>Estado</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection() ?>

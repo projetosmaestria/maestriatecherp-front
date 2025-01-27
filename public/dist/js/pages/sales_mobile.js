@@ -2,9 +2,12 @@ import { GetImpostos, Impostos } from "./sales_modules/impostos.js"
 import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js"
 import { GetClienteMobile } from "./sales_modules/cliente.js"
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js"
+import { GetTecnicoExId, GetTecnicoExMobile } from "./sales_modules/tecnicoex.js"
+import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js"
 import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js"
 import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js"
 import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js"
+import { GetTipoOsMobile } from './sales_modules/tipos_os.js'
 import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js"
 import { GetAddProdutoMobile, ModalProduto, CalculaValoresProdutos, ProdutoRemover, ProdutoTotais, ModalProdutoSalvar, TotalGeral } from "./sales_modules/produto.js"
 import { GetMarketplace } from "./sales_modules/marketplace.js"
@@ -69,6 +72,18 @@ async function Background() {
             GetVendedorId()
             //GetTabelaPrecoId()
         }
+        // Técnico Ex
+        if(tecnicoex_id != $('#vendedor_id').val()){
+            tecnicoex_id = $('#vendedor_id').val()
+            GetTecnicoExId()
+            //GetTabelaPrecoId()
+        }
+        // Técnico OS
+        if(tecnicoos_id != $('#vendedor_id').val()){
+            tecnicoos_id = $('#vendedor_id').val()
+            GetTecnicoOsId()
+            //GetTabelaPrecoId()
+        }
 
         TotalGeral();
 
@@ -95,6 +110,12 @@ $(document).ready(()=>{
     
     $('#vendedor').on('click',()=>{ GetVendedorMobile() })
     $('#vendedor_btn').on('click',()=>{ GetVendedorMobile() })
+
+    $('#tecnicoex').on('click',()=>{ GetTecnicoExMobile() })
+    $('#tecnicoex_btn').on('click',()=>{ GetTecnicoExMobile() })
+
+    $('#tecnicoos').on('click',()=>{ GetTecnicoOsMobile() })
+    $('#tecnicoos_btn').on('click',()=>{ GetTecnicoOsMobile() })
     
     $('#setor').on('click',()=>{ GetSetorEstoqueMobile() })
     $('#setor_btn').on('click',()=>{ GetSetorEstoqueMobile() })
@@ -104,6 +125,9 @@ $(document).ready(()=>{
     
     $('#tipo_pedido').on('click',()=>{ GetTipoPedidoMobile() })
     $('#tipo_pedido_btn').on('click',()=>{ GetTipoPedidoMobile() })
+
+    $('#tipos_os').on('click',()=>{ GetTipoOsMobile() })
+    $('#tipos_os_btn').on('click',()=>{ GetTipoOsMobile() })
     
     $('#tabela').on('click',()=>{ GetTabelaPrecoMobile(false) })
     $('#tabela_btn').on('click',()=>{ GetTabelaPrecoMobile(false) })
@@ -140,6 +164,9 @@ $(document).ready(()=>{
     
     $('#intermediador_marketplace').on('click',()=>{ GetMarketplace() })
     $('#intermediador_marketplace_btn').on('click',()=>{ GetMarketplace() })
+
+    $('#tipo_os').on('click',()=>{ GetTipoOS() })
+    $('#tipo_os_btn').on('click',()=>{ GetTipoOS() })
     
     $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
     $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
