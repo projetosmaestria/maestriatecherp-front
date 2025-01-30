@@ -1,4 +1,5 @@
 <div id="dados-os-part" class="content" role="tabpanel" aria-labelledby="dados-os-part-trigger">
+    <!-- Atendimento -->
     <div class="row">
         <div class="col-sm-2">
             <label for="hora_cadastro">Atendimento:</label>
@@ -20,21 +21,33 @@
             </div>
         </div>
     </div>
-
+    <!-- Tipo OS  -->
     <div class="row">
         <div class="col-sm-8">
-            <label for="tipos_os">Tipo de Ordem de Serviço</label>
-            <div class="row">
-                <div class="col-sm-10">
-                    <div class="input-group">
-                        <span class="form-control span_input" id="tipos_os"><?= (isset($venda->tipo_os)) ? $venda->tipo_os->descricao : '' ?></span>
-                        <div class="input-group-append">
-                            <button type="button" id="tipo_os_btn" class="btn btn-default">
-                                <i class="fa fa-search"></i>
-                            </button>
+            <div class="form-group has-error">
+                <label for="tipo_os">Tipo de Ordem de Serviço</label>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="input-group">
+                            <input type="text" id="tipo_os_id" class="form-control" name="tipo_os_id" value="<?= (isset($venda->tipos_os)) ? $venda->tipos_os->codigo : '' ?>" required>
+                            <div id="tipo_os_spin" class="input-group-append" style="display:none">
+                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <span class="form-control span_input" id="tipo_os"><?= (isset($venda->tipo_os)) ? $venda->tipos_os->codigo . ' - ' . $venda->tipos_os->descricao : '' ?></span>
+                            <div class="input-group-append">
+                                <button type="button" id="tipo_os_btn" class="btn btn-default">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <p id="tipo_os_p" class="text-danger"></p>
+                <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
         <div class="col-sm-3">
@@ -50,7 +63,6 @@
             </div>
         </div>
     </div>
-
     <!-- Produto do Cliente -->
     <div class="row">
         <div class="col-sm-8">
@@ -85,7 +97,6 @@
             </div>
         </div>
     </div>
-
     <!-- Técnicos -->
     <div class="row">
         <div class="col-sm-6">
@@ -100,7 +111,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-6">
+                    <div class="col-sm-8">
                         <div class="input-group">
                             <span class="form-control span_input" id="tecnicoex"><?= (isset($venda->tecnicoex)) ? $venda->tecnicoex->codigo . ' - ' . $venda->tecnicoex->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?></span>
                             <div class="input-group-append">
@@ -127,7 +138,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-6">
+                    <div class="col-sm-8">
                         <div class="input-group">
                             <span class="form-control span_input" id="tecnicoos"><?= (isset($venda->tecnicoos)) ? $venda->tecnicoos->codigo . ' - ' . $venda->tecnicoos->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?></span>
                             <div class="input-group-append">
@@ -144,7 +155,6 @@
         </div>
 
     </div>
-
     <!-- Observações -->
     <div class="row">
         <div class="col-sm-6">

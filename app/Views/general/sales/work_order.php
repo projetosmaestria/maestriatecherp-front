@@ -81,21 +81,23 @@
     // DropzoneJS Code Start
     Dropzone.autoDiscover = false
 
-
     var previewNode = document.querySelector("#template")
     previewNode.id = ""
     var previewTemplate = previewNode.parentNode.innerHTML
     previewNode.parentNode.removeChild(previewNode)
 
+    var base_url = "<?php echo base_url(); ?>";
+
     var myDropzone = new Dropzone(document.body, {
-        url: "/target-url", // Defina uma url para salvar os arquivos
+        url: base_url + "/upload",
         thumbnailWidth: 80,
         thumbnailHeight: 80,
         parallelUploads: 20,
         previewTemplate: previewTemplate,
-        autoQueue: false, // Ativa/Desativa upload automático
+        autoQueue: false,
         previewsContainer: "#previews", // Remover caso não queira pré-visualização das fotos
-        clickable: ".fileinput-button"
+        clickable: ".fileinput-button",
+        acceptedFiles: "image/jpeg,image/png",
     })
 
     myDropzone.on("addedfile", function(file) {
@@ -357,7 +359,7 @@
 </div>
 
 <!-- Modal Tipo OS -->
-<div class="modal fade" id="modal-tipos_os" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-tipo_os" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -367,7 +369,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-tipos_os" class="table" style="cursor:pointer">
+                <table id="datatable-tipo_os" class="table" style="cursor:pointer">
                     <thead>
                         <tr>
                             <th>Cód.</th>

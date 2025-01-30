@@ -147,7 +147,7 @@ $(document).ready(function() {
                         html += '    <div class="dropdown-menu" role="menu">'
                         html += '      <a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'
                         html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'
-                        html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Situação</a>'
+                        html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#statusModal" data-id="' + value.codigo + '">Situação</a>'
                         html += '    </div>'
                         html += '</div>';
                 

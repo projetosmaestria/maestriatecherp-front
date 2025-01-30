@@ -209,7 +209,34 @@
 
     <!-- Começo div hidden -->
     <div hidden>
-        <div class="col-sm-2 parametro_campo" id="campo_serie">
+        <div class="col-sm-4 " id="campo_centro_custo">
+            <div class="form-group has-error">
+                <label for="centro_custo">Centro de custo</label>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="input-group">
+                            <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
+                            <div id="centro_custo_spin" class="input-group-append" style="display:none">
+                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-10">
+                        <div class="input-group">
+                            <span class="form-control span_input" id="centro_custo"><?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?></span>
+                            <div class="input-group-append">
+                                <button type="button" id="centro_custo_btn" class="btn btn-default">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p id="centro_custo_p" class="text-danger"></p>
+                <div class="invalid-feedback">Por favor preencha o campo!</div>
+            </div>
+        </div>
+        <div class="col-sm-2 " id="campo_serie">
             <div class="form-group has-error">
                 <label for="serie">Série</label>
                 <select class="form-control" id="serie"></select>

@@ -12,9 +12,7 @@ import { datatable as dtTecnicoOs } from "../general/collaborators/utils/datatab
 import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
-import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
-
-
+import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js"
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
 import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas } from "./sales_modules/helper_form_sale.js";
 
@@ -418,32 +416,38 @@ function getTipoPedido() {
 }
 
 function GetTipoOsId(){
-    $('#tipos_os_spin').show()
-    api_get('/tipos_os/'+$('#tipos_os_id').val(), { ativo: '1' }).then(response => {
+    $('#tipo_os_spin').show()
+    api_get('/tipo_os/'+$('#tipo_os_id').val()).then(response => {
         $('#tipos_os_spin').hide()
         
         if(response != null){
-            $('#tipos_os').text(response.tipo);
-            $('#tipos_os_p').text('')
+            $('#tipo_os').text(response.tipo);
+            $('#tipo_os_p').text('')
         }else{
-            $('#tipos_os_id').val('')
-            $('#tipos_os').text('')
-            $('#tipos_os_p').text('Tipo de Ordem de Serviço não encontrado')
+            $('#tipo_os_id').val('')
+            $('#tipo_os').text('')
+            $('#tipo_os_p').text('Tipo de Ordem de Serviço não encontrado')
         }
     })
 }
 
 function getTipoOs() {
-    $( "#modal-tipos_os" ).modal( "show" );
-    $('#datatable-tipos_os').DataTable().destroy();
-    var dt_tipos_os = dtTipoOs(true, "#datatable-tipos_os");
+    $( "#modal-tipo_os" ).modal( "show" );
 
-    $('#datatable-tipos_os tbody').on('click', 'tr', function () {
-        $("#tipos_os_id").val(dt_tipos_os.row( this ).data()[0]);
-        $("#tipos_os").text(dt_tipos_os.row( this ).data()[1]);
-        $( "#modal-tipos_os" ).modal( "hide" );
+    // Verifica se o DataTable já foi inicializado para não reinicializá-lo
+    if ($.fn.dataTable.isDataTable('#datatable-tipo_os')) {
+        var dt_tipo_os = $('#datatable-tipo_os').DataTable();
+    } else {
+        var dt_tipo_os = dtTipoOs(true, "#datatable-tipo_os");
+    }
+
+    $('#datatable-tipo_os tbody').on('click', 'tr', function () {
+        $("#tipo_os_id").val(dt_tipo_os.row(this).data()[0]);
+        $("#tipo_os").text(dt_tipo_os.row(this).data()[1]);
+        $( "#modal-tipo_os" ).modal( "hide" );
     });
 }
+
 
 
 function GetTabelaPrecoId(){
@@ -750,8 +754,8 @@ async function SalvarOS(situacao = "EA", tipo = "3"){
             forma_pagamento_id:  0,
             lig_id_usuario: 1,
             tipos_os: $('#tipo_os').val(),
-            tecnico_execucao_os_id: $('#tecnicoex_id').val(),
-            tecnico_orcamento_os_id: $('#tecnicoos_id').val(),
+            tecnico_execucao_os_id: $('#tecnicoex_id').val() || 0,
+            tecnico_orcamento_os_id: $('#tecnicoos_id').val() || 0,
 
             // OBSERVAÇÕES
             observacoes: $('#observacoes').val(),
@@ -1035,8 +1039,8 @@ async function Salvar(situacao = "EA"){
             contato: $('#contato').val(),
             setor_id: $('#setor_id').val(),
             centro_custo_id: $('#centro_custo_id').val(),
-            tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             tabela_id: $('#tabela_id').val(),
+            tipo_pedido_id: $('#tipo_pedido_id').val()||0,
             forma_pagamento_id: $('#forma_pagamento_id').val(),
             lig_id_usuario: 1,
 
@@ -1252,9 +1256,9 @@ $(document).ready(function() {
     $('#tipo_pedido').on('click',()=>{ getTipoPedido() })
     $('#tipo_pedido_btn').on('click',()=>{ getTipoPedido() })
 
-    $('#tipos_os_id').on('blur', ()=>{ GetTipoOsId() })
-    $('#tipos_os').on('click',()=>{ getTipoOs() })
-    $('#tipos_os_btn').on('click',()=>{ getTipoOs() })
+    $('#tipo_os_id').on('blur', ()=>{ GetTipoOsId() })
+    $('#tipo_os').on('click',()=>{ getTipoOs() })
+    $('#tipo_os_btn').on('click',()=>{ getTipoOs() })
     
     $('#tabela_id').on('blur', ()=>{ GetTabelaPrecoId() })
     
