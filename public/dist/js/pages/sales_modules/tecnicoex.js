@@ -8,13 +8,7 @@ function GetTecnicoExId(){
         
         if(response != null){
             $('#tecnicoex').text(response.nome);
-            $('#tecnicoex_p').text('')
-
-            if(response.tipo_pedido != 0) {
-                $("#tipo_pedido_id").val(response.tipo_pedido_model.codigo)
-                $("#tipo_pedido").text(response.tipo_pedido_model.tipo)
-            }
-            
+            $('#tecnicoex_p').text('')            
         }else{
             $('#tecnicoex_id').val('')
             $('#tecnicoex').text('')

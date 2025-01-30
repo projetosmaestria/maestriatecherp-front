@@ -12,7 +12,8 @@ import { datatable as dtTecnicoOs } from "../general/collaborators/utils/datatab
 import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
-import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js"
+import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
+
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
 import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas } from "./sales_modules/helper_form_sale.js";
 
@@ -447,8 +448,6 @@ function getTipoOs() {
         $( "#modal-tipo_os" ).modal( "hide" );
     });
 }
-
-
 
 function GetTabelaPrecoId(){
     let params = {

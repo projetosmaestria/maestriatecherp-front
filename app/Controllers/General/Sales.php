@@ -112,9 +112,6 @@ class Sales extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
-        if(session()->get('mobile')){
-            return view('sales/m_work_order', $this->context);    
-        }
         return view('general/sales/work_order', $this->context);
     }
 

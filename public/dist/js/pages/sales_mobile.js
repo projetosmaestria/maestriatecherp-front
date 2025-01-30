@@ -7,7 +7,7 @@ import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js
 import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js"
 import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js"
 import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js"
-import { GetTipoOsMobile } from './sales_modules/tipos_os.js'
+import { GetTipoOSMobile } from './sales_modules/tipos_os.js'
 import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js"
 import { GetAddProdutoMobile, ModalProduto, CalculaValoresProdutos, ProdutoRemover, ProdutoTotais, ModalProdutoSalvar, TotalGeral } from "./sales_modules/produto.js"
 import { GetMarketplace } from "./sales_modules/marketplace.js"
@@ -126,8 +126,8 @@ $(document).ready(()=>{
     $('#tipo_pedido').on('click',()=>{ GetTipoPedidoMobile() })
     $('#tipo_pedido_btn').on('click',()=>{ GetTipoPedidoMobile() })
 
-    $('#tipos_os').on('click',()=>{ GetTipoOsMobile() })
-    $('#tipos_os_btn').on('click',()=>{ GetTipoOsMobile() })
+    $('#tipos_os').on('click',()=>{ GetTipoOSMobile() })
+    $('#tipos_os_btn').on('click',()=>{ GetTipoOSMobile() })
     
     $('#tabela').on('click',()=>{ GetTabelaPrecoMobile(false) })
     $('#tabela_btn').on('click',()=>{ GetTabelaPrecoMobile(false) })

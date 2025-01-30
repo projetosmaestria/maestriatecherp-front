@@ -8,13 +8,7 @@ function GetTecnicoOsId(){
         
         if(response != null){
             $('#tecnicoos').text(response.nome);
-            $('#tecnicoos_p').text('')
-
-            if(response.tipo_pedido != 0) {
-                $("#tipo_pedido_id").val(response.tipo_pedido_model.codigo)
-                $("#tipo_pedido").text(response.tipo_pedido_model.tipo)
-            }
-            
+            $('#tecnicoos_p').text('')            
         }else{
             $('#tecnicoos_id').val('')
             $('#tecnicoos').text('')
