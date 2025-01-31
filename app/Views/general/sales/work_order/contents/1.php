@@ -55,7 +55,7 @@
     </div>
     <div class="row">
         <!-- Cliente -->
-        <div class="col-sm-7">
+        <div class="col-sm-5">
             <div class="form-group has-error">
                 <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
@@ -80,6 +80,12 @@
                 </div>
                 <p id="cliente_p" class="text-danger"></p>
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group has-error">
+                <label for="contato">&nbsp;</label><br>
+                <button class="btn btn-success" type="button" id="novoClie" data-toggle="modal" data-target="#modal-novo_cliente">Novo Cliente</button>
             </div>
         </div>
         <!-- Contato -->

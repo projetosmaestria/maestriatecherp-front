@@ -67,20 +67,28 @@
     <div class="row">
         <div class="col-sm-8">
             <div class="form-group has-error">
-                <label for="setor">Produto do Cliente <span class="text-danger font-weight-bold">*</span></label>
+                <label for="prod_clie">Produto do Cliente</label>
                 <div class="row">
-                    <div class="col-sm-10">
+                    <div class="col-sm-2">
                         <div class="input-group">
-                            <span class="form-control span_input" id="setor"><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
+                            <input type="text" id="prod_clie_id" class="form-control" name="prod_clie_id" value="<?= (isset($venda->prod_clie)) ? $venda->prod_clie->codigo : '' ?>" required>
+                            <div id="prod_clie_spin" class="input-group-append" style="display:none">
+                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <span class="form-control span_input" id="prod_clie"><?= (isset($venda->prod_clie)) ? $venda->prod_clie->codigo . ' - ' . $venda->prod_clie->descricao : '' ?></span>
                             <div class="input-group-append">
-                                <button type="button" id="setor_btn" class="btn btn-default">
+                                <button type="button" id="prod_clie_btn" class="btn btn-default">
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
-                <p id="setor_p" class="text-danger"></p>
+                <p id="prod_clie_p" class="text-danger"></p>
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>

@@ -110,6 +110,7 @@ class Sales extends BaseController
         $this->scripts_m[] = '/dist/js/pages/sales.js';
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['styles'] = $this->styles;
+        $this->context['estados'] = get_uf();
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
         return view('general/sales/work_order', $this->context);

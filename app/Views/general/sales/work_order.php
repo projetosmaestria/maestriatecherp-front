@@ -72,7 +72,6 @@
 <!-- /.container -->
 
 <script>
-    
     // BS-Stepper Init
     document.addEventListener('DOMContentLoaded', function() {
         window.stepper = new Stepper(document.querySelector('.bs-stepper'))
@@ -86,6 +85,7 @@
     var previewTemplate = previewNode.parentNode.innerHTML
     previewNode.parentNode.removeChild(previewNode)
 
+    let imagensTemporarias = [];
     var base_url = "<?php echo base_url(); ?>";
 
     var myDropzone = new Dropzone(document.body, {
@@ -125,6 +125,11 @@
     document.querySelector("#actions .cancel").onclick = function() {
         myDropzone.removeAllFiles(true)
     }
+    myDropzone.on("success", function(file, response) {
+        if (response.status === "success") {
+            imagensTemporarias.push(response.file_url); // Armazena a URL do arquivo
+        }
+    });
 </script>
 
 <!-- Modal Cliente -->
@@ -156,6 +161,135 @@
                 </table>
             </div>
             <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Novo Cliente -->
+<div class="modal fade" id="modal-novo_cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cadastro de Clientes</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input class="form-check-input" id="tipo_f" type="radio" name="tipo" value="F" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <label class="form-check-label" for="tipo_f">Físico</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input class="form-check-input" id="tipo_j" type="radio" name="tipo" value="J" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <label class="form-check-label" for="tipo_j">Jurídico</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="doc">Documento <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="doc" name="doc" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="apelido">Apelido</label>
+                            <input type="text" class="form-control" id="apelido" name="apelido" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="telefone" name="telefone" value="" required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="email">E-Mail <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="rg">RG</label>
+                            <input type="text" class="form-control" id="rg" name="rg" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="cep" name="cep" value="" onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="logradouro">Logradouro <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="logradouro" name="logradouro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="numero">Número <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="numero" name="numero" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="complemento">Complemento</label>
+                            <input type="text" class="form-control" id="complemento" name="complemento" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="bairro" name="bairro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="cidade">Cidade <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="cidade" name="cidade" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
+                            <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <option value="">Selecione</option>
+                                <?php foreach ($estados as $sigla => $nome): ?>
+                                    <option value="<?= $sigla ?>"><?= $nome ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary" id="novoClie_btn">Salvar</button>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>
@@ -370,6 +504,35 @@
             </div>
             <div class="modal-body">
                 <table id="datatable-tipo_os" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descricao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Prod Clie -->
+<div class="modal fade" id="modal-prod_clie" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Produto do Cliente</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-prod_clie" class="table" style="cursor:pointer">
                     <thead>
                         <tr>
                             <th>Cód.</th>

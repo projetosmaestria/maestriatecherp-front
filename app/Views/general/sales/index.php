@@ -293,7 +293,6 @@
     </div>
 </div>
 
-
 <script src='/dist/js/pages/sales.js' type='module'></script>
 
 <!-- Modal Impressão -->
@@ -350,10 +349,6 @@
     </div>
 </div>
 
-<script>
-
-</script>
-
 <!-- Section Colunas -->
 <?= $this->section('columns_content') ?>
 <div class="row">
@@ -398,6 +393,10 @@
             <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="10" checked>
             <label for="situacao" class="form-check-label">Situação</label>
         </div>
+        <div class="form-check">
+            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="11" checked>
+            <label for="situacao" class="form-check-label">Status</label>
+        </div>
     </div>
 </div>
 <?= $this->endSection() ?>
@@ -405,9 +404,9 @@
 
 <!-- Section Delete Itens -->
 <?= $this->section('delete_content') ?>
-<div class="row col-sm-12">
-    <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-</div>
+    <div class="row col-sm-12">
+        <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
+    </div>
 <?= $this->endSection() ?>
 <?= $this->include('includes/modals/delete') ?>
 

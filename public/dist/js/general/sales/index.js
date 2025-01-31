@@ -2,10 +2,7 @@ import { datatable_html_sales, datatable_sales } from "./utils/datatable.js";
 import { filters } from "../../helpers/filters.js";
 import { api_get } from "../../helpers/api/get.js";
 import { BoxShow, BoxStart } from "../../helpers/box.js";
-import {
-  datatable_html_status,
-  datatable_status,
-} from "../status/utils/datatable.js";
+import {datatable_html_status, datatable_status } from "../status/utils/datatable.js";
 
 var dataTable;
 
