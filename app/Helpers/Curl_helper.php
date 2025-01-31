@@ -7,6 +7,7 @@
 	        'headers' => [
 		        'Accept' => 'application/json',
 				'token-api-sax' => getenv('API_TOKEN'),
+				// 'token-api-sax' => ('gt0W04sF5JqnroR4phCIcNImR.iUClM0xXbh3yZV3dMNcOqoaGn'),
 				'x-access-token' => session()->get('token')
 		    ],
 		];
