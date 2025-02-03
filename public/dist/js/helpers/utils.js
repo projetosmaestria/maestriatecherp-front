@@ -24,7 +24,7 @@ $(document).ready(function() {
     try{
         $('[data-mask]').inputmask();
 
-        $('input[type="text"][name="doc"]').inputmask("999.999.999-99");
+        $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
 
         $('input[type="radio"][name="tipo"]').change(function(e) {
             var value = $(this).val();

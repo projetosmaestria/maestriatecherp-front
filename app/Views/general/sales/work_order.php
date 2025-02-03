@@ -78,7 +78,7 @@
 
 <script>
     // BS-Stepper Init
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         window.stepper = new Stepper(document.querySelector('.bs-stepper'))
     })
 
@@ -105,32 +105,32 @@
         acceptedFiles: "image/jpeg,image/png",
     })
 
-    myDropzone.on("addedfile", function (file) {
-        file.previewElement.querySelector(".start").onclick = function () {
+    myDropzone.on("addedfile", function(file) {
+        file.previewElement.querySelector(".start").onclick = function() {
             myDropzone.enqueueFile(file)
         }
     })
 
-    myDropzone.on("totaluploadprogress", function (progress) {
+    myDropzone.on("totaluploadprogress", function(progress) {
         document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
     })
 
-    myDropzone.on("sending", function (file) {
+    myDropzone.on("sending", function(file) {
         document.querySelector("#total-progress").style.opacity = "1"
         file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
     })
 
-    myDropzone.on("queuecomplete", function (progress) {
+    myDropzone.on("queuecomplete", function(progress) {
         document.querySelector("#total-progress").style.opacity = "0"
     })
 
-    document.querySelector("#actions .start").onclick = function () {
+    document.querySelector("#actions .start").onclick = function() {
         myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
     }
-    document.querySelector("#actions .cancel").onclick = function () {
+    document.querySelector("#actions .cancel").onclick = function() {
         myDropzone.removeAllFiles(true)
     }
-    myDropzone.on("success", function (file, response) {
+    myDropzone.on("success", function(file, response) {
         if (response.status === "success") {
             imagensTemporarias.push(response.file_url); // Armazena a URL do arquivo
         }
@@ -353,7 +353,7 @@
     </div>
 </div>
 
-<!-- Modal tecnico ex -->
+<!-- Modal Técnico Externo -->
 <div class="modal fade" id="modal-tecnicoex" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -387,7 +387,7 @@
     </div>
 </div>
 
-<!-- Modal tecnico os -->
+<!-- Modal Técnico Orçamento -->
 <div class="modal fade" id="modal-tecnicoos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -567,7 +567,13 @@
                     <thead>
                         <tr>
                             <th>Cód.</th>
-                            <th>Descricao</th>
+                            <th>Cliente</th>
+                            <th>Descrição</th>
+                            <th>Série</th>
+                            <th>Modelo</th>
+                            <th>Voltagem</th>
+                            <th>Acessório</th>
+                            <th>Defeito</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -580,7 +586,8 @@
         </div>
     </div>
 </div>
-<!-- Modal Novo Produo Cliente -->
+
+<!-- Modal Novo Produto Cliente -->
 <div class="modal fade" id="modal-novo_pc" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -593,18 +600,21 @@
             </div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-sm-4">
-                        <div class="form-group has-error">Cliente<span
-                                class="text-danger font-weight-bold">*</span></label>
+                    <div class="col-sm-12">
+                        <div class="form-group has-error">
+                            <label for="pc_cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                             <div class="row">
-                                <div class="col-sm-12">
+                                <div class="col-sm-2">
                                     <div class="input-group">
-                                        <input type="text" id="cliente_id" class="form-control">
-                                        <div class="input-group-append">
-                                            <button type="button" id="cliente_btn" class="btn btn-default">
-                                                <i class="fa fa-search"></i>
-                                            </button>
+                                        <input type="text" id="pc_cliente_id" class="form-control" name="pc_cliente_id" value="" readonly>
+                                        <div id="cliente_spin" class="input-group-append" style="display:none">
+                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-10">
+                                    <div class="input-group">
+                                        <span class="form-control span_input" id="pc_cliente" style="background-color: #e9ecef;"></span>
                                     </div>
                                 </div>
                             </div>
@@ -612,51 +622,61 @@
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
-                    <div class="col-sm-5">
-                        <div class="form-group">Descrição do Produto<span
-                                class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="nome" name="nome">
+                </div>
+                <div class="row">
+                    <div class="col-sm-8">
+                        <div class="form-group">
+                            <label for="descricao">Descrição do Produto<span
+                                    class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="descricao" name="descricao">
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
-                    <div class="col-sm-3">
-                        <div class="form-group">Série<span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="nome" name="nome">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="serie">Série<span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="serie" name="serie">
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-sm-4">
-                        <div class="form-group">Modelo</label>
-                            <input type="text" class="form-control" id="nome" name="nome">
+                        <div class="form-group">
+                            <label for="modelo">Modelo</label>
+                            <input type="text" class="form-control" id="modelo" name="modelo">
                         </div>
                     </div>
                     <div class="col-sm-2">
-                        <div class="form-group">Voltagem</label>
-                            <input type="text" class="form-control" id="nome" name="nome">
+                        <div class="form-group">
+                            <label for="voltagem">Voltagem</label>
+                            <input type="text" class="form-control" id="voltagem" name="voltagem">
                         </div>
                     </div>
                     <div class="col-sm-2">
-                        <div class="form-group">Cor</label>
-                            <input type="text" class="form-control" id="nome" name="nome">
+                        <div class="form-group">
+                            <label for="cor">Cor</label>
+                            <input type="text" class="form-control" id="cor" name="cor">
                         </div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="form-group">Acessório</label>
-                            <input type="text" class="form-control" id="nome" name="nome">
+                        <div class="form-group">
+                            <label for="acessorio">Acessório</label>
+                            <input type="text" class="form-control" id="acessorio" name="acessorio">
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-sm-6">
-                        <div class="form-group has-error">Defeito</label>
-                            <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                        <div class="form-group has-error">
+                            <label for="defeito">Defeito</label>
+                            <textarea class="form-control" id="defeito"></textarea>
                         </div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="form-group has-error">Observação do Cliente</label>
-                            <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                        <div class="form-group has-error">
+                            <label for="observacao_cliente">Observação do Cliente</label>
+                            <textarea class="form-control" id="observacao_cliente"></textarea>
                         </div>
                     </div>
                 </div>

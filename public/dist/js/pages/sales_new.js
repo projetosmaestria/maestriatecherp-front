@@ -14,6 +14,7 @@ import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
+import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js"
 
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
 import {
@@ -235,6 +236,8 @@ function getCliente() {
 function SetCliente(data) {
   $("#cliente_id").val(data[0].innerText);
   $("#cliente").text(data[3].innerText + " / " + data[2].innerText);
+  $("#pc_cliente_id").val(data[0].innerText);
+  $("#pc_cliente").text(data[3].innerText + " / " + data[2].innerText);
 
   GetClienteId();
 }
@@ -793,6 +796,36 @@ function SalvarNC() {
     toastr["success"]("Cliente #" + $("#id").val() + " salvo.", "Sucesso");
     //window.history.back();
     location.href = "/general/sales/work_order";
+  })
+  .catch((error) => {
+    console.error("Erro na requisição:", error);
+    toastr["error"]("Erro na comunicação com a API.");
+  });
+}
+
+function SalvarPC() {
+  
+  var body = {
+    cliente: $('input[id="pc_cliente_id"]').val(),
+    produto: 0,
+    descricao: $('input[name="descricao"]').val(),
+    patrimonio: "",
+    serie: $('input[name="serie"]').val() || "",
+    modelo: $('input[name="modelo"]').val() || "",
+    voltagem: $('input[name="voltagem"]').val() || "",
+    cor: $('input[name="cor"]').val() || "",
+    acessorio: $('input[name="acessorio"]').val() || "",
+    observacao_cliente: $('input[name="observacao_cliente"]').val() || "",
+    observacao_oficine: "",
+    defeito: $('input[name="defeito"]').val() || ""
+    
+  };
+
+  api_post("/prod_clie/", JSON.stringify(body)).then((response) => {
+    console.log("Resposta da API:", response);
+    toastr["success"]("Produto do Cliente #" + $("#id").val() + " salvo.", "Sucesso");
+    //window.history.back();
+    // location.href = "/general/sales/work_order";
   })
   .catch((error) => {
     console.error("Erro na requisição:", error);
