@@ -65,7 +65,7 @@
     </div>
     <!-- Produto do Cliente -->
     <div class="row">
-        <div class="col-sm-8">
+        <div class="col-sm-6">
             <div class="form-group has-error">
                 <label for="prod_clie">Produto do Cliente</label>
                 <div class="row">
@@ -77,7 +77,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-8">
+                    <div class="col-sm-10">
                         <div class="input-group">
                             <span class="form-control span_input" id="prod_clie"><?= (isset($venda->prod_clie)) ? $venda->prod_clie->codigo . ' - ' . $venda->prod_clie->descricao : '' ?></span>
                             <div class="input-group-append">
@@ -90,6 +90,12 @@
                 </div>
                 <p id="prod_clie_p" class="text-danger"></p>
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group has-error">
+                <label for="contato">&nbsp;</label><br>
+                <button class="btn btn-success" type="button" id="novoPC" data-toggle="modal" data-target="#modal-novo_pc">Novo Prod. Cliente</button>
             </div>
         </div>
         <div class="col-sm-3">

@@ -3,10 +3,8 @@ import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
-import {
-  GetTecnicoExId,
-  GetTecnicoExMobile,
-} from "./sales_modules/tecnicoex.js";
+import { GetTecnicoExId, GetTecnicoExMobile } from "./sales_modules/tecnicoex.js";
+import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js";
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
@@ -792,7 +790,7 @@ function SalvarNC() {
   };
 
   api_post("/cliente/", JSON.stringify(body)).then((response) => {
-    toastr["success"]("Cliente #" + $("#id").val() + " editado.", "Sucesso");
+    toastr["success"]("Cliente #" + $("#id").val() + " salvo.", "Sucesso");
     //window.history.back();
     location.href = "/general/sales/work_order";
   })
@@ -821,7 +819,7 @@ async function NextBtn() {
   );
   setTimeout(() => {
     stepper.next();
-    $("#next_btn").html("Next").attr("disabled", false);
+    $("#next_btn").html("Avançar").attr("disabled", false);
   }, 500);
 }
 
@@ -830,7 +828,7 @@ $("#next_btn").on("click", function () {
 });
 
 $("#previous_btn").on("click", function () {
-  $("#next_btn").html("Next").attr("disabled", false);
+  $("#next_btn").html("Avançar").attr("disabled", false);
 });
 
 function SalvarOSValidaCampos() {
@@ -1501,7 +1499,7 @@ $(document).ready(function () {
   $("#tecnicoos").on("click", () => {
     getTecnicoOs();
   });
-  $("#tecnicoex_btn").on("click", () => {
+  $("#tecnicoos_btn").on("click", () => {
     getTecnicoOs();
   });
 
@@ -1790,5 +1788,8 @@ $(document).ready(function () {
   });
   $("#novoClie_btn").on("click", () => {
     SalvarNC();
+  });
+  $("#novoPC_btn").on("click", () => {
+    SalvarPC();
   });
 });

@@ -24,16 +24,27 @@ $(document).ready(function() {
     try{
         $('[data-mask]').inputmask();
 
-        $('input[type="text"][name="doc"]').inputmask("99.999.999-99");
+        $('input[type="text"][name="doc"]').inputmask("999.999.999-99");
 
         $('input[type="radio"][name="tipo"]').change(function(e) {
             var value = $(this).val();
-            if(value == "F")
-                $('input[type="text"][name="doc"]').inputmask("99.999.999-99");
-            else
-              $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
-        });
-    }catch{}
+            if (value == "F") {
+                $('input[type="text"][name="doc"]').inputmask("999.999.999-99");
+                $('label[for="doc"]').text("CPF");  // Alterando o label para CPF
+            } else {
+                $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
+                $('label[for="doc"]').text("CNPJ");  // Alterando o label para CNPJ
+            }
+        });var initialValue = $('input[type="radio"][name="tipo"]:checked').val();
+        if (initialValue == "F") {
+            $('label[for="doc"]').text("CPF");
+        } else {
+            $('label[for="doc"]').text("CNPJ");
+        }
+
+    } catch (e) {
+        console.error(e);
+    }
 });
 
 function findCNPJ(cnpj){

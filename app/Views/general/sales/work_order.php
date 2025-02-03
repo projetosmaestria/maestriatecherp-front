@@ -12,7 +12,9 @@
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="#">Home</a></li>
                     <li class="breadcrumb-item">Ordem de Serviço</li>
-                    <li class="breadcrumb-item active"><?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editar Ordem de Serviço' ?></li>
+                    <li class="breadcrumb-item active">
+                        <?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editar Ordem de Serviço' ?>
+                    </li>
                 </ol>
             </div><!-- /.col -->
         </div><!-- /.row -->
@@ -27,10 +29,13 @@
             <div class="col-md-12">
                 <div class="card card-default">
                     <div class="card-header">
-                        <h3 class="card-title"><?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editando Ordem de Serviço id ' . $venda->codigo ?></h3>
+                        <h3 class="card-title">
+                            <?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editando Ordem de Serviço id ' . $venda->codigo ?>
+                        </h3>
 
                         <div class="text-right">
-                            <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao cliente</button>
+                            <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao
+                                cliente</button>
                         </div>
                     </div>
                     <div class="card-body">
@@ -73,7 +78,7 @@
 
 <script>
     // BS-Stepper Init
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         window.stepper = new Stepper(document.querySelector('.bs-stepper'))
     })
 
@@ -100,32 +105,32 @@
         acceptedFiles: "image/jpeg,image/png",
     })
 
-    myDropzone.on("addedfile", function(file) {
-        file.previewElement.querySelector(".start").onclick = function() {
+    myDropzone.on("addedfile", function (file) {
+        file.previewElement.querySelector(".start").onclick = function () {
             myDropzone.enqueueFile(file)
         }
     })
 
-    myDropzone.on("totaluploadprogress", function(progress) {
+    myDropzone.on("totaluploadprogress", function (progress) {
         document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
     })
 
-    myDropzone.on("sending", function(file) {
+    myDropzone.on("sending", function (file) {
         document.querySelector("#total-progress").style.opacity = "1"
         file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
     })
 
-    myDropzone.on("queuecomplete", function(progress) {
+    myDropzone.on("queuecomplete", function (progress) {
         document.querySelector("#total-progress").style.opacity = "0"
     })
 
-    document.querySelector("#actions .start").onclick = function() {
+    document.querySelector("#actions .start").onclick = function () {
         myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
     }
-    document.querySelector("#actions .cancel").onclick = function() {
+    document.querySelector("#actions .cancel").onclick = function () {
         myDropzone.removeAllFiles(true)
     }
-    myDropzone.on("success", function(file, response) {
+    myDropzone.on("success", function (file, response) {
         if (response.status === "success") {
             imagensTemporarias.push(response.file_url); // Armazena a URL do arquivo
         }
@@ -133,7 +138,8 @@
 </script>
 
 <!-- Modal Cliente -->
-<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -168,7 +174,8 @@
 </div>
 
 <!-- Modal Novo Cliente -->
-<div class="modal fade" id="modal-novo_cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-novo_cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -182,7 +189,8 @@
                     <div class="col-sm-1">
                         <div class="form-group">
                             <div class="form-check">
-                                <input class="form-check-input" id="tipo_f" type="radio" name="tipo" value="F" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input class="form-check-input" id="tipo_f" type="radio" name="tipo" value="F" required
+                                    <?= ($method == "view") ? 'disabled' : '' ?>>
                                 <label class="form-check-label" for="tipo_f">Físico</label>
                             </div>
                         </div>
@@ -190,7 +198,8 @@
                     <div class="col-sm-1">
                         <div class="form-group">
                             <div class="form-check">
-                                <input class="form-check-input" id="tipo_j" type="radio" name="tipo" value="J" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input class="form-check-input" id="tipo_j" type="radio" name="tipo" value="J" checked
+                                    required <?= ($method == "view") ? 'disabled' : '' ?>>
                                 <label class="form-check-label" for="tipo_j">Jurídico</label>
                             </div>
                         </div>
@@ -200,19 +209,22 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label for="doc">Documento <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="doc" name="doc" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="doc" name="doc" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="nome" name="nome" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label for="apelido">Apelido</label>
-                            <input type="text" class="form-control" id="apelido" name="apelido" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="apelido" name="apelido" value=""
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                 </div>
@@ -220,13 +232,16 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="telefone" name="telefone" value="" required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="telefone" name="telefone" value="" required
+                                data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="email">E-Mail <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="email" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="email" class="form-control" id="email" name="email" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-4">
@@ -240,25 +255,31 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="cep" name="cep" value="" onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="cep" name="cep" value=""
+                                onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"'
+                                data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="form-group">
-                            <label for="logradouro">Logradouro <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="logradouro" name="logradouro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <label for="logradouro">Logradouro <span
+                                    class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="logradouro" name="logradouro" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label for="numero">Número <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="numero" name="numero" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="numero" name="numero" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label for="complemento">Complemento</label>
-                            <input type="text" class="form-control" id="complemento" name="complemento" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="complemento" name="complemento" value=""
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                 </div>
@@ -266,13 +287,15 @@
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="bairro" name="bairro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="bairro" name="bairro" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label for="cidade">Cidade <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="cidade" name="cidade" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="cidade" name="cidade" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     <div class="col-sm-2">
@@ -297,7 +320,8 @@
 </div>
 
 <!-- Modal Vendedor -->
-<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -330,7 +354,8 @@
 </div>
 
 <!-- Modal tecnico ex -->
-<div class="modal fade" id="modal-tecnicoex" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-tecnicoex" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -363,7 +388,8 @@
 </div>
 
 <!-- Modal tecnico os -->
-<div class="modal fade" id="modal-tecnicoos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-tecnicoos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -396,7 +422,8 @@
 </div>
 
 <!-- Modal Setor de estoque -->
-<div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <input type="hidden" name="sales_id" id="sale_id" value="">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
@@ -429,7 +456,8 @@
 </div>
 
 <!-- Modal Centro de custo -->
-<div class="modal fade" id="modal-centro_custo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-centro_custo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -460,7 +488,8 @@
 </div>
 
 <!-- Modal Tipo pedido -->
-<div class="modal fade" id="modal-tipo_pedido" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-tipo_pedido" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -493,7 +522,8 @@
 </div>
 
 <!-- Modal Tipo OS -->
-<div class="modal fade" id="modal-tipo_os" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-tipo_os" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -522,7 +552,8 @@
 </div>
 
 <!-- Modal Prod Clie -->
-<div class="modal fade" id="modal-prod_clie" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-prod_clie" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -549,9 +580,98 @@
         </div>
     </div>
 </div>
+<!-- Modal Novo Produo Cliente -->
+<div class="modal fade" id="modal-novo_pc" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Produto do Cliente</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">Cliente<span
+                                class="text-danger font-weight-bold">*</span></label>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="input-group">
+                                        <input type="text" id="cliente_id" class="form-control">
+                                        <div class="input-group-append">
+                                            <button type="button" id="cliente_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="cliente_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">Descrição do Produto<span
+                                class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="nome" name="nome">
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">Série<span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="nome" name="nome">
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">Modelo</label>
+                            <input type="text" class="form-control" id="nome" name="nome">
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">Voltagem</label>
+                            <input type="text" class="form-control" id="nome" name="nome">
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">Cor</label>
+                            <input type="text" class="form-control" id="nome" name="nome">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">Acessório</label>
+                            <input type="text" class="form-control" id="nome" name="nome">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group has-error">Defeito</label>
+                            <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group has-error">Observação do Cliente</label>
+                            <textarea class="form-control" id="observacoes"><?= (isset($venda)) ? $venda->observacoes : '' ?></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary" id="novoPC_btn">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Modal Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -568,7 +688,8 @@
                             <div class="row">
                                 <div class="col-sm-2">
                                     <div class="input-group">
-                                        <input type="text" id="m_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
+                                        <input type="text" id="m_tabela" class="form-control"
+                                            value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
                                         <div id="m_tabela_spin" class="input-group-append" style="display:none">
                                             <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                         </div>
@@ -576,7 +697,8 @@
                                 </div>
                                 <div class="col-sm-10">
                                     <div class="input-group">
-                                        <span class="form-control span_input" id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
+                                        <span class="form-control span_input"
+                                            id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
                                         <div class="input-group-append">
                                             <button type="button" id="m_tabela_btn" class="btn btn-default">
                                                 <i class="fa fa-search"></i>
@@ -614,7 +736,8 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
-                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade"
+                                name="m_quantidade" placeholder="Quantidade" min="1">
                         </div>
                     </div>
                 </div>
@@ -627,7 +750,8 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_preco" name="m_preco" placeholder="Preço">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_preco"
+                                    name="m_preco" placeholder="Preço">
                             </div>
                         </div>
                     </div>
@@ -635,7 +759,8 @@
                         <div class="form-group">
                             <label for="m_per_desc">% de desc</label>
                             <div class="input-group">
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas"
+                                    id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">%</span>
                                 </div>
@@ -650,7 +775,8 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_desconto" name="m_desconto" placeholder="Desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas"
+                                    id="m_desconto" name="m_desconto" placeholder="Desconto">
                             </div>
                         </div>
                     </div>
@@ -661,7 +787,8 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_total" name="m_total" placeholder="Total" readonly>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_total"
+                                    name="m_total" placeholder="Total" readonly>
                             </div>
                         </div>
                     </div>
@@ -689,7 +816,8 @@
 </div>
 
 <!-- Modal Produto Impostos -->
-<div class="modal fade" id="modal-impostos" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-impostos" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -944,7 +1072,8 @@
 </div>
 
 <!-- Modal Padronizado -->
-<div class="modal fade" id="modal-padronizado" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-padronizado" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1010,7 +1139,8 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="mp_quantidade">Quantidade</label>
-                            <input type="text" class="form-control modalPadronizadoInput decimalQtdeVendas" id="mp_quantidade" name="mp_quantidade" placeholder="Quantidade" min="1">
+                            <input type="text" class="form-control modalPadronizadoInput decimalQtdeVendas"
+                                id="mp_quantidade" name="mp_quantidade" placeholder="Quantidade" min="1">
                         </div>
                     </div>
                 </div>
@@ -1081,7 +1211,8 @@
 </div>
 
 <!-- Modal Servico -->
-<div class="modal fade" id="modal-servico" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-servico" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1110,7 +1241,8 @@
                     <div class="col-sm-4">
                         <div class="form-group">
                             <label for="m_servico_qtd">Quantidade</label>
-                            <input type="text" class="form-control modalProdutoInput decimalQtdeVendas" id="m_servico_qtd" placeholder="Quantidade">
+                            <input type="text" class="form-control modalProdutoInput decimalQtdeVendas"
+                                id="m_servico_qtd" placeholder="Quantidade">
                         </div>
                     </div>
                     <div class="col-sm-4">
@@ -1120,7 +1252,8 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_preco" placeholder="Preço">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas"
+                                    id="m_servico_preco" placeholder="Preço">
                             </div>
                         </div>
                     </div>
@@ -1131,7 +1264,8 @@
                         <div class="form-group">
                             <label for="m_servico_per_desc">% de desc</label>
                             <div class="input-group">
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_per_desc" placeholder="% de desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas"
+                                    id="m_servico_per_desc" placeholder="% de desconto">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">%</span>
                                 </div>
@@ -1146,7 +1280,8 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_desconto" placeholder="Desconto">
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas"
+                                    id="m_servico_desconto" placeholder="Desconto">
                             </div>
                         </div>
                     </div>
@@ -1157,7 +1292,8 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text">R$</span>
                                 </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_servico_total" placeholder="Total" readonly>
+                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas"
+                                    id="m_servico_total" placeholder="Total" readonly>
                             </div>
                         </div>
                     </div>
@@ -1177,7 +1313,8 @@
 </div>
 
 <!-- Modal Produtos/Serviços das ultimas compras -->
-<div class="modal fade" id="modal-produtos_servicos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-produtos_servicos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1208,7 +1345,8 @@
 </div>
 
 <!-- Modal Tabela de preços -->
-<div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1238,7 +1376,8 @@
 </div>
 
 <!-- Modal Intermediador de pagamento -->
-<div class="modal fade" id="modal-inter_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-inter_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1272,7 +1411,8 @@
 </div>
 
 <!-- Modal Transportadora -->
-<div class="modal fade" id="modal-transportadora" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-transportadora" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1302,7 +1442,8 @@
 </div>
 
 <!-- Modal Forma de pagamento -->
-<div class="modal fade" id="modal-forma_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-forma_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1335,7 +1476,8 @@
 </div>
 
 <!-- Modal Add Produtos -->
-<div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1367,7 +1509,8 @@
 </div>
 
 <!-- Modal Add Padronizados -->
-<div class="modal fade" id="modalAddPadronizado" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalAddPadronizado" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1396,7 +1539,8 @@
 </div>
 
 <!-- Modal Add Servicos -->
-<div class="modal fade" id="modalAddServico" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalAddServico" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1427,7 +1571,8 @@
 </div>
 
 <!-- Modal Add Colaborador -->
-<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
