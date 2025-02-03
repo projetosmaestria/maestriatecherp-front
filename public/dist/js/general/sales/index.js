@@ -1,6 +1,7 @@
 import { datatable_html_sales, datatable_sales } from "./utils/datatable.js";
 import { filters } from "../../helpers/filters.js";
 import { api_get } from "../../helpers/api/get.js";
+import { api_put } from "../../helpers/api/put.js";
 import { BoxShow, BoxStart } from "../../helpers/box.js";
 import {datatable_html_status, datatable_status } from "../status/utils/datatable.js";
 
@@ -100,6 +101,89 @@ function Box(id) {
       $(".overlay").hide();
     });
 }
+
+
+$(document).on("click", "[data-target='#modalStatus']", function () {
+  let pedidoId = $(this).data("id");
+  $("#modalStatus").data("pedido-id", pedidoId);
+
+  console.log("Pedido ID ao abrir o modal:", pedidoId); // Log do ID do pedido
+
+  // Busca o status atual do pedido
+  api_get("/pedido/" + pedidoId, {})
+    .then((response) => {
+      console.log("Resposta do GET /pedido:", response); // Log da resposta do GET
+      // Exibe o código e a descrição do status no campo
+      $("#status_pedido").val(
+        response.status
+          ? response.status.codigo + " - " + response.status.descricao
+          : ""
+      );
+    })
+    .catch(() => {
+      alert("Erro ao buscar status do pedido.");
+    });
+});
+
+$("#AlterarStatus").click(function () {
+  let pedidoId = obterPedidoId();
+  let novoStatusCodigo = obterCodigoStatus();
+
+  if (!pedidoId || !novoStatusCodigo) {
+    return; // Interrompe a execução se houver erro
+  }
+
+  enviarRequisicaoAlteracaoStatus(pedidoId, novoStatusCodigo);
+});
+
+function obterPedidoId() {
+  let pedidoId = $("#modalStatus").data("pedido-id");
+
+  if (!pedidoId) {
+    alert("Erro: ID do pedido não encontrado!");
+    return null;
+  }
+
+  return pedidoId;
+}
+
+function obterCodigoStatus() {
+  let novoStatusCompleto = $("input[name='status']").val();
+
+  if (!novoStatusCompleto) {
+    alert("Erro: Status não selecionado!");
+    return null;
+  }
+
+  let novoStatusCodigo = novoStatusCompleto.split(" - ")[0];
+
+  if (isNaN(novoStatusCodigo)) {
+    alert("Erro: Código do status inválido!");
+    return null;
+  }
+
+  return parseInt(novoStatusCodigo);
+}
+
+function enviarRequisicaoAlteracaoStatus(pedidoId, novoStatusCodigo) {
+  console.log("Enviando status:", novoStatusCodigo);
+
+  // Ajuste: Corpo da requisição precisa ser um objeto e não ser confundido com a URL.
+  const corpoRequisicao = { status: novoStatusCodigo };
+
+  // Agora a requisição PUT é feita corretamente com o corpo passado como um objeto JSON.
+  api_put(`/pedido/${pedidoId}`, corpoRequisicao) // Envia o corpo correto para o servidor
+    .then(() => {
+      alert("Status alterado com sucesso!");
+      $("#modalStatus").modal("hide");
+      location.reload();
+    })
+    .catch((error) => {
+      console.error("Erro ao alterar o status:", error);
+      alert("Erro ao alterar o status. Verifique o console para mais detalhes.");
+    });
+}
+
 
 $("#buscarStatus").click(function () {
   getStatus();

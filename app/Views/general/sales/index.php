@@ -337,13 +337,18 @@
                         </div>
                     </form>
                 </div>
-                <div class="input-group mb-4">
+                <div class="form-group mb-4">
+                    <label for="status_pedido">Status Atual</label>
+                    <input type="search" class="form-control" id="status_pedido" name="status_pedido" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                </div>
+                <div class="form-group mb-4">
+                    <label for="status">Novo Status</label>
                     <input type="hidden" name="status_id" value="">
                     <input type="search" class="form-control" id="status" name="status" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-info">Alterar</button>
+                <button type="submit" class="btn btn-info" id="AlterarStatus">Alterar</button>
             </div>
         </div>
     </div>

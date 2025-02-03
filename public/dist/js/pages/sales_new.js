@@ -503,7 +503,7 @@ function getProdClie() {
 
   $("#datatable-prod_clie tbody").on("click", "tr", function () {
     $("#prod_clie_id").val(dt_prod_clie.row(this).data()[0]);
-    $("#prod_clie").text(dt_prod_clie.row(this).data()[1]);
+    $("#prod_clie").text(dt_prod_clie.row(this).data()[2]);
     $("#modal-prod_clie").modal("hide");
   });
 }
@@ -825,7 +825,7 @@ function SalvarPC() {
     console.log("Resposta da API:", response);
     toastr["success"]("Produto do Cliente #" + $("#id").val() + " salvo.", "Sucesso");
     //window.history.back();
-    // location.href = "/general/sales/work_order";
+    location.href = "/general/sales/work_order";
   })
   .catch((error) => {
     console.error("Erro na requisição:", error);
