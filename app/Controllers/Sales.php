@@ -272,7 +272,7 @@ class Sales extends BaseController
             'id'=>[
                 'rules'=>'required',
                 'errors'=>[
-                    'required'=>'O códiogo de O.S. é obrigatório.'
+                    'required'=>'O código de O.S. é obrigatório.'
                 ],
             ],
             'doc'=>[
