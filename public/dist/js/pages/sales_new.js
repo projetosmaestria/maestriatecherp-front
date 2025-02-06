@@ -4,7 +4,7 @@ import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
 import { GetTecnicoExId, GetTecnicoExMobile } from "./sales_modules/tecnicoex.js";
-import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js";
+import { GetTecnicoOsId, GetTecnicoOsMobile} from "./sales_modules/tecnicoos.js";
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
@@ -14,16 +14,11 @@ import { datatable_sector } from "../purchase/sectors/utils/datatable.js";
 import { datatable as dtCentroCusto } from "../financial/costs_center/utils/datatable.js";
 import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
-import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js"
-
+import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
+import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js"
+import { datatable as dtProduto } from "../general/products/utils/datatable.js"
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
-import {
-  TotalGeral,
-  ProdutoTotais,
-  ServicoTotais,
-  CalculaValorParcelas,
-  SetParcelas,
-} from "./sales_modules/helper_form_sale.js";
+import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas} from "./sales_modules/helper_form_sale.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#cliente_id").val()) {
@@ -137,7 +132,7 @@ function GetClienteId() {
         }
         $("#cliente").text(nome);
         $("#cliente_p").text("");
-
+        $("#telefone").val(response.telefone);
         // vendedor
         if (response.vendedor != null) {
           $("#vendedor_id").val(response.vendedor.codigo);
@@ -496,12 +491,12 @@ function getProdClie() {
   $("#modal-prod_clie").modal("show");
 
   if ($.fn.dataTable.isDataTable("#datatable-prod_clie")) {
-    var dt_prod_clie = $("#datatable-prod_clie").DataTable();
-  } else {
-    var dt_prod_clie = dtProdClie(true, "#datatable-prod_clie");
+    $("#datatable-prod_clie").DataTable().destroy();
   }
 
-  $("#datatable-prod_clie tbody").on("click", "tr", function () {
+  var dt_prod_clie = dtProdClie(true, "#datatable-prod_clie");
+
+  $("#datatable-prod_clie tbody").off("click").on("click", "tr", function () {
     $("#prod_clie_id").val(dt_prod_clie.row(this).data()[0]);
     $("#prod_clie").text(dt_prod_clie.row(this).data()[2]);
     $("#modal-prod_clie").modal("hide");
@@ -656,6 +651,38 @@ function modalProdServCompras(url) {
   });
 }
 
+function GetMarcaId() {
+  $("#marca_spin").show();
+  api_get("/marca/" + $("#marca_id").val()).then((response) => {
+    $("#marca_spin").hide();
+
+    if (response != null) {
+      $("#marca").text(response.tipo);
+      $("#marca_p").text("");
+    } else {
+      $("#marca_id").val("");
+      $("#marca").text("");
+      $("#marca_p").text("Marca não encontrada");
+    }
+  });
+}
+
+function getMarca() {
+    $("#modal-brands").modal("show");
+
+    if ($.fn.dataTable.isDataTable("#datatable-brands")) {
+      var dt_marca = $("#datatable-brands").DataTable();
+    } else {
+      var dt_marca = dtMarca(true, "#datatable-brands");
+    }
+  
+    $("#datatable-brands tbody").on("click", "tr", function () {
+      $("#marca_id").val(dt_marca.row(this).data()[0] + " - " + dt_marca.row(this).data()[1]);
+      $("#marca").val(dt_marca.row(this).data()[0]);
+      $("#modal-brands").modal("hide");
+    });
+}
+
 function SalvarValidaCampos() {
   let erro = false;
 
@@ -792,22 +819,22 @@ function SalvarNC() {
     tipo_recebimento_id: 0,
   };
 
-  api_post("/cliente/", JSON.stringify(body)).then((response) => {
-    toastr["success"]("Cliente #" + $("#id").val() + " salvo.", "Sucesso");
-    //window.history.back();
-    location.href = "/general/sales/work_order";
-  })
-  .catch((error) => {
-    console.error("Erro na requisição:", error);
-    toastr["error"]("Erro na comunicação com a API.");
-  });
+  api_post("/cliente/", JSON.stringify(body))
+    .then((response) => {
+      toastr["success"]("Cliente #" + $("#id").val() + " salvo.", "Sucesso");
+      //window.history.back();
+      location.href = "/general/sales/work_order";
+    })
+    .catch((error) => {
+      console.error("Erro na requisição:", error);
+      toastr["error"]("Erro na comunicação com a API.");
+    });
 }
 
 function SalvarPC() {
-  
   var body = {
     cliente: $('input[id="pc_cliente_id"]').val(),
-    produto: 0,
+    produto: $('input[id="produto_id"]').val(),
     descricao: $('input[name="descricao"]').val(),
     patrimonio: "",
     serie: $('input[name="serie"]').val() || "",
@@ -817,20 +844,40 @@ function SalvarPC() {
     acessorio: $('input[name="acessorio"]').val() || "",
     observacao_cliente: $('input[name="observacao_cliente"]').val() || "",
     observacao_oficine: "",
-    defeito: $('input[name="defeito"]').val() || ""
-    
+    defeito: $('input[name="defeito"]').val() || "",
+    marca: $('input[name="marca"]').val() || null,
   };
 
-  api_post("/prod_clie/", JSON.stringify(body)).then((response) => {
-    console.log("Resposta da API:", response);
-    toastr["success"]("Produto do Cliente #" + $("#id").val() + " salvo.", "Sucesso");
-    //window.history.back();
-    location.href = "/general/sales/work_order";
-  })
-  .catch((error) => {
-    console.error("Erro na requisição:", error);
-    toastr["error"]("Erro na comunicação com a API.");
-  });
+  api_post("/prod_clie/", JSON.stringify(body))
+    .then((response) => {
+      console.log("Resposta da API:", response);
+      toastr["success"](
+        "Produto do Cliente #" + $("#id").val() + " salvo.",
+        "Sucesso"
+      );
+      $("#btnFecharModal").click();
+      limparCampos();
+      //window.history.back();
+      // location.href = "/general/sales/work_order";
+    })
+    .catch((error) => {
+      console.error("Erro na requisição:", error);
+      toastr["error"]("Erro na comunicação com a API.");
+    });
+}
+
+function limparCampos() {
+  $('input[id="produto_id"]').val("");
+  $('input[id="marca_id"]').val("");
+  $('input[id="marca"]').val("");
+  $('input[name="descricao"]').val("");
+  $('input[name="serie"]').val("");
+  $('input[name="modelo"]').val("");
+  $('input[name="voltagem"]').val("");
+  $('input[name="cor"]').val("");
+  $('input[name="acessorio"]').val("");
+  $('textarea[id="defeito"]').val("");
+  $('textarea[id="observacao_cliente"]').val("");
 }
 
 async function NextBtn() {
@@ -855,14 +902,6 @@ async function NextBtn() {
     $("#next_btn").html("Avançar").attr("disabled", false);
   }, 500);
 }
-
-$("#next_btn").on("click", function () {
-  NextBtn();
-});
-
-$("#previous_btn").on("click", function () {
-  $("#next_btn").html("Avançar").attr("disabled", false);
-});
 
 function SalvarOSValidaCampos() {
   let erro = false;
@@ -1576,6 +1615,20 @@ $(document).ready(function () {
     getTipoOs();
   });
 
+  $("#marca_id").on("blur", () => {
+    GetMarcaId();
+  });
+  $("#marca").on("click", () => {
+    getMarca();
+  });
+  $("#marca_btn").on("click", () => {
+    getMarca();
+  });
+
+  $("#listprod_btn").on("click", () => {
+    getListProduto();
+  });
+
   $("#prod_clie_id").on("blur", () => {
     GetProdClieId();
   });
@@ -1825,4 +1878,13 @@ $(document).ready(function () {
   $("#novoPC_btn").on("click", () => {
     SalvarPC();
   });
+
+  $("#next_btn").on("click", function () {
+    NextBtn();
+  });
+
+  $("#previous_btn").on("click", function () {
+    $("#next_btn").html("Avançar").attr("disabled", false);
+  });
+
 });

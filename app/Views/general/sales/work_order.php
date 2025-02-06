@@ -527,7 +527,7 @@
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Tipo de Ordem de serviço</h5>
+                <h5 class="modal-title">Tipo de Ordem de Serviço</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -624,11 +624,52 @@
                     </div>
                 </div>
                 <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">
+                            <label for="m_produto">Produto</label>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="input-group">
+                                        <input type="text" id="produto_id" class="form-control">
+                                        <div class="input-group-append">
+                                            <button type="button" id="produto_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="produto_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group has-error">
+                            <label for="marca">Marca</label>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="input-group">
+                                        <input type="text" id="marca_id" class="form-control">
+                                        <input type="text" id="marca" name="marca" class="form-control" hidden>
+                                        <div class="input-group-append">
+                                            <button type="button" id="marca_btn" class="btn btn-default">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="produto_p" class="text-danger"></p>
+                            <div class="invalid-feedback">Por favor preencha o campo!</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
                     <div class="col-sm-8">
                         <div class="form-group">
                             <label for="descricao">Descrição do Produto<span
                                     class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="descricao" name="descricao">
+                            <input type="text" class="form-control" id="descricao desc_prod" name="descricao">
                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                     </div>
@@ -683,7 +724,7 @@
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary" id="novoPC_btn">Salvar</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-default" id="btnFecharModal" data-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>
@@ -1224,6 +1265,38 @@
             <div class="modal-footer">
                 <input type="hidden" id="position">
                 <button type="button" id="btnPadronizadoAdd" class="btn btn-primary">Adicionar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Marca -->
+<div class="modal fade" id="modal-brands" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true" style="z-index: 1050 !important;">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Marca</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-brands" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Descricao</th>
+                            <th>Ativo</th>
+                            <th>Data de Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>

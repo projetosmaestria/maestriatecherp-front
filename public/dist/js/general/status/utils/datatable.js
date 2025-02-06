@@ -39,6 +39,13 @@ function get_params_modal() {
                         texto : data.search.value
                   };
 
+                  function bgrToHex(decimalColor) {
+                        let b = (decimalColor >> 16) & 0xFF;
+                        let g = (decimalColor >> 8) & 0xFF;
+                        let r = decimalColor & 0xFF;
+                        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+                  }
+
                   api_get('/status/', params_get).then(response => {
                         const objs = [];
                         
@@ -46,7 +53,7 @@ function get_params_modal() {
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.descricao);
-                              let hexColor = "#" + parseInt(value.cor).toString(16).padStart(6, '0');
+                              let hexColor = bgrToHex(parseInt(value.cor));
                               let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
                               obj.push(colorBox);
                               obj.push((value.situacao == "True") ? "Ativo" : "Inativo");
@@ -135,6 +142,13 @@ function get_params_list() {
                         data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
 
+                  function bgrToHex(decimalColor) {
+                        let b = (decimalColor >> 16) & 0xFF;
+                        let g = (decimalColor >> 8) & 0xFF;
+                        let r = decimalColor & 0xFF;
+                        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+                  }
+
                   api_get('/status/', params_get).then(response => {
                         console.log(response);
                         const objs = [];
@@ -144,7 +158,7 @@ function get_params_list() {
                               obj.push(value.codigo);
                               obj.push(value.codigo);
                               obj.push(value.descricao);
-                              let hexColor = "#" + parseInt(value.cor).toString(16).padStart(6, '0');
+                              let hexColor = bgrToHex(parseInt(value.cor));
                               let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
                               obj.push(colorBox);
                               obj.push((value.situacao == "True") ? "Ativo" : "Inativo");

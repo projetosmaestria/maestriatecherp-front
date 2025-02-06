@@ -119,7 +119,7 @@
                 <div class="row">
                     <div class="col-sm-2">
                         <div class="input-group">
-                            <input type="text" id="tecnicoex_id" class="form-control" name="tecnicoex_id" value="<?= (isset($venda->tecnicoex)) ? $venda->tecnicoex->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
+                            <input type="text" id="tecnicoex_id" class="form-control" name="tecnicoex_id" value="" required>
                             <div id="tecnicoex_spin" class="input-group-append" style="display:none">
                                 <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                             </div>
@@ -127,7 +127,7 @@
                     </div>
                     <div class="col-sm-8">
                         <div class="input-group">
-                            <span class="form-control span_input" id="tecnicoex"><?= (isset($venda->tecnicoex)) ? $venda->tecnicoex->codigo . ' - ' . $venda->tecnicoex->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?></span>
+                            <span class="form-control span_input" id="tecnicoex"></span>
                             <div class="input-group-append">
                                 <button type="button" id="tecnicoex_btn" class="btn btn-default">
                                     <i class="fa fa-search"></i>
@@ -146,7 +146,7 @@
                 <div class="row">
                     <div class="col-sm-2">
                         <div class="input-group">
-                            <input type="text" id="tecnicoos_id" class="form-control" name="tecnicoos_id" value="<?= (isset($venda->tecnicoos)) ? $venda->tecnicoos->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
+                            <input type="text" id="tecnicoos_id" class="form-control" name="tecnicoos_id" value="">
                             <div id="tecnicoos_spin" class="input-group-append" style="display:none">
                                 <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                             </div>
@@ -154,7 +154,7 @@
                     </div>
                     <div class="col-sm-8">
                         <div class="input-group">
-                            <span class="form-control span_input" id="tecnicoos"><?= (isset($venda->tecnicoos)) ? $venda->tecnicoos->codigo . ' - ' . $venda->tecnicoos->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?></span>
+                            <span class="form-control span_input" id="tecnicoos"></span>
                             <div class="input-group-append">
                                 <button type="button" id="tecnicoos_btn" class="btn btn-default">
                                     <i class="fa fa-search"></i>

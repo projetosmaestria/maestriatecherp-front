@@ -82,10 +82,17 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
-        <div class="col-sm-2">
+        <div class="col-sm-1">
             <div class="form-group has-error">
                 <label for="contato">&nbsp;</label><br>
                 <button class="btn btn-success" type="button" id="novoClie" data-toggle="modal" data-target="#modal-novo_cliente">Novo Cliente</button>
+            </div>
+        </div>
+        <!-- Telefone -->
+        <div class="col-sm-1">
+            <div class="form-group has-error">
+                <label for="telefone">Telefone</label>
+                <input type="text" class="form-control" id="telefone" name="telefone" value="">
             </div>
         </div>
         <!-- Contato -->

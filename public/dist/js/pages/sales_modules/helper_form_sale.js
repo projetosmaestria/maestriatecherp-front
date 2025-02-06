@@ -503,6 +503,8 @@ function getProdutos() {
                 }
             }
         }
+        $("#descricao\\ desc_prod").val(produto.descricao);
+        console.log(produto.descricao)
         
         SetProduto(produto)
         CalculaValoresProduto()

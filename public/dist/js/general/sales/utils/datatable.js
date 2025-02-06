@@ -204,6 +204,14 @@ function get_params_list() {
                         
                   };
 
+                  function bgrToHex(decimalColor) {
+                        if (!decimalColor || decimalColor === 0) return "#FFFFFF";
+                        let b = (decimalColor >> 16) & 0xFF;
+                        let g = (decimalColor >> 8) & 0xFF;
+                        let r = decimalColor & 0xFF;
+                        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+                  }
+
                   api_get('/pedido/', params_get).then(response => {
                         console.log(response);
                         const objs = [];
@@ -240,8 +248,8 @@ function get_params_list() {
                               else if(txt_situacao == "Cancelado")
                               class_situacao = "badge-danger"; 
                               obj.push('<span class="badge ' + class_situacao + '">' + txt_situacao + '</span>');
-                              let hexColor = "#" + parseInt(value.status.cor).toString(16).padStart(6, '0');
-                              let colorBox = '<div style="width: 50px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
+                              let hexColor = bgrToHex(parseInt(value.status.cor));
+                              let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
                               obj.push(colorBox);
 
                               let btn = '<div class="btn-group">'+

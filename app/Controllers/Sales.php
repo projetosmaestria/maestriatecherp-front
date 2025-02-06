@@ -311,7 +311,6 @@ class Sales extends BaseController
         }
     }
 
-
     public function tag($id) {
 
         $params = ['pedido_id' => $id];
