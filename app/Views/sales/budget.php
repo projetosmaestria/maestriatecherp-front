@@ -30,6 +30,49 @@
     .parametro_campo {
         display: none;
     }
+
+    #caminho_fotos {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(300px, 1fr));
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .grid-item {
+        text-align: center;
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: #f5f5f5;
+        width: 100%;
+        height: 300px;
+    }
+
+    .grid-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    @media (max-width: 1200px) {
+        #caminho_fotos {
+            grid-template-columns: repeat(3, 1fr);
+            /* 3 colunas em telas menores */
+        }
+    }
+
+    @media (max-width: 800px) {
+        #caminho_fotos {
+            grid-template-columns: repeat(2, 1fr);
+            /* 2 colunas em telas ainda menores */
+        }
+    }
+
+    @media (max-width: 500px) {
+        #caminho_fotos {
+            grid-template-columns: 1fr;
+            /* 1 coluna em telas muito pequenas */
+        }
+    }
 </style>
 
 <div class="content-header">
@@ -1207,7 +1250,7 @@
 
                                 <!-- Grid Photos -->
 
-                                <div class="col-md-12">
+                                <div class="col-md-12" id="div_fotos">
                                     <div class="card card-default">
                                         <div class="card-header">
                                             <h3 class="card-title">
@@ -1217,16 +1260,7 @@
                                         <div class="card-body">
                                             <div class="row">
                                                 <div class="col-md-3 mb-3">
-                                                    <img src="foto1.jpg" class="img-fluid" alt="Foto 1">
-                                                </div>
-                                                <div class="col-md-3 mb-3">
-                                                    <img src="foto2.jpg" class="img-fluid" alt="Foto 2">
-                                                </div>
-                                                <div class="col-md-3 mb-3">
-                                                    <img src="foto3.jpg" class="img-fluid" alt="Foto 3">
-                                                </div>
-                                                <div class="col-md-3 mb-3">
-                                                    <img src="foto4.jpg" class="img-fluid" alt="Foto 4">
+                                                    <div id="caminho_fotos"></div>
                                                 </div>
                                             </div>
                                         </div>

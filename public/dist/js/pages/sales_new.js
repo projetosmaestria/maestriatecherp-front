@@ -16,7 +16,6 @@ import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
 import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
 import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js"
-import { datatable as dtProduto } from "../general/products/utils/datatable.js"
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
 import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas} from "./sales_modules/helper_form_sale.js";
 
@@ -935,9 +934,9 @@ function SalvarOSValidaCampos() {
 }
 
 async function SalvarOS(situacao = "EA", tipo = "3") {
-  // Verificar se há arquivos na fila de espera ou sendo enviados
-  let imagensNaFila = myDropzone.getFilesWithStatus(Dropzone.ADDED).length; // Imagens aguardando envio
-  let imagensEnviando = myDropzone.getUploadingFiles().length; // Imagens em upload
+  // Verifica se há arquivos na fila de espera ou sendo enviados
+  let imagensNaFila = myDropzone.getFilesWithStatus(Dropzone.ADDED).length;
+  let imagensEnviando = myDropzone.getUploadingFiles().length;
 
   if (imagensNaFila > 0 || imagensEnviando > 0) {
     alert(
@@ -975,7 +974,7 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
       tecnico_execucao_os_id: $("#tecnicoex_id").val() || 0,
       tecnico_orcamento_os_id: $("#tecnicoos_id").val() || 0,
       prod_clie: $("#prod_clie").val(),
-      caminho_fotos: imagensTemporarias,
+      caminho_fotos: JSON.stringify(imagensTemporarias),
 
       // OBSERVAÇÕES
       observacoes: $("#observacoes").val(),
@@ -1524,6 +1523,53 @@ async function EnviarDetalhesCliente() {
   }
 }
 
+async function BuscarFotos() {
+  let codigoPedido = $("#codigo").val();
+
+  try {
+    const response = await api_get("/pedido/" + codigoPedido);
+    console.log(response);
+    if (response.tipo !== "3") {
+      console.log("O pedido não possui o tipo 3.");
+      $("#caminho_fotos").append("<p>Este pedido não possui fotos associadas, pois não é uma Ordem de Serviço.</p>");
+      $("#div_fotos").hide();
+      return;
+    }
+
+    let fotos = JSON.parse(response.caminho_fotos);
+
+    if (!Array.isArray(fotos)) {
+      console.error("caminho_fotos não é um array válido", fotos);
+      $("#caminho_fotos").append("<p>Erro: dados de fotos inválidos.</p>");
+      return;
+    }
+
+    let grid = $("#caminho_fotos");
+
+    console.log(response);
+
+    grid.empty();
+
+    if (fotos.length === 0) {
+      grid.append("<p>Nenhuma foto encontrada.</p>");
+      return;
+    }
+
+    fotos.forEach(foto => {
+      let imgElement = `
+        <div class="grid-item">
+          <img src="${foto.dataURL}" alt="${foto.name}">
+        </div>
+      `;
+      grid.append(imgElement);
+    });
+
+  } catch (error) {
+    console.error("Erro ao buscar fotos:", error);
+    $("#caminho_fotos").append("<p>Erro ao carregar as fotos.</p>");
+  }
+}
+
 $(document).ready(function () {
   $("#filial_id").on("blur", () => {
     GetEmpresaId();
@@ -1646,6 +1692,7 @@ $(document).ready(function () {
   GetEmpresaId();
   GetSerie();
   GetParametros();
+  BuscarFotos();
 
   if ($("#vendedor_id").val() != "") {
     GetVendedorId();

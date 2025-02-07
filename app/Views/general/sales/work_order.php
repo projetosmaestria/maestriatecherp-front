@@ -132,7 +132,12 @@
     }
     myDropzone.on("success", function(file, response) {
         if (response.status === "success") {
-            imagensTemporarias.push(response.file_url); // Armazena a URL do arquivo
+            imagensTemporarias.push({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                dataURL: response.file_url
+            });
         }
     });
 </script>

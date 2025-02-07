@@ -2,18 +2,16 @@
 <?= $this->section('content') ?>
 
 <?php
-// Carregar o helper para URL
 if (!function_exists('base_url')) {
     function base_url($path = '') {
         return 'http://localhost:8080/' . $path;
     }
 }
 
-// Configurações de upload
-$uploadDir = __DIR__ . '/uploads/';
+$uploadDir = $_SERVER['DOCUMENT_ROOT'] . '/uploads/';
+$uploadUrl = base_url('uploads/') . '/';
 $allowedTypes = ['image/jpeg', 'image/png'];
 $maxSize = 2 * 1024 * 1024;
-
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
     $file = $_FILES['file'];
@@ -35,9 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
             'message' => 'O arquivo excede o tamanho máximo permitido de 2 MB.',
         ];
     } else {
-
         $fileName = uniqid('img_') . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
         $filePath = $uploadDir . $fileName;
+        $fileUrl = $uploadUrl . $fileName;
 
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
@@ -47,7 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
             $response = [
                 'status' => 'success',
                 'message' => 'Upload realizado com sucesso.',
-                'file_url' => base_url('uploads/' . $fileName),
+                'file_url' => $fileUrl,
+                'file_name' => $fileName,
+                'file_size' => $file['size'],
+                'file_type' => $file['type']
             ];
         } else {
             $response = [
@@ -61,6 +62,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
     exit;
 }
 ?>
-
 
 <?= $this->endSection() ?>
