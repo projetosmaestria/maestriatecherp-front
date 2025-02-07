@@ -33,7 +33,7 @@
 
     #caminho_fotos {
         display: grid;
-        grid-template-columns: repeat(4, minmax(300px, 1fr));
+        grid-template-columns: repeat(5, minmax(300px, 1fr));
         gap: 10px;
         padding: 10px;
     }

@@ -1528,11 +1528,14 @@ async function BuscarFotos() {
 
   try {
     const response = await api_get("/pedido/" + codigoPedido);
-    console.log(response);
     if (response.tipo !== "3") {
-      console.log("O pedido não possui o tipo 3.");
       $("#caminho_fotos").append("<p>Este pedido não possui fotos associadas, pois não é uma Ordem de Serviço.</p>");
       $("#div_fotos").hide();
+      return;
+    }
+
+    if (!response.caminho_fotos || response.caminho_fotos.trim() === "") {
+      $("#caminho_fotos").append("<p>Não há fotos vinculadas<br> a esta Ordem de Serviço.</p>");
       return;
     }
 
