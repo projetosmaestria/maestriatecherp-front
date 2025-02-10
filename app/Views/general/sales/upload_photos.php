@@ -11,7 +11,7 @@ if (!function_exists('base_url')) {
 $uploadDir = $_SERVER['DOCUMENT_ROOT'] . '/uploads/';
 $uploadUrl = base_url('uploads/') . '/';
 $allowedTypes = ['image/jpeg', 'image/png'];
-$maxSize = 2 * 1024 * 1024;
+$maxSize = 5 * 1024 * 1024;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
     $file = $_FILES['file'];

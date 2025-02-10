@@ -103,9 +103,15 @@
         previewsContainer: "#previews", // Remover caso não queira pré-visualização das fotos
         clickable: ".fileinput-button",
         acceptedFiles: "image/jpeg,image/png",
+        maxFilesize: 5,
     })
 
     myDropzone.on("addedfile", function(file) {
+        if (file.size > 5 * 1024 * 1024) {
+            alert("O arquivo " + file.name + " ultrapassa o limite de 5MB.");
+            myDropzone.removeFile(file);
+            return;
+        }
         file.previewElement.querySelector(".start").onclick = function() {
             myDropzone.enqueueFile(file)
         }
