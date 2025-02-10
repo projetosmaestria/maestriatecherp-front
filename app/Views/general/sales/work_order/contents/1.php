@@ -55,7 +55,7 @@
     </div>
     <div class="row">
         <!-- Cliente -->
-        <div class="col-sm-5">
+        <div class="col-sm-8">
             <div class="form-group has-error">
                 <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
@@ -75,6 +75,11 @@
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_cliente" title="Novo Cliente">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -82,19 +87,7 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
-        <div class="col-sm-1">
-            <div class="form-group has-error">
-                <label for="contato">&nbsp;</label><br>
-                <button class="btn btn-success" type="button" id="novoClie" data-toggle="modal" data-target="#modal-novo_cliente">Novo Cliente</button>
-            </div>
-        </div>
-        <!-- Telefone -->
-        <div class="col-sm-1">
-            <div class="form-group has-error">
-                <label for="telefone">Telefone</label>
-                <input type="text" class="form-control" id="telefone" name="telefone" value="">
-            </div>
-        </div>
+        <div class="col-sm-2">&nbsp;</div>
         <!-- Contato -->
         <div class="col-sm-2">
             <div class="form-group has-error">
@@ -102,8 +95,10 @@
                 <input type="text" class="form-control" id="contato" name="contato" value="<?= (isset($venda)) ? $venda->contato : '' ?>">
             </div>
         </div>
+    </div>
+    <div class="row">
         <!-- Vendedor -->
-        <div class="col-sm-3">
+        <div class="col-sm-4">
             <div class="form-group has-error">
                 <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
@@ -130,8 +125,6 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
-    </div>
-    <div class="row">
         <div class="col-sm-4">
             <div class="form-group has-error">
                 <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
@@ -159,7 +152,6 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
-        <div class="col-sm-4">&nbsp;</div>
         <!-- <div class="col-sm-4 parametro_campo" id="campo_centro_custo">
             <div class="form-group has-error">
                 <label for="centro_custo">Centro de custo</label>

@@ -37,9 +37,9 @@ function get_params_modal(id) {
                   if(data.order[0].column == 2)
                         column_to_order = "nome";
                   if(data.order[0].column == 3)
-                        column_to_order = "apelido";
-                  if(data.order[0].column == 4)
                         column_to_order = "doc";
+                  if(data.order[0].column == 4)
+                        column_to_order = "telefone";
                   if(data.order[0].column == 5)
                         column_to_order = "cidade";
                   if(data.order[0].column == 6)
@@ -63,11 +63,12 @@ function get_params_modal(id) {
                               obj.push(value.codigo);
                               obj.push((value.tipo == "F") ? "Física" : "Jurídica");
                               obj.push(value.nome);
-                              obj.push(value.apelido);
                               obj.push(value.doc);
+                              obj.push(value.telefone)
                               obj.push(value.cidade + ' - ' + value.estado);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                              obj.push('<button type="button" class="btn btn-warning btn-edit-cliente" data-id="'+value.codigo+'" title="Alterar Cliente"><i class="fas fa-edit"></i></button>');
                               objs.push(obj);
                         });
                         var json_data = {
@@ -233,6 +234,7 @@ function get_html_modal() {
                         '<th>Doc.</th>'+
                         '<th>Ativo</th>'+
                         '<th>Data Cadastro</th>'+
+                        '<th></th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+

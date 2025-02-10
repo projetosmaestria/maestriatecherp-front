@@ -131,7 +131,6 @@ function GetClienteId() {
         }
         $("#cliente").text(nome);
         $("#cliente_p").text("");
-        $("#telefone").val(response.telefone);
         // vendedor
         if (response.vendedor != null) {
           $("#vendedor_id").val(response.vendedor.codigo);
@@ -219,11 +218,19 @@ function getCliente() {
   $("#datatable-cliente").DataTable().destroy();
   dtCliente(true, "#datatable-cliente");
 
-  $("#datatable-cliente tbody").on("click", "tr", function () {
-    SetCliente(this.childNodes);
-    GetTabelaPrecoId();
-    //Impostos()
-    $("#modal-cliente").modal("hide");
+  $("#datatable-cliente tbody").on("click", "td", function () {
+    var columnIndex = $(this).index();
+
+    if (columnIndex === 1 || columnIndex === 2 || columnIndex === 3) {
+      var row = $(this).closest("tr");
+      var rowNodes = row[0].childNodes;
+
+      SetCliente(rowNodes);
+      GetTabelaPrecoId();
+      // Impostos();
+
+      $("#modal-cliente").modal("hide");
+    }
   });
 }
 
@@ -759,147 +766,6 @@ function SalvarValidaCampos() {
   }
 
   return erro;
-}
-
-function SalvarNC() {
-  let subregioes = [];
-  if ($("#subregiao_id").val() != "")
-    subregioes.push({ subregiao_id: $("#subregiao_id").val() });
-
-  let contatos = [];
-  let tb_codigo = $(".tb_codigo");
-  let tb_nome = $(".tb_nome");
-  let tb_telefone = $(".tb_telefone");
-  let tb_email = $(".tb_email");
-  let tb_observacoes = $(".tb_observacoes");
-
-  for (let i = 0; i < tb_nome.length; i++) {
-    contatos.push({
-      codigo: tb_codigo[i].innerText,
-      nome: tb_nome[i].innerText,
-      telefone: tb_telefone[i].innerText,
-      email: tb_email[i].innerText,
-      observacoes: tb_observacoes[i].innerText,
-    });
-  }
-
-  var body = {
-    codigo: $('input[name="id"]').val(),
-    tipo: $('input[name="tipo"]').val(),
-    nome: $('input[name="nome"]').val(),
-    apelido: $('input[name="apelido"]').val(),
-    doc: $('input[name="doc"]').val(),
-    rg: $('input[name="rg"]').val(),
-    ativo: "S",
-    telefone: $('input[name="telefone"]').val(),
-    email: $('input[name="email"]').val(),
-    cep: $('input[name="cep"]').val(),
-    endereco: $('input[name="logradouro"]').val(),
-    numero: $('input[name="numero"]').val(),
-    bairro: $('input[name="bairro"]').val(),
-    complemento: $('input[name="complemento"]').val(),
-    cidade: $('input[name="cidade"]').val(),
-    estado: $('select[name="estado"]').val(),
-    subregioes,
-    contatos,
-
-    vendedor_id: 0,
-    pais: 1058,
-    observacoes: "",
-    obs_bancaria: "",
-    obs_comercial1: "",
-    obs_comercial2: "",
-    obs_comercial3: "",
-    obs_pessoal: "",
-    indicador_presenca: 0,
-    rede_grupo_id: 0,
-    transportadora_id: 0,
-    forma_pagamento_id: 0,
-    tipo_recebimento_id: 0,
-  };
-
-  api_post("/cliente/", JSON.stringify(body))
-    .then((response) => {
-      toastr["success"]("Cliente #" + $("#id").val() + " salvo.", "Sucesso");
-      //window.history.back();
-      location.href = "/general/sales/work_order";
-    })
-    .catch((error) => {
-      console.error("Erro na requisição:", error);
-      toastr["error"]("Erro na comunicação com a API.");
-    });
-}
-
-function SalvarPC() {
-  var body = {
-    cliente: $('input[id="pc_cliente_id"]').val(),
-    produto: $('input[id="produto_id"]').val(),
-    descricao: $('input[name="descricao"]').val(),
-    patrimonio: "",
-    serie: $('input[name="serie"]').val() || "",
-    modelo: $('input[name="modelo"]').val() || "",
-    voltagem: $('input[name="voltagem"]').val() || "",
-    cor: $('input[name="cor"]').val() || "",
-    acessorio: $('input[name="acessorio"]').val() || "",
-    observacao_cliente: $('input[name="observacao_cliente"]').val() || "",
-    observacao_oficine: "",
-    defeito: $('input[name="defeito"]').val() || "",
-    marca: $('input[name="marca"]').val() || null,
-  };
-
-  api_post("/prod_clie/", JSON.stringify(body))
-    .then((response) => {
-      console.log("Resposta da API:", response);
-      toastr["success"](
-        "Produto do Cliente #" + $("#id").val() + " salvo.",
-        "Sucesso"
-      );
-      $("#btnFecharModal").click();
-      limparCampos();
-      //window.history.back();
-      // location.href = "/general/sales/work_order";
-    })
-    .catch((error) => {
-      console.error("Erro na requisição:", error);
-      toastr["error"]("Erro na comunicação com a API.");
-    });
-}
-
-function limparCampos() {
-  $('input[id="produto_id"]').val("");
-  $('input[id="marca_id"]').val("");
-  $('input[id="marca"]').val("");
-  $('input[name="descricao"]').val("");
-  $('input[name="serie"]').val("");
-  $('input[name="modelo"]').val("");
-  $('input[name="voltagem"]').val("");
-  $('input[name="cor"]').val("");
-  $('input[name="acessorio"]').val("");
-  $('textarea[id="defeito"]').val("");
-  $('textarea[id="observacao_cliente"]').val("");
-}
-
-async function NextBtn() {
-  // Desabilita o botão e exibe o texto de carregamento apenas após a validação
-  $("#next_btn").attr("disabled", true);
-
-  let erro = await SalvarOSValidaCampos();
-
-  if (erro) {
-    // Se houver erro, reabilita o botão e retorna sem avançar
-    $("#next_btn").attr("disabled", false);
-    $("#next_btn").html("Avançar");
-    return;
-  }
-
-  // Caso não haja erro, prossegue para a próxima etapa
-  $("#next_btn").html(
-    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Avançando...'
-  );
-  setTimeout(() => {
-    stepper.next();
-    $("#next_btn").html("Avançar").attr("disabled", false);
-  }, 500);
 }
 
 function SalvarOSValidaCampos() {
@@ -1475,6 +1341,162 @@ async function Salvar(situacao = "EA") {
   $("#salvar_finalizar_btn").html("Salvar e Finalizar");
 }
 
+function SalvarNC() {
+  let subregioes = [];
+  if ($("#subregiao_id").val() != "")
+    subregioes.push({ subregiao_id: $("#subregiao_id").val() });
+
+  let contatos = [];
+  let tb_codigo = $(".tb_codigo");
+  let tb_nome = $(".tb_nome");
+  let tb_telefone = $(".tb_telefone");
+  let tb_email = $(".tb_email");
+  let tb_observacoes = $(".tb_observacoes");
+
+  for (let i = 0; i < tb_nome.length; i++) {
+    contatos.push({
+      codigo: tb_codigo[i].innerText,
+      nome: tb_nome[i].innerText,
+      telefone: tb_telefone[i].innerText,
+      email: tb_email[i].innerText,
+      observacoes: tb_observacoes[i].innerText,
+    });
+  }
+
+  var body = {
+    codigo: $('input[name="id"]').val(),
+    tipo: $('input[name="tipo"]').val(),
+    nome: $('input[name="nome"]').val(),
+    apelido: $('input[name="apelido"]').val(),
+    doc: $('input[name="doc"]').val(),
+    rg: $('input[name="rg"]').val(),
+    ativo: "S",
+    telefone: $('input[name="telefone"]').val(),
+    email: $('input[name="email"]').val(),
+    cep: $('input[name="cep"]').val(),
+    endereco: $('input[name="logradouro"]').val(),
+    numero: $('input[name="numero"]').val(),
+    bairro: $('input[name="bairro"]').val(),
+    complemento: $('input[name="complemento"]').val(),
+    cidade: $('input[name="cidade"]').val(),
+    estado: $('select[name="estado"]').val(),
+    subregioes,
+    contatos,
+
+    vendedor_id: 0,
+    pais: 1058,
+    observacoes: "",
+    obs_bancaria: "",
+    obs_comercial1: "",
+    obs_comercial2: "",
+    obs_comercial3: "",
+    obs_pessoal: "",
+    indicador_presenca: 0,
+    rede_grupo_id: 0,
+    transportadora_id: 0,
+    forma_pagamento_id: 0,
+    tipo_recebimento_id: 0,
+  };
+
+  api_get("/cliente/")
+    .then((response) => {
+      let clientes = response.data || [];
+
+      let docExiste = clientes.some(cliente => cliente.doc === body.doc);
+
+      if (docExiste) {
+        toastr["error"]("Este CPF/CNPJ já está cadastrado.");
+        return;
+      }
+
+      api_post("/cliente/", JSON.stringify(body))
+        .then(() => {
+          toastr["success"]("Cliente #" + $("#id").val() + " salvo.", "Sucesso");
+          location.href = "/general/sales/work_order";
+        })
+        .catch((error) => {
+          console.error("Erro na requisição:", error);
+          toastr["error"]("Erro na comunicação com a API.");
+        });
+    })
+    .catch((error) => {
+      console.error("Erro ao buscar clientes:", error);
+      toastr["error"]("Erro ao verificar documento.");
+    });
+}
+
+function SalvarPC() {
+  var body = {
+    cliente: $('input[id="pc_cliente_id"]').val(),
+    produto: $('input[id="produto_id"]').val(),
+    descricao: $('input[name="descricao"]').val(),
+    patrimonio: "",
+    serie: $('input[name="serie"]').val() || "",
+    modelo: $('input[name="modelo"]').val() || "",
+    voltagem: $('input[name="voltagem"]').val() || "",
+    cor: $('input[name="cor"]').val() || "",
+    acessorio: $('input[name="acessorio"]').val() || "",
+    observacao_cliente: $('input[name="observacao_cliente"]').val() || "",
+    observacao_oficine: "",
+    defeito: $('input[name="defeito"]').val() || "",
+    marca: $('input[name="marca"]').val() || null,
+  };
+
+  api_post("/prod_clie/", JSON.stringify(body))
+    .then((response) => {
+      console.log("Resposta da API:", response);
+      toastr["success"](
+        "Produto do Cliente #" + $("#id").val() + " salvo.",
+        "Sucesso"
+      );
+      $("#btnFecharModal").click();
+      limparCampos();
+      //window.history.back();
+      // location.href = "/general/sales/work_order";
+    })
+    .catch((error) => {
+      console.error("Erro na requisição:", error);
+      toastr["error"]("Erro na comunicação com a API.");
+    });
+}
+
+function limparCampos() {
+  $('input[id="produto_id"]').val("");
+  $('input[id="marca_id"]').val("");
+  $('input[id="marca"]').val("");
+  $('input[name="descricao"]').val("");
+  $('input[name="serie"]').val("");
+  $('input[name="modelo"]').val("");
+  $('input[name="voltagem"]').val("");
+  $('input[name="cor"]').val("");
+  $('input[name="acessorio"]').val("");
+  $('textarea[id="defeito"]').val("");
+  $('textarea[id="observacao_cliente"]').val("");
+}
+
+async function NextBtn() {
+  // Desabilita o botão e exibe o texto de carregamento apenas após a validação
+  $("#next_btn").attr("disabled", true);
+
+  let erro = await SalvarOSValidaCampos();
+
+  if (erro) {
+    // Se houver erro, reabilita o botão e retorna sem avançar
+    $("#next_btn").attr("disabled", false);
+    $("#next_btn").html("Avançar");
+    return;
+  }
+
+  // Caso não haja erro, prossegue para a próxima etapa
+  $("#next_btn").html(
+    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Avançando...'
+  );
+  setTimeout(() => {
+    stepper.next();
+    $("#next_btn").html("Avançar").attr("disabled", false);
+  }, 500);
+}
+
 async function EnviarDetalhesCliente() {
   if ($("#cliente_id").val() != "") {
     api_get("/cliente/" + $("#cliente_id").val(), { ativo: "S" }).then(
@@ -1573,7 +1595,98 @@ async function BuscarFotos() {
   }
 }
 
+function SalvarEditClie(){
+
+  let codigo = $('input[name="cliente_codigo"]').val();
+  
+  if (!codigo) {
+    alert("Código do cliente não encontrado.");
+    return;
+  }
+
+  var body = {
+    codigo: codigo,
+    tipo: $('input[name="cliente_tipo"]:checked').val(),
+    ativo: $('input[name="cliente_ativo"]:checked').val(),
+    doc: $('input[name="cliente_doc"]').val(),
+    nome: $('input[name="cliente_nome"]').val(),
+    apelido: $('input[name="cliente_apelido"]').val(),
+    telefone: $('input[name="cliente_telefone"]').val(),
+    email: $('input[name="cliente_email"]').val() || "",
+    rg: $('input[name="cliente_rg"]').val() || "",
+    cep: $('input[name="cliente_cep"]').val() || "",
+    endereco: $('input[name="cliente_endereco"]').val() || "",
+    numero: $('input[name="cliente_numero"]').val() || "",
+    complemento: $('input[name="cliente_complemento"]').val() || "",
+    bairro:$('input[name="cliente_bairro"]').val(),
+    cidade: $('input[name="cliente_cidade"]').val(),
+    estado: $('input[name="cliente_estado"]').val(),
+  };
+
+  api_put(`/cliente/`, codigo, JSON.stringify(body))
+    .then((response) => {
+      toastr["success"](
+        "Cliente #" + codigo + " salvo.",
+        "Sucesso"
+      );
+      $("#modal-edit_cliente").modal("hide");
+    })
+    .catch((error) => {
+      console.error("Erro na requisição:", error);
+      toastr["danger"]("Erro na comunicação com a API.");
+    });
+}
+
+function EdicaoCliente(clienteId) {
+  if (!clienteId) {
+      alert("ID do cliente não encontrado.");
+      return;
+  }
+  $("#modal-edit_cliente").modal("show");
+
+  api_get(`/cliente/${clienteId}`)
+      .then(response => {
+          if (response && response.codigo) {
+
+              $('[name="cliente_codigo"]').val(response.codigo);
+              $('input[name="cliente_tipo"][value="' + response.tipo + '"]').prop('checked', true);
+              $('input[name="cliente_ativo"][value="' + response.ativo + '"]').prop('checked', true);
+              $('[name="cliente_doc"]').val(response.doc);
+              $('[name="cliente_nome"]').val(response.nome);
+              $('[name="cliente_apelido"]').val(response.apelido);
+              $('[name="cliente_telefone"]').val(response.telefone);
+              $('[name="cliente_email"]').val(response.email);
+              $('[name="cliente_rg"]').val(response.rg);
+              $('[name="cliente_cep"]').val(response.cep);
+              $('[name="cliente_endereco"]').val(response.endereco);
+              $('[name="cliente_numero"]').val(response.numero);
+              $('[name="cliente_complemento"]').val(response.complemento);
+              $('[name="cliente_bairro"]').val(response.bairro);
+              $('[name="cliente_cidade"]').val(response.cidade);
+              $('[name="cliente_estado"]').val(response.estado);
+              $('[name="cliente_data_cadastro"]').val(
+                  moment(response.data_cadastro).isValid()
+                      ? moment(response.data_cadastro).format("DD/MM/YYYY")
+                      : ""
+              );
+
+          } else {
+            console.error("Erro: API retornou sucesso como falso.", response);
+              alert("Erro ao carregar os dados do cliente.");
+          }
+      })
+      .catch(error => {
+          console.error("Erro ao buscar detalhes do cliente:", error);
+      });
+}
+
 $(document).ready(function () {
+
+  $(document).on("click", ".btn-edit-cliente", function () {
+    var clienteId = $(this).data("id");
+      EdicaoCliente(clienteId);
+  });
+
   $("#filial_id").on("blur", () => {
     GetEmpresaId();
   });
@@ -1927,6 +2040,10 @@ $(document).ready(function () {
   });
   $("#novoPC_btn").on("click", () => {
     SalvarPC();
+  });
+
+  $("#editClie_btn").on("click", () => {
+    SalvarEditClie();
   });
 
   $("#next_btn").on("click", function () {
