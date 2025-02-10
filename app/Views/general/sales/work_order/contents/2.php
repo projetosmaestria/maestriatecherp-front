@@ -183,6 +183,6 @@
             </div>
         </div>
     </div>
-    <button class="btn btn-primary" type="button" onclick="stepper.previous()">Voltar</button>
+    <button class="btn btn-secondary" type="button" onclick="stepper.previous()">Voltar</button>
     <button class="btn btn-primary" onclick="stepper.next()">Avançar</button>
 </div>

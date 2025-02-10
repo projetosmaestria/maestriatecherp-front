@@ -66,7 +66,7 @@
         </div>
     </div>
     <div class="row">
-        <button class="btn btn-primary mr-2" onclick="stepper.previous()">Voltar</button>
+        <button class="btn btn-secondary mr-2" onclick="stepper.previous()">Voltar</button>
         <?php if (session()->get('user_data')['tipo'] == "T" && isset($venda)): ?>
                 <div class="form-check mr-3">
                     <input class="form-check-input" type="checkbox" name="imprimir" id="imprimir" checked>
