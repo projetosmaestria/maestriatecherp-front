@@ -41,21 +41,44 @@ function filters(dataTable, endpoint) {
   $("#btnRemover").click(function () {
     var rows_selected = dataTable.column(0).checkboxes.selected();
     var ids = rows_selected.join(",");
-
+  
     if (ids.length === 0) {
       toastr["warning"]("Selecione ao menos um item para remover.", "Atenção");
       return;
     }
-
+  
     $("#btnRemover").prop("disabled", true).text("Removendo...");
-
-    api_delete(endpoint, ids).then((response) => {
-      toastr["success"](response.message, "Sucesso");
-      setTimeout(() => {
-        location.reload();
-      }, 1000);
-      dataTable.clear().draw();
-    });
+  
+    api_delete(endpoint, ids)
+      .then((response) => {
+        if (!response || response.trim() === "") {
+          toastr["success"]("Dados removidos com sucesso.", "Sucesso");
+          setTimeout(() => {
+            location.reload();
+          }, 1000);
+          dataTable.clear().draw();
+          return;
+        }
+  
+        try {
+          const jsonResponse = JSON.parse(response);
+          toastr["success"](jsonResponse.message, "Sucesso");
+          setTimeout(() => {
+            location.reload();
+          }, 1000);
+          dataTable.clear().draw();
+        } catch (error) {
+          toastr["error"]("Erro ao processar a resposta da API.", "Erro");
+          console.error("Erro ao parsear JSON:", error);
+        }
+      })
+      .catch((error) => {
+        toastr["error"]("Erro ao chamar a API.", "Erro");
+        console.error("Erro na requisição:", error);
+      })
+      .finally(() => {
+        $("#btnRemover").prop("disabled", false).text("Remover");
+      });
   });
 }
 
