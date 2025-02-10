@@ -85,17 +85,16 @@
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_cliente" title="Novo Prod. Cliente">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <p id="prod_clie_p" class="text-danger"></p>
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
-            </div>
-        </div>
-        <div class="col-sm-2">
-            <div class="form-group has-error">
-                <label for="contato">&nbsp;</label><br>
-                <button class="btn btn-success" type="button" id="novoPC" data-toggle="modal" data-target="#modal-novo_pc">Novo Prod. Cliente</button>
             </div>
         </div>
         <div class="col-sm-3">
