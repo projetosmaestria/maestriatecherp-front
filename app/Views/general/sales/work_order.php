@@ -2,6 +2,43 @@
 
 <?= $this->section('content') ?>
 
+<style>
+    /* Estilo do overlay */
+    .upload-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        font-size: 14px;
+        font-weight: bold;
+        z-index: 10;
+    }
+
+    /* Spinner */
+    .spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 10px;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">
@@ -83,12 +120,12 @@
     })
 
     // DropzoneJS Code Start
-    Dropzone.autoDiscover = false
+    Dropzone.autoDiscover = false;
 
-    var previewNode = document.querySelector("#template")
-    previewNode.id = ""
-    var previewTemplate = previewNode.parentNode.innerHTML
-    previewNode.parentNode.removeChild(previewNode)
+    var previewNode = document.querySelector("#template");
+    previewNode.id = "";
+    var previewTemplate = previewNode.parentNode.innerHTML;
+    previewNode.parentNode.removeChild(previewNode);
 
     let imagensTemporarias = [];
     var base_url = "<?php echo base_url(); ?>";
@@ -100,11 +137,11 @@
         parallelUploads: 20,
         previewTemplate: previewTemplate,
         autoQueue: false,
-        previewsContainer: "#previews", // Remover caso não queira pré-visualização das fotos
+        previewsContainer: "#previews",
         clickable: ".fileinput-button",
         acceptedFiles: "image/jpeg,image/png",
-        maxFilesize: 5,
-    })
+        maxFilesize: 5, // Tamanho máximo de 5MB (antes da compressão)
+    });
 
     myDropzone.on("addedfile", function(file) {
         if (file.size > 5 * 1024 * 1024) {
@@ -112,39 +149,78 @@
             myDropzone.removeFile(file);
             return;
         }
-        file.previewElement.querySelector(".start").onclick = function() {
-            myDropzone.enqueueFile(file)
-        }
-    })
 
-    myDropzone.on("totaluploadprogress", function(progress) {
-        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
-    })
+        if (file.size > 2 * 1024 * 1024) {
+
+            let overlay = document.createElement("div");
+            overlay.classList.add("upload-overlay");
+            overlay.innerHTML = `<div class="spinner"></div><p>Comprimindo imagem...</p>`;
+            file.previewElement.appendChild(overlay);
+            // Compressão se a imagem for maior que 2MB
+            new Compressor(file, {
+                quality: 0.6, // Ajuste a qualidade conforme necessário
+                maxWidth: 1920, // Largura máxima
+                maxHeight: 1080, // Altura máxima
+                success(result) {
+                    let compressedFile = new File([result], file.name, {
+                        type: file.type,
+                        lastModified: Date.now(),
+                    });
+
+                    myDropzone.removeFile(file); // Remove o original
+                    myDropzone.addFile(compressedFile); // Adiciona o comprimido
+
+                    // Remove overlay após compressão
+                    setTimeout(() => {
+                        overlay.remove();
+                    }, 500);
+                },
+                error(err) {
+                    console.error("Erro na compressão:", err.message);
+                    overlay.innerHTML = `<p style="color: red;">Erro na compressão</p>`;
+                },
+            });
+        } else {
+            setTimeout(() => {
+                overlay.remove();
+            }, 500);
+            file.previewElement.querySelector(".start").onclick = function() {
+                myDropzone.enqueueFile(file);
+            };
+        }
+    });
 
     myDropzone.on("sending", function(file) {
-        document.querySelector("#total-progress").style.opacity = "1"
-        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
-    })
+        document.querySelector("#total-progress").style.opacity = "1";
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled");
+    });
 
-    myDropzone.on("queuecomplete", function(progress) {
-        document.querySelector("#total-progress").style.opacity = "0"
-    })
+    myDropzone.on("queuecomplete", function() {
+        document.querySelector("#total-progress").style.opacity = "0";
+    });
 
     document.querySelector("#actions .start").onclick = function() {
-        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
-    }
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED));
+    };
     document.querySelector("#actions .cancel").onclick = function() {
-        myDropzone.removeAllFiles(true)
-    }
+        myDropzone.removeAllFiles(true);
+    };
+
     myDropzone.on("success", function(file, response) {
         if (response.status === "success") {
             imagensTemporarias.push({
-                name: file.name,
+                name: response.api_response.file_name,
                 size: file.size,
                 type: file.type,
-                dataURL: response.file_url
+                dataURL: response.file_url,
             });
         }
+    });
+
+    myDropzone.on("removedfile", function(file) {
+        imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name);
+        console.log("Imagem removida:", file.name);
+        console.log("Imagens restantes:", imagensTemporarias);
     });
 </script>
 
