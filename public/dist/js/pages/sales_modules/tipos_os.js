@@ -7,7 +7,7 @@ function GetTipoOSId(){
         $('#tipo_os_spin').hide()
         
         if(response != null){
-            $('#tipo_os').text(response.nome);
+            $('#tipo_os').text(response.codigo + " / " +response.nome);
             $('#tipo_os_p').text('')
         }else{
             $('#tipo_os_id').val('')

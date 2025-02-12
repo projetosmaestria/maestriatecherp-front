@@ -1,42 +1,49 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 
-function GetVendedorId(){
-    $('#vendedor_spin').show()
-    api_get('/colaborador/'+$('#vendedor_id').val(), { ativo: 'S' }).then(response => {
-        $('#vendedor_spin').hide()
-        
-        if(response != null){
-            $('#vendedor').text(response.nome);
-            $('#vendedor_p').text('')
+function GetVendedorId() {
+    $('#vendedor_spin').show();
+    api_get('/colaborador/' + $('#vendedor_id').val(), { ativo: 'S' }).then(response => {
+        $('#vendedor_spin').hide();
 
-            $("#setor_id").val(response.setores[0].codigo)
-            $("#setor").text(response.setores[0].nome)
+        if (response) {
+            $('#vendedor').text(response.codigo + " / " + response.nome);
+            $('#vendedor_p').text('');
 
-            response.setores.map(r=>{
-                if(r.padrao == 'S'){
-                    $("#setor_id").val(r.codigo)
-                    $("#setor").text(r.nome)
-                }
-            })
+            if (response.setores.length > 0) {
+                // Garante que o primeiro setor já seja preenchido corretamente
+                $("#setor_id").val(response.setores[0].codigo);
+                $("#setor").text(response.setores[0].codigo + " / " + response.setores[0].nome);
 
-            if(response.tipo_pedido != 0) {
-                $("#tipo_pedido_id").val(response.tipo_pedido_model.codigo)
-                $("#tipo_pedido").text(response.tipo_pedido_model.tipo)
+                // Se existir um setor padrão, ele sobrescreve o valor corretamente
+                response.setores.forEach(r => {
+                    if (r.padrao == 'S') {
+                        $("#setor_id").val(r.codigo);
+                        $("#setor").text(r.codigo + " / " + r.nome);
+                    }
+                });
             }
 
-            if(response.depart != 0) {
-                $("#centro_custo_id").val(response.centro_custo_model.codigo)
-                $("#centro_custo").text(response.centro_custo_model.nome)
+            if (response.tipo_pedido != 0) {
+                $("#tipo_pedido_id").val(response.tipo_pedido_model.codigo);
+                $("#tipo_pedido").text(response.tipo_pedido_model.tipo);
             }
-            
-        }else{
-            $('#vendedor_id').val('')
-            $('#vendedor').text('')
-            $('#vendedor_p').text('Vendedor não encontrado')
+
+            if (response.depart != 0) {
+                $("#centro_custo_id").val(response.centro_custo_model.codigo);
+                $("#centro_custo").text(response.centro_custo_model.nome);
+            }
+        } else {
+            $('#vendedor_id').val('');
+            $('#vendedor').text('');
+            $('#vendedor_p').text('Vendedor não encontrado');
         }
-    })
+    }).catch(error => {
+        console.error("Erro ao buscar vendedor:", error);
+        $('#vendedor_spin').hide();
+    });
 }
+
 
 function ListaVendedores(){
 

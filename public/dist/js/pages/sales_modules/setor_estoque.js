@@ -7,7 +7,7 @@ function GetSetorEstoqueId(){
         $('#setor_spin').hide()
         
         if(response != null){
-            $('#setor').text(response.nome);
+            $('#setor').text(response.codigo + " / " + response.nome);
             $('#setor_p').text('')
         }else{
             $('#setor_id').val('')

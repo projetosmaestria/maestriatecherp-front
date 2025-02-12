@@ -7,7 +7,7 @@ function GetTipoPedidoId(){
         $('#tipo_pedido_spin').hide()
         
         if(response != null){
-            $('#tipo_pedido').text(response.nome);
+            $('#tipo_pedido').text(response.codigo + " / " + response.nome);
             $('#tipo_pedido_p').text('')
         }else{
             $('#tipo_pedido_id').val('')

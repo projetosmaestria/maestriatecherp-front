@@ -27,7 +27,7 @@
             <div class="form-group has-error">
                 <label for="tipo_os">Tipo de Ordem de Serviço</label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="tipo_os_id" class="form-control" name="tipo_os_id" value="<?= (isset($venda->tipos_os)) ? $venda->tipos_os->codigo : '' ?>" required>
                             <div id="tipo_os_spin" class="input-group-append" style="display:none">
@@ -35,7 +35,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-8">
+                    <div class="col-sm-12">
                         <div class="input-group">
                             <span class="form-control span_input" id="tipo_os"><?= (isset($venda->tipo_os)) ? $venda->tipos_os->codigo . ' - ' . $venda->tipos_os->descricao : '' ?></span>
                             <div class="input-group-append">
@@ -65,11 +65,11 @@
     </div>
     <!-- Produto do Cliente -->
     <div class="row">
-        <div class="col-sm-6">
+        <div class="col-sm-8">
             <div class="form-group has-error">
                 <label for="prod_clie">Produto do Cliente</label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="prod_clie_id" class="form-control" name="prod_clie_id" value="<?= (isset($venda->prod_clie)) ? $venda->prod_clie->codigo : '' ?>" required>
                             <div id="prod_clie_spin" class="input-group-append" style="display:none">
@@ -77,7 +77,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-10">
+                    <div class="col-sm-12">
                         <div class="input-group">
                             <span class="form-control span_input" id="prod_clie"><?= (isset($venda->prod_clie)) ? $venda->prod_clie->codigo . ' - ' . $venda->prod_clie->descricao : '' ?></span>
                             <div class="input-group-append">
@@ -86,7 +86,7 @@
                                 </button>
                             </div>
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_cliente" title="Novo Prod. Cliente">
+                                <button type="button" class="btn btn-success" id="novoPC" data-toggle="modal" data-target="#modal-novo_pc" title="Novo Prod. Cliente">
                                     <i class="fas fa-plus"></i>
                                 </button>
                             </div>
@@ -99,14 +99,14 @@
         </div>
         <div class="col-sm-3">
             <div class="form-group has-error">
-                <label for="data_inicio">Término do Serviço (Data/Hora)</label>
-                <input type="date" class="form-control" id="data_inicio" name="data_inicio" value="">
+                <label for="data_termino">Término do Serviço (Data/Hora)</label>
+                <input type="date" class="form-control" id="data_termino" name="data_termino" value="">
             </div>
         </div>
         <div class="col-sm-1">
             <div class="form-group has-error">
-                <label for="data_inicio">&nbsp;</label>
-                <input type="time" class="form-control" id="hora_inicio" name="hora_inicio" value="">
+                <label for="hora_termino">&nbsp;</label>
+                <input type="time" class="form-control" id="hora_termino" name="hora_termino" value="">
             </div>
         </div>
     </div>
@@ -116,7 +116,7 @@
             <div class="form-group has-error">
                 <label for="tecnicoex">Tecnico Execução</label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="tecnicoex_id" class="form-control" name="tecnicoex_id" value="" required>
                             <div id="tecnicoex_spin" class="input-group-append" style="display:none">
@@ -124,7 +124,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-8">
+                    <div class="col-sm-12">
                         <div class="input-group">
                             <span class="form-control span_input" id="tecnicoex"></span>
                             <div class="input-group-append">
@@ -143,7 +143,7 @@
             <div class="form-group has-error">
                 <label for="tecnicoos">Tecnico Orçamento</label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="tecnicoos_id" class="form-control" name="tecnicoos_id" value="">
                             <div id="tecnicoos_spin" class="input-group-append" style="display:none">
@@ -151,7 +151,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-8">
+                    <div class="col-sm-12">
                         <div class="input-group">
                             <span class="form-control span_input" id="tecnicoos"></span>
                             <div class="input-group-append">

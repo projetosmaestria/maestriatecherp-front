@@ -7,7 +7,7 @@ function GetTecnicoOsId(){
         $('#tecnicoex_spin').hide()
         
         if(response != null){
-            $('#tecnicoos').text(response.nome);
+            $('#tecnicoos').text(response.codigo + " / " + response.nome);
             $('#tecnicoos_p').text('')            
         }else{
             $('#tecnicoos_id').val('')

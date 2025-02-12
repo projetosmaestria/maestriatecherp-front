@@ -7,7 +7,7 @@ function GetProdClieId(){
         $('#prod_clie_spin').hide()
         
         if(response != null){
-            $('#prod_clie').text(response.nome);
+            $('#prod_clie').text(response.codigo + " / " + response.nome);
             $('#prod_clie_p').text('')
         }else{
             $('#prod_clie_id').val('')

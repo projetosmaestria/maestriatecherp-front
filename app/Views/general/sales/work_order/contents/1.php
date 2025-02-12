@@ -1,22 +1,25 @@
 <div id="dados-part" class="content" role="tabpanel" aria-labelledby="dados-part-trigger">
     <div class="row">
+        <!-- Código da OS -->
         <div class="col-sm-2">
             <div class="form-group has-error">
                 <label for="codigo">Código</label>
                 <input type="text" class="form-control" id="codigo" name="codigo" value="<?= (isset($venda)) ? $venda->codigo : '' ?>" readonly>
             </div>
         </div>
+        <!-- ID Interna -->
         <div class="col-sm-2">
             <div class="form-group has-error">
                 <label for="id_interna">Id. Interna</label>
                 <input type="text" class="form-control" id="id_interna" name="id_interna" value="<?= (isset($venda)) ? $venda->id_interna : '' ?>">
             </div>
         </div>
+        <!-- Empresa -->
         <div class="col-sm-4">
             <div class="form-group has-error">
                 <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="filial_id" class="form-control" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>" required>
                             <div id="filial_spin" class="input-group-append" style="display:none">
@@ -40,26 +43,28 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
+        <!-- Data de Cadastros -->
         <div class="col-sm-2">
             <div class="form-group has-error">
                 <label for="data_cadastro">Data de Cadastro</label>
                 <input type="date" class="form-control" id="data_cadastro" name="data_cadastro" value="<?= (isset($venda)) ? $venda->data_cadastro : date('Y-m-d') ?>" readonly>
             </div>
         </div>
+        <!-- Hora de Cadastro -->
         <div class="col-sm-2">
             <div class="form-group has-error">
-                <label for="hora_cadastro">Hora de Cadastro <span class="text-danger font-weight-bold">*</span></label>
+                <label for="hora_cadastro">Hora de Cadastro</label>
                 <input type="time" class="form-control" id="hora_cadastro" name="hora_cadastro" value="<?= (isset($venda)) ? $venda->hora_cadastro : date('H:i:s') ?>" readonly>
             </div>
         </div>
     </div>
     <div class="row">
         <!-- Cliente -->
-        <div class="col-sm-8">
+        <div class="col-sm-10">
             <div class="form-group has-error">
                 <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="cliente_id" class="form-control" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>" required>
                             <div id="cliente_spin" class="input-group-append" style="display:none">
@@ -67,7 +72,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-10">
+                    <div class="col-sm-12">
                         <div class="input-group">
                             <span class="form-control span_input" id="cliente"><?= (isset($venda->cliente)) ? $venda->cliente->nome : '' ?></span>
                             <div class="input-group-append">
@@ -87,7 +92,6 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
-        <div class="col-sm-2">&nbsp;</div>
         <!-- Contato -->
         <div class="col-sm-2">
             <div class="form-group has-error">
@@ -102,7 +106,7 @@
             <div class="form-group has-error">
                 <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
-                    <div class="col-sm-4">
+                    <div class="col-sm-4" hidden>
                         <div class="input-group">
                             <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?= (isset($venda->vendedor)) ? $venda->vendedor->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
                             <div id="vendedor_spin" class="input-group-append" style="display:none">
@@ -125,11 +129,12 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
+        <!-- Setor de Estoque -->
         <div class="col-sm-4">
             <div class="form-group has-error">
                 <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
                 <div class="row">
-                    <div class="col-sm-2">
+                    <div class="col-sm-2" hidden>
                         <div class="input-group">
                             <input type="text" id="setor_id" name="setor_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>" required>
                             <div id="setor_spin" class="input-group-append" style="display:none">
@@ -152,41 +157,12 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
-        <!-- <div class="col-sm-4 parametro_campo" id="campo_centro_custo">
-            <div class="form-group has-error">
-                <label for="centro_custo">Centro de custo</label>
-                <div class="row">
-                    <div class="col-sm-2">
-                        <div class="input-group">
-                            <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
-                            <div id="centro_custo_spin" class="input-group-append" style="display:none">
-                                <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-10">
-                        <div class="input-group">
-                            <span class="form-control span_input" id="centro_custo"><?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?></span>
-                            <div class="input-group-append">
-                                <button type="button" id="centro_custo_btn" class="btn btn-default">
-                                    <i class="fa fa-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <p id="centro_custo_p" class="text-danger"></p>
-                <div class="invalid-feedback">Por favor preencha o campo!</div>
-            </div>
-        </div> -->
-
+        <!-- Tipo de Pedido -->
         <div class="col-sm-4 parametro_campo" id="campo_tipo_pedido">
             <div class="form-group has-error">
-                <label for="tipo_pedido">Tipo de pedido</label>
-
                 <div class="row">
                     <div class="col-sm-2">
-                        <div class="input-group">
+                        <div class="input-group" hidden>
                             <input type="text" id="tipo_pedido_id" name="tipo_pedido_id" class="form-control" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
                             <div id="tipo_pedido_spin" class="input-group-append" style="display:none">
                                 <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
@@ -194,6 +170,7 @@
                         </div>
                     </div>
                     <div class="col-sm-10">
+                        <label for="tipo_pedido">Tipo de pedido</label>
                         <div class="input-group">
                             <span class="form-control span_input" id="tipo_pedido"><?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?></span>
                             <div class="input-group-append">
@@ -214,6 +191,7 @@
 
     <!-- Começo div hidden -->
     <div hidden>
+        <!-- Centro de custo -->
         <div class="col-sm-4 " id="campo_centro_custo">
             <div class="form-group has-error">
                 <label for="centro_custo">Centro de custo</label>
@@ -241,6 +219,7 @@
                 <div class="invalid-feedback">Por favor preencha o campo!</div>
             </div>
         </div>
+        <!-- Série -->
         <div class="col-sm-2 " id="campo_serie">
             <div class="form-group has-error">
                 <label for="serie">Série</label>

@@ -7,7 +7,7 @@ function GetTecnicoExId(){
         $('#tecnicoex_spin').hide()
         
         if(response != null){
-            $('#tecnicoex').text(response.nome);
+            $('#tecnicoex').text(response.codigo + " / " + response.nome);
             $('#tecnicoex_p').text('')            
         }else{
             $('#tecnicoex_id').val('')

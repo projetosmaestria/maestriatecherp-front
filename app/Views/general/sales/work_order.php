@@ -222,6 +222,10 @@
         console.log("Imagem removida:", file.name);
         console.log("Imagens restantes:", imagensTemporarias);
     });
+    window.addEventListener("beforeunload", function(event) {
+        event.preventDefault();
+        event.returnValue = "Tem certeza de que deseja atualizar a página?";
+    });
 </script>
 
 <!-- Modal Cliente -->
