@@ -402,94 +402,77 @@ function SetProduto(produto, override = true){
     }
 }
 
+let ultimoModalAberto = null;
+
+
+$('#produto_btn').on('click', function () {
+    ultimoModalAberto = $("#modal-novo_pc"); 
+    ultimoModalAberto.modal("hide");
+
+    setTimeout(() => {
+        getProdutos();
+    }, 100);
+});
+
+
 function getProdutos() {
-    $( "#modalAddProduct" ).modal( "show" );
+    $("#modalAddProduct").modal("show");
     $('#datatable-add_product').DataTable().destroy();
-    
-    if($('#m_tabela').val() != ''){
-        headers.body = { tabela: $('#m_tabela').val() }
-    }
-    
+
     var dt_add = $("#datatable-add_product").DataTable({
-        "responsive": true, 
-        "lengthChange": true, 
-        "pageLength" : 10,
-        "lengthMenu": [ 10, 25, 50, 75, 100 ],
+        "responsive": true,
+        "lengthChange": true,
+        "pageLength": 10,
+        "lengthMenu": [10, 25, 50, 75, 100],
         "autoWidth": false,
         "ordering": true,
         "language": {
             "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
         },
-        'columnDefs': [
-            { "responsivePriority": 1, "targets": 1 },
-            { "responsivePriority": 2, "targets": 2 },
-            { "responsivePriority": 3, "targets": 3 }
-        ],
         "columnDefs": [{ targets: [3], className: 'text-right' }],
         "searching": true,
-        "aaSorting": [ [1,'asc'] ],
+        "aaSorting": [[1, 'asc']],
         "processing": true,
         "serverSide": true,
         "initComplete": function () {
             $('#datatable-add_product_filter label input').focus();
         },
         "ajax": async (data, callback) => {
-            var column_to_order = "";
-            if(data.order[0].column == 0)
-                column_to_order = "codigo";
-            if(data.order[0].column == 1)
-                column_to_order = "descricao";
-            if(data.order[0].column == 2)
-                column_to_order = "grade";
-            if(data.order[0].column == 3)
-                column_to_order = "preco";
-            if(data.order[0].column == 4)
-                column_to_order = "fracionavel";
-
             var params_get = { 
                 offset: data.start, 
                 limit: data.length, 
-                ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                 texto: data.search.value,
                 ativo: 'S'
             };
-            
-            if($('#m_tabela').val()){
-                params_get.tabela = $('#m_tabela').val()
-            }
 
             api_get('/produto/', params_get).then(response => {
                 const objs = [];
                 
                 $.each(response.data, function (index, value) {
-                    let preco = 0
-                    if(value.tabela != undefined){
-                        preco = value.tabela.produto.preco
-                    }
+                    let preco = value.tabela?.produto?.preco ?? 0;
 
                     let obj = [];
                     obj.push(value.codigo);
                     obj.push(value.descricao);
                     obj.push(value.grade);
-                    obj.push(parseFloat(preco).toFixed(2).replace('.',','));
-                    obj.push(value.unid_prod?value.unid_prod.fracionavel:'');
+                    obj.push(parseFloat(preco).toFixed(2).replace('.', ','));
+                    obj.push(value.unid_prod ? value.unid_prod.fracionavel : '');
                     objs.push(obj);
                 });
+
                 var json_data = {
-                    "draw"        : data.draw,  
-                    "recordsTotal"    : response.total,  
-                    "recordsFiltered" : response.total, 
-                    "data"        : objs
+                    "draw": data.draw,
+                    "recordsTotal": response.total,
+                    "recordsFiltered": response.total,
+                    "data": objs
                 };
-                
+
                 callback(json_data);
-            })
+            });
         }
     });
-    
-    $('#datatable-add_product tbody').on('click', 'tr', function () {
-        $("#m_desconto").val(0);
 
+    $('#datatable-add_product tbody').on('click', 'tr', function () {
         let produto = {
             codigo: this.childNodes[0].innerText,
             descricao: this.childNodes[1].innerText,
@@ -502,17 +485,23 @@ function getProdutos() {
                     promocao: 0
                 }
             }
-        }
-        $("#descricao\\ desc_prod").val(produto.descricao);
-        console.log(produto.descricao)
-        
-        SetProduto(produto)
-        CalculaValoresProduto()
+        };
 
-        $( "#modalAddProduct" ).modal( "hide" );
+        $("#descricao\\ desc_prod").val(produto.descricao);
+
+        SetProduto(produto);
+        CalculaValoresProduto();
+
+        $("#modalAddProduct").modal("hide");
     });
 
+    $('#modalAddProduct').on('hidden.bs.modal', function () {
+        if (ultimoModalAberto) {
+            ultimoModalAberto.modal("show");
+        }
+    });
 }
+
 
 async function modalProdutoSalvar(){
     let item = {

@@ -1,20 +1,6 @@
 <?php
 
-// Caminho do arquivo de configuração JavaScript
-$apiConfigPath = '../../../../public/dist/js/api_config.js';
-
-if (file_exists($apiConfigPath)) {
-    $apiConfig = file_get_contents($apiConfigPath);
-
-    // captura o valor da variável api_url
-    preg_match("/const api_url = '(.*?)';/", $apiConfig, $matches);
-
-    // Define a URL da API com base no arquivo, ou usa um valor padrão se não encontrar
-    $apiUrl = isset($matches[1]) ? $matches[1] . "/uploadsFotos" : "http://localhost:3000/uploadsFotos";
-} else {
-    // Caso o arquivo não seja encontrado, define um valor padrão
-    $apiUrl = "http://localhost:3000/uploadsFotos";
-}
+$apiUrl = getenv('API_URL') ? getenv('API_URL') . "/uploadsFotos" : "http://localhost:3000/uploadsFotos";
 
 $allowedTypes = ['image/jpeg', 'image/png'];
 

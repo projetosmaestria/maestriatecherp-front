@@ -701,22 +701,41 @@ function GetMarcaId() {
   });
 }
 
+let ultimoModalAberto = null;
+
+$('#marca_btn').on('click', function () {
+    ultimoModalAberto = $("#modal-novo_pc");
+    ultimoModalAberto.modal("hide");
+
+    setTimeout(() => {
+        getMarca();
+    }, 100);
+});
+
 function getMarca() {
-  $("#modal-brands").modal("show");
+    $("#modal-brands").modal("show");
 
-  if ($.fn.dataTable.isDataTable("#datatable-brands")) {
-    var dt_marca = $("#datatable-brands").DataTable();
-  } else {
-    var dt_marca = dtMarca(true, "#datatable-brands");
-  }
+    var dt_marca;
+    if ($.fn.dataTable.isDataTable("#datatable-brands")) {
+        dt_marca = $("#datatable-brands").DataTable();
+    } else {
+        dt_marca = dtMarca(true, "#datatable-brands");
+    }
 
-  $("#datatable-brands tbody").on("click", "tr", function () {
-    $("#marca_id").val(
-      dt_marca.row(this).data()[0] + " - " + dt_marca.row(this).data()[1]
-    );
-    $("#marca").val(dt_marca.row(this).data()[0]);
-    $("#modal-brands").modal("hide");
-  });
+    $("#datatable-brands tbody").off("click").on("click", "tr", function () {
+        $("#marca_id").val(
+            dt_marca.row(this).data()[0] + " - " + dt_marca.row(this).data()[1]
+        );
+        $("#marca").val(dt_marca.row(this).data()[0]);
+
+        $("#modal-brands").modal("hide");
+    });
+
+    $('#modal-brands').on('hidden.bs.modal', function () {
+        if (ultimoModalAberto) {
+            ultimoModalAberto.modal("show");
+        }
+    });
 }
 
 function SalvarValidaCampos() {

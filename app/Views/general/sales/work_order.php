@@ -225,15 +225,7 @@
     myDropzone.on("removedfile", function(file) {
         imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name);
     });
-    document.addEventListener("keydown", function(event) {
-        if (event.key === "F5" || (event.ctrlKey && event.key === "r")) {
-            event.preventDefault();
-            if (confirm("Tem certeza de que deseja atualizar a página?")) {
-                location.reload();
-            }
-        }
-    });
-
+    
     let permitirSaida = false;
 
     window.addEventListener("beforeunload", function(event) {
@@ -873,7 +865,7 @@
 </div>
 
 <!-- Modal Novo Produto Cliente -->
-<div class="modal fade" id="modal-novo_pc" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+<div class="modal fade" id="modal-novo_pc" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -1016,7 +1008,7 @@
 </div>
 
 <!-- Modal Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel"
+<div class="modal fade" id="modal-produto" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -1854,7 +1846,7 @@
 </div>
 
 <!-- Modal Add Produtos -->
-<div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+<div class="modal fade" id="modalAddProduct" data-bs-backdrop="false" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
