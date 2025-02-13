@@ -1249,7 +1249,6 @@
                                 </div>
 
                                 <!-- Grid Photos -->
-
                                 <div class="col-md-12" id="div_fotos">
                                     <div class="card card-default">
                                         <div class="card-header">

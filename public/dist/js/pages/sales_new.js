@@ -1665,7 +1665,6 @@ async function BuscarFotos() {
         grid.append(`<p>Erro ao carregar a imagem ${fotoData.file_name}.</p>`);
       }
     }
-
   } catch (error) {
     console.error("Erro ao buscar fotos:", error);
     $("#caminho_fotos").html("<p>Erro ao carregar as fotos.</p>");
