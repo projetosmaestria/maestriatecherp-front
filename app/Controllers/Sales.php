@@ -84,6 +84,7 @@ class Sales extends BaseController
     {
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
         //$this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+        $this->scripts_m[] = '/dist/js/api_config.js'; 
 
         if (session()->get('mobile'))
             $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';

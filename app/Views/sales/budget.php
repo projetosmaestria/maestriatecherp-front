@@ -43,7 +43,7 @@
         border-radius: 8px;
         overflow: hidden;
         background-color: #f5f5f5;
-        width: 100%;
+        width: 300px;
         height: 300px;
     }
 

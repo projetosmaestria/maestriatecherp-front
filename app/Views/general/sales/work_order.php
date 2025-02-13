@@ -150,12 +150,14 @@
             return;
         }
 
-        if (file.size > 2 * 1024 * 1024) {
+        let overlay = null; // Define a variável antes do if
 
-            let overlay = document.createElement("div");
+        if (file.size > 2 * 1024 * 1024) {
+            overlay = document.createElement("div");
             overlay.classList.add("upload-overlay");
             overlay.innerHTML = `<div class="spinner"></div><p>Comprimindo imagem...</p>`;
             file.previewElement.appendChild(overlay);
+
             // Compressão se a imagem for maior que 2MB
             new Compressor(file, {
                 quality: 0.6, // Ajuste a qualidade conforme necessário
@@ -170,25 +172,28 @@
                     myDropzone.removeFile(file); // Remove o original
                     myDropzone.addFile(compressedFile); // Adiciona o comprimido
 
-                    // Remove overlay após compressão
-                    setTimeout(() => {
-                        overlay.remove();
-                    }, 500);
+                    // Remove overlay após compressão se existir
+                    if (overlay) {
+                        setTimeout(() => {
+                            overlay.remove();
+                        }, 500);
+                    }
                 },
                 error(err) {
                     console.error("Erro na compressão:", err.message);
-                    overlay.innerHTML = `<p style="color: red;">Erro na compressão</p>`;
+                    if (overlay) {
+                        overlay.innerHTML = `<p style="color: red;">Erro na compressão</p>`;
+                    }
                 },
             });
-        } else {
-            setTimeout(() => {
-                overlay.remove();
-            }, 500);
-            file.previewElement.querySelector(".start").onclick = function() {
-                myDropzone.enqueueFile(file);
-            };
         }
+
+        // Se o arquivo for menor que 2MB, não há overlay, então não tentar removê-lo
+        file.previewElement.querySelector(".start").onclick = function() {
+            myDropzone.enqueueFile(file);
+        };
     });
+
 
     myDropzone.on("sending", function(file) {
         document.querySelector("#total-progress").style.opacity = "1";
@@ -219,12 +224,23 @@
 
     myDropzone.on("removedfile", function(file) {
         imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name);
-        console.log("Imagem removida:", file.name);
-        console.log("Imagens restantes:", imagensTemporarias);
     });
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "F5" || (event.ctrlKey && event.key === "r")) {
+            event.preventDefault();
+            if (confirm("Tem certeza de que deseja atualizar a página?")) {
+                location.reload();
+            }
+        }
+    });
+
+    let permitirSaida = false;
+
     window.addEventListener("beforeunload", function(event) {
-        event.preventDefault();
-        event.returnValue = "Tem certeza de que deseja atualizar a página?";
+        if (!permitirSaida) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
     });
 </script>
 
@@ -873,7 +889,7 @@
                         <div class="form-group has-error">
                             <label for="pc_cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                             <div class="row">
-                                <div class="col-sm-2">
+                                <div class="col-sm-2" hidden>
                                     <div class="input-group">
                                         <input type="text" id="pc_cliente_id" class="form-control" name="pc_cliente_id" value="" readonly>
                                         <div id="cliente_spin" class="input-group-append" style="display:none">
