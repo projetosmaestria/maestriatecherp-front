@@ -1017,7 +1017,8 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
         setTimeout(() => {
           $("#salvar_os_btn").html("Salvar");
           $("#salvar_os_btn").removeAttr("disabled");
-          window.history.back();
+          //window.history.back();
+          location.href = "/general/sales";
         }, 500);
       } else {
         console.log(result);
@@ -1377,7 +1378,7 @@ async function Salvar(situacao = "EA") {
 
     if (result.codigo) {
       //location.href = '/sales'
-      toastr["success"]("Orçamento #" + $("#id").val() + " salvo.", "Sucesso");
+      toastr["success"]("Orçamento #" + $("#codigo").val() + " salvo.", "Sucesso");
       if (!erro) {
         if (
           $("#tecnico_id").val() != undefined &&
@@ -1388,7 +1389,8 @@ async function Salvar(situacao = "EA") {
         }
       }
 
-      window.history.back();
+      //window.history.back();
+      location.href = "/general/sales";
     } else {
       console.log(result);
       alert("Erro");
