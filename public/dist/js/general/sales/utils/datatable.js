@@ -213,7 +213,6 @@ function get_params_list() {
                   }
 
                   api_get('/pedido/', params_get).then(response => {
-                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {

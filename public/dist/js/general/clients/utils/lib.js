@@ -127,6 +127,7 @@ function Salvar(create = true){
         complemento: $('input[name="complemento"]').val(),
         cidade: $('input[name="cidade"]').val(),
         estado: $('select[name="estado"]').val(),
+        codigo_ibge: $('input[name="codibge"]').val(),
         subregioes,
         contatos,
 

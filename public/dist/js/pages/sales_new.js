@@ -1440,6 +1440,7 @@ function SalvarNC() {
     complemento: $('input[name="complemento"]').val(),
     cidade: $('input[name="cidade"]').val(),
     estado: $('select[name="estado"]').val(),
+    codigo_ibge: $('input[name="codibge"]').val(),
     subregioes,
     contatos,
 
@@ -1652,12 +1653,11 @@ async function BuscarFotos() {
     const fotoResponse = await fetch(`${api_url}/searchFotos?files=${encodeURIComponent(JSON.stringify(fileNames))}`);
     const fotosData = await fotoResponse.json();
 
-    // Exibir imagens recebidas
     for (const fotoData of fotosData) {
       if (fotoData.status === "success") {
         let imgElement = 
           `<div class="grid-item">
-            <img src="${fotoData.image}" alt="${fotoData.file_name}">
+            <img src="${fotoData.image}" alt="${fotoData.file_name}" class="img-thumbnail img-click" style="cursor: pointer;" data-src="${fotoData.image}">
           </div>`;
         grid.append(imgElement);
       } else {
@@ -1665,6 +1665,19 @@ async function BuscarFotos() {
         grid.append(`<p>Erro ao carregar a imagem ${fotoData.file_name}.</p>`);
       }
     }
+
+    // Adiciona evento de clique para exibir a imagem grande
+    $(".img-click").on("click", function() {
+      let imgSrc = $(this).data("src");
+      $("#lightbox-img").attr("src", imgSrc);
+      $("#lightbox").css("display", "flex").fadeIn(); // Exibir a imagem grande
+    });
+
+    // Fechar imagem ao clicar fora
+    $("#lightbox").on("click", function() {
+      $(this).fadeOut(); // Oculta a imagem grande
+    });
+
   } catch (error) {
     console.error("Erro ao buscar fotos:", error);
     $("#caminho_fotos").html("<p>Erro ao carregar as fotos.</p>");
@@ -1696,6 +1709,7 @@ function SalvarEditClie() {
     bairro: $('input[name="cliente_bairro"]').val(),
     cidade: $('input[name="cliente_cidade"]').val(),
     estado: $('input[name="cliente_estado"]').val(),
+    codigo_ibge: $('input[name="cliente_codibge"]').val(),
   };
 
   api_put(`/cliente/`, codigo, JSON.stringify(body))
@@ -1741,6 +1755,7 @@ function EdicaoCliente(clienteId) {
         $('[name="cliente_bairro"]').val(response.bairro);
         $('[name="cliente_cidade"]').val(response.cidade);
         $('[name="cliente_estado"]').val(response.estado);
+        $('[name="cliente_codibge"]').val(response.codigo_ibge);
         $('[name="cliente_data_cadastro"]').val(
           moment(response.data_cadastro).isValid()
             ? moment(response.data_cadastro).format("DD/MM/YYYY")

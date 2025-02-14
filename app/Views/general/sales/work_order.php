@@ -409,6 +409,13 @@
                             </select>
                         </div>
                     </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="cidade">Código IBGE</label>
+                            <input type="text" class="form-control" id="cod_cidade_ibge" name="codibge" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -584,6 +591,13 @@
                                     <option value="<?= $sigla ?>"><?= $nome ?></option>
                                 <?php endforeach ?>
                             </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-5" hidden>
+                        <div class="form-group">
+                            <label for="cidade">Código IBGE</label>
+                            <input type="text" class="form-control" id="cod_cidade_ibge" name="cliente_codibge" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                 </div>
