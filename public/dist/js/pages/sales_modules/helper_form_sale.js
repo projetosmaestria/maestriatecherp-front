@@ -672,15 +672,55 @@ function CalculaValorParcelas(start = 0){
     let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
     
     if(strct != 'DIAS'){
-        let total = $('#total_geral').val().replace('.','').replace(',','.')
+        let total = $('#total_geral').val().replace('.','').replace(',','.');
+        let cobranca_frete = $('#cobranca_frete').val();
+        let primeira_parcela = 0;
+
+        let valor_frete = parseFloat($('#valor_frete').val().replace('.','').replace(',','.'));
+        let valor_outras_despesas = parseFloat($('#outras_despesas').val().replace('.','').replace(',','.'));
+        let valor_seguro = parseFloat($('#valor_seguro').val().replace('.','').replace(',','.'));
+        let valor_tributos = parseFloat($('#total_ipi').val().replace('.','').replace(',','.')) + parseFloat($('#valor_icms_sub').val().replace('.','').replace(',','.'));
+
+        /*
+            0 = TODOS NA PRIMEIRA PARCELA
+            1 = TODOS DIVIDIDOS ENTRE AS PARCELAS
+            2 = APENAS FRETE NA PRIMEIRA PARCELA
+            3 = APENAS OUTRAS DESPESAS NA PRIMEIRA PARCELA
+            4 = APENAS SEGURO NA PRIMEIRA PARCELA
+            5 = APENAS TRIBUTOS NA PRIMEIRA PARCELA
+        */
+        if(cobranca_frete == 0) {
+            total = parseFloat(total) - (valor_frete + valor_outras_despesas + valor_seguro + valor_tributos);
+            primeira_parcela = valor_frete + valor_outras_despesas + valor_seguro + valor_tributos;
+        } else if(cobranca_frete == 2) {
+            total = parseFloat(total) - (valor_frete);
+            primeira_parcela = valor_frete;
+        } else if(cobranca_frete == 3) {
+            total = parseFloat(total) - (valor_outras_despesas);
+            primeira_parcela = valor_outras_despesas;
+        } else if(cobranca_frete == 4) {
+            total = parseFloat(total) - (valor_seguro);
+            primeira_parcela = valor_seguro;
+        } else if(cobranca_frete == 5) {
+            total = parseFloat(total) - (valor_tributos);
+            primeira_parcela = valor_tributos;
+        }
         
         if(start < strct.length){
             if(start == 0){
-                let valor = parseFloat(total)/(strct.length)
+                let valor = parseFloat(total)/(strct.length);
                 for(let i = 0; i < strct.length; i++){
-                    $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+                    var parcela = 0;
+
+                    //primeira parcela
+                    if(i == 0) {
+                        parcela = valor + primeira_parcela; 
+                    } else {
+                        parcela = valor;
+                    }
+                    $('#valor_parcela_'+i).val(parcela.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
                 }    
-            }else{
+            } else{
                 let fixos = 0
                 for(let i = 0; i < start; i++){
                     fixos += parseFloat($('#valor_parcela_'+i).val().replace('.','').replace(',','.'))
@@ -690,7 +730,6 @@ function CalculaValorParcelas(start = 0){
                 for(let i = start; i < strct.length; i++){
                     $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
                 }
-
                 let ajuste = $('#valor_parcela_'+(start-1)).val()
                 ajuste = parseFloat(ajuste.replace('.','').replace(',','.')).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
                 
@@ -1576,7 +1615,7 @@ function PrazoParcela(data, id){
 
 async function ParcelasEventos(){
     let tipo_recebimento = await api_get('/tipo_recebimento/', { ativo: 'S', filial: $('#filial_id').val(), cliente: $('#cliente_id').val() })
-    
+   
     if(tipo_recebimento != null){
         let parcelas = $('.parcelas_seq')
         for(let i = 0; i < parcelas.length; i++){

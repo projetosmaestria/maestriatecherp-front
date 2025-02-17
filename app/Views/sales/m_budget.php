@@ -126,6 +126,7 @@
                             <input type="hidden" id="decimal_prod_qtde_compras" value="<?= (isset($venda) && isset($venda->filial)) ? $venda->filial->decimal_prod_qtde_compras : '1' ?>">
                             <input type="hidden" id="decimal_prod_unit_vendas" value="<?= (isset($venda) && isset($venda->filial)) ? $venda->filial->decimal_prod_unit_vendas : '2' ?>">
                             <input type="hidden" id="decimal_prod_qtde_vendas" value="<?= (isset($venda) && isset($venda->filial)) ? $venda->filial->decimal_prod_qtde_vendas : '1' ?>">
+                            <input type="hidden" id="cobranca_frete" value="<?= (isset($venda) && isset($venda->filial)) ? $venda->filial->cobranca_frete : '1' ?>">
 
                             <div class="<?= (session()->get('user_data')['tipo'] != "T") ? '' : 'd-none' ?>">
                                 <div class="form-group has-error">

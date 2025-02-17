@@ -159,7 +159,7 @@ function obterCodigoStatus() {
 }
 
 function AlteracaoStatus(pedidoId, novoStatusCodigo) {
-  const corpoRequisicao = JSON.stringify({ status: novoStatusCodigo });
+  const corpoRequisicao = JSON.stringify({ codigo: pedidoId, status: novoStatusCodigo });
 
   api_put(`/pedido/`, pedidoId, corpoRequisicao)
       .then(() => {

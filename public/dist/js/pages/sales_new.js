@@ -116,6 +116,7 @@ function SetEmpresaDecimal(id) {
       $("#decimal_prod_qtde_compras").val(response.decimal_prod_qtde_compras);
       $("#decimal_prod_unit_vendas").val(response.decimal_prod_unit_vendas);
       $("#decimal_prod_qtde_vendas").val(response.decimal_prod_qtde_vendas);
+      $("#cobranca_frete").val(response.cobranca_frete);
     }
   });
 }
