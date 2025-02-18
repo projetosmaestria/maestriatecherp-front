@@ -214,8 +214,9 @@ $(document).ready(function () {
   filters(dataTable, "/pedido/");
 
   $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
-    Box($(this).text());
-  });
+    let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
+    Box(codigo);
+});
 
   BoxStart();
   $("#box_tabela").on("change", () => {
