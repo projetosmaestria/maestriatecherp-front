@@ -145,9 +145,11 @@ $(document).ready(function() {
     dataTable = datatable();
     filters(dataTable, '/produto/');
 
-    $("#datatable tbody").on('click', 'tr', e=>{
-        Box(e.currentTarget.children[1].innerText)
-    })
+    $("#datatable tbody").on("click", "tr td:nth-child(3)", function () {
+        let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
+        Box(codigo);
+    });
+    
     
     BoxStart()
 

@@ -63,6 +63,7 @@ function Carregar(editar = true){
         $('input[name="complemento"]').val(response.complemento);
         $('input[name="cidade"]').val(response.cidade);
         $('select[name="estado"]').val(response.estado);
+        $('input[name="codibge"]').val(response.codigo_ibge);
         
         if (response.subregioes.length > 0)
         {

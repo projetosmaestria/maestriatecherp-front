@@ -3,7 +3,10 @@ import { filters } from "../../helpers/filters.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_put } from "../../helpers/api/put.js";
 import { BoxShow, BoxStart } from "../../helpers/box.js";
-import {datatable_html_status, datatable_status } from "../status/utils/datatable.js";
+import {
+  datatable_html_status,
+  datatable_status,
+} from "../status/utils/datatable.js";
 
 var dataTable;
 
@@ -100,7 +103,6 @@ function Box(id) {
     });
 }
 
-
 $(document).on("click", "[data-target='#modalStatus']", function () {
   let pedidoId = $(this).data("id");
   $("#modalStatus").data("pedido-id", pedidoId);
@@ -159,20 +161,27 @@ function obterCodigoStatus() {
 }
 
 function AlteracaoStatus(pedidoId, novoStatusCodigo) {
-  const corpoRequisicao = JSON.stringify({ codigo: pedidoId, status: novoStatusCodigo });
+  const corpoRequisicao = JSON.stringify({
+    codigo: pedidoId,
+    status: novoStatusCodigo,
+  });
 
   api_put(`/pedido/`, pedidoId, corpoRequisicao)
-      .then(() => {
-          toastr["success"]("Status do pedido #" + pedidoId + " atualizado.", "Sucesso");
-          $("#modalStatus").modal("hide");
-          location.reload();
-      })
-      .catch((error) => {
-          console.error("Erro ao alterar o status:", error);
-          alert("Erro ao alterar o status. Verifique o console para mais detalhes.");
-      });
+    .then(() => {
+      toastr["success"](
+        "Status do pedido #" + pedidoId + " atualizado.",
+        "Sucesso"
+      );
+      $("#modalStatus").modal("hide");
+      location.reload();
+    })
+    .catch((error) => {
+      console.error("Erro ao alterar o status:", error);
+      alert(
+        "Erro ao alterar o status. Verifique o console para mais detalhes."
+      );
+    });
 }
-
 
 $("#buscarStatus").click(function () {
   getStatus();
@@ -204,8 +213,8 @@ $(document).ready(function () {
   dataTable = datatable_sales();
   filters(dataTable, "/pedido/");
 
-  $("#datatable-sales tbody").on("click", "tr", (e) => {
-    Box(e.currentTarget.children[1].innerText);
+  $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
+    Box($(this).text());
   });
 
   BoxStart();
