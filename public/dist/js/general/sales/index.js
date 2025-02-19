@@ -216,7 +216,7 @@ $(document).ready(function () {
   $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
     let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
     Box(codigo);
-});
+  });
 
   BoxStart();
   $("#box_tabela").on("change", () => {
@@ -224,4 +224,63 @@ $(document).ready(function () {
   });
 
   $(".content-wrapper").append(datatable_html_status(true));
+
+  $(document).ready(function () {
+    $("#datatable-list-sales").html(datatable_html_sales());
+    let dataTable = datatable_sales(); // Agora usando essa instância corretamente
+    filters(dataTable, "/pedido/");
+
+    $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
+      let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
+      Box(codigo);
+    });
+
+    BoxStart();
+    $("#box_tabela").on("change", () => {
+      BoxTabelas();
+    });
+
+    $(".content-wrapper").append(datatable_html_status(true));
+
+    // Inicio - Salvar colunas na sessão
+    // Aguarda a inicialização da tabela antes de continuar
+    dataTable.on("init", function () {
+
+      // Aplica preferências salvas ao carregar a página
+      loadColumnPreferences();
+
+      // Atualiza colunas ao clicar no checkbox
+      $(".toggle-vis").on("change", function () {
+        let column = dataTable.column($(this).data("column"));
+        column.visible($(this).prop("checked"));
+        saveColumnPreferences();
+      });
+    });
+
+    // Função para salvar as colunas no localStorage
+    function saveColumnPreferences() {
+      let selectedColumns = [];
+      $(".toggle-vis").each(function () {
+        let columnIndex = $(this).data("column");
+        let isChecked = $(this).prop("checked");
+        selectedColumns.push({ column: columnIndex, visible: isChecked });
+      });
+
+      localStorage.setItem("selectedColumns", JSON.stringify(selectedColumns));
+    }
+
+    // Função para restaurar as colunas salvas
+    function loadColumnPreferences() {
+      let storedColumns = localStorage.getItem("selectedColumns");
+
+      if (storedColumns) {
+        let selectedColumns = JSON.parse(storedColumns);
+        selectedColumns.forEach((item) => {
+          let checkbox = $(".toggle-vis[data-column='" + item.column + "']");
+          checkbox.prop("checked", item.visible);
+          dataTable.column(item.column).visible(item.visible);
+        });
+      }
+    }
+  });
 });
