@@ -230,8 +230,8 @@ $(document).ready(function () {
     let dataTable = datatable_sales(); // Agora usando essa instância corretamente
     filters(dataTable, "/pedido/");
 
-    $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
-      let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
+    $("#datatable-list-sales tbody").on("click", "tr td:nth-child(5)", function () {
+      let codigo = $(this).closest("tr").find("td:nth-child(2)").text().trim();
       Box(codigo);
     });
 
@@ -245,7 +245,6 @@ $(document).ready(function () {
     // Inicio - Salvar colunas na sessão
     // Aguarda a inicialização da tabela antes de continuar
     dataTable.on("init", function () {
-
       // Aplica preferências salvas ao carregar a página
       loadColumnPreferences();
 
