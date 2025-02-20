@@ -53,7 +53,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <div id="datatable-list-order_types"></div>
+              <div class="datatable-container" id="datatable-list-order_types"></div>
             </div>
             <!-- /.card-body -->
           </div>

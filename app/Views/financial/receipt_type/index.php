@@ -52,7 +52,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <div id="datatable-list-receipt_type"></div>
+              <div class="datatable-container" id="datatable-list-receipt_type"></div>
             </div>
             <!-- /.card-body -->
           </div>

@@ -218,6 +218,81 @@ function Logout(){
 }
 </script>
 
+<script>
+   document.addEventListener("DOMContentLoaded", function () {
+    let checkTableReady = setInterval(function () {
+        let tableContainer = document.querySelector(".datatable-container"); // Busca a classe para aplicar a função
+
+        if (tableContainer) {
+            let tableElement = tableContainer.querySelector("table.dataTable");
+
+            if (tableElement && $.fn.DataTable.isDataTable(tableElement)) {
+                clearInterval(checkTableReady);
+                let tableId = tableElement.id || "datatable_default";
+                let table = $(tableElement).DataTable();
+
+                // console.log("DataTable identificado:", tableId);
+
+                // Aplica preferências salvas ao carregar a página
+                loadColumnPreferences(table, tableId);
+
+                // Atualiza colunas ao clicar no checkbox
+                $(document).on("change", ".toggle-vis", function () {
+                    let columnIndex = $(this).data("column");
+                    let isChecked = $(this).prop("checked");
+                    // console.log(`Checkbox alterado - Coluna: ${columnIndex}, Status: ${isChecked}`);
+
+                    let column = table.column(columnIndex);
+                    column.visible(isChecked);
+                    saveColumnPreferences(tableId);
+                });
+
+                // Salva as colunas no localStorage ao fechar o modal
+                $("#modalColumns").on("hidden.bs.modal", function () {
+                    saveColumnPreferences(tableId);
+                });
+            }
+        }
+    }, 500); // Verifica a cada 500ms
+
+    // Função para salvar as colunas no localStorage
+    function saveColumnPreferences(tableId) {
+        let selectedColumns = [];
+        $(".toggle-vis").each(function () {
+            let columnIndex = $(this).data("column");
+            let isChecked = $(this).prop("checked");
+            selectedColumns.push({ column: columnIndex, visible: isChecked });
+        });
+
+        // console.log("Colunas salvas na sessão:", selectedColumns);
+        localStorage.setItem("selectedColumns_" + tableId, JSON.stringify(selectedColumns));
+    }
+
+    // Função para restaurar as colunas salvas
+    function loadColumnPreferences(table, tableId) {
+        let storedColumns = localStorage.getItem("selectedColumns_" + tableId);
+        if (!storedColumns) {
+            // console.log("Nenhuma configuração encontrada para:", tableId);
+            return;
+        }
+
+        let selectedColumns = JSON.parse(storedColumns);
+        // console.log("Colunas carregadas da sessão:", selectedColumns);
+
+        selectedColumns.forEach((item) => {
+            let checkbox = $(".toggle-vis[data-column='" + item.column + "']");
+            checkbox.prop("checked", item.visible);
+            // console.log(`Aplicando configuraçõess - Coluna: ${item.column}, Visível: ${item.visible}`);
+
+            let column = table.column(item.column);
+            column.visible(item.visible);
+        });
+    }
+});
+
+
+</script>
+
 <?php
     define('VERSION', '0.0.2');
 

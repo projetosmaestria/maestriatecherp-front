@@ -55,7 +55,7 @@
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body">
-                        <div id="datatable-list-sales"></div>
+                        <div class="datatable-container" id="datatable-list-sales"></div>
                     </div>
                     <!-- /.card-body -->
                 </div>
@@ -379,11 +379,11 @@
             <label for="situacao" class="form-check-label">Vendedor</label>
         </div>
         <div class="form-check">
-            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
+            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="6">
             <label for="situacao" class="form-check-label">Produtos</label>
         </div>
         <div class="form-check">
-            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
+            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="7">
             <label for="situacao" class="form-check-label">Serviços</label>
         </div>
         <div class="form-check">

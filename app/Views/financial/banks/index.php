@@ -52,7 +52,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <div id="datatable-list-banks"></div>
+              <div class="datatable-container" id="datatable-list-banks"></div>
             </div>
             <!-- /.card-body -->
           </div>

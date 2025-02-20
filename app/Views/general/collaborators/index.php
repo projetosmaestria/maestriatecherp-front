@@ -53,7 +53,7 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <div id="datatable-list-collaborators"></div>
+                            <div class="datatable-container" id="datatable-list-collaborators"></div>
                         </div>
                         <!-- /.card-body -->
                     </div>

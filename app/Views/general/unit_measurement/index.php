@@ -53,7 +53,7 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <div id="datatable-list-unit_measurement"></div>
+              <div class="datatable-container" id="datatable-list-unit_measurement"></div>
             </div>
             <!-- /.card-body -->
           </div>
