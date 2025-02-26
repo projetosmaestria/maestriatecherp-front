@@ -65,6 +65,8 @@ $('#intermediador_pagamento_id').on('blur', ()=>{ GetInterPagamentoId() })
 $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
 $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
 
+GetFormaPagamentoId()
+
 $('#forma_pagamento_id').on('blur', ()=>{ GetFormaPagamentoId() })
 $('#forma_pagamento').on('click',()=>{ GetFormaPagamento() })
 $('#forma_pagamento_btn').on('click',()=>{ GetFormaPagamento() })
@@ -668,75 +670,79 @@ function TotalGeral(){
     CalculaValorParcelas()
 }
 
-function CalculaValorParcelas(start = 0){
-    let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
-    
-    if(strct != 'DIAS'){
-        let total = $('#total_geral').val().replace('.','').replace(',','.');
+function CalculaValorParcelas(start = 0) {
+    let formaPagamentoId = $('#forma_pagamento_id').val();
+
+    if (!formaPagamentoId) {
+        return;
+    }
+
+    api_get(`/forma_pagamento/${formaPagamentoId}`, {}).then(formaPagamento => {
+        if (!formaPagamento) {
+            console.error("Forma de pagamento não encontrada para o ID:", formaPagamentoId);
+            return;
+        }
+
+        let numParcelas = parseInt(formaPagamento.num_parcelas) || 1;
+        let intervalo = parseInt(formaPagamento.intervalo) || 30;
+        let diasEntrada = parseInt(formaPagamento.dias_entrada) || 0;
+
+        let total = parseFloat($('#total_geral').val().replace('.', '').replace(',', '.')) || 0;
         let cobranca_frete = $('#cobranca_frete').val();
         let primeira_parcela = 0;
 
-        let valor_frete = parseFloat($('#valor_frete').val().replace('.','').replace(',','.'));
-        let valor_outras_despesas = parseFloat($('#outras_despesas').val().replace('.','').replace(',','.'));
-        let valor_seguro = parseFloat($('#valor_seguro').val().replace('.','').replace(',','.'));
-        let valor_tributos = parseFloat($('#total_ipi').val().replace('.','').replace(',','.')) + parseFloat($('#valor_icms_sub').val().replace('.','').replace(',','.'));
+        let valor_frete = parseFloat($('#valor_frete').val().replace('.', '').replace(',', '.')) || 0;
+        let valor_outras_despesas = parseFloat($('#outras_despesas').val().replace('.', '').replace(',', '.')) || 0;
+        let valor_seguro = parseFloat($('#valor_seguro').val().replace('.', '').replace(',', '.')) || 0;
+        let valor_tributos = (parseFloat($('#total_ipi').val().replace('.', '').replace(',', '.')) || 0) +
+                             (parseFloat($('#valor_icms_sub').val().replace('.', '').replace(',', '.')) || 0);
 
-        /*
-            0 = TODOS NA PRIMEIRA PARCELA
-            1 = TODOS DIVIDIDOS ENTRE AS PARCELAS
-            2 = APENAS FRETE NA PRIMEIRA PARCELA
-            3 = APENAS OUTRAS DESPESAS NA PRIMEIRA PARCELA
-            4 = APENAS SEGURO NA PRIMEIRA PARCELA
-            5 = APENAS TRIBUTOS NA PRIMEIRA PARCELA
-        */
-        if(cobranca_frete == 0) {
-            total = parseFloat(total) - (valor_frete + valor_outras_despesas + valor_seguro + valor_tributos);
+        // Aplica a regra de cobrança dos adicionais na primeira parcela
+        if (cobranca_frete == 0) {
+            total -= (valor_frete + valor_outras_despesas + valor_seguro + valor_tributos);
             primeira_parcela = valor_frete + valor_outras_despesas + valor_seguro + valor_tributos;
-        } else if(cobranca_frete == 2) {
-            total = parseFloat(total) - (valor_frete);
+        } else if (cobranca_frete == 2) {
+            total -= valor_frete;
             primeira_parcela = valor_frete;
-        } else if(cobranca_frete == 3) {
-            total = parseFloat(total) - (valor_outras_despesas);
+        } else if (cobranca_frete == 3) {
+            total -= valor_outras_despesas;
             primeira_parcela = valor_outras_despesas;
-        } else if(cobranca_frete == 4) {
-            total = parseFloat(total) - (valor_seguro);
+        } else if (cobranca_frete == 4) {
+            total -= valor_seguro;
             primeira_parcela = valor_seguro;
-        } else if(cobranca_frete == 5) {
-            total = parseFloat(total) - (valor_tributos);
+        } else if (cobranca_frete == 5) {
+            total -= valor_tributos;
             primeira_parcela = valor_tributos;
         }
-        
-        if(start < strct.length){
-            if(start == 0){
-                let valor = parseFloat(total)/(strct.length);
-                for(let i = 0; i < strct.length; i++){
-                    var parcela = 0;
 
-                    //primeira parcela
-                    if(i == 0) {
-                        parcela = valor + primeira_parcela; 
-                    } else {
-                        parcela = valor;
-                    }
-                    $('#valor_parcela_'+i).val(parcela.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-                }    
-            } else{
-                let fixos = 0
-                for(let i = 0; i < start; i++){
-                    fixos += parseFloat($('#valor_parcela_'+i).val().replace('.','').replace(',','.'))
+        if (start < numParcelas) {
+            let valorParcela = parseFloat(total) / numParcelas;
+
+            for (let i = 0; i < numParcelas; i++) {
+                let parcelaValor = (i === 0) ? valorParcela + primeira_parcela : valorParcela;
+                $('#valor_parcela_' + i).val(parcelaValor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.', ','));
+            }
+
+            // Se for um cálculo a partir de um start diferente
+            if (start > 0) {
+                let fixos = 0;
+                for (let i = 0; i < start; i++) {
+                    fixos += parseFloat($('#valor_parcela_' + i).val().replace('.', '').replace(',', '.')) || 0;
                 }
 
-                let valor = parseFloat(total-fixos)/(strct.length - start)
-                for(let i = start; i < strct.length; i++){
-                    $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+                let valorRestante = parseFloat(total - fixos) / (numParcelas - start);
+                for (let i = start; i < numParcelas; i++) {
+                    $('#valor_parcela_' + i).val(valorRestante.toFixed($('#decimal_prod_unit_vendas').val()).replace('.', ','));
                 }
-                let ajuste = $('#valor_parcela_'+(start-1)).val()
-                ajuste = parseFloat(ajuste.replace('.','').replace(',','.')).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
-                
-                $('#valor_parcela_'+(start-1)).val(ajuste)
+
+                let ajuste = $('#valor_parcela_' + (start - 1)).val();
+                ajuste = parseFloat(ajuste.replace('.', '').replace(',', '.')).toFixed($('#decimal_prod_unit_vendas').val()).replace('.', ',');
+                $('#valor_parcela_' + (start - 1)).val(ajuste);
             }
         }
-    }
+    }).catch(error => {
+        console.error("Erro ao buscar forma de pagamento:", error);
+    });
 }
 
 function modalPadronizado(id = null){
@@ -1553,51 +1559,73 @@ function FormatarData(data){
     return [yyyy,mm,dd].join('-')
 }
 
-function SetParcelas(){
+function SetParcelas() {
     var tabName = $('#tb_parcelas').prop("tagName");
-    
-    $('#tb_parcelas').html('')
-    let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
-    
-    if(strct != 'DIAS'){
-        for(let i = 0; i < strct.length; i++){
-            let select = "<select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm parcelas_tipo_recebimento'></select>"
 
-            let data = new Date()
-            if(strct[i] != 'ENTRADA'){
-                data = new Date(Date.now() + strct[i] * 24*60*60*1000)
-            }
+    $('#tb_parcelas').html(''); // Limpa a tabela/lista
 
-            let el;
-            if(tabName == 'TBODY') {
-                el = $('<tr>')
-                el.append('<td><input type=hidden class="parcelas_seq" value='+(i+1)+'>'+(i+1)+'</td>')
-                el.append('<td><input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas parcelas_valor"></td>')
-                el.append('<td><input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm parcelas_vencimento" value='+FormatarData(data)+'></td>')
-                el.append('<td><span id=parcela_semana_'+i+'>'+semana[data.getDay()]+'</span></td>')
-                el.append('<td><span id=parcela_span_'+i+'>'+PrazoParcela(data)+'</span></td>')
-                el.append('<td>'+select+'</td>')
-            } else {
-                el = $('<li class="list-group-item">')
-                el.append('<b>Parcela:</b> '+i+
-                    '<input type=hidden class="parcelas_seq" value="'+(i+1)+'">'+
-                    '<br>'+
-                    '<div class="input-group input-group-sm my-1">'+
-                        '<div class="input-group-prepend">'+
-                            '<span class="input-group-text">R$</span>'+
-                        '</div>'+
-                        '<input id="valor_parcela_='+i+'" class="form-control decimalUnitVendas parcelas_valor" value="">'+
-                    '</div>')
-            }
+    let formaPagamentoId = $('#forma_pagamento_id').val(); // Obtém o ID da forma de pagamento selecionada
 
-            $('#tb_parcelas').append(el)
-        }
+    if (!formaPagamentoId) {
+        console.error("ID da forma de pagamento não encontrado.");
+        return;
     }
 
-    CalculaValorParcelas()
-    ParcelasEventos()
-}
+    api_get(`/forma_pagamento/${formaPagamentoId}`, {}).then(formaPagamento => {
+        if (!formaPagamento) {
+            console.error("Forma de pagamento não encontrada para o ID:", formaPagamentoId);
+            return;
+        }
 
+        let numParcelas = parseInt(formaPagamento.num_parcelas) || 1;
+        let intervalo = parseInt(formaPagamento.intervalo) || 30;
+        let diasEntrada = parseInt(formaPagamento.dias_entrada) || 0;
+
+        let valorTotal = parseFloat($('#m_total').val()) || 0; // Obtém o valor total da venda
+        let valorParcela = (valorTotal / numParcelas).toFixed(2); // Divide igualmente entre as parcelas
+
+        let data = new Date();
+        data.setDate(data.getDate() + diasEntrada); // Ajusta data da primeira parcela
+
+        for (let i = 0; i < numParcelas; i++) {
+            let select = "<select id='parcela_tipo_recebimento_" + i + "' class='form-control form-control-sm parcelas_tipo_recebimento'></select>";
+
+            let el;
+            if (tabName === 'TBODY') {
+                el = $('<tr>');
+                el.append('<td><input type=hidden class="parcelas_seq" value=' + (i + 1) + '>' + (i + 1) + '</td>');
+                el.append('<td><input id=valor_parcela_' + i + ' class="form-control form-control-sm decimalUnitVendas parcelas_valor" value="' + valorParcela + '"></td>');
+                el.append('<td><input id=parcela_vencimento_' + i + ' type=date class="form-control form-control-sm parcelas_vencimento" value=' + FormatarData(data) + '></td>');
+                el.append('<td><span id=parcela_semana_' + i + '>' + semana[data.getDay()] + '</span></td>');
+                el.append('<td><span id=parcela_span_' + i + '>' + PrazoParcela(data) + '</span></td>');
+                el.append('<td>' + select + '</td>');
+            } else {
+                el = $('<li class="list-group-item">');
+                el.append('<b>Parcela:</b> ' + (i + 1) +
+                    '<input type=hidden class="parcelas_seq" value="' + (i + 1) + '">' +
+                    '<br>' +
+                    '<div class="input-group input-group-sm my-1">' +
+                    '<div class="input-group-prepend">' +
+                    '<span class="input-group-text">R$</span>' +
+                    '</div>' +
+                    '<input id="valor_parcela_' + i + '" class="form-control decimalUnitVendas parcelas_valor" value="' + valorParcela + '">' +
+                    '</div>');
+            }
+
+            $('#tb_parcelas').append(el);
+
+            // Adiciona intervalo de dias para a próxima parcela (exceto na última)
+            if (i < numParcelas - 1) {
+                data.setDate(data.getDate() + intervalo);
+            }
+        }
+
+        CalculaValorParcelas();
+        ParcelasEventos();
+    }).catch(error => {
+        console.error("Erro ao buscar forma de pagamento:", error);
+    });
+}
 
 let semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado']
 function PrazoParcela(data, id){
