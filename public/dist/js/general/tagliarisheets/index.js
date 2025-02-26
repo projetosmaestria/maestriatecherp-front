@@ -58,9 +58,9 @@ $(document).ready(function() {
     Microrregiao()
     SubgruposInexistentes()
 
-    //$("#datatable-list-microregions").html(datatable_html());
+    $("#datatable").html(datatable_html());
     dataTable = datatable();
-    //filters(dataTable, '/tagliarisheets/');
+    filters(dataTable, '/tagliarisheets/');
     
     $('#btn_filter_microrregiao').on('click',()=>{
         dataTable.destroy()
