@@ -73,6 +73,14 @@
             /* 1 coluna em telas muito pequenas */
         }
     }
+
+    @media (max-width: 768px) {
+        .table-responsive {
+            overflow-x: auto;
+            display: block;
+            white-space: nowrap;
+        }
+    }
 </style>
 
 <div class="content-header">
@@ -142,7 +150,7 @@
                                         <div class="form-group has-error">
                                             <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
                                             <div class="row">
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-2" hidden>
                                                     <div class="input-group">
                                                         <input type="text" id="filial_id" class="form-control" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>" required>
                                                         <div id="filial_spin" class="input-group-append" style="display:none">
@@ -150,7 +158,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
                                                         <!-- <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?>" required> -->
                                                         <span class="form-control span_input" id="filial"><?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?></span>
@@ -182,23 +190,23 @@
 
                                 <div class="row">
                                     <!-- Cliente -->
-                                    <div class="col-sm-7">
+                                    <div class="col-sm-5">
                                         <div class="form-group has-error">
                                             <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                                             <div class="row">
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-4" hidden>
                                                     <div class="input-group">
-                                                        <input type="text" id="cliente_id" class="form-control" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>" required>
+                                                        <input type="text" id="cliente_id" class="form-control" name="cliente_id" value="<?= (isset($venda->client)) ? $venda->cliente->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
                                                         <div id="cliente_spin" class="input-group-append" style="display:none">
                                                             <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
-                                                        <span class="form-control" id="cliente"><?= (isset($venda->cliente)) ? $venda->cliente->nome : '' ?></span>
+                                                        <span class="form-control span_input" id="cliente"><?= (isset($venda->cliente)) ? $venda->cliente->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['nome'] : '') ?></span>
                                                         <div class="input-group-append">
-                                                            <button type="button" id="cliente_btn" class="btn btn-default span_input">
+                                                            <button type="button" id="cliente_btn" class="btn btn-default">
                                                                 <i class="fa fa-search"></i>
                                                             </button>
                                                         </div>
@@ -209,6 +217,7 @@
                                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                                         </div>
                                     </div>
+                                    <div class="col-sm-1">&nbsp;</div>
                                     <!-- Contato -->
                                     <div class="col-sm-2">
                                         <div class="form-group has-error">
@@ -217,11 +226,11 @@
                                         </div>
                                     </div>
                                     <!-- Vendedor -->
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-4">
                                         <div class="form-group has-error">
                                             <label for="vendedor">Vendedor <span class="text-danger font-weight-bold">*</span></label>
                                             <div class="row">
-                                                <div class="col-sm-4">
+                                                <div class="col-sm-4" hidden>
                                                     <div class="input-group">
                                                         <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?= (isset($venda->vendedor)) ? $venda->vendedor->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
                                                         <div id="vendedor_spin" class="input-group-append" style="display:none">
@@ -229,7 +238,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-8">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
                                                         <span class="form-control span_input" id="vendedor"><?= (isset($venda->vendedor)) ? $venda->vendedor->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['nome'] : '') ?></span>
                                                         <div class="input-group-append">
@@ -250,9 +259,8 @@
                                     <div class="col-sm-4">
                                         <div class="form-group has-error">
                                             <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
-
                                             <div class="row">
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-2" hidden>
                                                     <div class="input-group">
                                                         <input type="text" id="setor_id" name="setor_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>" required>
                                                         <div id="setor_spin" class="input-group-append" style="display:none">
@@ -260,7 +268,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
                                                         <span class="form-control span_input" id="setor"><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
                                                         <div class="input-group-append">
@@ -281,14 +289,14 @@
                                             <label for="centro_custo">Centro de custo</label>
                                             <div class="row">
                                                 <div class="col-sm-2">
-                                                    <div class="input-group">
+                                                    <div class="input-group" hidden>
                                                         <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
                                                         <div id="centro_custo_spin" class="input-group-append" style="display:none">
                                                             <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
                                                         <span class="form-control span_input" id="centro_custo"><?= (isset($venda->centro_custo)) ? $venda->centro_custo->nome : '' ?></span>
                                                         <div class="input-group-append">
@@ -303,13 +311,12 @@
                                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                                         </div>
                                     </div>
-
                                     <div class="col-sm-4 parametro_campo" id="campo_tipo_pedido">
                                         <div class="form-group has-error">
                                             <label for="tipo_pedido">Tipo de pedido</label>
 
                                             <div class="row">
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-2" hidden>
                                                     <div class="input-group">
                                                         <input type="text" id="tipo_pedido_id" name="tipo_pedido_id" class="form-control" value="<?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->codigo : '' ?>">
                                                         <div id="tipo_pedido_spin" class="input-group-append" style="display:none">
@@ -317,7 +324,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
                                                         <span class="form-control span_input" id="tipo_pedido"><?= (isset($venda->tipo_pedido)) ? $venda->tipo_pedido->tipo : '' ?></span>
                                                         <div class="input-group-append">
@@ -341,7 +348,7 @@
                                             <label for="tabela">Tabela de Preços</label>
 
                                             <div class="row">
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-2" hidden>
                                                     <div class="input-group">
                                                         <input type="text" id="tabela_id" name="tabela_id" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
                                                         <div id="tabela_spin" class="input-group-append" style="display:none">
@@ -349,7 +356,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-12">
                                                     <div class="input-group">
                                                         <span class="form-control span_input" id="tabela"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
                                                         <div class="input-group-append">
@@ -394,101 +401,98 @@
                                     Produtos
                                     <div class="btn-group ml-2">
                                         <button type="button" class="btn btn-default" id="produtosComprasCliente">Compras pelo cliente</button>
-                                        <button type="button" class="btn btn-default" id="produtosComprasRede">Compras pela redes</button>
+                                        <button type="button" class="btn btn-default" id="produtosComprasRede">Compras pela rede</button>
                                     </div>
                                 </div>
                                 <div class="card-body">
-                                    <table class="table table-sm table-bordered table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th></th>
-                                                <th>Sequência</th>
-                                                <th>Código</th>
-                                                <th>Descrição</th>
-                                                <th>Quant.</th>
-                                                <th>Unid.</th>
-                                                <th>Val. Unit.</th>
-                                                <th>% de desc.</th>
-                                                <th>Desc. Unit.</th>
-                                                <th>Total</th>
-                                                <th></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="datatable-produtos">
-                                            <?php
-                                            $total_desconto = 0;
-                                            $total = 0;
-                                            if (isset($venda->produtos)) {
-                                                foreach ($venda->produtos as $produto) {
-                                            ?>
-                                                    <tr class="produto_tr" id="<?= $produto->produto->codigo ?>">
-                                                        <td width="60px">
-                                                            <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= $produto->codigo ?>" width="100%">
-                                                        </td>
-                                                        <td class="produto_sequencia"><?= $produto->sequencia ?></td>
-                                                        <td>
-                                                            <input type='hidden' class='produtos_id' value="<?= $produto->produto->codigo ?>">
-                                                            <input type='hidden' class='produtos_seq' value="<?= $produto->sequencia ?>">
-                                                            <!-- <input type='hidden' class='produtos_qtd' value="<?= $produto->quantidade ?>">
-                                                                <input type='hidden' class='produtos_preco' value="<?= $produto->unitario ?>">
-                                                                <input type='hidden' class='produtos_p_desc' value="">
-                                                                <input type='hidden' class='produtos_desc' value="<?= $produto->desconto ?>">
-                                                                <input type='hidden' class='produtos_total' value="<?= $produto->total_liq ?>"> -->
-                                                            <span class='produto_span'><?= $produto->codigo ?></span>
-                                                        </td>
-                                                        <td><?= $produto->produto->codigo ?> / <?= $produto->produto->descricao ?></td>
-                                                        <td><span class="produtos_qtd"><?= number_format($produto->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span></td>
-                                                        <td><?= $produto->unidade ?></td>
-                                                        <td><span class="produtos_preco"><?= number_format($produto->unitario, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span></td>
-                                                        <td><span class="produtos_p_desc"></span></td>
-                                                        <td>
-                                                            <span class="produtos_desc">
-                                                                <?php
-                                                                $total_desconto += $produto->desconto;
-                                                                echo number_format($produto->desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
-                                                                ?>
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <span class="produtos_total">
-                                                                <?php
-                                                                $total += $produto->total_liq * $produto->quantidade;
-                                                                echo number_format($produto->total_liq, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
-                                                                ?>
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <div class="btn-group">
-                                                                <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                                                                    <span class="sr-only">Toggle Dropdown</span>
-                                                                </button>
-                                                                <div class="dropdown-menu" role="menu">
-                                                                    <a class="dropdown-item editar_produto text-primary" href="javascript:void(0)" id="editar_produto_<?= $produto->produto->codigo ?>">Editar</a>
-                                                                    <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_<?= $produto->produto->codigo ?>">Excluir</a>
+                                    <div class="table-responsive"> <!-- Adicionando a classe responsiva -->
+                                        <table class="table table-sm table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Sequência</th>
+                                                    <th>Código</th>
+                                                    <th>Descrição</th>
+                                                    <th>Quant.</th>
+                                                    <th>Unid.</th>
+                                                    <th>Val. Unit.</th>
+                                                    <th>% de desc.</th>
+                                                    <th>Desc. Unit.</th>
+                                                    <th>Total</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="datatable-produtos">
+                                                <?php
+                                                $total_desconto = 0;
+                                                $total = 0;
+                                                if (isset($venda->produtos)) {
+                                                    foreach ($venda->produtos as $produto) {
+                                                ?>
+                                                        <tr class="produto_tr" id="<?= $produto->produto->codigo ?>">
+                                                            <td width="60px">
+                                                                <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= $produto->codigo ?>" width="100%">
+                                                            </td>
+                                                            <td class="produto_sequencia"><?= $produto->sequencia ?></td>
+                                                            <td>
+                                                                <input type='hidden' class='produtos_id' value="<?= $produto->produto->codigo ?>">
+                                                                <input type='hidden' class='produtos_seq' value="<?= $produto->sequencia ?>">
+                                                                <span class='produto_span'><?= $produto->codigo ?></span>
+                                                            </td>
+                                                            <td><?= $produto->produto->codigo ?> / <?= $produto->produto->descricao ?></td>
+                                                            <td><span class="produtos_qtd"><?= number_format($produto->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span></td>
+                                                            <td><?= $produto->unidade ?></td>
+                                                            <td><span class="produtos_preco"><?= number_format($produto->unitario, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span></td>
+                                                            <td><span class="produtos_p_desc"></span></td>
+                                                            <td>
+                                                                <span class="produtos_desc">
+                                                                    <?php
+                                                                    $total_desconto += $produto->desconto;
+                                                                    echo number_format($produto->desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
+                                                                    ?>
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <span class="produtos_total">
+                                                                    <?php
+                                                                    $total += $produto->total_liq * $produto->quantidade;
+                                                                    echo number_format($produto->total_liq, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
+                                                                    ?>
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                                                                        <span class="sr-only">Toggle Dropdown</span>
+                                                                    </button>
+                                                                    <div class="dropdown-menu" role="menu">
+                                                                        <a class="dropdown-item editar_produto text-primary" href="javascript:void(0)" id="editar_produto_<?= $produto->produto->codigo ?>">Editar</a>
+                                                                        <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_<?= $produto->produto->codigo ?>">Excluir</a>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                            <?php }
-                                            } ?>
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td colspan="8" class="text-right">TOTAL:</td>
-                                                <td>
-                                                    <span id="produtos_desc">
-                                                        <?= number_format($total_desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span id="produtos_total">
-                                                        <?= number_format($total, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
-                                                    </span>
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                                                            </td>
+                                                        </tr>
+                                                <?php }
+                                                } ?>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="8" class="text-right">TOTAL:</td>
+                                                    <td>
+                                                        <span id="produtos_desc">
+                                                            <?= number_format($total_desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span id="produtos_total">
+                                                            <?= number_format($total, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
+                                                        </span>
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
 
                                     <button type="button" id="btnModalProduto" class="btn btn-s btn-default mt-2">
                                         <i class="fas fa-plus"></i> Adicionar produto
@@ -497,7 +501,6 @@
                                     <button type="button" id="btnModalPadronizado" class="btn btn-s btn-default mt-2">
                                         <i class="fas fa-plus"></i> Adicionar padronizado
                                     </button>
-
                                 </div>
                             </div>
 

@@ -177,14 +177,14 @@ function GetClienteId() {
 
             if (response.tabelas[i].padrao == "S" && !tabOk) {
               $("#tabela_id").val(response.tabelas[i].codigo);
-              $("#tabela").text(response.tabelas[i].descricao);
+              $("#tabela").text(response.tabelas[i].codigo + " / " + response.tabelas[i].descricao);
               tabOk = true;
             }
           }
 
           if (!tabOk && response.tabelas.length > 0) {
             $("#tabela_id").val(response.tabelas[0].codigo);
-            $("#tabela").text(response.tabelas[0].descricao);
+            $("#tabela").text(response.tabelas[0].codigo + " / " + response.tabelas[0].descricao);
           }
         } else {
           // Carrega tabela padrão
@@ -192,7 +192,7 @@ function GetClienteId() {
             tabelas_id.push(tabelas.data[0].codigo);
 
             $("#tabela_id").val(tabelas.data[0].codigo);
-            $("#tabela").text(tabelas.data[0].descricao);
+            $("#tabela").text(response.tabelas[0].codigo + " / " + response.tabelas[0].descricao);
           });
         }
         ClienteProdutoTabPreco(tabelas_id);
@@ -404,7 +404,7 @@ function GetCentroCustoId() {
       $("#centro_custo_spin").hide();
 
       if (response != null) {
-        $("#centro_custo").text(response.nome);
+        $("#centro_custo").text(response.codigo + " / " + response.nome);
         $("#centro_custo_p").text("");
       } else {
         $("#centro_custo_id").val("");
@@ -422,7 +422,7 @@ function getCentroCusto() {
 
   $("#datatable-centro_custo tbody").on("click", "tr", function () {
     $("#centro_custo_id").val(dt_centro_custo.row(this).data()[0]);
-    $("#centro_custo").text(dt_centro_custo.row(this).data()[1]);
+    $("#centro_custo").text(dt_centro_custo.row(this).data()[0] + " / " + dt_centro_custo.row(this).data()[1]);
     $("#modal-centro_custo").modal("hide");
   });
 }
@@ -551,7 +551,7 @@ function GetTabelaPrecoId() {
       $("#tabela_spin").hide();
 
       if (response != null) {
-        $("#tabela").text(response.descricao);
+        $("#tabela").text(response.codigo + " / " + response.descricao);
         $("#tabela_p").text("");
       } else {
         $("#tabela_id").val("");
