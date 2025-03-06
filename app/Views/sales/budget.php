@@ -75,7 +75,7 @@
     }
 
     @media (max-width: 768px) {
-        .table-responsive {
+        .tablemobile {
             overflow-x: auto;
             display: block;
             white-space: nowrap;
@@ -190,7 +190,7 @@
 
                                 <div class="row">
                                     <!-- Cliente -->
-                                    <div class="col-sm-5">
+                                    <div class="col-sm-6">
                                         <div class="form-group has-error">
                                             <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
                                             <div class="row">
@@ -217,7 +217,6 @@
                                             <div class="invalid-feedback">Por favor preencha o campo!</div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-1">&nbsp;</div>
                                     <!-- Contato -->
                                     <div class="col-sm-2">
                                         <div class="form-group has-error">
@@ -513,94 +512,96 @@
                                     </div>
                                 </div>
                                 <div class="card-body">
-                                    <table class="table table-sm table-bordered table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th>Sequência</th>
-                                                <th>Código</th>
-                                                <th>Descrição</th>
-                                                <th>Quant.</th>
-                                                <th>Val. Unit.</th>
-                                                <th>% de desc.</th>
-                                                <th>Desc. Unit.</th>
-                                                <th>Total</th>
-                                                <th></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="datatable-servicos">
-                                            <?php
-                                            $total_desconto = 0;
-                                            $total = 0;
-                                            if (isset($venda->servicos)) {
-                                                foreach ($venda->servicos as $servico) {
-                                            ?>
-                                                    <tr class="servico_tr" id="<?= $servico->sequencia ?>">
-                                                        <td class="servico_sequencia"><?= $servico->sequencia ?></td>
-                                                        <td>
-                                                            <input type='hidden' class='servicos_id' value="<?= $servico->servico->codigo ?>">
-                                                            <input type='hidden' class='servicos_seq' value="<?= $servico->sequencia ?>">
-                                                            <!-- <input type='hidden' class='servicos_qtd' value="<?= $servico->quantidade ?>">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sequência</th>
+                                                    <th>Código</th>
+                                                    <th>Descrição</th>
+                                                    <th>Quant.</th>
+                                                    <th>Val. Unit.</th>
+                                                    <th>% de desc.</th>
+                                                    <th>Desc. Unit.</th>
+                                                    <th>Total</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="datatable-servicos">
+                                                <?php
+                                                $total_desconto = 0;
+                                                $total = 0;
+                                                if (isset($venda->servicos)) {
+                                                    foreach ($venda->servicos as $servico) {
+                                                ?>
+                                                        <tr class="servico_tr" id="<?= $servico->sequencia ?>">
+                                                            <td class="servico_sequencia"><?= $servico->sequencia ?></td>
+                                                            <td>
+                                                                <input type='hidden' class='servicos_id' value="<?= $servico->servico->codigo ?>">
+                                                                <input type='hidden' class='servicos_seq' value="<?= $servico->sequencia ?>">
+                                                                <!-- <input type='hidden' class='servicos_qtd' value="<?= $servico->quantidade ?>">
                                                                 <input type='hidden' class='servicos_preco' value="<?= $servico->unitario ?>">
                                                                 <input type='hidden' class='servicos_desc' value="<?= $servico->desconto ?>">
                                                                 <input type='hidden' class='servicos_total' value="<?= $servico->unitario - $servico->desconto * $servico->quantidade ?>"> -->
-                                                            <?= $servico->codigo ?>
-                                                        </td>
-                                                        <td><?= $servico->servico->codigo ?> / <?= $servico->servico->aplicacao ?></td>
-                                                        <td><span class="servicos_qtd"><?= number_format($servico->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span></td>
-                                                        <td><span class="servicos_preco"><?= number_format($servico->unitario, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span></td>
-                                                        <td></td>
-                                                        <td>
-                                                            <span class="servicos_desc">
-                                                                <?php
-                                                                $total_desconto += $servico->desconto;
-                                                                echo number_format($servico->desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
-                                                                ?>
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <span class="servicos_total">
-                                                                <?php
-                                                                $total += $servico->unitario - $servico->desconto * $servico->quantidade;
-                                                                echo number_format($servico->unitario - $servico->desconto * $servico->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
-                                                                ?>
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <div class="btn-group">
-                                                                <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                                                                    <span class="sr-only">Toggle Dropdown</span>
-                                                                </button>
-                                                                <div class="dropdown-menu" role="menu">
-                                                                    <a class="dropdown-item editar_servico text-primary" href="javascript:void(0)" id="editar_servico_<?= $servico->sequencia ?>">Editar</a>
-                                                                    <a class="dropdown-item remover_servico text-danger" href="javascript:void(0)" id="remover_servico_<?= $servico->sequencia ?>">Excluir</a>
+                                                                <?= $servico->codigo ?>
+                                                            </td>
+                                                            <td><?= $servico->servico->codigo ?> / <?= $servico->servico->aplicacao ?></td>
+                                                            <td><span class="servicos_qtd"><?= number_format($servico->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span></td>
+                                                            <td><span class="servicos_preco"><?= number_format($servico->unitario, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span></td>
+                                                            <td></td>
+                                                            <td>
+                                                                <span class="servicos_desc">
+                                                                    <?php
+                                                                    $total_desconto += $servico->desconto;
+                                                                    echo number_format($servico->desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
+                                                                    ?>
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <span class="servicos_total">
+                                                                    <?php
+                                                                    $total += $servico->unitario - $servico->desconto * $servico->quantidade;
+                                                                    echo number_format($servico->unitario - $servico->desconto * $servico->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
+                                                                    ?>
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                                                                        <span class="sr-only">Toggle Dropdown</span>
+                                                                    </button>
+                                                                    <div class="dropdown-menu" role="menu">
+                                                                        <a class="dropdown-item editar_servico text-primary" href="javascript:void(0)" id="editar_servico_<?= $servico->sequencia ?>">Editar</a>
+                                                                        <a class="dropdown-item remover_servico text-danger" href="javascript:void(0)" id="remover_servico_<?= $servico->sequencia ?>">Excluir</a>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                            <?php }
-                                            } ?>
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td colspan="6" class="text-right">TOTAL:</td>
-                                                <td>
-                                                    <span id="servicos_desc">
-                                                        <?= number_format($total_desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span id="servicos_total">
-                                                        <?= number_format($total, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
-                                                    </span>
-                                                </td>
-                                                <td></td>
-                                            </tr>
+                                                            </td>
+                                                        </tr>
+                                                <?php }
+                                                } ?>
+                                            </tbody>
                                             <tfoot>
-                                    </table>
+                                                <tr>
+                                                    <td colspan="6" class="text-right">TOTAL:</td>
+                                                    <td>
+                                                        <span id="servicos_desc">
+                                                            <?= number_format($total_desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span id="servicos_total">
+                                                            <?= number_format($total, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
+                                                        </span>
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
+                                                <tfoot>
+                                        </table>
 
-                                    <button id="btnModalServico" class="btn btn-s btn-default mt-2">
-                                        <i class="fas fa-plus"></i> Adicionar
-                                    </button>
+                                        <button id="btnModalServico" class="btn btn-s btn-default mt-2">
+                                            <i class="fas fa-plus"></i> Adicionar
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1198,55 +1199,56 @@
                                                         </div>
                                                     </div>
                                                 <?php endif ?>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm table-bordered table-striped">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Parcela</th>
+                                                                <th>Valor</th>
+                                                                <th>Vencimento</th>
+                                                                <th>Dia</th>
+                                                                <th>Prazo</th>
+                                                                <th>Tipo de recebimento</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tb_parcelas">
+                                                            <?php
+                                                            if (isset($venda) && count($venda->parcelas) > 0) {
+                                                                $semana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
-                                                <table class="table table-sm table-bordered table-striped table-responsive">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Parcela</th>
-                                                            <th>Valor</th>
-                                                            <th>Vencimento</th>
-                                                            <th>Dia</th>
-                                                            <th>Prazo</th>
-                                                            <th>Tipo de recebimento</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="tb_parcelas">
-                                                        <?php
-                                                        if (isset($venda) && count($venda->parcelas) > 0) {
-                                                            $semana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
-
-                                                            $cnt = 0;
-                                                            foreach ($venda->parcelas as $parcela) {
-                                                                // echo "<pre>";
-                                                                // var_dump($parcela);
-                                                                // echo "</pre>";
-                                                                $data_inicio = new DateTime();
-                                                                $data_fim = new DateTime($parcela->vencimento);
-                                                                $dateInterval = $data_inicio->diff($data_fim);
-                                                        ?>
-                                                                <tr>
-                                                                    <td>
-                                                                        <input type=hidden id="parcela_tp_receb_<?= $parcela->parcela ?>" value="<?= $parcela->tipo_receb->codigo ?>">
-                                                                        <input type=hidden class="parcelas_seq" value="<?= $parcela->parcela ?>">
-                                                                        <?= $parcela->parcela ?>
-                                                                    </td>
-                                                                    <td><input id="valor_parcela_<?= $cnt ?>" class="form-control form-control-sm decimalUnitVendas parcelas_valor" value="<?= number_format($parcela->valor, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ',', '.') ?>"></td>
-                                                                    <td><input id="parcela_vencimento_<?= $cnt ?>" type="date" class="form-control form-control-sm parcelas_vencimento" value="<?= $parcela->vencimento ?>"></td>
-                                                                    <td><span id="parcela_semana_<?= $cnt ?>"><?= $semana[date('w', strtotime($parcela->vencimento))] ?></span></td>
-                                                                    <td><span id="parcela_span_<?= $cnt ?>"><?= $dateInterval->days + 1 ?></span></td>
-                                                                    <td>
-                                                                        <select id='parcela_tipo_recebimento_<?= $cnt ?>' class='form-control form-control-sm parcelas_tipo_recebimento'>
-                                                                            <option value="<?= $parcela->tipo_receb->codigo ?>"><?= $parcela->tipo_receb->nome ?></option>
-                                                                        </select>
-                                                                    </td>
-                                                                </tr>
-                                                        <?php
-                                                                $cnt++;
+                                                                $cnt = 0;
+                                                                foreach ($venda->parcelas as $parcela) {
+                                                                    // echo "<pre>";
+                                                                    // var_dump($parcela);
+                                                                    // echo "</pre>";
+                                                                    $data_inicio = new DateTime();
+                                                                    $data_fim = new DateTime($parcela->vencimento);
+                                                                    $dateInterval = $data_inicio->diff($data_fim);
+                                                            ?>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <input type=hidden id="parcela_tp_receb_<?= $parcela->parcela ?>" value="<?= $parcela->tipo_receb->codigo ?>">
+                                                                            <input type=hidden class="parcelas_seq" value="<?= $parcela->parcela ?>">
+                                                                            <?= $parcela->parcela ?>
+                                                                        </td>
+                                                                        <td><input id="valor_parcela_<?= $cnt ?>" class="form-control form-control-sm decimalUnitVendas parcelas_valor" value="<?= number_format($parcela->valor, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ',', '.') ?>"></td>
+                                                                        <td><input id="parcela_vencimento_<?= $cnt ?>" type="date" class="form-control form-control-sm parcelas_vencimento" value="<?= $parcela->vencimento ?>"></td>
+                                                                        <td><span id="parcela_semana_<?= $cnt ?>"><?= $semana[date('w', strtotime($parcela->vencimento))] ?></span></td>
+                                                                        <td><span id="parcela_span_<?= $cnt ?>"><?= $dateInterval->days + 1 ?></span></td>
+                                                                        <td>
+                                                                            <select id='parcela_tipo_recebimento_<?= $cnt ?>' class='form-control form-control-sm parcelas_tipo_recebimento'>
+                                                                                <option value="<?= $parcela->tipo_receb->codigo ?>"><?= $parcela->tipo_receb->nome ?></option>
+                                                                            </select>
+                                                                        </td>
+                                                                    </tr>
+                                                            <?php
+                                                                    $cnt++;
+                                                                }
                                                             }
-                                                        }
-                                                        ?>
-                                                    </tbody>
-                                                </table>
+                                                            ?>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
