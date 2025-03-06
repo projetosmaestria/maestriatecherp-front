@@ -243,7 +243,7 @@ function GetTabelaPrecoModalId(){
     api_get('/tabela_precos/'+$('#m_tabela').val(), params).then(response => {
         $('#m_tabela_spin').hide()
         if(response != null){
-            $('#tabela_ref').text(response.descricao);
+            $('#tabela_ref').text(response.codigo + " / " + response.descricao);
             $('#m_tabela_p').text('')
         }else{
             $('#m_tabela').val('')
@@ -265,7 +265,7 @@ function getTabPrecoProduto() {
 
 function SetTabPrecoProduto(data){
     $("#m_tabela").val(data[0].innerText);
-    $("#tabela_ref").text(data[1].innerText);
+    $("#tabela_ref").text(data[0].innerText + " / " + data[1].innerText);
     $("#modal-tabela_precos").modal( "hide" );
 }
 
@@ -1430,7 +1430,7 @@ function GetTransportadora() {
 
     $('#datatable-transportadora tbody').on('click', 'tr', function () {
         $("#transportadora_id").val(this.childNodes[0].innerText);
-        $("#transportadora").text(this.childNodes[2].innerText);
+        $("#transportadora").text(this.childNodes[0].innerText + " / s" + this.childNodes[2].innerText);
         $( "#modal-transportadora" ).modal( "hide" );
     });
 }
@@ -1464,7 +1464,7 @@ function GetMarketplace() {
     
     $('#datatable-marketplace tbody').on('click', 'tr', function () {
         $("#intermediador_marketplace_id").val(this.childNodes[0].innerText);
-        $("#intermediador_marketplace").text(this.childNodes[2].innerText);
+        $("#intermediador_marketplace").text(this.childNodes[0].innerText + " / " + this.childNodes[2].innerText);
         $( "#modal-marketplace" ).modal( "hide" );
     });
 }
@@ -1493,7 +1493,7 @@ function GetInterPagamento() {
     
     $('#datatable-inter_pagamento tbody').on('click', 'tr', function () {
         $("#intermediador_pagamento_id").val(this.childNodes[0].innerText);
-        $("#intermediador_pagamento").text(this.childNodes[2].innerText);
+        $("#intermediador_pagamento").text(this.childNodes[0].innerText + " / " + this.childNodes[2].innerText);
         $( "#modal-inter_pagamento" ).modal( "hide" );
     });
 }

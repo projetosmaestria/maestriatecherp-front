@@ -649,7 +649,7 @@
                                                         <div class="form-group has-error">
                                                             <label for="intermediador_marketplace_id">Marketplace/Intermediador <span id="intermediador_marketplace_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
                                                             <div class="row">
-                                                                <div class="col-sm-2">
+                                                                <div class="col-sm-2" hidden>
                                                                     <div class="input-group">
                                                                         <input type="text" id="intermediador_marketplace_id" class="form-control" value="<?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->codigo : '' ?>">
                                                                         <div id="intermediador_marketplace_spin" class="input-group-append" style="display:none">
@@ -657,7 +657,7 @@
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-sm-10">
+                                                                <div class="col-sm-12">
                                                                     <div class="input-group">
                                                                         <span class="form-control span_input" id="intermediador_marketplace"><?= (isset($venda->intermediador_marketplace)) ? $venda->intermediador_marketplace->nome_fantasia : '' ?></span>
                                                                         <div class="input-group-append">
@@ -676,7 +676,7 @@
                                                         <div class="form-group has-error">
                                                             <label for="intermediador_pagamento_id">Intermediador de pagamentos <span id="intermediador_pagamentos_span" class="text-danger font-weight-bold" style="display:none">*</span></label>
                                                             <div class="row">
-                                                                <div class="col-sm-2">
+                                                                <div class="col-sm-2" hidden>
                                                                     <div class="input-group">
                                                                         <input type="text" id="intermediador_pagamento_id" class="form-control" value="<?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->codigo : '' ?>">
                                                                         <div id="intermediador_pagamento_spin" class="input-group-append" style="display:none">
@@ -684,7 +684,7 @@
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-sm-10">
+                                                                <div class="col-sm-12">
                                                                     <div class="input-group">
                                                                         <span class="form-control span_input" id="intermediador_pagamento"><?= (isset($venda->intermediador_pagamento)) ? $venda->intermediador_pagamento->nome_fantasia : '' ?></span>
                                                                         <div class="input-group-append">
@@ -739,7 +739,7 @@
                                                                 <div class="form-group has-error">
                                                                     <label for="transportadora">Transportadora</label>
                                                                     <div class="row">
-                                                                        <div class="col-sm-2">
+                                                                        <div class="col-sm-2" hidden>
                                                                             <div class="input-group">
                                                                                 <input type="text" id="transportadora_id" class="form-control" value="<?= (isset($venda->transportadora)) ? $venda->transportadora->codigo : '' ?>">
                                                                                 <div id="transportadora_spin" class="input-group-append" style="display:none">
@@ -747,7 +747,7 @@
                                                                                 </div>
                                                                             </div>
                                                                         </div>
-                                                                        <div class="col-sm-10">
+                                                                        <div class="col-sm-12">
                                                                             <div class="input-group">
                                                                                 <span class="form-control span_input" id="transportadora"><?= (isset($venda->transportadora)) ? $venda->transportadora->nome_fantasia : '' ?></span>
                                                                                 <div class="input-group-append">
@@ -1174,7 +1174,7 @@
                                                             <label for="forma_pagamento_id">Forma de pagamento <span class="text-danger font-weight-bold">*</span></label>
 
                                                             <div class="row">
-                                                                <div class="col-sm-2">
+                                                                <div class="col-sm-2" hidden>
                                                                     <div class="input-group">
                                                                         <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="<?= (isset($venda->forma_pagamento)) ? $venda->forma_pagamento->codigo : '' ?>" required>
                                                                         <div id="forma_pagamento_spin" class="input-group-append" style="display:none">
@@ -1182,7 +1182,7 @@
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-sm-10">
+                                                                <div class="col-sm-12">
                                                                     <div class="input-group">
                                                                         <span class="form-control span_input" id="forma_pagamento"><?= (isset($venda->forma_pagamento)) ? $venda->forma_pagamento->descricao : '' ?></span>
                                                                         <div class="input-group-append">
@@ -1199,7 +1199,7 @@
                                                     </div>
                                                 <?php endif ?>
 
-                                                <table class="table table-sm table-bordered table-striped">
+                                                <table class="table table-sm table-bordered table-striped table-responsive">
                                                     <thead>
                                                         <tr>
                                                             <th>Parcela</th>
@@ -1521,7 +1521,7 @@
                         <div class="form-group has-error">
                             <label for="tabela_ref">Tabela de Preços</label>
                             <div class="row">
-                                <div class="col-sm-2">
+                                <div class="col-sm-2" hidden>
                                     <div class="input-group">
                                         <input type="text" id="m_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
                                         <div id="m_tabela_spin" class="input-group-append" style="display:none">
@@ -1529,7 +1529,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-10">
+                                <div class="col-sm-12">
                                     <div class="input-group">
                                         <span class="form-control span_input" id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
                                         <div class="input-group-append">
