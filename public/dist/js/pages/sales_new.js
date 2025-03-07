@@ -398,6 +398,13 @@ function getEstoque() {
 }
 
 function GetCentroCustoId() {
+
+  if (!$("#centro_custo_id").val()) {
+    $("#centro_custo").text("");
+    $("#centro_custo_p").text("");
+    return;
+  }
+
   $("#centro_custo_spin").show();
   api_get("/centro_custo/" + $("#centro_custo_id").val(), { ativo: "S" }).then(
     (response) => {
@@ -428,6 +435,13 @@ function getCentroCusto() {
 }
 
 function GetTipoPedidoId() {
+
+  if (!$("#tipo_pedido_id").val()) {
+    $("#tipo_pedido").text("");
+    $("#tipo_pedido").text("");
+    return;
+  }
+
   $("#tipo_pedido_spin").show();
   api_get("/tipo_pedido/" + $("#tipo_pedido_id").val(), { ativo: "1" }).then(
     (response) => {
