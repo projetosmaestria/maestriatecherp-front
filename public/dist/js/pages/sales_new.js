@@ -162,7 +162,7 @@ function GetClienteId() {
         // transportadora
         if (response.transportadora != null) {
           $("#transportadora_id").val(response.transportadora.codigo);
-          $("#transportadora").text(response.transportadora.razao_social);
+          $("#transportadora").text(response.transportadora.codigo + " / " + response.transportadora.razao_social);
         }
 
         // frete
@@ -184,7 +184,7 @@ function GetClienteId() {
 
           if (!tabOk && response.tabelas.length > 0) {
             $("#tabela_id").val(response.tabelas[0].codigo);
-            $("#tabela").text(response.tabelas[0].codigo + " / " + response.tabelas[0].descricao);
+            $("#tabela").text(response.tabelas[0].descricao);
           }
         } else {
           // Carrega tabela padrão
@@ -192,7 +192,7 @@ function GetClienteId() {
             tabelas_id.push(tabelas.data[0].codigo);
 
             $("#tabela_id").val(tabelas.data[0].codigo);
-            $("#tabela").text(response.tabelas[0].codigo + " / " + response.tabelas[0].descricao);
+            $("#tabela").text(tabelas.data[0].descricao);
           });
         }
         ClienteProdutoTabPreco(tabelas_id);
@@ -434,7 +434,7 @@ function GetTipoPedidoId() {
       $("#tipo_pedido_spin").hide();
 
       if (response != null) {
-        $("#tipo_pedido").text(response.tipo);
+        $("#tipo_pedido").text(response.codigo + " / " + response.tipo);
         $("#tipo_pedido_p").text("");
       } else {
         $("#tipo_pedido_id").val("");
@@ -551,7 +551,7 @@ function GetTabelaPrecoId() {
       $("#tabela_spin").hide();
 
       if (response != null) {
-        $("#tabela").text(response.codigo + " / " + response.descricao);
+        $("#tabela").text(response.descricao);
         $("#tabela_p").text("");
       } else {
         $("#tabela_id").val("");
@@ -1793,6 +1793,7 @@ $(document).ready(function () {
   $("#cliente_id").on("blur", () => {
     GetClienteId();
   });
+  GetClienteId();
   // $("#cliente").on("click", () => {
   //   getCliente();
   // });
@@ -1843,6 +1844,7 @@ $(document).ready(function () {
   $("#centro_custo_id").on("blur", () => {
     GetCentroCustoId();
   });
+  GetCentroCustoId();
   // $("#centro_custo").on("click", () => {
   //   getCentroCusto();
   // });
@@ -1853,6 +1855,7 @@ $(document).ready(function () {
   $("#tipo_pedido_id").on("blur", () => {
     GetTipoPedidoId();
   });
+  GetTipoPedidoId();
   // $("#tipo_pedido").on("click", () => {
   //   getTipoPedido();
   // });

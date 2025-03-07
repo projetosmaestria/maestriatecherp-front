@@ -343,7 +343,7 @@ function getTabPreco() {
     
     $('#datatable-tabela_precos tbody').on('click', 'tr', function () {
         $("#tabela_id").val(this.childNodes[0].innerText);
-        $("#tabela").text(this.childNodes[0].innerText + " / " + this.childNodes[1].innerText);
+        $("#tabela").text(this.childNodes[1].innerText);
         $( "#modal-tabela_precos" ).modal( "hide" );
         
         SetTabPrecoProduto(this.childNodes)
@@ -406,8 +406,9 @@ function SetProduto(produto, override = true){
 
 let ultimoModalAberto = null;
 
+
 $('#produto_btn').on('click', function () {
-    ultimoModalAberto = $("#modal-novo_pc, #modal-produto");
+    ultimoModalAberto = $("#modal-novo_pc"); 
     ultimoModalAberto.modal("hide");
 
     setTimeout(() => {
