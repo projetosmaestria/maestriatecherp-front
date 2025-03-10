@@ -1807,7 +1807,6 @@ $(document).ready(function () {
   $("#cliente_id").on("blur", () => {
     GetClienteId();
   });
-  GetClienteId();
   // $("#cliente").on("click", () => {
   //   getCliente();
   // });
@@ -1858,7 +1857,6 @@ $(document).ready(function () {
   $("#centro_custo_id").on("blur", () => {
     GetCentroCustoId();
   });
-  GetCentroCustoId();
   // $("#centro_custo").on("click", () => {
   //   getCentroCusto();
   // });
@@ -1869,7 +1867,6 @@ $(document).ready(function () {
   $("#tipo_pedido_id").on("blur", () => {
     GetTipoPedidoId();
   });
-  GetTipoPedidoId();
   // $("#tipo_pedido").on("click", () => {
   //   getTipoPedido();
   // });
@@ -1920,6 +1917,16 @@ $(document).ready(function () {
   GetParametros();
   BuscarFotos();
 
+
+  if ($("tipo_pedido_id").val() != "") {
+    GetTipoPedidoId();
+  }
+  if ($("#cliente_id").val() != "") {
+    GetClienteId();
+  }
+  if ($("#centro_custo_id").val() != ""){
+    GetCentroCustoId();
+  }
   if ($("#vendedor_id").val() != "") {
     GetVendedorId();
   }
