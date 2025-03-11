@@ -457,8 +457,8 @@
                                                             <td>
                                                                 <span class="produtos_total">
                                                                     <?php
-                                                                    $total += $produto->total_liq;
-                                                                    echo number_format($produto->total_liq, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
+                                                                    $total += ($produto->unitario * $produto->quantidade);
+                                                                    echo number_format(($produto->unitario * $produto->quantidade) - $produto->desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
                                                                     ?>
                                                                 </span>
                                                             </td>
