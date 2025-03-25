@@ -178,6 +178,7 @@ function get_params_list() {
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
                                     '<a class="dropdown-item" href="'+base_url+'/general/clients/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modal-transfCliente">Transf. Empresa</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);
@@ -188,7 +189,6 @@ function get_params_list() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        console.log(json_data);
                         callback(json_data);
                   })
             }

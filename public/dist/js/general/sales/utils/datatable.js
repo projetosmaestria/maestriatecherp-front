@@ -213,6 +213,7 @@ function get_params_list() {
                   }
 
                   api_get('/pedido/', params_get).then(response => {
+                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -259,7 +260,7 @@ function get_params_list() {
                                   '<div class="dropdown-menu" role="menu" style="">'+
                                   '<a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'+
                                   '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'+
-                                  '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>';+
+                                  '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>'+
                                 '</div>';
                               obj.push(btn);
                               objs.push(obj);

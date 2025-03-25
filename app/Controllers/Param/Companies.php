@@ -65,6 +65,23 @@ class Companies extends BaseController
         return view('param/companies/form', $this->context);
     }
 
+    public function create() {
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts_m[] = '/dist/js/param/companies/create.js';
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view('param/companies/form', $this->context);
+    }
+
+    public function edit($id) {
+        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        $this->scripts_m[] = '/dist/js/param/companies/edit.js';
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['id'] = $id;
+        return view('param/companies/form', $this->context);
+    }
+
     public function campos($id) {
         // $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/param/companies/campos.js';

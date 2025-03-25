@@ -109,11 +109,7 @@ $(document).on("click", "[data-target='#modalStatus']", function () {
 
   api_get("/pedido/" + pedidoId, {})
     .then((response) => {
-      $("#status_pedido").val(
-        response.status
-          ? response.status.codigo + " - " + response.status.descricao
-          : ""
-      );
+      $("#status_pedido").val(response.status ? response.status.codigo + " - " + response.status.descricao : "" );
     })
     .catch(() => {
       alert("Erro ao buscar status do pedido.");

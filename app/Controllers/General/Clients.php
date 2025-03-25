@@ -56,6 +56,7 @@ class Clients extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['estados'] = get_uf();
         return view('general/clients/index', $this->context);
     }
 

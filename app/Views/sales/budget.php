@@ -1346,8 +1346,9 @@
     </div>
 </div>
 
-<!-- Cliente -->
-<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<!-- Modal Cliente -->
+<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1362,12 +1363,13 @@
                         <tr>
                             <th>Código</th>
                             <th>Tipo</th>
-                            <th>Nome</th>
-                            <th>Apelido</th>
+                            <th id="teste_nome">Nome</th>
                             <th>Documento</th>
+                            <th>Telefone</th>
                             <th>Cidade</th>
                             <th>Ativo</th>
                             <th>Data Cadastro</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1375,6 +1377,190 @@
                 </table>
             </div>
             <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alterar Cliente -->
+<div class="modal fade" id="modal-edit_cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Alteração de Clientes </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="codigo">Código do Cliente</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="codigo" name="cliente_codigo" readonly>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label for="codigo">&nbsp;</label>
+                            <div class="form-check">
+                                <input class="form-check-input" id="tipo_f" type="radio" name="cliente_tipo" value="F" required
+                                    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <label class="form-check-label" for="tipo_f">Físico</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label for="codigo">&nbsp;</label>
+                            <div class="form-check">
+                                <input class="form-check-input" id="tipo_j" type="radio" name="cliente_tipo" value="J" checked
+                                    required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <label class="form-check-label" for="tipo_j">Jurídico</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">&nbsp;</div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label for="codigo">&nbsp;</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cliente_ativo" id="ativo" value="S">
+                                <label class="form-check-label" for="ativo">Ativo</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label for="codigo">&nbsp;</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cliente_ativo" id="inativo" value="N">
+                                <label class="form-check-label" for="inativo">Inativo</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="doc">Documento <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="doc" name="cliente_doc" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="nome" name="cliente_nome" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="apelido">Apelido</label>
+                            <input type="text" class="form-control" id="apelido" name="cliente_apelido" value=""
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="telefone" name="cliente_telefone" value="" required
+                                data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="email">E-Mail <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="email" class="form-control" id="email" name="cliente_email" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="rg">RG</label>
+                            <input type="text" class="form-control" id="rg" name="cliente_rg" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="cep" name="cliente_cep" value=""
+                                onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"'
+                                data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="logradouro">Logradouro <span
+                                    class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="logradouro" name="cliente_endereco" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="numero">Número <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="numero" name="cliente_numero" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="complemento">Complemento</label>
+                            <input type="text" class="form-control" id="complemento" name="cliente_complemento" value=""
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="bairro" name="cliente_bairro" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label for="cidade">Cidade <span class="text-danger font-weight-bold">*</span></label>
+                            <input type="text" class="form-control" id="cidade" name="cliente_cidade" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
+                            <select id="estado" name="cliente_estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <option value="">Selecione</option>
+                                <?php foreach ($estados as $sigla => $nome): ?>
+                                    <option value="<?= $sigla ?>"><?= $nome ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-5" hidden>
+                        <div class="form-group">
+                            <label for="cidade">Código IBGE</label>
+                            <input type="text" class="form-control" id="cod_cidade_ibge" name="cliente_codibge" value="" required
+                                <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary" id="editClie_btn">Salvar</button>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>

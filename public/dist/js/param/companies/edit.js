@@ -1,0 +1,53 @@
+import { api_get_id } from "../../helpers/api/get_id.js";
+import { api_put } from "../../helpers/api/put.js";
+
+$(function () {
+  api_get_id('/empresa/', $("#id").val()).then(response => {
+    if(response.ativo == 'S') {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+    } else {
+      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+    }
+    $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true);
+    $("input[name=razao_social]").val(response.razao_social);
+    $("input[name=nome_fantasia]").val(response.nome_fantasia);
+    $('input[name="cnpj"]').val(response.cnpj);
+    $('input[name="inscricao"]').val(response.inscricao);
+    $('input[name="situacao"]').val(response.situacao);
+    $('input[name="data_cadastro"]').val(response.data_cadastro);
+    $('input[name="endereco"]').val(response.endereco);
+    $('input[name="numero"]').val(response.numero);
+    $('input[name="complemento"]').val(response.complemento);
+    $('input[name="bairro"]').val(response.bairro);
+    $('input[name="cep"]').val(response.cep);
+    $('input[name="cidade"]').val(response.cidade);
+    $('input[name="estado"]').val(response.estado);
+    $('input[name="pais"]').val(response.pais);
+    $('input[name="telefone"]').val(response.telefone);
+    $('input[name="email"]').val(response.email);
+  })
+  $('form').on('submit', function(e){
+    e.preventDefault();
+    var form = $(this)[0];
+    var body = JSON.stringify({
+        razao_social: $('input[name="razao_social"]').val(),
+        nome_fantasia:$('input[name="nome_fantasia"]').val(),
+        cnpj:$('input[name="cnpj"]').val(),
+        inscricao:$('input[name="inscricao"]').val(),
+        situacao:$('input[name="situacao"]').val(),
+        data_cadastro:$('input[name="data_cadastro"]').val(),
+        endereco:$('input[name="endereco"]').val(),
+        numero:$('input[name="numero"]').val(),
+        complemento:$('input[name="complemento"]').val(),
+        bairrocep:$('input[name="nome"]').val(),
+        cidadeestado:$('input[name="nome"]').val(),
+        paistelefone:$('input[name="nome"]').val(),
+        email:$('input[name="nome"]').val(),
+        ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
+    });
+    api_put('/empresa/', $("#id").val(), body).then(response => {
+      toastr["success"]("Empresa #"+$("#id").val()+" editada.", "Sucesso");
+      window.history.back();
+    });
+  });
+});

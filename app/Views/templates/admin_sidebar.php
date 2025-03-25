@@ -53,7 +53,8 @@
 				$controller == "\App\Controllers\General\Collaborators" ||
 				$controller == "\App\Controllers\General\Providers" ||
 				$controller == "\App\Controllers\General\Tax_class" ||
-				$controller == "\App\Controllers\General\Groups"
+				$controller == "\App\Controllers\General\Groups" ||
+				$controller == "\App\Controllers\General\Devices"
 			)
 				$menu_open = true;
 			?>
@@ -79,9 +80,9 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
-							<i class="fa fa-clipboard nav-icon"></i>
-							<p>Tipos de Pedido</p>
+						<a href="<?= base_url('general/devices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Devices") ? 'active' : '' ?>">
+							<i class="fas fa-mobile-alt nav-icon"></i>
+							<p>Dispositivos</p>
 						</a>
 					</li>
 					<li class="nav-item <?= ($controller == "\App\Controllers\General\Status") ? 'menu-open' : '' ?>">
@@ -91,18 +92,35 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
+							<i class="fa fa-clipboard nav-icon"></i>
+							<p>Tipos de Pedido</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
 							<i class="fas fa-user-friends nav-icon"></i>
 							<p>Grupos de Usuário</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Classificação Fiscal</p>
+						<a href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_Brands") ? 'active' : '' ?>">
+							<i class="fas fa-car-alt nav-icon"></i>
+							<p>Marca de Veículos</p>
 						</a>
 					</li>
-
+					<li class="nav-item">
+						<a href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_Models") ? 'active' : '' ?>">
+							<i class="fas fa-car-side nav-icon"></i>
+							<p>Modelo de Veículos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
+							<i class="fas fa-car nav-icon"></i>
+							<p>Veículos</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -206,6 +224,31 @@
 						<a href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
 							<i class="fas fa-ruler-combined nav-icon"></i>
 							<p>Unidade de Medida</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<?php
+			$menu_open = false;
+			if (
+				$controller == "\App\Controllers\General\Tax_class"
+			)
+				$menu_open = true;
+			?>
+			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+					<i class="fas fa-balance-scale nav-icon"></i>
+					<p>
+						Tributações
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Classificação Fiscal</p>
 						</a>
 					</li>
 				</ul>
