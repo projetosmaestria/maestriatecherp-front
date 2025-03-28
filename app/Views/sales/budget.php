@@ -349,7 +349,7 @@
                                             <label for="tabela">Tabela de Preços</label>
 
                                             <div class="row">
-                                                <div class="col-sm-2" hidden>
+                                                <div class="col-sm-2" >
                                                     <div class="input-group">
                                                         <input type="text" id="tabela_id" name="tabela_id" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
                                                         <div id="tabela_spin" class="input-group-append" style="display:none">
@@ -730,7 +730,7 @@
                                                                 <div class="form-group has-error">
                                                                     <label for="frete">Modalidade do frete</label>
                                                                     <select class="form-control" id="frete">
-                                                                        <option value="S" <?= isset($venda) ? ($venda->frete == 'S' ? 'selected' : '') : '' ?>>Sem frete</option>
+                                                                        <option value="S" <?= isset($venda) ? ($venda->frete == 'S' ? 'selected' : '') : 'selected' ?>>Sem frete</option>
                                                                         <option value="C" <?= isset($venda) ? ($venda->frete == 'C' ? 'selected' : '') : '' ?>>Por conta do Emitente (C.I.F.)</option>
                                                                         <option value="F" <?= isset($venda) ? ($venda->frete == 'F' ? 'selected' : '') : '' ?>>Por conta do destinatário (F.O.B.)</option>
                                                                         <option value="T" <?= isset($venda) ? ($venda->frete == 'T' ? 'selected' : '') : '' ?>>Por conta de terceiros</option>

@@ -50,7 +50,6 @@
 			if (
 				$controller == "\App\Controllers\General\Order_types" ||
 				$controller == "\App\Controllers\General\User_groups" ||
-				$controller == "\App\Controllers\General\Collaborators" ||
 				$controller == "\App\Controllers\General\Providers" ||
 				$controller == "\App\Controllers\General\Tax_class" ||
 				$controller == "\App\Controllers\General\Groups" ||
@@ -71,12 +70,6 @@
 						<a href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
 							<i class="fas fa-id-card-alt nav-icon"></i>
 							<p>Fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -393,7 +386,10 @@
 		//PARAMETROS
 		if (session()->get('modulo') == 11) {
 			$menu_open = false;
-			if ($controller == "\App\Controllers\Param\Companies")
+			if (
+				$controller == "\App\Controllers\General\Collaborators" ||
+				$controller == "\App\Controllers\Param\Companies"
+			)
 				$menu_open = true;
 		?>
 			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
@@ -405,6 +401,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
 							<i class="fas fa-building nav-icon"></i>

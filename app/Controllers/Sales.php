@@ -107,7 +107,8 @@ class Sales extends BaseController
     {
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
         $this->scripts[] = '/plugins/toastr/toastr.min.js';
-        $this->scripts_m[] = '/dist/js/api_config.js'; 
+        $this->scripts_m[] = '/dist/js/api_config.js';
+        $this->context['estados'] = get_uf();
         if (session()->get('mobile') == 'mobile')
             $this->scripts_m[] = '/dist/js/pages/sales_new.js';
         else

@@ -488,7 +488,6 @@ $(function () {
   function carregarTiposVeiculo() {
     api_get("/tipo_veiculos/")
       .then((response) => {
-        console.log(response);
         const $select = $("#tipo_veiculo");
         $select.empty();
 
