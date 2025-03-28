@@ -221,22 +221,4 @@ $(document).ready(function () {
 
   $(".content-wrapper").append(datatable_html_status(true));
 
-  $(document).ready(function () {
-    $("#datatable-list-sales").html(datatable_html_sales());
-    let dataTable = datatable_sales(); // Agora usando essa instância corretamente
-    filters(dataTable, "/pedido/");
-
-    $("#datatable-list-sales tbody").on("click", "tr td:nth-child(5)", function () {
-      let codigo = $(this).closest("tr").find("td:nth-child(2)").text().trim();
-      Box(codigo);
-    });
-
-    BoxStart();
-    $("#box_tabela").on("change", () => {
-      BoxTabelas();
-    });
-
-    $(".content-wrapper").append(datatable_html_status(true));
-
-  });
 });

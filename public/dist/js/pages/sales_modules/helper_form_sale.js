@@ -264,7 +264,7 @@ function getTabPrecoProduto() {
 }
 
 function SetTabPrecoProduto(data){
-    $("#m_tabela").val(data[0].innerText);
+    $("#tabela_m").text(data[0].innerText + " / " + data[1].innerText);
     $("#tabela_ref").text(data[0].innerText + " / " + data[1].innerText);
     $("#modal-tabela_precos").modal( "hide" );
 }
@@ -343,7 +343,7 @@ function getTabPreco() {
     
     $('#datatable-tabela_precos tbody').on('click', 'tr', function () {
         $("#tabela_id").val(this.childNodes[0].innerText);
-        $("#tabela").text(this.childNodes[1].innerText);
+        $("#tabela").text(this.childNodes[0].innerText + " / " + this.childNodes[1].innerText);
         $( "#modal-tabela_precos" ).modal( "hide" );
         
         SetTabPrecoProduto(this.childNodes)
@@ -444,6 +444,7 @@ function getProdutos() {
                 offset: data.start, 
                 limit: data.length, 
                 texto: data.search.value,
+                tabela: $('#m_tabela').val(),
                 ativo: 'S'
             };
 

@@ -184,7 +184,7 @@ function GetClienteId() {
 
           if (!tabOk && response.tabelas.length > 0) {
             $("#tabela_id").val(response.tabelas[0].codigo);
-            $("#tabela").text(response.tabelas[0].descricao);
+            $("#tabela").text(response.tabelas[0].codigo + " / " + response.tabelas[0].descricao);
           }
         } else {
           // Carrega tabela padrão
@@ -192,7 +192,7 @@ function GetClienteId() {
             tabelas_id.push(tabelas.data[0].codigo);
 
             $("#tabela_id").val(tabelas.data[0].codigo);
-            $("#tabela").text(tabelas.data[0].descricao);
+            $("#tabela").text(tabelas.data[0].codigo + " / " + tabelas.data[0].descricao);
           });
         }
         ClienteProdutoTabPreco(tabelas_id);
@@ -562,10 +562,11 @@ function GetTabelaPrecoId() {
   $("#tabela_spin").show();
   api_get("/tabela_precos/" + $("#tabela_id").val(), params).then(
     (response) => {
+      console.log(response);
       $("#tabela_spin").hide();
 
       if (response != null) {
-        $("#tabela").text(response.descricao);
+        $("#tabela").text(response.codigo + " / " + response.descricao);
         $("#tabela_p").text("");
       } else {
         $("#tabela_id").val("");
@@ -1087,7 +1088,7 @@ async function Salvar(situacao = "EA") {
       desconto: desc_qtd,
       unitario: prod_preco[i].innerText.replace(".", "").replace(",", "."),
       total_liq: prod_total[i].innerText.replace(".", "").replace(",", "."),
-
+      tabela_preco: $('#tabela_id').val(),
       grade: 0,
       padronizado: 0,
       complemento: "",
