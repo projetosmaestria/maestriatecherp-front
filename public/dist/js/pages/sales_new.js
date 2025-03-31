@@ -375,7 +375,6 @@ function GetSetorEstoqueId() {
       }
     })
     .catch((error) => {
-      console.error("Erro ao buscar setor:", error);
       $("#setor_spin").hide();
     });
 }
@@ -562,7 +561,6 @@ function GetTabelaPrecoId() {
   $("#tabela_spin").show();
   api_get("/tabela_precos/" + $("#tabela_id").val(), params).then(
     (response) => {
-      console.log(response);
       $("#tabela_spin").hide();
 
       if (response != null) {
@@ -996,7 +994,6 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
       servicos: [],
       parcelas: [],
     };
-    console.log(pedido);
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined)
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
@@ -1037,7 +1034,6 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
           location.href = "/general/sales";
         }, 500);
       } else {
-        console.log(result);
         alert(
           "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte"
         );
@@ -1259,7 +1255,7 @@ async function Salvar(situacao = "EA") {
       intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
 
       // FRETE
-      frete: $("#frete").val(),
+      frete: $("#frete").val() || 'S',
       transportadora_id: $("#transportadora_id").val(),
       quantidade: $("#quantidade").val(),
       quantidade_fiscal: $("#quantidade_fiscal").val(),
@@ -1373,7 +1369,6 @@ async function Salvar(situacao = "EA") {
       servicos,
       parcelas,
     };
-    console.log(pedido);
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined)
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
@@ -1408,7 +1403,6 @@ async function Salvar(situacao = "EA") {
       //window.history.back();
       location.href = "/general/sales";
     } else {
-      console.log(result);
       alert("Erro");
     }
   }
@@ -1497,12 +1491,10 @@ function SalvarNC() {
           location.href = "/general/sales/work_order";
         })
         .catch((error) => {
-          console.error("Erro na requisição:", error);
           toastr["error"]("Erro na comunicação com a API.");
         });
     })
     .catch((error) => {
-      console.error("Erro ao buscar clientes:", error);
       toastr["error"]("Erro ao verificar documento.");
     });
 }
@@ -1526,7 +1518,6 @@ function SalvarPC() {
 
   api_post("/prod_clie/", JSON.stringify(body))
     .then((response) => {
-      console.log("Resposta da API:", response);
       toastr["success"](
         "Produto do Cliente #" + $("#id").val() + " salvo.",
         "Sucesso"
@@ -1537,7 +1528,6 @@ function SalvarPC() {
       // location.href = "/general/sales/work_order";
     })
     .catch((error) => {
-      console.error("Erro na requisição:", error);
       toastr["error"]("Erro na comunicação com a API.");
     });
 }
@@ -1599,7 +1589,6 @@ async function EnviarDetalhesCliente() {
                 email: result.value,
               })
             ).then((response) => {
-              console.log("response", response);
               if (response.status) {
                 Swal.fire({
                   title: "E-mail enviado com sucesso",
@@ -1650,10 +1639,7 @@ async function BuscarFotos() {
 
     let fotos = JSON.parse(response.caminho_fotos);
 
-    console.log("Fotos recebidas:", fotos);
-
     if (!Array.isArray(fotos)) {
-      console.error("caminho_fotos não é um array válido", fotos);
       $("#caminho_fotos").html("<p>Erro: dados de fotos inválidos.</p>");
       return;
     }
@@ -1679,7 +1665,6 @@ async function BuscarFotos() {
           </div>`;
         grid.append(imgElement);
       } else {
-        console.error("Erro ao buscar a imagem:", fotoData.message);
         grid.append(`<p>Erro ao carregar a imagem ${fotoData.file_name}.</p>`);
       }
     }
@@ -1697,7 +1682,6 @@ async function BuscarFotos() {
     });
 
   } catch (error) {
-    console.error("Erro ao buscar fotos:", error);
     $("#caminho_fotos").html("<p>Erro ao carregar as fotos.</p>");
   }
 }
@@ -1736,7 +1720,6 @@ function SalvarEditClie() {
       $("#modal-edit_cliente").modal("hide");
     })
     .catch((error) => {
-      console.error("Erro na requisição:", error);
       toastr["danger"]("Erro na comunicação com a API.");
     });
 }
@@ -1780,7 +1763,6 @@ function EdicaoCliente(clienteId) {
             : ""
         );
       } else {
-        console.error("Erro: API retornou sucesso como falso.", response);
         alert("Erro ao carregar os dados do cliente.");
       }
     })
