@@ -208,7 +208,7 @@ function get_html_list() {
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
-            '<tbody></tbody>'+
+            '<tbody style="cursor: pointer;"></tbody>'+
       '</table>';
 }
 
@@ -235,7 +235,7 @@ function get_html_modal() {
                         '<th>Ativo</th>'+
                   '</tr>'+
                 '</thead>'+
-                '<tbody></tbody>'+
+                '<tbody style="cursor: pointer;"></tbody>'+
               '</table>'+
             '</div>'+
             '<div class="modal-footer">'+

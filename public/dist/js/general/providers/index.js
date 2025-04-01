@@ -6,8 +6,9 @@ import { BoxShow, BoxStart, ConverteData } from "../../helpers/box.js"
 var dataTable;
 
 function Box(id){
+    console.log(id);
     api_get('/fornecedor/'+id, {}).then(response => {
-        
+        console.log(response);
         $('#box_codigo').text(response.codigo)
         $('#box_razao_social').text(response.razao_social)
         $('#box_nome_fantasia').text(response.nome_fantasia)
@@ -39,9 +40,10 @@ $(document).ready(function() {
     dataTable = datatable();
     filters(dataTable, '/fornecedor/');
     
-    $("#datatable tbody").on('click', 'tr', e=>{
-        Box(e.currentTarget.children[1].innerText)
-    })
+    $("#datatable tbody").on("click", "tr td:nth-child(4)", function () {
+        let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
+        Box(codigo);
+    });
     
     BoxStart()
 });
