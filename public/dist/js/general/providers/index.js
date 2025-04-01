@@ -6,9 +6,7 @@ import { BoxShow, BoxStart, ConverteData } from "../../helpers/box.js"
 var dataTable;
 
 function Box(id){
-    console.log(id);
     api_get('/fornecedor/'+id, {}).then(response => {
-        console.log(response);
         $('#box_codigo').text(response.codigo)
         $('#box_razao_social').text(response.razao_social)
         $('#box_nome_fantasia').text(response.nome_fantasia)
