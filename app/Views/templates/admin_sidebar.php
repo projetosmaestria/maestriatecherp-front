@@ -53,7 +53,8 @@
 				$controller == "\App\Controllers\General\Providers" ||
 				$controller == "\App\Controllers\General\Tax_class" ||
 				$controller == "\App\Controllers\General\Groups" ||
-				$controller == "\App\Controllers\General\Devices"
+				$controller == "\App\Controllers\General\Devices" ||
+				$controller == "\App\Controllers\General\Drivers"
 			)
 				$menu_open = true;
 			?>
@@ -112,6 +113,12 @@
 						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
 							<i class="fas fa-car nav-icon"></i>
 							<p>Veículos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Motoristas</p>
 						</a>
 					</li>
 				</ul>

@@ -16,8 +16,9 @@ function get_params_modal(id) {
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
-                  // { "responsivePriority": 3, "targets": 2 },
-                  // { "responsivePriority": 4, "targets": 3 }
+                  { "responsivePriority": 3, "targets": 2 },
+                  { "responsivePriority": 4, "targets": 3 },
+                  { "responsivePriority": 5, "targets": 4 },
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -29,18 +30,22 @@ function get_params_modal(id) {
                   if(data.order[0].column == 1)
                         column_to_order = "codigo";
                   if(data.order[0].column == 2)
+                        column_to_order = "filial";
+                  if(data.order[0].column == 3)
                         column_to_order = "nome";
-                  // if(data.order[0].column == 3)
-                  //       column_to_order = "ativo";
-                  // if(data.order[0].column == 4)
-                  //       column_to_order = "data_cadastro";
+                  if(data.order[0].column == 4)
+                        column_to_order = "ativo";
+                  if(data.order[0].column == 5)
+                        column_to_order = "data_cadastro";
 
                   var params_get = { 
-                        vendedor: $('#vendedor_id').val(),
                         offset: data.start, 
                         limit: data.length, 
-                        //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value
+                        ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                        texto : $("input[name=qtxt]").val(), 
+                        ativo : $("select[name=ativo]").val(), 
+                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
+                        data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   }
 
                   api_get('/setor/', params_get).then(response => {
@@ -48,9 +53,11 @@ function get_params_modal(id) {
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
+                              obj.push(value.codigo);
+                              obj.push((value.filial) ? value.filial.nome_fantasia : '');
                               obj.push(value.nome);
-                              // obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              // obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                              obj.push((value.ativo == "S") ? "Sim" : "Não");
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -120,7 +127,7 @@ function get_params_list() {
                   if(data.order[0].column == 1)
                         column_to_order = "codigo";
                   if(data.order[0].column == 2)
-                        column_to_order = "empresa.nome_fantasia";
+                        column_to_order = "filial";
                   if(data.order[0].column == 3)
                         column_to_order = "nome";
                   if(data.order[0].column == 4)
@@ -139,13 +146,14 @@ function get_params_list() {
                   }
 
                   api_get('/setor/', params_get).then(response => {
+                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.codigo);
-                              obj.push((value.empresa) ? value.empresa.nome_fantasia : '');
+                              obj.push((value.filial) ? value.filial.nome_fantasia : '');
                               obj.push(value.nome);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");

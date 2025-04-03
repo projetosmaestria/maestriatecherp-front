@@ -26,6 +26,7 @@ $(document).ready(function() {
 
         $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
         $('input[type="text"][name="cnpj"]').inputmask("99.999.999/9999-99");
+        $('input[type="text"][name="cpf"]').inputmask("999.999.999-99");
         $('input[type="text"][name="placa"]').inputmask("AAA-99B9");
 
         $('input[type="radio"][name="tipo"]').change(function(e) {

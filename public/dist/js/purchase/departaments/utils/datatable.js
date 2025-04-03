@@ -17,7 +17,8 @@ function get_params_modal() {
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
-                  { "responsivePriority": 4, "targets": 3 }
+                  { "responsivePriority": 4, "targets": 3 },
+                  { "responsivePriority": 5, "targets": 4 }
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -31,6 +32,8 @@ function get_params_modal() {
                         column_to_order = "ativo";
                   if(data.order[0].column == 3)
                         column_to_order = "data_cadastro";
+                  if(data.order[0].column == 4)
+                        column_to_order = "cor";
 
                   var params_get = { 
                         offset: data.start, 
@@ -47,6 +50,8 @@ function get_params_modal() {
                               obj.push(value.codigo);
                               obj.push(value.descricao);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
+                              let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + value.cor + '; border: 1px solid #000;"></div>';
+                              obj.push(colorBox);
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                               objs.push(obj);
                         });
@@ -83,6 +88,7 @@ function get_params_list() {
                   { "responsivePriority": 3, "targets": 2 },
                   { "responsivePriority": 4, "targets": 3 },
                   { "responsivePriority": 5, "targets": 4 },
+                  { "responsivePriority": 6, "targets": 5 },
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -121,6 +127,8 @@ function get_params_list() {
                         column_to_order = "ativo";
                   if(data.order[0].column == 4)
                         column_to_order = "data_cadastro";
+                  if(data.order[0].column == 5)
+                        column_to_order = "cor";
                   
                   var params_get = { 
                         offset: data.start, 
@@ -140,8 +148,10 @@ function get_params_list() {
                               obj.push(value.codigo);
                               obj.push(value.codigo);
                               obj.push(value.descricao);
+                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");  
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                              let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + value.cor + '; border: 1px solid #000;"></div>';
+                              obj.push(colorBox);                            
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/purchase/departaments/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
@@ -174,8 +184,9 @@ function get_html_list() {
                         '<th></th>'+
                         '<th>Cód.</th>'+
                         '<th>Descrição</th>'+
-                        '<th>Ativo</th>'+
                         '<th>Data de Cadastro</th>'+
+                        '<th>Ativo</th>'+
+                        '<th>Cor</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
@@ -198,9 +209,10 @@ function get_html_modal() {
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
-                        '<th>Descricação</th>'+
-                        '<th>Ativo</th>'+
+                        '<th>Descricação</th>'+                        
                         '<th>Data de Cadastro</th>'+
+                        '<th>Ativo</th>'+
+                        '<th>Cor</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+

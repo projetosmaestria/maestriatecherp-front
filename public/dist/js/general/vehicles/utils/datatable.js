@@ -44,6 +44,7 @@ function get_params_modal() {
                   };
 
                   api_get('/veiculos/', params_get).then(response => {
+                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -53,7 +54,7 @@ function get_params_modal() {
                               obj.push(value.marca.descricao + ' / ' + value.modelo.descricao);
                               obj.push(value.frota);
                               obj.push(value.ano)
-                              obj.push(value.cliente);
+                              obj.push(value.cliente.codigo + ' / ' + value.cliente.nome);
                               objs.push(obj);
                         });
                         var json_data = {
@@ -228,7 +229,7 @@ function get_html_modal() {
       '</div>';
 }
 
-function datatable_html_vehicles(is_modal = false) {
+function datatable_html(is_modal = false) {
       /* gerando html para listagem em tela */
       if(is_modal == false) {
             var html = get_html_list();
@@ -241,18 +242,18 @@ function datatable_html_vehicles(is_modal = false) {
 }
 
 
-function datatable_vehicles(is_modal = false) {
-
+function datatable(is_modal = false, id = "#datatable") {
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
             var params = get_params_list();
       } 
       /* gerando parâmetros para listagem em modal */
       else {
-            var params = get_params_modal();
+            var params = get_params_modal(id);
       }
 
-      return $("#datatable-vehicles").DataTable(params);
+      return $(id).DataTable(params);
 };
 
-export { datatable_html_vehicles, datatable_vehicles };
+
+export { datatable_html, datatable };

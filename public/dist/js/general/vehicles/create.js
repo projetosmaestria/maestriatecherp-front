@@ -16,7 +16,6 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
 
-    // Converte a cor hexadecimal para decimal no formato Delphi
     let hexColor = $("input[name=colorBox]").val().toUpperCase();
     let decimalColor = 0;
 

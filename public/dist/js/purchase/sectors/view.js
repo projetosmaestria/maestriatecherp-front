@@ -26,8 +26,8 @@ $(function () {
       $('input[name="considerar_necessidade_compra"]').bootstrapSwitch('state', false);
       $('input[name="considerar_necessidade_compra"]').bootstrapSwitch('disabled', true);
     }
-    $("input[name=filial_id]").val(response.filial);
-    $("input[name=filial]").val(response.filial + " - " + response.empresa.razao_social);
+    $("input[name=filial_id]").val(response.filial.codigo);
+    $("input[name=filial]").val(response.filial.codigo + " - " + response.filial.nome_fantasia);
     $("input[name=descricao]").val(response.nome);
   })
 });

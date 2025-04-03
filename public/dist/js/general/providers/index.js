@@ -38,7 +38,7 @@ $(document).ready(function() {
     dataTable = datatable();
     filters(dataTable, '/fornecedor/');
     
-    $("#datatable tbody").on("click", "tr td:nth-child(4)", function () {
+    $("#datatable tbody").on("click", "tr td:nth-child(3)", function () {
         let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
         Box(codigo);
     });

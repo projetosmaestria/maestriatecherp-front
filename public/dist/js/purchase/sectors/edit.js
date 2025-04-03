@@ -4,6 +4,7 @@ import { api_put } from "../../helpers/api/put.js";
 
 $(function () {
   api_get_id('/setor/', $("#id").val()).then(response => {
+    console.log(response);
     if(response.ativo == 'S') {
       $('input[name="ativo"]').bootstrapSwitch('state', true);
     } else {
@@ -24,8 +25,8 @@ $(function () {
     } else {
       $('input[name="considerar_necessidade_compra"]').bootstrapSwitch('state', false);
     }
-    $("input[name=filial_id]").val(response.filial);
-    $("input[name=filial]").val(response.filial + " - " + response.empresa.razao_social);
+    $("input[name=filial_id]").val(response.filial.codigo);
+    $("input[name=filial]").val(response.filial.codigo + " / " + response.filial.nome_fantasia);
     $("input[name=descricao]").val(response.nome);
   })
 
