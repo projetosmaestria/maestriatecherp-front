@@ -20,11 +20,7 @@ $(function () {
       data_cadastro: $('input[name="data_cadastro"]').val(),
     });
     
-    api_post("/motoristas/", body).then((response) => {
-      toastr["success"](
-        "Motorista #" + response.id + " criado.",
-        "Sucesso"
-      );
+    api_post("/motorista/", body).then((response) => {
       
       if ($("#datatable-veiculos tr").length > 0) {
         var veiculos = [];
@@ -43,17 +39,20 @@ $(function () {
             "Veículos associados ao motorista com sucesso.",
             "Sucesso"
           );
-          window.history.back();
         }).catch(error => {
           toastr["error"](
             "Erro ao associar veículos: " + error.message,
             "Erro"
           );
-          window.history.back();
         });
       } else {
-        window.history.back();
+        
       }
+      toastr["success"](
+        "Motorista #" + response.id + " criado.",
+        "Sucesso"
+      );
+      window.history.back();
     }).catch(error => {
       toastr["error"](
         "Erro ao criar motorista: " + error.message,

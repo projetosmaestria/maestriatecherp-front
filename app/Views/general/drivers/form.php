@@ -79,8 +79,8 @@
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label for="data_cadastro">Data de Cadastro <span class="text-danger font-weight-bold">*</span></label>
-                    <input type="date" class="form-control" name="data_cadastro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    <label for="data_cadastro">Data de Cadastro</label>
+                    <input type="date" class="form-control" name="data_cadastro" value="<?= (isset($venda)) ? $venda->data_cadastro : date('Y-m-d') ?>" required <?= ($method == "view") ? 'disabled' : '' ?> readonly>
                   </div>
                 </div>
               </div>

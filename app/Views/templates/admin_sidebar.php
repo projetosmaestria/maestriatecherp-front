@@ -82,7 +82,7 @@
 					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('general/device_model/') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Device_model") ? 'active' : '' ?>">
-							<i class="fas fa-mobile-alt nav-icon"></i>
+							<i class="fas fa-mobile nav-icon"></i>
 							<p>Modelo de Dispositivos</p>
 						</a>
 					</li>
