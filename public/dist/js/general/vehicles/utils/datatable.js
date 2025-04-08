@@ -126,7 +126,7 @@ function get_params_list() {
                         column_to_order = "codigo";
                   if(data.order[0].column == 2)
                         column_to_order = "placa";
-                  if(data.order[0].column == 4)
+                  if(data.order[0].column == 3)
                         column_to_order = "veiculo";
                   if(data.order[0].column == 4)
                         column_to_order = "frota";
@@ -143,6 +143,7 @@ function get_params_list() {
                   };
 
                   api_get('/veiculos/', params_get).then(response => {
+                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -179,7 +180,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable-vehicles" class="table table-striped">'+
+      return '<table id="datatable" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -207,7 +208,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable-vehicles" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+

@@ -470,10 +470,11 @@ $(function () {
     $("#modelo_spin").show();
     api_get("/device/" + $("#dispositivos_id").val()).then(
       (response) => {
+        console.log(response);
         $("#dispositivos_spin").hide();
 
         if (response != null) {
-          $("#dispositivos").text(response.codigo + " / " + response.descricao);
+          $("#dispositivos").text(response.id + " / " + response.descricao);
           $("#dispositivos_p").text("");
         } else {
           $("#dispositivos_id").val("");

@@ -36,7 +36,7 @@ class Vehicles_Models extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Marca de Veículos",
+            'pagetitle' => "Modelo de Veículos",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,

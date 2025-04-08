@@ -16,6 +16,7 @@ function get_params_modal() {
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
+                  { "responsivePriority": 3, "targets": 2 },
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -25,6 +26,8 @@ function get_params_modal() {
                         column_to_order = "codigo";
                   if(data.order[0].column == 1)
                         column_to_order = "descricao";
+                  if(data.order[0].column == 2)
+                        column_to_order = "marca";
 
                   var params_get = { 
                         offset: data.start, 
@@ -40,6 +43,7 @@ function get_params_modal() {
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.descricao);
+                              obj.push(value.marca.descricao);
                               objs.push(obj);
                         });
                         var json_data = {
@@ -72,6 +76,7 @@ function get_params_list() {
                   { "responsivePriority": 1, "targets": 0, 'checkboxes': {'selectRow': true}, 'orderable': false },
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
+                  { "responsivePriority": 4, "targets": 3 },
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -106,6 +111,8 @@ function get_params_list() {
                         column_to_order = "codigo";
                   if(data.order[0].column == 2)
                         column_to_order = "descricao";
+                  if(data.order[0].column == 3)
+                        column_to_order = "marca";
                   
                   var params_get = { 
                         offset: data.start, 
@@ -122,6 +129,7 @@ function get_params_list() {
                               obj.push(value.codigo);
                               obj.push(value.codigo);
                               obj.push(value.descricao);
+                              obj.push(value.marca.descricao);
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/general/vehicles_models/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
@@ -153,6 +161,7 @@ function get_html_list() {
                         '<th></th>'+
                         '<th>Cód.</th>'+
                         '<th>Descrição</th>'+
+                        '<th>Marca</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
@@ -176,6 +185,7 @@ function get_html_modal() {
                   '<tr>'+
                         '<th>Cód.</th>'+
                         '<th>Descrição</th>'+
+                        '<th>Marca</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+

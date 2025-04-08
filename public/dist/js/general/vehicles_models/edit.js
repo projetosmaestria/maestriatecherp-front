@@ -7,6 +7,7 @@ $(function () {
   api_get_id('/modelo_veic/', $("#id").val()).then(response => {
     $("input[name=descricao]").val(response.descricao);
     $("input[name=marca_id]").val(response.marca);
+    $("input[name=marca]").text(response.marca.codigo + " / " + response.marca.descricao );
     $('#marca').text(response.marca.codigo + " / " + response.marca.descricao);
   })
   $('form').on('submit', function(e){
