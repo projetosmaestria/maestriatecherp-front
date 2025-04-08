@@ -21,34 +21,39 @@ function findLocation(cep){
 }
 
 $(document).ready(function() {
-    try{
-        $('[data-mask]').inputmask();
+    try {
+        // Inicializa máscaras genéricas (exceto o campo 'doc', que será tratado separadamente)
+        $('[data-mask]').not('[name="doc"]').inputmask();
+        
+        // Máscaras fixas para campos específicos
+        $('input[name="cnpj"]').inputmask("99.999.999/9999-99");
+        $('input[name="cpf"]').inputmask("999.999.999-99");
+        $('input[name="placa"]').inputmask("AAA-99B9");
 
-        $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
-        $('input[type="text"][name="cnpj"]').inputmask("99.999.999/9999-99");
-        $('input[type="text"][name="cpf"]').inputmask("999.999.999-99");
-        $('input[type="text"][name="placa"]').inputmask("AAA-99B9");
-
-        $('input[type="radio"][name="tipo"]').change(function(e) {
-            var value = $(this).val();
-            if (value == "F") {
-                $('input[type="text"][name="doc"]').inputmask("999.999.999-99");
-                $('label[for="doc"]').text("CPF");  // Alterando o label para CPF
+        // Função para aplicar a máscara conforme o tipo selecionado
+        function aplicarMascaraDoc() {
+            var tipoSelecionado = $('input[name="tipo"]:checked').val();
+            
+            if (tipoSelecionado === "F") {
+                $('input[name="doc"]').inputmask("999.999.999-99", { clearIncomplete: true });
+                $('label[for="doc"]').text("CPF");
             } else {
-                $('input[type="text"][name="doc"]').inputmask("99.999.999/9999-99");
-                $('label[for="doc"]').text("CNPJ");  // Alterando o label para CNPJ
+                $('input[name="doc"]').inputmask("99.999.999/9999-99", { clearIncomplete: true });
+                $('label[for="doc"]').text("CNPJ");
             }
-        });var initialValue = $('input[type="radio"][name="tipo"]:checked').val();
-        if (initialValue == "F") {
-            $('label[for="doc"]').text("CPF");
-        } else {
-            $('label[for="doc"]').text("CNPJ");
         }
 
+        // Aplica a máscara inicial baseada no radio button marcado
+        aplicarMascaraDoc();
+
+        // Configura o evento change para os radio buttons
+        $('input[name="tipo"]').change(aplicarMascaraDoc);
+
     } catch (e) {
-        console.error(e);
+        console.error("Erro ao aplicar máscaras:", e);
     }
 });
+
 
 function findCNPJ(cnpj){
     cnpj = cnpj.replaca('-', '');

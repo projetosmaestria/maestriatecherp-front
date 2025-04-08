@@ -49,7 +49,6 @@ function Carregar(editar = true){
         } else {
             $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
         }
-        $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true);
         $("input[name=nome]").val(response.nome);
         $("input[name=apelido]").val(response.apelido);
         $("input[name=doc]").val(response.doc);
@@ -64,6 +63,13 @@ function Carregar(editar = true){
         $('input[name="cidade"]').val(response.cidade);
         $('select[name="estado"]').val(response.estado);
         $('input[name="codibge"]').val(response.codigo_ibge);
+
+        $("input[name=tipo][value=" + response.tipo + "]").prop('checked', true).trigger('change');
+        if (response.tipo == "F") {
+            $("input[name=doc]").inputmask("999.999.999-99");
+        } else {
+            $("input[name=doc]").inputmask("99.999.999/9999-99");
+        }
         
         if (response.subregioes.length > 0)
         {
