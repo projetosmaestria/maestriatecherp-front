@@ -470,7 +470,6 @@ $(function () {
     $("#modelo_spin").show();
     api_get("/device/" + $("#dispositivos_id").val()).then(
       (response) => {
-        console.log(response);
         $("#dispositivos_spin").hide();
 
         if (response != null) {

@@ -795,6 +795,7 @@
                         <tr>
                             <th>Código</th>
                             <th>Descrição</th>
+                            <th>Marca</th>
                         </tr>
                     </thead>
                     <tbody>

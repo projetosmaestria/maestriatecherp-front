@@ -14,7 +14,7 @@ $(function () {
     var form = $(this)[0];
 
     var body = JSON.stringify({
-        cliente_d: $('input[name="cliente_id"]').val(),
+        cliente_id: $('input[name="cliente_id"]').val(),
         modelo_id: $('input[name="modelo_disp_id"]').val(),
         descricao: $('input[name="descricao"]').val(),
         imei: $('input[name="imei"]').val(),
@@ -25,7 +25,7 @@ $(function () {
     });
 
     api_post('/device/', body).then(response => {
-      toastr["success"]("Dispositivo #"+response.codigo+" criada.", "Sucesso");
+      toastr["success"]("Dispositivo #"+response.id+" criado.", "Sucesso");
       window.history.back();
     });
   });
