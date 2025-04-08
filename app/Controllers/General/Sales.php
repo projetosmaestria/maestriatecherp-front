@@ -103,7 +103,7 @@ class Sales extends BaseController
         //$this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
 
         if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
         else
             $this->scripts_m[] = '/dist/js/pages/sales_new.js';
 
@@ -113,6 +113,9 @@ class Sales extends BaseController
         $this->context['estados'] = get_uf();
         $this->context['baseURI'] = curl_opts()['baseURI'];
         
+        if (session()->get('mobile')) {
+            return view('general/sales/m_work_order', $this->context);
+        }
         return view('general/sales/work_order', $this->context);
     }
 

@@ -7,12 +7,10 @@ function GetClienteId(){
         $('#cliente_spin').hide()
         
         if(response != null){
-            let nome = response.apelido
-            if(response.apelido !=  response.nome){
-                nome = response.apelido + ' / ' +  response.nome
-            }
-            $('#cliente').text(nome);
-            $('#cliente_p').text('')
+
+            $('#cliente').text(response.codigo + " / " + response.nome);
+            $('#cliente_p').text('');
+            $('#pc_cliente').text(response.codigo + " / " + response.nome);
 
             // vendedor
             if(response.vendedor != null){
@@ -93,50 +91,69 @@ function GetClienteId(){
     })
 }
 
-function ListaClientes(){
-    var params_get = { 
-        // offset: data.start, 
-        // limit: data.length, 
-        // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+function ListaClientes(params = {}) {
+    const defaultParams = { 
         texto: $('#m_busca-clientes').val(),
         ativo: 'S'
     };
+    
+    const params_get = {...defaultParams, ...params};
 
     api_get('/cliente/', params_get).then(response => {
-        let html = ''
-        response.data.map(r=>{
-            html += '<li class="list-group-item">'
-            html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Nome:</b> <span>' + r.nome + '</span><br>'
-            if(r.razao_social != r.apelido){
-                html += '    <b>Apelido:</b> <span>' + r.apelido + '</span><br>'
-            }
-            html += '    <b>' + (r.tipo=='J'?'CNPJ':'CPF') + ':</b> <span>' + r.doc + '</span><br>'
-            html += '    <b>Data de Cadastro:</b> <span>' + r.data_cadastro.split('-').reverse().join('/') + '</span><br>'
-            html += '</li>'
-        })
-        $('#lista-clientes').html(html)
-    })
+        let html = '';
+        response.data.forEach(r => {
+            html += `
+            <li class="list-group-item d-flex justify-content-between align-items-start" >
+                <div class="ms-2 me-auto" data-id="${r.codigo}">
+                    <div class="fw-bold">${r.nome} <small class="text-muted">#${r.codigo}</small></div>
+                    <div class="cliente-info">
+                        <span class="badge bg-${r.tipo=='J'?'info':'primary'}">${r.tipo=='J'?'CNPJ':'CPF'}: ${r.doc}</span>
+                        ${r.razao_social != r.apelido ? `<div class="text-muted"><small>Apelido: ${r.apelido}</small></div>` : ''}
+                        <div class="text-muted"><small>Cadastro: ${r.data_cadastro.split('-').reverse().join('/')}</small></div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-warning btn-edit-cliente" 
+                        data-id="${r.codigo}"
+                        data-toggle="modal" 
+                        data-target="#modal-edit_cliente"
+                        title="Alterar Cliente">
+                    <i class="fas fa-edit"></i>
+                </button>
+            </li>`;
+        });
+        $('#lista-clientes').html(html);
+    }).catch(error => {
+        console.error('Erro ao carregar clientes:', error);
+    });
 }
 
 function GetClienteMobile() {
-    $("#modal-cliente").modal( "show" );
+    $("#modal-cliente").modal("show");
     
     ListaClientes();
 
-    $('#m_busca-clientes').on('keyup', ()=>{
-        ListaClientes();
+    $('#m_busca-clientes').off('keyup').on('keyup', function() {
+        ListaClientes({texto: $(this).val()});
     });
 
-    $('#lista-clientes').on('click', 'li', function () {
-        let lista = GetListSpan(this.childNodes)
+    $('#lista-clientes').off('click', 'div').on('click', 'div', function() {
+        const codigo = $(this).data('id');
+        const nome = $(this).find('.fw-bold').text().trim();
+        const doc = $(this).find('.badge').text();
         
-        $("#cliente_id").val(lista[0].innerText);
-        $("#cliente").text(lista[2].innerText + ' / ' + lista[1].innerText);
-        $( "#modal-cliente" ).modal( "hide" );
-
-        GetClienteId()
+        $("#cliente_id").val(codigo);
+        $("#cliente").text(`${nome} / ${doc}`);
+        $("#modal-cliente").modal("hide");
+        GetClienteId(codigo);
     });
 }
+
+function initClienteMobile() {
+    $(document).off('click', '.btn-open-clientes').on('click', '.btn-open-clientes', GetClienteMobile);
+}
+
+$(document).ready(function() {
+    initClienteMobile();
+});
 
 export { GetClienteMobile }

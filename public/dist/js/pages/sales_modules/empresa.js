@@ -15,7 +15,7 @@ async function GetEmpresaId(){
 
         if(response != null){
             $('#filial_id').val(response.codigo);
-            $('#filial').text(response.razao_social);
+            $('#filial').text(response.codigo + " / " + response.razao_social);
             $('#empresa_p').text('')
 
             SetEmpresaDecimal(response.codigo, response)
@@ -78,7 +78,7 @@ function GetEmpresaMobile() {
         let lista = GetListSpan(this.childNodes)
         
         $("#filial_id").val(lista[0].innerText);
-        $("#filial").text(lista[1].innerText);
+        $("#filial").text(lista[0].innerText + " / " + lista[1].innerText);
         $( "#modal-empresa" ).modal( "hide" );
         
         SetEmpresaDecimal(lista[0].innerText)

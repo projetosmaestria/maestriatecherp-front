@@ -2,9 +2,9 @@ import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 
 function GetTecnicoOsId(){
-    $('#tecnicoex_spin').show()
-    api_get('/colaborador/'+$('#tecnicoex_id').val(), { ativo: 'S' }).then(response => {
-        $('#tecnicoex_spin').hide()
+    $('#tecnicoos_spin').show()
+    api_get('/colaborador/'+$('#tecnicoos_id').val(), { ativo: 'S' }).then(response => {
+        $('#tecnicoos_spin').hide()
         
         if(response != null){
             $('#tecnicoos').text(response.codigo + " / " + response.nome);
@@ -23,7 +23,7 @@ function ListaTecnicoOs(){
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        texto: $('#m_busca-tecnicooses').val(),
+        texto: $('#m_busca-tecnicoos').val(),
         ativo: 'S'
     };
 
@@ -40,7 +40,7 @@ function ListaTecnicoOs(){
             html += '    <b>Tipo:</b> <span>' + r.tipo + '</span><br>'
             html += '</li>'
         })
-        $('#lista-tecnicooses').html(html)
+        $('#lista-tecnicoos').html(html)
     })
 
 }
@@ -50,11 +50,11 @@ function GetTecnicoOsMobile() {
 
     ListaTecnicoOs()
 
-    $('#m_busca-tecnicooses').on('keyup', ()=>{
+    $('#m_busca-tecnicoos').on('keyup', ()=>{
         Listatecnicoos();
     });
 
-    $('#lista-tecnicooses').on('click', 'li', function () {
+    $('#lista-tecnicoos').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)
         
         $("#tecnicoos_id").val(lista[0].innerText);

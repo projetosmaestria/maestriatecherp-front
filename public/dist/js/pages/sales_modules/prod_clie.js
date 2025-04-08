@@ -7,7 +7,7 @@ function GetProdClieId(){
         $('#prod_clie_spin').hide()
         
         if(response != null){
-            $('#prod_clie').text(response.codigo + " / " + response.nome);
+            $('#prod_clie').text(response.codigo + " / " + response.descricao);
             $('#prod_clie_p').text('')
         }else{
             $('#prod_clie_id').val('')
@@ -27,7 +27,7 @@ function Lista() {
         response.data.map(r=>{
             html += '<li class="list-group-item">'
             html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Desc.:</b> <span>' + r.tipo + '</span>'
+            html += '    <b>Desc.:</b> <span>' + r.descricao + '</span>'
             html += '</li>'
         })
         $('#lista-prod_clie').html(html)

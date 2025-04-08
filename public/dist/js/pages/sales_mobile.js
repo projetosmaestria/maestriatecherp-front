@@ -1,187 +1,640 @@
-import { GetImpostos, Impostos } from "./sales_modules/impostos.js"
-import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js"
-import { GetClienteMobile } from "./sales_modules/cliente.js"
-import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js"
-import { GetTecnicoExId, GetTecnicoExMobile } from "./sales_modules/tecnicoex.js"
-import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js"
-import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js"
-import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js"
-import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js"
-import { GetTipoOSMobile } from './sales_modules/tipos_os.js'
-import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js"
-import { GetAddProdutoMobile, ModalProduto, CalculaValoresProdutos, ProdutoRemover, ProdutoTotais, ModalProdutoSalvar, TotalGeral } from "./sales_modules/produto.js"
-import { GetMarketplace } from "./sales_modules/marketplace.js"
-import { GetInterPagamento } from "./sales_modules/inter_pagamento.js"
-import { GetTransportadora } from "./sales_modules/transportadora.js"
-import { GetFormaPagamento } from "./sales_modules/forma_pagamento.js"
 import { api_get } from "../helpers/api/get.js";
+import { api_post } from "../helpers/api/post.js";
+import { api_put } from "../helpers/api/put.js";
+import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
+import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js";
+import { GetClienteMobile } from "./sales_modules/cliente.js";
+import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
+import { GetTecnicoExId,  GetTecnicoExMobile,} from "./sales_modules/tecnicoex.js";
+import { GetTecnicoOsId,  GetTecnicoOsMobile,} from "./sales_modules/tecnicoos.js";
+import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js";
+import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js";
+import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js";
+import { GetTipoOSMobile } from "./sales_modules/tipos_os.js";
+import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js";
+import {  GetAddProdutoMobile,  ModalProduto,  CalculaValoresProdutos,  ProdutoRemover,  ProdutoTotais,  ModalProdutoSalvar,  TotalGeral,} from "./sales_modules/produto.js";
+import { GetMarketplace } from "./sales_modules/marketplace.js";
+import { GetInterPagamento } from "./sales_modules/inter_pagamento.js";
+import { GetTransportadora } from "./sales_modules/transportadora.js";
+import { GetFormaPagamento } from "./sales_modules/forma_pagamento.js";
+import { GetBrandsMobile } from "./sales_modules/brands.js";
+import { GetProdClieMobile } from "./sales_modules/prod_clie.js";
 import { Salvar } from "./sales_modules/salvar.js";
 
-
 function GetSerie() {
-    if($('#filial_id').val() != ''){
-        let params_get = {
-            filial: $('#filial_id').val()
-        }
+  if ($("#filial_id").val() != "") {
+    let params_get = {
+      filial: $("#filial_id").val(),
+    };
 
-        api_get('/serie/', params_get).then(response => {
-            let html = '<option value="">Qualquer</option>'
-            response.data.forEach(item=>{
-                html += "<option value='"+item.id+"'>"+item.nome+"</option>"
-            })
-            $('#serie').html(html)
-        })
+    api_get("/serie/", params_get).then((response) => {
+      let html = '<option value="">Qualquer</option>';
+      response.data.forEach((item) => {
+        html += "<option value='" + item.id + "'>" + item.nome + "</option>";
+      });
+      $("#serie").html(html);
+    });
+  }
+}
+
+function GetParametros() {
+  api_get("/parametros/", {}).then((response) => {
+    if (parseFloat(response.desconto_maximo) > 0) {
+      localStorage.setItem(
+        "desconto_maximo",
+        parseFloat(response.desconto_maximo)
+      );
+      let txt = "Máximo de " + response.desconto_maximo + "%";
+      $(".per_desc_max").text(txt.replace(".", ","));
+    } else {
+      localStorage.setItem("desconto_maximo", 100);
     }
+  });
 }
 
-function GetParametros(){
-    api_get('/parametros/', {}).then(response => {
-        if(parseFloat(response.desconto_maximo) > 0){
-            localStorage.setItem('desconto_maximo', parseFloat(response.desconto_maximo))
-            let txt = 'Máximo de ' +response.desconto_maximo+ '%'
-            $('.per_desc_max').text(txt.replace('.',','))
-        }else{
-            localStorage.setItem('desconto_maximo', 100)
-        }
-    })
-}
-
-
-let filial_id = ''
-let cliente_id = ''
-let vendedor_id = ''
+let filial_id = "";
+let cliente_id = "";
+let vendedor_id = "";
 
 async function Background() {
-    while (true) {
-        // Empresa
-        if(filial_id != $('#filial_id').val()){
-            filial_id = $('#filial_id').val()
-            GetSerie()
-            Impostos()
-        }
-
-        // Cliente
-        if(cliente_id != $('#cliente_id').val()){
-            cliente_id = $('#cliente_id').val()
-            Impostos()
-        }
-
-        // Vendedor
-        if(vendedor_id != $('#vendedor_id').val()){
-            vendedor_id = $('#vendedor_id').val()
-            GetVendedorId()
-            //GetTabelaPrecoId()
-        }
-        // Técnico Ex
-        if(tecnicoex_id != $('#vendedor_id').val()){
-            tecnicoex_id = $('#vendedor_id').val()
-            GetTecnicoExId()
-            //GetTabelaPrecoId()
-        }
-        // Técnico OS
-        if(tecnicoos_id != $('#vendedor_id').val()){
-            tecnicoos_id = $('#vendedor_id').val()
-            GetTecnicoOsId()
-            //GetTabelaPrecoId()
-        }
-
-        TotalGeral();
-
-        await new Promise(resolve => setTimeout(resolve, 500));
+  while (true) {
+    // Empresa
+    if (filial_id != $("#filial_id").val()) {
+      filial_id = $("#filial_id").val();
+      GetSerie();
+      Impostos();
     }
+
+    // Cliente
+    if (cliente_id != $("#cliente_id").val()) {
+      cliente_id = $("#cliente_id").val();
+      Impostos();
+    }
+
+    // Vendedor
+    if (vendedor_id != $("#vendedor_id").val()) {
+      vendedor_id = $("#vendedor_id").val();
+      GetVendedorId();
+      //GetTabelaPrecoId()
+    }
+    // Técnico Ex
+    if (tecnicoex_id != $("#vendedor_id").val()) {
+      tecnicoex_id = $("#vendedor_id").val();
+      GetTecnicoExId();
+      //GetTabelaPrecoId()
+    }
+    // Técnico OS
+    if (tecnicoos_id != $("#vendedor_id").val()) {
+      tecnicoos_id = $("#vendedor_id").val();
+      GetTecnicoOsId();
+      //GetTabelaPrecoId()
+    }
+
+    TotalGeral();
+
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
 }
 
-$(document).ready(()=>{
-    GetEmpresaId()
-    GetSerie()
-    GetParametros()
+async function NextBtn() {
+  // Desabilita o botão e exibe o texto de carregamento apenas após a validação
+  $("#next_btn").attr("disabled", true);
 
-    Impostos()
-    ProdutoTotais()
-    //ServicoTotais(false)
+  let erro = await SalvarOSValidaCampos();
 
-    Background()
+  if (erro) {
+    // Se houver erro, reabilita o botão e retorna sem avançar
+    $("#next_btn").attr("disabled", false);
+    $("#next_btn").html("Avançar");
+    return;
+  }
 
-    $('#filial').on('click',()=>{ GetEmpresaMobile() })
-    $('#filial_btn').on('click',()=>{ GetEmpresaMobile() })
-    
-    $('#cliente').on('click',()=>{ GetClienteMobile() })
-    $('#cliente_btn').on('click',()=>{ GetClienteMobile() })
-    
-    $('#vendedor').on('click',()=>{ GetVendedorMobile() })
-    $('#vendedor_btn').on('click',()=>{ GetVendedorMobile() })
+  // Caso não haja erro, prossegue para a próxima etapa
+  $("#next_btn").html(
+    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Avançando...'
+  );
+  setTimeout(() => {
+    stepper.next();
+    $("#next_btn").html("Avançar").attr("disabled", false);
+  }, 500);
+}
 
-    $('#tecnicoex').on('click',()=>{ GetTecnicoExMobile() })
-    $('#tecnicoex_btn').on('click',()=>{ GetTecnicoExMobile() })
+function SalvarOSValidaCampos() {
+  let erro = false;
 
-    $('#tecnicoos').on('click',()=>{ GetTecnicoOsMobile() })
-    $('#tecnicoos_btn').on('click',()=>{ GetTecnicoOsMobile() })
-    
-    $('#setor').on('click',()=>{ GetSetorEstoqueMobile() })
-    $('#setor_btn').on('click',()=>{ GetSetorEstoqueMobile() })
-    
-    $('#centro_custo').on('click',()=>{ GetCentroCustoMobile() })
-    $('#centro_custo_btn').on('click',()=>{ GetCentroCustoMobile() })
-    
-    $('#tipo_pedido').on('click',()=>{ GetTipoPedidoMobile() })
-    $('#tipo_pedido_btn').on('click',()=>{ GetTipoPedidoMobile() })
+  $(".form-control").removeClass("is-invalid");
 
-    $('#tipos_os').on('click',()=>{ GetTipoOSMobile() })
-    $('#tipos_os_btn').on('click',()=>{ GetTipoOSMobile() })
-    
-    $('#tabela').on('click',()=>{ GetTabelaPrecoMobile(false) })
-    $('#tabela_btn').on('click',()=>{ GetTabelaPrecoMobile(false) })
+  if ($("#filial_id").val() == "") {
+    $("#filial_id").addClass("is-invalid");
+    erro = true;
+    alert("Selecione a filial");
+  }
+  if ($("#hora_cadastro").val() == "") {
+    $("#hora_cadastro").addClass("is-invalid");
+    erro = true;
+    alert("Selecione a hora de cadastro");
+  }
+  if ($("#cliente_id").val() == "") {
+    erro = true;
+    alert("Selecione o cliente");
+  }
+  if ($("#vendedor_id").val() == "") {
+    erro = true;
+    alert("Selecione o vendedor");
+  }
+  if ($("#setor_id").val() == "") {
+    erro = true;
+    alert("Selecione o setor");
+  }
 
-    $('#tabela_ref').on('click',()=>{ GetTabelaPrecoMobile(true) })
-    $('#m_tabela_btn').on('click',()=>{ GetTabelaPrecoMobile(true) })
+  return erro;
+}
 
-    $('#btnModalProduto').on('click',()=>{ ModalProduto() })
-    $('#btnProdutoAdd').on('click',()=>{ ModalProdutoSalvar() })
-    
-    $('#produto').on('click',()=>{ GetAddProdutoMobile() })
-    $('#produto_btn').on('click',()=>{ GetAddProdutoMobile() })
-
-    $('.modalProdutoInput').on('change',e=>{ CalculaValoresProdutos(e.currentTarget.id) })
-    
-    $('#lista-produtos').on('click', e=>{
-        if (e.target.nodeName == 'A') {
-            let strct = e.target.id.split('-')
-            switch (strct[0]) {
-                case 'editar_produto': ModalProduto(strct[1]); break;
-                case 'remover_produto': ProdutoRemover(strct[1]); break;
-                case 'impostos_produto': 
-                    GetImpostos(strct[1]);
-                    $('#modal-impostos').modal('show');
-                    break;
+async function SalvarOS(situacao = "EA", tipo = "3") {
+    permitirSaida = true;
+    // Verifica se há arquivos na fila de espera ou sendo enviados
+    let imagensNaFila = myDropzone.getFilesWithStatus(Dropzone.ADDED).length;
+    let imagensEnviando = myDropzone.getUploadingFiles().length;
+  
+    if (imagensNaFila > 0 || imagensEnviando > 0) {
+      alert(
+        "Existem imagens na fila que ainda não foram enviadas. Envie ou remova as imagens antes de salvar."
+      );
+      return;
+    }
+  
+    $("salvar_os_btn").attr("disabled", true);
+    $("salvar_os_btn").html(
+      '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando Ordem de Serviço...'
+    );
+  
+    let erro = SalvarOSValidaCampos();
+  
+    if (!erro) {
+      let pedido = {
+        codigo: $("#codigo").val(),
+        id_interna: $("#id_interna").val(),
+        cod_externo: 0,
+        filial_id: $("#filial_id").val(),
+        data_cadastro: $("#data_cadastro").val(),
+        hora_cadastro: $("#hora_cadastro").val(),
+        data_inicio: $("#data_inicio").val(),
+        hora_inicio: $("#hora_inicio").val(),
+        data_termino: $("#data_termino").val() || "",
+        hora_termino: $("#hora_termino").val(),
+        cliente_id: $("#cliente_id").val(),
+        vendedor_id: $("#vendedor_id").val(),
+        previsao_entrega: $("#previsao_entrega").val(),
+        contato: $("#contato").val(),
+        setor_id: $("#setor_id").val(),
+        centro_custo_id: $("#centro_custo_id").val(),
+        tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
+        tabela_id: 0,
+        forma_pagamento_id: 0,
+        lig_id_usuario: 1,
+        tipos_os: $("#tipo_os").val(),
+        tecnico_execucao_os_id: $("#tecnicoex_id").val() || 0,
+        tecnico_orcamento_os_id: $("#tecnicoos_id").val() || 0,
+        cod_prod_os: $("#prod_clie_id").val(),
+        caminho_fotos: JSON.stringify(imagensTemporarias),
+  
+        // OBSERVAÇÕES
+        observacoes: $("#observacoes").val(),
+        observacoes2: $("#observacoes2").val(),
+        complemento: "",
+        serie_id: $("#serie_id").val(),
+        indicador_presenca: $("#indicador_presenca").val(),
+        intermediador_marketplace_id: $("#intermediador_marketplace_id").val(),
+        intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
+  
+        // FRETE
+        frete: "S",
+        transportadora_id: "",
+        quantidade: "",
+        quantidade_fiscal: "",
+        especie: "",
+        marca: "",
+        numero: 0,
+        valor_frete: 0,
+        valor_seguro: 0,
+  
+        // VEÍCULO
+        placa_veiculo: "",
+        estado_veiculo: "",
+        rntc_veiculo: "",
+        placa_reboque_1: "",
+        estado_reboque_1: "",
+        rntc_reboque_1: "",
+        placa_reboque_2: "",
+        estado_reboque_2: "",
+        rntc_reboque_2: "",
+  
+        // TOTAIS
+        tributos: "S",
+        base_ipi: 0,
+        total_ipi: 0,
+        subtr_irff: "N",
+        irrf: 0,
+        subtr_inss: "N",
+        inss: 0,
+        confins_dest: 0,
+        pis_dest: 0,
+        csll_dest: 0,
+        base_icms_sub: 0,
+        valor_icms_sub: 0,
+        valor_icms_rec: 0,
+        base_fcp: 0,
+        valor_fcp: 0,
+        //valor_difal: $('#valor_difal').val().replace('.','').replace(',','.'),
+        base_issqn: 0,
+        issqn: 0,
+        issqn_retido: 0,
+  
+        frete_seguro: "",
+        outras_despesas: 0,
+        qtde_produtos: "",
+        total_produtos: 0,
+        per_desconto_produto: null,
+        desconto_produto: 0,
+        qtde_servicos: "",
+        per_desconto_servico: null,
+        desconto_servico: 0,
+        adic_financeiro: 0,
+        total_geral: 0,
+        data_cancelamento: null,
+  
+        destacar: "N",
+        data_inicio_separacao: null,
+        peso_bruto: 0,
+        peso_liquido: 0,
+        //data_pedido: $('#data_cadastro').val(),
+        //hora_pedido: $('#hora_cadastro').val(),
+        //data_aprov: $('#data_cadastro').val(),
+        //hora_aprov: $('#hora_cadastro').val(),
+        data_prazo_faturamento: "1870-01-01",
+        ultima_atualizacao:
+          $("#data_cadastro").val() + " " + $("#hora_cadastro").val(),
+        data_atualizacao_integracao: "1899-12-30 00:00:00",
+        situacao: situacao,
+        tipo: tipo,
+  
+        produtos: [],
+        servicos: [],
+        parcelas: [],
+      };
+      if ($("#status").val() != undefined) pedido.status = $("#status").val();
+      if ($("#tecnico_id").val() != undefined)
+        pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
+  
+      let result = null;
+      let json = JSON.stringify(pedido);
+  
+      if (pedido.codigo == "") {
+        result = await api_post("/pedido", json);
+      } else {
+        result = await api_put("/pedido/", "", json);
+      }
+  
+      $("#salvar_os_btn").html("Salvar");
+      $("#salvar_btn").attr("disabled", false);
+  
+      if (confirm("Deseja realmente gravar a Ordem de Serviço?")) {
+        if (result.codigo) {
+          //location.href = '/sales'
+          toastr["success"](
+            "Ordem de Serviço #" + $("#codigo").val() + " salvo.",
+            "Sucesso"
+          );
+          if (!erro) {
+            if (
+              $("#tecnico_id").val() != undefined &&
+              $("#imprimir")[0].checked &&
+              $("#codigo").val()
+            ) {
+              window.open("../print_tec/" + $("#codigo").val(), "_blank");
             }
+          }
+  
+          setTimeout(() => {
+            $("#salvar_os_btn").html("Salvar");
+            $("#salvar_os_btn").removeAttr("disabled");
+            //window.history.back();
+            location.href = "/general/sales";
+          }, 500);
+        } else {
+          alert(
+            "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte"
+          );
         }
-    })
+      }
+    }
+    $("#salvar_os_btn").removeAttr("disabled");
+    $("#salvar_os_btn").html("Salvar");
+    permitirSaida = true;
+}
 
-    $('.decimalUnitVendas').on('change', ()=>{
-        TotalGeral();
-    })
+function SalvarEditClie() {
+  let codigo = $('input[name="cliente_codigo"]').val();
 
-    
-    $('#intermediador_marketplace').on('click',()=>{ GetMarketplace() })
-    $('#intermediador_marketplace_btn').on('click',()=>{ GetMarketplace() })
+  if (!codigo) {
+    alert("Código do cliente não encontrado.");
+    return;
+  }
 
-    $('#tipo_os').on('click',()=>{ GetTipoOS() })
-    $('#tipo_os_btn').on('click',()=>{ GetTipoOS() })
-    
-    $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
-    $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
-    
-    $('#transportadora').on('click',()=>{ GetTransportadora() })
-    $('#transportadora_btn').on('click',()=>{ GetTransportadora() })
-    
-    $('#forma_pagamento').on('click',()=>{ GetFormaPagamento() })
-    $('#forma_pagamento_btn').on('click',()=>{ GetFormaPagamento() })
+  var body = {
+    codigo: codigo,
+    tipo: $('input[name="cliente_tipo"]:checked').val(),
+    ativo: $('input[name="cliente_ativo"]:checked').val(),
+    doc: $('input[name="cliente_doc"]').val(),
+    nome: $('input[name="cliente_nome"]').val(),
+    apelido: $('input[name="cliente_apelido"]').val(),
+    telefone: $('input[name="cliente_telefone"]').val(),
+    email: $('input[name="cliente_email"]').val() || "",
+    rg: $('input[name="cliente_rg"]').val() || "",
+    cep: $('input[name="cliente_cep"]').val() || "",
+    endereco: $('input[name="cliente_endereco"]').val() || "",
+    numero: $('input[name="cliente_numero"]').val() || "",
+    complemento: $('input[name="cliente_complemento"]').val() || "",
+    bairro: $('input[name="cliente_bairro"]').val(),
+    cidade: $('input[name="cliente_cidade"]').val(),
+    estado: $('input[name="cliente_estado"]').val(),
+    codigo_ibge: $('input[name="cliente_codibge"]').val(),
+  };
 
-    
-    $('#salvar_btn').on('click',()=>{
-        Salvar()
+  api_put(`/cliente/`, codigo, JSON.stringify(body))
+    .then((response) => {
+      toastr["success"]("Cliente #" + codigo + " salvo.", "Sucesso");
+      $("#modal-edit_cliente").modal("hide");
     })
-    $('#salvar_finalizar_btn').on('click',()=>{ 
-        Salvar("AI") 
+    .catch((error) => {
+      toastr["danger"]("Erro na comunicação com a API.");
+    });
+}
+
+function EdicaoCliente(clienteId) {
+  if (!clienteId) {
+    alert("ID do cliente não encontrado.");
+    return;
+  }
+  $("#modal-edit_cliente").modal("show");
+
+  api_get(`/cliente/${clienteId}`)
+    .then((response) => {
+      if (response && response.codigo) {
+        $('[name="cliente_codigo"]').val(response.codigo);
+        $('input[name="cliente_tipo"][value="' + response.tipo + '"]').prop(
+          "checked",
+          true
+        );
+        $('input[name="cliente_ativo"][value="' + response.ativo + '"]').prop(
+          "checked",
+          true
+        );
+        $('[name="cliente_doc"]').val(response.doc);
+        $('[name="cliente_nome"]').val(response.nome);
+        $('[name="cliente_apelido"]').val(response.apelido);
+        $('[name="cliente_telefone"]').val(response.telefone);
+        $('[name="cliente_email"]').val(response.email);
+        $('[name="cliente_rg"]').val(response.rg);
+        $('[name="cliente_cep"]').val(response.cep);
+        $('[name="cliente_endereco"]').val(response.endereco);
+        $('[name="cliente_numero"]').val(response.numero);
+        $('[name="cliente_complemento"]').val(response.complemento);
+        $('[name="cliente_bairro"]').val(response.bairro);
+        $('[name="cliente_cidade"]').val(response.cidade);
+        $('[name="cliente_estado"]').val(response.estado);
+        $('[name="cliente_codibge"]').val(response.codigo_ibge);
+        $('[name="cliente_data_cadastro"]').val(
+          moment(response.data_cadastro).isValid()
+            ? moment(response.data_cadastro).format("DD/MM/YYYY")
+            : ""
+        );
+      } else {
+        alert("Erro ao carregar os dados do cliente.");
+      }
     })
+    .catch((error) => {
+      console.error("Erro ao buscar detalhes do cliente:", error);
+    });
+}
+
+async function BuscarFotos() {
+  let codigoPedido = $("#codigo").val();
+
+  try {
+    const response = await api_get("/pedido/" + codigoPedido);
+
+    if (response.tipo !== "3") {
+      $("#caminho_fotos").html(
+        "<p>Este pedido não possui fotos associadas, pois não é uma Ordem de Serviço.</p>"
+      );
+      $("#div_fotos").hide();
+      return;
+    }
+
+    if (!response.caminho_fotos || response.caminho_fotos.trim() === "") {
+      $("#caminho_fotos").html(
+        "<p>Não há fotos vinculadas a esta Ordem de Serviço.</p>"
+      );
+      return;
+    }
+
+    let fotos = JSON.parse(response.caminho_fotos);
+
+    if (!Array.isArray(fotos)) {
+      $("#caminho_fotos").html("<p>Erro: dados de fotos inválidos.</p>");
+      return;
+    }
+
+    let grid = $("#caminho_fotos");
+    grid.empty();
+
+    if (fotos.length === 0) {
+      grid.append("<p>Nenhuma foto encontrada.</p>");
+      return;
+    }
+
+    // Enviar nomes dos arquivos como JSON na query string
+    const fileNames = fotos.map(foto => foto.name);
+    const fotoResponse = await fetch(`${api_url}/searchFotos?files=${encodeURIComponent(JSON.stringify(fileNames))}`);
+    const fotosData = await fotoResponse.json();
+
+    for (const fotoData of fotosData) {
+      if (fotoData.status === "success") {
+        let imgElement = 
+          `<div class="grid-item">
+            <img src="${fotoData.image}" alt="${fotoData.file_name}" class="img-thumbnail img-click" style="cursor: pointer;" data-src="${fotoData.image}">
+          </div>`;
+        grid.append(imgElement);
+      } else {
+        grid.append(`<p>Erro ao carregar a imagem ${fotoData.file_name}.</p>`);
+      }
+    }
+
+    // Adiciona evento de clique para exibir a imagem grande
+    $(".img-click").on("click", function() {
+      let imgSrc = $(this).data("src");
+      $("#lightbox-img").attr("src", imgSrc);
+      $("#lightbox").css("display", "flex").fadeIn(); // Exibir a imagem grande
+    });
+
+    // Fechar imagem ao clicar fora
+    $("#lightbox").on("click", function() {
+      $(this).fadeOut(); // Oculta a imagem grande
+    });
+
+  } catch (error) {
+    $("#caminho_fotos").html("<p>Erro ao carregar as fotos.</p>");
+  }
+}
+
+$(document).ready(() => {
+  GetEmpresaId();
+  GetSerie();
+  GetParametros();
+
+  Impostos();
+  ProdutoTotais();
+  //ServicoTotais(false)
+  BuscarFotos();
+  Background();
+
+  $(document).on("click", ".btn-edit-cliente", function () {
+    var clienteId = $(this).data("id");
+    EdicaoCliente(clienteId);
+  });
+
+  $("#editClie_btn").on("click", () => {
+    SalvarEditClie();
+    GetClienteMobile();
+  });
+
+  $("#filial_btn").on("click", () => {
+    GetEmpresaMobile();
+  });
+
+  $("#cliente_btn").on("click", () => {
+    GetClienteMobile();
+  });
+
+  
+  $("#vendedor_btn").on("click", () => {
+    GetVendedorMobile();
+  });
+  
+  $("#tecnicoex_btn").on("click", () => {
+    GetTecnicoExMobile();
+  });
+
+  
+  $("#tecnicoos_btn").on("click", () => {
+    GetTecnicoOsMobile();
+  });
+
+  $("#marca_btn").on("click", () => {
+    GetBrandsMobile();
+  });
+
+  
+  $("#setor_btn").on("click", () => {
+    GetSetorEstoqueMobile();
+  });
+
+  
+  $("#centro_custo_btn").on("click", () => {
+    GetCentroCustoMobile();
+  });
+
+  $("#tipo_pedido_btn").on("click", () => {
+    GetTipoPedidoMobile();
+  });
+
+  
+  $("#tipos_os_btn").on("click", () => {
+    GetTipoOSMobile();
+  });
+
+  
+  $("#tabela_btn").on("click", () => {
+    GetTabelaPrecoMobile(false);
+  });
+
+  $("#m_tabela_btn").on("click", () => {
+    GetTabelaPrecoMobile(true);
+  });
+
+  
+  $("#btnProdutoAdd").on("click", () => {
+    ModalProdutoSalvar();
+  });
+
+  $("#produto_btn").on("click", () => {
+    GetAddProdutoMobile();
+  });
+
+  $(".modalProdutoInput").on("change", (e) => {
+    CalculaValoresProdutos(e.currentTarget.id);
+  });
+
+  $("#lista-produtos").on("click", (e) => {
+    if (e.target.nodeName == "A") {
+      let strct = e.target.id.split("-");
+      switch (strct[0]) {
+        case "editar_produto":
+          ModalProduto(strct[1]);
+          break;
+        case "remover_produto":
+          ProdutoRemover(strct[1]);
+          break;
+        case "impostos_produto":
+          GetImpostos(strct[1]);
+          $("#modal-impostos").modal("show");
+          break;
+      }
+    }
+  });
+
+
+  $(".decimalUnitVendas").on("change", () => {
+    TotalGeral();
+  });
+
+  $("#intermediador_marketplace_btn").on("click", () => {
+    GetMarketplace();
+  });
+
+  $("#tipo_os_btn").on("click", () => {
+    GetTipoOSMobile();
+  });
+
+  $("#intermediador_pagamento_btn").on("click", () => {
+    GetInterPagamento();
+  });
+
+  
+  $("#transportadora_btn").on("click", () => {
+    GetTransportadora();
+  });
+
+  $("#forma_pagamento_btn").on("click", () => {
+    GetFormaPagamento();
+  });
+
+  $("#salvar_btn").on("click", () => {
+    Salvar();
+  });
+  $("#salvar_finalizar_btn").on("click", () => {
+    Salvar("AI");
+  });
+
+  $("#next_btn").on("click", function () {
+    NextBtn();
+  });
+  $("#salvar_os_btn").on("click", () => {
+    SalvarOS();
+  });
+
+  $("#prod_clie_btn").on("click", () => {
+    GetProdClieMobile();
+  });
 });

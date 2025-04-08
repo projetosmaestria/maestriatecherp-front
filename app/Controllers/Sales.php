@@ -87,7 +87,7 @@ class Sales extends BaseController
         $this->scripts_m[] = '/dist/js/api_config.js'; 
 
         if (session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
         else
             $this->scripts_m[] = '/dist/js/pages/sales_new.js';
 
@@ -110,7 +110,7 @@ class Sales extends BaseController
         $this->scripts_m[] = '/dist/js/api_config.js';
         $this->context['estados'] = get_uf();
         if (session()->get('mobile') == 'mobile')
-            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
         else
             $this->scripts_m[] = '/dist/js/pages/sales_new.js';
 

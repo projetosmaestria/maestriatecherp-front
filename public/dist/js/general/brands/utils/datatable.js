@@ -56,7 +56,6 @@ function get_params_modal() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        console.log(json_data);
                         callback(json_data);
                   })
             }
@@ -159,7 +158,6 @@ function get_params_list() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        console.log(json_data);
                         callback(json_data);
                   })
             }

@@ -7,7 +7,7 @@ function GetTipoOSId(){
         $('#tipo_os_spin').hide()
         
         if(response != null){
-            $('#tipo_os').text(response.codigo + " / " +response.nome);
+            $('#tipo_os').text(response.codigo + " / " +response.descricao);
             $('#tipo_os_p').text('')
         }else{
             $('#tipo_os_id').val('')
@@ -27,7 +27,7 @@ function Lista() {
         response.data.map(r=>{
             html += '<li class="list-group-item">'
             html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Desc.:</b> <span>' + r.tipo + '</span>'
+            html += '    <b>Desc.:</b> <span>' + r.descricao + '</span>'
             html += '</li>'
         })
         $('#lista-tipo_os').html(html)

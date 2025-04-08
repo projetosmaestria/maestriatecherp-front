@@ -18,11 +18,10 @@ function GetProdutoId(){
 }
 
 function Lista() {
+    const isWorkOrderRequest = window.location.pathname.includes('general/sales/work_order');
+    
     var params_get = { 
-        tabela: $('#tabela_id').val(),
-        // offset: data.start, 
-        // limit: data.length, 
-        // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+        ...(!isWorkOrderRequest && { tabela: $('#tabela_id').val() }),
         texto: $('#m_busca-addProduto').val()
     }
 
@@ -30,9 +29,8 @@ function Lista() {
         let html = ''
         response.data.map(r=>{
             let preco = 0;
-            if (r.tabela && r.tabela.produto)
-            {
-                preco = r.tabela.produto.preco
+            if (!isWorkOrderRequest && r.tabela && r.tabela.produto) {
+                preco = r.tabela.produto.preco;
             }
     
             html += '<li class="list-group-item">'
@@ -46,25 +44,62 @@ function Lista() {
         $('#lista-addProduto').html(html)
     })
 }
-
 function GetAddProdutoMobile() {
-    $( "#modal-addProduto .modal-title" ).html( "Produto" );
-    $( "#modal-addProduto" ).modal( "show" );
-
+    // Guarda uma referência ao modal principal
+    const mainModal = $('#modal-novo_pc');
+    
+    // Fecha o modal principal de forma limpa
+    mainModal.modal('hide');
+    
+    // Configura o modal de produtos
+    $('#modal-addProduto').modal({
+        show: true,
+        backdrop: 'static',
+        keyboard: false
+    }).off('shown.bs.modal').on('shown.bs.modal', function() {
+        $('#m_busca-addProduto').trigger('focus');
+    });
+    
+    // Carrega a lista de produtos
     Lista();
-    $('#m_busca-addProduto').on('keyup', ()=>{
+    
+    // Configura a busca
+    $('#m_busca-addProduto').off('keyup').on('keyup', function() {
         Lista();
     });
 
-    $('#lista-addProduto').on('click', 'li', function () {
-        let lista = GetListSpan(this.childNodes)
+    // Configura a seleção de produto
+    $('#lista-addProduto').off('click', 'li').on('click', 'li', function() {
+        const lista = GetListSpan(this.childNodes);
         
         $("#produto_id").val(lista[0].innerText);
         $("#produto").text(lista[1].innerText);
+        $('[id*="descricao"][id*="desc_prod"]').val(lista[1].innerText);
         $("#m_preco").val(parseFloat(lista[3].innerText).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
-        $( "#modal-addProduto" ).modal( "hide" );
-
-        CalculaValoresProdutos()
+        
+        // Fecha o modal de produtos
+        $('#modal-addProduto').modal('hide');
+        
+        // Quando o modal de produtos estiver completamente fechado
+        $('#modal-addProduto').one('hidden.bs.modal', function() {
+            // Reabre o modal principal
+            mainModal.modal({
+                show: true,
+                backdrop: 'static',
+                keyboard: false
+            });
+            
+            // Configura o foco quando o modal principal é reaberto
+            mainModal.off('shown.bs.modal').on('shown.bs.modal', function() {
+                // Foca no campo de produto ou outro elemento relevante
+                $('#produto_id').focus();
+                
+                // Habilita a rolagem dentro do modal
+                $(this).css('overflow-y', 'auto');
+            });
+        });
+        
+        CalculaValoresProdutos();
     });
 }
 

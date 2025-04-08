@@ -23,7 +23,7 @@ function ListaTecnicoEx(){
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        texto: $('#m_busca-tecnicoexes').val(),
+        texto: $('#m_busca-tecnicoex').val(),
         ativo: 'S'
     };
 
@@ -40,7 +40,7 @@ function ListaTecnicoEx(){
             html += '    <b>Tipo:</b> <span>' + r.tipo + '</span><br>'
             html += '</li>'
         })
-        $('#lista-tecnicoexes').html(html)
+        $('#lista-tecnicoex').html(html)
     })
 
 }
@@ -50,11 +50,11 @@ function GetTecnicoExMobile() {
 
     ListaTecnicoEx()
 
-    $('#m_busca-tecnicoexes').on('keyup', ()=>{
+    $('#m_busca-tecnicoex').on('keyup', ()=>{
         ListaTecnicoEx();
     });
 
-    $('#lista-tecnicoexes').on('click', 'li', function () {
+    $('#lista-tecnicoex').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)
         
         $("#tecnicoex_id").val(lista[0].innerText);
