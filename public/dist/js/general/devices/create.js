@@ -15,7 +15,7 @@ $(function () {
 
     var body = JSON.stringify({
         cliente_d: $('input[name="cliente_id"]').val(),
-        modelo_id: $('input[name="modelo_id"]').val(),
+        modelo_id: $('input[name="modelo_disp_id"]').val(),
         descricao: $('input[name="descricao"]').val(),
         imei: $('input[name="imei"]').val(),
         icc: $('input[name="icc"]').val(),
