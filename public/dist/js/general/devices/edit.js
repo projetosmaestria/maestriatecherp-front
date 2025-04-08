@@ -2,9 +2,11 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { api_put } from "../../helpers/api/put.js";
 import { datatable as dtCliente } from "../clients/utils/datatable.js";
+import {datatable as dtDispModel } from "../device_model/utils/datatable.js";
 
 $(function () {
   api_get_id("/device/", $("#id").val()).then((response) => {
+    console.log(response);
     $("input[data-bootstrap-switch]").each(function() {
       $(this).bootstrapSwitch('state', $(this).prop('checked'));
     });
@@ -12,6 +14,8 @@ $(function () {
     
     $("input[name=descricao]").val(response.descricao);
     $("input[name=cliente_id]").val(response.cliente_id);
+    $('input[name="modelo_disp_id"]').val(response.modelo_id);
+    $('#modelo_disp').text(response.modelo_disp.id + " / " + response.modelo_disp.descricao);
     $("#cliente").text(response.cliente.codigo + " / " + response.cliente.nome);
     $("input[name=imei]").val(response.imei);
     $("input[name=icc]").val(response.icc);
@@ -25,7 +29,8 @@ $(function () {
     var form = $(this)[0];
 
     var body = JSON.stringify({
-      id_cliente: $('input=[name="cliente_id"]'),
+      cliente_id: $('input[name="cliente_id"]').val(),
+      modelo_id: $('input[name="modelo_id"]').val(),
       descricao: $('input[name="descricao"]').val(),
       imei: $('input[name="imei"]').val(),
       icc: $('input[name="icc"]').val(),
@@ -138,9 +143,62 @@ $(function () {
       });
   }
 
+  function getDispModel() {
+    $("#modal-model_device").modal("show");
+    $("#ddatatable-model_device").DataTable().destroy();
+    dtDispModel(true, "#datatable-model_device");
+  
+    $("#datatable-model_device tbody").on("click", "td", function () {
+      var columnIndex = $(this).index();
+  
+      if (columnIndex === 1 || columnIndex === 2 || columnIndex === 3) {
+        var row = $(this).closest("tr");
+        var rowNodes = row[0].childNodes;
+  
+        SetDispModel(rowNodes);
+  
+        $("#modal-model_device").modal("hide");
+      }
+    });
+  }
+
+  function SetDispModel(data) {
+    $("#modelo_disp_id").val(data[0].innerText);
+    $("#modelo_disp").text(
+      data[0].innerText + " / " + data[1].innerText
+    );
+  
+    GetDispModelId();
+  }
+
+  function GetDispModelId() {
+    $("#modelo_disp_spin").show();
+    api_get("/dispositivo_model/" + $("#modelo_disp_id").val(), { ativo: "SIM" }).then(
+      (response) => {
+        $("#modelo_disp_spin").hide();
+  
+        if (response != null) {
+
+          $("#modelo_disp").text(response.id + " / " + response.descricao);
+          $("#modelo_disp_p").text("");
+
+        } else {
+          $("#modelo_disp_id").val("");
+          $("#modelo_disp").text("");
+          $("#modelo_disp_p").text("Modelo de Dispositivo não encontrado");
+        }
+      }
+    );
+  }
+
   $("#cliente_btn").on("click", () => {
     getCliente();
   });
+
+  $("#modelo_disp_btn").on("click", () => {
+    getDispModel();
+  });
+
   $(document).on("click", ".btn-edit-cliente", function () {
     var clienteId = $(this).data("id");
     EdicaoCliente(clienteId);

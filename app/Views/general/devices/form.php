@@ -71,6 +71,33 @@
                                         <div class="invalid-feedback">Por favor preencha o campo!</div>
                                     </div>
                                 </div>
+                                <div class="col-sm-6">
+                                    <div class="form-group has-error">
+                                        <label for="modelo_disp">Modelo do Dispositivo <span class="text-danger font-weight-bold">*</span></label>
+                                        <div class="row">
+                                            <div class="col-sm-2" hidden>
+                                                <div class="input-group">
+                                                    <input type="text" id="modelo_disp_id" class="form-control" name="modelo_disp_id" value="<?= (isset($venda->modelo_disp)) ? $venda->modelo_disp->codigo : '' ?>" required>
+                                                    <div id="modelo_disp_spin" class="input-group-append" style="display:none">
+                                                        <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    <span class="form-control span_input" id="modelo_disp"><?= (isset($venda->modelo_disp)) ? $venda->modelo_disp->nome : '' ?></span>
+                                                    <div class="input-group-append">
+                                                        <button type="button" id="modelo_disp_btn" class="btn btn-default span_input">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p id="modelo_disp_p" class="text-danger"></p>
+                                        <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="row">
                                 <div class="col-sm-3">
@@ -344,6 +371,36 @@
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary" id="editClie_btn">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Modelo Dispositivos -->
+<div class="modal fade" id="modal-model_device" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Modelos de Dispositivos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable-model_device" class="table" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>

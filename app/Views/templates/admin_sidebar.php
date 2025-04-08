@@ -54,6 +54,7 @@
 				$controller == "\App\Controllers\General\Tax_class" ||
 				$controller == "\App\Controllers\General\Groups" ||
 				$controller == "\App\Controllers\General\Devices" ||
+				$controller == "\App\Controllers\General\Device_model" ||
 				$controller == "\App\Controllers\General\Drivers"
 			)
 				$menu_open = true;
@@ -77,6 +78,12 @@
 						<a href="<?= base_url('general/devices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Devices") ? 'active' : '' ?>">
 							<i class="fas fa-mobile-alt nav-icon"></i>
 							<p>Dispositivos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/device_model/') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Device_model") ? 'active' : '' ?>">
+							<i class="fas fa-mobile-alt nav-icon"></i>
+							<p>Modelo de Dispositivos</p>
 						</a>
 					</li>
 					<li class="nav-item <?= ($controller == "\App\Controllers\General\Status") ? 'menu-open' : '' ?>">
