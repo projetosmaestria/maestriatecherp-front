@@ -9,56 +9,56 @@ $(function () {
   $("form").on("submit", function (e) {
     e.preventDefault();
     var form = $(this)[0];
-    
-    // Primeiro cria o motorista
+
     var body = JSON.stringify({
       nome: $('input[name="nome"]').val(),
       cpf: $('input[name="cpf"]').val(),
       cnh: $('input[name="cnh"]').val(),
-      categoria: $('#categoria').val(),
+      categoria: $("#categoria").val(),
       validade: $('input[name="validade"]').val(),
       data_cadastro: $('input[name="data_cadastro"]').val(),
     });
-    
-    api_post("/motorista/", body).then((response) => {
-      
-      if ($("#datatable-veiculos tr").length > 0) {
-        var veiculos = [];
-        
-        $("#datatable-veiculos tr").each(function() {
-          var codigo = $(this).find("td:eq(1)").text();
-          veiculos.push({
-            motorista_id: response.id,
-            veiculo_id: codigo,
-            ativo: 'S',
+
+    api_post("/motorista/", body)
+      .then((motoristaResponse) => {
+        if ($("#datatable-veiculos tr").length > 0) {
+          const promises = [];
+
+          $("#datatable-veiculos tr").each(function () {
+            const codigo = $(this).find("td:eq(1)").text();
+            const veiculoBody = JSON.stringify({
+              motorista_id: motoristaResponse.id,
+              veiculo_id: codigo,
+              ativo: "SIM",
+            });
+
+            promises.push(api_post("/motorista_veiculo/", veiculoBody));
           });
-        });
-        
-        api_post("/motorista_veiculo/", JSON.stringify(veiculos)).then(() => {
-          toastr["success"](
-            "Veículos associados ao motorista com sucesso.",
+
+          return Promise.all(promises).then(() => {
+            toastr.success(
+              `Motorista #${motoristaResponse.id} criado e ${promises.length} veículo(s) associado(s) com sucesso.`,
+              "Sucesso"
+            );
+            form.reset();
+          });
+        } else {
+          toastr.success(
+            `Motorista #${motoristaResponse.id} criado com sucesso (sem veículos associados).`,
             "Sucesso"
           );
-        }).catch(error => {
-          toastr["error"](
-            "Erro ao associar veículos: " + error.message,
-            "Erro"
-          );
-        });
-      } else {
-        
-      }
-      toastr["success"](
-        "Motorista #" + response.id + " criado.",
-        "Sucesso"
-      );
-      window.history.back();
-    }).catch(error => {
-      toastr["error"](
-        "Erro ao criar motorista: " + error.message,
-        "Erro"
-      );
-    });
+          form.reset();
+          return Promise.resolve();
+        }
+      })
+      .catch((error) => {
+        console.error("Erro no processo:", error);
+        toastr.error(
+          "Erro no processo: " + (error.message || "Erro desconhecido"),
+          "Erro"
+        );
+      });
+      windows.history.back();
   });
 
   function getVeiculos() {

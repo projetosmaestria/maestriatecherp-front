@@ -105,6 +105,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Motoristas</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_Brands") ? 'active' : '' ?>">
 							<i class="fas fa-car-alt nav-icon"></i>
 							<p>Marca de Veículos</p>
@@ -120,12 +126,6 @@
 						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
 							<i class="fas fa-car nav-icon"></i>
 							<p>Veículos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Motoristas</p>
 						</a>
 					</li>
 				</ul>

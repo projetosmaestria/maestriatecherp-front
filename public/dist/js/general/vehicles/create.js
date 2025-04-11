@@ -50,7 +50,7 @@ $(function () {
         combustivel: $("#combustivel").val(),
         renavam: $('input[name="renavam"]').val(),
         tipo_proprietario: $("#tipo_proprietario").val(),
-        frota: $('input[name="frota"]').val() || NULL,
+        frota: $('input[name="frota"]').val() || '',
         tara: $('input[name="tara"]').val() || 0,
         peso: $('input[name="peso"]').val() || 0,
         controla_manutencao: $("#controla_manutencao").val(),

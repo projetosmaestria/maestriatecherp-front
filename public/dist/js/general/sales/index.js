@@ -194,14 +194,17 @@ function getStatus() {
   }
 
   $("#modal-dt-status")
-    .find("#datatable-status tbody")
-    .on("click", "tr", function () {
-      $("input[name='status_id']").val(dt_status.row(this).data()[0]);
-      $("input[name='status']").val(
-        dt_status.row(this).data()[0] + " - " + dt_status.row(this).data()[1]
-      );
+  .find("#datatable-status tbody")
+  .on("click", "tr", function () {
+    var rowData = dt_status.row(this).data();
+    if (rowData && rowData.length > 0) {
+      $("input[name='status_id']").val(rowData[0]);
+      $("input[name='status']").val(rowData[0] + " - " + rowData[1]);
       $("#modal-dt-status").modal("hide");
-    });
+    } else {
+      console.error("No data available for selected row");
+    }
+  });
 }
 
 $(document).ready(function () {

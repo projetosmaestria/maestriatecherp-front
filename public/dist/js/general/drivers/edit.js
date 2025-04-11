@@ -6,7 +6,6 @@ import { api_get } from "../../helpers/api/get.js";
 import { datatable as dtVeiculo } from "../vehicles/utils/datatable.js";
 
 $(function () {
-  // Função para obter os vínculos atuais do motorista
   async function obterVinculosMotorista(motoristaId) {
     try {
       const response = await api_get(`/motorista_veiculo?motorista_id=${motoristaId}`);
@@ -17,7 +16,6 @@ $(function () {
     }
   }
 
-  // Função para adicionar veículo na tabela
   function adicionarVeiculoNaTabela(veiculo) {
     const codigoVeiculo = parseInt(veiculo.codigo || veiculo.id);
     if (isNaN(codigoVeiculo)) {
@@ -25,7 +23,6 @@ $(function () {
       return false;
     }
 
-    // Verificar se veículo já está na tabela
     const veiculoExistente = $(`#datatable-veiculos tr td:nth-child(2):contains(${codigoVeiculo})`).length > 0;
     if (veiculoExistente) {
       toastr["warning"]("Veículo já adicionado", "Aviso");
@@ -59,14 +56,12 @@ $(function () {
     return true;
   }
 
-  // Função para atualizar as sequências na tabela
   function atualizarSequencias() {
     $("#datatable-veiculos tr").each(function (index) {
       $(this).find(".sequencia").text(index + 1);
     });
   }
 
-  // Função para abrir o modal de veículos
   function abrirModalVeiculos() {
     $("#datatable-veiculo").DataTable().destroy();
     $("#datatable-veiculo tbody").off("click");
@@ -91,7 +86,6 @@ $(function () {
     $("#modal-veiculo").modal("show");
   }
 
-  // Função para obter os códigos dos veículos da tabela
   function obterCodigosVeiculosDaTabela() {
     const codigos = [];
     $("#datatable-veiculos tr").each(function () {
@@ -103,27 +97,20 @@ $(function () {
     return codigos;
   }
 
-  // Função principal para atualizar os veículos do motorista
   async function atualizarVeiculosDoMotorista(motoristaId) {
     try {
-      // Validação do ID do motorista
       motoristaId = parseInt(motoristaId);
       if (isNaN(motoristaId)) {
         throw new Error("ID do motorista inválido");
       }
-
-      // Obter códigos atuais da tabela
       const codigosAtuais = obterCodigosVeiculosDaTabela().map(codigo => parseInt(codigo));
       
-      // Obter todos os vínculos atuais do motorista
       const vinculosAtuais = await obterVinculosMotorista(motoristaId);
       const codigosVinculados = vinculosAtuais.map(v => parseInt(v.veiculo_id));
 
-      // Identificar diferenças
       const codigosParaAdicionar = codigosAtuais.filter(codigo => !codigosVinculados.includes(codigo));
       const codigosParaRemover = codigosVinculados.filter(codigo => !codigosAtuais.includes(codigo));
 
-      // 1. Adicionar novos veículos
       const resultadosAdicao = await Promise.all(
         codigosParaAdicionar.map(async (codigo) => {
           try {
@@ -142,11 +129,9 @@ $(function () {
         })
       );
 
-      // 2. Remover veículos desvinculados
       const resultadosRemocao = await Promise.all(
         codigosParaRemover.map(async (codigo) => {
           try {
-            // Encontrar o registro de relacionamento específico
             const vinculoParaRemover = vinculosAtuais.find(
               v => v.veiculo_id == codigo && v.motorista_id == motoristaId
             );
@@ -155,7 +140,6 @@ $(function () {
               throw new Error(`Registro de vínculo não encontrado para veículo ${codigo}`);
             }
 
-            // Chamar DELETE com o ID do registro de relacionamento
             const response = await api_delete(
               `/motorista_veiculo/${vinculoParaRemover.id}`
             );
@@ -168,7 +152,6 @@ $(function () {
         })
       );
 
-      // Verificar falhas
       const falhasAdicao = resultadosAdicao.filter(r => !r.success);
       const falhasRemocao = resultadosRemocao.filter(r => !r.success);
 
@@ -188,8 +171,6 @@ $(function () {
       throw error;
     }
   }
-
-  // Carregar dados do motorista
   api_get_id("/motorista/", $("#id").val()).then((response) => {
     $("input[name='nome']").val(response.nome);
     $("input[name='cpf']").val(response.cpf);
@@ -211,19 +192,16 @@ $(function () {
     }
   });
 
-  // Evento para abrir modal de veículos
   $("#btnModalVeiculo").on("click", () => {
     abrirModalVeiculos();
   });
 
-  // Evento para remover veículo da tabela
   $(document).on("click", ".btn-remove-veiculo", function () {
     var rowId = $(this).data("row-id");
     $("#" + rowId).remove();
     atualizarSequencias();
   });
 
-  // Evento de submit do formulário
   $("form").on("submit", function (e) {
     e.preventDefault();
 
@@ -255,7 +233,6 @@ $(function () {
       });
   });
 
-  // Limpar modal quando fechado
   $("#modal-veiculo").on("hidden.bs.modal", function () {
     $("#datatable-veiculo").DataTable().destroy();
     $("#datatable-veiculo tbody").empty();
