@@ -55,7 +55,11 @@
 				$controller == "\App\Controllers\General\Groups" ||
 				$controller == "\App\Controllers\General\Devices" ||
 				$controller == "\App\Controllers\General\Device_model" ||
-				$controller == "\App\Controllers\General\Drivers"
+				$controller == "\App\Controllers\General\Drivers" ||
+				$controller == "\App\Controllers\General\Vehicles_Brands" ||
+				$controller == "\App\Controllers\General\Vehicles_Models" ||
+				$controller == "\App\Controllers\General\Vehicles" ||
+				$controller == "\App\Controllers\General\Vehicles_history"
 			)
 				$menu_open = true;
 			?>
@@ -259,6 +263,12 @@
 						</a>
 					</li>
 				</ul>
+			</li>
+			<li class="nav-item">
+				<a href="<?= base_url('general/vehicles_history') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_History") ? 'active' : '' ?>">
+					<i class="fas fa-clipboard-list nav-icon"></i>
+					<p>Histórico de Veículos</p>
+				</a>
 			</li>
 		<?php } ?>
 

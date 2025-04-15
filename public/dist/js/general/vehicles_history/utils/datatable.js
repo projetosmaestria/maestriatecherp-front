@@ -1,0 +1,234 @@
+import { api_get } from "../../../helpers/api/get.js";
+
+function get_params_modal() {
+      var params = {
+            "responsive": true, 
+            "lengthChange": true, 
+            "pageLength" : 10,
+            "autoWidth": false,
+            "ordering": true,
+            "language": {
+                  "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+            },
+            "searching": true,
+            "processing": true,
+            "serverSide": true,
+            "columnDefs": [
+                  { "responsivePriority": 1, "targets": 0 },
+                  { "responsivePriority": 2, "targets": 1 },
+            ],
+            "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
+            "aaSorting": [ [0,'desc'] ],
+            "ajax": async (data, callback) => {
+                  var column_to_order = "";
+                  if(data.order[0].column == 0)
+                        column_to_order = "veículo";
+                  if(data.order[0].column == 1)
+                        column_to_order = "motorista";
+                  if(data.order[0].column == 2)
+                        column_to_order = "data_cadastro";
+                  if(data.order[0].column == 3)
+                        column_to_order = "data_gps";
+                  if(data.order[0].column == 4)
+                        column_to_order = "local";
+
+                  var params_get = { 
+                        offset: data.start, 
+                        limit: data.length, 
+                        ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                        texto : data.search.value
+                  };
+
+                  api_get('/marca_veic/', params_get).then(response => {
+                        const objs = [];
+                        
+                        $.each(response.data, function (index, value) {
+                              let obj = [];
+                              obj.push(value.veiculo);
+                              obj.push(value.motorista);
+                              obj.push(value.data_cadastro);
+                              obj.push(value.data_gps);
+                              obj.push(value.local);
+                              objs.push(obj);
+                        });
+                        var json_data = {
+                              "draw"            : data.draw,  
+                              "recordsTotal"    : response.total,  
+                              "recordsFiltered" : response.total, 
+                              "data"            : objs
+                        };
+                        callback(json_data);
+                  })
+            }
+      };
+      return params;
+}
+
+function get_params_list() {
+      var params = {
+            "responsive": true, 
+            "lengthChange": true, 
+            "pageLength" : 10,
+            "autoWidth": false,
+            "ordering": true,
+            "language": {
+                  "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+            },
+            "searching": true,
+            "processing": true,
+            "serverSide": true,
+            "columnDefs": [
+                  { "responsivePriority": 1, "targets": 0, 'checkboxes': {'selectRow': true}, 'orderable': false },
+                  { "responsivePriority": 2, "targets": 1 },
+                  { "responsivePriority": 3, "targets": 2 },
+                  { "responsivePriority": 4, "targets": 3 },
+                  { "responsivePriority": 5, "targets": 4 },
+                  { "responsivePriority": 6, "targets": 5 },
+                  { 'orderable': false, 'targets': [ -1 ] }
+            ],
+            "select": {'style': 'multi'},
+            "sDom": 'Brtipl',
+            "buttons": [
+                  {
+                        extend: 'excelHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(0), :eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'csvHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(0), :eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'pdfHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(0), :eq(-1))']
+                        }
+                  }
+            ],
+            "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
+            "aaSorting": [ [1,'desc'] ],
+            "ajax": async (data, callback) => {
+                  var column_to_order = "";
+                  if(data.order[0].column == 0)
+                        column_to_order = "código";
+                  if(data.order[0].column == 1)
+                        column_to_order = "veículo";
+                  if(data.order[0].column == 2)
+                        column_to_order = "motorista";
+                  if(data.order[0].column == 3)
+                        column_to_order = "data_cadastro";
+                  if(data.order[0].column == 4)
+                        column_to_order = "data_gps";
+                  if(data.order[0].column == 5)
+                        column_to_order = "local";
+                  
+                  var params_get = { 
+                        offset: data.start, 
+                        limit: data.length, 
+                        ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                        texto : $("input[name=qtxt]").val(),
+                  };
+
+                  api_get('/historico_veic/', params_get).then(response => {
+                        const objs = [];
+                        
+                        $.each(response.data, function (index, value) {
+                              let obj = [];
+                              obj.push(value.veiculo);
+                              obj.push(value.motorista);
+                              obj.push(value.data_cadastro);
+                              obj.push(value.data_gps);
+                              obj.push(value.local);
+                              objs.push(obj);
+                        });
+                        var json_data = {
+                              "draw"            : data.draw,  
+                              "recordsTotal"    : response.total,  
+                              "recordsFiltered" : response.total, 
+                              "data"            : objs
+                        };
+                        callback(json_data);
+                  })
+            }
+      };
+      return params;
+}
+
+function get_html_list() {
+      return '<table id="datatable-vehicles_history" class="table table-striped">'+
+            '<thead>'+
+                  '<tr>'+
+                        '<th></th>'+
+                        '<th>Veículo</th>'+
+                        '<th>Motorista</th>'+
+                        '<th>Data de Cadastro</th>'+
+                        '<th>Data do GPS</th>'+
+                        '<th>Local  <i class="fas fa-map-marker-alt nav-icon"></i></th>'+
+                  '</tr>'+
+            '</thead>'+
+            '<tbody></tbody>'+
+      '</table>';
+}
+
+function get_html_modal() {
+      return '<div class="modal fade" id="modal-dt-vehicles_history" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
+        '<div class="modal-dialog modal-xl" role="document">'+
+          '<div class="modal-content">'+
+            '<div class="modal-header">'+
+              '<h5 class="modal-title">Histórico</h5>'+
+              '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
+                '<span aria-hidden="true">&times;</span>'+
+              '</button>'+
+            '</div>'+
+            '<div class="modal-body">'+
+              '<table id="datatable-vehicles_history" class="table table-striped" style="cursor:pointer">'+
+                '<thead>'+
+                  '<tr>'+
+                        '<th>Veículo</th>'+
+                        '<th>Motorista</th>'+
+                        '<th>Data de Cadastro</th>'+
+                        '<th>Data do GPS</th>'+
+                        '<th>Local  <i class="fas fa-map-marker-alt nav-icon"></i></th>'+
+                  '</tr>'+
+                '</thead>'+
+                '<tbody></tbody>'+
+              '</table>'+
+            '</div>'+
+            '<div class="modal-footer">'+
+              '<button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+}
+
+function datatable_html_vehicles_history(is_modal = false) {
+      /* gerando html para listagem em tela */
+      if(is_modal == false) {
+            var html = get_html_list();
+      } 
+      /* gerando html para listagem em modal */
+      else {
+            var html = get_html_modal();
+      }
+      return html;
+}
+
+
+function datatable(is_modal = false, id = "#datatable") {
+      /* gerando parâmetros para listagem em tela */
+      if(is_modal == false) {
+            var params = get_params_list();
+      } 
+      /* gerando parâmetros para listagem em modal */
+      else {
+            var params = get_params_modal(id);
+      }
+
+      return $(id).DataTable(params);
+};
+
+export { datatable_html_vehicles_history, datatable };
