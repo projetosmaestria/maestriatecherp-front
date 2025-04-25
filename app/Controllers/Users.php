@@ -46,7 +46,7 @@ class Users extends BaseController
 
     public function profile()
     {
-        //exit("<pre>".print_r(session()->get('user_data'),true)."</pre>");
+        $this->context['estados'] = get_uf();
         return view('users/profile', $this->context);
     }
 }

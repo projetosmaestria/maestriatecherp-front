@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-br">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -49,34 +50,122 @@
     <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
 
     <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
-    />
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
 
     <!-- new sax end sidebar-->
-    
+
     <?= $this->renderSection('pageStyles') ?>
+
+    <style>
+        .title-transition {
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .admin-title {
+            color: #F64E60 !important;
+        }
+
+        .title-slide {
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-icon {
+            transition: all 0.4s ease;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+
+        .btn-icon-active {
+            animation: iconBounce 0.6s;
+        }
+
+        @keyframes iconBounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            30% {
+                transform: scale(1.2);
+            }
+
+            60% {
+                transform: scale(0.9);
+            }
+        }
+
+        .admin-icon {
+            animation: adminPulse 2s infinite;
+        }
+
+        .btn-entrar {
+            background-color: #375265 !important;
+            color: #fff !important;
+            transition: all 0.3s ease;
+        }
+
+        .btn-entrar:hover {
+            background-color: #fff !important;
+            border: 1px solid #375265 !important;
+            color: #375265 !important;
+        }
+
+        .checkbox-primary input[type="checkbox"]:checked+span {
+            background-color: #375265;
+            animation: checkPop 0.3s ease;
+        }
+
+        @keyframes checkPop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
 </head>
-    
+
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
 
     <div class="d-flex flex-column flex-root justify-content-center">
 
         <div class="login login-2 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid" id="kt_login">
-            
+
             <!-- sidebar left start -->
             <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex">
-                
+
                 <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center">
                     <ul class="nav flex-column text-center">
                         <li class="nav-item">
                             <a class="nav-link active" aria-label="Home" title="Home" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link"  title="Suporte Ténico" aria-label="Suporte Ténico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" title="Suporte Ténico" aria-label="Suporte Ténico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link restrito" aria-label="Solicitar acesso restrito" title="Solicitar acesso restrito" href="javascript:void(0)" onclick="ChangeAdmin()"><img src="/login2/images/icons/iconUnlock.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link restrito" aria-label="Solicitar acesso restrito" title="Solicitar acesso restrito" href="javascript:void(0)" onclick="ChangeAdmin()">
+                                <img src="/login2/images/icons/iconUnlock.png" class="img-responsive max-w-30px btn-icon">
+                            </a>
                         </li>
                         <li class="nav-item my-10 l-none" aria-label="Data atual" title="Data atual">
                             <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light" style="cursor: default !important;"><?php echo date("d") ?></h3>
@@ -86,7 +175,7 @@
                             <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest" style="cursor: default !important;"><?php echo date("Y") ?></h2>
                         </li>
                         <li class="nav-item l-none">
-                            <a class="nav-link" target="_blank" title="Ajuda/Wiki" arial-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/" ><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" target="_blank" title="Ajuda/Wiki" arial-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/"><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
                         </li>
                     </ul>
                 </div>
@@ -95,7 +184,7 @@
             <!-- sidebar left start -->
 
             <div class="content order-1 order-lg-2 d-flex flex-column w-100 py-20 px-15 justify-content-center align-items-left">
-                
+
                 <!-- logo start -->
                 <a href="#" class="pt-2">
                     <img src="/imgs/xkey-01.png" class="max-h-130px" alt="" />
@@ -109,54 +198,54 @@
 
                         <form action="<?= base_url('auth/check') ?>" method="post">
                             <?= csrf_field() ?>
-			                <input type="hidden" id="modo" name="modo" value="">
-			                <input type="hidden" id="mobile" name="mobile">
+                            <input type="hidden" id="modo" name="modo" value="">
+                            <input type="hidden" id="mobile" name="mobile">
 
                             <div class="pb-8">
                                 <h2 id="headForm" class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest">Seja bem vindo</h2>
                                 <p class="text-dark font-size-base">Informe seus dados de acesso para efetuar login</p>
                             </div>
-                            
-                            <?php if(!empty(session()->getFlashdata('error'))) : ?>
+
+                            <?php if (!empty(session()->getFlashdata('error'))) : ?>
                                 <div class="alert alert-danger alert-dismissible form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50"><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button><?= session()->getFlashdata('error') ?></div>
                             <?php endif; ?>
 
 
                             <input type="hidden" value="{{session('uri')}}" name="uri">
-                                <div class="form-group">
-                                    <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if(!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário">
-                                    <div class="invalid-feedback">
-                                        <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
-                                    </div>
+                            <div class="form-group">
+                                <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário">
+                                <div class="invalid-feedback">
+                                    <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
                                 </div>
-                                <div class="form-group">
-                                    <input type="password" name="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if(!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
-                                    <div class="invalid-feedback">
-                                        <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
-                                    </div>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" name="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
+                                <div class="invalid-feedback">
+                                    <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
                                 </div>
+                            </div>
                             <label class="checkbox checkbox-inline checkbox-primary">
-                                <input type="checkbox" id="remember" name="remember" class="form-check-input" <?php if(old('remember')) : ?> checked <?php endif ?>>
-                                <span></span> 
+                                <input type="checkbox" id="remember" name="remember" class="form-check-input" <?php if (old('remember')) : ?> checked <?php endif ?>>
+                                <span></span>
                                 <b style="margin-left: 3px;">Lembrar-me</b>
-                            </label> 
+                            </label>
 
                             <div class="text-center pt-2">
-                                <button type="submit" class="btn btn-dark btn-block font-weight-bolder font-size-h6 px-8 py-4 my-3 w-lg-50">Entrar</button>
+                                <button type="submit" class="btn-entrar btn btn-block font-weight-bolder font-size-h6 px-8 py-4 my-3 w-lg-50">Entrar</button>
                             </div>
 
                             <!-- <a class="btn btn-outline-success btn-block w-lg-50" href="/cadastro"> 
-                                <i class="la la-check"></i>
-                                Quero cadastrar minha empresa
-                            </a>-->
+                    <i class="la la-check"></i>
+                    Quero cadastrar minha empresa
+                </a>-->
 
                             <div class="text-center pt-2">
-                                
+
                             </div>
 
-                        </form>    
+                        </form>
 
-                    </div>    
+                    </div>
 
                     <form class="form" method="post" action="/recuperarSenha">
                         <button id="btn-esqueci" type="button" class="btn btn-outline-danger btn-block w-lg-50">
@@ -174,66 +263,99 @@
                             </div>
                         </div>
                     </form>
-                    <div class="login-form login-forgot pt-11">
-                        <p class="text-dark font-size-base">Av. Carneiro Leão, 294 - Sala 302 - Zona 01 | Tel. (44) 3026-0038 | Maringá/PR | CEP: 87014-010</p>
-                        <h5 class="text-dark font-size-h5 font-weight-bold">www.xkeysti.com.br | contato@xkeysti.com.br | Skype: contatoxkey</h5>
-                    </div>
-                </div>    
+                </div>
                 <!-- login body end -->
 
-            </div> 
+                <!-- footer info start -->
+                <div class="login-form login-forgot pt-11 ">
+                    <p class="text-dark font-size-base">Av. Carneiro Leão, 294 - Sala 302 - Zona 01 | Tel. (44) 3026-0038 | Maringá/PR | CEP: 87014-010</p>
+                    <h5 class="text-dark font-size-base font-weight-bold">
+                        <a href="https://www.xkeysti.com.br" target="_blank" class="text-dark">www.xkeysti.com.br</a> |
+                        <a href="mailto:contato@xkeysti.com.br" class="text-dark">contato@xkeysti.com.br</a>
+                    </h5>
+                </div>
+                <!-- footer info end -->
 
-        </div>       
+            </div>
+        </div>
 
-    </div>    
+    </div>
+
+    </div>
 
     <script>
         function ChangeAdmin() {
             const imgElement = document.querySelector('.restrito img');
+            const headForm = document.getElementById('headForm');
+            const loginField = document.getElementById('login');
+            const restritoBtn = document.querySelector('.restrito');
 
-            if (document.getElementById('modo').value === '') {
-                document.getElementById('modo').value = 'admin';
-                document.getElementById('headForm').innerText = 'Acesso restrito';
-                document.getElementById('headForm').style = "color: #c00 !important;";
-                document.getElementById('login').setAttribute('placeholder', 'E-mail');
-                
-            
-                imgElement.setAttribute('src', '/login2/images/icons/iconLock.png');
-            } else {
-                document.getElementById('modo').value = '';
-                document.getElementById('headForm').innerText = 'Seja bem vindo';
-                document.getElementById('headForm').removeAttribute('style');
-                document.getElementById('login').setAttribute('placeholder', 'Usuário');
-                
-                imgElement.setAttribute('src', '/login2/images/icons/iconUnlock.png');
-            }
+            imgElement.classList.add('btn-icon');
+            headForm.classList.add('title-transition');
+
+            imgElement.classList.add('btn-icon-active');
+
+            headForm.style.opacity = '0';
+            headForm.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                const isAdminMode = document.getElementById('modo').value === '';
+
+                if (isAdminMode) {
+                    document.getElementById('modo').value = 'admin';
+                    imgElement.src = '/login2/images/icons/iconLock.png';
+                    headForm.innerText = 'Acesso restrito';
+                    headForm.classList.add('admin-title');
+                    loginField.placeholder = 'E-mail';
+
+                    imgElement.classList.add('admin-icon');
+                } else {
+                    document.getElementById('modo').value = '';
+                    imgElement.src = '/login2/images/icons/iconUnlock.png';
+                    headForm.innerText = 'Seja bem vindo';
+                    headForm.classList.remove('admin-title');
+                    loginField.placeholder = 'Usuário';
+
+                    imgElement.classList.remove('admin-icon');
+                }
+
+                headForm.classList.add('title-slide');
+                headForm.style.opacity = '1';
+                headForm.style.transform = 'translateY(0)';
+
+                setTimeout(() => {
+                    imgElement.classList.remove('btn-icon-active');
+                    headForm.classList.remove('title-slide');
+                }, 600);
+
+            }, 200);
         }
 
-
-        function WindowSize(){
-            if(window.innerWidth < 990)
-            {
+        function WindowSize() {
+            if (window.innerWidth < 990) {
                 let navItens = document.getElementsByClassName('l-none')
-                for(let i = 0; i < navItens.length; i++){ navItens[i].style = "display:none" }
-                
+                for (let i = 0; i < navItens.length; i++) {
+                    navItens[i].style = "display:none"
+                }
+
                 document.getElementsByClassName('nav')[0].style = "display: ruby"
                 document.getElementsByClassName('bg-dark-aside')[0].style = "padding: 0 !important"
 
-                if(document.getElementById('mobile')) document.getElementById('mobile').value = 'mobile'
-            }
-            else
-            {
+                if (document.getElementById('mobile')) document.getElementById('mobile').value = 'mobile'
+            } else {
                 let navItens = document.getElementsByClassName('l-none')
-                for(let i = 0; i < navItens.length; i++){ navItens[i].removeAttribute('style') }
-                
+                for (let i = 0; i < navItens.length; i++) {
+                    navItens[i].removeAttribute('style')
+                }
+
                 document.getElementsByClassName('nav')[0].removeAttribute('style')
                 document.getElementsByClassName('bg-dark-aside')[0].removeAttribute('style')
 
-                if(document.getElementById('mobile')) document.getElementById('mobile').value = ''
+                if (document.getElementById('mobile')) document.getElementById('mobile').value = ''
             }
         }
 
-        document.addEventListener('DOMContentLoaded', ()=>{
+        document.addEventListener('DOMContentLoaded', () => {
             WindowSize()
         })
         window.addEventListener('resize', function(event) {
@@ -241,4 +363,5 @@
         }, true);
     </script>
 </body>
+
 </html>

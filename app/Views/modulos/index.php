@@ -187,21 +187,12 @@
                 </div>
                 <div class="footer footer-fixed">
                     <div class="row">
-                        <div class="col-lg-3">
+                        <div class="col-lg-6">
                             <b>Usuário:</b> <a href="<?= base_url('users/profile') ?>"><?= @session()->get('user_data')['nome'] ?></a>
                         </div>
-                        <div class="col-lg-3">
+                        <div class="col-lg-6">
                             <b>Suporte:</b> (44) 3026-0038
                         </div>
-                        <div class="col-lg-3">
-                            <!-- <b>IP:</b> 192.168.100.241
-                            &nbsp;
-                            <b>|</b>
-                            &nbsp; -->
-                            <b>Licenciado para:</b> <p href="<?= base_url('param/companies/views/2') ?>"><?= @session()->get('nome_fantasia')['nome_fantasia'] ?></p>
-                        </div>
-                        <div class="col-lg-3"><b>Ambiente: </b> Homologação
-                    </div>
                     </div>
                 </div>
             </div>

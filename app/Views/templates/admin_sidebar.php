@@ -1,20 +1,7 @@
-<!-- SidebarSearch Form -->
-<!-- <div class="form-inline mt-2">
-	<div class="input-group" data-widget="sidebar-search">
-	  	<input class="form-control form-control-sidebar" type="search" placeholder="Busca" aria-label="Busca">
-	  	<div class="input-group-append">
-	    	<button class="btn btn-sidebar">
-	      		<i class="fas fa-search fa-fw"></i>
-	    	</button>
-	  	</div>
-	</div>
-</div> -->
-
 <!-- Sidebar Menu -->
 <nav class="mt-2">
 	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="false">
-		<!-- Add icons to the links using the .nav-icon class
-	       with font-awesome or any other icon font library -->
+		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
 				<i class="nav-icon fa fa-th"></i>
@@ -22,16 +9,17 @@
 			</a>
 		</li>
 
-		<?php
-		//VENDA
-		if (session()->get('modulo') == 1) {
+		<?php if (session()->get('modulo') == 1): // VENDA 
 		?>
+			<!-- Dashboard -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Sales\Dashboard") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('sales/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Dashboard") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-tachometer-alt"></i>
 					<p>Dashboard</p>
 				</a>
 			</li>
+
+			<!-- Operações -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\General\Sales") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-shopping-cart"></i>
@@ -45,26 +33,23 @@
 				</a>
 			</li>
 
+			<!-- Cadastros -->
 			<?php
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\General\Order_types" ||
-				$controller == "\App\Controllers\General\User_groups" ||
-				$controller == "\App\Controllers\General\Providers" ||
-				$controller == "\App\Controllers\General\Tax_class" ||
-				$controller == "\App\Controllers\General\Groups" ||
-				$controller == "\App\Controllers\General\Devices" ||
-				$controller == "\App\Controllers\General\Device_model" ||
-				$controller == "\App\Controllers\General\Drivers" ||
-				$controller == "\App\Controllers\General\Vehicles_Brands" ||
-				$controller == "\App\Controllers\General\Vehicles_Models" ||
-				$controller == "\App\Controllers\General\Vehicles" ||
-				$controller == "\App\Controllers\General\Vehicles_history"
-			)
-				$menu_open = true;
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Order_types",
+				"\App\Controllers\General\User_groups",
+				"\App\Controllers\General\Providers",
+				"\App\Controllers\General\Devices",
+				"\App\Controllers\General\Device_model",
+				"\App\Controllers\General\Status",
+				"\App\Controllers\General\Drivers",
+				"\App\Controllers\General\Vehicles_brands",
+				"\App\Controllers\General\Vehicles_models",
+				"\App\Controllers\General\Vehicles",
+			]);
 			?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-book-open"></i>
 					<p>
 						Cadastros
@@ -72,6 +57,7 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<!-- Fornecedores e Dispositivos -->
 					<li class="nav-item">
 						<a href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
 							<i class="fas fa-id-card-alt nav-icon"></i>
@@ -90,7 +76,9 @@
 							<p>Modelo de Dispositivos</p>
 						</a>
 					</li>
-					<li class="nav-item <?= ($controller == "\App\Controllers\General\Status") ? 'menu-open' : '' ?>">
+
+					<!-- Configurações -->
+					<li class="nav-item">
 						<a href="<?= base_url('general/status') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Status") ? 'active' : '' ?>">
 							<i class="nav-icon fas fa-grip-horizontal"></i>
 							<p>Status</p>
@@ -108,6 +96,8 @@
 							<p>Grupos de Usuário</p>
 						</a>
 					</li>
+
+					<!-- Veículos -->
 					<li class="nav-item">
 						<a href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
@@ -115,13 +105,13 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_Brands") ? 'active' : '' ?>">
+						<a href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_brands") ? 'active' : '' ?>">
 							<i class="fas fa-car-alt nav-icon"></i>
 							<p>Marca de Veículos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_Models") ? 'active' : '' ?>">
+						<a href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
 							<i class="fas fa-car-side nav-icon"></i>
 							<p>Modelo de Veículos</p>
 						</a>
@@ -135,17 +125,16 @@
 				</ul>
 			</li>
 
+			<!-- Clientes -->
 			<?php
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\General\Clients" ||
-				$controller == "\App\Controllers\General\Group_mesh" ||
-				$controller == "\App\Controllers\General\Subregions"
-			)
-				$menu_open = true;
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Clients",
+				"\App\Controllers\General\Group_mesh",
+				"\App\Controllers\General\Subregions"
+			]);
 			?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('clientes') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('clientes') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-address-book"></i>
 					<p>
 						Clientes
@@ -174,20 +163,19 @@
 				</ul>
 			</li>
 
+			<!-- Produtos -->
 			<?php
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\General\Groups" ||
-				$controller == "\App\Controllers\General\Subgroups" ||
-				$controller == "\App\Controllers\General\Categories" ||
-				$controller == "\App\Controllers\General\Unit_measurement" ||
-				$controller == "\App\Controllers\General\Brands" ||
-				$controller == "\App\Controllers\General\Products"
-			)
-				$menu_open = true;
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Groups",
+				"\App\Controllers\General\Subgroups",
+				"\App\Controllers\General\Categories",
+				"\App\Controllers\General\Unit_measurement",
+				"\App\Controllers\General\Brands",
+				"\App\Controllers\General\Products"
+			]);
 			?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-cubes"></i>
 					<p>
 						Produtos
@@ -240,15 +228,9 @@
 				</ul>
 			</li>
 
-			<?php
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\General\Tax_class"
-			)
-				$menu_open = true;
-			?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<!-- Tributações -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Tax_class") ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
 					<p>
 						Tributações
@@ -264,29 +246,28 @@
 					</li>
 				</ul>
 			</li>
+
+			<!-- Histórico -->
 			<li class="nav-item">
-				<a href="<?= base_url('general/vehicles_history') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_History") ? 'active' : '' ?>">
+				<a href="<?= base_url('general/vehicles_history') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_history") ? 'active' : '' ?>">
 					<i class="fas fa-clipboard-list nav-icon"></i>
 					<p>Histórico de Veículos</p>
 				</a>
 			</li>
-		<?php } ?>
 
-		<?php
-		//COMPRA 
-		if (session()->get('modulo') == 2) {
-
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\Purchase\Departaments" ||
-				$controller == "\App\Controllers\Purchase\Sectors" ||
-				$controller == "\App\Controllers\Purchases"
-			)
-				$menu_open = true;
+		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-store"></i>
+			<!-- Compras -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchases",
+				"\App\Controllers\Purchase\Departaments",
+				"\App\Controllers\Purchase\Sectors",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('compras') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-hand-holding-usd"></i>
 					<p>
 						Compras
 						<i class="right fas fa-angle-left"></i>
@@ -294,38 +275,35 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments" && $method == "index") ? 'active' : '' ?>">
+						<a href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
 							<i class="fas fa-pallet nav-icon"></i>
 							<p>Departamentos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors" && $method == "index") ? 'active' : '' ?>">
+						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
 							<i class="fas fa-dolly-flatbed nav-icon"></i>
 							<p>Setores de Estoque</p>
 						</a>
 					</li>
 				</ul>
 			</li>
-		<?php } ?>
 
-		<?php
-		//FINANCEIRO
-		if (session()->get('modulo') == 3) {
-
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\Financial\Costs_center" ||
-				$controller == "\App\Controllers\Financial\Financial_plan" ||
-				$controller == "\App\Controllers\Financial\Payment_form" ||
-				$controller == "\App\Controllers\Financial\Receipt_type" ||
-				$controller == "\App\Controllers\Financial\Banks" ||
-				$controller == "\App\Controllers\Financial"
-			)
-				$menu_open = true;
+		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financeiro') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<!-- Financeiro -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Financial\Costs_center",
+				"\App\Controllers\Financial\Financial_plan",
+				"\App\Controllers\Financial\Payment_form",
+				"\App\Controllers\Financial\Receipt_type",
+				"\App\Controllers\Financial\Banks",
+				"\App\Controllers\Financial"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financeiro') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-hand-holding-usd"></i>
 					<p>
 						Financeiro
@@ -339,32 +317,24 @@
 							<p>Centro de Custo</p>
 						</a>
 					</li>
-				</ul>
-				<ul class="nav nav-treeview">
 					<li class="nav-item">
 						<a href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_plan") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Plano Financeiro</p>
 						</a>
 					</li>
-				</ul>
-				<ul class="nav nav-treeview">
 					<li class="nav-item">
 						<a href="<?= base_url('financial/receipt_type') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipt_type") ? 'active' : '' ?>">
 							<i class="fas fa-donate nav-icon"></i>
 							<p>Tipo de Pag./Receb.</p>
 						</a>
 					</li>
-				</ul>
-				<ul class="nav nav-treeview">
 					<li class="nav-item">
 						<a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
 							<i class="fas fa-money-check-alt nav-icon"></i>
 							<p>Forma de Pagamento</p>
 						</a>
 					</li>
-				</ul>
-				<ul class="nav nav-treeview">
 					<li class="nav-item">
 						<a href="<?= base_url('financial/banks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Banks") ? 'active' : '' ?>">
 							<i class="fas fa-landmark nav-icon"></i>
@@ -373,16 +343,16 @@
 					</li>
 				</ul>
 			</li>
+
+			<!-- Clientes -->
 			<?php
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\General\Clients" ||
-				$controller == "\App\Controllers\General\Group_mesh"
-			)
-				$menu_open = true;
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Clients",
+				"\App\Controllers\General\Group_mesh"
+			]);
 			?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('clientes') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('clientes') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-address-book"></i>
 					<p>
 						Clientes
@@ -404,20 +374,18 @@
 					</li>
 				</ul>
 			</li>
-		<?php } ?>
 
-		<?php
-		//PARAMETROS
-		if (session()->get('modulo') == 11) {
-			$menu_open = false;
-			if (
-				$controller == "\App\Controllers\General\Collaborators" ||
-				$controller == "\App\Controllers\Param\Companies"
-			)
-				$menu_open = true;
+		<?php elseif (session()->get('modulo') == 11): // PARAMETROS 
 		?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('parametros') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+			<!-- Parâmetros -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
+				"\App\Controllers\Param\Companies"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('parametros') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-tools"></i>
 					<p>
 						Parâmetros
@@ -439,27 +407,23 @@
 					</li>
 				</ul>
 			</li>
-		<?php } ?>
+		<?php endif; ?>
 
-
-		<?php
-		if (getenv('SCHEMA') == 'tagliari') {
-			$menu_open = in_array(
-				$controller,
-				[
-					"\App\Controllers\General\TagliariSheets",
-					"\App\Controllers\General\Microregions"
-				]
-			) ? true : false;
-
-		?>
-			<li class="nav-item <?= ($menu_open) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= ($menu_open) ? 'active' : '' ?>">
+		<?php if (getenv('SCHEMA') == 'tagliari'): ?>
+			<!-- Tagliari -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\TagliariSheets",
+				"\App\Controllers\General\Microregions"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon">T</i>
 					<p>Tagliari</p>
 				</a>
 			</li>
-		<?php } ?>
+		<?php endif; ?>
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->
