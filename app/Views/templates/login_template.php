@@ -142,6 +142,10 @@
                 transform: scale(1);
             }
         }
+
+        input#login {
+            text-transform: lowercase;
+        }
     </style>
 </head>
 
@@ -213,7 +217,8 @@
 
                             <input type="hidden" value="{{session('uri')}}" name="uri">
                             <div class="form-group">
-                                <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário">
+                                <input type="text"
+                                    class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário" autocapitalize="off">
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
                                 </div>
