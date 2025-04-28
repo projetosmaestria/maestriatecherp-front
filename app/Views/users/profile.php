@@ -58,53 +58,65 @@
             <div class="tab-content">
               <div class="active tab-pane" id="personal-data">
                 <form id="profile-form">
-                  <div class="form-row">
-                    <div class="form-group col-md-6">
-                      <label for="first-name">Nome</label>
-                      <input type="text" class="form-control" id="first-name" placeholder="Digite seu nome">
+                  <div class="row">
+                    <div class="col-sm-10">
+                      <div class="form-group">
+                        <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
+                      </div>
                     </div>
-                    <div class="form-group col-md-6">
-                      <label for="last-name">Sobrenome</label>
-                      <input type="text" class="form-control" id="last-name" placeholder="Digite seu sobrenome">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-md-2">
+                      <label for="codigo">Código</label>
+                      <input type="text" class="form-control" name="codigo" id="id" value="<?= session('user_data.id') ?? '' ?>" readonly>
+                    </div>
+                    <div class="form-group col-md-10">
+                      <label for="nome">Nome</label>
+                      <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite seu nome">
                     </div>
                   </div>
 
                   <div class="form-row">
-                    <div class="form-group col-md-6">
-                      <label for="nickname">Apelido</label>
-                      <input type="text" class="form-control" id="nickname" placeholder="Como prefere ser chamado">
-                    </div>
-                    <div class="form-group col-md-6">
+                    <div class="form-group col-md-2">
                       <label for="cpf">CPF</label>
-                      <input type="text" class="form-control" id="cpf" placeholder="000.000.000-00" data-inputmask="'mask': '999.999.999-99'">
+                      <input type="text" class="form-control" id="cpf" name="cpf">
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label for="apelido">Apelido</label>
+                      <input type="text" class="form-control" id="apelido" name="apelido" placeholder="Como prefere ser chamado">
+                    </div>
+                    <div class="form-group col-md-4">
+                      <label for="data_nasc">Data de Nascimento</label>
+                      <input type="date" class="form-control" id="data_nasc" name="data_nasc">
                     </div>
                   </div>
 
                   <div class="form-row">
-                    <div class="form-group col-md-6">
-                      <label for="birth-date">Data de Nascimento</label>
-                      <input type="date" class="form-control" id="birth-date" placeholder="dd/mm/aaaa" data-inputmask="'alias': 'datetime', 'inputFormat': 'dd/mm/yyyy'">
+                    <div class="form-group col-md-4">
+                      <label for="celular">Celular</label>
+                      <input type="text" class="form-control" id="celular" name="celular">
                     </div>
-                    <div class="form-group col-md-6">
-                      <label for="phone">Telefone</label>
-                      <input type="text" class="form-control" id="phone" placeholder="(00) 00000-0000" data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']">
+                    <div class="form-group col-md-4">
+                      <label for="telefone">Telefone</label>
+                      <input type="text" class="form-control" id="telefone" name="telefone">
                     </div>
-                  </div>
-
-                  <div class="form-row">
-                    <div class="form-group col-md-6">
-                      <label for="user-type">Tipo de Usuário</label>
-                      <select id="user-type" class="form-control">
-                        <option value="seller">Vendedor</option>
-                        <option value="employee">Funcionário</option>
+                    <div class="form-group col-md-4">
+                      <label for="tipo">Tipo de Usuário</label>
+                      <select id="tipo" class="form-control" name="tipo">
+                        <option value="V">Vendedor</option>
+                        <option value="F">Funcionário</option>
+                        <option value="P">Professor</option>
+                        <option value="T">Técnico</option>
+                        <option value="I">Indicação</option>
                       </select>
                     </div>
                   </div>
+
                   <div class="form-row">
                     <div class="form-group col-md-6 d-flex align-items-end">
                       <div class="form-check">
-                        <input type="checkbox" class="form-check-input" id="is-supervisor">
-                        <label class="form-check-label" for="is-supervisor">Supervisor</label>
+                        <input type="checkbox" class="form-check-input" id="supervisor" name="supervisor" disabled>
+                        <label class="form-check-label" for="supervisor">Supervisor</label>
                       </div>
                     </div>
                   </div>
@@ -123,8 +135,8 @@
                     </div>
                     <div class="col-sm-6">
                       <div class="form-group">
-                        <label for="logradouro">Logradouro <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="logradouro" name="logradouro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <label for="endereco">Endereço <span class="text-danger font-weight-bold">*</span></label>
+                        <input type="text" class="form-control" id="endereco" name="endereco" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                       </div>
                     </div>
                     <div class="col-sm-2">
@@ -172,7 +184,10 @@
             <!-- /.tab-content -->
           </div><!-- /.card-body -->
           <div class="card-footer">
-            <button type="button" class="btn btn-primary float-right" id="save-btn">Salvar Alterações</button>
+            <div class="form-group col-12 d-flex justify-content-end">
+              <button type="button" class="btn btn-warning float-right mr-3" data-toggle="modal" data-target="#modalAltSenha">Alterar Senha</a>
+              <button type="button" class="btn btn-primary float-right" id="save-btn">Salvar Alterações</button>
+            </div>
           </div>
         </div>
         <!-- /.card -->
@@ -183,27 +198,5 @@
   </div><!-- /.container-fluid -->
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const fileInput = document.getElementById('userPhoto');
-    const previewImg = document.getElementById('photoPreview');
-    const btnChangePhoto = document.getElementById('btnChangePhoto');
-
-    btnChangePhoto.addEventListener('click', function() {
-      fileInput.click();
-    });
-
-    fileInput.addEventListener('change', function() {
-      const file = this.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          previewImg.src = e.target.result;
-        }
-        reader.readAsDataURL(file);
-      }
-    });
-  });
-</script>
 
 <?= $this->endSection() ?>

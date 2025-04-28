@@ -136,14 +136,27 @@ function GetClienteMobile() {
         ListaClientes({texto: $(this).val()});
     });
 
-    $('#lista-clientes').off('click', 'div').on('click', 'div', function() {
-        const codigo = $(this).data('id');
-        const nome = $(this).find('.fw-bold').text().trim();
-        const doc = $(this).find('.badge').text();
+    $('#lista-clientes').off('click', 'li.list-group-item').on('click', 'li.list-group-item', function(e) {
+        if ($(e.target).closest('.btn-edit-cliente').length) {
+            return;
+        }
         
+        const $div = $(this).find('div[data-id]');
+        const codigo = $div.data('id');
+        const nome = $div.find('.fw-bold').contents().first().text().trim();
+        const doc = $div.find('.badge').text();
+        
+
+        if (!codigo) {
+            console.error('ID do cliente não encontrado no elemento:', $div);
+            return;
+        }
+
         $("#cliente_id").val(codigo);
         $("#cliente").text(`${nome} / ${doc}`);
+        
         $("#modal-cliente").modal("hide");
+        
         GetClienteId(codigo);
     });
 }

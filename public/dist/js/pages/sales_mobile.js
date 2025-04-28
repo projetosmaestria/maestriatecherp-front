@@ -77,18 +77,7 @@ async function Background() {
       GetVendedorId();
       //GetTabelaPrecoId()
     }
-    // Técnico Ex
-    if (tecnicoex_id != $("#vendedor_id").val()) {
-      tecnicoex_id = $("#vendedor_id").val();
-      GetTecnicoExId();
-      //GetTabelaPrecoId()
-    }
-    // Técnico OS
-    if (tecnicoos_id != $("#vendedor_id").val()) {
-      tecnicoos_id = $("#vendedor_id").val();
-      GetTecnicoOsId();
-      //GetTabelaPrecoId()
-    }
+    
 
     TotalGeral();
 

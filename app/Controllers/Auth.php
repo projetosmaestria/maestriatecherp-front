@@ -20,31 +20,32 @@ class Auth extends BaseController
     public function check()
     {
         $validation = $this->validate([
-            'login'=>[
-                'rules'=>'required',
-                'errors'=>[
-                    'required'=>'Login obrigatório.'
+            'login' => [
+                'rules' => 'required',
+                'errors' => [
+                    'required' => 'Login obrigatório.'
                 ],
             ],
-            'password'=>[
-                'rules'=>'required|min_length[8]',
-                'errors'=>[
-                    'required'=>'Senha obrigatória.',
-                    'min_length'=>'A quantidade mínima de dígitos é 8.',
+            'password' => [
+                'rules' => 'required|min_length[8]',
+                'errors' => [
+                    'required' => 'Senha obrigatória.',
+                    'min_length' => 'A quantidade mínima de dígitos é 8.',
                 ],
             ],
         ]);
-        
-        if(!$validation) {
-            return redirect()->to('/auth')->with('validation',$this->validator);
+
+        if (!$validation) {
+            return redirect()->to('/auth')->with('validation', $this->validator);
         } else {
             $client = $this->curl;
-            
+
             $response = $client->request('POST', 'auth', [
                 'json' => [
-                    'usuario'=>trim($this->request->getPost('login')), 
-                    'senha'=>$this->request->getPost('password'), 
-                    'modo'=>$this->request->getPost('modo')]
+                    'usuario' => trim($this->request->getPost('login')),
+                    'senha' => $this->request->getPost('password'),
+                    'modo' => $this->request->getPost('modo')
+                ]
             ]);
             $code = $response->getStatusCode(); // 200
             $reason = $response->getReason(); // OK
@@ -53,7 +54,7 @@ class Auth extends BaseController
                 $body = json_decode($body);
             }
 
-            if($body->auth == false) {
+            if ($body->auth == false) {
                 session()->setFlashdata('error', $body->mensagem);
                 return redirect()->to('/auth')->withInput();
             }
@@ -62,27 +63,28 @@ class Auth extends BaseController
                 'logged_in' => true,
                 'user_data' => [
                     'id' => $body->usuario->codigo,
-                    'nome' => $body->usuario->apelido,
+                    'nome' => $body->usuario->nome,
                     'tipo' => $body->usuario->tipo,
-                    'permissoes' => []
+                    'cpf' => $body->usuario->cpf,
+                    'permissoes' => [],
                 ]
             ];
 
             session()->set($session_user);
             session()->set('token', $body->token);
             session()->set('mobile', $this->request->getPost('mobile'));
-            
+
             return redirect()->to('/modulos');
         }
     }
 
     public function logout()
     {
-        if(session()->has('logged_in')) {
+        if (session()->has('logged_in')) {
             $array_items = ['logged_in', 'user_data'];
             session()->remove($array_items);
             return redirect()->to('/auth?access=out')->with('error', 'Você foi deslogado.');
         }
         return redirect()->to('/auth');
-    }  
+    }
 }

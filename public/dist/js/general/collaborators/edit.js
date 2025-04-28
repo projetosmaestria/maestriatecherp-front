@@ -12,7 +12,7 @@ $(function () {
     }
     $("input[name=nome]").val(response.nome);
     $("input[name=apelido]").val(response.apelido);
-    $("select[name=apelido]").val(response.tipo);
+    $("select[name=tipo]").val(response.tipo);
     $("input[name=cpf]").val(response.cpf);
     $("input[name=rg]").val(response.rg);
     $('input[name="telefone"]').val(response.telefone);

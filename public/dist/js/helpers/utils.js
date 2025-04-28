@@ -22,7 +22,6 @@ function findLocation(cep){
 
 $(document).ready(function() {
     try {
-        // Inicializa máscaras genéricas (exceto o campo 'doc', que será tratado separadamente)
         $('[data-mask]').not('[name="doc"]').inputmask();
         
         // Máscaras fixas para campos específicos
@@ -30,7 +29,6 @@ $(document).ready(function() {
         $('input[name="cpf"]').inputmask("999.999.999-99");
         $('input[name="placa"]').inputmask("AAA-99B9");
 
-        // Função para aplicar a máscara conforme o tipo selecionado
         function aplicarMascaraDoc() {
             var tipoSelecionado = $('input[name="tipo"]:checked').val();
             
@@ -43,10 +41,8 @@ $(document).ready(function() {
             }
         }
 
-        // Aplica a máscara inicial baseada no radio button marcado
         aplicarMascaraDoc();
 
-        // Configura o evento change para os radio buttons
         $('input[name="tipo"]').change(aplicarMascaraDoc);
 
     } catch (e) {

@@ -66,13 +66,13 @@
             <div class="col-md-12">
                 <div class="card card-default">
                     <div class="card-header">
-                        <h3 class="card-title">
-                            <?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editando Ordem de Serviço id ' . $venda->codigo ?>
-                        </h3>
-
-                        <div class="text-right">
-                            <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao
-                                cliente</button>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                            <h3 class="card-title mb-2 mb-sm-0">
+                                <?= (!isset($venda)) ? 'Criar Nova Ordem de Serviço' : 'Editando Ordem de Serviço id ' . $venda->codigo ?>
+                            </h3>
+                            <div class="text-right">
+                                <button id="btnEnviarDetalhes" class="btn btn-sm btn-success">Enviar detalhes ao cliente</button>
+                            </div>
                         </div>
                     </div>
                     <div class="card-body">
@@ -225,7 +225,7 @@
     myDropzone.on("removedfile", function(file) {
         imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name);
     });
-    
+
     let permitirSaida = false;
 
     window.addEventListener("beforeunload", function(event) {

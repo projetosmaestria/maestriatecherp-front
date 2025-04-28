@@ -11,11 +11,9 @@ function GetVendedorId() {
             $('#vendedor_p').text('');
 
             if (response.setores.length > 0) {
-                // Garante que o primeiro setor já seja preenchido corretamente
                 $("#setor_id").val(response.setores[0].codigo);
                 $("#setor").text(response.setores[0].codigo + " / " + response.setores[0].nome);
 
-                // Se existir um setor padrão, ele sobrescreve o valor corretamente
                 response.setores.forEach(r => {
                     if (r.padrao == 'S') {
                         $("#setor_id").val(r.codigo);
