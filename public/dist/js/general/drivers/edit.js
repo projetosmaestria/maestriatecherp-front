@@ -33,17 +33,11 @@ $(function () {
       return false;
     }
 
-    const marcaDescricao = veiculo.marca.descricao
-      ? veiculo.marca.descricao
-      : typeof veiculo.marca === "string"
-      ? veiculo.marca
-      : "";
-
-    const modeloDescricao = veiculo.modelo.descricao
-      ? veiculo.modelo.descricao
-      : typeof veiculo.modelo === "string"
-      ? veiculo.modelo
-      : "";
+    // Padroniza o formato dos dados
+    const marcaDesc = veiculo.marca?.descricao || veiculo.marca;
+    const modeloDesc = veiculo.modelo?.descricao || veiculo.modelo;
+    const placa = veiculo.placa;
+    const ano = veiculo.ano;
 
     var rowId =
       "veiculos-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
@@ -52,18 +46,17 @@ $(function () {
       <tr id="${rowId}">
         <td class="sequencia"></td>
         <td>${codigoVeiculo}</td>
-        <td>${veiculo.placa}</td>
-        <td>${modeloDescricao}</td>
-        <td>${marcaDescricao}</td>
-        <td>${veiculo.ano}</td>
+        <td>${placa}</td>
+        <td>${modeloDesc}</td>
+        <td>${marcaDesc}</td>
+        <td>${ano}</td>
         <td class="text-center">
           <button type="button" class="btn btn-xs btn-danger btn-remove-veiculo" data-row-id="${rowId}">
             <i class="fas fa-trash"></i>
           </button>
         </td>
         <td class="d-none">
-          <input type="hidden" name="veiculos[${codigoVeiculo}][codigo]" value="${codigoVeiculo}">
-          <input type="hidden" name="veiculos[${codigoVeiculo}][placa]" value="${veiculo.placa}">
+          <input type="hidden" name="veiculos[]" value="${codigoVeiculo}">
         </td>
       </tr>
     `;
@@ -92,12 +85,9 @@ $(function () {
       var veiculo = {
         codigo: rowNodes[0].textContent,
         placa: rowNodes[1].textContent,
-        modelo: {
-          descricao: rowNodes[2].textContent.split(" / ")[1],
-        },
-        marca: {
-          descricao: rowNodes[2].textContent.split(" / ")[0],
-        },
+        frota: rowNodes[3].textContent,
+        marca: rowNodes[2].textContent.split(" / ")[0],
+        modelo: rowNodes[2].textContent.split(" / ")[1],
         ano: rowNodes[4].textContent,
       };
 
@@ -126,93 +116,18 @@ $(function () {
         throw new Error("ID do motorista inválido");
       }
 
-      const codigosAtuais = obterCodigosVeiculosDaTabela().map((codigo) =>
-        parseInt(codigo)
-      );
-      const vinculosAtuais = await obterVinculosMotorista(motoristaId);
-
-      // Criar um mapa de veículo_id para o objeto de vínculo completo
-      const vinculosPorVeiculo = {};
-      vinculosAtuais.forEach((vinculo) => {
-        vinculosPorVeiculo[vinculo.veiculo_id] = vinculo;
+      // Obter veículos atuais na tabela
+      const veiculosAtuais = [];
+      $("#datatable-veiculos tr").each(function () {
+        const codigo = $(this).find("td:eq(1)").text().trim();
+        if (codigo && !isNaN(parseInt(codigo))) {
+          veiculosAtuais.push(parseInt(codigo));
+        }
       });
 
-      const codigosVinculados = Object.keys(vinculosPorVeiculo).map(Number);
-
-      const codigosParaAdicionar = codigosAtuais.filter(
-        (codigo) => !codigosVinculados.includes(codigo)
-      );
-      const codigosParaRemover = codigosVinculados.filter(
-        (codigo) => !codigosAtuais.includes(codigo)
-      );
-
-      const resultadosAdicao = await Promise.all(
-        codigosParaAdicionar.map(async (codigo) => {
-          try {
-            const response = await api_post(
-              "/motorista_veiculo/",
-              JSON.stringify({
-                motorista_id: motoristaId,
-                veiculo_id: codigo,
-              })
-            );
-            return { success: true, codigo, response };
-          } catch (error) {
-            console.error(`Falha ao adicionar veículo ${codigo}:`, error);
-            return { success: false, codigo, error };
-          }
-        })
-      );
-
-      const resultadosRemocao = await Promise.all(
-        codigosParaRemover.map(async (codigo) => {
-          try {
-            const vinculoParaRemover = vinculosPorVeiculo[codigo];
-
-            if (!vinculoParaRemover) {
-              console.warn(
-                `Registro de vínculo não encontrado para veículo ${codigo} - pulando remoção`
-              );
-              return { success: true, codigo, skipped: true };
-            }
-
-            const response = await api_delete(
-              `/motorista_veiculo/${vinculoParaRemover.id}`
-            );
-
-            return { success: true, codigo, response };
-          } catch (error) {
-            console.error(`Falha ao remover veículo ${codigo}:`, error);
-            return { success: false, codigo, error };
-          }
-        })
-      );
-
-      const falhasAdicao = resultadosAdicao.filter((r) => !r.success);
-      const falhasRemocao = resultadosRemocao.filter(
-        (r) => !r.success && !r.skipped
-      );
-
-      if (falhasAdicao.length > 0 || falhasRemocao.length > 0) {
-        const mensagemErro = [
-          ...falhasAdicao.map(
-            (f) => `Adição veículo ${f.codigo}: ${f.error.message}`
-          ),
-          ...falhasRemocao.map(
-            (f) => `Remoção veículo ${f.codigo}: ${f.error.message}`
-          ),
-        ].join("\n");
-
-        throw new Error(`Algumas operações falharam:\n${mensagemErro}`);
-      }
-
-      return true;
+      return veiculosAtuais;
     } catch (error) {
-      console.error("Erro ao atualizar veículos do motorista:", error);
-      toastr["error"](
-        error.message || "Erro ao atualizar veículos do motorista",
-        "Erro"
-      );
+      console.error("Erro ao obter veículos do motorista:", error);
       throw error;
     }
   }
@@ -248,35 +163,44 @@ $(function () {
     atualizarSequencias();
   });
 
-  $("form").on("submit", function (e) {
+  $("form").on("submit", async function (e) {
     e.preventDefault();
 
-    var bodyMotorista = JSON.stringify({
-      nome: $('input[name="nome"]').val(),
-      cpf: $('input[name="cpf"]').val(),
-      cnh: $('input[name="cnh"]').val(),
-      categoria: $("#categoria").val(),
-      validade: $('input[name="validade"]').val(),
-      data_cadastro: $('input[name="data_cadastro"]').val(),
-    });
+    try {
+      // Obter lista de veículos atual
+      const veiculos = await atualizarVeiculosDoMotorista($("#id").val());
 
-    api_put("/motorista/", $("#id").val(), bodyMotorista)
-      .then((response) => {
-        return atualizarVeiculosDoMotorista($("#id").val()).then(() => {
-          toastr["success"](
-            "Motorista #" + $("#id").val() + " editado com sucesso.",
-            "Sucesso"
-          );
-          window.history.back();
-        });
-      })
-      .catch((error) => {
-        toastr["error"](
-          "Erro ao atualizar motorista: " +
-            (error.message || "Erro desconhecido"),
-          "Erro"
-        );
-      });
+      // Preparar dados completos para envio
+      const body = {
+        nome: $('input[name="nome"]').val(),
+        cpf: $('input[name="cpf"]').val(),
+        cnh: $('input[name="cnh"]').val(),
+        categoria: $("#categoria").val(),
+        validade: $('input[name="validade"]').val(),
+        data_cadastro: $('input[name="data_cadastro"]').val(),
+        veiculos: veiculos, // Inclui a lista de veículos
+      };
+
+      // Enviar tudo em uma única requisição
+      const response = await api_put(
+        "/motorista/",
+        $("#id").val(),
+        JSON.stringify(body)
+      );
+
+      toastr["success"](
+        "Motorista #" + $("#id").val() + " editado com sucesso.",
+        "Sucesso"
+      );
+      window.history.back();
+    } catch (error) {
+      toastr["error"](
+        "Erro ao atualizar motorista: " +
+          (error.message || "Erro desconhecido"),
+        "Erro"
+      );
+      console.error("Erro completo:", error);
+    }
   });
 
   $("#modal-veiculo").on("hidden.bs.modal", function () {
