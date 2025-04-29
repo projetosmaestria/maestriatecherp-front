@@ -7,6 +7,6 @@ $(document).ready(function() {
 
       $("#datatable-list-drivers").html(datatable_html());
       dataTable = datatable();
-      filters(dataTable, '/motoristas/');
+      filters(dataTable, '/motorista/');
       
 });

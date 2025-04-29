@@ -2,7 +2,6 @@ import { api_delete } from "./api/delete.js";
 
 function filters(dataTable, endpoint) {
   $("body").keydown(function (e) {
-    //e.preventDefault();
     var keyCode = e.keyCode || e.which;
     if (keyCode == 119) $("#modalFiltroList").modal("show");
     if (keyCode == 13) $("#btnBuscar").click();
@@ -51,30 +50,41 @@ function filters(dataTable, endpoint) {
   
     api_delete(endpoint, ids)
       .then((response) => {
-        if (!response || response.trim() === "") {
+        if (typeof response === 'object') {
+          if (response.success) {
+            toastr["success"](response.message || "Dados removidos com sucesso.", "Sucesso");
+          } else {
+            toastr["error"](response.message || "Erro ao remover os dados.", "Erro");
+          }
+        } 
+        else if (typeof response === 'string') {
+          try {
+            const jsonResponse = JSON.parse(response);
+            if (jsonResponse.success) {
+              toastr["success"](jsonResponse.message || "Dados removidos com sucesso.", "Sucesso");
+            } else {
+              toastr["error"](jsonResponse.message || "Erro ao remover os dados.", "Erro");
+            }
+          } catch (e) {
+            if (response.trim() === "") {
+              toastr["success"]("Dados removidos com sucesso.", "Sucesso");
+            } else {
+              toastr["success"](response, "Sucesso");
+            }
+          }
+        }
+        else if (!response) {
           toastr["success"]("Dados removidos com sucesso.", "Sucesso");
-          setTimeout(() => {
-            location.reload();
-          }, 1000);
-          dataTable.clear().draw();
-          return;
         }
-  
-        try {
-          const jsonResponse = JSON.parse(response);
-          toastr["success"](jsonResponse.message, "Sucesso");
-          setTimeout(() => {
-            location.reload();
-          }, 1000);
-          dataTable.clear().draw();
-        } catch (error) {
-          toastr["error"]("Erro ao processar a resposta da API.", "Erro");
-          console.error("Erro ao parsear JSON:", error);
-        }
+        
+        setTimeout(() => {
+          location.reload();
+        }, 1000);
+        dataTable.clear().draw();
       })
       .catch((error) => {
-        toastr["error"]("Erro ao chamar a API.", "Erro");
         console.error("Erro na requisição:", error);
+        toastr["error"](error.message || "Erro ao remover os dados.", "Erro");
       })
       .finally(() => {
         $("#btnRemover").prop("disabled", false).text("Remover");

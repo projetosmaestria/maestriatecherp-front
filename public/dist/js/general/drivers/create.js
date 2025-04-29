@@ -41,6 +41,7 @@ $(function () {
               "Sucesso"
             );
             form.reset();
+            window.location.href = '/general/drivers';
           });
         } else {
           toastr.success(
@@ -48,6 +49,7 @@ $(function () {
             "Sucesso"
           );
           form.reset();
+          window.location.href = '/general/drivers';
           return Promise.resolve();
         }
       })
@@ -58,7 +60,6 @@ $(function () {
           "Erro"
         );
       });
-      windows.history.back();
   });
 
   function getVeiculos() {
@@ -80,10 +81,16 @@ $(function () {
     var codigo = rowNodes[0].textContent;
     var placa = rowNodes[1].textContent;
 
-    if (
-      $("#datatable-veiculos").find('td:contains("' + codigo + '"):first')
-        .length > 0
-    ) {
+    // Verifica se já existe um veículo com o mesmo código na tabela VISÍVEL
+    var veiculoExistente = false;
+    $("#datatable-veiculos tr").each(function () {
+      if ($(this).find("td:eq(1)").text() === codigo) {
+        veiculoExistente = true;
+        return false; // Sai do loop each
+      }
+    });
+
+    if (veiculoExistente) {
       alert("Este veículo já foi adicionado!");
       return;
     }

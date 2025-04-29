@@ -40,7 +40,6 @@
               </button>
             </div>
           </div>
-
           <!-- /.card-body -->
         </div>
         <!-- /.card -->
@@ -186,7 +185,7 @@
           <div class="card-footer">
             <div class="form-group col-12 d-flex justify-content-end">
               <button type="button" class="btn btn-warning float-right mr-3" data-toggle="modal" data-target="#modalAltSenha">Alterar Senha</a>
-              <button type="button" class="btn btn-primary float-right" id="save-btn">Salvar Alterações</button>
+                <button type="button" class="btn btn-primary float-right" id="save-btn">Salvar Alterações</button>
             </div>
           </div>
         </div>
