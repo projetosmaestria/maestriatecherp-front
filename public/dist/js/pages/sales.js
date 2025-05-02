@@ -227,29 +227,46 @@ $(document).ready(function() {
         api_get('/pedido/imprimir/configuracao').then(response => {
             $('.overlay').hide()
             if(response.configuracoes) {
-                var html = '';
+                var html = '<select class="form-control" name="imprimir_config" id="imprimir_config_select">';
                 $.each(response.configuracoes, function (index, value) {
                     if(value.tipo_documento == "PV") {
-                        html += '<div class="form-check">'+
-                            '<input class="form-check-input" type="radio" name="imprimir_config" id="imprimir_config-'+value.id+'" value="'+value.id+'"';
+                        html += '<option value="'+value.id+'"';
                         if(value.padrao == 'X')
-                            html += ' checked';    
-                        html += '><label class="form-check-label" for="imprimir_config-'+value.id+'">'+
-                                value.descricao+
-                            '</label>'+
-                          '</div>';
+                            html += ' selected';    
+                        html += '>'+value.descricao+'</option>';
                     }
                 });
+                html += '</select>';
+                
+                html += '<div class="whatsapp-field mt-3">';
+                html += '   <label class="d-block">Deseja enviar por WhatsApp? <i class="fab fa-whatsapp text-success"></i></label>';
+                html += '   <div class="form-check">';
+                html += '       <input class="form-check-input" type="radio" name="whatsapp_option" id="whatsapp_sim" value="true">';
+                html += '       <label class="form-check-label" for="whatsapp_sim">Sim</label>';
+                html += '   </div>';
+                html += '   <div class="form-check">';
+                html += '       <input class="form-check-input" type="radio" name="whatsapp_option" id="whatsapp_nao" value="false" checked>';
+                html += '       <label class="form-check-label" for="whatsapp_nao">Não</label>';
+                html += '   </div>';
+                html += '</div>';
+                
                 $('#sale_id').val(sale_id);
                 $('#printModal .modal-body').html(html);
+                
+                $('input[name="whatsapp_option"]').change(function() {
+                    var textoEfeito = $(this).val() === 'true' ? 'Imprimir/Enviar' : 'Imprimir';
+                
+                    var $span = $('#printButton .button-text');
+                
+                    $span.css('opacity', 0);
+                    setTimeout(function() {
+                        $span.text(textoEfeito);
+                        $span.css('opacity', 1);
+                    }, 200);
+                });
             }
         })
-    })
-
-    $('#printModal').on('hidden.bs.modal', function (e) {
-        $('.overlay').show()
-        $('#printModal .modal-body').html('')
-    })
+    });
 
     function StatusPedidoExtenso(index, tipo) {
         switch(index) {

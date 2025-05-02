@@ -209,7 +209,7 @@
           </div>
           <div class="modal-footer">
             <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
-            <button type="submit" class="btn btn-primary">Imprimir</button>
+            <button type="submit" class="btn btn-primary" id="printButton">Imprimir</button>
           </div>
         </form>
         <div class="overlay">

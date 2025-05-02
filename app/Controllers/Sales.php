@@ -163,25 +163,37 @@ class Sales extends BaseController
 
     public function print()
     {
-        //ini_set("memory_limit", "2G"); 
+        $whatsappOption = isset($_POST['whatsapp_option']) && $_POST['whatsapp_option'] === 'true';
+
+        $sale_id = $_POST['sale_id'];
+        $config_id = $_POST['imprimir_config'];
+
         $client = $this->curl;
-        $response = $client->request('GET', 'pedido/imprimir/' . $_POST['sale_id'] . '/' . $_POST['imprimir_config']);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
-        $body = $response->getBody();
+        $url = 'pedido/imprimir/' . $sale_id . '/' . $config_id . '?whatsapp=' . ($whatsappOption ? 'true' : 'false');
 
-        $body = json_decode($body);
+        try {
+            $response = $client->request('GET', $url);
+            $code = $response->getStatusCode();
+            $reason = $response->getReason();
+            $body = $response->getBody();
 
-        $pattern = '/<img\s+([^>]*)src=("|\')([^"\']+)("|\')([^>]*)>/i';
-        $replacement = '<img height="100" ${1}src="' . base_url('dist/img/logo.jpg') . '"${5}>';
-        $body = preg_replace($pattern, $replacement, $body);
+            $body = json_decode($body);
 
-        // $dompdf = new Dompdf();
-        // $dompdf->loadHtml($body);
-        // $dompdf->render();
-        // $dompdf->stream('', [ 'Attachment' => true ]);
+            $pattern = '/<img\s+([^>]*)src=("|\')([^"\']+)("|\')([^>]*)>/i';
+            $replacement = '<img height="100" ${1}src="' . base_url('dist/img/logo.jpg') . '"${5}>';
+            $body = preg_replace($pattern, $replacement, $body);
 
-        return $body . '<script>window.onload = function() {window.print();};</script>';
+            return $body . '<script>window.onload = function() {window.print();};</script>';
+        } catch (\Exception $e) {
+            log_message('error', 'Erro ao imprimir pedido: ' . $e->getMessage());
+
+            return '<div class="alert alert-danger">
+            <h4>Erro ao gerar impressão</h4>
+            <p>Ocorreu um erro ao tentar gerar o documento de impressão.</p>
+            <p>Por favor, tente novamente ou entre em contato com o suporte.</p>
+            <button onclick="window.history.back()" class="btn btn-primary">Voltar</button>
+        </div>';
+        }
     }
 
     public function print_tec($id)

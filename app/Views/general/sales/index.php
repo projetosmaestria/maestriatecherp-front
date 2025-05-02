@@ -2,6 +2,13 @@
 
 <?= $this->section('content') ?>
 
+<style>
+    .button-text {
+        display: inline-block;
+        transition: opacity 0.3s ease;
+    }
+</style>
+
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">
@@ -312,7 +319,9 @@
                 </div>
                 <div class="modal-footer">
                     <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
-                    <button type="submit" class="btn btn-primary">Imprimir</button>
+                    <button type="submit" class="btn btn-primary" id="printButton">
+                        <span class="button-text">Imprimir</span>
+                    </button>
                 </div>
             </form>
             <div class="overlay">
@@ -409,9 +418,9 @@
 
 <!-- Section Delete Itens -->
 <?= $this->section('delete_content') ?>
-    <div class="row col-sm-12">
-        <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-    </div>
+<div class="row col-sm-12">
+    <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
+</div>
 <?= $this->endSection() ?>
 <?= $this->include('includes/modals/delete') ?>
 
