@@ -26,6 +26,18 @@
 					<p>Vendas</p>
 				</a>
 			</li>
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Order_Control") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shopping-basket"></i>
+					<p>Controle de Pedidos</p>
+				</a>
+			</li>
+			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-receipt"></i>
+					<p>Faturamentos</p>
+				</a>
+			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Expedition") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\Expedition") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-truck"></i>
@@ -290,7 +302,15 @@
 			</li>
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
-		?>
+		?>	
+
+			<!-- Dashboard -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\DashboardFinancial") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\DashboardFinancial") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tachometer-alt"></i>
+					<p>Dashboard</p>
+				</a>
+			</li>
 			<!-- Financeiro -->
 			<?php
 			$menu_open = in_array($controller, [
