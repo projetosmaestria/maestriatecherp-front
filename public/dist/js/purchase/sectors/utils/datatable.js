@@ -30,7 +30,7 @@ function get_params_modal(id) {
                   if(data.order[0].column == 1)
                         column_to_order = "codigo";
                   if(data.order[0].column == 2)
-                        column_to_order = "filial";
+                        column_to_order = "nome";
                   if(data.order[0].column == 3)
                         column_to_order = "nome";
                   if(data.order[0].column == 4)
@@ -42,19 +42,15 @@ function get_params_modal(id) {
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : $("input[name=qtxt]").val(), 
-                        ativo : $("select[name=ativo]").val(), 
-                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
-                        data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
-                  }
+                        texto : data.search.value
+                  };
 
                   api_get('/setor/', params_get).then(response => {
                         const objs = [];
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
-                              obj.push(value.codigo);
-                              obj.push((value.filial) ? value.filial.nome_fantasia : '');
+                              obj.push((value.filial) ? value.filial.nome_reduz : '');
                               obj.push(value.nome);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
@@ -214,7 +210,8 @@ function get_html_modal() {
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
-                        '<th>Nome</th>'+
+                        '<th>Filial</th>'+
+                        '<th>Descrição</th>'+
                         '<th>Ativo</th>'+
                         '<th>Data Cadastro</th>'+
                   '</tr>'+

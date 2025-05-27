@@ -294,8 +294,32 @@
 					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
-							<i class="fas fa-dolly-flatbed nav-icon"></i>
+							<i class="fas fa-warehouse nav-icon"></i>
 							<p>Setores de Estoque</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Montagem -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchase\Assembly_batch",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('compras') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-project-diagram"></i>
+					<p>
+						Montagem
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('purchase/assembly_batch') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_batch") ? 'active' : '' ?>">
+							<i class="fas fa-dolly-flatbed nav-icon"></i>
+							<p>Lote de Montagem</p>
 						</a>
 					</li>
 				</ul>

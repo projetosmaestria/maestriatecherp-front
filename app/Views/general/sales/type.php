@@ -42,7 +42,7 @@
                       <i class="fas fa-file-invoice-dollar"></i>
                     </div>
                     <div class="small-box-footer">
-                      <i class="fas fa-arrow-circle-right"></i>
+                      Acessar <i class="fas fa-arrow-circle-right"></i>
                     </div>
                   </div>
                 </a>
@@ -60,7 +60,7 @@
                       <i class="fas fa-clipboard-list"></i>
                     </div>
                     <div class="small-box-footer">
-                      <i class="fas fa-arrow-circle-right"></i>
+                      Acessar <i class="fas fa-arrow-circle-right"></i>
                     </div>
                   </div>
                 </a>

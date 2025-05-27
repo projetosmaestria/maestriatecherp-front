@@ -11,7 +11,10 @@ class Billings extends BaseController
 
     public function __construct() {
         $this->styles = [
-            '/plugins/toastr/toastr.min.css'
+            '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
+            '/plugins/datatables-responsive/css/responsive.bootstrap4.min.css',
+            '/plugins/datatables-buttons/css/buttons.bootstrap4.min.css',
+            '/plugins/bs-stepper/css/bs-stepper.min.css',
         ];
 
         $this->scripts = [
@@ -21,22 +24,22 @@ class Billings extends BaseController
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
             '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
             '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
+            '/plugins/bs-stepper/js/bs-stepper.min.js',
             '/plugins/jszip/jszip.min.js',
+            '/plugins/pdfmake/pdfmake.min.js',
             '/plugins/pdfmake/vfs_fonts.js',
             '/plugins/datatables-buttons/js/buttons.html5.min.js',
             '/plugins/datatables-buttons/js/buttons.print.min.js',
             '/plugins/datatables-buttons/js/buttons.colVis.min.js',
-            '/plugins/datatables-buttons/js/pdfmake.min.js',
-            '/plugins/datatables-buttons/js/vfs_fonts.js',
             '/plugins/moment/moment.min.js',
-            '/plugins/inputmask/jquery.inputmask.min.js',
-            '/plugins/toastr/toastr.min.js'
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/inputmask/jquery.inputmask.min.js'
         ];
 
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Gerenciador de Faturamentos",
+            'pagetitle' => "Ger. de Faturamentos",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,
@@ -55,5 +58,52 @@ class Billings extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
         return view('financial/billings/index', $this->context);
     }
+
+    public function type_note()
+    {
+        return view('financial/billings/type_note', $this->context);
+    }
+
+    public function entry_note(){
+        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        $this->scripts_m[] = '/dist/js/api_config.js';
+
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/financial/billings/m_entry_note.js';
+        else
+            $this->scripts_m[] = '/dist/js/financial/billings/entry_note.js';
+
+        $this->scripts_m[] = '/dist/js/financial/billings/entry_note.js';
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['styles'] = $this->styles;
+        $this->context['estados'] = get_uf();
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+        
+        if (session()->get('mobile')) {
+            return view('financial/billings/m_entry_note', $this->context);
+        }
+        return view('/financial/billings/entry_note', $this->context);
+    }
+    
+    public function exit_note(){
+        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/financial/billings/m_exit_note.js';
+        else
+            $this->scripts_m[] = '/dist/js/financial/billings/exit_note.js';
+
+        $this->scripts_m[] = '/dist/js/financial/billings/exit_note.js';
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['styles'] = $this->styles;
+        $this->context['estados'] = get_uf();
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+        
+        if (session()->get('mobile')) {
+            return view('financial/billings/m_exit_note', $this->context);
+        }
+        return view('/financial/billings/exit_note', $this->context);
+    }
+
 
 }

@@ -191,7 +191,7 @@
 <script src="<?= base_url() ?>/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 <!-- AdminLTE -->
 <script src="<?= base_url() ?>/dist/js/adminlte.js"></script>
-
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
 <!-- OPTIONAL SCRIPTS -->
 <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
 <script src="<?= base_url() ?>/dist/js/api_config.js"></script>

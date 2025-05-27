@@ -332,7 +332,7 @@ td:has(span#produtos_total) {
 }
 .badge-warning-light {
   color: #fff;
-  background-color: #ca8300;
+  background-color: #f39c12;
 }
 .nav-sidebar .nav-treeview > .nav-item > .nav-link > .nav-icon {
   font-size: 12px;

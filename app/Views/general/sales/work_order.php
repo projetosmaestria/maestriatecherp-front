@@ -225,7 +225,7 @@
     myDropzone.on("removedfile", function(file) {
         imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name);
     });
-    
+
     let permitirSaida = false;
 
     window.addEventListener("beforeunload", function(event) {
@@ -759,11 +759,14 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-dt_setEstoque" class="table">
+                <table id="datatable-dt_setEstoque" class="table" style="cursor:pointer">
                     <thead>
                         <tr>
-                            <th>Código</th>
-                            <th>Setor</th>
+                            <th>Cód.</th>
+                            <th>Filial</th>
+                            <th>Descrição</th>
+                            <th>Ativo</th>
+                            <th>Data Cadastro</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -47,7 +47,8 @@ function get_params_modal(id) {
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value
+                        texto : data.search.value,
+                        ativo: 'S'
                   };
 
                   api_get('/colaborador/', params_get).then(response => {

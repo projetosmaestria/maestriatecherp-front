@@ -20,7 +20,7 @@ class Modulos extends BaseController
             }
             //FINANCEIRO
             elseif($id == 3) {
-                return redirect()->to('/financial/costs_center');
+                return redirect()->to('/financial/dashboard');
             }
             //PARAMETROS
             elseif($id == 11) {
