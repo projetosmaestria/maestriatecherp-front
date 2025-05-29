@@ -324,7 +324,7 @@
 
                                     <div class="btn-group mt-2">
                                         <button type="button" id="btnModalProduto" class="btn btn-s btn-default">
-                                            <i class="fas fa-plus"></i> produto
+                                            <i class="fas fa-plus"></i> Adicionar
                                         </button>
 
                                         <!-- <button type="button" id="btnModalPadronizado" class="btn btn-s btn-default">
@@ -1353,11 +1353,11 @@
                         <p>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <input type="hidden" id="position">
-                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                <div class="modal-footer">
+                    <input type="hidden" id="position">
+                    <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
             </div>
         </div>
     </div>
