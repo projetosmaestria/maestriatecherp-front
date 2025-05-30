@@ -112,7 +112,11 @@ $(document).on("click", "[data-target='#modalStatus']", function () {
       $("#status_pedido").val(response.status ? response.status.codigo + " - " + response.status.descricao : "" );
     })
     .catch(() => {
-      alert("Erro ao buscar status do pedido.");
+      Swal.fire({
+        title: "Atenção",
+        text: "Erro ao buscar status do pedido.",
+        icon: "warning",
+      });
     });
 });
 
@@ -131,7 +135,11 @@ function obterPedidoId() {
   let pedidoId = $("#modalStatus").data("pedido-id");
 
   if (!pedidoId) {
-    alert("Erro: Pedido não encontrado!");
+    Swal.fire({
+      title: "Atenção",
+      text: "Pedido não encontrado! Atualize a página e verifique se o pedido ainda existe!",
+      icon: "warning",
+    });
     return null;
   }
 
@@ -173,9 +181,11 @@ function AlteracaoStatus(pedidoId, novoStatusCodigo) {
     })
     .catch((error) => {
       console.error("Erro ao alterar o status:", error);
-      alert(
-        "Erro ao alterar o status. Verifique o console para mais detalhes."
-      );
+      Swal.fire({
+        title: "Erro ao alterar o status",
+        text: "Entre em contato com o suporte!",
+        icon: "warning",
+      });
     });
 }
 

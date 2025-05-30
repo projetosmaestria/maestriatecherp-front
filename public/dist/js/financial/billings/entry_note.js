@@ -413,7 +413,11 @@ function SalvarNF() {
 
 function EdicaoFornecedor(fornecedorId) {
   if (!fornecedorId) {
-    alert("ID do fornecedor não encontrado.");
+    Swal.fire({
+      title: "Atenção",
+      text: "ID do fornecedor não encontrado.",
+      icon: "warning",
+    });
     return;
   }
   $("#modal-edit_fornecedor").modal("show");
@@ -451,7 +455,11 @@ function EdicaoFornecedor(fornecedorId) {
         );
       } else {
         console.error("Erro: API retornou sucesso como falso.", response);
-        alert("Erro ao carregar os dados do fornecedor.");
+        Swal.fire({
+          title: "Atenção",
+          text: "Erro ao carregar os dados do fornecedor.",
+          icon: "warning",
+        });
       }
     })
     .catch((error) => {
@@ -463,7 +471,11 @@ function SalvarEditForn() {
   let codigo = $('input[name="fornecedor_codigo"]').val();
 
   if (!codigo) {
-    alert("Código do Fornecedor não encontrado.");
+    Swal.fire({
+      title: "Atenção",
+      text: "Código do Fornecedor não encontrado.",
+      icon: "warning",
+    });
     return;
   }
 

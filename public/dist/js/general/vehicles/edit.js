@@ -160,7 +160,11 @@ $(function () {
 
   function EdicaoCliente(clienteId) {
     if (!clienteId) {
-      alert("ID do cliente não encontrado.");
+      Swal.fire({
+        title: "Atenção",
+        text: "ID do cliente não encontrado. ",
+        icon: "warning",
+      });
       return;
     }
     $("#modal-edit_cliente").modal("show");
@@ -198,7 +202,11 @@ $(function () {
           );
         } else {
           console.error("Erro: API retornou sucesso como falso.", response);
-          alert("Erro ao carregar os dados do cliente.");
+          Swal.fire({
+            title: "Atenção",
+            text: "Erro ao carregar os dados do cliente.",
+            icon: "warning",
+          });
         }
       })
       .catch((error) => {
@@ -254,7 +262,11 @@ $(function () {
 
   function EdicaoForn(fornId) {
     if (!fornId) {
-      alert("ID do fornecedor não encontrado.");
+      Swal.fire({
+        title: "Atenção",
+        text: "ID do fornecedor não encontrado. ",
+        icon: "warning",
+      });      
       return;
     }
     $("#modal-edit_forn").modal("show");
@@ -290,7 +302,11 @@ $(function () {
           );
         } else {
           console.error("Erro: API retornou sucesso como falso.", response);
-          alert("Erro ao carregar os dados do fornecedor.");
+          Swal.fire({
+            title: "Atenção",
+            text: "Erro ao carregar os dados do fornecedor.",
+            icon: "warning",
+          });
         }
       })
       .catch((error) => {
@@ -302,7 +318,11 @@ $(function () {
     let codigo = $('input[name="fornecedor_codigo"]').val();
 
     if (!codigo) {
-      alert("Código do fornecedor não encontrado.");
+      Swal.fire({
+        title: "Atenção",
+        text: "Código do fornecedor não encontrado. Verifique na listagem de fornecedor se o mesmo existe!",
+        icon: "warning",
+      });
       return;
     }
 

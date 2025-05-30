@@ -91,7 +91,11 @@ $(function () {
     });
 
     if (veiculoExistente) {
-      alert("Este veículo já foi adicionado!");
+      Swal.fire({
+        title: "Atenção",
+        text: "Este veículo já foi adicionado!",
+        icon: "warning",
+      });
       return;
     }
 

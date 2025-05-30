@@ -145,7 +145,11 @@
 
     myDropzone.on("addedfile", function(file) {
         if (file.size > 5 * 1024 * 1024) {
-            alert("O arquivo " + file.name + " ultrapassa o limite de 5MB.");
+            Swal.fire({
+                title: "Atenção",
+                text: "O arquivo " + file.name + " ultrapassa o limite de 5MB",
+                icon: "warning",
+            });
             myDropzone.removeFile(file);
             return;
         }

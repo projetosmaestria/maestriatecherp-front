@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controllers\General;
+
 use App\Controllers\BaseController;
 
 class Vehicles extends BaseController
@@ -9,7 +10,8 @@ class Vehicles extends BaseController
     protected $styles = [];
     protected $scripts = [];
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->styles = [
             '/plugins/toastr/toastr.min.css'
         ];
@@ -45,12 +47,13 @@ class Vehicles extends BaseController
         ];
     }
 
-    public function index() {
+    public function index()
+    {
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/vehicles/index.js';
-        $this->scripts_m[] ='/dist/js/helpers/filters.js';
+        $this->scripts_m[] = '/dist/js/general/vehicles/index.js';
+        $this->scripts_m[] = '/dist/js/helpers/filters.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
@@ -58,7 +61,8 @@ class Vehicles extends BaseController
         return view('general/vehicles/index', $this->context);
     }
 
-    public function create() {
+    public function create()
+    {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/general/vehicles/create.js';
         $this->context['scripts'] = $this->scripts;
@@ -67,7 +71,8 @@ class Vehicles extends BaseController
         return view('general/vehicles/form', $this->context);
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/general/vehicles/edit.js';
         $this->context['scripts'] = $this->scripts;
@@ -77,7 +82,8 @@ class Vehicles extends BaseController
         return view('general/vehicles/form', $this->context);
     }
 
-    public function view($id) {
+    public function view($id)
+    {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/general/vehicles/view.js';
         $this->context['scripts'] = $this->scripts;
@@ -86,5 +92,4 @@ class Vehicles extends BaseController
         $this->context['estados'] = get_uf();
         return view('general/vehicles/form', $this->context);
     }
-
 }

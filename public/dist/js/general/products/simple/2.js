@@ -59,7 +59,11 @@ $( ".addUnidadeMedida" ).click(function() {
 function InsreUnidade(unidade_medida_id, descricao_unidade_medida){
 
   if($('#unidade_medida_id-'+unidade_medida_id).length > 0) {
-    alert("Esta unidade já está inclusa: " + descricao_unidade_medida);
+    Swal.fire({
+      title: "Atenção",
+      text: "Esta unidade já está inclusa: + descricao_unidade_medida",
+      icon: "warning",
+    });
     return false;
   }
 

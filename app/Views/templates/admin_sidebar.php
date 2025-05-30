@@ -259,14 +259,6 @@
 				</ul>
 			</li>
 
-			<!-- Histórico -->
-			<li class="nav-item">
-				<a href="<?= base_url('general/vehicles_history') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_history") ? 'active' : '' ?>">
-					<i class="fas fa-clipboard-list nav-icon"></i>
-					<p>Histórico de Veículos</p>
-				</a>
-			</li>
-
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
 			<!-- Compras -->

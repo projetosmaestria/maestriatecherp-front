@@ -298,8 +298,11 @@ $(function () {
               : ""
           );
         } else {
-          console.error("Erro: API retornou sucesso como falso.", response);
-          alert("Erro ao carregar os dados do fornecedor.");
+          Swal.fire({
+            title: "Atenção",
+            text: "Erro ao carregar os dados do fornecedor.",
+            icon: "warning",
+          });
         }
       })
       .catch((error) => {
