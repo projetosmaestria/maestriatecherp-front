@@ -672,8 +672,14 @@ $(document).ready(() => {
         return console.log(err);
       }
       Quagga.start();
+      $("#close_camera").show();
     });
   });
+
+  $( "#close_camera" ).on( "click", function() {
+      $("#close_camera").hide();
+      Quagga.stop();
+  } );
 
   Quagga.onDetected(function (result) {
     Quagga.stop();
