@@ -1234,17 +1234,19 @@
 <!-- Produto -->
 <div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
+
         <div class="modal-content">
 
             <div class="modal-header">
                 <h5 class="modal-title">Produto</h5>
-                <button id="close_camera" class="btn btn-default btn-sm" style="display: none;">Fechar camera</button>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <div id="camera" style="width:100%"></div>
+
+                <button type="button" id="close_camera" class="btn btn-default btn-sm" style="display: none; margin-bottom: 10px;">Fechar Câmera</button>
+                <div id="camera"></div>
 
                 <div class="row">
                     <div class="col-sm-12">

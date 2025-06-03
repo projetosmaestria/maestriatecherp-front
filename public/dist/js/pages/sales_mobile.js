@@ -652,13 +652,10 @@ $(document).ready(() => {
   const quaggaConf = {
     inputStream: {
         target: document.querySelector("#camera"),
-        /*type: "LiveStream",
         constraints: {
-            width: { min: 640 },
-            height: { min: 480 },
-            facingMode: "environment",
-            aspectRatio: { min: 1, max: 2 }
-        }*/
+            width: $("#modal-produto").width() - 50,
+            height: $("#modal-produto").width() - 50
+        }
     },
     decoder: {
         readers: ['ean_reader']
@@ -672,19 +669,22 @@ $(document).ready(() => {
         return console.log(err);
       }
       Quagga.start();
+      $("#camera").show();
       $("#close_camera").show();
     });
   });
 
   $( "#close_camera" ).on( "click", function() {
-      $("#close_camera").hide();
-      Quagga.stop();
+    Quagga.stop();
+    $("#camera").hide();
+    $("#close_camera").hide();
   } );
 
   Quagga.onDetected(function (result) {
-    Quagga.stop();
-    //alert("Detected barcode: " + result.codeResult.code);
     GetProdutoCodbarras(result.codeResult.code);
+    Quagga.stop();
+    $("#camera").hide();
+    $("#close_camera").hide();
   });
 });
 
@@ -699,10 +699,17 @@ function GetProdutoCodbarras(codbarras, override = true){
         $('#produto_spin').hide()
         
         if(response != null){
-            SetProduto(response, override)
-            $("#produto").text(response.descricao);
+          $('#produto_p').text('')
+          $("#produto_id").val(response.codigo);
+          $("#produto").text(response.descricao);
+          $('[id*="descricao"][id*="desc_prod"]').val(response.descricao);
+          let preco = 0;
+          if (response.tabela && response.tabela.produto) {
+              preco = response.tabela.produto.preco;
+          }
+          $("#m_preco").val(parseFloat(preco).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
 
-            CalculaValoresProduto()
+          CalculaValoresProduto()
         }else{
             $('#produto_id').val('')
             $('#produto_ref').text('')
