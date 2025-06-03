@@ -1669,4 +1669,4 @@ async function ParcelasEventos(){
     }
 }
 
-export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas }
+export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas, SetProduto, CalculaValoresProduto }

@@ -86,12 +86,15 @@ class Sales extends BaseController
         //$this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
         $this->scripts_m[] = '/dist/js/api_config.js'; 
 
-        if (session()->get('mobile'))
+        if (session()->get('mobile')) {
+            $this->scripts[] = '/plugins/quagga/js/quagga.min.js';
             $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
+        }
         else
             $this->scripts_m[] = '/dist/js/pages/sales_new.js';
 
         $this->scripts_m[] = '/dist/js/pages/sales.js';
+        $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['styles'] = $this->styles;
         $this->context['estados'] = get_uf();

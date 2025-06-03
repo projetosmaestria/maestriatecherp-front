@@ -1231,6 +1231,8 @@
     </div>
 </div>
 
+<div id="camera" style="width:100%"></div>
+
 <!-- Produto -->
 <div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -1277,6 +1279,9 @@
                                         <div class="input-group-append">
                                             <button type="button" id="produto_btn" class="btn btn-default">
                                                 <i class="fa fa-search"></i>
+                                            </button>
+                                            <button type="button" id="produto_btn_codbarras" class="btn btn-default">
+                                                <i class="fa fa-barcode"></i>
                                             </button>
                                         </div>
                                     </div>

@@ -34,6 +34,7 @@ import { GetFormaPagamento } from "./sales_modules/forma_pagamento.js";
 import { GetBrandsMobile } from "./sales_modules/brands.js";
 import { GetProdClieMobile } from "./sales_modules/prod_clie.js";
 import { Salvar } from "./sales_modules/salvar.js";
+import { SetProduto, CalculaValoresProduto } from "./sales_modules/helper_form_sale.js";
 
 function GetSerie() {
   if ($("#filial_id").val() != "") {
@@ -647,4 +648,63 @@ $(document).ready(() => {
   $("#prod_clie_btn").on("click", () => {
     GetProdClieMobile();
   });
+
+  const quaggaConf = {
+    inputStream: {
+        target: document.querySelector("#camera"),
+        /*type: "LiveStream",
+        constraints: {
+            width: { min: 640 },
+            height: { min: 480 },
+            facingMode: "environment",
+            aspectRatio: { min: 1, max: 2 }
+        }*/
+    },
+    decoder: {
+        readers: ['ean_reader']
+    },
+  }
+
+  $( "#produto_btn_codbarras" ).on( "click", function() {
+    Quagga.init(quaggaConf, function (err) {
+      if (err) {
+        alert('Verifique se sua câmera esta habilitada!');
+        return console.log(err);
+      }
+      Quagga.start();
+    });
+  });
+
+  Quagga.onDetected(function (result) {
+    Quagga.stop();
+    //alert("Detected barcode: " + result.codeResult.code);
+    GetProdutoCodbarras(result.codeResult.code);
+  });
 });
+
+function GetProdutoCodbarras(codbarras, override = true){
+    let params = {
+        tabela: $('#tabela_id').val(),
+        ativo: 'S'
+    }
+    
+    $('#produto_spin').show()
+    api_get('/produto/get_by_codbarras/'+codbarras, params).then(response => {
+        $('#produto_spin').hide()
+        
+        if(response != null){
+            SetProduto(response, override)
+            $("#produto").text(response.descricao);
+
+            CalculaValoresProduto()
+        }else{
+            $('#produto_id').val('')
+            $('#produto_ref').text('')
+            $('#m_preco').val('')
+            $('#m_per_desc').val('')
+            $('#m_desconto').val('')
+            $('#m_total').val('')
+            $('#produto_p').text('Produto não encontrado')
+        }
+    })
+}
