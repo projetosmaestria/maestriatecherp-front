@@ -162,7 +162,8 @@ function showVehicleHistory(deviceId) {
                         <table class="table table-striped table-bordered table-hover" id="historyTable">
                             <thead class="thead-dark">
                                 <tr>
-                                    <th class="text-nowrap">Data/Hora</th>
+                                    <th class="text-nowrap">Data/Hora GPS</th>
+                                    <th class="text-nowrap">Data/Hora Atualização</th>
                                     <th class="text-nowrap">Latitude</th>
                                     <th class="text-nowrap">Longitude</th>
                                     <th class="text-nowrap">Velocidade (km/h)</th>
@@ -208,7 +209,6 @@ function showVehicleHistory(deviceId) {
     const start = formatForAPI(startDate);
     const end = formatForAPI(endDate);
 
-    // console.log("Enviando datas para API:", { start, end }); // Descomentar para log
 
     const url = `http://192.168.100.61:5090/eventos?veiculo_id=${deviceId}&data_inicio=${encodeURIComponent(
       start
@@ -230,7 +230,6 @@ function showVehicleHistory(deviceId) {
             `);
       },
       success: function (data) {
-        //console.log("Dados recebidos:", data); // Descomentar para log
         const tableBody = $("#historyTableBody");
         tableBody.empty();
 
@@ -280,6 +279,7 @@ function showVehicleHistory(deviceId) {
               const row = `
                             <tr>
                                 <td>${formatDateTime(record.card_time)}</td>
+                                <td>${formatDateTime(event.created_at)}</td>
                                 <td>${record.latitude || "N/A"}</td>
                                 <td>${record.longitude || "N/A"}</td>
                                 <td class="text-center">${
@@ -309,8 +309,6 @@ function showVehicleHistory(deviceId) {
         });
       },
       error: function (xhr, status, error) {
-        //console.error("Erro na requisição:", status, error);
-        //console.error("Detalhes:", xhr.responseText); // Descomentar para log
         let errorMsg = "Erro ao carregar dados do histórico.";
 
         if (xhr.status === 0) {

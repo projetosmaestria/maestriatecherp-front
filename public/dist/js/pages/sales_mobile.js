@@ -5,14 +5,28 @@ import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js";
 import { GetClienteMobile } from "./sales_modules/cliente.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
-import { GetTecnicoExId,  GetTecnicoExMobile,} from "./sales_modules/tecnicoex.js";
-import { GetTecnicoOsId,  GetTecnicoOsMobile,} from "./sales_modules/tecnicoos.js";
+import {
+  GetTecnicoExId,
+  GetTecnicoExMobile,
+} from "./sales_modules/tecnicoex.js";
+import {
+  GetTecnicoOsId,
+  GetTecnicoOsMobile,
+} from "./sales_modules/tecnicoos.js";
 import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js";
 import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js";
 import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js";
 import { GetTipoOSMobile } from "./sales_modules/tipos_os.js";
 import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js";
-import {  GetAddProdutoMobile,  ModalProduto,  CalculaValoresProdutos,  ProdutoRemover,  ProdutoTotais,  ModalProdutoSalvar,  TotalGeral,} from "./sales_modules/produto.js";
+import {
+  GetAddProdutoMobile,
+  ModalProduto,
+  CalculaValoresProdutos,
+  ProdutoRemover,
+  ProdutoTotais,
+  ModalProdutoSalvar,
+  TotalGeral,
+} from "./sales_modules/produto.js";
 import { GetMarketplace } from "./sales_modules/marketplace.js";
 import { GetInterPagamento } from "./sales_modules/inter_pagamento.js";
 import { GetTransportadora } from "./sales_modules/transportadora.js";
@@ -77,7 +91,6 @@ async function Background() {
       GetVendedorId();
       //GetTabelaPrecoId()
     }
-    
 
     TotalGeral();
 
@@ -116,210 +129,225 @@ function SalvarOSValidaCampos() {
   if ($("#filial_id").val() == "") {
     $("#filial_id").addClass("is-invalid");
     erro = true;
-    alert("Selecione a filial");
-  }
-  if ($("#hora_cadastro").val() == "") {
-    $("#hora_cadastro").addClass("is-invalid");
-    erro = true;
-    alert("Selecione a hora de cadastro");
+    Swal.fire({
+      title: "Atenção",
+      text: "Selecione a filial!",
+      icon: "warning",
+    });
   }
   if ($("#cliente_id").val() == "") {
     erro = true;
-    alert("Selecione o cliente");
+    Swal.fire({
+      title: "Atenção",
+      text: "Selecione o cliente!",
+      icon: "warning",
+    });
   }
   if ($("#vendedor_id").val() == "") {
     erro = true;
-    alert("Selecione o vendedor");
+    Swal.fire({
+      title: "Atenção",
+      text: "Selecione o vendedor!",
+      icon: "warning",
+    });
   }
   if ($("#setor_id").val() == "") {
     erro = true;
-    alert("Selecione o setor");
+    Swal.fire({
+      title: "Atenção",
+      text: "Selecione o setor!",
+      icon: "warning",
+    });
   }
 
   return erro;
 }
 
 async function SalvarOS(situacao = "EA", tipo = "3") {
-    permitirSaida = true;
-    // Verifica se há arquivos na fila de espera ou sendo enviados
-    let imagensNaFila = myDropzone.getFilesWithStatus(Dropzone.ADDED).length;
-    let imagensEnviando = myDropzone.getUploadingFiles().length;
-  
-    if (imagensNaFila > 0 || imagensEnviando > 0) {
-      alert(
-        "Existem imagens na fila que ainda não foram enviadas. Envie ou remova as imagens antes de salvar."
-      );
-      return;
+  permitirSaida = true;
+  // Verifica se há arquivos na fila de espera ou sendo enviados
+  let imagensNaFila = myDropzone.getFilesWithStatus(Dropzone.ADDED).length;
+  let imagensEnviando = myDropzone.getUploadingFiles().length;
+
+  if (imagensNaFila > 0 || imagensEnviando > 0) {
+    Swal.fire({
+      title: "Atenção",
+      text: "Existem imagens na fila que ainda não foram enviadas. Envie ou remova as imagens antes de salvar.",
+      icon: "warning",
+    });
+    return;
+  }
+
+  $("salvar_os_btn").attr("disabled", true);
+  $("salvar_os_btn").html(
+    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando Ordem de Serviço...'
+  );
+
+  let erro = SalvarOSValidaCampos();
+
+  if (!erro) {
+    let pedido = {
+      codigo: $("#codigo").val(),
+      id_interna: $("#id_interna").val(),
+      cod_externo: 0,
+      filial_id: $("#filial_id").val(),
+      data_cadastro: $("#data_cadastro").val(),
+      hora_cadastro: $("#hora_cadastro").val(),
+      data_inicio: $("#data_inicio").val(),
+      hora_inicio: $("#hora_inicio").val(),
+      data_termino: $("#data_termino").val() || "",
+      hora_termino: $("#hora_termino").val(),
+      cliente_id: $("#cliente_id").val(),
+      vendedor_id: $("#vendedor_id").val(),
+      previsao_entrega: $("#previsao_entrega").val(),
+      contato: $("#contato").val(),
+      setor_id: $("#setor_id").val(),
+      centro_custo_id: $("#centro_custo_id").val(),
+      tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
+      tabela_id: 0,
+      forma_pagamento_id: 0,
+      lig_id_usuario: 1,
+      tipos_os: $("#tipo_os").val(),
+      tecnico_execucao_os_id: $("#tecnicoex_id").val() || 0,
+      tecnico_orcamento_os_id: $("#tecnicoos_id").val() || 0,
+      cod_prod_os: $("#prod_clie_id").val(),
+      caminho_fotos: JSON.stringify(imagensTemporarias),
+
+      // OBSERVAÇÕES
+      observacoes: $("#observacoes").val(),
+      observacoes2: $("#observacoes2").val(),
+      complemento: "",
+      serie_id: $("#serie_id").val(),
+      indicador_presenca: $("#indicador_presenca").val(),
+      intermediador_marketplace_id: $("#intermediador_marketplace_id").val(),
+      intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
+
+      // FRETE
+      frete: "S",
+      transportadora_id: "",
+      quantidade: "",
+      quantidade_fiscal: "",
+      especie: "",
+      marca: "",
+      numero: 0,
+      valor_frete: 0,
+      valor_seguro: 0,
+
+      // VEÍCULO
+      placa_veiculo: "",
+      estado_veiculo: "",
+      rntc_veiculo: "",
+      placa_reboque_1: "",
+      estado_reboque_1: "",
+      rntc_reboque_1: "",
+      placa_reboque_2: "",
+      estado_reboque_2: "",
+      rntc_reboque_2: "",
+
+      // TOTAIS
+      tributos: "S",
+      base_ipi: 0,
+      total_ipi: 0,
+      subtr_irff: "N",
+      irrf: 0,
+      subtr_inss: "N",
+      inss: 0,
+      confins_dest: 0,
+      pis_dest: 0,
+      csll_dest: 0,
+      base_icms_sub: 0,
+      valor_icms_sub: 0,
+      valor_icms_rec: 0,
+      base_fcp: 0,
+      valor_fcp: 0,
+      //valor_difal: $('#valor_difal').val().replace('.','').replace(',','.'),
+      base_issqn: 0,
+      issqn: 0,
+      issqn_retido: 0,
+
+      frete_seguro: "",
+      outras_despesas: 0,
+      qtde_produtos: "",
+      total_produtos: 0,
+      per_desconto_produto: null,
+      desconto_produto: 0,
+      qtde_servicos: "",
+      per_desconto_servico: null,
+      desconto_servico: 0,
+      adic_financeiro: 0,
+      total_geral: 0,
+      data_cancelamento: null,
+
+      destacar: "N",
+      data_inicio_separacao: null,
+      peso_bruto: 0,
+      peso_liquido: 0,
+      //data_pedido: $('#data_cadastro').val(),
+      //hora_pedido: $('#hora_cadastro').val(),
+      //data_aprov: $('#data_cadastro').val(),
+      //hora_aprov: $('#hora_cadastro').val(),
+      data_prazo_faturamento: "1870-01-01",
+      ultima_atualizacao:
+        $("#data_cadastro").val() + " " + $("#hora_cadastro").val(),
+      data_atualizacao_integracao: "1899-12-30 00:00:00",
+      situacao: situacao,
+      tipo: tipo,
+
+      produtos: [],
+      servicos: [],
+      parcelas: [],
+    };
+    if ($("#status").val() != undefined) pedido.status = $("#status").val();
+    if ($("#tecnico_id").val() != undefined)
+      pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
+
+    let result = null;
+    let json = JSON.stringify(pedido);
+
+    if (pedido.codigo == "") {
+      result = await api_post("/pedido", json);
+    } else {
+      result = await api_put("/pedido/", "", json);
     }
-  
-    $("salvar_os_btn").attr("disabled", true);
-    $("salvar_os_btn").html(
-      '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando Ordem de Serviço...'
-    );
-  
-    let erro = SalvarOSValidaCampos();
-  
-    if (!erro) {
-      let pedido = {
-        codigo: $("#codigo").val(),
-        id_interna: $("#id_interna").val(),
-        cod_externo: 0,
-        filial_id: $("#filial_id").val(),
-        data_cadastro: $("#data_cadastro").val(),
-        hora_cadastro: $("#hora_cadastro").val(),
-        data_inicio: $("#data_inicio").val(),
-        hora_inicio: $("#hora_inicio").val(),
-        data_termino: $("#data_termino").val() || "",
-        hora_termino: $("#hora_termino").val(),
-        cliente_id: $("#cliente_id").val(),
-        vendedor_id: $("#vendedor_id").val(),
-        previsao_entrega: $("#previsao_entrega").val(),
-        contato: $("#contato").val(),
-        setor_id: $("#setor_id").val(),
-        centro_custo_id: $("#centro_custo_id").val(),
-        tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
-        tabela_id: 0,
-        forma_pagamento_id: 0,
-        lig_id_usuario: 1,
-        tipos_os: $("#tipo_os").val(),
-        tecnico_execucao_os_id: $("#tecnicoex_id").val() || 0,
-        tecnico_orcamento_os_id: $("#tecnicoos_id").val() || 0,
-        cod_prod_os: $("#prod_clie_id").val(),
-        caminho_fotos: JSON.stringify(imagensTemporarias),
-  
-        // OBSERVAÇÕES
-        observacoes: $("#observacoes").val(),
-        observacoes2: $("#observacoes2").val(),
-        complemento: "",
-        serie_id: $("#serie_id").val(),
-        indicador_presenca: $("#indicador_presenca").val(),
-        intermediador_marketplace_id: $("#intermediador_marketplace_id").val(),
-        intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
-  
-        // FRETE
-        frete: "S",
-        transportadora_id: "",
-        quantidade: "",
-        quantidade_fiscal: "",
-        especie: "",
-        marca: "",
-        numero: 0,
-        valor_frete: 0,
-        valor_seguro: 0,
-  
-        // VEÍCULO
-        placa_veiculo: "",
-        estado_veiculo: "",
-        rntc_veiculo: "",
-        placa_reboque_1: "",
-        estado_reboque_1: "",
-        rntc_reboque_1: "",
-        placa_reboque_2: "",
-        estado_reboque_2: "",
-        rntc_reboque_2: "",
-  
-        // TOTAIS
-        tributos: "S",
-        base_ipi: 0,
-        total_ipi: 0,
-        subtr_irff: "N",
-        irrf: 0,
-        subtr_inss: "N",
-        inss: 0,
-        confins_dest: 0,
-        pis_dest: 0,
-        csll_dest: 0,
-        base_icms_sub: 0,
-        valor_icms_sub: 0,
-        valor_icms_rec: 0,
-        base_fcp: 0,
-        valor_fcp: 0,
-        //valor_difal: $('#valor_difal').val().replace('.','').replace(',','.'),
-        base_issqn: 0,
-        issqn: 0,
-        issqn_retido: 0,
-  
-        frete_seguro: "",
-        outras_despesas: 0,
-        qtde_produtos: "",
-        total_produtos: 0,
-        per_desconto_produto: null,
-        desconto_produto: 0,
-        qtde_servicos: "",
-        per_desconto_servico: null,
-        desconto_servico: 0,
-        adic_financeiro: 0,
-        total_geral: 0,
-        data_cancelamento: null,
-  
-        destacar: "N",
-        data_inicio_separacao: null,
-        peso_bruto: 0,
-        peso_liquido: 0,
-        //data_pedido: $('#data_cadastro').val(),
-        //hora_pedido: $('#hora_cadastro').val(),
-        //data_aprov: $('#data_cadastro').val(),
-        //hora_aprov: $('#hora_cadastro').val(),
-        data_prazo_faturamento: "1870-01-01",
-        ultima_atualizacao:
-          $("#data_cadastro").val() + " " + $("#hora_cadastro").val(),
-        data_atualizacao_integracao: "1899-12-30 00:00:00",
-        situacao: situacao,
-        tipo: tipo,
-  
-        produtos: [],
-        servicos: [],
-        parcelas: [],
-      };
-      if ($("#status").val() != undefined) pedido.status = $("#status").val();
-      if ($("#tecnico_id").val() != undefined)
-        pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
-  
-      let result = null;
-      let json = JSON.stringify(pedido);
-  
-      if (pedido.codigo == "") {
-        result = await api_post("/pedido", json);
-      } else {
-        result = await api_put("/pedido/", "", json);
-      }
-  
-      $("#salvar_os_btn").html("Salvar");
-      $("#salvar_btn").attr("disabled", false);
-  
-      if (confirm("Deseja realmente gravar a Ordem de Serviço?")) {
-        if (result.codigo) {
-          //location.href = '/sales'
-          toastr["success"](
-            "Ordem de Serviço #" + $("#codigo").val() + " salvo.",
-            "Sucesso"
-          );
-          if (!erro) {
-            if (
-              $("#tecnico_id").val() != undefined &&
-              $("#imprimir")[0].checked &&
-              $("#codigo").val()
-            ) {
-              window.open("../print_tec/" + $("#codigo").val(), "_blank");
-            }
-          }
-  
-          setTimeout(() => {
-            $("#salvar_os_btn").html("Salvar");
-            $("#salvar_os_btn").removeAttr("disabled");
-            //window.history.back();
-            location.href = "/general/sales";
-          }, 500);
-        } else {
-          alert(
-            "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte"
-          );
-        }
-      }
-    }
-    $("#salvar_os_btn").removeAttr("disabled");
+
     $("#salvar_os_btn").html("Salvar");
-    permitirSaida = true;
+    $("#salvar_btn").attr("disabled", false);
+
+    if (confirm("Deseja realmente gravar a Ordem de Serviço?")) {
+      if (result.codigo) {
+        //location.href = '/sales'
+        toastr["success"](
+          "Ordem de Serviço #" + $("#codigo").val() + " salvo.",
+          "Sucesso"
+        );
+        if (!erro) {
+          if (
+            $("#tecnico_id").val() != undefined &&
+            $("#imprimir")[0].checked &&
+            $("#codigo").val()
+          ) {
+            window.open("../print_tec/" + $("#codigo").val(), "_blank");
+          }
+        }
+
+        setTimeout(() => {
+          $("#salvar_os_btn").html("Salvar");
+          $("#salvar_os_btn").removeAttr("disabled");
+          //window.history.back();
+          location.href = "/general/sales";
+        }, 500);
+      } else {
+        Swal.fire({
+          title: "Atenção",
+          text: "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suport!",
+          icon: "warning",
+        });
+      }
+    }
+  }
+  $("#salvar_os_btn").removeAttr("disabled");
+  $("#salvar_os_btn").html("Salvar");
+  permitirSaida = true;
 }
 
 function SalvarEditClie() {
@@ -444,14 +472,17 @@ async function BuscarFotos() {
     }
 
     // Enviar nomes dos arquivos como JSON na query string
-    const fileNames = fotos.map(foto => foto.name);
-    const fotoResponse = await fetch(`${api_url}/searchFotos?files=${encodeURIComponent(JSON.stringify(fileNames))}`);
+    const fileNames = fotos.map((foto) => foto.name);
+    const fotoResponse = await fetch(
+      `${api_url}/searchFotos?files=${encodeURIComponent(
+        JSON.stringify(fileNames)
+      )}`
+    );
     const fotosData = await fotoResponse.json();
 
     for (const fotoData of fotosData) {
       if (fotoData.status === "success") {
-        let imgElement = 
-          `<div class="grid-item">
+        let imgElement = `<div class="grid-item">
             <img src="${fotoData.image}" alt="${fotoData.file_name}" class="img-thumbnail img-click" style="cursor: pointer;" data-src="${fotoData.image}">
           </div>`;
         grid.append(imgElement);
@@ -461,17 +492,16 @@ async function BuscarFotos() {
     }
 
     // Adiciona evento de clique para exibir a imagem grande
-    $(".img-click").on("click", function() {
+    $(".img-click").on("click", function () {
       let imgSrc = $(this).data("src");
       $("#lightbox-img").attr("src", imgSrc);
       $("#lightbox").css("display", "flex").fadeIn(); // Exibir a imagem grande
     });
 
     // Fechar imagem ao clicar fora
-    $("#lightbox").on("click", function() {
+    $("#lightbox").on("click", function () {
       $(this).fadeOut(); // Oculta a imagem grande
     });
-
   } catch (error) {
     $("#caminho_fotos").html("<p>Erro ao carregar as fotos.</p>");
   }
@@ -506,16 +536,14 @@ $(document).ready(() => {
     GetClienteMobile();
   });
 
-  
   $("#vendedor_btn").on("click", () => {
     GetVendedorMobile();
   });
-  
+
   $("#tecnicoex_btn").on("click", () => {
     GetTecnicoExMobile();
   });
 
-  
   $("#tecnicoos_btn").on("click", () => {
     GetTecnicoOsMobile();
   });
@@ -524,12 +552,10 @@ $(document).ready(() => {
     GetBrandsMobile();
   });
 
-  
   $("#setor_btn").on("click", () => {
     GetSetorEstoqueMobile();
   });
 
-  
   $("#centro_custo_btn").on("click", () => {
     GetCentroCustoMobile();
   });
@@ -538,12 +564,10 @@ $(document).ready(() => {
     GetTipoPedidoMobile();
   });
 
-  
   $("#tipos_os_btn").on("click", () => {
     GetTipoOSMobile();
   });
 
-  
   $("#tabela_btn").on("click", () => {
     GetTabelaPrecoMobile(false);
   });
@@ -552,7 +576,6 @@ $(document).ready(() => {
     GetTabelaPrecoMobile(true);
   });
 
-  
   $("#btnProdutoAdd").on("click", () => {
     ModalProdutoSalvar();
   });
@@ -583,7 +606,6 @@ $(document).ready(() => {
     }
   });
 
-
   $(".decimalUnitVendas").on("change", () => {
     TotalGeral();
   });
@@ -600,7 +622,6 @@ $(document).ready(() => {
     GetInterPagamento();
   });
 
-  
   $("#transportadora_btn").on("click", () => {
     GetTransportadora();
   });

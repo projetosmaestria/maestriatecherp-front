@@ -44,7 +44,6 @@ function get_params_modal() {
                   };
 
                   api_get('/veiculos/', params_get).then(response => {
-                        console.log(response);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -63,7 +62,6 @@ function get_params_modal() {
                               "recordsFiltered" : response.total, 
                               "data"            : objs
                         };
-                        console.log(json_data);
                         callback(json_data);
                   })
             }

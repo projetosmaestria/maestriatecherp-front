@@ -3,7 +3,7 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 
-class Order_Control extends BaseController
+class Order_control extends BaseController
 {
     protected $context = [];
     protected $styles = [];

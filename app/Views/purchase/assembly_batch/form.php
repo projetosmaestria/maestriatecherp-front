@@ -247,7 +247,7 @@
         </button>
       </div>
       <div class="modal-body">
-        <table id="datatable-sector" class="table table-striped" style="width:100%; cursor:pointer;">
+        <table id="datatable-sector" class="table table-striped" style="width:100%;">
           <thead>
             <tr>
               <th>Código</th>
@@ -256,7 +256,7 @@
               <th>Ativo</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody style="cursor:pointer !important;"></tbody>
         </table>
       </div>
       <div class="modal-footer">
@@ -289,7 +289,7 @@
               <th>Estoque</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody style="cursor:pointer !important;"></tbody>
         </table>
       </div>
       <div class="modal-footer">
@@ -322,7 +322,7 @@
               <th>Ativo</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody style="cursor:pointer !important;"></tbody>
         </table>
       </div>
       <div class="modal-footer">

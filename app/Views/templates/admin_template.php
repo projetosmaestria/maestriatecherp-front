@@ -231,8 +231,6 @@ function Logout(){
                 let tableId = tableElement.id || "datatable_default";
                 let table = $(tableElement).DataTable();
 
-                // console.log("DataTable identificado:", tableId);
-
                 // Aplica preferências salvas ao carregar a página
                 loadColumnPreferences(table, tableId);
 
@@ -240,7 +238,6 @@ function Logout(){
                 $(document).on("change", ".toggle-vis", function () {
                     let columnIndex = $(this).data("column");
                     let isChecked = $(this).prop("checked");
-                    // console.log(`Checkbox alterado - Coluna: ${columnIndex}, Status: ${isChecked}`);
 
                     let column = table.column(columnIndex);
                     column.visible(isChecked);
@@ -264,7 +261,6 @@ function Logout(){
             selectedColumns.push({ column: columnIndex, visible: isChecked });
         });
 
-        // console.log("Colunas salvas na sessão:", selectedColumns);
         localStorage.setItem("selectedColumns_" + tableId, JSON.stringify(selectedColumns));
     }
 
@@ -272,17 +268,14 @@ function Logout(){
     function loadColumnPreferences(table, tableId) {
         let storedColumns = localStorage.getItem("selectedColumns_" + tableId);
         if (!storedColumns) {
-            // console.log("Nenhuma configuração encontrada para:", tableId);
             return;
         }
 
         let selectedColumns = JSON.parse(storedColumns);
-        // console.log("Colunas carregadas da sessão:", selectedColumns);
 
         selectedColumns.forEach((item) => {
             let checkbox = $(".toggle-vis[data-column='" + item.column + "']");
             checkbox.prop("checked", item.visible);
-            // console.log(`Aplicando configuraçõess - Coluna: ${item.column}, Visível: ${item.visible}`);
 
             let column = table.column(item.column);
             column.visible(item.visible);

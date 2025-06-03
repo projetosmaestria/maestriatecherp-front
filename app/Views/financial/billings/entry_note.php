@@ -12,6 +12,24 @@
     .disabled-section .card-header {
         background-color: #e9ecef;
     }
+
+    /* Adicione isso ao seu CSS */
+    .money {
+        text-align: right;
+    }
+
+    #tabela-produtos th,
+    #tabela-produtos td {
+        vertical-align: middle;
+    }
+
+    #lista-produtos tr:hover {
+        background-color: #f5f5f5;
+    }
+
+    .btn-acoes {
+        white-space: nowrap;
+    }
 </style>
 
 <div class="content-header">
@@ -137,9 +155,9 @@
                                         </div>
                                         <div class="col-sm-12">
                                             <div class="input-group">
-                                                <span class="form-control span_input" id="plano_financeiro"><?= (isset($venda->plano_financeiro)) ? $venda->plano_financeiro->nome : '' ?></span>
+                                                <span class="form-control span_input" id="plano_financeiro" disabled ><?= (isset($venda->plano_financeiro)) ? $venda->plano_financeiro->nome : '' ?></span>
                                                 <div class="input-group-append">
-                                                    <button type="button" id="plano_financeiro_btn" class="btn btn-default">
+                                                    <button type="button" id="plano_financeiro_btn" class="btn btn-default" disabled>
                                                         <i class="fa fa-search"></i>
                                                     </button>
                                                 </div>
@@ -264,8 +282,6 @@
                     </div>
                 </div>
 
-                <!-- Card para os itens da nota -->
-
                 <!-- Tabela Produtos -->
                 <div class="card card-default parametro_campo disabled-section" id="campo_bloco_produtos">
                     <div class="card-header">
@@ -273,97 +289,34 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-sm table-bordered table-striped">
+                            <table class="table table-sm table-bordered table-striped" id="tabela-produtos">
                                 <thead>
                                     <tr>
-                                        <th></th>
-                                        <th>Sequência</th>
-                                        <th>Código</th>
-                                        <th>Descrição</th>
-                                        <th>Quant.</th>
-                                        <th>Unid.</th>
-                                        <th>Val. Unit.</th>
-                                        <th>% de desc.</th>
-                                        <th>Desc. Unit.</th>
-                                        <th>Total</th>
-                                        <th></th>
+                                        <th width="5%">Código</th>
+                                        <th width="35%">Descrição</th>
+                                        <th width="10%">Quantidade</th>
+                                        <th width="10%">Preço Unit.</th>
+                                        <th width="10%">% Desc.</th>
+                                        <th width="10%">Valor Desc.</th>
+                                        <th width="10%">Total</th>
+                                        <th width="10%">Ações</th>
                                     </tr>
                                 </thead>
-                                <tbody id="datatable-produtos">
-                                    <?php
-                                    $total_desconto = 0;
-                                    $total = 0;
-                                    if (isset($venda->produtos)) {
-                                        foreach ($venda->produtos as $produto) {
-                                    ?>
-                                            <tr class="produto_tr" id="<?= $produto->produto->codigo ?>">
-                                                <td width="60px">
-                                                    <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= $produto->codigo ?>" width="100%">
-                                                </td>
-                                                <td class="produto_sequencia"><?= $produto->sequencia ?></td>
-                                                <td>
-                                                    <input type='hidden' class='produtos_id' value="<?= $produto->produto->codigo ?>">
-                                                    <input type='hidden' class='produtos_seq' value="<?= $produto->sequencia ?>">
-                                                    <span class='produto_span'><?= $produto->codigo ?></span>
-                                                </td>
-                                                <td><?= $produto->produto->codigo ?> / <?= $produto->produto->descricao ?></td>
-                                                <td><span class="produtos_qtd"><?= number_format($produto->quantidade, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span></td>
-                                                <td><?= $produto->unidade ?></td>
-                                                <td><span class="produtos_preco"><?= number_format($produto->unitario, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span></td>
-                                                <td><span class="produtos_p_desc"></span></td>
-                                                <td>
-                                                    <span class="produtos_desc">
-                                                        <?php
-                                                        $desconto_unitario = ($produto->quantidade > 0) ? ($produto->desconto / $produto->quantidade) : 0;
-                                                        $total_desconto += $desconto_unitario;
-                                                        echo number_format($desconto_unitario, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
-                                                        ?>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span class="produtos_total">
-                                                        <?php
-                                                        $total += ($produto->unitario * $produto->quantidade);
-                                                        echo number_format(($produto->unitario * $produto->quantidade) - $produto->desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".");
-                                                        ?>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <div class="btn-group">
-                                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                                                            <span class="sr-only">Toggle Dropdown</span>
-                                                        </button>
-                                                        <div class="dropdown-menu" role="menu">
-                                                            <a class="dropdown-item editar_produto text-primary" href="javascript:void(0)" id="editar_produto_<?= $produto->produto->codigo ?>">Editar</a>
-                                                            <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_<?= $produto->produto->codigo ?>">Excluir</a>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                    <?php }
-                                    } ?>
+                                <tbody id="lista-produtos">
+                                    <!-- Produtos serão adicionados aqui dinamicamente -->
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="8" class="text-right">TOTAL:</td>
-                                        <td>
-                                            <span id="produtos_desc">
-                                                <?= number_format($total_desconto, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span id="produtos_total">
-                                                <?= number_format($total, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?>
-                                            </span>
-                                        </td>
+                                        <td colspan="6" class="text-right"><strong>Total:</strong></td>
+                                        <td id="total-geral">R$ 0,00</td>
                                         <td></td>
                                     </tr>
                                 </tfoot>
                             </table>
-                            <button type="button" id="btnModalProduto" class="btn btn-s btn-default mt-2">
-                                <i class="fas fa-plus"></i> Adicionar produto
-                            </button>
                         </div>
+                        <button type="button" class="btn btn-primary mt-3" id="btn-adicionar-produto">
+                            <i class="fas fa-plus"></i> Adicionar Produto
+                        </button>
                     </div>
                 </div>
 
@@ -388,6 +341,107 @@
 <!-- /.container -->
 
 <!-- Modais -->
+
+<!-- Modal Produtos (atualizado) -->
+<div class="modal fade" id="modal-produtos" tabindex="-1" role="dialog" aria-labelledby="modalProdutosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalProdutosLabel">Selecionar Produtos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info mb-3" id="alerta-tabela-preco">
+                    <i class="fas fa-info-circle"></i> Selecione uma tabela de preço para carregar os produtos disponíveis.
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="filtro-tabela-preco">Tabela de Preço</label>
+                            <select class="form-control" id="filtro-tabela-preco">
+                                <option value="">Selecione uma tabela</option>
+                                <!-- Opções serão preenchidas via JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered table-striped table-hover" id="tabela-selecao-produtos">
+                        <thead>
+                            <tr>
+                                <th width="10%">Código</th>
+                                <th width="40%">Descrição</th>
+                                <th width="15%">Preço</th>
+                                <th width="15%">Estoque</th>
+                                <th width="10%">Unidade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-selecao-produtos">
+                            <tr>
+                                <td colspan="5" class="text-center">Selecione uma tabela de preço para carregar os produtos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Quantidade/Preço -->
+<div class="modal fade" id="modal-quantidade-preco" tabindex="-1" role="dialog" aria-labelledby="modalQuantidadePrecoLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalQuantidadePrecoLabel">Informar Quantidade e Preço</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="produto-id">
+                <input type="hidden" id="produto-codigo">
+                <input type="hidden" id="produto-descricao">
+                <input type="hidden" id="produto-unidade">
+                <input type="hidden" id="produto-preco-base">
+
+                <div class="form-group">
+                    <label for="produto-quantidade">Quantidade</label>
+                    <input type="number" class="form-control" id="produto-quantidade" min="0.01" step="0.01" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="produto-preco">Preço Unitário</label>
+                    <input type="text" class="form-control money" id="produto-preco">
+                </div>
+                <div class="form-group">
+                    <label for="produto-desconto-tipo">Tipo de Desconto</label>
+                    <select class="form-control" id="produto-desconto-tipo">
+                        <option value="porcentagem">Porcentagem</option>
+                        <option value="valor">Valor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="produto-desconto-valor">Valor do Desconto</label>
+                    <input type="text" class="form-control money" id="produto-desconto-valor" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="produto-total">Total</label>
+                    <input type="text" class="form-control" id="produto-total" readonly>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-confirmar-produto">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Empresas -->
 <div class="modal fade" id="modal-empresa" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -908,177 +962,6 @@
     </div>
 </div>
 
-
-<!-- Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Produto</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="form-group has-error">
-                            <label for="tabela_ref">Tabela de Preços</label>
-                            <div class="row">
-                                <div class="col-sm-2" hidden>
-                                    <div class="input-group">
-                                        <input type="text" id="m_tabela" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
-                                        <div id="m_tabela_spin" class="input-group-append" style="display:none">
-                                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-12">
-                                    <div class="input-group">
-                                        <span class="form-control span_input" id="tabela_ref"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
-                                        <div class="input-group-append">
-                                            <button type="button" id="m_tabela_btn" class="btn btn-default">
-                                                <i class="fa fa-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <p id="m_tabela_p" class="text-danger"></p>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-4">
-                        <div class="form-group has-error">
-                            <label for="m_produto">Produto</label>
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <div class="input-group">
-                                        <input type="text" id="produto_id" class="form-control">
-                                        <div class="input-group-append">
-                                            <button type="button" id="produto_btn" class="btn btn-default">
-                                                <i class="fa fa-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <p id="produto_p" class="text-danger"></p>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="m_quantidade">Quantidade</label>
-                            <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label for="m_preco">Preço</label>
-                            <div class="input-group">
-                                <div class="input-group-append">
-                                    <span class="input-group-text">R$</span>
-                                </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_preco" name="m_preco" placeholder="Preço">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label for="m_per_desc">% de desc</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_per_desc" name="m_per_desc" placeholder="% de desconto">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">%</span>
-                                </div>
-                            </div>
-                            <span class="per_desc_max"></span>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label for="m_desconto">Desc. Unit.</label>
-                            <div class="input-group">
-                                <div class="input-group-append">
-                                    <span class="input-group-text">R$</span>
-                                </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_desconto" name="m_desconto" placeholder="Desconto">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form-group">
-                            <label for="m_total">Total</label>
-                            <div class="input-group">
-                                <div class="input-group-append">
-                                    <span class="input-group-text">R$</span>
-                                </div>
-                                <input type="text" class="form-control modalProdutoInput decimalUnitVendas" id="m_total" name="m_total" placeholder="Total" readonly>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-2">
-                        <img id="produto_img" src="" width="100%">
-                    </div>
-                    <div class="col-sm-10">
-                        <p id="produto_ref">
-                        <p>
-                        <p id="preco_ref">
-                        <p>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <input type="hidden" id="position">
-                <button type="button" id="btnProdutoAdd" class="btn btn-primary">Adicionar</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Add Produtos -->
-<div class="modal fade" id="modalAddProduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Produtos</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <table id="datatable-add_product" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Cód.</th>
-                            <th>Descrição</th>
-                            <th>Grade</th>
-                            <th>Preço</th>
-                            <th>Fracionável</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- Modal Tabela de preços -->
 <div class="modal fade" id="modal-tabela_precos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">
@@ -1110,11 +993,39 @@
     </div>
 </div>
 
+<!-- Plano Financeiro -->
+<div class="modal fade" id="modal-plano_financeiro" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Plano Financeiro</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table id="datatable" class="table table-striped" style="cursor:pointer">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Cód. Contábil</th>
+                            <th>Descrição</th>
+                            <th>Tipo Conta</th>
+                            <th>Ativo</th>
+                            <th>Data Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script>
-    // Aqui você pode adicionar os scripts JavaScript necessários
-    // para manipular os campos e modais adicionados
-</script>
 <?= $this->endSection() ?>

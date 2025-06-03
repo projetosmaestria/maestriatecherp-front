@@ -3,8 +3,14 @@ import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
-import { GetTecnicoExId, GetTecnicoExMobile,} from "./sales_modules/tecnicoex.js";
-import { GetTecnicoOsId, GetTecnicoOsMobile,} from "./sales_modules/tecnicoos.js";
+import {
+  GetTecnicoExId,
+  GetTecnicoExMobile,
+} from "./sales_modules/tecnicoex.js";
+import {
+  GetTecnicoOsId,
+  GetTecnicoOsMobile,
+} from "./sales_modules/tecnicoos.js";
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
@@ -17,7 +23,13 @@ import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
 import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
 import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js";
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
-import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas,} from "./sales_modules/helper_form_sale.js";
+import {
+  TotalGeral,
+  ProdutoTotais,
+  ServicoTotais,
+  CalculaValorParcelas,
+  SetParcelas,
+} from "./sales_modules/helper_form_sale.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#cliente_id").val()) {
@@ -162,7 +174,11 @@ function GetClienteId() {
         // transportadora
         if (response.transportadora != null) {
           $("#transportadora_id").val(response.transportadora.codigo);
-          $("#transportadora").text(response.transportadora.codigo + " / " + response.transportadora.razao_social);
+          $("#transportadora").text(
+            response.transportadora.codigo +
+              " / " +
+              response.transportadora.razao_social
+          );
         }
 
         // frete
@@ -177,14 +193,20 @@ function GetClienteId() {
 
             if (response.tabelas[i].padrao == "S" && !tabOk) {
               $("#tabela_id").val(response.tabelas[i].codigo);
-              $("#tabela").text(response.tabelas[i].codigo + " / " + response.tabelas[i].descricao);
+              $("#tabela").text(
+                response.tabelas[i].codigo +
+                  " / " +
+                  response.tabelas[i].descricao
+              );
               tabOk = true;
             }
           }
 
           if (!tabOk && response.tabelas.length > 0) {
             $("#tabela_id").val(response.tabelas[0].codigo);
-            $("#tabela").text(response.tabelas[0].codigo + " / " + response.tabelas[0].descricao);
+            $("#tabela").text(
+              response.tabelas[0].codigo + " / " + response.tabelas[0].descricao
+            );
           }
         } else {
           // Carrega tabela padrão
@@ -192,7 +214,9 @@ function GetClienteId() {
             tabelas_id.push(tabelas.data[0].codigo);
 
             $("#tabela_id").val(tabelas.data[0].codigo);
-            $("#tabela").text(tabelas.data[0].codigo + " / " + tabelas.data[0].descricao);
+            $("#tabela").text(
+              tabelas.data[0].codigo + " / " + tabelas.data[0].descricao
+            );
           });
         }
         ClienteProdutoTabPreco(tabelas_id);
@@ -397,7 +421,6 @@ function getEstoque() {
 }
 
 function GetCentroCustoId() {
-
   if (!$("#centro_custo_id").val()) {
     $("#centro_custo").text("");
     $("#centro_custo_p").text("");
@@ -428,13 +451,16 @@ function getCentroCusto() {
 
   $("#datatable-centro_custo tbody").on("click", "tr", function () {
     $("#centro_custo_id").val(dt_centro_custo.row(this).data()[0]);
-    $("#centro_custo").text(dt_centro_custo.row(this).data()[0] + " / " + dt_centro_custo.row(this).data()[1]);
+    $("#centro_custo").text(
+      dt_centro_custo.row(this).data()[0] +
+        " / " +
+        dt_centro_custo.row(this).data()[1]
+    );
     $("#modal-centro_custo").modal("hide");
   });
 }
 
 function GetTipoPedidoId() {
-
   if (!$("#tipo_pedido_id").val()) {
     $("#tipo_pedido").text("");
     $("#tipo_pedido").text("");
@@ -717,39 +743,41 @@ function GetMarcaId() {
 
 let ultimoModalAberto = null;
 
-$('#marca_btn').on('click', function () {
-    ultimoModalAberto = $("#modal-novo_pc");
-    ultimoModalAberto.modal("hide");
+$("#marca_btn").on("click", function () {
+  ultimoModalAberto = $("#modal-novo_pc");
+  ultimoModalAberto.modal("hide");
 
-    setTimeout(() => {
-        getMarca();
-    }, 100);
+  setTimeout(() => {
+    getMarca();
+  }, 100);
 });
 
 function getMarca() {
-    $("#modal-brands").modal("show");
+  $("#modal-brands").modal("show");
 
-    var dt_marca;
-    if ($.fn.dataTable.isDataTable("#datatable-brands")) {
-        dt_marca = $("#datatable-brands").DataTable();
-    } else {
-        dt_marca = dtMarca(true, "#datatable-brands");
+  var dt_marca;
+  if ($.fn.dataTable.isDataTable("#datatable-brands")) {
+    dt_marca = $("#datatable-brands").DataTable();
+  } else {
+    dt_marca = dtMarca(true, "#datatable-brands");
+  }
+
+  $("#datatable-brands tbody")
+    .off("click")
+    .on("click", "tr", function () {
+      $("#marca_id").val(
+        dt_marca.row(this).data()[0] + " - " + dt_marca.row(this).data()[1]
+      );
+      $("#marca").val(dt_marca.row(this).data()[0]);
+
+      $("#modal-brands").modal("hide");
+    });
+
+  $("#modal-brands").on("hidden.bs.modal", function () {
+    if (ultimoModalAberto) {
+      ultimoModalAberto.modal("show");
     }
-
-    $("#datatable-brands tbody").off("click").on("click", "tr", function () {
-        $("#marca_id").val(
-            dt_marca.row(this).data()[0] + " - " + dt_marca.row(this).data()[1]
-        );
-        $("#marca").val(dt_marca.row(this).data()[0]);
-
-        $("#modal-brands").modal("hide");
-    });
-
-    $('#modal-brands').on('hidden.bs.modal', function () {
-        if (ultimoModalAberto) {
-            ultimoModalAberto.modal("show");
-        }
-    });
+  });
 }
 
 function SalvarValidaCampos() {
@@ -760,61 +788,58 @@ function SalvarValidaCampos() {
   if ($("#filial_id").val() == "") {
     $("#filial_id").addClass("is-invalid");
     erro = true;
-    alert("Selecione a filial");
-  }
-  // data_cadastro
-  if ($("#hora_cadastro").val() == "") {
-    $("#hora_cadastro").addClass("is-invalid");
-    erro = true;
-    alert("Selecione a hora de cadastro");
+    Swal.fire({
+      title: "Selecione a filial",
+      text: "Nenhum filial selecionada!",
+      icon: "warning",
+    });
   }
   if ($("#cliente_id").val() == "") {
-    //$('#cliente').addClass('is-invalid')
     erro = true;
-    alert("Selecione o cliente");
+    Swal.fire({
+      title: "Selecione o Cliente",
+      text: "Nenhum cliente selecionado! Por favor selecione um cliente.",
+      icon: "warning",
+    });
   }
   if ($("#vendedor_id").val() == "") {
-    //$('#vendedor').addClass('is-invalid')
     erro = true;
-    alert("Selecione o vendedor");
-  }
-  // if($('#previsao_entrega').val() == ''){
-  //     $('#previsao_entrega').addClass('is-invalid')
-  //     erro = true;
-  // }
-  if ($("#hora_previsao").val() == "") {
-    $("#hora_previsao").addClass("is-invalid");
-    erro = true;
-    alert("Selecione previsão de entrega");
+    Swal.fire({
+      title: "Selecione o Vendedor",
+      text: "Nenhum vendedor selecionado! Por favor selecione um vendedor.",
+      icon: "warning",
+    });
   }
   if ($("#setor_id").val() == "") {
-    //$('#setor').addClass('is-invalid')
     erro = true;
-    alert("Selecione o setor");
+    Swal.fire({
+      title: "Selecione o Setor de Estoque",
+      text: "Nenhum setor de estoque selecionado! Por favor selecione um setor de estoque.",
+      icon: "warning",
+    });
   }
-  // if($('#tabela_id').val() == ''){
-  //     $('#tabela').addClass('is-invalid')
-  //     erro = true;
-  // }
-
-  // setEstoque_id
-  // centro_custo_id
-  // tipo_pedido_id
-  // tabela
 
   if ($("#indicador_presenca").val() >= 2) {
     if ($("#intermediador_marketplace_id").val() == "") {
       $("#intermediador_marketplace").closest(".panel-collapse").show();
       $("#intermediador_marketplace_id").addClass("is-invalid");
       $("#intermediador_marketplace").addClass("is-invalid");
-      alert("Selecione o marketplace");
+      Swal.fire({
+        title: "Selecione o Marketplace",
+        text: "Nenhum marketplace selecionado! Por favor selecione um marketplace.",
+        icon: "warning",
+      });
       erro = true;
     }
     if ($("#intermediador_pagamento_id").val() == "") {
       $("#intermediador_pagamento_id").closest(".panel-collapse").show();
       $("#intermediador_pagamento_id").addClass("is-invalid");
       $("#intermediador_pagamento").addClass("is-invalid");
-      alert("Selecione o intermediador de pagamento");
+      Swal.fire({
+        title: "Selecione o Intermediador de Pagamento",
+        text: "Nenhum intermediador de pagamento selecionado! Por favor selecione um intermediador de pagamento.",
+        icon: "warning",
+      });
       erro = true;
     }
   }
@@ -825,7 +850,11 @@ function SalvarValidaCampos() {
     $("#forma_pagamento").addClass("is-invalid");
     $("#forma_pagamento_id").addClass("is-invalid");
     erro = true;
-    alert("Selecione a forma de pagamento");
+    Swal.fire({
+      title: "Selecione o Forma de Pagamento",
+      text: "Nenhum forma de pagamento selecionado! Por favor selecione um forma de pagamento.",
+      icon: "warning",
+    });
   }
 
   return erro;
@@ -839,24 +868,35 @@ function SalvarOSValidaCampos() {
   if ($("#filial_id").val() == "") {
     $("#filial_id").addClass("is-invalid");
     erro = true;
-    alert("Selecione a filial");
-  }
-  if ($("#hora_cadastro").val() == "") {
-    $("#hora_cadastro").addClass("is-invalid");
-    erro = true;
-    alert("Selecione a hora de cadastro");
+    Swal.fire({
+      title: "Selecione a filial",
+      text: "Nenhum filial selecionada!",
+      icon: "warning",
+    });
   }
   if ($("#cliente_id").val() == "") {
     erro = true;
-    alert("Selecione o cliente");
+    Swal.fire({
+      title: "Selecione o Cliente",
+      text: "Nenhum cliente selecionado! Por favor selecione um cliente.",
+      icon: "warning",
+    });
   }
   if ($("#vendedor_id").val() == "") {
     erro = true;
-    alert("Selecione o vendedor");
+    Swal.fire({
+      title: "Selecione o Vendedor",
+      text: "Nenhum vendedor selecionado! Por favor selecione um vendedor.",
+      icon: "warning",
+    });
   }
   if ($("#setor_id").val() == "") {
     erro = true;
-    alert("Selecione o setor");
+    Swal.fire({
+      title: "Selecione o Setor de Estoque",
+      text: "Nenhum setor de estoque selecionado! Por favor selecione um setor de estoque.",
+      icon: "warning",
+    });
   }
 
   return erro;
@@ -869,9 +909,11 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
   let imagensEnviando = myDropzone.getUploadingFiles().length;
 
   if (imagensNaFila > 0 || imagensEnviando > 0) {
-    alert(
-      "Existem imagens na fila que ainda não foram enviadas. Envie ou remova as imagens antes de salvar."
-    );
+    Swal.fire({
+      title: "Imagens na fila",
+      text: "Existem imagens na fila que ainda não foram enviadas. Envie ou remova as imagens antes de salvar.",
+      icon: "warning",
+    });
     return;
   }
 
@@ -1034,9 +1076,11 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
           location.href = "/general/sales";
         }, 500);
       } else {
-        alert(
-          "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte"
-        );
+        Swal.fire({
+          title: "Atenção",
+          text: "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte",
+          icon: "warning",
+        });
       }
     }
   }
@@ -1084,7 +1128,7 @@ async function Salvar(situacao = "EA") {
       desconto: desc_qtd,
       unitario: prod_preco[i].innerText.replace(".", "").replace(",", "."),
       total_liq: prod_total[i].innerText.replace(".", "").replace(",", "."),
-      tabela_preco: $('#tabela_id').val(),
+      tabela_preco: $("#tabela_id").val(),
       grade: 0,
       padronizado: 0,
       complemento: "",
@@ -1255,7 +1299,7 @@ async function Salvar(situacao = "EA") {
       intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
 
       // FRETE
-      frete: $("#frete").val() || 'S',
+      frete: $("#frete").val() || "S",
       transportadora_id: $("#transportadora_id").val(),
       quantidade: $("#quantidade").val(),
       quantidade_fiscal: $("#quantidade_fiscal").val(),
@@ -1389,7 +1433,10 @@ async function Salvar(situacao = "EA") {
 
     if (result.codigo) {
       //location.href = '/sales'
-      toastr["success"]("Orçamento #" + $("#codigo").val() + " salvo.", "Sucesso");
+      toastr["success"](
+        "Orçamento #" + $("#codigo").val() + " salvo.",
+        "Sucesso"
+      );
       if (!erro) {
         if (
           $("#tecnico_id").val() != undefined &&
@@ -1403,7 +1450,11 @@ async function Salvar(situacao = "EA") {
       //window.history.back();
       location.href = "/general/sales";
     } else {
-      alert("Erro");
+      Swal.fire({
+          title: "Atenção",
+          text: "Ocorreu um erro ao salvar, entre em contato com suporte",
+          icon: "warning",
+      });
     }
   }
 
@@ -1653,14 +1704,17 @@ async function BuscarFotos() {
     }
 
     // Enviar nomes dos arquivos como JSON na query string
-    const fileNames = fotos.map(foto => foto.name);
-    const fotoResponse = await fetch(`${api_url}/searchFotos?files=${encodeURIComponent(JSON.stringify(fileNames))}`);
+    const fileNames = fotos.map((foto) => foto.name);
+    const fotoResponse = await fetch(
+      `${api_url}/searchFotos?files=${encodeURIComponent(
+        JSON.stringify(fileNames)
+      )}`
+    );
     const fotosData = await fotoResponse.json();
 
     for (const fotoData of fotosData) {
       if (fotoData.status === "success") {
-        let imgElement = 
-          `<div class="grid-item">
+        let imgElement = `<div class="grid-item">
             <img src="${fotoData.image}" alt="${fotoData.file_name}" class="img-thumbnail img-click" style="cursor: pointer;" data-src="${fotoData.image}">
           </div>`;
         grid.append(imgElement);
@@ -1670,17 +1724,16 @@ async function BuscarFotos() {
     }
 
     // Adiciona evento de clique para exibir a imagem grande
-    $(".img-click").on("click", function() {
+    $(".img-click").on("click", function () {
       let imgSrc = $(this).data("src");
       $("#lightbox-img").attr("src", imgSrc);
       $("#lightbox").css("display", "flex").fadeIn(); // Exibir a imagem grande
     });
 
     // Fechar imagem ao clicar fora
-    $("#lightbox").on("click", function() {
+    $("#lightbox").on("click", function () {
       $(this).fadeOut(); // Oculta a imagem grande
     });
-
   } catch (error) {
     $("#caminho_fotos").html("<p>Erro ao carregar as fotos.</p>");
   }
@@ -1690,7 +1743,11 @@ function SalvarEditClie() {
   let codigo = $('input[name="cliente_codigo"]').val();
 
   if (!codigo) {
-    alert("Código do cliente não encontrado.");
+    Swal.fire({
+      title: "Atenção",
+      text: "Código do cliente não encontrado",
+      icon: "warning",
+    });
     return;
   }
 
@@ -1726,7 +1783,11 @@ function SalvarEditClie() {
 
 function EdicaoCliente(clienteId) {
   if (!clienteId) {
-    alert("ID do cliente não encontrado.");
+    Swal.fire({
+      title: "Atenção",
+      text: "Código do cliente não encontrado",
+      icon: "warning",
+    });
     return;
   }
   $("#modal-edit_cliente").modal("show");
@@ -1763,7 +1824,11 @@ function EdicaoCliente(clienteId) {
             : ""
         );
       } else {
-        alert("Erro ao carregar os dados do cliente.");
+        Swal.fire({
+          title: "Atenção",
+          text: "Erro ao carregar os dados do cliente.",
+          icon: "warning",
+        });
       }
     })
     .catch((error) => {
@@ -1900,14 +1965,13 @@ $(document).ready(function () {
   GetParametros();
   BuscarFotos();
 
-
   if ($("tipo_pedido_id").val() != "") {
     GetTipoPedidoId();
   }
   if ($("#cliente_id").val() != "") {
     GetClienteId();
   }
-  if ($("#centro_custo_id").val() != ""){
+  if ($("#centro_custo_id").val() != "") {
     GetCentroCustoId();
   }
   if ($("#vendedor_id").val() != "") {
