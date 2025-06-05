@@ -1,7 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 
 function GetEmpresa() {
-    api_get("/empresa/", { ativo: "S" }).then((response) => {
+    api_get("/empresa/", { situacao: 'A' }).then((response) => {
         const filialSelect = document.getElementById('filial');
         
         if (filialSelect) {

@@ -6,11 +6,11 @@ async function GetEmpresaId(){
     $('#filial_spin').show()
 
     if(!filial_id){
-        await api_get('/empresa/', { ativo: 'S' }).then(response => {
+        await api_get('/empresa/', { situacao: 'A' }).then(response => {
             filial_id = response.data[0].codigo
         })
     }
-    api_get('/empresa/'+filial_id, { ativo: 'S' }).then(response => {
+    api_get('/empresa/'+filial_id, { situacao: 'A' }).then(response => {
         $('#filial_spin').hide()
 
         if(response != null){
