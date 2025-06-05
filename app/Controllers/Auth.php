@@ -27,10 +27,11 @@ class Auth extends BaseController
                 ],
             ],
             'password' => [
-                'rules' => 'required|min_length[8]',
+                //'rules' => 'required|min_length[8]',
+                'rules' => 'required',
                 'errors' => [
                     'required' => 'Senha obrigatória.',
-                    'min_length' => 'A quantidade mínima de dígitos é 8.',
+                    //'min_length' => 'A quantidade mínima de dígitos é 8.',
                 ],
             ],
         ]);
