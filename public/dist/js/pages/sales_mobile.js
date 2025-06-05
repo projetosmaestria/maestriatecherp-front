@@ -655,7 +655,13 @@ $(document).ready(() => {
         constraints: {
             width: $("#modal-produto").width() - 50,
             height: $("#modal-produto").width() - 50
-        }
+        },
+        area: { // defines rectangle of the detection/localization area
+          top: "0%",    // top offset
+          right: "0%",  // right offset
+          left: "0%",   // left offset
+          bottom: "0%"  // bottom offset
+        },
     },
     decoder: {
         readers: ['ean_reader']
