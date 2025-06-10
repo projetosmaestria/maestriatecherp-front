@@ -22,7 +22,9 @@ function Lista() {
     
     var params_get = { 
         ...(!isWorkOrderRequest && { tabela: $('#tabela_id').val() }),
-        texto: $('#m_busca-addProduto').val()
+        texto: $('#m_busca-addProduto').val(),
+        setor: $('#setor_id').val(),
+        empresa: $('#filial_id').val()
     }
 
     api_get('/produto/', params_get).then(response => {
@@ -36,9 +38,9 @@ function Lista() {
             html += '<li class="list-group-item">'
             html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
             html += '    <b>Descrição:</b> <span>' + r.descricao + '</span><br>'
-            html += '    <b>Grade:</b> <span>' + r.grade + '</span><br>'
             html += '    <b>Preço:</b> <span>' + preco + '</span><br>'
-            html += '    <b>Fracionável:</b> <span>' + r.descricao + '</span><br>'
+            if($('#setor_id').val() != "" && $('#filial_id').val() != "")
+                html += '    <b>Estoque real:</b> <span>' + r.estoque_real + '</span><br>'
             html += '</li>'
         })
         $('#lista-addProduto').html(html)

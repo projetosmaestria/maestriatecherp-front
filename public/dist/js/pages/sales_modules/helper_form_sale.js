@@ -445,6 +445,8 @@ function getProdutos() {
                 limit: data.length, 
                 texto: data.search.value,
                 tabela: $('#m_tabela').val(),
+                setor: $('#setor_id').val(),
+                empresa: $('#filial_id').val(),
                 ativo: 'S'
             };
 
@@ -457,7 +459,7 @@ function getProdutos() {
                     let obj = [];
                     obj.push(value.codigo);
                     obj.push(value.descricao);
-                    obj.push(value.grade);
+                    obj.push(value.estoque_real);
                     obj.push(parseFloat(preco).toFixed(2).replace('.', ','));
                     obj.push(value.unid_prod ? value.unid_prod.fracionavel : '');
                     objs.push(obj);

@@ -2534,7 +2534,7 @@
                         <tr>
                             <th>Cód.</th>
                             <th>Descrição</th>
-                            <th>Grade</th>
+                            <th>Estoque real</th>
                             <th>Preço</th>
                             <th>Fracionável</th>
                         </tr>
