@@ -524,6 +524,15 @@ $(document).ready(() => {
     EdicaoCliente(clienteId);
   });
 
+  document.querySelector('#modal-setEstoque .close').addEventListener('click', function() {
+        $('#modal-setEstoque').modal('hide');
+    });
+
+    document.querySelector('#modal-setEstoque .btn-default').addEventListener('click', function() {
+        $('#modal-setEstoque').modal('hide');
+    });
+
+
   $("#editClie_btn").on("click", () => {
     SalvarEditClie();
     GetClienteMobile();

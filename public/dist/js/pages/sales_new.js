@@ -2156,6 +2156,15 @@ $(document).ready(function () {
     );
   });
 
+  document.querySelector('#modal-setEstoque .close').addEventListener('click', function() {
+        $('#modal-setEstoque').modal('hide');
+    });
+
+    document.querySelector('#modal-setEstoque .btn-default').addEventListener('click', function() {
+        $('#modal-setEstoque').modal('hide');
+    });
+
+
   // Collapses
   $("#collapseObservacoes").on("hide.bs.collapse", function () {
     $("#iColObservacoes").html('<i class="fas fa-angle-down"></i>');

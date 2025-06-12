@@ -174,7 +174,7 @@
                             <div class="col-12">
                                 <div class="form-group">
                                     <label for="chave_pix">Chave Pix</label>
-                                    <textarea class="form-control" id="chave_pix" name="chave_pix" rows="1"></textarea>
+                                    <textarea class="form-control" id="chave_pix" name="chave_pix" rows="1" readonly></textarea>
                                 </div>
                             </div>
                         </div>
