@@ -66,14 +66,12 @@ class Billings extends BaseController
 
     public function entry_note(){
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
-        $this->scripts_m[] = '/dist/js/api_config.js';
 
         if(session()->get('mobile'))
             $this->scripts_m[] = '/dist/js/financial/billings/m_entry_note.js';
         else
             $this->scripts_m[] = '/dist/js/financial/billings/entry_note.js';
 
-        $this->scripts_m[] = '/dist/js/financial/billings/entry_note.js';
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['styles'] = $this->styles;
         $this->context['estados'] = get_uf();

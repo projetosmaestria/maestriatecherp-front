@@ -192,7 +192,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<table id="datatable-plano_financeiro" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -214,13 +214,13 @@ function get_html_modal() {
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
-              '<h5 class="modal-title">Centro de Custo</h5>'+
+              '<h5 class="modal-title">Plano Financeiro</h5>'+
               '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                 '<span aria-hidden="true">&times;</span>'+
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-plano_financeiro" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
@@ -266,7 +266,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable").DataTable(params);
+      return $("#datatable-plano_financeiro").DataTable(params);
 };
 
 export { datatable_html, datatable };

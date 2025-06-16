@@ -7,7 +7,7 @@ import { datatable as dtCentroCusto } from "../costs_center/utils/datatable.js";
 import { datatable as dtVendedor } from "../../general/collaborators/utils/datatable.js";
 import { datatable as dtFornecedor } from "../../general/providers/utils/datatable.js";
 import { datatable_sector as dt_setEstoque } from "../../purchase/sectors/utils/datatable.js";
-import { datatable as dtPlanoFin } from "../financial_plan/utils/datatable.js";
+import { datatable_html as datatable_html_finan, datatable as datatable_finan } from "../financial_plan/utils/datatable.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#fornecedor_id").val()) {
@@ -39,12 +39,12 @@ function GetEmpresaIdData(response) {
     );
     $("#empresa_p").text("");
 
-    $(".parametro_campo").hide();
-    response.parametro_campos.map((r) => {
-      if (r.ativo == "S") {
-        $("#campo_" + r.campo).show();
-      }
-    });
+    // $(".parametro_campo").hide();
+    // response.parametro_campos.map((r) => {
+    //   if (r.ativo == "S") {
+    //     $("#campo_" + r.campo).show();
+    //   }
+    // });
 
     SelectIndicadorPresenca(response.indicador_presenca);
     GetTransacao();
@@ -680,20 +680,22 @@ function GetPlanoFinId() {
 }
 
 function getPlanoFin() {
-  $("#modal-plano_financeiro").modal("show");
-  $("#datatable").DataTable().destroy();
-  dtPlanoFin(true, "#datatable");
+  $("#modal-dt-plano_financeiro").modal("show");
+  
+  if ( ! $.fn.DataTable.isDataTable( '#datatable-plano_financeiro' ) ) {
+        var dt_finan = datatable_finan(true);
+  }
 
-  $("#datatable tbody").on("click", "td", function () {
+  $("#datatable-plano_financeiro tbody").on("click", "td", function () {
     var columnIndex = $(this).index();
-
+    
     if (columnIndex === 1 || columnIndex === 2 || columnIndex === 3) {
       var row = $(this).closest("tr");
       var rowNodes = row[0].childNodes;
 
       SetPlanoFin(rowNodes);
 
-      $("#modal-plano_financeiro").modal("hide");
+      $("#modal-dt-plano_financeiro").modal("hide");
     }
   });
 }
@@ -701,11 +703,14 @@ function getPlanoFin() {
 function SetPlanoFin(data) {
   $("#plano_financeiro_id").val(data[0].innerText);
   $("#plano_financeiro").text(data[0].innerText + " / " + data[2].innerText);
-
-  GetPlanoFinId();
+  console.log(data[2].innerText)
+  //GetPlanoFinId();
 }
 
 $(document).ready(function () {
+
+  $(".content-wrapper").append(datatable_html_finan(true));
+
   $(document).on("click", ".btn-edit-forn", function () {
     var fornecedorId = $(this).data("id");
     EdicaoFornecedor(fornecedorId);
@@ -1283,14 +1288,15 @@ function SalvarEntryNote() {
         codigo: "",
         filial: $("#filial_id").val(),
         serie: $("#serie").val(),
-        transacao_id: $("#transacao").val(),
+        transacao: $("#transacao").val(),
         cli_for: "F",
         codigo_cli_for: $("#fornecedor_id").val(),
         dt_saida_entrada: new Date().toISOString().split('T')[0],
-        centro_custo_id: $("#centro_custo_id").val() || null,
-        plano_financeiro_id: $("#plano_financeiro_id").val(),
+        depart: $("#centro_custo_id").val() || null,
+        centro_custo: $("#plano_financeiro_id").val(),
         setor_id: $("#setor_id").val(),
         vendedor_id: $("#vendedor_id").val(),
+        usuario_faturamento_id: $("#vendedor_id").val(),
         observacoes: $("#observacoes").val(),
         data_cadastro: new Date().toISOString().split('T')[0],
         total_produtos: totalProdutos,
@@ -1322,7 +1328,8 @@ function SalvarEntryNote() {
                         quantidade: produto.quantidade,
                         valor_unitario: produto.preco,
                         valor_desconto: desconto || 0,
-                        total: (produto.preco * produto.quantidade) - desconto
+                        total: (produto.preco * produto.quantidade) - desconto,
+                        setor: $("#setor_id").val()
                     };
 
                     return api_post("/prod_notas/", JSON.stringify(produtoData));
