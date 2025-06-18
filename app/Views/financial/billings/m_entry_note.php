@@ -140,7 +140,7 @@
                                                     </button>
                                                 </div>
                                                 <div class="input-group-append">
-                                                    <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_fornecedor" title="Novo fornecedor" disabled>
+                                                    <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_fornecedor" title="Novo fornecedor">
                                                         <i class="fas fa-plus"></i>
                                                     </button>
                                                 </div>
@@ -229,7 +229,7 @@
                                     <div class="row">
                                         <div class="col-sm-4" hidden>
                                             <div class="input-group">
-                                                <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?= (isset($venda->vendedor)) ? $venda->vendedor->codigo : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['id'] : '') ?>" required>
+                                                <input type="text" id="vendedor_id" class="form-control" name="vendedor_id" value="<?= (session()->get('user_data')['id']) ? session()->get('user_data')['id'] : '' ?>" required>
                                                 <div id="vendedor_spin" class="input-group-append" style="display:none">
                                                     <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                 </div>
@@ -237,9 +237,9 @@
                                         </div>
                                         <div class="col-sm-12">
                                             <div class="input-group">
-                                                <span class="form-control span_input" id="vendedor"><?= (isset($venda->vendedor)) ? $venda->vendedor->apelido : ((session()->get('user_data')['tipo'] == "V") ? session()->get('user_data')['nome'] : '') ?></span>
+                                                <span class="form-control span_input" id="vendedor"><?= (session()->get('user_data')['id']) ? session()->get('user_data')['id'].' / '.session()->get('user_data')['nome'] : '' ?></span>
                                                 <div class="input-group-append">
-                                                    <button type="button" id="vendedor_btn" class="btn btn-default">
+                                                    <button type="button" id="vendedor_btn" class="btn btn-default" disabled>
                                                         <i class="fa fa-search"></i>
                                                     </button>
                                                 </div>
@@ -482,7 +482,7 @@
                 </div>
                 <div class="form-group">
                     <label for="produto-preco">Preço Unitário</label>
-                    <input type="text" class="form-control money" id="produto-preco">
+                    <input type="text" class="form-control decimalUnitVendas" id="produto-preco">
                 </div>
                 <div class="form-group">
                     <label for="produto-desconto-tipo">Tipo de Desconto</label>
@@ -493,7 +493,7 @@
                 </div>
                 <div class="form-group">
                     <label for="produto-desconto-valor">Valor do Desconto</label>
-                    <input type="text" class="form-control money" id="produto-desconto-valor" value="0">
+                    <input type="text" class="form-control decimalUnitVendas" id="produto-desconto-valor" value="0">
                 </div>
                 <div class="form-group">
                     <label for="produto-total">Total</label>
@@ -631,7 +631,7 @@
                     </div>
                     <div class="col-sm-4">
                         <div class="form-group">
-                            <label for="email">E-Mail <span class="text-danger font-weight-bold">*</span></label>
+                            <label for="email">E-mail <span class="text-danger font-weight-bold">*</span></label>
                             <input type="email" class="form-control" id="email" name="email" value="" required
                                 <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
@@ -710,8 +710,8 @@
                     </div>
                     <div class="col-sm-7">
                         <div class="form-group">
-                            <label for="novo_f_chave_pix">Chave Pix</label>
-                            <input type="text" class="form-control" id="novo_f_chave_pix" name="novo_f_chave_pix" value="" required
+                            <label for="chave_pix">Chave Pix</label>
+                            <input type="text" class="form-control" id="chave_pix" name="chave_pix" value="" required
                                 <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
@@ -719,197 +719,6 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="novoFornecedor_btn">Salvar</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Alterar Fornecedor -->
-<div class="modal fade" id="modal-edit_fornecedor" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Alteração de Fornecedor </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="codigo">Código do Fornecedor</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="codigo" name="fornecedor_codigo" readonly>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="col-sm-1">
-                        <div class="form-group">
-                            <label for="codigo">&nbsp;</label>
-                            <div class="form-check">
-                                <input class="form-check-input" id="tipo_f" type="radio" name="fornecedor_tipo" value="F" required
-                                    <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <label class="form-check-label" for="tipo_f">Físico</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-1">
-                        <div class="form-group">
-                            <label for="codigo">&nbsp;</label>
-                            <div class="form-check">
-                                <input class="form-check-input" id="tipo_j" type="radio" name="fornecedor_tipo" value="J" checked
-                                    required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <label class="form-check-label" for="tipo_j">Jurídico</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-2">&nbsp;</div>
-                    <div class="col-sm-1">
-                        <div class="form-group">
-                            <label for="codigo">&nbsp;</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="fornecedor_ativo" id="ativo" value="S">
-                                <label class="form-check-label" for="ativo">Ativo</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-1">
-                        <div class="form-group">
-                            <label for="codigo">&nbsp;</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="fornecedor_ativo" id="inativo" value="N">
-                                <label class="form-check-label" for="inativo">Inativo</label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="cnpj">CNPJ <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_cnpj" name="fornecedor_cnpj" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-5">
-                        <div class="form-group">
-                            <label for="razao_social">Razão Social<span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_razao_social" name="fornecedor_razao_social" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-5">
-                        <div class="form-group">
-                            <label for="nome_fantasia">Nome Fantasia</label>
-                            <input type="text" class="form-control" id="fornecedor_nome_fantasia" name="fornecedor_nome_fantasia" value=""
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_telefone" name="fornecedor_telefone" value="" required
-                                data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="email">E-Mail <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="email" class="form-control" id="fornecedor_email" name="fornecedor_email" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label for="inscricao">Inscrição Estadual</label>
-                            <input type="text" class="form-control" id="fornecedor_inscricao" name="fornecedor_inscricao" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_cep" name="fornecedor_cep" value=""
-                                onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"'
-                                data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="form-group">
-                            <label for="logradouro">Logradouro <span
-                                    class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_logradouro" name="fornecedor_endereco" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="numero">Número <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_numero" name="fornecedor_numero" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="complemento">Complemento</label>
-                            <input type="text" class="form-control" id="fornecedor_complemento" name="fornecedor_complemento" value=""
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-5">
-                        <div class="form-group">
-                            <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_bairro" name="fornecedor_bairro" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-5">
-                        <div class="form-group">
-                            <label for="cidade">Cidade <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="fornecedor_cidade" name="fornecedor_cidade" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
-                            <select id="estado" name="fornecedor_estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <option value="">Selecione</option>
-                                <?php foreach ($estados as $sigla => $nome): ?>
-                                    <option value="<?= $sigla ?>"><?= $nome ?></option>
-                                <?php endforeach ?>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-sm-8" hidden>
-                        <div class="form-group">
-                            <label for="cidade">Código IBGE</label>
-                            <input type="text" class="form-control" id="fornecedor_cod_cidade_ibge" name="fornecedor_codibge" value="" required
-                                <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="form-group">
-                            <label for="edit_f_chave_pix">Chave Pix</label>
-                            <textarea class="form-control" id="edit_f_chave_pix" name="edit_f_chave_pix" rows="1"></textarea>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-primary" id="editForn_btn">Salvar</button>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>

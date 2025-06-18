@@ -423,6 +423,140 @@ $(document).ready(function () {
   init();
 });
 
+function SalvarFornecedor() {
+    if (!$('#modal-novo_fornecedor').find('input[name="razao_social"]').val()) {
+        toastr.error("Preencha o campo Razão Social");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="telefone"]').val()) {
+        toastr.error("Preencha o campo Telefone");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="email"]').val()) {
+        toastr.error("Preencha o campo e-mail");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="cep"]').val()) {
+        toastr.error("Preencha o campo CEP");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="logradouro"]').val()) {
+        toastr.error("Preencha o campo Logradouro");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="numero"]').val()) {
+        toastr.error("Preencha o campo Número");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="bairro"]').val()) {
+        toastr.error("Preencha o campo Bairro");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('input[name="cidade"]').val()) {
+        toastr.error("Preencha o campo Cidade");
+        return;
+    }
+    if (!$('#modal-novo_fornecedor').find('select[name="estado"]').val()) {
+        toastr.error("Preencha o campo Estado");
+        return;
+    }
+
+    var body = {
+        fis_jur: $('#modal-novo_fornecedor').find('input[name="tipo"]').val(),
+        razao_social: $('#modal-novo_fornecedor').find('input[name="razao_social"]').val(),
+        nome_fantasia: $('#modal-novo_fornecedor').find('input[name="nome_fantasia"]').val(),
+        cnpj: $('#modal-novo_fornecedor').find('input[name="doc"]').val(),
+        inscricao: $('#modal-novo_fornecedor').find('input[name="inscricao"]').val(),
+        ativo: "S",
+        telefone: $('#modal-novo_fornecedor').find('input[name="telefone"]').val(),
+        email: $('#modal-novo_fornecedor').find('input[name="email"]').val(),
+        cep: $('#modal-novo_fornecedor').find('input[name="cep"]').val(),
+        endereco: $('#modal-novo_fornecedor').find('input[name="logradouro"]').val(),
+        numero: $('#modal-novo_fornecedor').find('input[name="numero"]').val(),
+        bairro: $('#modal-novo_fornecedor').find('input[name="bairro"]').val(),
+        complemento: $('#modal-novo_fornecedor').find('input[name="complemento"]').val(),
+        cidade: $('#modal-novo_fornecedor').find('input[name="cidade"]').val(),
+        estado: $('#modal-novo_fornecedor').find('select[name="estado"]').val(),
+        codigo_ibge: $('#modal-novo_fornecedor').find('input[name="codibge"]').val(),
+        chave_pix: $('#modal-novo_fornecedor').find('input[name="chave_pix"').val(),
+        pais: 1058,
+        regime_tribut: 'N',
+        ativ_empr: 'U',
+        contrib: 'S',
+        suframa: '',
+        para_consumo: 'N',
+        transportadora_id: '0',
+        projeto_id: '0',
+        cnae: '0',
+        atividade_id: '0',
+        centro_custo_id: '0',
+        depart_id: '0',
+        banco: '',
+        agencia: '',
+        conta: '',
+        projetoatividade_ct_receb_split: 'N',
+    };
+
+    /*api_get("/fornecedor/")
+        .then((response) => {
+        let fornecedores = response.data || [];
+
+        let docExiste = fornecedores.some(
+            (fornecedor) => fornecedor.cnpj === body.cnpj
+        );
+
+        if (docExiste) {
+            toastr["error"]("Este CPF/CNPJ já está cadastrado.");
+            return;
+        }*/
+
+        api_post("/fornecedor/", JSON.stringify(body))
+            .then((response) => {
+              toastr["success"](
+                "Fornecedor #" + response.codigo + " salvo.",
+                "Sucesso"
+              );
+              
+              $('#fornecedor_id').val(response.codigo);
+              $('#fornecedor').html(response.codigo + ' / ' + response.nome_fantasia);
+              $('#chave_pix').html(response.chave_pix);
+
+              $("#modal-novo_fornecedor").modal("hide");
+
+              resetFormFornecedor();
+        })
+        .catch((error) => {
+            toastr["error"]("Erro na comunicação com a API.");
+        });
+
+    /*})
+    .catch((error) => {
+      toastr["error"]("Erro ao verificar documento.");
+    });*/
+}
+
+function resetFormFornecedor() {
+    $('#modal-novo_fornecedor').find('input[name="razao_social"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="nome_fantasia"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="doc"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="inscricao"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="telefone"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="email"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="cep"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="logradouro"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="numero"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="bairro"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="complemento"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="cidade"]').val('');
+    $('#modal-novo_fornecedor').find('select[name="estado"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="codibge"]').val('');
+    $('#modal-novo_fornecedor').find('input[name="chave_pix"').val('');
+
+    $('#modal-novo_fornecedor').find('#tipo_j').click();
+}
+
+$("#novoFornecedor_btn").click(SalvarFornecedor);
+
 function SalvarEntryNote() {
     if (!$("#filial_id").val()) {
         toastr.error("Selecione uma empresa");
@@ -513,7 +647,7 @@ function SalvarEntryNote() {
         parcela: parcelas_seq[i].value,
         data_lancamento: new Date().toISOString().split('T')[0],
         tipo_pagamento: parcelas_tipo_recebimento[i].value,
-        historico: $("#chave_pix").val()
+        historico: $('.container-fluid').find("#chave_pix").val()
       });
     }
 
