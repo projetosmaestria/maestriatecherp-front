@@ -1,0 +1,599 @@
+import { api_get } from "../../helpers/api/get.js";
+import { Decimal, getDecimal, DecimalInterno, DecimalToFloat } from "../../pages/sales_modules/helper.js"
+import { api_post } from "../../helpers/api/post.js";
+
+let produtosSelecionados = [];
+
+$(document).ready(function () {
+  let tabelasPreco = [];
+  let tabelaPrecoSelecionada = null;
+
+  function init() {
+    let produtosSelecionados = [];
+    //carregarTabelasPreco();
+    configurarEventos();
+  }
+
+  function carregarTabelasPreco() {
+    api_get("/tabela_precos/", { ativo: "S" })
+      .then((response) => {
+        tabelasPreco = response.data || [];
+        const select = $("#filtro-tabela-preco");
+        select.empty();
+        select.append('<option value="">Selecione uma tabela</option>');
+
+        tabelasPreco.forEach((tabela) => {
+          select.append(
+            `<option value="${tabela.codigo}">${tabela.descricao}</option>`
+          );
+        });
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar tabelas de preço:", error);
+      });
+  }
+
+  function configurarEventos() {
+    $("#btn-adicionar-produto").click(abrirModalProdutos);
+
+    // $("#filtro-tabela-preco").change(function () {
+    //   tabelaPrecoSelecionada = $(this).val();
+
+    //   if (tabelaPrecoSelecionada) {
+    //     $("#filtro-pesquisa").prop("disabled", false);
+    //     $("#btn-pesquisar").prop("disabled", false);
+    //     $("#alerta-tabela-preco").hide();
+    //     filtrarProdutos();
+    //   } else {
+    //     $("#filtro-pesquisa").prop("disabled", true);
+    //     $("#btn-pesquisar").prop("disabled", true);
+    //     $("#lista-selecao-produtos").html(
+    //       '<tr><td colspan="5" class="text-center">Selecione uma tabela de preço para carregar os produtos</td></tr>'
+    //     );
+    //     $("#alerta-tabela-preco").show();
+    //   }
+    // });
+
+    $("#filtro-pesquisa").on("keyup", function (e) {
+      if (e.key === "Enter") {
+        filtrarProdutos();
+      }
+    });
+
+    $("#btn-pesquisar").click(filtrarProdutos);
+
+    $(
+      "#produto-quantidade, #produto-preco, #produto-desconto-tipo, #produto-desconto-valor"
+    ).on("input", calcularTotalProduto);
+
+    $("#btn-confirmar-produto").click(function () {
+      adicionarProduto();
+      $("#modal-quantidade-preco").modal("hide");
+    });
+
+    $(".modal").on("show.bs.modal", function () {
+      $(".modal").not($(this)).modal("hide");
+    });
+  }
+
+  function abrirModalProdutos() {
+    $("#modal-produtos").modal("show");
+    // $("#filtro-pesquisa").val("").prop("disabled", true);
+    // $("#btn-pesquisar").prop("disabled", true);
+
+    // if (!tabelaPrecoSelecionada) {
+    //   $("#lista-selecao-produtos").html(
+    //     '<tr><td colspan="5" class="text-center">Selecione uma tabela de preço para carregar os produtos</td></tr>'
+    //   );
+    //   $("#alerta-tabela-preco").show();
+    // } else {
+    //   $("#filtro-tabela-preco").val(tabelaPrecoSelecionada);
+    //   $("#filtro-pesquisa").prop("disabled", false);
+    //   $("#btn-pesquisar").prop("disabled", false);
+    //   $("#alerta-tabela-preco").hide();
+    //   filtrarProdutos();
+    // }
+    filtrarProdutos();
+  }
+
+  function filtrarProdutos() {
+    // if (!tabelaPrecoSelecionada) {
+    //   toastr.warning("Selecione uma tabela de preço primeiro");
+    //   return;
+    // }
+
+    // Destruir a tabela existente se já foi inicializada
+    if ($.fn.DataTable.isDataTable("#tabela-selecao-produtos")) {
+      $("#tabela-selecao-produtos").DataTable().destroy();
+    }
+
+    // Configuração do DataTable
+    var params = {
+      responsive: true,
+      lengthChange: true,
+      pageLength: 10,
+      autoWidth: false,
+      ordering: true,
+      language: {
+        url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
+      },
+      searching: true,
+      processing: true,
+      serverSide: true,
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 1 },
+        { responsivePriority: 3, targets: 2 },
+        { responsivePriority: 4, targets: 3 },
+      ],
+      lengthMenu: [
+        [10, 25, 50],
+        [10, 25, 50],
+      ],
+      aaSorting: [[0, "desc"]],
+      ajax: async (data, callback) => {
+        var column_to_order = "";
+        if (data.order[0].column == 0) column_to_order = "codigo";
+        if (data.order[0].column == 1) column_to_order = "descricao";
+        if (data.order[0].column == 2) column_to_order = "preco_venda";
+        if (data.order[0].column == 3) column_to_order = "estoque_atual";
+
+        var params_get = {
+          offset: data.start,
+          limit: data.length,
+          ordem: JSON.stringify([
+            { campo: column_to_order, ordem: data.order[0].dir },
+          ]),
+          texto: data.search.value,
+          ativo: "S",
+          // "tabela.codigo": tabelaPrecoSelecionada,
+          // include: "tabela",
+        };
+
+        try {
+          const response = await api_get("/produto/", params_get);
+
+          const objs = [];
+
+          $.each(response.data, function (index, value) {
+            // const precoTabela =
+            //   value.tabela && value.tabela.produto && value.tabela.produto.preco
+            //     ? value.tabela.produto.preco
+            //     : value.preco_venda;
+
+            let obj = [];
+            obj.push(value.codigo);
+            obj.push(value.descricao);
+            obj.push(formatarMoeda(value.ult_custo));
+            obj.push(value.estoque_atual || 0);
+            obj.push(value.unidade || "UN");
+
+            objs.push(obj);
+          });
+
+          var json_data = {
+            draw: data.draw,
+            recordsTotal: response.total,
+            recordsFiltered: response.total,
+            data: objs,
+          };
+
+          callback(json_data);
+        } catch (error) {
+          console.error("Erro ao carregar produtos:", error);
+          toastr.error("Erro ao carregar produtos");
+
+          // Retornar dados vazios em caso de erro
+          callback({
+            draw: data.draw,
+            recordsTotal: 0,
+            recordsFiltered: 0,
+            data: [],
+          });
+        }
+      },
+      columns: [
+        { title: "Código" },
+        { title: "Descrição" },
+        { title: "Custo" },
+        { title: "Estoque" },
+        { title: "Unidade" },
+      ],
+      createdRow: function (row, data, dataIndex) {
+        // Adiciona estilo de cursor pointer a todas as linhas
+        $(row).css("cursor", "pointer");
+
+        // Adiciona hover effect
+        $(row).hover(
+          function () {
+            $(this).addClass("bg-light");
+          },
+          function () {
+            $(this).removeClass("bg-light");
+          }
+        );
+      },
+      initComplete: function () {
+        // Adicionar evento de clique nas linhas da tabela
+        $("#tabela-selecao-produtos tbody").on("click", "tr", function () {
+          const rowData = $("#tabela-selecao-produtos")
+            .DataTable()
+            .row(this)
+            .data();
+
+          const produto = {
+            id: rowData[0], // assumindo que o ID está na primeira coluna
+            codigo: rowData[0],
+            descricao: rowData[1],
+            preco_venda: parseFloat(
+              rowData[2].replace(/[^\d,]/g, "").replace(",", ".")
+            ),
+            estoque_atual: rowData[3],
+            unidade: rowData[4],
+          };
+
+          abrirModalQuantidadePreco(produto, produto.preco_venda);
+        });
+      },
+    };
+
+    // Inicializar o DataTable
+    $("#tabela-selecao-produtos").DataTable(params);
+  }
+
+  function abrirModalQuantidadePreco(produto, precoTabela) {
+    $("#modal-produtos").modal("hide");
+
+    $("#produto-id").val(produto.id);
+    $("#produto-codigo").val(produto.codigo);
+    $("#produto-descricao").val(produto.descricao);
+    $("#produto-unidade").val(produto.unidade || "UN");
+    $("#produto-preco-base").val(precoTabela);
+
+    $("#produto-quantidade").val(1).focus();
+    $("#produto-preco").val(formatarMoeda(precoTabela));
+    $("#produto-desconto-tipo").val("porcentagem");
+    $("#produto-desconto-valor").val("0");
+
+    calcularTotalProduto();
+    $("#modal-quantidade-preco").modal("show");
+  }
+
+  function calcularTotalProduto() {
+    const quantidade = parseFloat($("#produto-quantidade").val()) || 0;
+    const preco =
+      parseFloat(
+        $("#produto-preco")
+          .val()
+          .replace(/[^\d,]/g, "")
+          .replace(",", ".")
+      ) || 0;
+    const tipoDesconto = $("#produto-desconto-tipo").val();
+    const valorDesconto =
+      parseFloat(
+        $("#produto-desconto-valor")
+          .val()
+          .replace(/[^\d,]/g, "")
+          .replace(",", ".")
+      ) || 0;
+
+    let desconto = 0;
+    let total = quantidade * preco;
+
+    if (tipoDesconto === "porcentagem") {
+      desconto = total * (valorDesconto / 100);
+    } else {
+      desconto = valorDesconto;
+    }
+
+    total -= desconto;
+
+    $("#produto-total").val(formatarMoeda(total));
+  }
+
+  function adicionarProduto() {
+    const produto = {
+      id: $("#produto-id").val(),
+      codigo: $("#produto-codigo").val(),
+      descricao: $("#produto-descricao").val(),
+      unidade: $("#produto-unidade").val(),
+      quantidade: parseFloat($("#produto-quantidade").val()) || 0,
+      preco:
+        parseFloat(
+          $("#produto-preco")
+            .val()
+            .replace(/[^\d,]/g, "")
+            .replace(",", ".")
+        ) || 0,
+      descontoTipo: $("#produto-desconto-tipo").val(),
+      descontoValor:
+        parseFloat(
+          $("#produto-desconto-valor")
+            .val()
+            .replace(/[^\d,]/g, "")
+            .replace(",", ".")
+        ) || 0,
+      total:
+        parseFloat(
+          $("#produto-total")
+            .val()
+            .replace(/[^\d,]/g, "")
+            .replace(",", ".")
+        ) || 0,
+    };
+
+    const index = produtosSelecionados.findIndex((p) => p.id === produto.id);
+
+    if (index >= 0) {
+      produtosSelecionados[index] = produto;
+    } else {
+      produtosSelecionados.push(produto);
+    }
+
+    atualizarTabelaProdutos();
+  }
+
+  function atualizarTabelaProdutos() {
+    const tbody = $("#lista-produtos");
+    tbody.empty();
+
+    let totalGeral = 0;
+
+    produtosSelecionados.forEach((produto, index) => {
+      const tr = $("<tr>").attr("data-index", index);
+
+      const desconto =
+        produto.descontoTipo === "porcentagem"
+          ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
+          : produto.descontoValor;
+
+      const total = produto.preco * produto.quantidade - desconto;
+      totalGeral += total;
+
+      tr.append(`<td>${produto.codigo}</td>`);
+      tr.append(`<td>${produto.descricao}</td>`);
+      tr.append(
+        `<td>${formatarNumero(produto.quantidade, 2)} ${produto.unidade}</td>`
+      );
+      tr.append(`<td>${formatarMoeda(produto.preco)}</td>`);
+      tr.append(
+        `<td>${
+          produto.descontoTipo === "porcentagem"
+            ? produto.descontoValor + "%"
+            : "-"
+        }</td>`
+      );
+      tr.append(`<td>${formatarMoeda(desconto)}</td>`);
+      tr.append(`<td>${formatarMoeda(total)}</td>`);
+
+      const btnEditar = $("<button>")
+        .addClass("btn btn-sm btn-primary mr-1")
+        .html('<i class="fas fa-edit"></i>')
+        .click(() => editarProduto(index));
+
+      const btnRemover = $("<button>")
+        .addClass("btn btn-sm btn-danger")
+        .html('<i class="fas fa-trash"></i>')
+        .click(() => removerProduto(index));
+
+      tr.append($("<td>").append(btnEditar).append(btnRemover));
+      tbody.append(tr);
+    });
+
+    $("#total_geral").val(getDecimal(totalGeral));
+  }
+
+  function editarProduto(index) {
+    const produto = produtosSelecionados[index];
+
+    $("#produto-id").val(produto.id);
+    $("#produto-codigo").val(produto.codigo);
+    $("#produto-descricao").val(produto.descricao);
+    $("#produto-unidade").val(produto.unidade);
+    $("#produto-preco-base").val(produto.preco);
+
+    $("#produto-quantidade").val(produto.quantidade);
+    $("#produto-preco").val(formatarMoeda(produto.preco));
+    $("#produto-desconto-tipo").val(produto.descontoTipo);
+    $("#produto-desconto-valor").val(produto.descontoValor);
+
+    calcularTotalProduto();
+    $("#modal-quantidade-preco").modal("show");
+  }
+
+  function removerProduto(index) {
+    produtosSelecionados.splice(index, 1);
+    atualizarTabelaProdutos();
+  }
+
+  function formatarNumero(valor, decimais = 2) {
+    return parseFloat(valor).toFixed(decimais).replace(".", ",");
+  }
+
+  function formatarMoeda(valor) {
+    return (
+      "R$ " +
+      parseFloat(valor)
+        .toFixed(2)
+        .replace(".", ",")
+        .replace(/(\d)(?=(\d{3})+\,)/g, "$1.")
+    );
+  }
+
+  init();
+});
+
+function SalvarEntryNote() {
+    if (!$("#filial_id").val()) {
+        toastr.error("Selecione uma empresa");
+        return;
+    }
+
+    if (!$("#transacao").val()) {
+        toastr.error("Selecione uma transação");
+        return;
+    }
+
+    if (!$("#serie").val()) {
+        toastr.error("Selecione uma série");
+        return;
+    }
+
+    if (!$("#fornecedor_id").val()) {
+        toastr.error("Selecione um fornecedor");
+        return;
+    }
+
+    if (!$("#plano_financeiro_id").val()) {
+        toastr.error("Selecione um plano financeiro");
+        return;
+    }
+
+    if (!$("#setor_id").val()) {
+        toastr.error("Selecione um setor de estoque");
+        return;
+    }
+
+    if (!$("#centro_custo_id").val()) {
+        toastr.error("Selecione um centro de custo");
+        return;
+    }
+
+    if (!$("#forma_pagamento_id").val()) {
+        toastr.error("Selecione uma forma de pagamento");
+        return;
+    }
+
+    // Verifica se há produtos quando a transação permite produtos
+    const transacaoPermiteProdutos = $("#transacao option:selected").data("produtos") === "S";
+    if (transacaoPermiteProdutos && produtosSelecionados.length === 0) {
+        toastr.error("Adicione pelo menos um produto");
+        return;
+    }
+
+    $("#salvar_nota").attr("disabled", true);
+    $("#salvar_nota").html(
+        '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...'
+    );
+
+    // Calcular totais dos produtos
+    let totalProdutos = 0;
+    let totalDescontos = 0;
+    let totalNF = 0;
+
+    produtosSelecionados.forEach(produto => {
+        const desconto = produto.descontoTipo === "porcentagem" 
+            ? (produto.preco * produto.quantidade) * (produto.descontoValor / 100)
+            : produto.descontoValor;
+        
+        const totalItem = (produto.preco * produto.quantidade) - desconto;
+        
+        totalProdutos += produto.preco * produto.quantidade;
+        totalDescontos += desconto;
+        totalNF += totalItem;
+    });
+
+    let parcelas_seq = $(".parcelas_seq");
+    let parcelas_valor = $(".parcelas_valor");
+    let parcelas_vencimento = $(".parcelas_vencimento");
+    let parcelas_tipo_recebimento = $(".parcelas_tipo_recebimento");
+
+    let parcelas = [];
+    for (let i = 0; i < parcelas_seq.length; i++) {
+      parcelas.push({
+        filial: $("#filial_id").val(),
+        documento: $( "#serie option:selected" ).text() + "-",
+        fornecedor: $("#fornecedor_id").val(),
+        comprador: $("#vendedor_id").val(),
+        valor: parcelas_valor[i].value.replace(".", "").replace(",", "."),
+        vencimento: parcelas_vencimento[i].value,
+        centro_custo: $("#plano_financeiro_id").val(),
+        serie: $("#serie").val(),
+        depart: $("#centro_custo_id").val() || null,
+        parcela: parcelas_seq[i].value,
+        data_lancamento: new Date().toISOString().split('T')[0],
+        tipo_pagamento: parcelas_tipo_recebimento[i].value,
+        historico: $("#chave_pix").val()
+      });
+    }
+
+    const notaData = {
+        codigo: "",
+        filial: $("#filial_id").val(),
+        serie: $("#serie").val(),
+        transacao: $("#transacao").val(),
+        cli_for: "F",
+        codigo_cli_for: $("#fornecedor_id").val(),
+        dt_saida_entrada: new Date().toISOString().split('T')[0],
+        depart: $("#centro_custo_id").val() || null,
+        centro_custo: $("#plano_financeiro_id").val(),
+        setor_id: $("#setor_id").val(),
+        vendedor_id: $("#vendedor_id").val(),
+        usuario_faturamento_id: $("#vendedor_id").val(),
+        observacoes: $("#observacoes").val(),
+        data_cadastro: new Date().toISOString().split('T')[0],
+        total_produtos: totalProdutos,
+        total_nf: totalNF,
+        desc_prod: totalDescontos,
+        contas_pagar: parcelas
+    };
+
+    api_post("/faturamentos/", JSON.stringify(notaData))
+        .then((response) => {
+            if (response && response.codigo) {
+                // Se não houver produtos, já retorna como sucesso
+                if (produtosSelecionados.length === 0) {
+                    return response;
+                }
+
+                // Se a nota foi salva com sucesso, agora prepara os produtos
+                const produtosPromises = produtosSelecionados.map((produto, index) => {
+                    const desconto = produto.descontoTipo === "porcentagem" 
+                        ? (produto.preco * produto.quantidade) * (produto.descontoValor / 100)
+                        : produto.descontoValor;
+                    
+                    const produtoData = {
+                        codigo: '',
+                        chave_mvto: response.codigo,
+                        item: index + 1,
+                        ent_sai: "E",
+                        tipo: "F",
+                        produto_id: produto.id,
+                        quantidade: produto.quantidade,
+                        valor_unitario: produto.preco,
+                        valor_desconto: desconto || 0,
+                        total: (produto.preco * produto.quantidade) - desconto,
+                        setor: $("#setor_id").val()
+                    };
+
+                    return api_post("/prod_notas/", JSON.stringify(produtoData));
+                });
+
+                return Promise.all(produtosPromises)
+                    .then(() => {
+                        return response;
+                    });
+            } else {
+                throw new Error("Resposta inválida da API");
+            }
+        })
+        .then((response) => {
+            toastr.success(`Nota de entrada #${response.numero_nf} salva com sucesso!`, "Sucesso");
+            
+            // Redireciona para a página de visualização
+            setTimeout(() => {
+                window.location.href = `/financial/billings/entry_note`;
+            }, 1500);
+        })
+        .catch((error) => {
+            console.error("Erro ao salvar nota de entrada:", error);
+            toastr.error("Erro ao salvar nota de entrada. Por favor, tente novamente.");
+        })
+        .finally(() => {
+            // Reabilita o botão de salvar
+            $("#salvar_nota").attr("disabled", false);
+            $("#salvar_nota").html('<i class="fa fa-save"></i> Salvar Nota');
+        });
+}
+
+$("#salvar_nota").click(SalvarEntryNote);

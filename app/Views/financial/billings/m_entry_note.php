@@ -64,6 +64,18 @@
                         </h3>
                     </div>
                     <div class="card-body">
+                        <input type="hidden" id="decimal_prod_unit" value="2">
+                        <input type="hidden" id="decimal_prod_qtde" value="1">
+                        <input type="hidden" id="decimal_prod_unit_compras" value="2">
+                        <input type="hidden" id="decimal_prod_qtde_compras" value="1">
+                        <input type="hidden" id="decimal_prod_unit_vendas" value="2">
+                        <input type="hidden" id="decimal_prod_qtde_vendas" value="1">
+                        <input type="hidden" id="cobranca_frete" value="1">
+                        <input type="hidden" id="valor_frete" name="valor_frete" value="0">
+                        <input type="hidden" id="outras_despesas" name="outras_despesas" value="0">
+                        <input type="hidden" id="valor_seguro" name="valor_seguro" value="0">
+                        <input type="hidden" id="total_ipi" name="total_ipi" value="0">
+                        <input type="hidden" id="valor_icms_sub" name="valor_icms_sub" value="0">
                         <div class="row">
                             <!-- Empresa -->
                             <div class="col-sm-4">
@@ -91,15 +103,15 @@
                             <!-- Transação -->
                             <div class="col-sm-6" id="campo_transacao">
                                 <div class="form-group has-error">
-                                    <label for="transacao">Transação</label>
-                                    <select class="form-control" id="transacao"></select>
+                                    <label for="transacao">Transação <span class="text-danger font-weight-bold">*</span></label>
+                                    <select class="form-control" id="transacao" required></select>
                                 </div>
                             </div>
                             <!-- Série -->
                             <div class="col-sm-2 parametro_campo" id="campo_serie">
                                 <div class="form-group">
-                                    <label for="serie">Série</label>
-                                    <select class="form-control" id="serie"></select>
+                                    <label for="serie">Série <span class="text-danger font-weight-bold">*</span></label>
+                                    <select class="form-control" id="serie" required></select>
                                 </div>
                             </div>
                         </div>
@@ -128,7 +140,7 @@
                                                     </button>
                                                 </div>
                                                 <div class="input-group-append">
-                                                    <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_fornecedor" title="Novo fornecedor">
+                                                    <button type="button" class="btn btn-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_fornecedor" title="Novo fornecedor" disabled>
                                                         <i class="fas fa-plus"></i>
                                                     </button>
                                                 </div>
@@ -157,7 +169,7 @@
                                             <div class="input-group">
                                                 <span class="form-control span_input" id="plano_financeiro" disabled ><?= (isset($venda->plano_financeiro)) ? $venda->plano_financeiro->nome : '' ?></span>
                                                 <div class="input-group-append">
-                                                    <button type="button" id="plano_financeiro_btn" class="btn btn-default" disabled>
+                                                    <button type="button" id="plano_financeiro_btn" class="btn btn-default">
                                                         <i class="fa fa-search"></i>
                                                     </button>
                                                 </div>
@@ -174,7 +186,7 @@
                             <div class="col-12">
                                 <div class="form-group">
                                     <label for="chave_pix">Chave Pix</label>
-                                    <textarea class="form-control" id="chave_pix" name="chave_pix" rows="1" readonly></textarea>
+                                    <textarea class="form-control" id="chave_pix" name="chave_pix" rows="1"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -242,11 +254,11 @@
                             <!-- Centro de Custo -->
                             <div class="col-sm-4 parametro_campo" id="campo_centro_custo">
                                 <div class="form-group has-error">
-                                    <label for="centro_custo">Centro de custo</label>
+                                    <label for="centro_custo">Centro de custo <span class="text-danger font-weight-bold">*</span></label>
                                     <div class="row">
                                         <div class="col-sm-2" hidden>
                                             <div class="input-group">
-                                                <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>">
+                                                <input type="text" id="centro_custo_id" name="centro_custo_id" class="form-control" value="<?= (isset($venda->centro_custo)) ? $venda->centro_custo->codigo : '' ?>" required>
                                                 <div id="centro_custo_spin" class="input-group-append" style="display:none">
                                                     <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                                 </div>
@@ -307,9 +319,8 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="6" class="text-right"><strong>Total:</strong></td>
-                                        <td id="total-geral">R$ 0,00</td>
-                                        <td></td>
+                                        <td colspan="6" class="text-right"><strong>Total R$:</strong></td>
+                                        <td colspan="2"><input type="text" class="form-control" id="total_geral" value="0,00" readonly="" style="text-align: right;" inputmode="decimal"></td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -317,6 +328,61 @@
                         <button type="button" class="btn btn-primary mt-3" id="btn-adicionar-produto">
                             <i class="fas fa-plus"></i> Adicionar Produto
                         </button>
+                    </div>
+                </div>
+
+                <!-- Tabela Parcelas -->
+                <div class="card card-default parametro_campo disabled-section" id="campo_bloco_parcelas">
+                    <div class="card-header">
+                        Parcelas
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group has-error">
+                                    <label for="forma_pagamento">Forma de pagamento <span class="text-danger font-weight-bold">*</span></label>
+                                    <div class="row">
+                                        <div class="col-sm-4" hidden>
+                                            <div class="input-group">
+                                                <input type="text" id="forma_pagamento_id" name="forma_pagamento_id" class="form-control" value="" required>
+                                                <div id="forma_pagamento_spin" class="input-group-append" style="display:none">
+                                                    <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12">
+                                            <div class="input-group">
+                                                <span class="form-control span_input" id="forma_pagamento"></span>
+                                                <div class="input-group-append">
+                                                    <button type="button" id="forma_pagamento_btn" class="btn btn-default">
+                                                        <i class="fa fa-search"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="forma_pagamento_p" class="text-danger"></p>
+                                    <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th width="10%">Parc</th>
+                                        <th width="20%">Valor</th>
+                                        <th width="20%">Vencimento</th>
+                                        <th width="20%">Dia</th>
+                                        <th width="10%">Prazo</th>
+                                        <th width="20%">Tipo de recebimento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tb_parcelas">
+                                    <!-- Parcels serão adicionadas aqui dinamicamente -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -353,7 +419,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info mb-3" id="alerta-tabela-preco">
+                <!-- <div class="alert alert-info mb-3" id="alerta-tabela-preco">
                     <i class="fas fa-info-circle"></i> Selecione uma tabela de preço para carregar os produtos disponíveis.
                 </div>
 
@@ -363,26 +429,25 @@
                             <label for="filtro-tabela-preco">Tabela de Preço</label>
                             <select class="form-control" id="filtro-tabela-preco">
                                 <option value="">Selecione uma tabela</option>
-                                <!-- Opções serão preenchidas via JavaScript -->
                             </select>
                         </div>
                     </div>
-                </div>
+                </div> -->
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered table-striped table-hover" id="tabela-selecao-produtos">
                         <thead>
                             <tr>
                                 <th width="10%">Código</th>
                                 <th width="40%">Descrição</th>
-                                <th width="15%">Preço</th>
+                                <th width="15%">Custo</th>
                                 <th width="15%">Estoque</th>
                                 <th width="10%">Unidade</th>
                             </tr>
                         </thead>
                         <tbody id="lista-selecao-produtos">
-                            <tr>
+                            <!-- <tr>
                                 <td colspan="5" class="text-center">Selecione uma tabela de preço para carregar os produtos</td>
-                            </tr>
+                            </tr> -->
                         </tbody>
                     </table>
                 </div>
@@ -483,22 +548,15 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Cód.</th>
-                            <th>Razão Social</th>
-                            <th>Nome Fantasia</th>
-                            <th>Pessoa</th>
-                            <th>Consumo?</th>
-                            <th>Contribuiente?</th>
-                            <th>Ativo</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
+                <div class="mb-2">
+                    <input type="text" id="m_busca-fornecedores" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
+                <ul class="list-group" id="lista-fornecedores">
+                    <li class="list-group-item">
+                        <div class="spinner-border spinner-border-sm"></div>
+                    </li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
@@ -652,15 +710,15 @@
                     </div>
                     <div class="col-sm-7">
                         <div class="form-group">
-                            <label for="chave_pix">Chave Pix</label>
-                            <input type="text" class="form-control" id="chave_pix" name="chave_pix" value="" required
+                            <label for="novo_f_chave_pix">Chave Pix</label>
+                            <input type="text" class="form-control" id="novo_f_chave_pix" name="novo_f_chave_pix" value="" required
                                 <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary" id="novoForn_btn">Salvar</button>
+                <button type="button" class="btn btn-primary" id="novoFornecedor_btn">Salvar</button>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
             </div>
         </div>
@@ -843,8 +901,8 @@
                     </div>
                     <div class="col-12">
                         <div class="form-group">
-                            <label for="chave_pix">Chave Pix</label>
-                            <textarea class="form-control" id="chave_pix" name="fornecedor_chave_pix" rows="1"></textarea>
+                            <label for="edit_f_chave_pix">Chave Pix</label>
+                            <textarea class="form-control" id="edit_f_chave_pix" name="edit_f_chave_pix" rows="1"></textarea>
                         </div>
                     </div>
 
@@ -988,19 +1046,43 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable" class="table table-striped" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Cód.</th>
-                            <th>Cód. Contábil</th>
-                            <th>Descrição</th>
-                            <th>Tipo Conta</th>
-                            <th>Ativo</th>
-                            <th>Data Cadastro</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div class="mb-2">
+                    <input type="text" id="m_busca-plano_financeiro" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
+                <ul class="list-group" id="lista-plano_financeiro">
+                    <li class="list-group-item">
+                        <div class="spinner-border spinner-border-sm"></div>
+                    </li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forma pagamento -->
+<div class="modal fade" id="modal-forma_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Forma Pagamento</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <input type="text" id="m_busca-forma_pagamento" class="form-control form-control-sm" placeholder="Buscar">
+                </div>
+
+                <ul class="list-group" id="lista-forma_pagamento">
+                    <li class="list-group-item">
+                        <div class="spinner-border spinner-border-sm"></div>
+                    </li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>

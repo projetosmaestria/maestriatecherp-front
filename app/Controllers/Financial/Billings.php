@@ -72,6 +72,7 @@ class Billings extends BaseController
         else
             $this->scripts_m[] = '/dist/js/financial/billings/entry_note.js';
 
+        $this->scripts_m[] = '/dist/js/financial/billings/entry_note_helper.js';
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['styles'] = $this->styles;
         $this->context['estados'] = get_uf();

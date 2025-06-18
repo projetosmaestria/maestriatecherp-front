@@ -185,7 +185,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<table id="datatable-forma_pagamento" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -203,17 +203,17 @@ function get_html_list() {
 }
 
 function get_html_modal() {
-      return '<div class="modal fade" id="modal-dt-payment_form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
+      return '<div class="modal fade" id="modal-forma_pagamento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">'+
         '<div class="modal-dialog modal-xl" role="document">'+
           '<div class="modal-content">'+
             '<div class="modal-header">'+
-              '<h5 class="modal-title">Centro de Custo</h5>'+
+              '<h5 class="modal-title">Forma de pagamento</h5>'+
               '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                 '<span aria-hidden="true">&times;</span>'+
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-forma_pagamento" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+

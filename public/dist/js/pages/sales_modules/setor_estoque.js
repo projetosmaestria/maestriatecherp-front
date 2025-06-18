@@ -23,7 +23,9 @@ function Lista(){
         // offset: data.start, 
         // limit: data.length, 
         // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        texto : $('#m_busca-setor_estoque').val()
+        texto : $('#m_busca-setor_estoque').val(),
+        ativo: 'S',
+        filial: $("#filial_id").val()
     }
 
     api_get('/setor/', params_get).then(response => {

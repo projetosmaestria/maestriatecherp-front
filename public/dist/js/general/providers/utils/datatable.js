@@ -193,7 +193,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<table id="datatable-fornecedor" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -222,7 +222,7 @@ function get_html_modal() {
               '</button>'+
             '</div>'+
             '<div class="modal-body">'+
-              '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
+              '<table id="datatable-fornecedor" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
@@ -258,7 +258,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false, id = "#datatable") {
+function datatable(is_modal = false, id = "#datatable-fornecedor") {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
