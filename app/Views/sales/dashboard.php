@@ -134,7 +134,7 @@
   <div class="container-fluid">
     <input type="hidden" class="pagenum" value="1" />
     <input type="hidden" class="total-page" value="' . $pages . '" />
-    <?php if (session()->get('user_data')['tipo'] == "V"): ?>
+    <?php //if (session()->get('user_data')['tipo'] == "V"): ?>
       <div class="row justify-content-center">
         <div class="col-lg-12">
           <div class="row">
@@ -191,7 +191,7 @@
           </div>
         </div>
       </div>
-    <?php endif ?>
+    <?php //endif ?>
   </div>
   <!-- /.container-fluid -->
 </div>
