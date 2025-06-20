@@ -703,7 +703,39 @@ function SalvarEntryNote() {
                     return api_post("/prod_notas/", JSON.stringify(produtoData));
                 });
 
-                return Promise.all(produtosPromises)
+                // salvar mvto_tributos
+                let tributosData = {
+                    fornecedor_id: $('#fornecedor_id').val(),
+                    filial_id: $('#filial_id').val(),
+                    chave_mvto: response.codigo,
+                    produtos: []
+                }
+                const tributosPromisesData = produtosSelecionados.map((produto, index) => {
+                    const desconto = produto.descontoTipo === "porcentagem" 
+                        ? (produto.preco * produto.quantidade) * (produto.descontoValor / 100)
+                        : produto.descontoValor;
+                    
+                    const produtoData = {
+                        desconto: desconto || 0,
+                        fator_quantidade: 1,
+                        incidencia_lei_400_ipi: 0,
+                        lei_400_ipi: false,
+                        outras_despesas: 0,
+                        produto_id: produto.id,
+                        quantidade: produto.quantidade,
+                        seguro: 0,
+                        sequencia: index + 1,
+                        valor_frete: 0,
+                        valor_total_liquido: (produto.preco * produto.quantidade) - desconto,
+                        valor_unitario: produto.preco
+                    };
+
+                    tributosData.produtos.push(produtoData);
+                });
+
+                tributosPromises = api_post("/mvto_tributo/", JSON.stringify(tributosData));
+
+                return Promise.all([produtosPromises, tributosPromises])
                     .then(() => {
                         return response;
                     });
