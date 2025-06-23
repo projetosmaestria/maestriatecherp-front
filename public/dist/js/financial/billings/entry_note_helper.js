@@ -733,7 +733,7 @@ function SalvarEntryNote() {
                     tributosData.produtos.push(produtoData);
                 });
 
-                tributosPromises = api_post("/mvto_tributo/", JSON.stringify(tributosData));
+                const tributosPromises = api_post("/mvto_tributo/", JSON.stringify(tributosData));
 
                 return Promise.all([produtosPromises, tributosPromises])
                     .then(() => {
