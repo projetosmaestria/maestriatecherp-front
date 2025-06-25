@@ -366,6 +366,60 @@
                                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                                 </div>
                             </div>
+                            <div class="col-sm-4">
+                                <div class="form-group has-error">
+                                    <label for="projeto">Projeto</label>
+                                    <div class="row">
+                                        <div class="col-sm-4" hidden>
+                                            <div class="input-group">
+                                                <input type="text" id="projeto_id" name="id_projeto" class="form-control" value="">
+                                                <div id="projeto_spin" class="input-group-append" style="display:none">
+                                                    <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12">
+                                            <div class="input-group">
+                                                <span class="form-control span_input" id="projeto"></span>
+                                                <div class="input-group-append">
+                                                    <button type="button" id="projeto_btn" class="btn btn-default">
+                                                        <i class="fa fa-search"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="projeto_p" class="text-danger"></p>
+                                    <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group has-error">
+                                    <label for="atividade">Atividade</label>
+                                    <div class="row">
+                                        <div class="col-sm-4" hidden>
+                                            <div class="input-group">
+                                                <input type="text" id="atividade_id" name="atividade_id" class="form-control" value="">
+                                                <div id="atividade_spin" class="input-group-append" style="display:none">
+                                                    <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12">
+                                            <div class="input-group">
+                                                <span class="form-control span_input" id="atividade"></span>
+                                                <div class="input-group-append">
+                                                    <button type="button" id="atividade_btn" class="btn btn-default">
+                                                        <i class="fa fa-search"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="atividade_p" class="text-danger"></p>
+                                    <div class="invalid-feedback">Por favor preencha o campo!</div>
+                                </div>
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table class="table table-sm table-bordered table-striped">

@@ -48,7 +48,6 @@ function get_params_modal() {
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : data.search.value
                   };
-                  console.log(params_get)
                   if(params_get.id_projeto){
                         api_get('/projeto_atividade/', params_get).then(response => {
                               const objs = [];

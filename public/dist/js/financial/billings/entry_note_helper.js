@@ -138,6 +138,15 @@ $(document).ready(function () {
         if (data.order[0].column == 2) column_to_order = "preco_venda";
         if (data.order[0].column == 3) column_to_order = "estoque_atual";
 
+        const selectedOption = $("#transacao option:selected");
+        const transacaoData = selectedOption.data();
+        let charArray = transacaoData.tipos_prod.split('');
+        let tipos_prod = [];
+        $.each(charArray, function(index, char) {
+            if(char == "S")
+                tipos_prod.push(index);
+        });
+
         var params_get = {
           offset: data.start,
           limit: data.length,
@@ -146,6 +155,7 @@ $(document).ready(function () {
           ]),
           texto: data.search.value,
           ativo: "S",
+          tipos_prod: tipos_prod
           // "tabela.codigo": tabelaPrecoSelecionada,
           // include: "tabela",
         };
@@ -423,6 +433,257 @@ $(document).ready(function () {
   init();
 });
 
+function GetTransacao() {
+  const filialId = $("#filial_id").val();
+
+  if (!filialId) {
+    $("#transacao").html(
+      '<option value="">Selecione uma empresa primeiro</option>'
+    );
+    return;
+  }
+
+  const params = {
+    filial: filialId,
+    ativo: "S",
+    ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]),
+    ent_sai: "E"
+  };
+
+  api_get("/transacao/", params)
+    .then((response) => {
+      let html = '<option value="">Selecione...</option>';
+
+      if (response.data && response.data.length > 0) {
+        const transacoesEntrada = response.data.filter(
+          (item) => item.ent_sai === "E"
+        );
+
+        if (transacoesEntrada.length > 0) {
+          transacoesEntrada.forEach((item) => {
+            const series =
+              item.series && Array.isArray(item.series) ? item.series : [];
+
+            const dataAttributes = {
+              series: series,
+              produtos: item.produtos || "S",
+              centro_custo: item.centro_custo || null,
+              depart: item.depart || null,
+              setor: item.setor || null,
+              projeto_id: item.projeto_id || null,
+              atividade_id: item.atividade_id || null,
+              tipos_prod: item.tipos_prod || null,
+            };
+
+            html += `<option value="${item.codigo}" 
+                     data-series='${JSON.stringify(series)}'
+                     data-produtos='${dataAttributes.produtos}'
+                     data-centro_custo='${JSON.stringify(
+                       dataAttributes.centro_custo
+                     )}'
+                     data-depart='${JSON.stringify(dataAttributes.depart)}'
+                     data-setor='${JSON.stringify(dataAttributes.setor)}'
+                     data-projeto='${JSON.stringify(dataAttributes.projeto_id)}'
+                     data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
+                     data-tipos_prod='${dataAttributes.tipos_prod}'>
+                     ${item.nome}</option>`;
+          });
+        } else {
+          html +=
+            '<option value="" disabled>Nenhuma transação de entrada disponível para esta filial</option>';
+        }
+      } else {
+        html +=
+          '<option value="" disabled>Nenhuma transação disponível para esta filial</option>';
+      }
+
+      $("#transacao").html(html);
+    })
+    .catch((error) => {
+      console.error("Erro ao carregar transações:", error);
+      $("#transacao").html(
+        '<option value="" disabled>Erro ao carregar transações</option>'
+      );
+    });
+}
+
+async function carregarSeries(transacaoId) {
+  const filialId = $("#filial_id").val(); // Obtém a filial do mesmo select
+  
+  if (!transacaoId || !filialId) {
+    $("#serie").html('<option value="">Selecione uma transação e filial</option>');
+    return;
+  }
+
+  try {
+    // Adiciona a filial como parâmetro na chamada
+    const response = await api_get(`/transacao/${transacaoId}/series`, { filial: filialId });
+
+    let html = '<option value="">Selecione uma série...</option>';
+
+    if (response.data && response.data.length > 0) {
+      response.data
+        .sort((a, b) => a.nome.localeCompare(b.nome))
+        .forEach((serie) => {
+          html += `<option value="${serie.codigo}">${serie.nome}</option>`;
+        });
+    } else {
+      html += '<option value="" disabled>Nenhuma série disponível para esta filial</option>';
+    }
+
+    $("#serie").html(html);
+  } catch (error) {
+    console.error("Erro ao carregar séries:", error);
+    $("#serie").html(
+      '<option value="" disabled>Erro ao carregar séries</option>'
+    );
+  }
+}
+
+$("#transacao").on("change", function () {
+  const transacaoId = $(this).val();
+  carregarSeries(transacaoId);
+  atualizarCamposTransacao(transacaoId);
+});
+
+$(document).on("change", "#transacao", function () {
+  const selectedOption = $(this).find("option:selected");
+  const seriesData = selectedOption.data("series");
+  const permiteProdutos = selectedOption.data("produtos") === "S";
+
+  const produtosSection = $("#campo_bloco_produtos");
+  const parcelasSection = $("#campo_bloco_parcelas");
+  const btnAddProduto = $("#btnModalProduto");
+  const btnAddPadronizado = $("#btnModalPadronizado");
+
+  if (permiteProdutos) {
+    produtosSection.removeClass("disabled-section");
+    parcelasSection.removeClass("disabled-section");
+    btnAddProduto.prop("disabled", false);
+    btnAddPadronizado.prop("disabled", false);
+  } else {
+    produtosSection.addClass("disabled-section");
+    parcelasSection.addClass("disabled-section");
+    btnAddProduto.prop("disabled", true);
+    btnAddPadronizado.prop("disabled", true);
+  }
+
+  let html = '<option value="">Selecione...</option>';
+
+  if (seriesData && Array.isArray(seriesData)) {
+    seriesData
+      .sort((a, b) => a.nome.localeCompare(b.nome))
+      .forEach((serie) => {
+        html += `<option value="${serie.codigo}">${serie.nome}</option>`;
+      });
+  } else {
+    html += '<option value="" disabled>Nenhuma série disponível</option>';
+  }
+
+  $("#serie").html(html);
+});
+
+async function atualizarCamposTransacao(transacaoId) {
+  if (!transacaoId) {
+    $("#plano_financeiro_id").val("");
+    $("#plano_financeiro").text("");
+    $("#centro_custo_id").val("");
+    $("#centro_custo").text("");
+    $("#setor_id").val("");
+    $("#setor").text("");
+    $("#projeto_id").val("");
+    $("#projeto").text("");
+    $("#atividade_id").val("");
+    $("#atividade").text("");
+    return;
+  }
+
+  try {
+    const selectedOption = $("#transacao option:selected");
+    const transacaoData = selectedOption.data();
+
+    if (transacaoData.centro_custo && transacaoData.centro_custo.codigo) {
+      $("#plano_financeiro_id").val(transacaoData.centro_custo.codigo);
+      $("#plano_financeiro").text(
+        `${transacaoData.centro_custo.codigo} / ${
+          transacaoData.centro_custo.nome || ""
+        }`
+      );
+    } else {
+      $("#plano_financeiro_id").val("");
+      $("#plano_financeiro").text("");
+    }
+
+    if (transacaoData.depart && transacaoData.depart.codigo) {
+      $("#centro_custo_id").val(transacaoData.depart.codigo);
+      $("#centro_custo").text(
+        `${transacaoData.depart.codigo} / ${transacaoData.depart.nome || ""}`
+      );
+    } else {
+      $("#centro_custo_id").val("");
+      $("#centro_custo").text("");
+    }
+
+    if (transacaoData.setor && transacaoData.setor.codigo) {
+      $("#setor_id").val(transacaoData.setor.codigo);
+      $("#setor").text(
+        `${transacaoData.setor.codigo} / ${transacaoData.setor.nome || ""}`
+      );
+    } else {
+      $("#setor_id").val("");
+      $("#setor").text("");
+    }
+
+    if (transacaoData.projeto) {
+      api_get("/projeto/" + transacaoData.projeto, { ativo: "S" }).then(
+        (response) => {
+          $("#projeto_spin").hide();
+
+          if (response != null) {
+            $("#projeto_id").val(response.id_projeto);
+            $("#projeto").text(response.id_projeto + " / " + response.descricao);
+          } else {
+            $("#projeto_id").val("");
+            $("#projeto").text("");
+            $("#projeto_p").text("Projeto não encontrado");
+          }
+        }
+      );
+    } else {
+      $("#projeto_id").val("");
+      $("#projeto").text("");
+    }
+
+    if (transacaoData.projeto && transacaoData.atividade) {
+      api_get("/projeto_atividade/" + transacaoData.atividade, { }).then(
+        (response) => {
+          $("#atividade_spin").hide();
+
+          if (response != null) {
+            $("#atividade_id").val(response.id_atividade);
+            $("#atividade").text(response.id_atividade + " / " + response.descricao);
+          } else {
+            $("#atividade_id").val("");
+            $("#atividade").text("");
+            $("#atividade_p").text("Atividade não encontrada");
+          }
+        }
+      );
+    } else {
+      $("#atividade_id").val("");
+      $("#atividade").text("");
+    }
+  } catch (error) {
+    console.error("Erro ao processar dados da transação:", error);
+    $("#plano_financeiro_id").val("");
+    $("#plano_financeiro").text("");
+    $("#centro_custo_id").val("");
+    $("#centro_custo").text("");
+    $("#setor_id").val("");
+    $("#setor").text("");
+  }
+}
+
 function SalvarFornecedor() {
     if (!$('#modal-novo_fornecedor').find('input[name="razao_social"]').val()) {
         toastr.error("Preencha o campo Razão Social");
@@ -697,7 +958,8 @@ function SalvarEntryNote() {
                         valor_unitario: produto.preco,
                         valor_desconto: desconto || 0,
                         total: (produto.preco * produto.quantidade) - desconto,
-                        setor: $("#setor_id").val()
+                        setor: $("#setor_id").val(),
+                        transacao: response.transacao
                     };
 
                     return api_post("/prod_notas/", JSON.stringify(produtoData));
@@ -748,7 +1010,7 @@ function SalvarEntryNote() {
             
             // Redireciona para a página de visualização
             setTimeout(() => {
-                window.location.href = `/financial/billings/entry_note`;
+                window.location.href = `/financial/billings`;
             }, 1500);
         })
         .catch((error) => {
@@ -763,3 +1025,5 @@ function SalvarEntryNote() {
 }
 
 $("#salvar_nota").click(SalvarEntryNote);
+
+export { GetTransacao }

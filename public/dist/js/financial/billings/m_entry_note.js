@@ -13,6 +13,7 @@ import {
   CalculaValorParcelas,
   SetParcelas,
 } from "../../pages/sales_modules/helper_form_sale.js";
+import { GetTransacao } from "./entry_note_helper.js";
 
 async function GetEmpresaId() {
   let filial_id = $("#filial_id").val();
@@ -253,205 +254,92 @@ function SetEmpresaDecimal(id) {
   });
 }
 
-function GetTransacao() {
-  const filialId = $("#filial_id").val();
-
-  if (!filialId) {
-    $("#transacao").html(
-      '<option value="">Selecione uma empresa primeiro</option>'
-    );
-    return;
-  }
-
-  const params = {
-    filial: filialId,
-    ativo: "S",
-    ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]),
-  };
-
-  api_get("/transacao/", params)
-    .then((response) => {
-      let html = '<option value="">Selecione...</option>';
-
-      if (response.data && response.data.length > 0) {
-        const transacoesEntrada = response.data.filter(
-          (item) => item.ent_sai === "E"
-        );
-
-        if (transacoesEntrada.length > 0) {
-          transacoesEntrada.forEach((item) => {
-            const series =
-              item.series && Array.isArray(item.series) ? item.series : [];
-
-            const dataAttributes = {
-              series: series,
-              produtos: item.produtos || "S",
-              centro_custo: item.centro_custo || null,
-              depart: item.depart || null,
-              setor: item.setor || null,
-            };
-
-            html += `<option value="${item.codigo}" 
-                     data-series='${JSON.stringify(series)}'
-                     data-produtos='${dataAttributes.produtos}'
-                     data-centro_custo='${JSON.stringify(
-                       dataAttributes.centro_custo
-                     )}'
-                     data-depart='${JSON.stringify(dataAttributes.depart)}'
-                     data-setor='${JSON.stringify(dataAttributes.setor)}'>
-                     ${item.nome}</option>`;
-          });
-        } else {
-          html +=
-            '<option value="" disabled>Nenhuma transação de entrada disponível para esta filial</option>';
-        }
-      } else {
-        html +=
-          '<option value="" disabled>Nenhuma transação disponível para esta filial</option>';
-      }
-
-      $("#transacao").html(html);
+function ListaProjeto() {
+    var params_get = { 
+        //offset: data.start, 
+        //limit: data.length, 
+        //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+        texto: $('#m_busca-projeto').val(),
+        ativo: 'S'
+    };
+    
+    api_get('/projeto/', params_get).then(response => {
+        let html = ''
+        response.data.map(r=>{
+            html += '<li class="list-group-item">'
+            html += '    <b>Código:</b> <span>' + r.id_projeto + '</span><br>'
+            html += '    <b>Descrição:</b> <span>' + r.descricao + '</span><br>'
+            //html += '    <b>Receita Estimada:</b> <span>' + r.rece_estimado + '</span><br>'
+            //html += '    <b>Início Estimado:</b> <span>' + (moment(r.data_inicio_estimado).isValid()) ? moment(r.data_inicio_estimado).format('DD/MM/YYYY') : "" + '</span><br>'
+            //html += '    <b>Fim Estimado:</b> <span>' + (moment(r.data_fim_estimado).isValid()) ? moment(r.data_fim_estimado).format('DD/MM/YYYY') : "" + '</span><br>'
+            html += '</li>'
+        })
+        $('#lista-projeto').html(html)
     })
-    .catch((error) => {
-      console.error("Erro ao carregar transações:", error);
-      $("#transacao").html(
-        '<option value="" disabled>Erro ao carregar transações</option>'
-      );
-    });
+
 }
 
-async function atualizarCamposTransacao(transacaoId) {
-  if (!transacaoId) {
-    $("#plano_financeiro_id").val("");
-    $("#plano_financeiro").text("");
-    $("#centro_custo_id").val("");
-    $("#centro_custo").text("");
-    $("#setor_id").val("");
-    $("#setor").text("");
-    return;
-  }
+function GetProjetoMobile() {
+  $("#modal-projeto").modal("show");
 
-  try {
-    const selectedOption = $("#transacao option:selected");
-    const transacaoData = selectedOption.data();
+  ListaProjeto();
+  $('#m_busca-projeto').on('keyup', ()=>{
+      ListaProjeto();
+  });
 
-    if (transacaoData.centro_custo && transacaoData.centro_custo.codigo) {
-      $("#plano_financeiro_id").val(transacaoData.centro_custo.codigo);
-      $("#plano_financeiro").text(
-        `${transacaoData.centro_custo.codigo} / ${
-          transacaoData.centro_custo.nome || ""
-        }`
-      );
-    } else {
-      $("#plano_financeiro_id").val("");
-      $("#plano_financeiro").text("");
-    }
-
-    if (transacaoData.depart && transacaoData.depart.codigo) {
-      $("#centro_custo_id").val(transacaoData.depart.codigo);
-      $("#centro_custo").text(
-        `${transacaoData.depart.codigo} / ${transacaoData.depart.nome || ""}`
-      );
-    } else {
-      $("#centro_custo_id").val("");
-      $("#centro_custo").text("");
-    }
-
-    if (transacaoData.setor && transacaoData.setor.codigo) {
-      $("#setor_id").val(transacaoData.setor.codigo);
-      $("#setor").text(
-        `${transacaoData.setor.codigo} / ${transacaoData.setor.nome || ""}`
-      );
-    } else {
-      $("#setor_id").val("");
-      $("#setor").text("");
-    }
-  } catch (error) {
-    console.error("Erro ao processar dados da transação:", error);
-    $("#plano_financeiro_id").val("");
-    $("#plano_financeiro").text("");
-    $("#centro_custo_id").val("");
-    $("#centro_custo").text("");
-    $("#setor_id").val("");
-    $("#setor").text("");
-  }
+  $('#lista-projeto').on('click', 'li', function () {
+      let lista = GetListSpan(this.childNodes)
+      
+      $("#projeto_id").val(lista[0].innerText);
+      $("#projeto").text(lista[0].innerText + " / " + lista[1].innerText);
+      $( "#modal-projeto" ).modal( "hide" );
+      $("#atividade_id").val("");
+      $("#atividade").text("");
+  });
 }
 
-async function carregarSeries(transacaoId) {
-  const filialId = $("#filial_id").val(); // Obtém a filial do mesmo select
-  
-  if (!transacaoId || !filialId) {
-    $("#serie").html('<option value="">Selecione uma transação e filial</option>');
-    return;
-  }
+function ListaAtividade() {
+    var params_get = { 
+        //offset: data.start, 
+        //limit: data.length, 
+        //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+        id_projeto: $("input[name='id_projeto']").val(),
+        texto: $('#m_busca-atividade').val(),
+    };
+    
+    api_get('/projeto_atividade/', params_get).then(response => {
+        let html = ''
+        response.data.map(r=>{
+            html += '<li class="list-group-item">'
+            html += '    <b>Código:</b> <span>' + r.id_atividade + '</span><br>'
+            html += '    <b>Descrição:</b> <span>' + r.descricao + '</span><br>'
+            //html += '    <b>Esforço Estimada:</b> <span>' + r.esforco_estimado + '</span><br>'
+            //html += '    <b>Receita Estimada:</b> <span>' + r.recebimento_estimado + '</span><br>'
+            //html += '    <b>Início Estimado:</b> <span>' + (moment(r.data_inicio_estimado).isValid()) ? moment(r.data_inicio_estimado).format('DD/MM/YYYY') : "" + '</span><br>'
+            //html += '    <b>Fim Estimado:</b> <span>' + (moment(r.data_fim_estimado).isValid()) ? moment(r.data_fim_estimado).format('DD/MM/YYYY') : "" + '</span><br>'
+            html += '</li>'
+        })
+        $('#lista-atividade').html(html)
+    })
 
-  try {
-    // Adiciona a filial como parâmetro na chamada
-    const response = await api_get(`/transacao/${transacaoId}/series`, { filial: filialId });
-
-    let html = '<option value="">Selecione uma série...</option>';
-
-    if (response.data && response.data.length > 0) {
-      response.data
-        .sort((a, b) => a.nome.localeCompare(b.nome))
-        .forEach((serie) => {
-          html += `<option value="${serie.codigo}">${serie.nome}</option>`;
-        });
-    } else {
-      html += '<option value="" disabled>Nenhuma série disponível para esta filial</option>';
-    }
-
-    $("#serie").html(html);
-  } catch (error) {
-    console.error("Erro ao carregar séries:", error);
-    $("#serie").html(
-      '<option value="" disabled>Erro ao carregar séries</option>'
-    );
-  }
 }
 
-$("#transacao").on("change", function () {
-  const transacaoId = $(this).val();
-  carregarSeries(transacaoId);
-  atualizarCamposTransacao(transacaoId);
-});
+function GetAtividadeMobile() {
+  $("#modal-atividade").modal("show");
 
-$(document).on("change", "#transacao", function () {
-  const selectedOption = $(this).find("option:selected");
-  const seriesData = selectedOption.data("series");
-  const permiteProdutos = selectedOption.data("produtos") === "S";
+  ListaAtividade();
+  $('#m_busca-atividade').on('keyup', ()=>{
+      ListaAtividade();
+  });
 
-  const produtosSection = $("#campo_bloco_produtos");
-  const parcelasSection = $("#campo_bloco_parcelas");
-  const btnAddProduto = $("#btnModalProduto");
-  const btnAddPadronizado = $("#btnModalPadronizado");
-
-  if (permiteProdutos) {
-    produtosSection.removeClass("disabled-section");
-    parcelasSection.removeClass("disabled-section");
-    btnAddProduto.prop("disabled", false);
-    btnAddPadronizado.prop("disabled", false);
-  } else {
-    produtosSection.addClass("disabled-section");
-    parcelasSection.addClass("disabled-section");
-    btnAddProduto.prop("disabled", true);
-    btnAddPadronizado.prop("disabled", true);
-  }
-
-  let html = '<option value="">Selecione...</option>';
-
-  if (seriesData && Array.isArray(seriesData)) {
-    seriesData
-      .sort((a, b) => a.nome.localeCompare(b.nome))
-      .forEach((serie) => {
-        html += `<option value="${serie.codigo}">${serie.nome}</option>`;
-      });
-  } else {
-    html += '<option value="" disabled>Nenhuma série disponível</option>';
-  }
-
-  $("#serie").html(html);
-});
+  $('#lista-atividade').on('click', 'li', function () {
+      let lista = GetListSpan(this.childNodes)
+      
+      $("#atividade_id").val(lista[0].innerText);
+      $("#atividade").text(lista[0].innerText + " / " + lista[1].innerText);
+      $( "#modal-atividade" ).modal( "hide" );
+  });
+}
 
 
 $(document).ready(() => {
@@ -484,6 +372,14 @@ $(document).ready(() => {
 
   $("#forma_pagamento_btn").on("click", () => {
     GetFormaPagamentoMobile();
+  });
+
+  $("#projeto_btn").on("click", () => {
+    GetProjetoMobile();
+  });
+
+  $("#atividade_btn").on("click", () => {
+    GetAtividadeMobile();
   });
 
   document.querySelector('#modal-setEstoque .close').addEventListener('click', function() {

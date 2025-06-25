@@ -10,6 +10,8 @@ import { datatable as dtFornecedor } from "../../general/providers/utils/datatab
 import { datatable_sector as dt_setEstoque } from "../../purchase/sectors/utils/datatable.js";
 import { datatable_html as datatable_html_finan, datatable as datatable_finan } from "../financial_plan/utils/datatable.js";
 import { datatable_html as datatable_html_formapagamento } from "../payment_form/utils/datatable.js";
+import { datatable_html_projects, datatable_projects } from "../../general/projects/utils/datatable.js";
+import { datatable_html_activities, datatable_activities } from "../../general/projects_ativities/utils/datatable.js";
 import {
   TotalGeral,
   ProdutoTotais,
@@ -17,6 +19,7 @@ import {
   CalculaValorParcelas,
   SetParcelas,
 } from "../../pages/sales_modules/helper_form_sale.js";
+import { GetTransacao } from "./entry_note_helper.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#fornecedor_id").val()) {
@@ -58,7 +61,7 @@ function GetEmpresaIdData(response) {
     SelectIndicadorPresenca(response.indicador_presenca);
     GetTransacao();
     SetEmpresaDecimal(response.codigo);
-    Impostos();
+   // Impostos();
   } else {
     $("#filial_id").val("");
     $("#filial").text("");
@@ -78,9 +81,9 @@ function getEmpresa() {
       this.childNodes[0].innerText + " / " + this.childNodes[1].innerText
     );
     $("#modal-empresa").modal("hide");
-    GetTransacao();
+    //GetTransacao();
     SetEmpresaDecimal(this.childNodes[0].innerText);
-    Impostos();
+    //Impostos();
   });
 }
 
@@ -96,207 +99,6 @@ function SetEmpresaDecimal(id) {
       $("#cobranca_frete").val(response.cobranca_frete);
     }
   });
-}
-
-async function carregarSeries(transacaoId) {
-  const filialId = $("#filial_id").val(); // Obtém a filial do mesmo select
-  
-  if (!transacaoId || !filialId) {
-    $("#serie").html('<option value="">Selecione uma transação e filial</option>');
-    return;
-  }
-
-  try {
-    // Adiciona a filial como parâmetro na chamada
-    const response = await api_get(`/transacao/${transacaoId}/series`, { filial: filialId });
-
-    let html = '<option value="">Selecione uma série...</option>';
-
-    if (response.data && response.data.length > 0) {
-      response.data
-        .sort((a, b) => a.nome.localeCompare(b.nome))
-        .forEach((serie) => {
-          html += `<option value="${serie.codigo}">${serie.nome}</option>`;
-        });
-    } else {
-      html += '<option value="" disabled>Nenhuma série disponível para esta filial</option>';
-    }
-
-    $("#serie").html(html);
-  } catch (error) {
-    console.error("Erro ao carregar séries:", error);
-    $("#serie").html(
-      '<option value="" disabled>Erro ao carregar séries</option>'
-    );
-  }
-}
-
-$("#transacao").on("change", function () {
-  const transacaoId = $(this).val();
-  carregarSeries(transacaoId);
-  atualizarCamposTransacao(transacaoId);
-});
-
-$(document).on("change", "#transacao", function () {
-  const selectedOption = $(this).find("option:selected");
-  const seriesData = selectedOption.data("series");
-  const permiteProdutos = selectedOption.data("produtos") === "S";
-
-  const produtosSection = $("#campo_bloco_produtos");
-  const parcelasSection = $("#campo_bloco_parcelas");
-  const btnAddProduto = $("#btnModalProduto");
-  const btnAddPadronizado = $("#btnModalPadronizado");
-
-  if (permiteProdutos) {
-    produtosSection.removeClass("disabled-section");
-    parcelasSection.removeClass("disabled-section");
-    btnAddProduto.prop("disabled", false);
-    btnAddPadronizado.prop("disabled", false);
-  } else {
-    produtosSection.addClass("disabled-section");
-    parcelasSection.addClass("disabled-section");
-    btnAddProduto.prop("disabled", true);
-    btnAddPadronizado.prop("disabled", true);
-  }
-
-  let html = '<option value="">Selecione...</option>';
-
-  if (seriesData && Array.isArray(seriesData)) {
-    seriesData
-      .sort((a, b) => a.nome.localeCompare(b.nome))
-      .forEach((serie) => {
-        html += `<option value="${serie.codigo}">${serie.nome}</option>`;
-      });
-  } else {
-    html += '<option value="" disabled>Nenhuma série disponível</option>';
-  }
-
-  $("#serie").html(html);
-});
-
-async function atualizarCamposTransacao(transacaoId) {
-  if (!transacaoId) {
-    $("#plano_financeiro_id").val("");
-    $("#plano_financeiro").text("");
-    $("#centro_custo_id").val("");
-    $("#centro_custo").text("");
-    $("#setor_id").val("");
-    $("#setor").text("");
-    return;
-  }
-
-  try {
-    const selectedOption = $("#transacao option:selected");
-    const transacaoData = selectedOption.data();
-
-    if (transacaoData.centro_custo && transacaoData.centro_custo.codigo) {
-      $("#plano_financeiro_id").val(transacaoData.centro_custo.codigo);
-      $("#plano_financeiro").text(
-        `${transacaoData.centro_custo.codigo} / ${
-          transacaoData.centro_custo.nome || ""
-        }`
-      );
-    } else {
-      $("#plano_financeiro_id").val("");
-      $("#plano_financeiro").text("");
-    }
-
-    if (transacaoData.depart && transacaoData.depart.codigo) {
-      $("#centro_custo_id").val(transacaoData.depart.codigo);
-      $("#centro_custo").text(
-        `${transacaoData.depart.codigo} / ${transacaoData.depart.nome || ""}`
-      );
-    } else {
-      $("#centro_custo_id").val("");
-      $("#centro_custo").text("");
-    }
-
-    if (transacaoData.setor && transacaoData.setor.codigo) {
-      $("#setor_id").val(transacaoData.setor.codigo);
-      $("#setor").text(
-        `${transacaoData.setor.codigo} / ${transacaoData.setor.nome || ""}`
-      );
-    } else {
-      $("#setor_id").val("");
-      $("#setor").text("");
-    }
-  } catch (error) {
-    console.error("Erro ao processar dados da transação:", error);
-    $("#plano_financeiro_id").val("");
-    $("#plano_financeiro").text("");
-    $("#centro_custo_id").val("");
-    $("#centro_custo").text("");
-    $("#setor_id").val("");
-    $("#setor").text("");
-  }
-}
-
-function GetTransacao() {
-  const filialId = $("#filial_id").val();
-
-  if (!filialId) {
-    $("#transacao").html(
-      '<option value="">Selecione uma empresa primeiro</option>'
-    );
-    return;
-  }
-
-  const params = {
-    filial: filialId,
-    ativo: "S",
-    ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]),
-    ent_sai: "E"
-  };
-
-  api_get("/transacao/", params)
-    .then((response) => {
-      let html = '<option value="">Selecione...</option>';
-
-      if (response.data && response.data.length > 0) {
-        const transacoesEntrada = response.data.filter(
-          (item) => item.ent_sai === "E"
-        );
-
-        if (transacoesEntrada.length > 0) {
-          transacoesEntrada.forEach((item) => {
-            const series =
-              item.series && Array.isArray(item.series) ? item.series : [];
-
-            const dataAttributes = {
-              series: series,
-              produtos: item.produtos || "S",
-              centro_custo: item.centro_custo || null,
-              depart: item.depart || null,
-              setor: item.setor || null,
-            };
-
-            html += `<option value="${item.codigo}" 
-                     data-series='${JSON.stringify(series)}'
-                     data-produtos='${dataAttributes.produtos}'
-                     data-centro_custo='${JSON.stringify(
-                       dataAttributes.centro_custo
-                     )}'
-                     data-depart='${JSON.stringify(dataAttributes.depart)}'
-                     data-setor='${JSON.stringify(dataAttributes.setor)}'>
-                     ${item.nome}</option>`;
-          });
-        } else {
-          html +=
-            '<option value="" disabled>Nenhuma transação de entrada disponível para esta filial</option>';
-        }
-      } else {
-        html +=
-          '<option value="" disabled>Nenhuma transação disponível para esta filial</option>';
-      }
-
-      $("#transacao").html(html);
-    })
-    .catch((error) => {
-      console.error("Erro ao carregar transações:", error);
-      $("#transacao").html(
-        '<option value="" disabled>Erro ao carregar transações</option>'
-      );
-    });
 }
 
 function GetFornecedorId() {
@@ -545,16 +347,106 @@ function SetPlanoFin(data) {
   //GetPlanoFinId();
 }
 
+function GetProjetoId() {
+  if (!$("#projeto_id").val()) {
+    $("#projeto").text("");
+    $("#projeto_p").text("");
+    return;
+  }
+
+  $("#projeto_spin").show();
+  api_get("/projeto/" + $("#projeto_id").val(), { ativo: "S" }).then(
+    (response) => {
+      $("#projeto_spin").hide();
+
+      if (response != null) {
+        $("#projeto").text(response.id_projeto + " / " + response.descricao);
+        $("#projeto_p").text("");
+      } else {
+        $("#projeto_id").val("");
+        $("#projeto").text("");
+        $("#projeto_p").text("Projeto não encontrado");
+      }
+    }
+  );
+}
+
+function GetProjeto() {
+  $("#modal-dt-projects").modal("show");
+  $("#datatable-projects").DataTable().destroy();
+  var dt_projeto = datatable_projects(true, "#datatable-projects");
+
+  $("#datatable-projects tbody").on("click", "tr", function () {
+    $("#projeto_id").val(dt_projeto.row(this).data()[0]);
+    $("#projeto").text(
+      dt_projeto.row(this).data()[0] +
+        " / " +
+        dt_projeto.row(this).data()[1]
+    );
+    $("#atividade_id").val("");
+    $("#atividade").text("");
+    $("#modal-dt-projects").modal("hide");
+  });
+}
+
+function GetAtividadeId() {
+  if (!$("#atividade_id").val()) {
+    $("#atividade").text("");
+    $("#atividade_p").text("");
+    return;
+  }
+
+  $("#atividade_spin").show();
+  api_get("/projeto_atividade/" + $("#atividade_id").val(), { ativo: "S" }).then(
+    (response) => {
+      $("#atividade_spin").hide();
+
+      if (response != null) {
+        $("#atividade").text(response.id_atividade + " / " + response.descricao);
+        $("#atividade_p").text("");
+      } else {
+        $("#atividade_id").val("");
+        $("#atividade").text("");
+        $("#atividade_p").text("Atividade não encontrado");
+      }
+    }
+  );
+}
+
+function GetAtividade() {
+  $("#atividade_p").text("");
+  if (!$("#projeto_id").val()) {
+    $("#atividade_p").text("Selecione um projeto");
+    return;
+  }
+
+  $("#modal-dt-activities").modal("show");
+  $("#datatable-activities").DataTable().destroy();
+  var dt_atividade = datatable_activities(true, "#datatable-activities");
+
+  $("#datatable-activities tbody").on("click", "tr", function () {
+    $("#atividade_id").val(dt_atividade.row(this).data()[0]);
+    $("#atividade").text(
+      dt_atividade.row(this).data()[0] +
+        " / " +
+        dt_atividade.row(this).data()[1]
+    );
+    $("#modal-dt-activities").modal("hide");
+  });
+}
+
 $(document).ready(function () {
 
   $(".content-wrapper").append(datatable_html_finan(true));
   $(".content-wrapper").append(datatable_html_formapagamento(true));
+  $(".content-wrapper").append(datatable_html_projects(true));
+  $(".content-wrapper").append(datatable_html_activities(true));
 
   GetEmpresaId();
 
-  $("#filial_id").on("blur", () => {
-    GetEmpresaId();
-  });
+  // $("#filial_id").on("blur", () => {
+  //   GetEmpresaId();
+  // });
 
   $("#filial_btn").on("click", () => {
     getEmpresa();
@@ -616,6 +508,14 @@ $(document).ready(function () {
     GetVendedorId();
   }
 
+  $('#projeto_id').on('blur', ()=>{ GetProjetoId() })
+  $('#projeto').on('click',()=>{ GetProjeto() })
+  $('#projeto_btn').on('click',()=>{ GetProjeto() })
+
+  $('#atividade_id').on('blur', ()=>{ GetAtividadeId() })
+  $('#atividade').on('click',()=>{ GetAtividade() })
+  $('#atividade_btn').on('click',()=>{ GetAtividade() })
+
   $("#datatable-empresa tbody").on("click", "tr", function () {
     const codigo = this.childNodes[0].innerText;
     const razaoSocial = this.childNodes[1].innerText;
@@ -627,7 +527,7 @@ $(document).ready(function () {
     // Atualiza os campos dependentes da empresa
     GetTransacao();
     SetEmpresaDecimal(codigo);
-    Impostos();
+    //Impostos();
   });
 
   $("#datatable-forma_pagamento tbody").on("click", "td", function () {
