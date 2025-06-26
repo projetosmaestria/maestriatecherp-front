@@ -930,7 +930,8 @@ function SalvarEntryNote() {
         total_produtos: totalProdutos,
         total_nf: totalNF,
         desc_prod: totalDescontos,
-        contas_pagar: parcelas
+        contas_pagar: parcelas,
+        val_prod_manip: totalProdutos - totalDescontos
     };
 
     api_post("/faturamentos/", JSON.stringify(notaData))
