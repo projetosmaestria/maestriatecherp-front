@@ -3,14 +3,8 @@ import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
-import {
-  GetTecnicoExId,
-  GetTecnicoExMobile,
-} from "./sales_modules/tecnicoex.js";
-import {
-  GetTecnicoOsId,
-  GetTecnicoOsMobile,
-} from "./sales_modules/tecnicoos.js";
+import { GetTecnicoExId, GetTecnicoExMobile } from "./sales_modules/tecnicoex.js";
+import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js";
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
@@ -23,13 +17,7 @@ import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
 import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
 import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js";
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
-import {
-  TotalGeral,
-  ProdutoTotais,
-  ServicoTotais,
-  CalculaValorParcelas,
-  SetParcelas,
-} from "./sales_modules/helper_form_sale.js";
+import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas } from "./sales_modules/helper_form_sale.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#cliente_id").val()) {

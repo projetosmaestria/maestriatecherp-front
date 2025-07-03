@@ -67,6 +67,13 @@ function getEstoque() {
 }
 
 function buscarProduto() {
+  // Obter o setor_id do campo no formulário
+  const setorId = $("#setor_id").val();
+  if (!setorId) {
+    toastr["error"]("Selecione um setor de estoque antes de buscar produtos.", "Erro");
+    return;
+  }
+
   const modal = $("#modal-busca-produto");
   
   // Configuração do modal
@@ -75,35 +82,18 @@ function buscarProduto() {
     backdrop: 'static'
   });
   
-  // Remover aria-hidden quando aberto
-  modal.on('shown.bs.modal', function() {
-    modal.removeAttr('aria-hidden');
-  });
-  
-  // Restaurar aria-hidden quando fechado
-  modal.on('hidden.bs.modal', function() {
-    modal.attr('aria-hidden', 'true');
-  });
-
-  // Destruir a DataTable se já existir
+  // Configuração da DataTable
   if (dtProdutos !== null) {
     dtProdutos.destroy();
   }
   
-  // Limpar eventos anteriores para evitar duplicação
-  $("#datatable-produtos tbody").off('click');
-  
-  // Configuração da DataTable
   dtProdutos = $("#datatable-produtos").DataTable({
     responsive: true,
     lengthChange: true,
     pageLength: 10,
-    autoWidth: false,
-    ordering: true,
     language: {
       url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
     },
-    searching: true,
     processing: true,
     serverSide: true,
     columns: [
@@ -112,106 +102,88 @@ function buscarProduto() {
       { 
         data: null, 
         title: "Unidade",
-        render: function(data, type, row) {
+        render: function(data) {
           return data?.unid_prod?.sigla || '';
         }
       },
       { 
         data: null,
         title: "Estoque",
-        render: function(data, type, row) {
-          return data.origem || 0;
+        render: function(data) {
+          const estoque = data?.produto_setor?.estoque;
+          return estoque ? parseInt(estoque) : '0';
         }
       },
       { 
         data: null,
         visible: false,
-        render: function(data, type, row) {
+        render: function(data) {
           return data.num_original || '';
-        }
-      },
-      { 
-        data: null,
-        visible: false,
-        render: function(data, type, row) {
-          return data.num_fabricante || '';
         }
       }
     ],
-    columnDefs: [
-      { responsivePriority: 1, targets: 0 },
-      { responsivePriority: 2, targets: 1 },
-      { responsivePriority: 3, targets: 2 },
-      { responsivePriority: 4, targets: 3 }
-    ],
-    lengthMenu: [[10, 25, 50], [10, 25, 50]],
-    aaSorting: [[0, 'desc']],
     ajax: async (data, callback) => {
-      var column_to_order = "";
-      if(data.order[0].column == 0)
-        column_to_order = "codigo";
-      if(data.order[0].column == 1)
-        column_to_order = "descricao";
-      if(data.order[0].column == 2)
-        column_to_order = "unidade";
-      if(data.order[0].column == 3)
-        column_to_order = "estoque_atual";
-
-      var params_get = { 
-        offset: data.start, 
-        limit: data.length, 
-        ordem: JSON.stringify([{campo: column_to_order, ordem: data.order[0].dir}]),
-        texto: data.search.value,
-        campos_extras: "num_original,num_fabricante"
-      };
-
       try {
-        const response = await api_get('/produto/', params_get);
-        
-        const dadosFormatados = response.data.map(item => {
-          return {
-            codigo: item.codigo || '',
-            descricao: item.descricao || '',
-            unid_prod: item.unid_prod || null,
-            estoque_atual: item.estoque_atual || 0,
-            num_original: item.num_original || '',
-            num_fabricante: item.num_fabricante || ''
-          };
+        const response = await api_get('/produto/', {
+          offset: data.start, 
+          limit: data.length,
+          texto: data.search.value,
+          setor: setorId
         });
+        
+        const dadosFormatados = response.data.map(item => ({
+          codigo: item.codigo,
+          descricao: item.descricao,
+          unid_prod: item.unid_prod,
+          num_original: item.num_original,
+          produto_setor: item.produto_setor
+        }));
 
         callback({
-          "draw": data.draw,  
-          "recordsTotal": response.total,  
-          "recordsFiltered": response.total, 
-          "data": dadosFormatados
+          draw: data.draw,  
+          recordsTotal: response.total,  
+          recordsFiltered: response.total, 
+          data: dadosFormatados
         });
       } catch (error) {
-        console.error("Erro ao carregar produtos:", error);
+        console.error("Erro:", error);
         callback({
-          "draw": data.draw,
-          "recordsTotal": 0,
-          "recordsFiltered": 0,
-          "data": []
+          draw: data.draw,
+          recordsTotal: 0,
+          recordsFiltered: 0,
+          data: []
         });
       }
     }
   });
   
   $("#datatable-produtos tbody").on("click", "tr", function() {
-    const rowData = dtProdutos.row(this).data();
-    if (rowData) {
-      $("#produto_codigo").val(rowData.codigo);
-      $("#produto_descricao").val(rowData.descricao);
-      $("#produto_id").val(rowData.codigo);
-      $("#produto_id")
-        .data("num_original", rowData.num_original || '')
-        .data("num_fabricante", rowData.num_fabricante || '');
-      $("#produto_quantidade").val(1).focus();
-      
-      modal.modal("hide");
-    }
-  });
-}
+  const rowData = dtProdutos.row(this).data();
+  if (rowData) {
+    // Preenche todos os campos necessários
+    $("#produto_id").val(rowData.codigo);
+    $("#produto_codigo").val(rowData.codigo);  // Adicionado esta linha
+    $("#produto_descricao").val(rowData.descricao);
+    
+    // Adiciona dados extras se necessário
+    $("#produto_id")
+      .data("num_original", rowData.num_original || '')
+      .data("num_fabricante", rowData.num_fabricante || '');
+    
+    // Foca no campo quantidade e fecha o modal
+    $("#produto_quantidade").val(1).focus();
+    modal.modal("hide");
+    
+    // Debug (opcional)
+    console.log("Produto selecionado:", {
+      id: rowData.codigo,
+      codigo: rowData.codigo,
+      descricao: rowData.descricao,
+      estoque: rowData.produto_setor?.estoque
+    });
+  }
+});
+};
 
 function adicionarProduto() {
   const produtoId = $("#produto_id").val();

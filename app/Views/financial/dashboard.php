@@ -144,10 +144,6 @@
         height: 250px;
     }
 
-    .tab-content {
-        padding: 15px 0;
-    }
-
     .nav-tabs .nav-link {
         border: none;
         color: #7f8c8d;
@@ -181,7 +177,6 @@
         height: 400px;
         overflow-y: auto;
         position: relative;
-        border: 1px solid #dee2e6;
         border-radius: 0.25rem;
         cursor: default;
     }
@@ -219,6 +214,52 @@
     .table-container::-webkit-scrollbar-thumb:hover {
         background: #555;
     }
+
+    table th.text-end,
+    table td.text-end {
+        text-align: right !important;
+    }
+
+    tfoot td.text-end {
+        text-align: right !important;
+    }
+
+    .nav-tabs-wrapper {
+        padding: 0 20px;
+        background-color: white;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-tabs {
+        border-bottom: none;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: #7f8c8d;
+        font-weight: 600;
+        padding: 12px 20px;
+        position: relative;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--primary-color);
+        background-color: transparent;
+    }
+
+    .nav-tabs .nav-link.active:after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: var(--primary-color);
+    }
+
+    .tab-content {
+        border-radius: 0 0 10px 10px;
+    }
 </style>
 
 <!-- Main content -->
@@ -240,14 +281,53 @@
                         </div>
                         <div class="col">
                             <div class="form-group has-error mb-0">
-                                <label for="data-de">Período de</label>
-                                <input type="date" class="form-control" id="data-de" name="data_de" value="<?= date('Y-m-d', strtotime('-1 month')) ?>">
+                                <label for="data-de">Data Inicial</label>
+                                <input type="date" class="form-control" id="data-de" name="data_de" value="<?= date('Y-m-d') ?>">
                             </div>
                         </div>
                         <div class="col">
                             <div class="form-group has-error mb-0">
-                                <label for="data-ate">Até</label>
-                                <input type="date" class="form-control" id="data-ate" name="data_ate" value="<?= date('Y-m-d') ?>">
+                                <label for="data-ate">Data Final</label>
+                                <input type="date" class="form-control" id="data-ate" name="data_ate" value="<?= date('Y-m-t') ?>">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group has-error mb-0">
+                                <label for="mes-ano">Por Período</label>
+                                <div class="input-group">
+                                    <select class="form-control" id="mes" style="width: 50%;">
+                                        <?php
+                                        $meses = [
+                                            '01' => 'Janeiro',
+                                            '02' => 'Fevereiro',
+                                            '03' => 'Março',
+                                            '04' => 'Abril',
+                                            '05' => 'Maio',
+                                            '06' => 'Junho',
+                                            '07' => 'Julho',
+                                            '08' => 'Agosto',
+                                            '09' => 'Setembro',
+                                            '10' => 'Outubro',
+                                            '11' => 'Novembro',
+                                            '12' => 'Dezembro'
+                                        ];
+                                        $mesAtual = date('m');
+                                        foreach ($meses as $numero => $nome) {
+                                            $selected = $numero == $mesAtual ? 'selected' : '';
+                                            echo "<option value='$numero' $selected>$nome</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                    <select class="form-control" id="ano" style="width: 50%;">
+                                        <?php
+                                        $anoAtual = date('Y');
+                                        for ($i = $anoAtual - 2; $i <= $anoAtual + 2; $i++) {
+                                            $selected = $i == $anoAtual ? 'selected' : '';
+                                            echo "<option value='$i' $selected>$i</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                         <div class="col-auto align-self-end">
@@ -354,36 +434,79 @@
 
         <div class="row mt-4">
             <div class="col-lg-12">
-                <div class="row mt-4">
-                    <div class="col-lg-12 mb-4">
+                <div class="row">
+                    <div class="col-lg-12">
                         <div class="card">
                             <div class="card-header d-flex align-items-center">
                                 <span class="flex-grow-1"><i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas Bancárias</span>
                                 <button class="btn btn-sm btn-outline-success">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
-                                <div class="table-container">
-                                    <table id="contasMvtoTable" class="table table-hover mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Cód.</th>
-                                                <th>Conta</th>
-                                                <th class="text-end">Saldo Anterior</th>
-                                                <th class="text-end">Entradas</th>
-                                                <th class="text-end">Saídas</th>
-                                                <th class="text-end">Saldo</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <!-- Dados serão carregados aqui -->
-                                        </tbody>
-                                        <tfoot class="table-light">
-                                            <tr>
-                                                <td colspan="5" class="fw-bold">Saldo Total</td>
-                                                <td class="text-end fw-bold saldo-total">R$ 0,00</td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                                <div class="nav-tabs-wrapper">
+                                    <ul class="nav nav-tabs" id="contasBancariasTabs" role="tablist">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" id="normal-tab" data-toggle="tab" href="#normal" role="tab" aria-controls="normal" aria-selected="true">
+                                                Banco/Caixas Normal
+                                            </a>
+                                        </li>
+                                        <li class="nav-item" hidden>
+                                            <a class="nav-link" id="conciliado-tab" data-toggle="tab" href="#conciliado" role="tab" aria-controls="conciliado" aria-selected="false">
+                                                Banco/Caixas Conciliado
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="tab-content">
+                                    <div class="tab-pane fade show active" id="normal" role="tabpanel" aria-labelledby="normal-tab">
+                                        <div class="table-container">
+                                            <table id="contasMvtoTable" class="table table-hover mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Cód.</th>
+                                                        <th>Conta</th>
+                                                        <th class="text-end">Saldo Anterior</th>
+                                                        <th class="text-end">Entradas</th>
+                                                        <th class="text-end">Saídas</th>
+                                                        <th class="text-end">Saldo</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Dados serão carregados aqui -->
+                                                </tbody>
+                                                <tfoot class="table-light">
+                                                    <tr>
+                                                        <td colspan="5" class="fw-bold">Saldo Total</td>
+                                                        <td class="text-end fw-bold saldo-total">R$ 0,00</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="conciliado" role="tabpanel" aria-labelledby="conciliado-tab">
+                                        <div class="table-container">
+                                            <table id="contasConciliadoTable" class="table table-hover mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Cód.</th>
+                                                        <th>Conta</th>
+                                                        <th class="text-end">Saldo Anterior</th>
+                                                        <th class="text-end">Entradas</th>
+                                                        <th class="text-end">Saídas</th>
+                                                        <th class="text-end">Saldo Conciliado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Dados serão carregados aqui -->
+                                                </tbody>
+                                                <tfoot class="table-light">
+                                                    <tr>
+                                                        <td colspan="5" class="fw-bold">Saldo Total Conciliado</td>
+                                                        <td class="text-end fw-bold saldo-total-conciliado">R$ 0,00</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
