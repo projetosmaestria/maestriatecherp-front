@@ -15,12 +15,13 @@ async function Transmitir(nota_id) {
         if(response.erro) {
           toastr.error(response.mensagem);
         } else {
-          toastr.success(`Nota de entrada #${response.numero_nf} transmitida com sucesso!`, "Sucesso");
+          toastr.success(`Nota de entrada #${nota_id} transmitida com sucesso!`, "Sucesso");
         }
         $("#modal-transmitir").find('.overlay').addClass('d-none');
-        // setTimeout(() => {
-        //     window.location.href = `/financial/billings`;
-        // }, 2000);
+        $("#transmitirButton").attr('disabled', true);
+        setTimeout(() => {
+            window.location.href = `/financial/billings`;
+        }, 2500);
   })
   .catch((error) => {
       toastr["error"]("Erro na comunicação com a API. Tente novamente.");
