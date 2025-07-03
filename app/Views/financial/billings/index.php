@@ -168,4 +168,6 @@
 <?= $this->endSection() ?>
 <?= $this->include('includes/modals/delete') ?>
 
+<?= $this->include('includes/modals/transmitir') ?>
+
 <?= $this->endSection() ?>

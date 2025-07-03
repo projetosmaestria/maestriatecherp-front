@@ -922,6 +922,8 @@
     </div>
 </div>
 
+<?= $this->include('includes/modals/transmitir') ?>
+
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>

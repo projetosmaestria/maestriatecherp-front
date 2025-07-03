@@ -1,6 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { Decimal, getDecimal, DecimalInterno, DecimalToFloat } from "../../pages/sales_modules/helper.js"
 import { api_post } from "../../helpers/api/post.js";
+import { Transmitir } from "./transmitir.js";
 
 let produtosSelecionados = [];
 
@@ -1007,12 +1008,16 @@ function SalvarEntryNote() {
             }
         })
         .then((response) => {
+
             toastr.success(`Nota de entrada #${response.numero_nf} salva com sucesso!`, "Sucesso");
+
+            $('#modal-transmitir').modal('show');
+            $('#nota_id').val(response.codigo);
             
             // Redireciona para a página de visualização
-            setTimeout(() => {
-                window.location.href = `/financial/billings`;
-            }, 1500);
+            // setTimeout(() => {
+            //     window.location.href = `/financial/billings`;
+            // }, 1500);
         })
         .catch((error) => {
             console.error("Erro ao salvar nota de entrada:", error);
@@ -1026,5 +1031,9 @@ function SalvarEntryNote() {
 }
 
 $("#salvar_nota").click(SalvarEntryNote);
+
+$("#transmitirButton").click(function () {
+  Transmitir($('#nota_id').val());
+});
 
 export { GetTransacao }
