@@ -260,6 +260,16 @@
     .tab-content {
         border-radius: 0 0 10px 10px;
     }
+
+    .valor-tpagar {
+        white-space: nowrap; 
+        text-overflow: ellipsis; 
+        overflow: hidden; 
+        display: inline-block;
+        max-width: 100%;
+        text-align: end;
+    }
+
 </style>
 
 <!-- Main content -->
@@ -321,7 +331,7 @@
                                     <select class="form-control" id="ano" style="width: 50%;">
                                         <?php
                                         $anoAtual = date('Y');
-                                        for ($i = $anoAtual - 2; $i <= $anoAtual + 2; $i++) {
+                                        for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) {
                                             $selected = $i == $anoAtual ? 'selected' : '';
                                             echo "<option value='$i' $selected>$i</option>";
                                         }
@@ -476,7 +486,7 @@
                                                 <tfoot class="table-light">
                                                     <tr>
                                                         <td colspan="5" class="fw-bold">Saldo Total</td>
-                                                        <td class="text-end fw-bold saldo-total">R$ 0,00</td>
+                                                        <td class="text-end fw-bold saldo-total saldo-conta">R$ 0,00</td>
                                                     </tr>
                                                 </tfoot>
                                             </table>
@@ -570,7 +580,7 @@
                                         <tfoot class="table-light">
                                             <tr>
                                                 <td colspan="3" class="fw-bold">Total a Pagar</td>
-                                                <td class="text-end fw-bold valor-pagar">R$ 0,00</td>
+                                                <td class="text-end fw-bold"><span class="valor-pagar">R$ 0,00</span></td>
                                             </tr>
                                         </tfoot>
                                     </table>

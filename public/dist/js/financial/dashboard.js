@@ -273,19 +273,24 @@ function loadContasNormais(filial = "", dataDe = "", dataAte = "") {
 
                     saldoTotal += saldo;
 
+                    const saldoAnteriorClass = saldoAnterior >= 0 ? '' : 'text-danger';
+                    const entradasClass = entradas >= 0 ? 'text-info' : 'text-danger';
+                    const saidasClass = saidas >= 0 ? 'text-danger' : 'text-danger';
+                    const saldoClass = saldo >= 0 ? 'text-success' : 'text-danger';
+
                     tbody.append(`
                         <tr>
                             <td>${conta.codigo || "--"}</td>
                             <td>${conta.nome || "Sem nome"}</td>
-                            <td class="text-end">R$ ${formatarValor(saldoAnterior)}</td>
-                            <td class="text-end">R$ ${formatarValor(entradas)}</td>
-                            <td class="text-end">R$ ${formatarValor(saidas)}</td>
-                            <td class="text-end saldo-conta">R$ ${formatarValor(saldo)}</td>
+                            <td class="text-end ${saldoAnteriorClass}">R$ ${formatarValor(saldoAnterior)}</td>
+                            <td class="text-end ${entradasClass}">R$ ${formatarValor(entradas)}</td>
+                            <td class="text-end ${saidasClass}">R$ ${formatarValor(saidas)}</td>
+                            <td class="text-end saldo-conta ${saldoClass}">R$ ${formatarValor(saldo)}</td>
                         </tr>
                     `);
                 });
-
-                footerTotal.text(`R$ ${formatarValor(saldoTotal)}`);
+                const saldoTotalClass = saldoTotal >= 0 ? 'text-success' : 'text-danger';
+                footerTotal.text(`R$ ${formatarValor(saldoTotal)}`).addClass(saldoTotalClass);
             } else {
                 tbody.html(`
                     <tr>
@@ -340,7 +345,6 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
 
     api_get("/contas_movimento/", params)
         .then((response) => {
-          console.log('conciliado', response);
             const tbody = $("#contasConciliadoTable tbody");
             const footerTotal = $("#contasConciliadoTable tfoot .saldo-total-conciliado");
 
@@ -367,19 +371,26 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
 
                     saldoTotalConciliado += saldoConciliado;
 
+                    const saldoAnteriorClass = saldoAnterior >= 0 ? '' : 'text-danger';
+                    const entradasClass = entradas >= 0 ? 'text-info' : 'text-danger';
+                    const saidasClass = saidas >= 0 ? 'text-danger' : 'text-danger';
+                    const saldoClass = saldoConciliado >= 0 ? 'text-sucess' : 'text-danger';
+
                     tbody.append(`
                         <tr>
                             <td>${conta.codigo || "--"}</td>
                             <td>${conta.nome || "Sem nome"}</td>
-                            <td class="text-end">R$ ${formatarValor(saldoAnterior)}</td>
-                            <td class="text-end">R$ ${formatarValor(entradas)}</td>
-                            <td class="text-end">R$ ${formatarValor(saidas)}</td>
-                            <td class="text-end saldo-conciliado">R$ ${formatarValor(saldoConciliado)}</td>
+                            <td class="text-end ${saldoAnteriorClass}">R$ ${formatarValor(saldoAnterior)}</td>
+                            <td class="text-end ${entradasClass}">R$ ${formatarValor(entradas)}</td>
+                            <td class="text-end ${saidasClass}">R$ ${formatarValor(saidas)}</td>
+                            <td class="text-end saldo-conciliado ${saldoClass}">R$ ${formatarValor(saldoConciliado)}</td>
                         </tr>
                     `);
                 });
 
-                footerTotal.text(`R$ ${formatarValor(saldoTotalConciliado)}`);
+                const saldoTotalConciliadoClass = saldoTotalConciliado >= 0 ? 'text-success' : 'text-danger'; 
+
+                footerTotal.text(`R$ ${formatarValor(saldoTotalConciliado)}`).addClass(saldoTotalConciliadoClass);
             } else {
                 tbody.html(`
                     <tr>
