@@ -145,19 +145,14 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "") {
         </tr>
     `);
 
-    const params = {
-      
-    };
-
+    const params = {};
     if (filial) params.filial = filial;
-
     if (dataDe) {
       const dataDeObj = new Date(dataDe);
       if (!isNaN(dataDeObj.getTime())) {
         params.data_inicial = dataDeObj.toISOString().split("T")[0];
       }
     }
-
     if (dataAte) {
       const dataAteObj = new Date(dataAte);
       if (!isNaN(dataAteObj.getTime())) {
@@ -169,15 +164,12 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "") {
       .then((response) => {
         const tbody = $("#contasConciliadoTable tbody");
         const footerTotal = $("#contasConciliadoTable tfoot .saldo-total-conciliado");
-
         tbody.empty();
-
         let saldoTotal = 0;
 
         if (response.data && response.data.length > 0) {
-          const contasFiltradas = filial
-            ? response.data.filter((conta) => conta.filial == filial)
-            : response.data;
+          // Filtrar contas com tipo_conta diferente de 'C'
+          const contasFiltradas = response.data.filter(conta => conta.tipo_conta !== 'C');
 
           const contasOrdenadas = contasFiltradas.sort((a, b) => {
             if (a.codigo === 1) return -1;
@@ -190,7 +182,6 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "") {
             const entradas = parseFloat(conta.movimentos?.entradas || 0);
             const saidas = parseFloat(conta.movimentos?.saidas || 0);
             const saldo = saldoAnterior + entradas - saidas;
-
             saldoTotal += parseFloat(saldo || 0);
 
             const saldoAnteriorClass = saldoAnterior >= 0 ? "" : "text-danger";
@@ -235,6 +226,7 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "") {
       });
   });
 }
+
 
 function loadContasReceber(filial = "", dataDe = "", dataAte = "") {
   return new Promise((resolve, reject) => {
