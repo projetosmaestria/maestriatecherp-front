@@ -44,6 +44,17 @@
         border-radius: 10px 10px 0 0 !important;
     }
 
+    .card-value.empty {
+        font-size: 1.2rem;
+        color: #7f8c8d;
+        font-weight: 500;
+    }
+
+    .card-text.empty {
+        color: #95a5a6;
+        font-size: 0.85rem;
+    }
+
     .total-card {
         background: linear-gradient(135deg, var(--primary-color), #2980b9);
         color: white;
@@ -262,14 +273,13 @@
     }
 
     .valor-tpagar {
-        white-space: nowrap; 
-        text-overflow: ellipsis; 
-        overflow: hidden; 
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
         display: inline-block;
         max-width: 100%;
         text-align: end;
     }
-
 </style>
 
 <!-- Main content -->
@@ -364,9 +374,9 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="card-title">SALDO TOTAL</div>
+                                <div class="card-title">SALDO ANTERIOR</div>
                                 <div class="card-value">R$ 0,00</div>
-                                <div class="card-text">Disponível em contas</div>
+                                <div class="card-text">Saldo Anterior em contas</div>
                             </div>
                             <div class="card-icon">
                                 <i class="fas fa-piggy-bank"></i>
@@ -424,7 +434,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="card-title">FLUXO DE CAIXA</div>
+                                <div class="card-title">Saldo Final</div>
                                 <div class="card-value">R$ 0,00</div>
                                 <div class="card-text">Resultado no período</div>
                             </div>
@@ -452,71 +462,28 @@
                                 <button class="btn btn-sm btn-outline-success">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
-                                <div class="nav-tabs-wrapper" hidden>
-                                    <ul class="nav nav-tabs" id="contasBancariasTabs" role="tablist">
-                                        <li class="nav-item">
-                                            <a class="nav-link active" id="normal-tab" data-toggle="tab" href="#normal" role="tab" aria-controls="normal" aria-selected="true">
-                                                Banco/Caixas Normal
-                                            </a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a class="nav-link" id="conciliado-tab" data-toggle="tab" href="#conciliado" role="tab" aria-controls="conciliado" aria-selected="false">
-                                                Banco/Caixas Conciliado
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div class="tab-content">
-                                    <div class="tab-pane fade show active" id="normal" role="tabpanel" aria-labelledby="normal-tab">
-                                        <div class="table-container">
-                                            <table id="contasMvtoTable" class="table table-hover mb-0">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Cód.</th>
-                                                        <th>Conta</th>
-                                                        <th class="text-end">Saldo Anterior</th>
-                                                        <th class="text-end">Entradas</th>
-                                                        <th class="text-end">Saídas</th>
-                                                        <th class="text-end">Saldo</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <!-- Dados serão carregados aqui -->
-                                                </tbody>
-                                                <tfoot class="table-light">
-                                                    <tr>
-                                                        <td colspan="5" class="fw-bold">Saldo Total</td>
-                                                        <td class="text-end fw-bold saldo-total saldo-conta">R$ 0,00</td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane fade" id="conciliado" role="tabpanel" aria-labelledby="conciliado-tab">
-                                        <div class="table-container">
-                                            <table id="contasConciliadoTable" class="table table-hover mb-0">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Cód.</th>
-                                                        <th>Conta</th>
-                                                        <th class="text-end">Saldo Anterior</th>
-                                                        <th class="text-end">Entradas</th>
-                                                        <th class="text-end">Saídas</th>
-                                                        <th class="text-end">Saldo Conciliado</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <!-- Dados serão carregados aqui -->
-                                                </tbody>
-                                                <tfoot class="table-light">
-                                                    <tr>
-                                                        <td colspan="5" class="fw-bold">Saldo Total Conciliado</td>
-                                                        <td class="text-end fw-bold saldo-total-conciliado">R$ 0,00</td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table>
-                                        </div>
-                                    </div>
+                                <div class="table-container">
+                                    <table id="contasConciliadoTable" class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Cód.</th>
+                                                <th>Conta</th>
+                                                <th class="text-end">Saldo Anterior</th>
+                                                <th class="text-end">Entradas</th>
+                                                <th class="text-end">Saídas</th>
+                                                <th class="text-end">Saldo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dados serão carregados aqui -->
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <td colspan="5" class="fw-bold">Saldo Total Conciliado</td>
+                                                <td class="text-end fw-bold saldo-total-conciliado">R$ 0,00</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
                             </div>
                         </div>
