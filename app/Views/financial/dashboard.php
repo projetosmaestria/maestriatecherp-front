@@ -365,7 +365,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="card-title">SALDO TOTAL</div>
-                                <div class="card-value">R$ 42.589,75</div>
+                                <div class="card-value">R$ 0,00</div>
                                 <div class="card-text">Disponível em contas</div>
                             </div>
                             <div class="card-icon">
@@ -385,8 +385,8 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="card-title">RECEBIDO NO PERÍODO</div>
-                                <div class="card-value">R$ 12.450,00</div>
-                                <div class="card-text">01/05 a 12/05</div>
+                                <div class="card-value">R$ 0,00</div>
+                                <div class="card-text">00/00 a 00/00</div>
                             </div>
                             <div class="card-icon">
                                 <i class="fas fa-hand-holding-usd"></i>
@@ -405,8 +405,8 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="card-title">PAGO NO PERÍODO</div>
-                                <div class="card-value">R$ 8.720,50</div>
-                                <div class="card-text">01/05 a 12/05</div>
+                                <div class="card-value">R$ 0,00</div>
+                                <div class="card-text">00/00 a 00/00</div>
                             </div>
                             <div class="card-icon">
                                 <i class="fas fa-file-invoice"></i>
@@ -425,7 +425,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="card-title">FLUXO DE CAIXA</div>
-                                <div class="card-value">R$ 3.729,50</div>
+                                <div class="card-value">R$ 0,00</div>
                                 <div class="card-text">Resultado no período</div>
                             </div>
                             <div class="card-icon">
@@ -452,14 +452,14 @@
                                 <button class="btn btn-sm btn-outline-success">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
-                                <div class="nav-tabs-wrapper">
+                                <div class="nav-tabs-wrapper" hidden>
                                     <ul class="nav nav-tabs" id="contasBancariasTabs" role="tablist">
                                         <li class="nav-item">
                                             <a class="nav-link active" id="normal-tab" data-toggle="tab" href="#normal" role="tab" aria-controls="normal" aria-selected="true">
                                                 Banco/Caixas Normal
                                             </a>
                                         </li>
-                                        <li class="nav-item" hidden>
+                                        <li class="nav-item">
                                             <a class="nav-link" id="conciliado-tab" data-toggle="tab" href="#conciliado" role="tab" aria-controls="conciliado" aria-selected="false">
                                                 Banco/Caixas Conciliado
                                             </a>
