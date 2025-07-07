@@ -109,6 +109,20 @@
         font-weight: 600;
     }
 
+    .valor-receber,
+    .valor-pagar {
+        white-space: nowrap;
+    }
+
+    .card-value {
+        white-space: nowrap;
+    }
+
+    .text-end {
+        text-align: end;
+    }
+
+
     .saldo-conta {
         font-weight: 600;
     }
@@ -233,6 +247,11 @@
 
     tfoot td.text-end {
         text-align: right !important;
+        position: sticky;
+        bottom: 0;
+        background-color: #f8f9fa;
+        z-index: 10;
+        box-shadow: 0 -2px 2px -1px rgba(0, 0, 0, 0.1);
     }
 
     .nav-tabs-wrapper {
@@ -287,6 +306,66 @@
         margin: 10px 0;
         color: white;
     }
+
+    .projeto-warning {
+        font-size: 0.8rem;
+        vertical-align: middle;
+    }
+
+    .projeto-warning i {
+        margin-right: 5px;
+    }
+
+    .table-container {
+        position: relative;
+        height: 400px;
+        overflow-y: auto;
+        border-radius: 0.25rem 0.25rem 0 0;
+    }
+
+    .table-footer {
+        position: sticky;
+        bottom: 0;
+        background-color: #f8f9fa;
+        padding: 12px 16px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 -2px 2px -1px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        border-radius: 0 0 0.25rem 0.25rem;
+    }
+
+    .footer-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .footer-label {
+        font-weight: 600;
+        color: #7f8c8d;
+    }
+
+    .footer-value {
+        font-weight: 600;
+    }
+
+    /* Mantém as cores originais */
+    .valor-receber {
+        color: var(--secondary-color);
+    }
+
+    .valor-pagar {
+        color: var(--danger-color);
+    }
+
+    /* Ajuste para o thead sticky */
+    .table-container thead th {
+        position: sticky;
+        top: 0;
+        background-color: white;
+        z-index: 10;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+    }
 </style>
 
 <!-- Main content -->
@@ -303,6 +382,14 @@
                                 <label for="filial">Filial</label>
                                 <select class="form-control" id="filial" name="filiais">
                                     <option value="">Todas as filiais</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group mb-0">
+                                <label for="projeto">Projeto</label>
+                                <select class="form-control" id="projeto" name="projetos">
+                                    <option value="">Todos os Projetos</option>
                                 </select>
                             </div>
                         </div>
@@ -519,13 +606,14 @@
                                         <tbody>
                                             <!-- Dados serão carregados aqui -->
                                         </tbody>
-                                        <tfoot class="table-light">
-                                            <tr>
-                                                <td colspan="3" class="fw-bold">Total a Receber</td>
-                                                <td class="text-end fw-bold valor-receber">R$ 0,00</td>
-                                            </tr>
-                                        </tfoot>
                                     </table>
+                                </div>
+                                <!-- Novo footer personalizado -->
+                                <div class="table-footer">
+                                    <div class="footer-content">
+                                        <span class="footer-label">Total a Receber</span>
+                                        <span class="footer-value valor-receber">R$ 0,00</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -551,13 +639,14 @@
                                         <tbody>
                                             <!-- Dados serão carregados aqui -->
                                         </tbody>
-                                        <tfoot class="table-light">
-                                            <tr>
-                                                <td colspan="3" class="fw-bold">Total a Pagar</td>
-                                                <td class="text-end fw-bold"><span class="valor-pagar">R$ 0,00</span></td>
-                                            </tr>
-                                        </tfoot>
                                     </table>
+                                </div>
+                                <!-- Novo footer personalizado -->
+                                <div class="table-footer">
+                                    <div class="footer-content">
+                                        <span class="footer-label">Total a Pagar</span>
+                                        <span class="footer-value valor-pagar">R$ 0,00</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
