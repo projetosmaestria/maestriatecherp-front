@@ -280,6 +280,13 @@
         max-width: 100%;
         text-align: end;
     }
+
+    .card-value.empty {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 10px 0;
+        color: white;
+    }
 </style>
 
 <!-- Main content -->
