@@ -508,6 +508,21 @@ function GetTransacao() {
     });
 }
 
+function SetEmpresaDecimal(id) {
+  api_get("/empresa/" + id, {}).then((response) => {
+    if (response != null) {
+      $("#decimal_prod_unit").val(response.decimal_prod_unit);
+      $("#decimal_prod_qtde").val(response.decimal_prod_qtde);
+      $("#decimal_prod_unit_compras").val(response.decimal_prod_unit_compras);
+      $("#decimal_prod_qtde_compras").val(response.decimal_prod_qtde_compras);
+      $("#decimal_prod_unit_vendas").val(response.decimal_prod_unit_vendas);
+      $("#decimal_prod_qtde_vendas").val(response.decimal_prod_qtde_vendas);
+      $("#cobranca_frete").val(response.cobranca_frete);
+      $("#indicador_presenca").val(response.indicador_presenca);
+    }
+  });
+}
+
 async function carregarSeries(transacaoId) {
   const filialId = $("#filial_id").val(); // Obtém a filial do mesmo select
   
@@ -972,6 +987,9 @@ function SalvarEntryNote() {
                     fornecedor_id: $('#fornecedor_id').val(),
                     filial_id: $('#filial_id').val(),
                     chave_mvto: response.codigo,
+                    codigo_transacao: $("#transacao").val(),
+                    indicador_presenca: $("#indicador_presenca").val(),
+                    frete: $("#frete").val(),
                     produtos: []
                 }
                 const tributosPromisesData = produtosSelecionados.map((produto, index) => {
@@ -1036,4 +1054,10 @@ $("#transmitirButton").click(function () {
   Transmitir($('#nota_id').val());
 });
 
-export { GetTransacao }
+$('#modal-transmitir').on('hidden.bs.modal', function (e) {
+    setTimeout(() => {
+        window.location.href = `/financial/billings`;
+    }, 500);
+});
+
+export { GetTransacao, SetEmpresaDecimal }

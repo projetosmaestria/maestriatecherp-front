@@ -19,7 +19,7 @@ import {
   CalculaValorParcelas,
   SetParcelas,
 } from "../../pages/sales_modules/helper_form_sale.js";
-import { GetTransacao } from "./entry_note_helper.js";
+import { GetTransacao, SetEmpresaDecimal } from "./entry_note_helper.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#fornecedor_id").val()) {
@@ -84,20 +84,6 @@ function getEmpresa() {
     //GetTransacao();
     SetEmpresaDecimal(this.childNodes[0].innerText);
     //Impostos();
-  });
-}
-
-function SetEmpresaDecimal(id) {
-  api_get("/empresa/" + id, {}).then((response) => {
-    if (response != null) {
-      $("#decimal_prod_unit").val(response.decimal_prod_unit);
-      $("#decimal_prod_qtde").val(response.decimal_prod_qtde);
-      $("#decimal_prod_unit_compras").val(response.decimal_prod_unit_compras);
-      $("#decimal_prod_qtde_compras").val(response.decimal_prod_qtde_compras);
-      $("#decimal_prod_unit_vendas").val(response.decimal_prod_unit_vendas);
-      $("#decimal_prod_qtde_vendas").val(response.decimal_prod_qtde_vendas);
-      $("#cobranca_frete").val(response.cobranca_frete);
-    }
   });
 }
 

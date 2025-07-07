@@ -291,6 +291,35 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group has-error">
+                                    <label for="indicador_presenca">Indicador de presença do comprador <span class="text-danger font-weight-bold">*</span></label>
+                                    <select class="form-control" id="indicador_presenca">
+                                        <option value="0">0 - Não se aplica</option>
+                                        <option value="1">1 - Operação presencial</option>
+                                        <option value="2">2 - Operação não presencial, pela internet</option>
+                                        <option value="3">3 - Operação não presencial, Teleatendimento</option>
+                                        <option value="4">4 - NFC-e em operação com entrega a domicílio</option>
+                                        <option value="5">5 - Operação presencial, fora do estabelecimento</option>
+                                        <option value="9">9 - Operação não presenvial, outros</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group has-error">
+                                    <label for="frete">Frete <span class="text-danger font-weight-bold">*</span></label>
+                                    <select class="form-control" id="frete" required>
+                                        <option value="C">Por Conta do Emitente (C.I.F.)</option>
+                                        <option value="F">Por Conta do Destinatário (F.O.B.)</option>
+                                        <option value="T">Por Conta de Terceiros</option>
+                                        <option value="R">Pelo Próprio Remetente</option>
+                                        <option value="D">Pelo Próprio Destinatário</option>
+                                        <option value="S">(Sem Frete)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
