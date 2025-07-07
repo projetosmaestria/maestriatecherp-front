@@ -172,6 +172,7 @@ function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
     data_pgto: "0000-00-00,1899-12-30", 
     valor_pago: 0,
     limit: -1,
+    agrup_destino: 0,
   };
 
   if (filial) params.filial = filial;
