@@ -169,7 +169,7 @@ function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
     `);
 
   const params = {
-    data_pgto: "0000-00-00",
+    data_pgto: "0000-00-00,1899-12-30", 
     valor_pago: 0,
     limit: -1,
   };
