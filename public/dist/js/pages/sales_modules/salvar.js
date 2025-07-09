@@ -192,7 +192,7 @@ async function Salvar(situacao = "EA"){
             especie: $('#especie').val(),
             marca: $('#marca').val(),
             numero: $('#numero').val(),
-            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.').replace('.','').replace(',','.'),
+            valor_frete: $('#valor_frete').val().replace('.','').replace(',','.'),
             valor_seguro: $('#valor_seguro').val().replace('.','').replace(',','.'),
 
             // VEÍCULO

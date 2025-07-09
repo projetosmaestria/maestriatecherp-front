@@ -617,18 +617,6 @@ function produtoMascara(e) {
   $("#" + e.id).val(tmp);
 }
 
-function SomaFreteSeguro() {
-  let v_frete = parseFloat($("#valor_frete").val().replace(",", "."));
-  let v_seguro = parseFloat($("#valor_seguro").val().replace(",", "."));
-  $("#frete_seguro").val(
-    (v_frete + v_seguro)
-      .toFixed($("#decimal_prod_unit_vendas").val())
-      .replace(".", ",")
-  );
-
-  TotalGeral();
-}
-
 function modalProdServCompras(url) {
   switch (url) {
     case "produtoscliente":
@@ -1294,12 +1282,7 @@ async function Salvar(situacao = "EA") {
       especie: $("#especie").val(),
       marca: $("#marca").val(),
       numero: $("#numero").val(),
-      valor_frete: $("#valor_frete")
-        .val()
-        .replace(".", "")
-        .replace(",", ".")
-        .replace(".", "")
-        .replace(",", "."),
+      valor_frete: $("#valor_frete").val().replace(".", "").replace(",", "."),
       valor_seguro: $("#valor_seguro").val().replace(".", "").replace(",", "."),
 
       // VEÍCULO
@@ -2010,14 +1993,6 @@ $(document).ready(function () {
         let elem = e.currentTarget
         elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_vendas').val())
     })*/
-
-  if ($("#frete_seguro").val() == "0,00") {
-    SomaFreteSeguro();
-  }
-
-  $(".frete_seguro").on("change", () => {
-    SomaFreteSeguro();
-  });
 
   $("#tributos").on("change", () => {
     if ($("#tributos")[0].checked) {

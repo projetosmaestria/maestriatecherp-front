@@ -127,6 +127,13 @@ $('.decimalQtdeVendas').inputmask({
     'radixPoint': ','
 });
 
+if ($("#frete_seguro").val() == "0,00") {
+    SomaFreteSeguro();
+}
+
+$(".frete_seguro").on("change", () => {
+    SomaFreteSeguro();
+});
 
 function modalProduto(id = null){
     if(id != null){
@@ -651,7 +658,8 @@ function ProdutoTotais(loadTotal = true){
 
 function TotalGeral(){
     let ipi = $('#total_ipi').val().replace('.','').replace(',','.')
-    let frete_seguro = $('#frete_seguro').val().replace('.','').replace(',','.')
+    let valor_frete = $('#valor_frete').val().replace('.','').replace(',','.')
+    let valor_seguro = $('#valor_seguro').val().replace('.','').replace(',','.')
     let outras_despesas = $('#outras_despesas').val().replace('.','').replace(',','.')
 
     let total_produtos = $('#total_produtos').val().replace('.','').replace(',','.') - $('#desconto_produto').val().replace('.','').replace(',','.')
@@ -662,7 +670,8 @@ function TotalGeral(){
     $('#total_geral').val(
         getDecimal(
             parseFloat(ipi) +
-            parseFloat(frete_seguro) + 
+            parseFloat(valor_frete) + 
+            parseFloat(valor_seguro) + 
             parseFloat(outras_despesas) + 
             parseFloat(total_produtos) + 
             parseFloat(total_servicos) + 
@@ -1669,6 +1678,18 @@ async function ParcelasEventos(){
             })
         }
     }
+}
+
+function SomaFreteSeguro() {
+  let v_frete = parseFloat($('#valor_frete').val().replace('.', '').replace(',', '.'));
+  let v_seguro = parseFloat($('#valor_seguro').val().replace('.', '').replace(',', '.'));
+  $("#frete_seguro").val(
+    (v_frete + v_seguro)
+      .toFixed($("#decimal_prod_unit_vendas").val())
+      .replace(".", ",")
+  );
+
+  TotalGeral();
 }
 
 export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas, SetProduto, CalculaValoresProduto }
