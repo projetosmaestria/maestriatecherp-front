@@ -99,18 +99,22 @@
         color: #7f8c8d;
     }
 
-    .valor-receber {
+    .valor-receber,
+    .tcartao-receber {
         color: var(--secondary-color);
         font-weight: 600;
     }
 
-    .valor-pagar {
+    .valor-pagar,
+    .cheque-pagar {
         color: var(--danger-color);
         font-weight: 600;
     }
 
     .valor-receber,
-    .valor-pagar {
+    .valor-pagar,
+    .cheque-pagar,
+    .tcartao-receber {
         white-space: nowrap;
     }
 
@@ -354,7 +358,12 @@
         color: var(--secondary-color);
     }
 
-    .valor-pagar {
+    .valor-pagar,
+    .cheque-pagar {
+        color: var(--danger-color);
+    }
+
+    .tcheque-pagar {
         color: var(--danger-color);
     }
 
@@ -365,6 +374,61 @@
         background-color: white;
         z-index: 10;
         box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 1366px) {
+        .card-title {
+            font-size: 0.8rem;
+        }
+
+        .card-value {
+            font-size: 1.5rem;
+        }
+
+        .card-text {
+            font-size: 0.75rem;
+        }
+
+        .card {
+            margin-bottom: 10px;
+        }
+
+        .card-body {
+            padding: 10px;
+        }
+
+        .card-header {
+            padding: 10px;
+            font-size: 0.75rem;
+        }
+
+        .filter-bar {
+            padding: 10px;
+        }
+
+        .table-container {
+            height: 300px;
+            font-size: 0.75rem;
+        }
+
+        .chart-container {
+            height: 250px;
+        }
+
+        .nav-tabs .nav-link {
+            padding: 8px 12px;
+        }
+
+        .btn,
+        .valor-pagar,
+        .valor-receber,
+        .cheque-pagar,
+        .cheque-receber,
+        .tcartao-receber,
+        .footer-label,
+        .tcheque-pagar {
+            font-size: 0.75rem;
+        }
     }
 </style>
 
@@ -546,8 +610,9 @@
 
         <!-- Tabelas de Detalhes -->
 
-        <div class="row mt-4">
+        <div class="row">
             <div class="col-lg-12">
+                <!-- Contas Bancárias -->
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="card">
@@ -571,13 +636,13 @@
                                         <tbody>
                                             <!-- Dados serão carregados aqui -->
                                         </tbody>
-                                        <tfoot class="table-light">
-                                            <tr>
-                                                <td colspan="5" class="fw-bold">Saldo Total Conciliado</td>
-                                                <td class="text-end fw-bold saldo-total-conciliado">R$ 0,00</td>
-                                            </tr>
-                                        </tfoot>
                                     </table>
+                                    <div class="table-footer">
+                                        <div class="footer-content">
+                                            <span class="footer-label">Saldo Total Conciliado</span>
+                                            <span class="footer-value text-end fw-bold saldo-total-conciliado">R$ 0,00</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -585,8 +650,8 @@
                 </div>
 
                 <!-- Contas a Receber e a Pagar -->
-                <div class="row mt-4">
-                    <div class="col-lg-6 mb-4">
+                <div class="row">
+                    <div class="col-lg-6">
                         <div class="card">
                             <div class="card-header d-flex align-items-center">
                                 <span class="flex-grow-1"><i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas a Receber</span>
@@ -608,7 +673,6 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <!-- Novo footer personalizado -->
                                 <div class="table-footer">
                                     <div class="footer-content">
                                         <span class="footer-label">Total a Receber</span>
@@ -619,7 +683,7 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-6 mb-4">
+                    <div class="col-lg-6">
                         <div class="card">
                             <div class="card-header d-flex align-items-center">
                                 <span class="flex-grow-1"><i class="fas fa-file-invoice text-danger me-2"></i> Contas a Pagar</span>
@@ -641,7 +705,6 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <!-- Novo footer personalizado -->
                                 <div class="table-footer">
                                     <div class="footer-content">
                                         <span class="footer-label">Total a Pagar</span>
@@ -653,18 +716,128 @@
                     </div>
                 </div>
 
-                <!-- Gráficos -->
-                <!-- Gráficos Principais -->
+                <!-- Cheques -->
                 <div class="row">
-                    <div class="col-lg-8">
+                    <div class="col-lg-6 mb-4">
                         <div class="card">
                             <div class="card-header">
                                 <ul class="nav nav-tabs card-header-tabs">
                                     <li class="nav-item">
-                                        <a class="nav-link active" data-bs-toggle="tab" href="#fluxoReal">Fluxo de Caixa Real</a>
+                                        <a class="nav-link active" data-bs-toggle="tab" href="#chequesPagarTab">
+                                            <i class="fas fa-money-check-alt text-danger me-2"></i> Cheques a Pagar
+                                        </a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link" data-bs-toggle="tab" href="#fluxoPrevisto">Fluxo de Caixa Previsto</a>
+                                        <a class="nav-link" data-bs-toggle="tab" href="#chequesReceberTab">
+                                            <i class="fas fa-money-check-alt text-success me-2"></i> Cheques a Receber
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="tab-content">
+                                    <div class="tab-pane fade show active" id="chequesPagarTab">
+                                        <div class="table-container">
+                                            <table id="chequesPagarTable" class="table table-hover mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Agência</th>
+                                                        <th>Conta</th>
+                                                        <th>Número</th>
+                                                        <th>Fornecedor</th>
+                                                        <th>Vencimento</th>
+                                                        <th class="text-end">Valor</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Dados serão carregados aqui -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="table-footer">
+                                            <div class="footer-content">
+                                                <span class="footer-label">Total a Pagar</span>
+                                                <span class="footer-value tcheque-pagar">R$ 0,00</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="chequesReceberTab">
+                                        <div class="table-container">
+                                            <table id="chequesReceberTable" class="table table-hover mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Agência</th>
+                                                        <th>Conta</th>
+                                                        <th class="text-end">Número</th>
+                                                        <th class="text-end">Cliente</th>
+                                                        <th class="text-end">Valor</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Dados serão carregados aqui -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="table-footer">
+                                            <div class="footer-content">
+                                                <span class="footer-label">Total a Receber</span>
+                                                <span class="footer-value cheque-receber">R$ 0,00</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cartões a receber -->
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header d-flex align-items-center">
+                                <span class="flex-grow-1"><i class="fas fa-credit-card text-success mr-2"></i>Cartões A Receber</span>
+                                <button class="btn btn-sm btn-outline-success">Ver todos</button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-container">
+                                    <table id="cartaoReceberTable" class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Documento</th>
+                                                <th>Conta</th>
+                                                <th>Cartão</th>
+                                                <th>Data de Créd.</th>
+                                                <th class="text-end">Parcela</th>
+                                                <th>Cliente</th>
+                                                <th class="text-end">Tarifa(%)</th>
+                                                <th class="text-end">Valor c/ Tarifa</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dados serão carregados aqui -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="table-footer">
+                                    <div class="footer-content">
+                                        <span class="footer-label">Total a Receber</span>
+                                        <span class="footer-value tcartao-receber">R$ 0,00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Gráficos -->
+                <!-- Gráficos Principais -->
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <ul class="nav nav-tabs card-header-tabs">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" data-bs-toggle="tab" href="#fluxoCaixa">Fluxo de Caixa</a>
                                     </li>
                                     <li class="nav-item">
                                         <a class="nav-link" data-bs-toggle="tab" href="#receitaDespesa">Receita vs Despesa</a>
@@ -673,14 +846,9 @@
                             </div>
                             <div class="card-body">
                                 <div class="tab-content">
-                                    <div class="tab-pane fade show active" id="fluxoReal">
+                                    <div class="tab-pane fade show active" id="fluxoCaixa">
                                         <div class="chart-container">
-                                            <canvas id="realCashFlowChart"></canvas>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane fade" id="fluxoPrevisto">
-                                        <div class="chart-container">
-                                            <canvas id="projectedCashFlowChart"></canvas>
+                                            <canvas id="cashFlowChart"></canvas>
                                         </div>
                                     </div>
                                     <div class="tab-pane fade" id="receitaDespesa">
@@ -693,13 +861,13 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-4">
+                    <div class="col-lg-12">
                         <div class="card">
                             <div class="card-header">
-                                <i class="fas fa-chart-pie me-2"></i> Composição das Despesas
+                                <i class="fas fa-chart-pie me-2 p-2.5"></i> Composição das Despesas
                             </div>
                             <div class="card-body">
-                                <div class="chart-container small-chart">
+                                <div class="chart-container">
                                     <canvas id="expensePieChart"></canvas>
                                 </div>
                             </div>
