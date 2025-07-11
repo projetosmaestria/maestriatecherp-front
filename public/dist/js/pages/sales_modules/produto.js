@@ -73,11 +73,11 @@ function GetAddProdutoMobile() {
     // Configura a seleção de produto
     $('#lista-addProduto').off('click', 'li').on('click', 'li', function() {
         const lista = GetListSpan(this.childNodes);
-        
+        console.log(lista)
         $("#produto_id").val(lista[0].innerText);
         $("#produto").text(lista[1].innerText);
         $('[id*="descricao"][id*="desc_prod"]').val(lista[1].innerText);
-        $("#m_preco").val(parseFloat(lista[3].innerText).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+        $("#m_preco").val(parseFloat(lista[2].innerText).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
         
         // Fecha o modal de produtos
         $('#modal-addProduto').modal('hide');

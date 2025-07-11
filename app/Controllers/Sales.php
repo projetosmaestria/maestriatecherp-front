@@ -87,7 +87,7 @@ class Sales extends BaseController
         $this->scripts_m[] = '/dist/js/api_config.js'; 
 
         if (session()->get('mobile')) {
-            $this->scripts[] = '/plugins/quagga/js/quagga.min.js';
+            $this->scripts[] = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.18.6/umd/index.min.js';
             $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
         }
         else

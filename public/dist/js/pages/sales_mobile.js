@@ -657,53 +657,130 @@ $(document).ready(() => {
   $("#prod_clie_btn").on("click", () => {
     GetProdClieMobile();
   });
+    
+  const video = document.getElementById('video');
+  const canvasProcessed = document.getElementById('canvasProcessed');
+  const ctxProcessed = canvasProcessed.getContext('2d');
+  const overlayCanvas = document.getElementById('overlayCanvas');
 
-  const quaggaConf = {
-    inputStream: {
-        target: document.querySelector("#camera"),
-        constraints: {
-            width: $("#modal-produto").width() - 50,
-            height: $("#modal-produto").width() - 50
-        },
-        area: { // defines rectangle of the detection/localization area
-          top: "0%",    // top offset
-          right: "0%",  // right offset
-          left: "0%",   // left offset
-          bottom: "0%"  // bottom offset
-        },
-    },
-    decoder: {
-        readers: ['ean_reader']
-    },
+  let codeReader = null;
+  let selectedDeviceId = null;
+  let videoStream = null;
+  let scannerActive = false;
+
+  function resizeOverlay() {
+    overlayCanvas.width = video.clientWidth;
+    overlayCanvas.height = video.clientHeight;
+  }
+  window.addEventListener('resize', resizeOverlay);
+
+  async function startCamera() {
+    try {
+      document.getElementById("video").style.display = "block";
+      document.getElementById("close_camera").style.display = "inline-block";
+      document.getElementById("send_to_backend").style.display = "inline-block";
+      $("#produto_btn_codbarras").attr("disabled", true);
+
+      if (codeReader) {
+        codeReader.reset();
+        codeReader = null;
+      }
+
+      codeReader = new ZXing.BrowserMultiFormatReader();
+
+      //const devices = await BrowserMultiFormatReader.listVideoInputDevices();
+      //selectedDeviceId = devices.find(d => d.label.toLowerCase().includes('back'))?.deviceId || devices[0].deviceId;
+
+      resizeOverlay();
+
+      const constraints = {
+        //video: { facingMode: { exact: "environment" } }
+        video: {  }
+      };
+
+      videoStream = await navigator.mediaDevices.getUserMedia(constraints);
+      video.srcObject = videoStream;
+
+      scannerActive = true;
+
+      await codeReader.decodeFromVideoDevice(null, video, (result, err) => {
+        if (!scannerActive) return;
+        if (result) {
+          //const code = result.getText();
+          //GetProdutoCodbarras(code);
+        }
+      });
+    } catch (e) {
+      alert('Erro ao acessar câmera: ' + e.message);
+    }
   }
 
-  $( "#produto_btn_codbarras" ).on( "click", function() {
-    Quagga.init(quaggaConf, function (err) {
-      if (err) {
-        alert('Verifique se sua câmera esta habilitada!');
-        return console.log(err);
-      }
-      Quagga.start();
-      $("#camera").show();
-      $("#close_camera").show();
+  async function stopCamera() {
+    scannerActive = false;
+    
+    if (codeReader) {
+      codeReader.reset();
+      codeReader = null;
+    }
+
+    if (videoStream) {
+      videoStream.getTracks().forEach(track => track.stop());
+      videoStream = null;
+    }
+
+    video.srcObject = null;
+
+    document.getElementById("video").style.display = "none";
+    document.getElementById("close_camera").style.display = "none";
+    document.getElementById("send_to_backend").style.display = "none";
+    $("#produto_btn_codbarras").attr("disabled", false);
+  }
+
+  document.getElementById('produto_btn_codbarras').addEventListener('click', startCamera);
+  document.getElementById('close_camera').addEventListener('click', stopCamera);
+  document.getElementById('send_to_backend').addEventListener('click', captureAndSendToBackend);
+
+  function canvasToBlob(canvas, type = 'image/jpeg', quality = 0.92) {
+    return new Promise(resolve => {
+      canvas.toBlob(blob => resolve(blob), type, quality);
     });
-  });
+  }
 
-  $( "#close_camera" ).on( "click", function() {
-    Quagga.stop();
-    $("#camera").hide();
-    $("#close_camera").hide();
-  } );
+  async function captureAndSendToBackend() {
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+    if (!width || !height) {
+      alert('Câmera não carregada.');
+      return;
+    }
 
-  Quagga.onDetected(function (result) {
-    GetProdutoCodbarras(result.codeResult.code);
-    Quagga.stop();
-    $("#camera").hide();
-    $("#close_camera").hide();
-  });
-});
+    canvasProcessed.width = width;
+    canvasProcessed.height = height;
+    ctxProcessed.drawImage(video, 0, 0, width, height);
 
-function GetProdutoCodbarras(codbarras, override = true){
+    const blob = await canvasToBlob(canvasProcessed, 'image/jpeg');
+
+    const formData = new FormData();
+    
+    formData.append('image', blob, 'captura.jpg');
+
+    try {
+      const result = await api_post("/lerCodigoBarras", formData, true);
+      
+      if(!result.error) {
+        alert(result.code)
+        GetProdutoCodbarras(result.code);
+      } else {
+        alert('Código não encontrado.');
+      }
+      
+    } catch (err) {
+      console.error(err);
+      alert('Erro ao enviar imagem ao backend.');
+    }
+  }
+
+  function GetProdutoCodbarras(codbarras, override = true){
     let params = {
         tabela: $('#tabela_id').val(),
         ativo: 'S'
@@ -724,8 +801,10 @@ function GetProdutoCodbarras(codbarras, override = true){
           }
           $("#m_preco").val(parseFloat(preco).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
 
-          CalculaValoresProduto()
-        }else{
+          CalculaValoresProduto();
+
+          stopCamera();
+        } /*else{
             $('#produto_id').val('')
             $('#produto_ref').text('')
             $('#m_preco').val('')
@@ -733,6 +812,9 @@ function GetProdutoCodbarras(codbarras, override = true){
             $('#m_desconto').val('')
             $('#m_total').val('')
             $('#produto_p').text('Produto não encontrado')
-        }
+        }*/
     })
-}
+  }
+
+});
+

@@ -3,6 +3,26 @@
 <?= $this->section('content') ?>
 
 <style>
+    video, canvas {
+      width: 100%;
+      object-fit: cover;
+    }
+    #overlayCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    #result {
+      margin-top: 16px;
+      font-weight: bold;
+      font-size: 1.2em;
+      color: darkblue;
+      min-height: 1.5em;
+      text-align: center;
+    }
     .panel-heading a {
         display: inline-block;
         width: 100%;
@@ -1244,9 +1264,11 @@
                 </button>
             </div>
             <div class="modal-body">
-
                 <button type="button" id="close_camera" class="btn btn-default btn-sm" style="display: none; margin-bottom: 10px;">Fechar Câmera</button>
-                <div id="camera"></div>
+                <video id="video" autoplay muted playsinline style="width: 100%;display: none;"></video>
+                <canvas id="canvasProcessed" style="display: none;"></canvas>
+                <canvas id="overlayCanvas" style="position: absolute; top: 0; left: 0;"></canvas>
+                <button id="send_to_backend" style="display: none;">𝄃𝄂𝄀𝄁𝄃𝄂𝄂𝄃 Ler Código de Barras</button>
 
                 <div class="row">
                     <div class="col-sm-12">

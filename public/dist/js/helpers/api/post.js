@@ -1,6 +1,9 @@
 import { showSpinner, hideSpinner } from "../form.js";
 
-async function api_post(endpoint, body) {
+async function api_post(endpoint, body, is_blob = false) {
+    if(is_blob) {
+        delete headers["Content-Type"];
+    }
     try {
         showSpinner();
         const response = await fetch(api_url + endpoint, {
