@@ -99,7 +99,8 @@
         color: #7f8c8d;
     }
 
-    .valor-receber, .tcartao-receber {
+    .valor-receber,
+    .tcartao-receber {
         color: var(--secondary-color);
         font-weight: 600;
     }
@@ -112,7 +113,8 @@
 
     .valor-receber,
     .valor-pagar,
-    .cheque-pagar, .tcartao-receber {
+    .cheque-pagar,
+    .tcartao-receber {
         white-space: nowrap;
     }
 
@@ -373,6 +375,61 @@
         z-index: 10;
         box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
     }
+
+    @media (max-width: 1366px) {
+        .card-title {
+            font-size: 0.8rem;
+        }
+
+        .card-value {
+            font-size: 1.5rem;
+        }
+
+        .card-text {
+            font-size: 0.75rem;
+        }
+
+        .card {
+            margin-bottom: 10px;
+        }
+
+        .card-body {
+            padding: 10px;
+        }
+
+        .card-header {
+            padding: 10px;
+            font-size: 0.75rem;
+        }
+
+        .filter-bar {
+            padding: 10px;
+        }
+
+        .table-container {
+            height: 300px;
+            font-size: 0.75rem;
+        }
+
+        .chart-container {
+            height: 250px;
+        }
+
+        .nav-tabs .nav-link {
+            padding: 8px 12px;
+        }
+
+        .btn,
+        .valor-pagar,
+        .valor-receber,
+        .cheque-pagar,
+        .cheque-receber,
+        .tcartao-receber,
+        .footer-label,
+        .tcheque-pagar {
+            font-size: 0.75rem;
+        }
+    }
 </style>
 
 <!-- Main content -->
@@ -579,13 +636,13 @@
                                         <tbody>
                                             <!-- Dados serão carregados aqui -->
                                         </tbody>
-                                        <tfoot class="table-light">
-                                            <tr>
-                                                <td colspan="5" class="fw-bold">Saldo Total Conciliado</td>
-                                                <td class="text-end fw-bold saldo-total-conciliado">R$ 0,00</td>
-                                            </tr>
-                                        </tfoot>
                                     </table>
+                                    <div class="table-footer">
+                                        <div class="footer-content">
+                                            <span class="footer-label">Saldo Total Conciliado</span>
+                                            <span class="footer-value text-end fw-bold saldo-total-conciliado">R$ 0,00</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -661,7 +718,7 @@
 
                 <!-- Cheques -->
                 <div class="row">
-                    <div class="col-lg-12 mb-4">
+                    <div class="col-lg-6 mb-4">
                         <div class="card">
                             <div class="card-header">
                                 <ul class="nav nav-tabs card-header-tabs">
@@ -732,11 +789,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Cartões a receber -->
-                <div class="row">
-                    <div class="col-lg-12">
+                    <!-- Cartões a receber -->
+                    <div class="col-lg-6">
                         <div class="card">
                             <div class="card-header d-flex align-items-center">
                                 <span class="flex-grow-1"><i class="fas fa-credit-card text-success mr-2"></i>Cartões A Receber</span>
@@ -771,6 +826,7 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
 
                 <!-- Gráficos -->

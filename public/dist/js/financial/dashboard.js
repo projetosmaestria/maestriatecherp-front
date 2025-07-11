@@ -371,9 +371,7 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
   api_get("/contas_movimento/", params)
     .then((response) => {
       const tbody = $("#contasConciliadoTable tbody");
-      const footerTotal = $(
-        "#contasConciliadoTable tfoot .saldo-total-conciliado"
-      );
+      const footerTotal = $(".saldo-total-conciliado");
 
       tbody.empty();
 
@@ -403,35 +401,23 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
           const saldoAnteriorClass = saldoAnterior >= 0 ? "" : "text-danger";
           const entradasClass = entradas >= 0 ? "text-info" : "text-danger";
           const saidasClass = saidas >= 0 ? "text-danger" : "text-danger";
-          const saldoClass =
-            saldoConciliado >= 0 ? "text-sucess" : "text-danger";
+          const saldoClass =  saldoConciliado >= 0 ? "text-sucess" : "text-danger";
 
           tbody.append(`
                         <tr>
                             <td>${conta.codigo || "--"}</td>
                             <td>${conta.nome || "Sem nome"}</td>
-                            <td class="text-end ${saldoAnteriorClass}">R$ ${formatarValor(
-            saldoAnterior
-          )}</td>
-                            <td class="text-end ${entradasClass}">R$ ${formatarValor(
-            entradas
-          )}</td>
-                            <td class="text-end ${saidasClass}">R$ ${formatarValor(
-            saidas
-          )}</td>
-                            <td class="text-end saldo-conciliado ${saldoClass}">R$ ${formatarValor(
-            saldoConciliado
-          )}</td>
+                            <td class="text-end ${saldoAnteriorClass}">R$ ${formatarValor(saldoAnterior)}</td>
+                            <td class="text-end ${entradasClass}">R$ ${formatarValor(entradas)}</td>
+                            <td class="text-end ${saidasClass}">R$ ${formatarValor(saidas)}</td>
+                            <td class="text-end saldo-conciliado ${saldoClass}">R$ ${formatarValor(saldoConciliado)}</td>
                         </tr>
                     `);
         });
 
-        const saldoTotalConciliadoClass =
-          saldoTotalConciliado >= 0 ? "text-success" : "text-danger";
+        const saldoTotalConciliadoClass = saldoTotalConciliado >= 0 ? "text-success" : "text-danger";
 
-        footerTotal
-          .text(`R$ ${formatarValor(saldoTotalConciliado)}`)
-          .addClass(saldoTotalConciliadoClass);
+        footerTotal.text(`R$ ${formatarValor(saldoTotalConciliado)}`).addClass(saldoTotalConciliadoClass);
       } else {
         tbody.html(`
                     <tr>
@@ -903,7 +889,6 @@ function loadCartaoReceber(filial = "", dataDe = "", dataAte = "", projeto = "")
 
   api_get("/cartao_receber/", params)
     .then((response) => {
-      console.log(response);
       const tbody = $("#cartaoReceberTable tbody");
       const footerTotal = $(".table-footer .tcartao-receber");
 
@@ -926,8 +911,6 @@ function loadCartaoReceber(filial = "", dataDe = "", dataAte = "", projeto = "")
 
           const valor = parseFloat(cartao.valor_bruto || 0);
           total += valor;
-
-          console.log(total);
 
           tbody.append(`
                     <tr>
@@ -967,333 +950,335 @@ function loadCartaoReceber(filial = "", dataDe = "", dataAte = "", projeto = "")
 
 // Gráficos de Fluxo
 function loadCashFlowChart(filial = "", dataDe = "", dataAte = "") {
-  try {
-    const startDate = moment(dataDe, "YYYY-MM-DD").toDate();
-    const endDate = moment(dataAte, "YYYY-MM-DD").toDate();
-
-    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-      throw new Error("Datas inválidas");
-    }
-
-    const params = {};
-    if (filial) params.filial = filial;
-    if (dataDe) params.data_inicial = dataDe;
-    if (dataAte) params.data_final = dataAte;
-
-    const canvas = document.getElementById("cashFlowChart");
-    const loading = document.createElement("div");
-    loading.className = "text-center p-4";
-    loading.innerHTML =
-      '<div class="spinner-border text-primary" role="status"></div>';
-    canvas.parentNode.insertBefore(loading, canvas);
-    canvas.style.display = "none";
-
-    // Primeiro obtemos os dados das contas bancárias
-    api_get("/contas_movimento/", params)
-      .then((contasResponse) => {
-        // Agora buscamos todos os outros dados necessários
-        const promises = [
-          api_get("/contas_receber/", {
-            filial: filial,
-            data_inicial: dataDe,
-            data_final: dataAte,
-            data_pgto: "0000-00-00",
-            valor_pago: 0,
-            limit: -1,
-          }),
-          api_get("/contas_pagar/", {
-            filial: filial,
-            data_inicial: dataDe,
-            data_final: dataAte,
-            data_pgto: "0000-00-00,1899-12-30",
-            valor_pago: 0,
-            limit: -1,
-          }),
-          api_get("/cheque_receber/", {
-            filial: filial,
-            data_inicial: dataDe,
-            data_final: dataAte,
-            situacao: "A",
-            data_baixa__ne: "0000-00-00, 1899-12-31",
-          }),
-          api_get("/cheque_pagar/", {
-            filial: filial,
-            data_inicial: dataDe,
-            data_final: dataAte,
-            situacao: "A",
-            data_baixa__ne: "0000-00-00, 1899-12-31",
-          }),
-          api_get("/cartao_receber/", {
-            filial: filial,
-            data_inicial: dataDe,
-            data_final: dataAte,
-            baixado__ne: "N",
-          }),
-        ];
-
-        return Promise.all(promises).then(
-          ([
-            receberResponse,
-            pagarResponse,
-            chequeReceberResponse,
-            chequePagarResponse,
-            cartaoReceberResponse,
-          ]) => {
-            return {
-              contas: contasResponse.data || [],
-              contasReceber: receberResponse.data || [],
-              contasPagar: pagarResponse.data || [],
-              chequesReceber: chequeReceberResponse.data || [],
-              chequesPagar: chequePagarResponse.data || [],
-              cartoesReceber: cartaoReceberResponse.data || [],
-            };
-          }
-        );
-      })
-      .then(
-        ({
-          contas,
-          contasReceber,
-          contasPagar,
-          chequesReceber,
-          chequesPagar,
-          cartoesReceber,
-        }) => {
-          canvas.style.display = "block";
-          if (loading.parentNode) loading.parentNode.removeChild(loading);
-          destroyChart("cashFlowChart");
-          const ctx = canvas.getContext("2d");
-
-          // Cálculo do saldo anterior total
-          const saldoAnteriorTotal = contas.reduce((sum, conta) => {
-            return sum + parseFloat(conta.movimentos?.saldo_anterior || 0);
-          }, 0);
-
-          // Cálculo das entradas e saídas totais
-          const entradasTotal = contas.reduce((sum, conta) => {
-            return sum + parseFloat(conta.movimentos?.entradas || 0);
-          }, 0);
-
-          const saidasTotal = contas.reduce((sum, conta) => {
-            return sum + parseFloat(conta.movimentos?.saidas || 0);
-          }, 0);
-
-          // Cria array de datas para o período
-          const dateArray = [];
-          const currentDate = new Date(startDate);
-          while (currentDate <= endDate) {
-            dateArray.push(new Date(currentDate));
-            currentDate.setDate(currentDate.getDate() + 1);
-          }
-
-          const labels = dateArray.map((date) => moment(date).format("DD/MM"));
-
-          // Fluxo Real (mesmo cálculo anterior)
-          const saldoReal = [];
-          let saldoAcumuladoReal = saldoAnteriorTotal;
-          const entradasDiarias = entradasTotal / dateArray.length;
-          const saidasDiarias = saidasTotal / dateArray.length;
-
-          dateArray.forEach((date, index) => {
-            saldoAcumuladoReal += entradasDiarias - saidasDiarias;
-            saldoReal.push(saldoAcumuladoReal);
-          });
-
-          // Fluxo Previsto - agora incluindo cheques e cartões
-          const saldoPrevisto = [];
-          let saldoAcumuladoPrevisto = saldoAnteriorTotal;
-
-          // Agrupar valores por dia para cada tipo de movimento
-          const receberPorDia = {};
-          contasReceber.forEach((conta) => {
-            if (!conta.vencimento) return;
-            const vencimento = moment(conta.vencimento).format("YYYY-MM-DD");
-            const valor = parseFloat(conta.valor || 0);
-            if (!receberPorDia[vencimento]) {
-              receberPorDia[vencimento] = 0;
-            }
-            receberPorDia[vencimento] += valor;
-          });
-
-          const pagarPorDia = {};
-          contasPagar.forEach((conta) => {
-            if (!conta.vencimento) return;
-            const vencimento = moment(conta.vencimento).format("YYYY-MM-DD");
-            const valor = parseFloat(conta.valor || 0);
-            if (!pagarPorDia[vencimento]) {
-              pagarPorDia[vencimento] = 0;
-            }
-            pagarPorDia[vencimento] += valor;
-          });
-
-          const chequesReceberPorDia = {};
-          chequesReceber.forEach((cheque) => {
-            if (!cheque.vencimento) return;
-            const vencimento = moment(cheque.vencimento).format("YYYY-MM-DD");
-            const valor = parseFloat(cheque.valor || 0);
-            if (!chequesReceberPorDia[vencimento]) {
-              chequesReceberPorDia[vencimento] = 0;
-            }
-            chequesReceberPorDia[vencimento] += valor;
-          });
-
-          const chequesPagarPorDia = {};
-          chequesPagar.forEach((cheque) => {
-            if (!cheque.vencimento) return;
-            const vencimento = moment(cheque.vencimento).format("YYYY-MM-DD");
-            const valor = parseFloat(cheque.valor || 0);
-            if (!chequesPagarPorDia[vencimento]) {
-              chequesPagarPorDia[vencimento] = 0;
-            }
-            chequesPagarPorDia[vencimento] += valor;
-          });
-
-          const cartoesReceberPorDia = {};
-          cartoesReceber.forEach((cartao) => {
-            if (!cartao.data_credito) return;
-            const dataCredito = moment(cartao.data_credito).format("YYYY-MM-DD");
-            const valor = parseFloat(cartao.valor_bruto || 0);
-            if (!cartoesReceberPorDia[dataCredito]) {
-              cartoesReceberPorDia[dataCredito] = 0;
-            }
-            cartoesReceberPorDia[dataCredito] += valor;
-          });
-
-          // Calcular o fluxo previsto dia a dia
-          dateArray.forEach((date, index) => {
-            const dateStr = moment(date).format("YYYY-MM-DD");
-            
-            // Valores para o dia atual
-            const receberHoje = receberPorDia[dateStr] || 0;
-            const pagarHoje = pagarPorDia[dateStr] || 0;
-            const chequesReceberHoje = chequesReceberPorDia[dateStr] || 0;
-            const chequesPagarHoje = chequesPagarPorDia[dateStr] || 0;
-            const cartoesReceberHoje = cartoesReceberPorDia[dateStr] || 0;
-
-            if (index === 0) {
-              // Primeiro dia: saldo anterior + movimentos do dia
-              saldoAcumuladoPrevisto = saldoAnteriorTotal 
-                + receberHoje 
-                - pagarHoje 
-                - chequesPagarHoje 
-                + chequesReceberHoje 
-                + cartoesReceberHoje;
-            } else {
-              // Dias subsequentes: saldo do dia anterior + movimentos do dia
-              saldoAcumuladoPrevisto = saldoPrevisto[index - 1] 
-                + receberHoje 
-                - pagarHoje 
-                - chequesPagarHoje 
-                + chequesReceberHoje 
-                + cartoesReceberHoje;
-            }
-
-            saldoPrevisto.push(saldoAcumuladoPrevisto);
-          });
-
-          // Restante do código para criar o gráfico permanece o mesmo
-          window.cashFlowChart = new Chart(ctx, {
-            type: "line",
-            data: {
-              labels: labels,
-              datasets: [
-                {
-                  label: "Fluxo Real",
-                  data: saldoReal,
-                  backgroundColor: "rgba(46, 204, 113, 0.1)",
-                  borderColor: "rgba(46, 204, 113, 1)",
-                  borderWidth: 2,
-                  tension: 0.1,
-                  fill: false,
-                },
-                {
-                  label: "Fluxo Previsto",
-                  data: saldoPrevisto,
-                  backgroundColor: "rgba(241, 196, 15, 0.1)",
-                  borderColor: "rgba(241, 196, 15, 1)",
-                  borderWidth: 2,
-                  borderDash: [5, 5],
-                  tension: 0.1,
-                  fill: false,
-                },
-              ],
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: {
-                  position: "top",
-                },
-                tooltip: {
-                  callbacks: {
-                    label: function (context) {
-                      return `${context.dataset.label}: R$ ${formatarValor(
-                        context.raw
-                      )}`;
-                    },
-                    title: function (context) {
-                      return `Dia ${context[0].label}`;
-                    },
-                  },
-                },
-                title: {
-                  display: true,
-                  text: "Fluxo de Caixa Diário",
-                  font: {
-                    size: 16,
-                  },
-                },
-              },
-              scales: {
-                y: {
-                  beginAtZero: false,
-                  title: {
-                    display: true,
-                    text: "Valores (R$)",
-                  },
-                  ticks: {
-                    callback: function (value) {
-                      return "R$ " + formatarValor(value);
-                    },
-                  },
-                  grid: {
-                    color: "rgba(0, 0, 0, 0.1)",
-                  },
-                },
-                x: {
-                  title: {
-                    display: true,
-                    text: "Dias do Período",
-                  },
-                  grid: {
-                    color: "rgba(0, 0, 0, 0.1)",
-                  },
-                },
-              },
-              interaction: {
-                intersect: false,
-                mode: "index",
-              },
-              elements: {
-                point: {
-                  radius: 3,
-                  hoverRadius: 5,
-                },
-              },
-            },
-          });
+    try {
+        const startDate = moment(dataDe, "YYYY-MM-DD").toDate();
+        const endDate = moment(dataAte, "YYYY-MM-DD").toDate();
+        if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+            throw new Error("Datas inválidas");
         }
-      )
-      .catch((error) => {
+
+        const params = {};
+        if (filial) params.filial = filial;
+        if (dataDe) params.data_inicial = dataDe;
+        if (dataAte) params.data_final = dataAte;
+
+        const canvas = document.getElementById("cashFlowChart");
+        const loading = document.createElement("div");
+        loading.className = "text-center p-4";
+        loading.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+        canvas.parentNode.insertBefore(loading, canvas);
+        canvas.style.display = "none";
+
+        api_get("/contas_movimento/", params)
+            .then((contasResponse) => {
+                const promises = [
+                    api_get("/contas_receber/", {
+                        filial: filial,
+                        data_inicial: dataDe,
+                        data_final: dataAte,
+                        data_pgto: "0000-00-00",
+                        valor_pago: 0,
+                        limit: -1,
+                    }),
+                    api_get("/contas_pagar/", {
+                        filial: filial,
+                        data_inicial: dataDe,
+                        data_final: dataAte,
+                        data_pgto: "0000-00-00,1899-12-30",
+                        valor_pago: 0,
+                        limit: -1,
+                    }),
+                    api_get("/cheque_receber/", {
+                        filial: filial,
+                        data_inicial: dataDe,
+                        data_final: dataAte,
+                        situacao: "A",
+                        data_baixa__ne: "0000-00-00, 1899-12-31",
+                    }),
+                    api_get("/cheque_pagar/", {
+                        filial: filial,
+                        data_inicial: dataDe,
+                        data_final: dataAte,
+                        situacao: "A",
+                        data_baixa__ne: "0000-00-00, 1899-12-31",
+                    }),
+                    api_get("/cartao_receber/", {
+                        filial: filial,
+                        data_inicial: dataDe,
+                        data_final: dataAte,
+                        baixado__ne: "N",
+                    }),
+                ];
+
+                return Promise.all(promises).then(
+                    ([
+                        receberResponse,
+                        pagarResponse,
+                        chequeReceberResponse,
+                        chequePagarResponse,
+                        cartaoReceberResponse,
+                    ]) => {
+                        return {
+                            contas: contasResponse.data || [],
+                            contasReceber: receberResponse.data || [],
+                            contasPagar: pagarResponse.data || [],
+                            chequesReceber: chequeReceberResponse.data || [],
+                            chequesPagar: chequePagarResponse.data || [],
+                            cartoesReceber: cartaoReceberResponse.data || [],
+                        };
+                    }
+                );
+            })
+            .then(
+                ({
+                    contas,
+                    contasReceber,
+                    contasPagar,
+                    chequesReceber,
+                    chequesPagar,
+                    cartoesReceber,
+                }) => {
+                    canvas.style.display = "block";
+                    if (loading.parentNode) loading.parentNode.removeChild(loading);
+
+                    destroyChart("cashFlowChart");
+                    const ctx = canvas.getContext("2d");
+
+                    const saldoAnteriorTotal = contas.reduce((sum, conta) => {
+                        return sum + parseFloat(conta.movimentos?.saldo_anterior || 0);
+                    }, 0);
+
+                    const entradasTotal = contas.reduce((sum, conta) => {
+                        return sum + parseFloat(conta.movimentos?.entradas || 0);
+                    }, 0);
+
+                    const saidasTotal = contas.reduce((sum, conta) => {
+                        return sum + parseFloat(conta.movimentos?.saidas || 0);
+                    }, 0);
+
+                    const dateArray = [];
+                    const currentDate = new Date(startDate);
+                    while (currentDate <= endDate) {
+                        dateArray.push(new Date(currentDate));
+                        currentDate.setDate(currentDate.getDate() + 1);
+                    }
+
+                    const labels = dateArray.map((date) => moment(date).format("DD/MM"));
+                    const saldoReal = [];
+                    let saldoAcumuladoReal = saldoAnteriorTotal;
+                    const entradasDiarias = entradasTotal / dateArray.length;
+                    const saidasDiarias = saidasTotal / dateArray.length;
+
+                    dateArray.forEach((date, index) => {
+                        saldoAcumuladoReal += entradasDiarias - saidasDiarias;
+                        saldoReal.push(saldoAcumuladoReal);
+                    });
+
+                    const saldoPrevisto = [];
+                    let saldoAcumuladoPrevisto = saldoAnteriorTotal;
+
+                    const receberPorDia = {};
+                    contasReceber.forEach((conta) => {
+                        if (!conta.vencimento) return;
+                        const vencimento = moment(conta.vencimento).format("YYYY-MM-DD");
+                        const valor = parseFloat(conta.valor || 0);
+                        if (!receberPorDia[vencimento]) {
+                            receberPorDia[vencimento] = 0;
+                        }
+                        receberPorDia[vencimento] += valor;
+                    });
+
+                    const pagarPorDia = {};
+                    contasPagar.forEach((conta) => {
+                        if (!conta.vencimento) return;
+                        const vencimento = moment(conta.vencimento).format("YYYY-MM-DD");
+                        const valor = parseFloat(conta.valor || 0);
+                        if (!pagarPorDia[vencimento]) {
+                            pagarPorDia[vencimento] = 0;
+                        }
+                        pagarPorDia[vencimento] += valor;
+                    });
+
+                    const chequesReceberPorDia = {};
+                    chequesReceber.forEach((cheque) => {
+                        if (!cheque.vencimento) return;
+                        const vencimento = moment(cheque.vencimento).format("YYYY-MM-DD");
+                        const valor = parseFloat(cheque.valor || 0);
+                        if (!chequesReceberPorDia[vencimento]) {
+                            chequesReceberPorDia[vencimento] = 0;
+                        }
+                        chequesReceberPorDia[vencimento] += valor;
+                    });
+
+                    const chequesPagarPorDia = {};
+                    chequesPagar.forEach((cheque) => {
+                        if (!cheque.vencimento) return;
+                        const vencimento = moment(cheque.vencimento).format("YYYY-MM-DD");
+                        const valor = parseFloat(cheque.valor || 0);
+                        if (!chequesPagarPorDia[vencimento]) {
+                            chequesPagarPorDia[vencimento] = 0;
+                        }
+                        chequesPagarPorDia[vencimento] += valor;
+                    });
+
+                    const cartoesReceberPorDia = {};
+                    cartoesReceber.forEach((cartao) => {
+                        if (!cartao.data_credito) return;
+                        const dataCredito = moment(cartao.data_credito).format("YYYY-MM-DD");
+                        const valor = parseFloat(cartao.valor_bruto || 0);
+                        if (!cartoesReceberPorDia[dataCredito]) {
+                            cartoesReceberPorDia[dataCredito] = 0;
+                        }
+                        cartoesReceberPorDia[dataCredito] += valor;
+                    });
+
+                    dateArray.forEach((date, index) => {
+                        const dateStr = moment(date).format("YYYY-MM-DD");
+                        const receberHoje = receberPorDia[dateStr] || 0;
+                        const pagarHoje = pagarPorDia[dateStr] || 0;
+                        const chequesReceberHoje = chequesReceberPorDia[dateStr] || 0;
+                        const chequesPagarHoje = chequesPagarPorDia[dateStr] || 0;
+                        const cartoesReceberHoje = cartoesReceberPorDia[dateStr] || 0;
+
+                        if (index === 0) {
+                            saldoAcumuladoPrevisto = saldoAnteriorTotal
+                                + receberHoje
+                                - pagarHoje
+                                - chequesPagarHoje
+                                + chequesReceberHoje
+                                + cartoesReceberHoje;
+                        } else {
+                            saldoAcumuladoPrevisto = saldoPrevisto[index - 1]
+                                + receberHoje
+                                - pagarHoje
+                                - chequesPagarHoje
+                                + chequesReceberHoje
+                                + cartoesReceberHoje;
+                        }
+                        saldoPrevisto.push(saldoAcumuladoPrevisto);
+                    });
+
+                    window.cashFlowChart = new Chart(ctx, {
+                        type: "line",
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: "Fluxo Real",
+                                    data: saldoReal,
+                                    backgroundColor: "rgba(46, 204, 113, 0.2)",
+                                    borderColor: "rgba(46, 204, 113, 1)",
+                                    borderWidth: 2,
+                                    tension: 0.1,
+                                    fill: true,
+                                },
+                                {
+                                    label: "Fluxo Previsto",
+                                    data: saldoPrevisto,
+                                    backgroundColor: "rgba(241, 196, 15, 0.2)",
+                                    borderColor: "rgba(241, 196, 15, 1)",
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    tension: 0.1,
+                                    fill: true,
+                                },
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: "top",
+                                    labels: {
+                                        font: {
+                                            size: 12,
+                                        },
+                                    },
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (context) {
+                                            return `${context.dataset.label}: R$ ${formatarValor(
+                                                context.raw
+                                            )}`;
+                                        },
+                                        title: function (context) {
+                                            return `Dia ${context[0].label}`;
+                                        },
+                                    },
+                                },
+                                title: {
+                                    display: true,
+                                    text: "Fluxo de Caixa Diário",
+                                    font: {
+                                        size: 16,
+                                    },
+                                },
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    title: {
+                                        display: true,
+                                        text: "Valores (R$)",
+                                        font: {
+                                            size: 14,
+                                        },
+                                    },
+                                    ticks: {
+                                        callback: function (value) {
+                                            return "R$ " + formatarValor(value);
+                                        },
+                                        font: {
+                                            size: 10,
+                                        },
+                                    },
+                                    grid: {
+                                        color: "rgba(0, 0, 0, 0.1)",
+                                    },
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: "Dias do Período",
+                                        font: {
+                                            size: 14,
+                                        },
+                                    },
+                                    grid: {
+                                        color: "rgba(0, 0, 0, 0.1)",
+                                    },
+                                    ticks: {
+                                        font: {
+                                            size: 10,
+                                        },
+                                    },
+                                },
+                            },
+                            interaction: {
+                                intersect: false,
+                                mode: "index",
+                            },
+                            elements: {
+                                point: {
+                                    radius: 3,
+                                    hoverRadius: 5,
+                                },
+                            },
+                        },
+                    });
+                }
+            )
+            .catch((error) => {
+                console.error("Erro ao carregar fluxo de caixa:", error);
+                if (loading.parentNode) loading.parentNode.removeChild(loading);
+                canvas.innerHTML =
+                    '<div class="text-center text-danger p-4">Erro ao carregar dados do gráfico</div>';
+            });
+    } catch (error) {
         console.error("Erro ao carregar fluxo de caixa:", error);
-        if (loading.parentNode) loading.parentNode.removeChild(loading);
-        canvas.innerHTML =
-          '<div class="text-center text-danger p-4">Erro ao carregar dados do gráfico</div>';
-      });
-  } catch (error) {
-    console.error("Erro ao carregar fluxo de caixa:", error);
-  }
+    }
 }
 
 // Receita vs Despesa
@@ -1390,31 +1375,19 @@ function loadIncomeExpenseChart(filial = "", dataDe = "", dataAte = "") {
 }
 
 // Composição das Despesas
-function loadExpensePieChart(
-  filial = "",
-  dataDe = "",
-  dataAte = "",
-  projeto = ""
-) {
-  // Verifica se há projeto selecionado
+function loadExpensePieChart(filial = "", dataDe = "", dataAte = "", projeto = "") {
   const projetoSelecionado = projeto && projeto !== "";
+  const expensePieCard = document.querySelector(".card-header i.fa-chart-pie").parentNode;
 
-  // Adiciona ou remove mensagem de aviso
-  const expensePieCard = document.querySelector(
-    ".card-header i.fa-chart-pie"
-  ).parentNode;
   if (expensePieCard) {
     if (projetoSelecionado) {
-      // Adiciona ícone de alerta e mensagem se não existir
       if (!expensePieCard.querySelector(".projeto-warning")) {
         const warningSpan = document.createElement("span");
         warningSpan.className = "projeto-warning text-warning ms-2 ml-2";
-        warningSpan.innerHTML =
-          '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
+        warningSpan.innerHTML = '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
         expensePieCard.appendChild(warningSpan);
       }
     } else {
-      // Remove a mensagem se existir
       const warningElement = expensePieCard.querySelector(".projeto-warning");
       if (warningElement) {
         warningElement.remove();
@@ -1436,8 +1409,7 @@ function loadExpensePieChart(
   const canvas = document.getElementById("expensePieChart");
   const loading = document.createElement("div");
   loading.className = "text-center p-4";
-  loading.innerHTML =
-    '<div class="spinner-border text-primary" role="status"></div>';
+  loading.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
   canvas.parentNode.insertBefore(loading, canvas);
   canvas.style.display = "none";
 
@@ -1447,12 +1419,7 @@ function loadExpensePieChart(
         throw new Error("Nenhuma conta a pagar encontrada");
       }
 
-      const centroCustosIds = [
-        ...new Set(
-          response.data.map((item) => item.centro_custo).filter(Boolean)
-        ),
-      ];
-
+      const centroCustosIds = [...new Set(response.data.map((item) => item.centro_custo).filter(Boolean))];
       if (centroCustosIds.length === 0) {
         throw new Error("Nenhum centro de custo encontrado nas contas");
       }
@@ -1469,82 +1436,61 @@ function loadExpensePieChart(
         }
 
         const grupos = {};
-
         response.data.forEach((conta) => {
           if (!conta.centro_custo) return;
-
           const plano = planosMap[conta.centro_custo];
           if (!plano) return;
-
-          const grupoKey = plano.cod_contabil
-            ? plano.cod_contabil.substring(0, 9)
-            : "outros";
-
+          const grupoKey = plano.cod_contabil ? plano.cod_contabil.substring(0, 9) : "outros";
           if (!grupos[grupoKey]) {
             let grupoNome = "Outros";
-            const planoGrupo = Object.values(planosMap).find(
-              (p) => p.cod_contabil && p.cod_contabil.startsWith(grupoKey)
-            );
-
+            const planoGrupo = Object.values(planosMap).find((p) => p.cod_contabil && p.cod_contabil.startsWith(grupoKey));
             if (planoGrupo) {
               grupoNome = planoGrupo.nome || `Grupo ${grupoKey}`;
             }
-
             grupos[grupoKey] = {
               codigo: grupoKey,
               nome: grupoNome,
               valor: 0,
             };
           }
-
           grupos[grupoKey].valor += parseFloat(conta.valor || 0);
         });
 
-        return Object.values(grupos)
-          .filter((item) => item.valor > 0)
-          .sort((a, b) => b.valor - a.valor);
+        return Object.values(grupos).filter((item) => item.valor > 0).sort((a, b) => b.valor - a.valor);
       });
     })
     .then((grupos) => {
       canvas.style.display = "block";
       if (loading.parentNode) loading.parentNode.removeChild(loading);
-
       destroyChart("expensePieChart");
 
       if (!grupos || grupos.length === 0) {
-        canvas.innerHTML =
-          '<div class="text-center text-muted p-4">Nenhuma despesa agrupada encontrada</div>';
+        canvas.innerHTML = '<div class="text-center text-muted p-4">Nenhuma despesa agrupada encontrada</div>';
         return;
       }
 
       const ctx = canvas.getContext("2d");
+      const isSmallScreen = window.innerWidth <= 1366;
+      const fontSize = isSmallScreen ? 10 : 12;
 
       if (grupos.length <= 8) {
-        // Ordenar por valor (maior para menor)
         grupos.sort((a, b) => b.valor - a.valor);
-
         const labels = grupos.map((item) => item.nome);
         const valores = grupos.map((item) => item.valor);
         const cores = gerarCoresPersonalizadas(grupos.length);
-
         const total = valores.reduce((a, b) => a + b, 0);
-        const porcentagens = valores.map(
-          (valor) => ((valor / total) * 100).toFixed(1) + "%"
-        );
 
         window.expensePieChart = new Chart(ctx, {
           type: "bar",
           data: {
             labels: labels,
-            datasets: [
-              {
-                label: "Valor (R$)",
-                data: valores,
-                backgroundColor: cores.map((c) => c.fundo),
-                borderColor: cores.map((c) => c.borda),
-                borderWidth: 1,
-              },
-            ],
+            datasets: [{
+              label: "Valor (R$)",
+              data: valores,
+              backgroundColor: cores.map((c) => c.fundo),
+              borderColor: cores.map((c) => c.borda),
+              borderWidth: 1,
+            }],
           },
           options: {
             indexAxis: "y",
@@ -1556,13 +1502,11 @@ function loadExpensePieChart(
               },
               tooltip: {
                 callbacks: {
-                  label: function (context) {
+                  label: function(context) {
                     const label = context.dataset.label || "";
                     const value = context.raw || 0;
                     const percentage = ((value / total) * 100).toFixed(1);
-                    return `${label}: R$ ${formatarValor(
-                      value
-                    )} (${percentage}%)`;
+                    return `${label}: R$ ${formatarValor(value)} (${percentage}%)`;
                   },
                 },
               },
@@ -1570,7 +1514,7 @@ function loadExpensePieChart(
                 display: true,
                 text: "Composição das Despesas por Grupo",
                 font: {
-                  size: 14,
+                  size: isSmallScreen ? 12 : 14,
                 },
               },
               datalabels: {
@@ -1581,18 +1525,24 @@ function loadExpensePieChart(
               x: {
                 beginAtZero: true,
                 ticks: {
-                  callback: function (value) {
+                  callback: function(value) {
                     return "R$ " + formatarValor(value);
                   },
                 },
                 title: {
                   display: true,
                   text: "Valor (R$)",
+                  font: {
+                    size: fontSize,
+                  },
                 },
               },
               y: {
                 ticks: {
                   autoSkip: false,
+                  font: {
+                    size: fontSize,
+                  },
                 },
               },
             },
@@ -1606,7 +1556,7 @@ function loadExpensePieChart(
                   `${((item.valor / total) * 100).toFixed(1)}%`,
                 ],
                 font: {
-                  size: 11,
+                  size: isSmallScreen ? 9 : 11,
                 },
                 backgroundColor: "rgba(255, 255, 255, 0.8)",
                 borderColor: "rgba(0, 0, 0, 0.1)",
@@ -1628,14 +1578,12 @@ function loadExpensePieChart(
           type: "pie",
           data: {
             labels: labels,
-            datasets: [
-              {
-                data: valores,
-                backgroundColor: cores.map((c) => c.fundo),
-                borderColor: cores.map((c) => c.borda),
-                borderWidth: 1,
-              },
-            ],
+            datasets: [{
+              data: valores,
+              backgroundColor: cores.map((c) => c.fundo),
+              borderColor: cores.map((c) => c.borda),
+              borderWidth: 1,
+            }],
           },
           options: {
             responsive: true,
@@ -1646,24 +1594,18 @@ function loadExpensePieChart(
                 position: "right",
                 labels: {
                   font: {
-                    size: 11,
+                    size: fontSize,
                   },
                   padding: 10,
-                  generateLabels: function (chart) {
+                  generateLabels: function(chart) {
                     const data = chart.data;
                     if (data.labels.length && data.datasets.length) {
-                      return data.labels.map(function (label, i) {
+                      return data.labels.map(function(label, i) {
                         const value = data.datasets[0].data[i];
-                        const total = data.datasets[0].data.reduce(
-                          (a, b) => a + b,
-                          0
-                        );
+                        const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
                         const percentage = Math.round((value / total) * 100);
-
                         return {
-                          text: `${label}: R$ ${formatarValor(
-                            value
-                          )} (${percentage}%)`,
+                          text: `${label}: R$ ${formatarValor(value)} (${percentage}%)`,
                           fillStyle: data.datasets[0].backgroundColor[i],
                           hidden: false,
                           index: i,
@@ -1676,17 +1618,12 @@ function loadExpensePieChart(
               },
               tooltip: {
                 callbacks: {
-                  label: function (context) {
+                  label: function(context) {
                     const label = context.label || "";
                     const value = context.raw || 0;
-                    const total = context.dataset.data.reduce(
-                      (acc, data) => acc + data,
-                      0
-                    );
+                    const total = context.dataset.data.reduce((acc, data) => acc + data, 0);
                     const percentage = Math.round((value / total) * 100);
-                    return `${label}: R$ ${formatarValor(
-                      value
-                    )} (${percentage}%)`;
+                    return `${label}: R$ ${formatarValor(value)} (${percentage}%)`;
                   },
                 },
               },
@@ -1694,8 +1631,14 @@ function loadExpensePieChart(
                 display: false,
                 text: "Composição das Despesas por Grupo",
                 font: {
-                  size: 14,
+                  size: isSmallScreen ? 12 : 14,
                 },
+              },
+            },
+            layout: {
+              padding: {
+                top: isSmallScreen ? 10 : 20,
+                bottom: isSmallScreen ? 10 : 20,
               },
             },
           },
@@ -1705,13 +1648,10 @@ function loadExpensePieChart(
     .catch((error) => {
       console.error("Erro ao carregar composição das despesas:", error);
       if (loading.parentNode) loading.parentNode.removeChild(loading);
-      canvas.innerHTML =
-        '<div class="text-center text-danger p-4">' +
+      canvas.innerHTML = '<div class="text-center text-danger p-4">' +
         (error.message === "Nenhuma conta a pagar encontrada" ||
-        error.message === "Nenhum centro de custo encontrado nas contas"
-          ? error.message
-          : "Erro ao carregar dados do gráfico") +
-        "</div>";
+        error.message === "Nenhum centro de custo encontrado nas contas" ?
+        error.message : "Erro ao carregar dados do gráfico") + '</div>';
     });
 }
 
@@ -1886,19 +1826,27 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
   loadExpensePieChart(filial, dataDe, dataAte, projeto);
 });
 
-$('a[data-bs-toggle="tab"]').on("shown.bs.tab", function (e) {
-    const target = $(e.target).attr("href");
-    
-    const filial = $("#filial").val();
-    const dataDe = $("#data-de").val();
-    const dataAte = $("#data-ate").val();
-    const projeto = $("#projeto").val();
+document.addEventListener('DOMContentLoaded', function() {
+  var tabElms = [].slice.call(document.querySelectorAll('a[data-bs-toggle="tab"]'));
+  tabElms.forEach(function(tabElm) {
+    tabElm.addEventListener('shown.bs.tab', function(e) {
+      const target = e.target.getAttribute('href');
+      const filial = document.getElementById('filial').value;
+      const dataDe = document.getElementById('data-de').value;
+      const dataAte = document.getElementById('data-ate').value;
+      const projeto = document.getElementById('projeto').value;
 
-    if (target === "#chequesPagarTab") {
+      if (target === '#chequesPagarTab') {
         loadChequePagar(filial, dataDe, dataAte, projeto);
-    } else if (target === "#chequesReceberTab") {
+      } else if (target === '#chequesReceberTab') {
         loadChequeReceber(filial, dataDe, dataAte, projeto);
-    }
+      } else if (target === '#fluxoCaixa') {
+        loadCashFlowChart(filial, dataDe, dataAte);
+      } else if (target === '#receitaDespesa') {
+        loadIncomeExpenseChart(filial, dataDe, dataAte);
+      }
+    });
+  });
 });
 
 $("#mes, #ano").change(updateDatesFromMonthYear);
