@@ -54,209 +54,146 @@ function formatarValor(valor) {
   });
 }
 
-function loadContasReceber(
-  filial = "",
-  dataDe = "",
-  dataAte = "",
-  projeto = ""
-) {
-  $("#contasReceberTable tbody").html(`
-        <tr>
-            <td colspan="4" class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="sr-only">Carregando...</span>
-                </div>
-            </td>
-        </tr>
-    `);
+// Cards Informativos
+function loadCardsData() {
+  // Obter valores dos filtros
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+
+  // Mostrar loading nos cards
+  $(".card-value").html(
+    '<div class="spinner-border spinner-border-sm" role="status"></div>'
+  );
 
   const params = {
-    data_pgto: "0000-00-00",
-    valor_pago: 0,
-    limit: -1,
-    caucao: "0000-00-00",
-    cartorio: "0000-00-00",
-    agrup_destino: 0,
+    data_inicial: dataDe,
+    data_final: dataAte,
+    filial: filial,
   };
 
-  if (filial) params.filial = filial;
-  if (projeto) params.projeto = projeto;
-
-  // Validar e formatar datas
-  if (dataDe) {
-    const dataDeObj = new Date(dataDe);
-    if (!isNaN(dataDeObj.getTime())) {
-      params.data_inicial = dataDeObj.toISOString().split("T")[0];
-    }
-  }
-
-  if (dataAte) {
-    const dataAteObj = new Date(dataAte);
-    if (!isNaN(dataAteObj.getTime())) {
-      params.data_final = dataAteObj.toISOString().split("T")[0];
-    }
-  }
-
-  api_get("/contas_receber/", params)
+  api_get("/contas_movimento/", params)
     .then((response) => {
-      console.log(response);
-      const tbody = $("#contasReceberTable tbody");
-      const footerTotal = $(".table-footer .valor-receber");
-
-      tbody.empty();
-
-      let total = 0;
-
       if (response.data && response.data.length > 0) {
-        // Ordenar por vencimento (do mais recente para o mais antigo)
-        const contasOrdenadas = response.data.sort((a, b) => {
-          const dateA = a.vencimento ? new Date(a.vencimento) : new Date(0);
-          const dateB = b.vencimento ? new Date(b.vencimento) : new Date(0);
-          return dateA - dateB;
+        let totalSaldoAnterior = 0;
+        let totalEntradas = 0;
+        let totalSaidas = 0;
+        let totalFluxo = 0;
+        let hasMovements = false;
+
+        response.data.forEach((conta) => {
+          // Verifica se há movimentações nesta conta
+          if (
+            conta.movimentos &&
+            (parseFloat(conta.movimentos.saldo_anterior || 0) !== 0 ||
+              parseFloat(conta.movimentos.entradas || 0) !== 0 ||
+              parseFloat(conta.movimentos.saidas || 0) !== 0)
+          ) {
+            hasMovements = true;
+          }
+
+          totalSaldoAnterior += parseFloat(
+            conta.movimentos?.saldo_anterior || 0
+          );
+          totalEntradas += parseFloat(conta.movimentos?.entradas || 0);
+          totalSaidas += parseFloat(conta.movimentos?.saidas || 0);
+          totalFluxo += parseFloat(conta.movimentos?.saldo || 0);
         });
 
-        contasOrdenadas.forEach((conta) => {
-          const vencimento = conta.vencimento
-            ? moment(conta.vencimento).format("DD/MM/YYYY")
-            : "--/--/----";
+        if (hasMovements) {
+          // Atualiza os cards com os valores calculados
+          $(".total-card .card-value").text(
+            `R$ ${formatarValor(totalSaldoAnterior)}`
+          );
+          $(".receita-card .card-value").text(
+            `R$ ${formatarValor(totalEntradas)}`
+          );
+          $(".despesa-card .card-value").text(
+            `R$ ${formatarValor(totalSaidas)}`
+          );
+          $(".fluxo-card .card-value").text(`R$ ${formatarValor(totalFluxo)}`);
 
-          const valor = parseFloat(conta.valor || 0);
-          total += valor;
+          $(".receita-card .card-text").text(
+            `${formatarData(dataDe)} a ${formatarData(dataAte)}`
+          );
+          $(".despesa-card .card-text").text(
+            `${formatarData(dataDe)} a ${formatarData(dataAte)}`
+          );
 
-          tbody.append(`
-                    <tr>
-                        <td>${
-                          conta.descricao || conta.documento || "Sem descrição"
-                        }</td>
-                        <td>${conta.cliente.nome || "--"}</td>
-                        <td class="text-end">${vencimento}</td>
-                        <td class="text-end valor-receber">R$ ${formatarValor(
-                          valor
-                        )}</td>
-                    </tr>
-                `);
-        });
+          const diferenca = totalEntradas - totalSaidas;
+          const percentual =
+            totalSaidas > 0
+              ? ((diferenca / totalSaidas) * 100).toFixed(1)
+              : 100;
 
-        footerTotal.text(`R$ ${formatarValor(total)}`);
+          if (diferenca >= 0) {
+            $(".fluxo-card .card-footer").html(
+              `<i class="fas fa-arrow-up positive"></i> ${percentual}% positivo no período`
+            );
+          } else {
+            $(".fluxo-card .card-footer").html(
+              `<i class="fas fa-arrow-down negative"></i> ${Math.abs(
+                percentual
+              )}% negativo no período`
+            );
+          }
+        } else {
+          // Mostra mensagem de nenhuma movimentação
+          $(".total-card .card-value")
+            .text("Nenhuma movimentação")
+            .addClass("empty");
+          $(".receita-card .card-value")
+            .text("Nenhuma movimentação")
+            .addClass("empty");
+          $(".despesa-card .card-value")
+            .text("Nenhuma movimentação")
+            .addClass("empty");
+          $(".fluxo-card .card-value")
+            .text("Nenhuma movimentação")
+            .addClass("empty");
+
+          $(".receita-card .card-text, .despesa-card .card-text").text(
+            "Sem dados no período"
+          );
+          $(".fluxo-card .card-footer").html(
+            '<i class="fas fa-info-circle"></i> Sem dados para comparação'
+          );
+        }
       } else {
-        tbody.html(`
-                <tr>
-                    <td colspan="4" class="text-center">Nenhuma conta a receber encontrada</td>
-                </tr>
-            `);
-        $(".table-footer .valor-receber").text("R$ 0,00");
+        // Caso não haja contas
+        $(".total-card .card-value")
+          .text("Nenhuma movimentação")
+          .addClass("empty");
+        $(".receita-card .card-value")
+          .text("Nenhuma movimentação")
+          .addClass("empty");
+        $(".despesa-card .card-value")
+          .text("Nenhuma movimentação")
+          .addClass("empty");
+        $(".fluxo-card .card-value")
+          .text("Nenhuma movimentação")
+          .addClass("empty");
+
+        $(".receita-card .card-text, .despesa-card .card-text").text(
+          "Sem dados no período"
+        );
+        $(".fluxo-card .card-footer").html(
+          '<i class="fas fa-info-circle"></i> Sem dados para comparação'
+        );
       }
     })
     .catch((error) => {
-      console.error("Erro ao carregar contas a receber:", error);
-      $("#contasReceberTable tbody").html(`
-            <tr>
-                <td colspan="4" class="text-center text-danger">Erro ao carregar dados</td>
-            </tr>
-        `);
-    });
-}
-
-function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
-  $("#contasPagarTable tbody").html(`
-        <tr>
-            <td colspan="4" class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="sr-only">Carregando...</span>
-                </div>
-            </td>
-        </tr>
-    `);
-
-  const params = {
-    data_pgto: "0000-00-00,1899-12-30", 
-    valor_pago: 0,
-    limit: -1,
-    agrup_destino: 0,
-  };
-
-  if (filial) params.filial = filial;
-  if (projeto) params.projeto = projeto;
-
-  // Validar e formatar datas
-  if (dataDe) {
-    const dataDeObj = new Date(dataDe);
-    if (!isNaN(dataDeObj.getTime())) {
-      params.data_inicial = dataDeObj.toISOString().split("T")[0];
-    }
-  }
-
-  if (dataAte) {
-    const dataAteObj = new Date(dataAte);
-    if (!isNaN(dataAteObj.getTime())) {
-      params.data_final = dataAteObj.toISOString().split("T")[0];
-    }
-  }
-
-  api_get("/contas_pagar/", params)
-    .then((response) => {
-      const tbody = $("#contasPagarTable tbody");
-      const footerTotal = $(".table-footer .valor-pagar");
-
-      tbody.empty();
-
-      let total = 0;
-
-      if (response.data && response.data.length > 0) {
-        // Ordenar por vencimento (do mais recente para o mais antigo)
-        const contasOrdenadas = response.data.sort((a, b) => {
-          const dateA = a.vencimento ? new Date(a.vencimento) : new Date(0);
-          const dateB = b.vencimento ? new Date(b.vencimento) : new Date(0);
-          return dateA - dateB;
-        });
-
-        contasOrdenadas.forEach((conta) => {
-          const vencimento = conta.vencimento
-            ? moment(conta.vencimento).format("DD/MM/YYYY")
-            : "--/--/----";
-
-          const valor = parseFloat(conta.valor || 0);
-          total += valor;
-
-          tbody.append(`
-                    <tr>
-                        <td>${
-                          conta.descricao || conta.documento || "Sem descrição"
-                        }</td>
-                        <td>${conta.fornecedor?.razao_social || "--"}</td>
-                        <td class="text-end">${vencimento}</td>
-                        <td class="text-end valor-pagar">R$ ${formatarValor(
-                          valor
-                        )}</td>
-                    </tr>
-                `);
-        });
-
-        footerTotal.text(`R$ ${formatarValor(total)}`);
-      } else {
-        tbody.html(`
-                <tr>
-                    <td colspan="4" class="text-center">Nenhuma conta a pagar encontrada</td>
-                </tr>
-            `);
-        footerTotal.text("R$ 0,00");
-      }
-    })
-    .catch((error) => {
-      console.error("Erro ao carregar contas a pagar:", error);
-      $("#contasPagarTable tbody").html(`
-            <tr>
-                <td colspan="4" class="text-center text-danger">Erro ao carregar dados</td>
-            </tr>
-        `);
+      console.error("Erro ao carregar dados dos cards:", error);
+      $(".card-value").text("Erro ao carregar").addClass("empty");
+      $(".card-text").text("Erro ao carregar dados");
     });
 }
 
 function loadContasBancarias(filial = "", dataDe = "", dataAte = "", projeto = "") {
-  // Verificar se há projeto selecionado
+  // Verifica se há projeto selecionado
   const projetoSelecionado = projeto && projeto !== "";
 
-  // Adicionar ou remover mensagem de aviso
+  // Adiciona ou remover mensagem de aviso
   const contasBancariasCard = document.querySelector(
     '.card-header span[class="flex-grow-1"]'
   );
@@ -265,7 +202,7 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "", projeto = "
       // Adiciona ícone de alerta e mensagem
       if (!contasBancariasCard.querySelector(".projeto-warning")) {
         const warningSpan = document.createElement("span");
-        warningSpan.className = "projeto-warning text-warning ms-2 pl-2";
+        warningSpan.className = "projeto-warning text-warning ms-2 ml-2";
         warningSpan.innerHTML =
           '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
         contasBancariasCard.appendChild(warningSpan);
@@ -280,10 +217,10 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "", projeto = "
     }
   }
 
-  // Carregar dados normais
+  // Carrega dados normais
   loadContasNormais(filial, dataDe, dataAte);
 
-  // Carregar dados conciliados
+  // Carrega dados conciliados
   loadContasConciliadas(filial, dataDe, dataAte);
 }
 
@@ -514,343 +451,849 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     });
 }
 
-function loadCardsData() {
-  // Obter valores dos filtros
-  const filial = $("#filial").val();
-  const dataDe = $("#data-de").val();
-  const dataAte = $("#data-ate").val();
-
-  // Mostrar loading nos cards
-  $(".card-value").html(
-    '<div class="spinner-border spinner-border-sm" role="status"></div>'
-  );
+// Constas a Receber
+function loadContasReceber(
+  filial = "",
+  dataDe = "",
+  dataAte = "",
+  projeto = ""
+) {
+  $("#contasReceberTable tbody").html(`
+        <tr>
+            <td colspan="4" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Carregando...</span>
+                </div>
+            </td>
+        </tr>
+    `);
 
   const params = {
-    data_inicial: dataDe,
-    data_final: dataAte,
-    filial: filial,
+    data_pgto: "0000-00-00",
+    valor_pago: 0,
+    limit: -1,
+    caucao: "0000-00-00",
+    cartorio: "0000-00-00",
+    agrup_destino: 0,
   };
 
-  api_get("/contas_movimento/", params)
+  if (filial) params.filial = filial;
+  if (projeto) params.projeto = projeto;
+
+  // Validar e formatar datas
+  if (dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
+  }
+
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
+
+  api_get("/contas_receber/", params)
     .then((response) => {
+      const tbody = $("#contasReceberTable tbody");
+      const footerTotal = $(".table-footer .valor-receber");
+
+      tbody.empty();
+
+      let total = 0;
+
       if (response.data && response.data.length > 0) {
-        let totalSaldoAnterior = 0;
-        let totalEntradas = 0;
-        let totalSaidas = 0;
-        let totalFluxo = 0;
-        let hasMovements = false;
-
-        response.data.forEach((conta) => {
-          // Verifica se há movimentações nesta conta
-          if (
-            conta.movimentos &&
-            (parseFloat(conta.movimentos.saldo_anterior || 0) !== 0 ||
-              parseFloat(conta.movimentos.entradas || 0) !== 0 ||
-              parseFloat(conta.movimentos.saidas || 0) !== 0)
-          ) {
-            hasMovements = true;
-          }
-
-          totalSaldoAnterior += parseFloat(
-            conta.movimentos?.saldo_anterior || 0
-          );
-          totalEntradas += parseFloat(conta.movimentos?.entradas || 0);
-          totalSaidas += parseFloat(conta.movimentos?.saidas || 0);
-          totalFluxo += parseFloat(conta.movimentos?.saldo || 0);
+        // Ordenar por vencimento (do mais recente para o mais antigo)
+        const contasOrdenadas = response.data.sort((a, b) => {
+          const dateA = a.vencimento ? new Date(a.vencimento) : new Date(0);
+          const dateB = b.vencimento ? new Date(b.vencimento) : new Date(0);
+          return dateA - dateB;
         });
 
-        if (hasMovements) {
-          // Atualiza os cards com os valores calculados
-          $(".total-card .card-value").text(
-            `R$ ${formatarValor(totalSaldoAnterior)}`
-          );
-          $(".receita-card .card-value").text(
-            `R$ ${formatarValor(totalEntradas)}`
-          );
-          $(".despesa-card .card-value").text(
-            `R$ ${formatarValor(totalSaidas)}`
-          );
-          $(".fluxo-card .card-value").text(`R$ ${formatarValor(totalFluxo)}`);
+        contasOrdenadas.forEach((conta) => {
+          const vencimento = conta.vencimento
+            ? moment(conta.vencimento).format("DD/MM/YYYY")
+            : "--/--/----";
 
-          $(".receita-card .card-text").text(
-            `${formatarData(dataDe)} a ${formatarData(dataAte)}`
-          );
-          $(".despesa-card .card-text").text(
-            `${formatarData(dataDe)} a ${formatarData(dataAte)}`
-          );
+          const valor = parseFloat(conta.valor || 0);
+          total += valor;
 
-          const diferenca = totalEntradas - totalSaidas;
-          const percentual =
-            totalSaidas > 0
-              ? ((diferenca / totalSaidas) * 100).toFixed(1)
-              : 100;
+          tbody.append(`
+                    <tr>
+                        <td>${
+                          conta.descricao || conta.documento || "Sem descrição"
+                        }</td>
+                        <td>${conta.cliente.nome || "--"}</td>
+                        <td class="text-end">${vencimento}</td>
+                        <td class="text-end valor-receber">R$ ${formatarValor(
+                          valor
+                        )}</td>
+                    </tr>
+                `);
+        });
 
-          if (diferenca >= 0) {
-            $(".fluxo-card .card-footer").html(
-              `<i class="fas fa-arrow-up positive"></i> ${percentual}% positivo no período`
-            );
-          } else {
-            $(".fluxo-card .card-footer").html(
-              `<i class="fas fa-arrow-down negative"></i> ${Math.abs(
-                percentual
-              )}% negativo no período`
-            );
-          }
-        } else {
-          // Mostra mensagem de nenhuma movimentação
-          $(".total-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-          $(".receita-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-          $(".despesa-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-          $(".fluxo-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-
-          $(".receita-card .card-text, .despesa-card .card-text").text(
-            "Sem dados no período"
-          );
-          $(".fluxo-card .card-footer").html(
-            '<i class="fas fa-info-circle"></i> Sem dados para comparação'
-          );
-        }
+        footerTotal.text(`R$ ${formatarValor(total)}`);
       } else {
-        // Caso não haja contas
-        $(".total-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-        $(".receita-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-        $(".despesa-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-        $(".fluxo-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-
-        $(".receita-card .card-text, .despesa-card .card-text").text(
-          "Sem dados no período"
-        );
-        $(".fluxo-card .card-footer").html(
-          '<i class="fas fa-info-circle"></i> Sem dados para comparação'
-        );
+        tbody.html(`
+                <tr>
+                    <td colspan="4" class="text-center">Nenhuma conta a receber encontrada</td>
+                </tr>
+            `);
+        $(".table-footer .valor-receber").text("R$ 0,00");
       }
     })
     .catch((error) => {
-      console.error("Erro ao carregar dados dos cards:", error);
-      $(".card-value").text("Erro ao carregar").addClass("empty");
-      $(".card-text").text("Erro ao carregar dados");
+      console.error("Erro ao carregar contas a receber:", error);
+      $("#contasReceberTable tbody").html(`
+            <tr>
+                <td colspan="4" class="text-center text-danger">Erro ao carregar dados</td>
+            </tr>
+        `);
     });
 }
 
-// Função auxiliar para formatar data (DD/MM)
-function formatarData(dataString) {
-  if (!dataString) return "--/--";
-  const [ano, mes, dia] = dataString.split("-");
-  return `${dia}/${mes}`;
-}
+// Contas a Pagar
+function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  $("#contasPagarTable tbody").html(`
+        <tr>
+            <td colspan="4" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Carregando...</span>
+                </div>
+            </td>
+        </tr>
+    `);
 
-// Função auxiliar para destruir gráficos de forma segura
-function destroyChart(chartVarName) {
-  if (
-    window[chartVarName] &&
-    typeof window[chartVarName].destroy === "function"
-  ) {
-    window[chartVarName].destroy();
+  const params = {
+    data_pgto: "0000-00-00,1899-12-30",
+    valor_pago: 0,
+    limit: -1,
+    agrup_destino: 0,
+  };
+
+  if (filial) params.filial = filial;
+  if (projeto) params.projeto = projeto;
+
+  // Validar e formatar datas
+  if (dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
   }
-  window[chartVarName] = null;
-}
 
-// Fluxo de Caixa Real
-function loadRealCashFlowChart(filial = "", dataDe = "", dataAte = "") {
-  const params = {};
-  if (filial) params.filial = filial;
-  if (dataDe) params.data_inicial = dataDe;
-  if (dataAte) params.data_final = dataAte;
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
 
-  // Mostrar loading
-  const canvas = document.getElementById("realCashFlowChart");
-  const loading = document.createElement("div");
-  loading.className = "text-center p-4";
-  loading.innerHTML =
-    '<div class="spinner-border text-primary" role="status"></div>';
-  canvas.parentNode.insertBefore(loading, canvas);
-  canvas.style.display = "none";
-
-  api_get("/contas_movimento/", params)
+  api_get("/contas_pagar/", params)
     .then((response) => {
-      // Remover loading
-      canvas.style.display = "block";
-      if (loading.parentNode) loading.parentNode.removeChild(loading);
+      const tbody = $("#contasPagarTable tbody");
+      const footerTotal = $(".table-footer .valor-pagar");
 
-      // Destruir gráfico anterior com segurança
-      destroyChart("realCashFlowChart");
+      tbody.empty();
 
-      const ctx = canvas.getContext("2d");
+      let total = 0;
 
-      // Preparar dados
-      const contas = response.data || [];
-      const labels = contas.map(
-        (conta) => conta.nome || `Conta ${conta.codigo}`
-      );
-      const saldos = contas.map((conta) =>
-        parseFloat(conta.movimentos?.saldo || 0)
-      );
+      if (response.data && response.data.length > 0) {
+        // Ordenar por vencimento (do mais recente para o mais antigo)
+        const contasOrdenadas = response.data.sort((a, b) => {
+          const dateA = a.vencimento ? new Date(a.vencimento) : new Date(0);
+          const dateB = b.vencimento ? new Date(b.vencimento) : new Date(0);
+          return dateA - dateB;
+        });
 
-      window.realCashFlowChart = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: labels,
-          datasets: [
-            {
-              label: "Saldo Real",
-              data: saldos,
-              backgroundColor: "rgba(52, 152, 219, 0.2)",
-              borderColor: "rgba(52, 152, 219, 1)",
-              borderWidth: 2,
-              tension: 0.4,
-              fill: true,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: "top",
-            },
-            tooltip: {
-              callbacks: {
-                label: function (context) {
-                  return `Saldo: R$ ${formatarValor(context.raw)}`;
-                },
-              },
-            },
-          },
-          scales: {
-            y: {
-              beginAtZero: false,
-              ticks: {
-                callback: function (value) {
-                  return "R$ " + formatarValor(value);
-                },
-              },
-            },
-          },
-        },
-      });
+        contasOrdenadas.forEach((conta) => {
+          const vencimento = conta.vencimento
+            ? moment(conta.vencimento).format("DD/MM/YYYY")
+            : "--/--/----";
+
+          const valor = parseFloat(conta.valor || 0);
+          total += valor;
+
+          tbody.append(`
+                    <tr>
+                        <td>${
+                          conta.descricao || conta.documento || "Sem descrição"
+                        }</td>
+                        <td>${conta.fornecedor?.razao_social || "--"}</td>
+                        <td class="text-end">${vencimento}</td>
+                        <td class="text-end valor-pagar">R$ ${formatarValor(
+                          valor
+                        )}</td>
+                    </tr>
+                `);
+        });
+
+        footerTotal.text(`R$ ${formatarValor(total)}`);
+      } else {
+        tbody.html(`
+                <tr>
+                    <td colspan="4" class="text-center">Nenhuma conta a pagar encontrada</td>
+                </tr>
+            `);
+        footerTotal.text("R$ 0,00");
+      }
     })
     .catch((error) => {
-      console.error("Erro ao carregar fluxo de caixa real:", error);
-      if (loading.parentNode) loading.parentNode.removeChild(loading);
-      canvas.innerHTML =
-        '<div class="text-center text-danger p-4">Erro ao carregar dados do gráfico</div>';
+      console.error("Erro ao carregar contas a pagar:", error);
+      $("#contasPagarTable tbody").html(`
+            <tr>
+                <td colspan="4" class="text-center text-danger">Erro ao carregar dados</td>
+            </tr>
+        `);
     });
 }
 
-// Fluxo de Caixa Previsto
-function loadProjectedCashFlowChart(filial = "", dataDe = "", dataAte = "") {
-  const params = {};
+// Cheque a Receber
+function loadChequeReceber(
+  filial = "",
+  dataDe = "",
+  dataAte = "",
+  projeto = ""
+) {
+  $("#chequesReceberTable tbody").html(`
+        <tr>
+            <td colspan="5" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Carregando...</span>
+                </div>
+            </td>
+        </tr>
+    `);
+
+  const params = {
+    situacao: "A",
+    data_baixa__ne: "0000-00-00, 1899-12-31",
+  };
+
   if (filial) params.filial = filial;
-  if (dataDe) params.data_inicial = dataDe;
-  if (dataAte) params.data_final = dataAte;
+  if (projeto) params.projeto = projeto;
 
-  const canvas = document.getElementById("projectedCashFlowChart");
-  const loading = document.createElement("div");
-  loading.className = "text-center p-4";
-  loading.innerHTML =
-    '<div class="spinner-border text-primary" role="status"></div>';
-  canvas.parentNode.insertBefore(loading, canvas);
-  canvas.style.display = "none";
+  // Validar e formatar datas
+  if (dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
+  }
 
-  api_get("/contas_movimento/", params)
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
+
+  api_get("/cheque_receber/", params)
     .then((response) => {
-      canvas.style.display = "block";
-      if (loading.parentNode) loading.parentNode.removeChild(loading);
+      const tbody = $("#chequesReceberTable tbody");
+      const footerTotal = $("#chequesReceberTab .table-footer .cheque-receber");
 
-      destroyChart("projectedCashFlowChart");
+      tbody.empty();
 
-      const ctx = canvas.getContext("2d");
-      const contas = response.data || [];
-      const labels = contas.map(
-        (conta) => conta.nome || `Conta ${conta.codigo}`
-      );
-      const saldosAtuais = contas.map((conta) =>
-        parseFloat(conta.movimentos?.saldo || 0)
-      );
-      const saldosPrevistos = contas.map((conta) => {
-        const saldoAnterior = parseFloat(conta.movimentos?.saldo_anterior || 0);
-        const entradas = parseFloat(conta.movimentos?.entradas || 0);
-        const saidas = parseFloat(conta.movimentos?.saidas || 0);
-        return saldoAnterior + entradas - saidas;
-      });
+      let total = 0;
 
-      window.projectedCashFlowChart = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: labels,
-          datasets: [
-            {
-              label: "Saldo Real",
-              data: saldosAtuais,
-              backgroundColor: "rgba(46, 204, 113, 0.2)",
-              borderColor: "rgba(46, 204, 113, 1)",
-              borderWidth: 2,
-              tension: 0.4,
-            },
-            {
-              label: "Saldo Previsto",
-              data: saldosPrevistos,
-              backgroundColor: "rgba(241, 196, 15, 0.2)",
-              borderColor: "rgba(241, 196, 15, 1)",
-              borderWidth: 2,
-              borderDash: [5, 5],
-              tension: 0.4,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: "top",
-            },
-            tooltip: {
-              callbacks: {
-                label: function (context) {
-                  return `${context.dataset.label}: R$ ${formatarValor(
-                    context.raw
-                  )}`;
-                },
-              },
-            },
-          },
-          scales: {
-            y: {
-              beginAtZero: false,
-              ticks: {
-                callback: function (value) {
-                  return "R$ " + formatarValor(value);
-                },
-              },
-            },
-          },
-        },
-      });
+      if (response.data && response.data.length > 0) {
+        // Ordenar por vencimento (do mais recente para o mais antigo)
+        const chequesOrdenados = response.data.sort((a, b) => {
+          const dateA = a.vencimento ? new Date(a.vencimento) : new Date(0);
+          const dateB = b.vencimento ? new Date(b.vencimento) : new Date(0);
+          return dateA - dateB;
+        });
+
+        chequesOrdenados.forEach((cheque) => {
+          const vencimento = cheque.vencimento
+            ? moment(cheque.vencimento).format("DD/MM/YYYY")
+            : "--/--/----";
+
+          const valor = parseFloat(cheque.valor || 0);
+          total += valor;
+
+          tbody.append(`
+                    <tr>
+                        <td>${cheque.conta_detalhes?.agencia || "--"}</td>
+                        <td>${cheque.conta_detalhes?.nome || "--"}</td>
+                        <td class="text-end">${cheque.num_cheque || "--"}</td>
+                        <td>${cheque.fornecedor?.razao_social || "--"}</td>
+                        <td class="text-end">${vencimento}</td>
+                        <td class="text-end cheque-receber">R$ ${formatarValor(
+                          valor
+                        )}</td>
+                    </tr>
+                `);
+        });
+
+        footerTotal.text(`R$ ${formatarValor(total)}`);
+      } else {
+        tbody.html(`
+                <tr>
+                    <td colspan="5" class="text-center">Nenhum cheque a receber encontrado</td>
+                </tr>
+            `);
+        footerTotal.text("R$ 0,00");
+      }
     })
     .catch((error) => {
-      console.error("Erro ao carregar fluxo de caixa previsto:", error);
-      if (loading.parentNode) loading.parentNode.removeChild(loading);
-      canvas.innerHTML =
-        '<div class="text-center text-danger p-4">Erro ao carregar dados do gráfico</div>';
+      console.error("Erro ao carregar cheques a receber:", error);
+      $("#chequesReceberTable tbody").html(`
+            <tr>
+                <td colspan="5" class="text-center text-danger">Erro ao carregar dados</td>
+            </tr>
+        `);
     });
+}
+
+// Cheque a Pagar
+function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  $("#chequesPagarTable tbody").html(`
+        <tr>
+            <td colspan="5" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Carregando...</span>
+                </div>
+            </td>
+        </tr>
+    `);
+
+  const params = {
+    situacao: "A",
+    data_baixa__ne: "0000-00-00, 1899-12-31",
+  };
+
+  if (filial) params.filial = filial;
+  // Verifica se há projeto selecionado
+  const projetoSelecionado = projeto && projeto !== "";
+
+  // Adiciona ou remover mensagem de aviso
+  const contasBancariasCard = document.querySelector(
+    '.card-header span[class="flex-grow-1"]'
+  );
+  if (contasBancariasCard) {
+    if (projetoSelecionado) {
+      // Adiciona ícone de alerta e mensagem
+      if (!contasBancariasCard.querySelector(".projeto-warning")) {
+        const warningSpan = document.createElement("span");
+        warningSpan.className = "projeto-warning text-warning ms-2 ml-2";
+        warningSpan.innerHTML =
+          '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
+        contasBancariasCard.appendChild(warningSpan);
+      }
+    } else {
+      // Remove a mensagem se existir
+      const warningElement =
+        contasBancariasCard.querySelector(".projeto-warning");
+      if (warningElement) {
+        warningElement.remove();
+      }
+    }
+  }
+  // Validar e formatar datas
+  if (dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
+  }
+
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
+
+  api_get("/cheque_pagar/", params)
+    .then((response) => {
+      const tbody = $("#chequesPagarTable tbody");
+      const footerTotal = $("#chequesPagarTab .table-footer .tcheque-pagar");
+
+      tbody.empty();
+
+      let total = 0;
+
+      if (response.data && response.data.length > 0) {
+        // Ordenar por vencimento (do mais recente para o mais antigo)
+        const chequesOrdenados = response.data.sort((a, b) => {
+          const dateA = a.vencimento ? new Date(a.vencimento) : new Date(0);
+          const dateB = b.vencimento ? new Date(b.vencimento) : new Date(0);
+          return dateA - dateB;
+        });
+
+        chequesOrdenados.forEach((cheque) => {
+          const vencimento = cheque.vencimento
+            ? moment(cheque.vencimento).format("DD/MM/YYYY")
+            : "--/--/----";
+
+          const valor = parseFloat(cheque.valor || 0);
+          total += valor;
+
+          tbody.append(`
+                    <tr>
+                        <td>${cheque.conta_detalhes?.agencia || "--"}</td>
+                        <td>${cheque.conta_detalhes?.nome || "--"}</td>
+                        <td class="text-end">${cheque.num_cheque || "--"}</td>
+                        <td>${cheque.fornecedor?.razao_social || "--"}</td>
+                        <td class="text-end">${vencimento}</td>
+                        <td class="text-end cheque-pagar">R$ ${formatarValor(
+                          valor
+                        )}</td>
+                    </tr>
+                `);
+        });
+
+        footerTotal.text(`R$ ${formatarValor(total)}`);
+      } else {
+        tbody.html(`
+                <tr>
+                    <td colspan="5" class="text-center">Nenhum cheque a pagar encontrado</td>
+                </tr>
+            `);
+        footerTotal.text("R$ 0,00");
+      }
+    })
+    .catch((error) => {
+      console.error("Erro ao carregar cheques a pagar:", error);
+      $("#chequesPagarTable tbody").html(`
+            <tr>
+                <td colspan="5" class="text-center text-danger">Erro ao carregar dados</td>
+            </tr>
+        `);
+    });
+}
+
+// Cartões a Receber
+function loadCartaoReceber(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  $("#cartaoReceberTable tbody").html(`
+        <tr>
+            <td colspan="8" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Carregando...</span>
+                </div>
+            </td>
+        </tr>
+    `);
+
+  const params = {
+    baixado__ne: "N",
+  };
+
+  if (filial) params.filial = filial;
+  if (projeto) params.projeto = projeto;
+
+  // Validar e formatar datas
+  if (dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
+  }
+
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
+
+  api_get("/cartao_receber/", params)
+    .then((response) => {
+      console.log(response);
+      const tbody = $("#cartaoReceberTable tbody");
+      const footerTotal = $(".table-footer .tcartao-receber");
+
+      tbody.empty();
+
+      let total = 0;
+
+      if (response.data && response.data.length > 0) {
+        // Ordenar por data de crédito (do mais recente para o mais antigo)
+        const cartaoOrdenado = response.data.sort((a, b) => {
+          const dateA = a.data_credito ? new Date(a.data_credito) : new Date(0);
+          const dateB = b.data_credito ? new Date(b.data_credito) : new Date(0);
+          return dateA - dateB;
+        });
+
+        cartaoOrdenado.forEach((cartao) => {
+          const data_credito = cartao.data_credito
+            ? moment(cartao.data_credito).format("DD/MM/YYYY")
+            : "--/--/----";
+
+          const valor = parseFloat(cartao.valor_bruto || 0);
+          total += valor;
+
+          console.log(total);
+
+          tbody.append(`
+                    <tr>
+                        <td>${cartao.doc_cartao || "--"}</td>
+                        <td>${cartao.conta?.nome || "--"}</td>
+                        <td>${cartao.cartao?.nome || "--"}</td>
+                        <td class="text-end">${data_credito}</td>
+                        <td class="text-end">${cartao.parcela || "--"}</td>
+                        <td>${cartao.cliente?.nome || "--"}</td>
+                        <td class="text-end">${cartao.juros}</td>
+                        <td class="text-end tcartao-receber">R$ ${formatarValor(
+                          valor
+                        )}</td>
+                    </tr>
+                `);
+        });
+
+        footerTotal.text(`R$ ${formatarValor(total)}`);
+      } else {
+        tbody.html(`
+                <tr>
+                    <td colspan="8" class="text-center">Nenhum cartão a receber encontrado</td>
+                </tr>
+            `);
+        footerTotal.text("R$ 0,00");
+      }
+    })
+    .catch((error) => {
+      console.error("Erro ao carregar cheques a pagar:", error);
+      $("#cartaoReceberTable tbody").html(`
+            <tr>
+                <td colspan="5" class="text-center text-danger">Erro ao carregar dados</td>
+            </tr>
+        `);
+    });
+}
+
+// Gráficos de Fluxo
+function loadCashFlowChart(filial = "", dataDe = "", dataAte = "") {
+  try {
+    const startDate = moment(dataDe, "YYYY-MM-DD").toDate();
+    const endDate = moment(dataAte, "YYYY-MM-DD").toDate();
+
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      throw new Error("Datas inválidas");
+    }
+
+    const params = {};
+    if (filial) params.filial = filial;
+    if (dataDe) params.data_inicial = dataDe;
+    if (dataAte) params.data_final = dataAte;
+
+    const canvas = document.getElementById("cashFlowChart");
+    const loading = document.createElement("div");
+    loading.className = "text-center p-4";
+    loading.innerHTML =
+      '<div class="spinner-border text-primary" role="status"></div>';
+    canvas.parentNode.insertBefore(loading, canvas);
+    canvas.style.display = "none";
+
+    // Primeiro obtemos os dados das contas bancárias
+    api_get("/contas_movimento/", params)
+      .then((contasResponse) => {
+        // Agora buscamos todos os outros dados necessários
+        const promises = [
+          api_get("/contas_receber/", {
+            filial: filial,
+            data_inicial: dataDe,
+            data_final: dataAte,
+            data_pgto: "0000-00-00",
+            valor_pago: 0,
+            limit: -1,
+          }),
+          api_get("/contas_pagar/", {
+            filial: filial,
+            data_inicial: dataDe,
+            data_final: dataAte,
+            data_pgto: "0000-00-00,1899-12-30",
+            valor_pago: 0,
+            limit: -1,
+          }),
+          api_get("/cheque_receber/", {
+            filial: filial,
+            data_inicial: dataDe,
+            data_final: dataAte,
+            situacao: "A",
+            data_baixa__ne: "0000-00-00, 1899-12-31",
+          }),
+          api_get("/cheque_pagar/", {
+            filial: filial,
+            data_inicial: dataDe,
+            data_final: dataAte,
+            situacao: "A",
+            data_baixa__ne: "0000-00-00, 1899-12-31",
+          }),
+          api_get("/cartao_receber/", {
+            filial: filial,
+            data_inicial: dataDe,
+            data_final: dataAte,
+            baixado__ne: "N",
+          }),
+        ];
+
+        return Promise.all(promises).then(
+          ([
+            receberResponse,
+            pagarResponse,
+            chequeReceberResponse,
+            chequePagarResponse,
+            cartaoReceberResponse,
+          ]) => {
+            return {
+              contas: contasResponse.data || [],
+              contasReceber: receberResponse.data || [],
+              contasPagar: pagarResponse.data || [],
+              chequesReceber: chequeReceberResponse.data || [],
+              chequesPagar: chequePagarResponse.data || [],
+              cartoesReceber: cartaoReceberResponse.data || [],
+            };
+          }
+        );
+      })
+      .then(
+        ({
+          contas,
+          contasReceber,
+          contasPagar,
+          chequesReceber,
+          chequesPagar,
+          cartoesReceber,
+        }) => {
+          canvas.style.display = "block";
+          if (loading.parentNode) loading.parentNode.removeChild(loading);
+          destroyChart("cashFlowChart");
+          const ctx = canvas.getContext("2d");
+
+          // Cálculo do saldo anterior total
+          const saldoAnteriorTotal = contas.reduce((sum, conta) => {
+            return sum + parseFloat(conta.movimentos?.saldo_anterior || 0);
+          }, 0);
+
+          // Cálculo das entradas e saídas totais
+          const entradasTotal = contas.reduce((sum, conta) => {
+            return sum + parseFloat(conta.movimentos?.entradas || 0);
+          }, 0);
+
+          const saidasTotal = contas.reduce((sum, conta) => {
+            return sum + parseFloat(conta.movimentos?.saidas || 0);
+          }, 0);
+
+          // Cria array de datas para o período
+          const dateArray = [];
+          const currentDate = new Date(startDate);
+          while (currentDate <= endDate) {
+            dateArray.push(new Date(currentDate));
+            currentDate.setDate(currentDate.getDate() + 1);
+          }
+
+          const labels = dateArray.map((date) => moment(date).format("DD/MM"));
+
+          // Fluxo Real (mesmo cálculo anterior)
+          const saldoReal = [];
+          let saldoAcumuladoReal = saldoAnteriorTotal;
+          const entradasDiarias = entradasTotal / dateArray.length;
+          const saidasDiarias = saidasTotal / dateArray.length;
+
+          dateArray.forEach((date, index) => {
+            saldoAcumuladoReal += entradasDiarias - saidasDiarias;
+            saldoReal.push(saldoAcumuladoReal);
+          });
+
+          // Fluxo Previsto - agora incluindo cheques e cartões
+          const saldoPrevisto = [];
+          let saldoAcumuladoPrevisto = saldoAnteriorTotal;
+
+          // Agrupar valores por dia para cada tipo de movimento
+          const receberPorDia = {};
+          contasReceber.forEach((conta) => {
+            if (!conta.vencimento) return;
+            const vencimento = moment(conta.vencimento).format("YYYY-MM-DD");
+            const valor = parseFloat(conta.valor || 0);
+            if (!receberPorDia[vencimento]) {
+              receberPorDia[vencimento] = 0;
+            }
+            receberPorDia[vencimento] += valor;
+          });
+
+          const pagarPorDia = {};
+          contasPagar.forEach((conta) => {
+            if (!conta.vencimento) return;
+            const vencimento = moment(conta.vencimento).format("YYYY-MM-DD");
+            const valor = parseFloat(conta.valor || 0);
+            if (!pagarPorDia[vencimento]) {
+              pagarPorDia[vencimento] = 0;
+            }
+            pagarPorDia[vencimento] += valor;
+          });
+
+          const chequesReceberPorDia = {};
+          chequesReceber.forEach((cheque) => {
+            if (!cheque.vencimento) return;
+            const vencimento = moment(cheque.vencimento).format("YYYY-MM-DD");
+            const valor = parseFloat(cheque.valor || 0);
+            if (!chequesReceberPorDia[vencimento]) {
+              chequesReceberPorDia[vencimento] = 0;
+            }
+            chequesReceberPorDia[vencimento] += valor;
+          });
+
+          const chequesPagarPorDia = {};
+          chequesPagar.forEach((cheque) => {
+            if (!cheque.vencimento) return;
+            const vencimento = moment(cheque.vencimento).format("YYYY-MM-DD");
+            const valor = parseFloat(cheque.valor || 0);
+            if (!chequesPagarPorDia[vencimento]) {
+              chequesPagarPorDia[vencimento] = 0;
+            }
+            chequesPagarPorDia[vencimento] += valor;
+          });
+
+          const cartoesReceberPorDia = {};
+          cartoesReceber.forEach((cartao) => {
+            if (!cartao.data_credito) return;
+            const dataCredito = moment(cartao.data_credito).format("YYYY-MM-DD");
+            const valor = parseFloat(cartao.valor_bruto || 0);
+            if (!cartoesReceberPorDia[dataCredito]) {
+              cartoesReceberPorDia[dataCredito] = 0;
+            }
+            cartoesReceberPorDia[dataCredito] += valor;
+          });
+
+          // Calcular o fluxo previsto dia a dia
+          dateArray.forEach((date, index) => {
+            const dateStr = moment(date).format("YYYY-MM-DD");
+            
+            // Valores para o dia atual
+            const receberHoje = receberPorDia[dateStr] || 0;
+            const pagarHoje = pagarPorDia[dateStr] || 0;
+            const chequesReceberHoje = chequesReceberPorDia[dateStr] || 0;
+            const chequesPagarHoje = chequesPagarPorDia[dateStr] || 0;
+            const cartoesReceberHoje = cartoesReceberPorDia[dateStr] || 0;
+
+            if (index === 0) {
+              // Primeiro dia: saldo anterior + movimentos do dia
+              saldoAcumuladoPrevisto = saldoAnteriorTotal 
+                + receberHoje 
+                - pagarHoje 
+                - chequesPagarHoje 
+                + chequesReceberHoje 
+                + cartoesReceberHoje;
+            } else {
+              // Dias subsequentes: saldo do dia anterior + movimentos do dia
+              saldoAcumuladoPrevisto = saldoPrevisto[index - 1] 
+                + receberHoje 
+                - pagarHoje 
+                - chequesPagarHoje 
+                + chequesReceberHoje 
+                + cartoesReceberHoje;
+            }
+
+            saldoPrevisto.push(saldoAcumuladoPrevisto);
+          });
+
+          // Restante do código para criar o gráfico permanece o mesmo
+          window.cashFlowChart = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: "Fluxo Real",
+                  data: saldoReal,
+                  backgroundColor: "rgba(46, 204, 113, 0.1)",
+                  borderColor: "rgba(46, 204, 113, 1)",
+                  borderWidth: 2,
+                  tension: 0.1,
+                  fill: false,
+                },
+                {
+                  label: "Fluxo Previsto",
+                  data: saldoPrevisto,
+                  backgroundColor: "rgba(241, 196, 15, 0.1)",
+                  borderColor: "rgba(241, 196, 15, 1)",
+                  borderWidth: 2,
+                  borderDash: [5, 5],
+                  tension: 0.1,
+                  fill: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "top",
+                },
+                tooltip: {
+                  callbacks: {
+                    label: function (context) {
+                      return `${context.dataset.label}: R$ ${formatarValor(
+                        context.raw
+                      )}`;
+                    },
+                    title: function (context) {
+                      return `Dia ${context[0].label}`;
+                    },
+                  },
+                },
+                title: {
+                  display: true,
+                  text: "Fluxo de Caixa Diário",
+                  font: {
+                    size: 16,
+                  },
+                },
+              },
+              scales: {
+                y: {
+                  beginAtZero: false,
+                  title: {
+                    display: true,
+                    text: "Valores (R$)",
+                  },
+                  ticks: {
+                    callback: function (value) {
+                      return "R$ " + formatarValor(value);
+                    },
+                  },
+                  grid: {
+                    color: "rgba(0, 0, 0, 0.1)",
+                  },
+                },
+                x: {
+                  title: {
+                    display: true,
+                    text: "Dias do Período",
+                  },
+                  grid: {
+                    color: "rgba(0, 0, 0, 0.1)",
+                  },
+                },
+              },
+              interaction: {
+                intersect: false,
+                mode: "index",
+              },
+              elements: {
+                point: {
+                  radius: 3,
+                  hoverRadius: 5,
+                },
+              },
+            },
+          });
+        }
+      )
+      .catch((error) => {
+        console.error("Erro ao carregar fluxo de caixa:", error);
+        if (loading.parentNode) loading.parentNode.removeChild(loading);
+        canvas.innerHTML =
+          '<div class="text-center text-danger p-4">Erro ao carregar dados do gráfico</div>';
+      });
+  } catch (error) {
+    console.error("Erro ao carregar fluxo de caixa:", error);
+  }
 }
 
 // Receita vs Despesa
@@ -947,11 +1390,48 @@ function loadIncomeExpenseChart(filial = "", dataDe = "", dataAte = "") {
 }
 
 // Composição das Despesas
-function loadExpensePieChart(filial = "", dataDe = "", dataAte = "") {
-  const params = {};
+function loadExpensePieChart(
+  filial = "",
+  dataDe = "",
+  dataAte = "",
+  projeto = ""
+) {
+  // Verifica se há projeto selecionado
+  const projetoSelecionado = projeto && projeto !== "";
+
+  // Adiciona ou remove mensagem de aviso
+  const expensePieCard = document.querySelector(
+    ".card-header i.fa-chart-pie"
+  ).parentNode;
+  if (expensePieCard) {
+    if (projetoSelecionado) {
+      // Adiciona ícone de alerta e mensagem se não existir
+      if (!expensePieCard.querySelector(".projeto-warning")) {
+        const warningSpan = document.createElement("span");
+        warningSpan.className = "projeto-warning text-warning ms-2 ml-2";
+        warningSpan.innerHTML =
+          '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
+        expensePieCard.appendChild(warningSpan);
+      }
+    } else {
+      // Remove a mensagem se existir
+      const warningElement = expensePieCard.querySelector(".projeto-warning");
+      if (warningElement) {
+        warningElement.remove();
+      }
+    }
+  }
+
+  const params = {
+    data_inicial: dataDe,
+    data_final: dataAte,
+    valor_pago: 0,
+    limit: -1,
+    agrup_destino: 0,
+  };
+
   if (filial) params.filial = filial;
-  if (dataDe) params.data_inicial = dataDe;
-  if (dataAte) params.data_final = dataAte;
+  if (projeto) params.projeto = projeto;
 
   const canvas = document.getElementById("expensePieChart");
   const loading = document.createElement("div");
@@ -961,140 +1441,321 @@ function loadExpensePieChart(filial = "", dataDe = "", dataAte = "") {
   canvas.parentNode.insertBefore(loading, canvas);
   canvas.style.display = "none";
 
-  api_get("/contas_movimento/", params)
+  api_get("/contas_pagar/", params)
     .then((response) => {
+      if (!response.data || response.data.length === 0) {
+        throw new Error("Nenhuma conta a pagar encontrada");
+      }
+
+      const centroCustosIds = [
+        ...new Set(
+          response.data.map((item) => item.centro_custo).filter(Boolean)
+        ),
+      ];
+
+      if (centroCustosIds.length === 0) {
+        throw new Error("Nenhum centro de custo encontrado nas contas");
+      }
+
+      return api_get("/plano_financeiro/", {
+        codigo: centroCustosIds.join(","),
+        limit: -1,
+      }).then((planoResponse) => {
+        const planosMap = {};
+        if (planoResponse.data && planoResponse.data.length > 0) {
+          planoResponse.data.forEach((plano) => {
+            planosMap[plano.codigo] = plano;
+          });
+        }
+
+        const grupos = {};
+
+        response.data.forEach((conta) => {
+          if (!conta.centro_custo) return;
+
+          const plano = planosMap[conta.centro_custo];
+          if (!plano) return;
+
+          const grupoKey = plano.cod_contabil
+            ? plano.cod_contabil.substring(0, 9)
+            : "outros";
+
+          if (!grupos[grupoKey]) {
+            let grupoNome = "Outros";
+            const planoGrupo = Object.values(planosMap).find(
+              (p) => p.cod_contabil && p.cod_contabil.startsWith(grupoKey)
+            );
+
+            if (planoGrupo) {
+              grupoNome = planoGrupo.nome || `Grupo ${grupoKey}`;
+            }
+
+            grupos[grupoKey] = {
+              codigo: grupoKey,
+              nome: grupoNome,
+              valor: 0,
+            };
+          }
+
+          grupos[grupoKey].valor += parseFloat(conta.valor || 0);
+        });
+
+        return Object.values(grupos)
+          .filter((item) => item.valor > 0)
+          .sort((a, b) => b.valor - a.valor);
+      });
+    })
+    .then((grupos) => {
       canvas.style.display = "block";
       if (loading.parentNode) loading.parentNode.removeChild(loading);
 
       destroyChart("expensePieChart");
 
+      if (!grupos || grupos.length === 0) {
+        canvas.innerHTML =
+          '<div class="text-center text-muted p-4">Nenhuma despesa agrupada encontrada</div>';
+        return;
+      }
+
       const ctx = canvas.getContext("2d");
-      const contas = response.data || [];
-      const labels = contas.map(
-        (conta) => conta.nome || `Conta ${conta.codigo}`
-      );
-      const saidas = contas.map((conta) =>
-        parseFloat(conta.movimentos?.saidas || 0)
-      );
 
-      // Filtrar apenas contas com despesas > 0
-      const filteredLabels = [];
-      const filteredSaidas = [];
-      labels.forEach((label, index) => {
-        if (saidas[index] > 0) {
-          filteredLabels.push(label);
-          filteredSaidas.push(saidas[index]);
-        }
-      });
+      if (grupos.length <= 8) {
+        // Ordenar por valor (maior para menor)
+        grupos.sort((a, b) => b.valor - a.valor);
 
-      window.expensePieChart = new Chart(ctx, {
-        type: "pie",
-        data: {
-          labels: filteredLabels,
-          datasets: [
-            {
-              data: filteredSaidas,
-              backgroundColor: [
-                "rgba(231, 76, 60, 0.7)",
-                "rgba(155, 89, 182, 0.7)",
-                "rgba(52, 152, 219, 0.7)",
-                "rgba(26, 188, 156, 0.7)",
-                "rgba(241, 196, 15, 0.7)",
-                "rgba(230, 126, 34, 0.7)",
-              ],
-              borderColor: [
-                "rgba(231, 76, 60, 1)",
-                "rgba(155, 89, 182, 1)",
-                "rgba(52, 152, 219, 1)",
-                "rgba(26, 188, 156, 1)",
-                "rgba(241, 196, 15, 1)",
-                "rgba(230, 126, 34, 1)",
-              ],
-              borderWidth: 1,
+        const labels = grupos.map((item) => item.nome);
+        const valores = grupos.map((item) => item.valor);
+        const cores = gerarCoresPersonalizadas(grupos.length);
+
+        const total = valores.reduce((a, b) => a + b, 0);
+        const porcentagens = valores.map(
+          (valor) => ((valor / total) * 100).toFixed(1) + "%"
+        );
+
+        window.expensePieChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Valor (R$)",
+                data: valores,
+                backgroundColor: cores.map((c) => c.fundo),
+                borderColor: cores.map((c) => c.borda),
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.dataset.label || "";
+                    const value = context.raw || 0;
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    return `${label}: R$ ${formatarValor(
+                      value
+                    )} (${percentage}%)`;
+                  },
+                },
+              },
+              title: {
+                display: true,
+                text: "Composição das Despesas por Grupo",
+                font: {
+                  size: 14,
+                },
+              },
+              datalabels: {
+                display: false,
+              },
             },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: "right",
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function (value) {
+                    return "R$ " + formatarValor(value);
+                  },
+                },
+                title: {
+                  display: true,
+                  text: "Valor (R$)",
+                },
+              },
+              y: {
+                ticks: {
+                  autoSkip: false,
+                },
+              },
             },
-            tooltip: {
-              callbacks: {
-                label: function (context) {
-                  const label = context.label || "";
-                  const value = context.raw || 0;
-                  const total = context.dataset.data.reduce(
-                    (acc, data) => acc + data,
-                    0
-                  );
-                  const percentage = Math.round((value / total) * 100);
-                  return `${label}: R$ ${formatarValor(
-                    value
-                  )} (${percentage}%)`;
+            annotation: {
+              annotations: grupos.map((item, index) => ({
+                type: "label",
+                xValue: item.valor,
+                yValue: index,
+                content: [
+                  `R$ ${formatarValor(item.valor)}`,
+                  `${((item.valor / total) * 100).toFixed(1)}%`,
+                ],
+                font: {
+                  size: 11,
+                },
+                backgroundColor: "rgba(255, 255, 255, 0.8)",
+                borderColor: "rgba(0, 0, 0, 0.1)",
+                borderWidth: 1,
+                borderRadius: 4,
+                padding: 4,
+                textAlign: "left",
+                xAdjust: 10,
+              })),
+            },
+          },
+        });
+      } else {
+        const labels = grupos.map((item) => item.nome);
+        const valores = grupos.map((item) => item.valor);
+        const cores = gerarCoresPersonalizadas(grupos.length);
+
+        window.expensePieChart = new Chart(ctx, {
+          type: "pie",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                data: valores,
+                backgroundColor: cores.map((c) => c.fundo),
+                borderColor: cores.map((c) => c.borda),
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: "right",
+                labels: {
+                  font: {
+                    size: 11,
+                  },
+                  padding: 10,
+                  generateLabels: function (chart) {
+                    const data = chart.data;
+                    if (data.labels.length && data.datasets.length) {
+                      return data.labels.map(function (label, i) {
+                        const value = data.datasets[0].data[i];
+                        const total = data.datasets[0].data.reduce(
+                          (a, b) => a + b,
+                          0
+                        );
+                        const percentage = Math.round((value / total) * 100);
+
+                        return {
+                          text: `${label}: R$ ${formatarValor(
+                            value
+                          )} (${percentage}%)`,
+                          fillStyle: data.datasets[0].backgroundColor[i],
+                          hidden: false,
+                          index: i,
+                        };
+                      });
+                    }
+                    return [];
+                  },
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.label || "";
+                    const value = context.raw || 0;
+                    const total = context.dataset.data.reduce(
+                      (acc, data) => acc + data,
+                      0
+                    );
+                    const percentage = Math.round((value / total) * 100);
+                    return `${label}: R$ ${formatarValor(
+                      value
+                    )} (${percentage}%)`;
+                  },
+                },
+              },
+              title: {
+                display: false,
+                text: "Composição das Despesas por Grupo",
+                font: {
+                  size: 14,
                 },
               },
             },
           },
-        },
-      });
+        });
+      }
     })
     .catch((error) => {
       console.error("Erro ao carregar composição das despesas:", error);
       if (loading.parentNode) loading.parentNode.removeChild(loading);
       canvas.innerHTML =
-        '<div class="text-center text-danger p-4">Erro ao carregar dados do gráfico</div>';
+        '<div class="text-center text-danger p-4">' +
+        (error.message === "Nenhuma conta a pagar encontrada" ||
+        error.message === "Nenhum centro de custo encontrado nas contas"
+          ? error.message
+          : "Erro ao carregar dados do gráfico") +
+        "</div>";
     });
 }
 
-$(document).ready(function () {
-  updateDatesFromMonthYear();
-  // Carregar dados iniciais com filtros vazios
-  const initialFilial = $("#filial").val();
-  const initialDataDe = $("#data-de").val();
-  const initialDataAte = $("#data-ate").val();
-  const initialProjeto = $("#projeto").val();
+function gerarCoresPersonalizadas(quantidade) {
+  const coresBase = [
+    { fundo: "rgba(231, 76, 60, 0.7)", borda: "rgba(231, 76, 60, 1)" },
+    { fundo: "rgba(155, 89, 182, 0.7)", borda: "rgba(155, 89, 182, 1)" },
+    { fundo: "rgba(52, 152, 219, 0.7)", borda: "rgba(52, 152, 219, 1)" },
+    { fundo: "rgba(26, 188, 156, 0.7)", borda: "rgba(26, 188, 156, 1)" },
+    { fundo: "rgba(241, 196, 15, 0.7)", borda: "rgba(241, 196, 15, 1)" },
+    { fundo: "rgba(230, 126, 34, 0.7)", borda: "rgba(230, 126, 34, 1)" },
+  ];
 
-  loadCardsData(initialFilial, initialDataDe, initialDataAte);
-  loadContasBancarias(initialFilial, initialDataDe, initialDataAte);
-  loadContasReceber(
-    initialFilial,
-    initialDataDe,
-    initialDataAte,
-    initialProjeto
-  );
-  loadContasPagar(initialFilial, initialDataDe, initialDataAte, initialProjeto);
-  loadRealCashFlowChart(initialFilial, initialDataDe, initialDataAte);
-  loadProjectedCashFlowChart(initialFilial, initialDataDe, initialDataAte);
-  loadIncomeExpenseChart(initialFilial, initialDataDe, initialDataAte);
-  loadExpensePieChart(initialFilial, initialDataDe, initialDataAte);
+  const cores = [];
+  for (let i = 0; i < quantidade; i++) {
+    if (i < coresBase.length) {
+      cores.push(coresBase[i]);
+    } else {
+      // Gerar cores aleatórias para itens extras
+      const hue = Math.floor(Math.random() * 360);
+      cores.push({
+        fundo: `hsla(${hue}, 70%, 60%, 0.7)`,
+        borda: `hsl(${hue}, 70%, 50%)`,
+      });
+    }
+  }
+  return cores;
+}
 
-  GetEmpresa();
-  GetProjeto();
-});
+// Função auxiliar para formatar data (DD/MM)
+function formatarData(dataString) {
+  if (!dataString) return "--/--";
+  const [ano, mes, dia] = dataString.split("-");
+  return `${dia}/${mes}`;
+}
 
-$("#filial, #data-de, #data-ate, #projeto").change(function () {
-  const filial = $("#filial").val();
-  const dataDe = $("#data-de").val();
-  const dataAte = $("#data-ate").val();
-  const projeto = $("#projeto").val();
-
-  console.log(projeto);
-
-  loadCardsData(filial, dataDe, dataAte);
-  loadContasBancarias(filial, dataDe, dataAte, projeto);
-  loadContasReceber(filial, dataDe, dataAte, projeto);
-  loadContasPagar(filial, dataDe, dataAte, projeto);
-  loadRealCashFlowChart(filial, dataDe, dataAte);
-  loadProjectedCashFlowChart(filial, dataDe, dataAte);
-  loadIncomeExpenseChart(filial, dataDe, dataAte);
-  loadExpensePieChart(filial, dataDe, dataAte);
-});
-
-function getLastDayOfMonth(year, month) {
-  return new Date(year, month, 0).getDate();
+function destroyChart(chartVarName) {
+  if (
+    window[chartVarName] &&
+    typeof window[chartVarName].destroy === "function"
+  ) {
+    window[chartVarName].destroy();
+  }
+  window[chartVarName] = null;
 }
 
 function formatDate(date) {
@@ -1109,6 +1770,7 @@ function formatDate(date) {
   return [year, month, day].join("-");
 }
 
+// Função para atualizar datas de e até ao alterar o mês por Período
 function updateDatesFromMonthYear() {
   const month = $("#mes").val();
   const year = $("#ano").val();
@@ -1135,6 +1797,109 @@ function updateDatesFromMonthYear() {
     }
   }
 }
+
+function loadInitialData() {
+  const initialFilial = $("#filial").val();
+  const initialDataDe = $("#data-de").val();
+  const initialDataAte = $("#data-ate").val();
+  const initialProjeto = $("#projeto").val();
+
+  loadCardsData(initialFilial, initialDataDe, initialDataAte);
+  loadContasBancarias(initialFilial, initialDataDe, initialDataAte);
+
+  Promise.all([
+    loadContasReceber(
+      initialFilial,
+      initialDataDe,
+      initialDataAte,
+      initialProjeto
+    ),
+    loadContasPagar(
+      initialFilial,
+      initialDataDe,
+      initialDataAte,
+      initialProjeto
+    ),
+    loadChequePagar(
+      initialFilial,
+      initialDataDe,
+      initialDataAte,
+      initialProjeto
+    ),
+    loadChequeReceber(
+      initialFilial,
+      initialDataDe,
+      initialDataAte,
+      initialProjeto
+    ),
+    loadCartaoReceber(initialFilial, initialDataDe, initialDataAte, initialProjeto),
+  ]).then(() => {
+    loadCashFlowChart(initialFilial, initialDataDe, initialDataAte);
+    loadIncomeExpenseChart(initialFilial, initialDataDe, initialDataAte);
+    loadExpensePieChart(
+      initialFilial,
+      initialDataDe,
+      initialDataAte,
+      initialProjeto
+    );
+  });
+}
+
+$(document).ready(function () {
+  const today = new Date();
+  const firstDay = formatDate(
+    new Date(today.getFullYear(), today.getMonth(), 1)
+  );
+  const lastDay = formatDate(
+    new Date(today.getFullYear(), today.getMonth() + 1, 0)
+  );
+
+  $("#data-de").val(firstDay);
+  $("#data-ate").val(lastDay);
+
+  updateDatesFromMonthYear();
+
+  loadInitialData();
+
+  GetEmpresa();
+  GetProjeto();
+});
+
+$("#filial, #data-de, #data-ate, #projeto").change(function () {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  const projeto = $("#projeto").val();
+
+  loadCardsData(filial, dataDe, dataAte);
+  loadContasBancarias(filial, dataDe, dataAte, projeto);
+  loadContasReceber(filial, dataDe, dataAte, projeto);
+  loadContasPagar(filial, dataDe, dataAte, projeto);
+  if ($("#chequesPagarTab").hasClass("active")) {
+    loadChequePagar(filial, dataDe, dataAte, projeto);
+  } else {
+    loadChequeReceber(filial, dataDe, dataAte, projeto);
+  }
+  loadCartaoReceber(filial, dataDe, dataAte, projeto);
+  loadCashFlowChart(filial, dataDe, dataAte);
+  loadIncomeExpenseChart(filial, dataDe, dataAte);
+  loadExpensePieChart(filial, dataDe, dataAte, projeto);
+});
+
+$('a[data-bs-toggle="tab"]').on("shown.bs.tab", function (e) {
+    const target = $(e.target).attr("href");
+    
+    const filial = $("#filial").val();
+    const dataDe = $("#data-de").val();
+    const dataAte = $("#data-ate").val();
+    const projeto = $("#projeto").val();
+
+    if (target === "#chequesPagarTab") {
+        loadChequePagar(filial, dataDe, dataAte, projeto);
+    } else if (target === "#chequesReceberTab") {
+        loadChequeReceber(filial, dataDe, dataAte, projeto);
+    }
+});
 
 $("#mes, #ano").change(updateDatesFromMonthYear);
 
