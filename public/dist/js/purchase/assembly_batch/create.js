@@ -1,6 +1,58 @@
 import { api_post } from "../../helpers/api/post.js";
 import { api_get } from "../../helpers/api/get.js";
 import { datatable_sector as dt_setEstoque } from "../sectors/utils/datatable.js";
+import { datatable as dtFilial } from "../../param/companies/utils/datatable.js";
+
+async function GetEmpresaId() {
+  let filial_id = $("#filial_id").val();
+  $("#filial_spin").show();
+
+  if (!filial_id) {
+    await api_get("/empresa/", { situacao: 'A' }).then((response) => {
+      filial_id = response.data[0].codigo;
+    });
+  }
+  api_get("/empresa/" + filial_id, { situacao: 'A' }).then((response) => {
+    GetEmpresaIdData(response);
+  });
+}
+
+function GetEmpresaIdData(response) {
+  $("#filial_spin").hide();
+
+  if (response != null) {
+    $("#filial_id").val(response.codigo);
+    $("#filial").text(response.codigo + " / " + response.razao_social);
+    $("#empresa_p").text("");
+
+    $(".parametro_campo").hide();
+    response.parametro_campos.map((r) => {
+      if (r.ativo == "S") {
+        $("#campo_" + r.campo).show();
+      }
+    });
+  } else {
+    $("#filial_id").val("");
+    $("#filial").text("");
+    $("#empresa_p").text("Empresa não encontrada");
+  }
+}
+
+function getEmpresa() {
+  $("#modal-empresa").modal("show");
+
+  $("#datatable-empresa").DataTable().destroy();
+  dtFilial(true, "#datatable-empresa");
+
+  $("#datatable-empresa tbody").on("click", "tr", function () {
+    $("#filial_id").val(this.childNodes[0].innerText);
+    $("#filial").text(
+      this.childNodes[0].innerText + " / " + this.childNodes[1].innerText
+    );
+    $("#modal-empresa").modal("hide");
+  });
+}
+
 
 // Variável para controlar a DataTable de produtos
 let dtProdutos = null;
@@ -28,6 +80,7 @@ function GetSetorEstoqueId() {
 }
 
 function getEstoque() {
+  console.log('teste');
   const modal = $("#modal-setEstoque");
   
   // Configuração do modal
@@ -507,6 +560,16 @@ function removerColaborador(index) {
 $(document).ready(function () {
   $('#data_abertura').val(getDataAtualFormatada());
   $('#hora_abertura').val(getHoraAtualFormatada());
+
+  $("#filial_id").on("blur", () => {
+    GetEmpresaId();
+  });
+  
+  $("#filial_btn").on("click", () => {
+    getEmpresa();
+  });
+
+  GetEmpresaId();
 
   $("#setor_id").on("blur", () => {
     GetSetorEstoqueId();
