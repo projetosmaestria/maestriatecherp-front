@@ -226,15 +226,74 @@
             display: flex !important;
             justify-content: center !important;
         }
+
         .swal2-confirm {
             background-color: #758da6 !important;
             border: 2px solid #758da6 !important;
         }
+
         .swal2-confirm:hover {
             transform: translateY(-2px);
             color: #375265 !important;
             border: 2px solid #375265 !important;
             background-color: #F9F9F9 !important;
+        }
+
+        /* Estilos para o footer responsivo */
+        .footer-fixed {
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 10px 0;
+        }
+
+        .footer .btn-group {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer .btn-icon {
+            width: 60px;
+            height: 40px;
+            margin: 5px;
+            font-size: 16px;
+        }
+
+        /* Estilos para o botão flutuante responsivo */
+        .suporte-float {
+
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+
+        }
+
+        /* Ajustes para telas muito pequenas */
+        @media (max-width: 575.98px) {
+            .footer .btn-icon {
+                width: 50px;
+                height: 35px;
+                font-size: 14px;
+                margin: 3px;
+            }
+
+            .suporte-float {
+                width: 45px;
+                height: 45px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+
+        /* Ajustes para tablets */
+        @media (min-width: 576px) and (max-width: 991.98px) {
+            .footer .btn-icon {
+                width: 70px;
+                height: 45px;
+                font-size: 18px;
+            }
         }
     </style>
 </head>
@@ -317,8 +376,8 @@
                 </div>
             </div>
             <div class="footer footer-fixed">
-                <div class="row justify-content-center">
-                    <div class="col-auto">
+                <div class="container-fluid">
+                    <div class="d-flex justify-content-center">
                         <div class="btn-group" role="group">
                             <a href="https://bi.xkeysti.com.br" target="_blank" class="btn btn-icon btn-light mx-1 rounded" title="BI XKEY">
                                 <i class="fas fa-chart-line"></i>
@@ -403,6 +462,20 @@
     <script type="module" src="/dist/js/pages/modulos.js"></script>
 
     <script>
+        function adjustMobileElements() {
+            if (window.innerWidth < 576) {
+                // Ajustes para telas muito pequenas
+                document.querySelector('.suporte-float i').style.fontSize = '20px !important';
+            } else {
+                // Restaurar valores padrão para telas maiores
+                document.querySelector('.suporte-float i').style.fontSize = '25px !important';
+            }
+        }
+
+        // Executar ao carregar e ao redimensionar
+        document.addEventListener("DOMContentLoaded", adjustMobileElements);
+        window.addEventListener("resize", adjustMobileElements);
+
         document.addEventListener("DOMContentLoaded", function() {
             const supportButton = document.getElementById("supportButton");
             const supportBubble = document.getElementById("supportBubble");
