@@ -2,6 +2,67 @@
 
 <?= $this->section('content') ?>
 
+<style>
+    .nao-transmitida {
+        background-color: inherit;
+        /* Sem cor */
+    }
+
+    .transmitida {
+        background-color: #A7F0F7;
+        /* Azul Ciano */
+    }
+
+    .rejeitada {
+        background-color: #D3D3D3;
+        /* Cinza */
+    }
+
+    .pendente {
+        background-color: #FFFFCC;
+        /* Amarelo */
+    }
+
+    .autorizada {
+        background-color: #C8E6C9;
+        /* Verde */
+    }
+
+    .denegada {
+        background-color: #9E6D79;
+        /* Vinho */
+    }
+
+    .cancelada {
+        background-color: #FFCDD2;
+        /* Vermelha */
+    }
+
+    .legenda-status {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        margin: 0 15px;
+    }
+
+    .legenda-item {
+        display: flex;
+        align-items: center;
+        margin-right: 10px;
+        font-size: 12px;
+    }
+
+    .legenda-cor {
+        width: 15px;
+        height: 15px;
+        border-radius: 3px;
+        margin-right: 5px;
+        border: 1px solid #ddd;
+    }
+</style>
+
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">
@@ -45,6 +106,39 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- Legenda dos Status -->
+                                <div class="legenda-status">
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style=" background-color: inherit;"></span>
+                                        <span>Não Transmitida</span>
+                                    </div>
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style="background-color: #A7F0F7;"></span>
+                                        <span>Transmitida Aguardando Receita</span>
+                                    </div>
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style="background-color: #D3D3D3;"></span>
+                                        <span>Rejeitada</span>
+                                    </div>
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style="background-color: #FFFFCC;"></span>
+                                        <span>Pendente</span>
+                                    </div>
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style="background-color: #C8E6C9;"></span>
+                                        <span>Autorizada</span>
+                                    </div>
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style="background-color: #9E6D79;"></span>
+                                        <span>Denegada</span>
+                                    </div>
+                                    <div class="legenda-item">
+                                        <span class="legenda-cor" style="background-color: #FFCDD2;"></span>
+                                        <span>Cancelada</span>
+                                    </div>
+                                </div>
+
                                 <div class="d-flex align-items-center buttons-grade">
                                     <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
                                         <i class="fas fa-filter"></i> Filtro (F8)
@@ -53,6 +147,7 @@
                             </div>
                         </div>
                     </div>
+
                     <!-- /.card-header -->
                     <div class="card-body">
                         <div class="datatable-container" id="datatable-list-faturamentos"></div>
@@ -67,7 +162,7 @@
 
 <!-- Modal-->
 <div class="modal fade" id="modalFiltroList" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document" style="max-width: 800px;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">Filtro</h5>
@@ -75,28 +170,73 @@
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
-            <div class="modal-body" style="height: 300px;">
+            <div class="modal-body" style="min-height: 400px; padding: 20px;">
                 <div class="row">
                     <div class="col-xl-12">
                         <div class="kt-section kt-section--first">
                             <div class="kt-section__body">
                                 <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
-                                        <label class="col-form-label">Buscar</label>
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label">Filial</label>
                                         <div class="">
-                                            <input type="text" class="form-control" name="qtxt" value="">
+                                            <select name="filial" class="form-control">
+                                                <option value="">Todas</option>
+                                                    <option value=""></option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label">Série</label>
+                                        <div class="">
+                                            <select name="serie" class="form-control">
+                                                <option value="">Todas</option>
+                                                    <option value=""></option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="form-group validated col-sm-12 col-lg-6">
-                                        <label class="col-form-label">Status</label>
+                                        <label class="col-form-label">Cliente/Fornecedor</label>
                                         <div class="">
-                                            <select name="status" class="form-control">
+                                            <input type="text" class="form-control" name="cli_for" value="" placeholder="Código ou nome">
+                                        </div>
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label">Situação da Nota</label>
+                                        <div class="">
+                                            <select name="situacao_nfe" class="form-control">
                                                 <option value="">Todas</option>
-                                                <option value="1" selected>Ativo</option>
-                                                <option value="0">Inativo</option>
+                                                <option value="N">Não Transmitida</option>
+                                                <option value="T">Transmitida</option>
+                                                <option value="R">Rejeitada</option>
+                                                <option value="P">Pendente</option>
+                                                <option value="A">Autorizada</option>
+                                                <option value="D">Denegada</option>
+                                                <option value="C">Cancelada</option>
                                             </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label">Data de</label>
+                                        <div class="">
+                                            <input type="date" class="form-control" name="data_inicial" value="">
+                                        </div>
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label">Data até</label>
+                                        <div class="">
+                                            <input type="date" class="form-control" name="data_final" value="">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group validated col-sm-12 col-lg-12">
+                                        <label class="col-form-label">Buscar</label>
+                                        <div class="">
+                                            <input type="text" class="form-control" name="qtxt" value="" placeholder="Busca geral">
                                         </div>
                                     </div>
                                 </div>

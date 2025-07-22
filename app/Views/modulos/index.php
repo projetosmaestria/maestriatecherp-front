@@ -300,6 +300,7 @@
 
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
     <div class="d-flex flex-column flex-lg-row flex-column-fluid page login-2">
+        <!-- Menu lateral -->
         <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex">
             <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center">
                 <ul class="nav flex-column text-center">
@@ -328,6 +329,7 @@
                 </ul>
             </div>
         </div>
+        <!-- Módulos -->
         <div class="content order-1 order-lg-2 d-flex flex-column w-100 pb-10 px-15 pt-15 my-10" id="kt_wrapper">
             <a href="#" class="mt-20 mt-lg-0">
                 <img src="/imgs/xkey-01.png" class="max-h-130px" alt="" />
@@ -399,9 +401,11 @@
                 </div>
             </div>
         </div>
+        <!-- Botão flutuante -->
         <div class="suporte-float" data-toggle="modal" data-target="#supportModal">
             <i class="fas fa-headset text-primary" style="font-size: 25px !important; color: #f9f9f9 !important;"></i>
         </div>
+        <!-- Modal Suporte -->
         <div class="modal fade support-modal" id="supportModal" tabindex="-1" role="dialog" aria-labelledby="supportModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">

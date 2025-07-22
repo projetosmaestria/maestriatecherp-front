@@ -171,21 +171,61 @@ function get_params_list() {
                   if(data.order[0].column == 10)
                         column_to_order = "total_nf";
                   
+                  var filial = $('select[name="filial"]').val();
+                  var serie = $('select[name="serie"]').val();
+                  var cli_for = $('input[name="cli_for"]').val();
+                  var situacao_nfe = $('select[name="situacao_nfe"]').val();
+                  var data_inicial = $('input[name="data_inicial"]').val();
+                  var data_final = $('input[name="data_final"]').val();
+                  var qtxt = $('input[name="qtxt"]').val();
+                  
                   var params_get = { 
-                        offset: data.start, 
-                        limit: data.length, 
-                        ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : $("input[name=qtxt]").val(),
-                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
-                        data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
+                  offset: data.start, 
+                  limit: data.length, 
+                  ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                  texto: qtxt || data.search.value,
+                  filial: filial,
+                  serie: serie,
+                  cli_for: cli_for,
+                  situacao_nfe: situacao_nfe,
+                  data_inicial: data_inicial,
+                  data_final: data_final
                   };
+
 
                   api_get('/faturamentos/', params_get).then(response => {
                         console.log(response);
                         const objs = [];
-                        
+
                         $.each(response.data, function (index, value) {
                               let obj = [];
+
+                               let rowClass = '';
+                        
+                              switch(value.situacao_nfe) {
+                                    case 'N':
+                                    rowClass = 'nao-transmitida';
+                                    break;
+                                    case 'T':
+                                    rowClass = 'transmitida';
+                                    break;
+                                    case 'R':
+                                    rowClass = 'rejeitada';
+                                    break;
+                                    case 'P':
+                                    rowClass = 'pendente';
+                                    break;
+                                    case 'A':
+                                    rowClass = 'autorizada';
+                                    break;
+                                    case 'D':
+                                    rowClass = 'denegada';
+                                    break;
+                                    case 'C':
+                                    rowClass = 'cancelada';
+                                    break;
+                              }
+
                               obj.push(value.codigo);
                               obj.push(value.filial);
                               obj.push(value.serie.nome);
@@ -220,8 +260,9 @@ function get_params_list() {
 
                               btn += '</div>'+
                                     '</div>';
+                              
+                              obj.DT_RowClass = rowClass;
                               obj.push(btn);
-                              objs.push(obj);
                         });
                         var json_data = {
                               "draw"            : data.draw,  

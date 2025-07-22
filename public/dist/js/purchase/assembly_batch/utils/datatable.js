@@ -1,4 +1,5 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { api_put } from "../../../helpers/api/put.js";
 
 function get_params_modal() {
       var params = {
@@ -177,14 +178,15 @@ function get_params_list() {
                               obj.push(value.hora_fechamento);
                               obj.push((value.situacao == "A") ? "Aberto" : "Fechado"); 
                               obj.push(value.usuario.nome);
-                              obj.push(value.origem);                 
+                              obj.push(value.setor_estoque.nome);                 
                               obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/purchase/departaments/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                                  '<a href="'+base_url+'/purchase/assembly_batch/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/purchase/departaments/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/purchase/assembly_batch/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" style="cursor: pointer;" onclick="FinalizarLote.call(this)">Finalizar Lote</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);
@@ -280,5 +282,50 @@ function datatable(is_modal = false) {
 
       return $("#datatable").DataTable(params);
 };
+
+async function FinalizarLote() {
+
+    const row = $(this).closest('tr');
+    const codigoLote = row.find('td:eq(1)').text();
+    
+    // Obter data e hora atual
+    const now = new Date();
+    const dataFechamento = now.toISOString().split('T')[0];
+    const horaFechamento = now.toTimeString().split(' ')[0];
+    
+    const dadosAtualizacao = {
+        data_fechamento: dataFechamento,
+        hora_fechamento: horaFechamento,
+        situacao: 'F'
+    };
+    
+    try {
+        const response = await api_put(`/lote_montagem/${codigoLote}`, JSON.stringify(dadosAtualizacao));
+        console.log(response);
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Sucesso',
+            text: 'Lote finalizado com sucesso!',
+            timer: 2000,
+            showConfirmButton: false
+        });
+
+        $('#datatable').DataTable().ajax.reload();
+        
+    } catch (error) {
+        console.error('Erro ao finalizar lote:', error);
+        
+        Swal.fire({
+            icon: 'error',
+            title: 'Erro',
+            text: 'Ocorreu um erro ao finalizar o lote. Por favor, tente novamente.',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }
+}
+
+window.FinalizarLote = FinalizarLote;
 
 export { datatable_html, datatable };

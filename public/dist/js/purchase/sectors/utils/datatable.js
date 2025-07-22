@@ -13,6 +13,7 @@ function get_params_modal(id) {
             "searching": true,
             "processing": true,
             "serverSide": true,
+            "order": [[0, 'asc']],
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
@@ -34,9 +35,9 @@ function get_params_modal(id) {
                   if(data.order[0].column == 3)
                         column_to_order = "nome";
                   if(data.order[0].column == 4)
-                        column_to_order = "ativo";
-                  if(data.order[0].column == 5)
                         column_to_order = "data_cadastro";
+                  if(data.order[0].column == 5)
+                        column_to_order = "ativo";                  
 
                   var params_get = { 
                         offset: data.start, 
@@ -54,8 +55,8 @@ function get_params_modal(id) {
                               obj.push(value.codigo);
                               obj.push((value.filial) ? value.filial.nome_reduz : '');
                               obj.push(value.nome);
-                              obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                              obj.push((value.ativo == "S") ? "Sim" : "Não");
                               objs.push(obj);
                         });
                         var json_data = {
@@ -85,6 +86,7 @@ function get_params_list() {
             "searching": true,
             "processing": true,
             "serverSide": true,
+            "order": [[0, 'asc']],
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0, 'checkboxes': {'selectRow': true}, 'orderable': false },
                   { "responsivePriority": 2, "targets": 1 },
@@ -129,9 +131,9 @@ function get_params_list() {
                   if(data.order[0].column == 3)
                         column_to_order = "nome";
                   if(data.order[0].column == 4)
-                        column_to_order = "ativo";
-                  if(data.order[0].column == 5)
                         column_to_order = "data_cadastro";
+                  if(data.order[0].column == 5)
+                        column_to_order = "ativo";
 
                   var params_get = { 
                         offset: data.start, 
@@ -153,8 +155,8 @@ function get_params_list() {
                               obj.push(value.codigo);
                               obj.push((value.filial) ? value.filial.nome_fantasia : '');
                               obj.push(value.nome);
-                              obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                              obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/purchase/sectors/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                                   '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
@@ -188,8 +190,8 @@ function get_html_list() {
                         '<th>Cód.</th>'+
                         '<th>Filial</th>'+
                         '<th>Descrição</th>'+
-                        '<th>Ativo</th>'+
                         '<th>Data Cadastro</th>'+
+                        '<th>Ativo</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
@@ -214,8 +216,8 @@ function get_html_modal() {
                         '<th>Cód.</th>'+
                         '<th>Filial</th>'+
                         '<th>Descrição</th>'+
-                        '<th>Ativo</th>'+
                         '<th>Data Cadastro</th>'+
+                        '<th>Ativo</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+

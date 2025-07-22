@@ -13,6 +13,7 @@ function get_params_modal(id) {
             "searching": true,
             "processing": true,
             "serverSide": true,
+            "order": [[0, 'asc']],
             "columnDefs": [
                   { "responsivePriority": 1, "targets": 0 },
                   { "responsivePriority": 2, "targets": 1 },
@@ -86,6 +87,7 @@ function get_params_list() {
             "language": {
                   "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
             },
+            "order": [[0, 'asc']],
             "searching": true,
             "processing": true,
             "serverSide": true,

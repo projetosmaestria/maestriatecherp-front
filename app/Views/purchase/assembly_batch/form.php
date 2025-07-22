@@ -41,32 +41,7 @@
                     </div>
                   </div>
                   <div class="col-sm-6">
-                    <div class="form-group has-error">
-                      <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
-                      <div class="row">
-                        <div class="col-sm-2" hidden>
-                          <div class="input-group">
-                            <input type="text" id="filial_id" class="form-control" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>" required>
-                            <div id="filial_spin" class="input-group-append" style="display:none">
-                              <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-sm-12">
-                          <div class="input-group">
-                            <!-- <input type="search" class="form-control" id="filial" name="filial" placeholder="Busque uma empresa" value="<?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?>" required> -->
-                            <span class="form-control span_input" id="filial"><?= (isset($venda->filial)) ? $venda->filial->razao_social : '' ?></span>
-                            <div class="input-group-append">
-                              <button type="button" id="filial_btn" class="btn btn-default">
-                                <i class="fa fa-search"></i>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <p id="empresa_p" class="text-danger"></p>
-                      <div class="invalid-feedback">Por favor preencha o campo!</div>
-                    </div>
+                    &nbsp;
                   </div>
                   <div class="col-sm-2">
                     <div class="form-group has-error">
@@ -82,7 +57,7 @@
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-sm-4">
+                  <div class="col-sm-6">
                     <div class="form-group has-error">
                       <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
                       <div class="row">
@@ -96,7 +71,7 @@
                         </div>
                         <div class="col-sm-8">
                           <div class="input-group">
-                            <span class="form-control span_input" id="setor"><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
+                            <span class="form-control span_input" id="setor" readonly><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
                             <div class="input-group-append">
                               <button type="button" id="setor_btn" class="btn btn-default">
                                 <i class="fa fa-search"></i>
@@ -107,6 +82,16 @@
                       </div>
                       <p id="setor_p" class="text-danger"></p>
                       <div class="invalid-feedback">Por favor preencha o campo!</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    &nbsp;
+                  </div>
+                  <div class="col-sm-3" hidden>
+                    <div class="form-group has-error">
+                      <label for="usuario">Usuário</label>
+                      <input type="text" class="form-control" name="usuario_id" id="usuario_id" value="<?= @session()->get('user_data')['id'] ?>" hidden>
+                      <input type="text" class="form-control" id="usuario" name="usuario" value="<?= @session()->get('user_data')['nome'] ?>" readonly>
                     </div>
                   </div>
                 </div>
@@ -242,6 +227,9 @@
               <?php if ($method == "create" || $method == "edit"): ?>
                 <button type="submit" class="btn btn-primary btnSave">Salvar</button>
               <?php endif ?>
+              <?php if ($method == "create" || $method == "edit"): ?>
+                <button type="submit" class="btn btn-success btnSave" id="finalizarLM">Salvar e Finalizar</button>
+              <?php endif ?>
               <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
             </div>
             <?php if ($method == "create" || $method == "edit"): ?>
@@ -258,37 +246,6 @@
 </div>
 <!-- /.container -->
 
-<!-- Empresas -->
-<div class="modal fade" id="modal-empresa" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Empresas</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <table id="datatable-empresa" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Razão social</th>
-                            <th>Nome fantasía</th>
-                            <th>CPF/CNPJ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- Setor de estoque -->
 <div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="modalSetorEstoqueLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl" role="document">
@@ -302,13 +259,26 @@
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
+      <input type="hidden" id="filial_id" name="filial_id" value="">
       <div class="modal-body">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="empresa_select">Empresa</label>
+              <select class="form-control" id="empresa_select">
+                <option value="">Carregando empresas...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
         <table id="datatable-sector" class="table table-striped" style="width:100%;">
           <thead>
             <tr>
               <th>Código</th>
-              <th>Nome</th>
               <th>Filial</th>
+              <th>Nome</th>
+              <th>Data de Cadastro</th>
               <th>Ativo</th>
             </tr>
           </thead>
