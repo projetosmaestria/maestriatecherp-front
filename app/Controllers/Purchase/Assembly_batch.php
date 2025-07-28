@@ -58,10 +58,13 @@ class Assembly_batch extends BaseController
 
     public function create() {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/purchase/assembly_batch/create.js';
+            $this->scripts_m[] = '/dist/js/purchase/assembly_batch/create.js';
+
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
+        
         return view('purchase/assembly_batch/form', $this->context);
+
     }
 
     public function edit($id) {

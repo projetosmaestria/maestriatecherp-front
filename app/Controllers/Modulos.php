@@ -15,7 +15,7 @@ class Modulos extends BaseController
             }
             //COMPRA
             elseif($id == 2) {
-                return redirect()->to('/purchase/departaments');
+                return redirect()->to('/purchase/dashboard');
             }
             //FINANCEIRO
             elseif($id == 3) {

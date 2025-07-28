@@ -1,6 +1,73 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+
+<style>
+  /* Adicione no seu arquivo CSS ou em uma tag style no cabeçalho */
+  @media (max-width: 767px) {
+    .card-columns {
+      column-count: 1;
+    }
+    
+    .card {
+      margin-bottom: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .card-header {
+      padding: 10px 15px;
+    }
+    
+    .card-body {
+      padding: 15px;
+    }
+    
+    .card-footer {
+      padding: 10px 15px;
+      background-color: #f8f9fa;
+    }
+    
+    .card-title {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+    }
+    .global-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: white;
+    }
+    
+    .global-overlay .spinner {
+      width: 3rem;
+      height: 3rem;
+    }
+    
+    .global-overlay .message {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+  }
+</style>
+
+<input type="hidden" name="isFinalizar" id="isFinalizar" value="0">
 <div class="content-header">
   <div class="container-fluid">
     <div class="row mb-2">
@@ -147,23 +214,31 @@
 
                                 <div class="row mt-3">
                                   <div class="col-12">
-                                    <table id="tabela_produtos" class="table table-bordered table-striped">
-                                      <thead>
-                                        <tr>
-                                          <th>Código</th>
-                                          <th>Identificação 1</th>
-                                          <th>Cód. Barras</th>
-                                          <th>Descrição</th>
-                                          <th>Quantidade</th>
-                                          <th>Ações</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        <!-- Carregamento de produtos -->
-                                      </tbody>
-                                    </table>
+                                    <div class="d-none d-md-block">
+                                      <!-- Tabela para desktop -->
+                                      <table id="tabela_produtos" class="table table-bordered table-striped">
+                                        <thead>
+                                          <tr>
+                                            <th>Código</th>
+                                            <th>Identificação 1</th>
+                                            <th>Cód. Barras</th>
+                                            <th>Descrição</th>
+                                            <th>Quantidade</th>
+                                            <th>Ações</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody><!-- Carregamento de produtos --></tbody>
+                                      </table>
+                                    </div>
+                                    <div class="d-md-none">
+                                      <!-- Cards para mobile -->
+                                      <div id="mobile_produtos_container" class="card-columns">
+                                        <!-- Produtos serão adicionados aqui -->
+                                      </div>
+                                    </div>
                                   </div>
                                 </div>
+
                               </div>
                             </div>
                           </div>
@@ -198,21 +273,29 @@
 
                                 <div class="row mt-3">
                                   <div class="col-12">
-                                    <table id="tabela_colaboradores" class="table table-bordered table-striped">
-                                      <thead>
-                                        <tr>
-                                          <th>Código</th>
-                                          <th>Nome</th>
-                                          <th>Função</th>
-                                          <th>Ações</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        <!-- Carregamento de colaboradores -->
-                                      </tbody>
-                                    </table>
+                                    <div class="d-none d-md-block">
+                                      <!-- Tabela para desktop -->
+                                      <table id="tabela_colaboradores" class="table table-bordered table-striped">
+                                        <thead>
+                                          <tr>
+                                            <th>Código</th>
+                                            <th>Nome</th>
+                                            <th>Função</th>
+                                            <th>Ações</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody><!-- Carregamento de colaboradores --></tbody>
+                                      </table>
+                                    </div>
+                                    <div class="d-md-none">
+                                      <!-- Cards para mobile -->
+                                      <div id="mobile_colaboradores_container" class="card-columns">
+                                        <!-- Colaboradores serão adicionados aqui -->
+                                      </div>
+                                    </div>
                                   </div>
                                 </div>
+
                               </div>
                             </div>
                           </div>
@@ -271,7 +354,7 @@
             </div>
           </div>
         </div>
-        
+
         <table id="datatable-sector" class="table table-striped" style="width:100%;">
           <thead>
             <tr>
@@ -356,6 +439,57 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- Modal para edição da composição -->
+<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="overlay d-none">
+        <i class="fas fa-3x fa-sync fa-spin"></i>
+      </div>
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalEdicaoComposicaoLabel">Editar Composição do Produto</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          Editando composição do produto: <strong id="produto-atual-nome"></strong>
+        </div>
+        <div class="table-responsive">
+          <table id="tabela-composicao" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Quantidade Original</th>
+                <th>Nova Quantidade</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-editar-outro-produto">
+          <i class="fas fa-exchange-alt"></i> Editar Outro Produto
+        </button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirmar-composicao">
+          <i class="fas fa-check"></i> Confirmar e Finalizar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="globalOverlay" class="global-overlay" style="display: none;">
+  <div class="spinner-border text-light spinner" role="status">
+    <span class="sr-only">Carregando...</span>
+  </div>
+  <div class="message">Processando, por favor aguarde...</div>
 </div>
 
 <?= $this->endSection() ?>

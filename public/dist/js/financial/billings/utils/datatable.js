@@ -170,6 +170,8 @@ function get_params_list() {
                         column_to_order = "desc_serv";
                   if(data.order[0].column == 10)
                         column_to_order = "total_nf";
+                  if(data.order[0].column == 11)
+                        column_to_order = "situacao_nfe";
                   
                   var filial = $('select[name="filial"]').val();
                   var serie = $('select[name="serie"]').val();
@@ -201,30 +203,6 @@ function get_params_list() {
                               let obj = [];
 
                                let rowClass = '';
-                        
-                              switch(value.situacao_nfe) {
-                                    case 'N':
-                                    rowClass = 'nao-transmitida';
-                                    break;
-                                    case 'T':
-                                    rowClass = 'transmitida';
-                                    break;
-                                    case 'R':
-                                    rowClass = 'rejeitada';
-                                    break;
-                                    case 'P':
-                                    rowClass = 'pendente';
-                                    break;
-                                    case 'A':
-                                    rowClass = 'autorizada';
-                                    break;
-                                    case 'D':
-                                    rowClass = 'denegada';
-                                    break;
-                                    case 'C':
-                                    rowClass = 'cancelada';
-                                    break;
-                              }
 
                               obj.push(value.codigo);
                               obj.push(value.filial);
@@ -245,6 +223,47 @@ function get_params_list() {
                               obj.push('R$ ' + value.desc_prod.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
                               obj.push('R$ ' + value.desc_serv.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
                               obj.push('R$ ' + value.total_nf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+
+                              // Adicionando a coluna de situação com o badge colorido
+                              let situacaoText = '';
+                              let badgeClass = '';
+                              
+                              switch(value.situacao_nfe) {
+                                  case 'N':
+                                      situacaoText = 'Não Transmitida';
+                                      badgeClass = 'inherit';
+                                      break;
+                                  case 'T':
+                                      situacaoText = 'Transmitida (Aguardando Receita)';
+                                      badgeClass = '#A7F0F7';
+                                      break;
+                                  case 'R':
+                                      situacaoText = 'Rejeitada';
+                                      badgeClass = '#D3D3D3';
+                                      break;
+                                  case 'P':
+                                      situacaoText = 'Pendente de Transmissão';
+                                      badgeClass = '#FFFFCC';
+                                      break;
+                                  case 'A':
+                                      situacaoText = 'Autorizada';
+                                      badgeClass = '#C8E6C9';
+                                      break;
+                                  case 'D':
+                                      situacaoText = 'Denegada';
+                                      badgeClass = '#9E6D79';
+                                      break;
+                                  case 'C':
+                                      situacaoText = 'Cancelada';
+                                      badgeClass = '#FFCDD2';
+                                      break;
+                                  default:
+                                      situacaoText = value.situacao_nfe;
+                                      badgeClass = 'inherit';
+                              }
+                              
+                              obj.push('<span class="badge" style="background-color: ' + badgeClass + '">' + situacaoText + '</span>');
+
                               objs.push(obj);
                               
                               let btn = '<div class="btn-group">'+
@@ -293,6 +312,7 @@ function get_html_list() {
                         '<th>Desc. de Prod.</th>'+
                         '<th>Desc. de Serv.</th>'+
                         '<th>Total</th>'+
+                        '<th>Situação</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+

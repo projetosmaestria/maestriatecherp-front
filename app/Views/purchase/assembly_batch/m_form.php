@@ -1,0 +1,293 @@
+<?= $this->extend('templates/admin_template') ?>
+
+<?= $this->section('content') ?>
+<div class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6">
+        <h1 class="m-0">Lote de Montagem</h1>
+      </div><!-- /.col -->
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item"><a href="#">Home</a></li>
+          <li class="breadcrumb-item">Lote de Montagem</li>
+          <li class="breadcrumb-item active">Criar Lote de Montagem</li>
+        </ol>
+      </div><!-- /.col -->
+    </div><!-- /.row -->
+  </div><!-- /.container-fluid -->
+</div>
+<!-- /.content-header -->
+
+<!-- Main content -->
+<div class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <?php if ($method == "create" || $method == "edit"): ?>
+            <form method="post">
+            <?php endif ?>
+            <?php if ($method == "view" || $method == "edit"): ?>
+              <input type="hidden" name="id" id="id" value="<?= $id ?>">
+            <?php endif ?>
+            <div class="card-body">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-sm-2">
+                    <div class="form-group has-error">
+                      <label for="codigo">Código</label>
+                      <input type="text" class="form-control" id="codigo" name="codigo" value="" readonly>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    &nbsp;
+                  </div>
+                  <div class="col-sm-2">
+                    <div class="form-group has-error">
+                      <label for="data_abertura">Data de Abertura</label>
+                      <input type="date" class="form-control" id="data_abertura" name="data_abertura" value="" readonly>
+                    </div>
+                  </div>
+                  <div class="col-sm-2">
+                    <div class="form-group has-error">
+                      <label for="hora_abertura">Hora de abertura</label>
+                      <input type="time" class="form-control" id="hora_abertura" name="hora_abertura" value="" readonly step="1">
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group has-error">
+                      <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
+                      <div class="row">
+                        <div class="col-sm-2" hidden>
+                          <div class="input-group">
+                            <input type="text" id="setor_id" name="setor_id" class="form-control" value="<?= (isset($venda->setor)) ? $venda->setor->codigo : '' ?>" required>
+                            <div id="setor_spin" class="input-group-append" style="display:none">
+                              <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-sm-8">
+                          <div class="input-group">
+                            <span class="form-control span_input" id="setor" readonly><?= (isset($venda->setor)) ? $venda->setor->nome : '' ?></span>
+                            <div class="input-group-append">
+                              <button type="button" id="setor_btn" class="btn btn-default">
+                                <i class="fa fa-search"></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p id="setor_p" class="text-danger"></p>
+                      <div class="invalid-feedback">Por favor preencha o campo!</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    &nbsp;
+                  </div>
+                  <div class="col-sm-3" hidden>
+                    <div class="form-group has-error">
+                      <label for="usuario">Usuário</label>
+                      <input type="text" class="form-control" name="usuario_id" id="usuario_id" value="<?= @session()->get('user_data')['id'] ?>" hidden>
+                      <input type="text" class="form-control" id="usuario" name="usuario" value="<?= @session()->get('user_data')['nome'] ?>" readonly>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12 col-sm-12">
+                    <div class="card card-primary card-outline card-outline-tabs">
+                      <div class="card-header p-0 border-bottom-0">
+                        <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
+                          <li class="nav-item">
+                            <a class="nav-link active" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_produtos" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Produtos</a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_responsaveis" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Responsáveis</a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="card-body">
+                        <div class="tab-content" id="custom-tabs-four-tabContent">
+                          <div class="tab-pane fade show active" id="tab_produtos" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                            <div class="row">
+                              <div class="col-sm-12">
+                                <div class="row">
+                                  <div class="col-md-4">
+                                    <div class="form-group">
+                                      <label>Produto</label>
+                                      <div class="input-group">
+                                        <input type="text" id="produto_codigo" class="form-control" placeholder="Código" readonly>
+                                        <input type="text" id="produto_descricao" class="form-control" placeholder="Descrição" readonly>
+                                        <div class="input-group-append">
+                                          <button type="button" id="btn_busca_produto" class="btn btn-default">
+                                            <i class="fa fa-search"></i>
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <input type="hidden" id="produto_id">
+                                    </div>
+                                  </div>
+                                  <div class="col-md-2">
+                                    <div class="form-group">
+                                      <label>Quantidade</label>
+                                      <input type="number" id="produto_quantidade" class="form-control" min="1" value="1">
+                                    </div>
+                                  </div>
+                                  <div class="col-md-2">
+                                    <div class="form-group">
+                                      <label>&nbsp;</label>
+                                      <button type="button" id="btn_adicionar_produto" class="btn btn-primary btn-block">
+                                        <i class="fas fa-plus"></i> Adicionar
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                  <div class="col-12">
+                                    <table id="tabela_produtos" class="table table-bordered table-striped">
+                                      <thead>
+                                        <tr>
+                                          <th>Código</th>
+                                          <th>Identificação 1</th>
+                                          <th>Cód. Barras</th>
+                                          <th>Descrição</th>
+                                          <th>Quantidade</th>
+                                          <th>Ações</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <!-- Carregamento de produtos -->
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="tab-pane fade" id="tab_responsaveis" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
+                            <div class="row">
+                              <div class="col-sm-12">
+                                <div class="row">
+                                  <div class="col-md-4">
+                                    <div class="form-group">
+                                      <label>Responsáveis</label>
+                                      <div class="input-group">
+                                        <input type="text" id="colaborador_codigo" class="form-control" placeholder="Código" readonly>
+                                        <input type="text" id="colaborador_nome" class="form-control" placeholder="Nome" readonly>
+                                        <div class="input-group-append">
+                                          <button type="button" id="btn_busca_colaborador" class="btn btn-default">
+                                            <i class="fa fa-search"></i>
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <input type="hidden" id="colaborador_id">
+                                    </div>
+                                  </div>
+                                  <div class="col-md-2">
+                                    <div class="form-group">
+                                      <label>&nbsp;</label>
+                                      <button type="button" id="btn_adicionar_colaborador" class="btn btn-primary btn-block">
+                                        <i class="fas fa-plus"></i> Adicionar
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                  <div class="col-12">
+                                    <table id="tabela_colaboradores" class="table table-bordered table-striped">
+                                      <thead>
+                                        <tr>
+                                          <th>Código</th>
+                                          <th>Nome</th>
+                                          <th>Função</th>
+                                          <th>Ações</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <!-- Carregamento de colaboradores -->
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <?php if ($method == "create" || $method == "edit"): ?>
+                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
+              <?php endif ?>
+              <?php if ($method == "create" || $method == "edit"): ?>
+                <button type="submit" class="btn btn-success btnSave" id="finalizarLM">Salvar e Finalizar</button>
+              <?php endif ?>
+              <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+            </div>
+            <?php if ($method == "create" || $method == "edit"): ?>
+            </form>
+          <?php endif ?>
+        </div>
+        <!-- /.card -->
+      </div>
+      <!-- /.col -->
+    </div>
+    <!-- /.row -->
+  </div>
+  <!-- /.container-fluid -->
+</div>
+<!-- /.container -->
+
+<!-- Modal Setor de estoque -->
+<div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <input type="hidden" name="sales_id" id="sale_id" value="">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="overlay d-none">
+                <i class="fas fa-3x fa-sync fa-spin"></i>
+            </div>
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="empresa_select">Empresa</label>
+                    <select class="form-control" id="empresa_select">
+                      <option value="">Carregando empresas...</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+                <table id="datatable-dt_setEstoque" class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Setor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection() ?>

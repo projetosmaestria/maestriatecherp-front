@@ -261,16 +261,26 @@
 
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
+
+			<!-- Dashboard -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Purchase\Dashboard") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('purchase/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Dashboard") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tachometer-alt"></i>
+					<p>Dashboard</p>
+				</a>
+			</li>			
+
 			<!-- Compras -->
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchases",
+				"\App\Controllers\Purchases\Dashboard",
 				"\App\Controllers\Purchase\Departaments",
 				"\App\Controllers\Purchase\Sectors",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('compras') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+				<a href="<?= base_url('#') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-hand-holding-usd"></i>
 					<p>
 						Compras
@@ -307,7 +317,7 @@
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('compras') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-project-diagram"></i>
 					<p>
 						Montagem
