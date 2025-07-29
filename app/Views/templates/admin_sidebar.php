@@ -19,32 +19,6 @@
 				</a>
 			</li>
 
-			<!-- Operações -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Sales") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shopping-cart"></i>
-					<p>Vendas</p>
-				</a>
-			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Order_control") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shopping-basket"></i>
-					<p>Controle de Pedidos</p>
-				</a>
-			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-receipt"></i>
-					<p>Faturamentos</p>
-				</a>
-			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\Expedition") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\Expedition") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-truck"></i>
-					<p>Expedição</p>
-				</a>
-			</li>
-
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
@@ -259,6 +233,32 @@
 				</ul>
 			</li>
 
+			<!-- Operações -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Sales") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shopping-cart"></i>
+					<p>Vendas</p>
+				</a>
+			</li>
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Order_control") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shopping-basket"></i>
+					<p>Controle de Pedidos</p>
+				</a>
+			</li>
+			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-receipt"></i>
+					<p>Faturamentos</p>
+				</a>
+			</li>
+			<li class="nav-item <?= ($controller == "\App\Controllers\Expedition") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\Expedition") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-truck"></i>
+					<p>Expedição</p>
+				</a>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
 
@@ -303,13 +303,6 @@
 				</ul>
 			</li>
 
-			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-receipt"></i>
-					<p>Faturamentos</p>
-				</a>
-			</li>
-
 			<!-- Montagem -->
 			<?php
 			$menu_open = in_array($controller, [
@@ -332,6 +325,13 @@
 						</a>
 					</li>
 				</ul>
+			</li>
+
+			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-receipt"></i>
+					<p>Faturamentos</p>
+				</a>
 			</li>
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 

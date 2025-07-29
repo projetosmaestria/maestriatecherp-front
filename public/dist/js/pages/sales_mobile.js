@@ -5,28 +5,14 @@ import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js";
 import { GetClienteMobile } from "./sales_modules/cliente.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
-import {
-  GetTecnicoExId,
-  GetTecnicoExMobile,
-} from "./sales_modules/tecnicoex.js";
-import {
-  GetTecnicoOsId,
-  GetTecnicoOsMobile,
-} from "./sales_modules/tecnicoos.js";
+import { GetTecnicoExId, GetTecnicoExMobile,} from "./sales_modules/tecnicoex.js";
+import { GetTecnicoOsId, GetTecnicoOsMobile,} from "./sales_modules/tecnicoos.js";
 import { GetSetorEstoqueMobile } from "./sales_modules/setor_estoque.js";
 import { GetCentroCustoMobile } from "./sales_modules/centro_custo.js";
 import { GetTipoPedidoMobile } from "./sales_modules/tipo_pedido.js";
 import { GetTipoOSMobile } from "./sales_modules/tipos_os.js";
 import { GetTabelaPrecoMobile } from "./sales_modules/tabela_preco.js";
-import {
-  GetAddProdutoMobile,
-  ModalProduto,
-  CalculaValoresProdutos,
-  ProdutoRemover,
-  ProdutoTotais,
-  ModalProdutoSalvar,
-  TotalGeral,
-} from "./sales_modules/produto.js";
+import { GetAddProdutoMobile, ModalProduto, CalculaValoresProdutos, ProdutoRemover, ProdutoTotais, ModalProdutoSalvar, TotalGeral,} from "./sales_modules/produto.js";
 import { GetMarketplace } from "./sales_modules/marketplace.js";
 import { GetInterPagamento } from "./sales_modules/inter_pagamento.js";
 import { GetTransportadora } from "./sales_modules/transportadora.js";

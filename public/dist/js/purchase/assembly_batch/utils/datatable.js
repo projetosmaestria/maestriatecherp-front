@@ -356,10 +356,34 @@ function get_params_list() {
 }
 
 $(document).ready(function () {
-  $("#modalFiltroList").on("hidden.bs.modal", function () {
-    if ($.fn.DataTable.isDataTable("#datatable")) {
-      $("#datatable").DataTable().ajax.reload();
+  var dataTable;
+
+  function initializeDataTable() {
+    if (isMobileDevice()) {
+      // Inicialização para dispositivos móveis
+      dataTable = {
+        // Implementação específica para mobile
+        reload: function() {
+          // Lógica para recarregar dados em dispositivos móveis
+          loadMobileData(getCurrentMobileParams());
+        }
+      };
+    } else {
+      // Inicialização para desktop
+      dataTable = $("#datatable").DataTable(get_params_list());
     }
+  }
+
+  function reloadDataTable() {
+    if (isMobileDevice()) {
+      dataTable.reload();
+    } else {
+      dataTable.ajax.reload();
+    }
+  }
+
+  $("#modalFiltroList").on("hidden.bs.modal", function () {
+    reloadDataTable();
   });
 
   $("#btn-limpar-filtros").on("click", function () {
@@ -379,17 +403,11 @@ $(document).ready(function () {
     $("input[name=data_fechamento_final]").val("");
 
     // Recarregar a tabela DataTable
-    if ($.fn.DataTable.isDataTable("#datatable")) {
-      const table = $("#datatable").DataTable();
-      table.search("").columns().search("").draw();
-      table.ajax.reload();
-    }
-     if (isMobileDevice()) {
-    loadMobileData(getCurrentMobileParams());
-  } else if ($.fn.DataTable.isDataTable("#datatable")) {
-    $("#datatable").DataTable().ajax.reload();
-  }
+    reloadDataTable();
   });
+
+  // Inicializar o DataTable
+  initializeDataTable();
 });
 
 function get_html_list() {
@@ -476,101 +494,25 @@ function datatable(is_modal = false) {
   }
 
   if (isMobileDevice()) {
-    // Carregar dados iniciais para mobile
-    loadMobileData(getCurrentMobileParams());
+    initializeMobileDataTable();
     return {
       ajax: { url: '' }, // Dummy para compatibilidade
-      destroy: () => $('#mobile-cards-container').empty()
+      destroy: () => $('#mobile-cards-container').empty(),
+      ajax: {
+        url: '',
+        data: getCurrentMobileParams
+      },
+      // Adicionar métodos para compatibilidade
+      ajax: {
+        reload: () => {
+          const params = getCurrentMobileParams();
+          loadMobileData(params, currentMobilePage);
+        }
+      }
     };
   } else {
     return $("#datatable").DataTable(get_params_list());
   }
-}
-
-function renderMobileCards(data, total, draw) {
-  const container = $('#mobile-cards-container');
-  container.empty();
-
-  if (data.length === 0) {
-    container.html(`
-      <div class="col-12">
-        <div class="alert alert-info text-center">
-          Nenhum lote encontrado
-        </div>
-      </div>
-    `);
-    return;
-  }
-
-  data.forEach(item => {
-    const card = `
-      <div class="col-12 mb-3">
-        <div class="card">
-          <div class="card-header d-flex justify-content-between align-items-center bg-primary">
-            <h5 class="mb-0">Lote #${item[1]}</h5>
-            <span class="badge ${item[6] === 'A' ? 'badge-success' : 'badge-info'}">
-              ${item[6] === 'A' ? 'Aberto' : 'Fechado'}
-            </span>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-6">
-                <p class="mb-1"><small>Data Abertura:</small></p>
-                <p>${item[2]}</p>
-              </div>
-              <div class="col-6">
-                <p class="mb-1"><small>Hora Abertura:</small></p>
-                <p>${item[3]}</p>
-              </div>
-              <div class="col-6">
-                <p class="mb-1"><small>Data Fechamento:</small></p>
-                <p>${item[4] || '-'}</p>
-              </div>
-              <div class="col-6">
-                <p class="mb-1"><small>Hora Fechamento:</small></p>
-                <p>${item[5] || '-'}</p>
-              </div>
-              <div class="col-12">
-                <p class="mb-1"><small>Setor:</small></p>
-                <p>${item[8]}</p>
-              </div>
-              <div class="col-12">
-                <p class="mb-1"><small>Responsável:</small></p>
-                <p>${item[7]}</p>
-              </div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <div class="d-flex justify-content-between">
-              <a href="${base_url}/purchase/assembly_batch/view/${item[1]}" 
-                 class="btn btn-sm btn-primary">
-                <i class="fas fa-eye"></i> Ver
-              </a>
-              <a href="${base_url}/purchase/assembly_batch/edit/${item[1]}" 
-                 class="btn btn-sm btn-secondary">
-                <i class="fas fa-edit"></i> Editar
-              </a>
-              ${item[6] === 'A' ? `
-                <button class="btn btn-sm btn-success finalizar-lote-btn" 
-                        data-lote-id="${item[1]}">
-                  <i class="fas fa-check"></i> Finalizar
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-    container.append(card);
-  });
-
-  // Adiciona os event listeners após renderizar os cards
-  $('.finalizar-lote-btn').on('click', function() {
-    const loteId = $(this).data('lote-id');
-    handleFinalizarLoteMobile(loteId);
-  });
-
-  updateMobilePagination(total, draw);
 }
 
 async function handleFinalizarLoteMobile(codigoLote) {
@@ -638,82 +580,259 @@ async function handleFinalizarLoteMobile(codigoLote) {
 
 window.handleFinalizarLoteMobile = handleFinalizarLoteMobile;
 
-// Função para atualizar a paginação no mobile
-function updateMobilePagination(total, draw) {
-  const pagination = $('#mobile-pagination');
-  pagination.empty();
-
-  const totalPages = Math.ceil(total / 10);
-  const currentPage = Math.floor(draw / 10) + 1;
-
-  pagination.append(`
-    <a class="paginate_button previous ${currentPage === 1 ? 'disabled' : ''}" 
-       onclick="loadMobilePage(${currentPage - 1})">
-      Anterior
-    </a>
-  `);
-
-  // Números das páginas
-  for (let i = 1; i <= totalPages; i++) {
-    pagination.append(`
-      <a class="paginate_button ${i === currentPage ? 'current' : ''}" 
-         onclick="loadMobilePage(${i})">
-        ${i}
-      </a>
-    `);
-  }
-
-  pagination.append(`
-    <a class="paginate_button next ${currentPage === totalPages ? 'disabled' : ''}" 
-       onclick="loadMobilePage(${currentPage + 1})">
-      Próximo
-    </a>
-  `);
-}
-
-// Função para carregar uma página específica no mobile
-function loadMobilePage(page) {
-  const params = getCurrentMobileParams();
-  params.offset = (page - 1) * 10;
-  params.limit = 10;
-
-  loadMobileData(params, page);
-}
+// Variável para controlar a página atual no mobile
+let currentMobilePage = 1;
+let totalMobilePages = 1;
+let mobileDataCache = {};
 
 // Função para carregar dados no mobile
-async function loadMobileData(params, draw = 1) {
+async function loadMobileData(params, page = 1) {
   try {
+    currentMobilePage = page;
+    
+    // Verificar se os dados já estão em cache
+    const cacheKey = JSON.stringify(params) + page;
+    if (mobileDataCache[cacheKey]) {
+      renderMobileCards(mobileDataCache[cacheKey].data, mobileDataCache[cacheKey].total, page);
+      return;
+    }
+
+    // Ajustar offset baseado na página
+    params.offset = (page - 1) * params.limit;
+    
+    // Mostrar loading
+    $('#mobile-cards-container').html(`
+      <div class="col-12 text-center my-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="sr-only">Carregando...</span>
+        </div>
+        <p class="mt-2">Carregando dados...</p>
+      </div>
+    `);
+
     const response = await api_get("/lote_montagem/", params);
     
-    const objs = [];
-    $.each(response.data, function(index, value) {
-      let obj = [];
-      obj.push(value.codigo); // 0 - código (hidden)
-      obj.push(value.codigo); // 1 - código (exibido)
-      obj.push(moment(value.data_abertura).isValid() ? moment(value.data_abertura).format("DD/MM/YYYY") : ""); // 2
-      obj.push(value.hora_abertura); // 3
-      obj.push(moment(value.data_fechamento).isValid() ? moment(value.data_fechamento).format("DD/MM/YYYY") : ""); // 4
-      obj.push(value.hora_fechamento); // 5
-      obj.push(value.situacao); // 6
-      obj.push(value.usuario.nome); // 7
-      obj.push(value.setor_estoque.nome); // 8
-      objs.push(obj);
-    });
+    // Processar os dados
+    const objs = response.data.map(value => [
+      value.codigo,
+      value.codigo,
+      moment(value.data_abertura).isValid() ? moment(value.data_abertura).format("DD/MM/YYYY") : "",
+      value.hora_abertura,
+      moment(value.data_fechamento).isValid() ? moment(value.data_fechamento).format("DD/MM/YYYY") : "",
+      value.hora_fechamento,
+      value.situacao,
+      value.usuario.nome,
+      value.setor_estoque.nome
+    ]);
 
-    renderMobileCards(objs, response.total, draw);
+    // Calcular total de páginas
+    totalMobilePages = Math.ceil(response.total / params.limit);
+    
+    // Armazenar em cache
+    mobileDataCache[cacheKey] = {
+      data: objs,
+      total: response.total
+    };
+    
+    // Renderizar os cards
+    renderMobileCards(objs, response.total, page);
+    
   } catch (error) {
     console.error("Erro ao carregar dados:", error);
     $('#mobile-cards-container').html(`
       <div class="col-12">
         <div class="alert alert-danger text-center">
-          Erro ao carregar os dados
+          Erro ao carregar os dados. <button class="btn btn-sm btn-link" onclick="reloadMobileData()">Tentar novamente</button>
         </div>
       </div>
     `);
   }
 }
 
-// Função para obter os parâmetros atuais no mobile
+// Função para recarregar dados em caso de erro
+window.reloadMobileData = function() {
+  const params = getCurrentMobileParams();
+  loadMobileData(params, currentMobilePage);
+};
+
+// Função para renderizar os cards no mobile
+function renderMobileCards(data, total, currentPage) {
+  const container = $('#mobile-cards-container');
+  container.empty();
+
+  if (data.length === 0) {
+    container.html(`
+      <div class="col-12">
+        <div class="alert alert-info text-center">
+          Nenhum lote encontrado com os filtros atuais
+        </div>
+      </div>
+    `);
+    $('#mobile-pagination').empty();
+    return;
+  }
+
+  data.forEach(item => {
+    const card = `
+      <div class="col-12 mb-3">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center bg-primary">
+            <h5 class="mb-0">Lote #${item[1]}</h5>
+            <span class="badge ${item[6] === 'A' ? 'badge-success' : 'badge-info'}">
+              ${item[6] === 'A' ? 'Aberto' : 'Fechado'}
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-6">
+                <p class="mb-1"><small>Data Abertura:</small></p>
+                <p>${item[2]}</p>
+              </div>
+              <div class="col-6">
+                <p class="mb-1"><small>Hora Abertura:</small></p>
+                <p>${item[3]}</p>
+              </div>
+              <div class="col-6">
+                <p class="mb-1"><small>Data Fechamento:</small></p>
+                <p>${item[4] || '-'}</p>
+              </div>
+              <div class="col-6">
+                <p class="mb-1"><small>Hora Fechamento:</small></p>
+                <p>${item[5] || '-'}</p>
+              </div>
+              <div class="col-12">
+                <p class="mb-1"><small>Setor:</small></p>
+                <p>${item[8]}</p>
+              </div>
+              <div class="col-12">
+                <p class="mb-1"><small>Responsável:</small></p>
+                <p>${item[7]}</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="d-flex justify-content-between">
+              <a href="${base_url}/purchase/assembly_batch/view/${item[1]}" 
+                 class="btn btn-sm btn-primary">
+                <i class="fas fa-eye"></i> Ver
+              </a>
+              <a href="${base_url}/purchase/assembly_batch/edit/${item[1]}" 
+                 class="btn btn-sm btn-secondary">
+                <i class="fas fa-edit"></i> Editar
+              </a>
+              ${item[6] === 'A' ? `
+                <button class="btn btn-sm btn-success finalizar-lote-btn" 
+                        data-lote-id="${item[1]}">
+                  <i class="fas fa-check"></i> Finalizar
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    container.append(card);
+  });
+
+  // Adiciona event listeners para os botões de finalizar
+  $('.finalizar-lote-btn').on('click', function() {
+    const loteId = $(this).data('lote-id');
+    handleFinalizarLoteMobile(loteId);
+  });
+
+  // Atualizar paginação
+  updateMobilePagination(total, currentPage);
+}
+
+// Função para atualizar a paginação mobile
+function updateMobilePagination(totalRecords, currentPage) {
+  const pagination = $('#mobile-pagination');
+  pagination.empty();
+
+  if (totalRecords <= 10) {
+    return; // Não mostra paginação se tiver apenas uma página
+  }
+
+  // Botão Anterior
+  const prevDisabled = currentPage <= 1 ? 'disabled' : '';
+  pagination.append(`
+    <a class="paginate_button previous ${prevDisabled}" 
+       onclick="handleMobilePageClick(${currentPage - 1})" ${prevDisabled ? 'tabindex="-1"' : ''}>
+      <i class="fas fa-chevron-left"></i>
+    </a>
+  `);
+
+  // Botões de página
+  const maxVisiblePages = 5;
+  let startPage, endPage;
+
+  if (totalMobilePages <= maxVisiblePages) {
+    startPage = 1;
+    endPage = totalMobilePages;
+  } else {
+    const maxPagesBeforeCurrent = Math.floor(maxVisiblePages / 2);
+    const maxPagesAfterCurrent = Math.ceil(maxVisiblePages / 2) - 1;
+    
+    if (currentPage <= maxPagesBeforeCurrent) {
+      startPage = 1;
+      endPage = maxVisiblePages;
+    } else if (currentPage + maxPagesAfterCurrent >= totalMobilePages) {
+      startPage = totalMobilePages - maxVisiblePages + 1;
+      endPage = totalMobilePages;
+    } else {
+      startPage = currentPage - maxPagesBeforeCurrent;
+      endPage = currentPage + maxPagesAfterCurrent;
+    }
+  }
+
+  // Botão primeira página
+  if (startPage > 1) {
+    pagination.append(`
+      <a class="paginate_button" onclick="handleMobilePageClick(1)">1</a>
+      ${startPage > 2 ? '<span class="paginate_ellipsis">...</span>' : ''}
+    `);
+  }
+
+  // Botões numéricos
+  for (let i = startPage; i <= endPage; i++) {
+    const activeClass = i === currentPage ? 'current' : '';
+    pagination.append(`
+      <a class="paginate_button ${activeClass}" onclick="handleMobilePageClick(${i})">${i}</a>
+    `);
+  }
+
+  // Botão última página
+  if (endPage < totalMobilePages) {
+    pagination.append(`
+      ${endPage < totalMobilePages - 1 ? '<span class="paginate_ellipsis">...</span>' : ''}
+      <a class="paginate_button" onclick="handleMobilePageClick(${totalMobilePages})">${totalMobilePages}</a>
+    `);
+  }
+
+  // Botão Próximo
+  const nextDisabled = currentPage >= totalMobilePages ? 'disabled' : '';
+  pagination.append(`
+    <a class="paginate_button next ${nextDisabled}" 
+       onclick="handleMobilePageClick(${currentPage + 1})" ${nextDisabled ? 'tabindex="-1"' : ''}>
+      <i class="fas fa-chevron-right"></i>
+    </a>
+  `);
+}
+
+// Função para lidar com cliques na paginação mobile
+window.handleMobilePageClick = function(page) {
+  if (page < 1 || page > totalMobilePages) return;
+  
+  const params = getCurrentMobileParams();
+  loadMobileData(params, page);
+  
+  // Rolagem suave para o topo dos cards
+  $('html, body').animate({
+    scrollTop: $('#mobile-cards-container').offset().top - 20
+  }, 200);
+};
+
+// Função para obter os parâmetros atuais dos filtros
 function getCurrentMobileParams() {
   return {
     situacao: $("select[name=situacao]").val() || "",
@@ -724,10 +843,31 @@ function getCurrentMobileParams() {
     data_abertura_final: $("input[name=data_abertura_final]").val() || "",
     data_fechamento_inicial: $("input[name=data_fechamento_inicial]").val() || "",
     data_fechamento_final: $("input[name=data_fechamento_final]").val() || "",
-    offset: 0,
-    limit: 10,
-    ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }])
+    limit: 10, // Itens por página
+    ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }]),
+    texto: $("#datatable_filter input").val() || "" // Pesquisa global
   };
+}
+
+// Função para inicializar o DataTable no mobile
+function initializeMobileDataTable() {
+  // Limpar cache ao aplicar novos filtros
+  $('#btn-aplicar-filtros').off('click').on('click', function() {
+    mobileDataCache = {};
+    const params = getCurrentMobileParams();
+    loadMobileData(params, 1);
+  });
+
+  // Limpar cache ao limpar filtros
+  $('#btn-limpar-filtros').off('click').on('click', function() {
+    mobileDataCache = {};
+    const params = getCurrentMobileParams();
+    loadMobileData(params, 1);
+  });
+
+  // Carregar dados iniciais
+  const params = getCurrentMobileParams();
+  loadMobileData(params, 1);
 }
 
 let empresas = [];
