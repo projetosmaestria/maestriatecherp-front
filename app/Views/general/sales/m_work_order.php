@@ -2000,4 +2000,8 @@
     </div>
 </div>
 
+<script>
+    window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;
+</script>
+
 <?= $this->endSection() ?>

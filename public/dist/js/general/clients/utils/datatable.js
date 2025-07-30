@@ -52,10 +52,12 @@ function get_params_modal(id) {
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto: data.search.value,
-                        ativo: 'S'
+                        ativo: 'S',
+                        vendedor_id: window.userId
                   };
 
                   api_get('/cliente/', params_get).then(response => {
+                        console.log(params_get);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {
@@ -156,10 +158,13 @@ function get_params_list() {
                         texto : $("input[name=qtxt]").val(), 
                         ativo : $("select[name=ativo]").val(), 
                         data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
-                        data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
+                        data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "",
+                        vendedor_id: window.userId
                   };
 
                   api_get('/cliente/', params_get).then(response => {
+                        console.log(response);
+                        console.log(params_get);
                         const objs = [];
                         
                         $.each(response.data, function (index, value) {

@@ -144,6 +144,10 @@
 </div>
 <!-- /.container -->
 
+<script>
+    window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;
+</script>
+
 <!-- Modal Transformar Empresa -->
 <div class="modal fade" id="modal-transfCliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
     aria-hidden="true">

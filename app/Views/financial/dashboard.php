@@ -885,8 +885,8 @@
 <!-- Moment.js para datas -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/locale/pt-br.min.js"></script>
-<!-- jQuery primeiro -->
+<!-- jQuery  -->
 <script src="<?= base_url() ?>/plugins/jquery/jquery.min.js"></script>
-<!-- Depois Bootstrap -->
+<!-- Bootstrap -->
 <script src="<?= base_url() ?>/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 <?= $this->endSection() ?>

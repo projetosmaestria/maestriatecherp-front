@@ -2612,4 +2612,7 @@
 
 <!-- <script type="module" src='/dist/js/pages/sales_new.js?v=0.1'></script> -->
 
+<script>
+    window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;
+</script>
 <?= $this->endSection() ?>
