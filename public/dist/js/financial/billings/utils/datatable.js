@@ -120,7 +120,7 @@ function get_params_list() {
                   { "responsivePriority": 8, "targets": 7 },
                   { "responsivePriority": 9, "targets": 8 },
                   { "responsivePriority": 10, "targets": 9 },
-                  { 'orderable': false, 'targets': [ -1 ] }
+                  { 'orderable': true }
             ],
             "select": {'style': 'multi'},
             "sDom": 'Brtipl',
@@ -145,7 +145,7 @@ function get_params_list() {
                   }
             ],
             "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
-            "aaSorting": [ [1,'desc'] ],
+            "aaSorting": [ [0,'desc'] ],
             "ajax": async (data, callback) => {
                   var column_to_order = "";
                   if(data.order[0].column == 0)

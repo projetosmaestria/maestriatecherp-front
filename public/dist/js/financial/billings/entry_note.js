@@ -12,13 +12,7 @@ import { datatable_html as datatable_html_finan, datatable as datatable_finan } 
 import { datatable_html as datatable_html_formapagamento } from "../payment_form/utils/datatable.js";
 import { datatable_html_projects, datatable_projects } from "../../general/projects/utils/datatable.js";
 import { datatable_html_activities, datatable_activities } from "../../general/projects_ativities/utils/datatable.js";
-import {
-  TotalGeral,
-  ProdutoTotais,
-  ServicoTotais,
-  CalculaValorParcelas,
-  SetParcelas,
-} from "../../pages/sales_modules/helper_form_sale.js";
+import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas,} from "../../pages/sales_modules/helper_form_sale.js";
 import { GetTransacao, SetEmpresaDecimal } from "./entry_note_helper.js";
 
 function SelectIndicadorPresenca(id) {

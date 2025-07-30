@@ -13,7 +13,6 @@
         background-color: #e9ecef;
     }
 
-    /* Adicione isso ao seu CSS */
     .money {
         text-align: right;
     }

@@ -911,6 +911,10 @@ function SalvarEntryNote() {
 
     let parcelas = [];
     for (let i = 0; i < parcelas_seq.length; i++) {
+      const dataAtual = new Date();
+      // Formatar como MM/YYYY
+      const competencia = `${String(dataAtual.getMonth() + 1).padStart(2, '0')}/${dataAtual.getFullYear()}`;
+
       parcelas.push({
         filial: $("#filial_id").val(),
         documento: $( "#serie option:selected" ).text() + "-",
@@ -924,7 +928,9 @@ function SalvarEntryNote() {
         parcela: parcelas_seq[i].value,
         data_lancamento: new Date().toISOString().split('T')[0],
         tipo_pagamento: parcelas_tipo_recebimento[i].value,
-        historico: $('.container-fluid').find("#chave_pix").val()
+        historico: $('.container-fluid').find("#chave_pix").val(),
+        competencia: competencia,
+        id_projeto: $("#projeto_id").val()
       });
     }
 
@@ -976,7 +982,9 @@ function SalvarEntryNote() {
                         valor_desconto: desconto || 0,
                         total: (produto.preco * produto.quantidade) - desconto,
                         setor: $("#setor_id").val(),
-                        transacao: response.transacao
+                        transacao: response.transacao,
+                        data_mvto: new Date().toISOString().split('T')[0],
+                        hora_mvto: new Date().toTimeString().split(' ')[0]
                     };
 
                     return api_post("/prod_notas/", JSON.stringify(produtoData));
