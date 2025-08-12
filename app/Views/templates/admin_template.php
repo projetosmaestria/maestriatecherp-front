@@ -76,7 +76,7 @@
         <!-- Right navbar links -->
         <ul class="navbar-nav ml-auto">
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user-circle"></i> <?= @session()->get('user_data')['nome'] ?></a>
+                <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user-circle"></i> <?= current(explode(' ', @session()->get('user_data')['nome'] ?? '')) ?>
                 <div class="dropdown-menu">
                     <a class="dropdown-item" href="<?= base_url('users/profile') ?>">Perfil</a>
                     <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#modalAltSenha">Alterar Senha</a>

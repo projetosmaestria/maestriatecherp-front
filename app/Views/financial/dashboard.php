@@ -430,6 +430,26 @@
             font-size: 0.75rem;
         }
     }
+
+    .form-check {
+        font-size: 13px;
+    }
+
+    .ver-todos-btn {
+        transition: all 0.3s ease-in-out;
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .ver-todos-btn.hidden {
+        opacity: 0;
+        transform: scale(0.8);
+        display: none;
+    }
+
+    .ver-todos-btn.active {
+        display: inline-block !important;
+    }
 </style>
 
 <!-- Main content -->
@@ -461,6 +481,13 @@
                             <div class="form-group has-error mb-0">
                                 <label for="data-de">Data Inicial</label>
                                 <input type="date" class="form-control" id="data-de" name="data_de" value="<?= date('Y-m-d') ?>">
+                            </div>
+                            <!-- Checkbox -->
+                            <div class="align-items-center mt-2">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="filtrarPorDataInicial">
+                                    <label class="form-check-label ms-2" for="filtrarPorDataInicial">Considerar para Pagamentos</label>
+                                </div>
                             </div>
                         </div>
                         <div class="col">
@@ -508,7 +535,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-auto align-self-end">
+                        <div class="col-auto align-self-center">
                             <div class="form-group mb-0">
                                 <label for="btn-limpar">&nbsp;</label>
                                 <button class="btn btn-primary" id="btn-limpar" style="height: calc(2.25rem + 2px);">
@@ -720,8 +747,8 @@
                 <div class="row">
                     <div class="col-lg-6 mb-4">
                         <div class="card">
-                            <div class="card-header">
-                                <ul class="nav nav-tabs card-header-tabs">
+                            <div class="card-header d-flex align-items-center">
+                                <ul class="nav nav-tabs card-header-tabs flex-grow-1">
                                     <li class="nav-item">
                                         <a class="nav-link active" data-bs-toggle="tab" href="#chequesPagarTab">
                                             <i class="fas fa-money-check-alt text-danger me-2"></i> Cheques a Pagar
@@ -733,6 +760,14 @@
                                         </a>
                                     </li>
                                 </ul>
+                                <div style="position: relative; min-width: 100px;">
+                                    <a href="cheques_a_pagar" class="btn btn-sm btn-outline-danger ver-todos-btn" id="btnChequesPagar">
+                                        Ver todos
+                                    </a>
+                                    <a href="cheques_a_receber" class="btn btn-sm btn-outline-success ver-todos-btn " id="btnChequesReceber">
+                                        Ver todos
+                                    </a>
+                                </div>
                             </div>
                             <div class="card-body p-0">
                                 <div class="tab-content">
@@ -878,6 +913,7 @@
         </div>
     </div>
 </div>
+
 <!-- Bootstrap JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Chart.js -->
@@ -889,4 +925,26 @@
 <script src="<?= base_url() ?>/plugins/jquery/jquery.min.js"></script>
 <!-- Bootstrap -->
 <script src="<?= base_url() ?>/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // Esconde o botão "Ver todos" para cheques a receber inicialmente
+        $('#btnChequesReceber').addClass('hidden');
+
+        // Adiciona um listener para o evento de mudança de aba
+        $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+            // Obtém o alvo da aba que foi clicada
+            var target = $(e.target).attr("href");
+
+            // Verifica qual aba está ativa e mostra/esconde os botões apropriados
+            if (target === '#chequesPagarTab') {
+                $('#btnChequesPagar').removeClass('hidden');
+                $('#btnChequesReceber').addClass('hidden');
+            } else if (target === '#chequesReceberTab') {
+                $('#btnChequesReceber').removeClass('hidden');
+                $('#btnChequesPagar').addClass('hidden');
+            }
+        });
+    });
+</script>
 <?= $this->endSection() ?>

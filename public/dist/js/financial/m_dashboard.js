@@ -347,7 +347,7 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     `);
 
   const params = {
-    tipo_conta__ne: "C",
+    tipo_conta__nin: ["C", "F"],
     ativa: "S",
     tipo_consulta: "conciliado",
   };
@@ -542,6 +542,8 @@ function loadContasReceber(
 
 // Contas a Pagar
 function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
+  
   $("#contasPagarTable tbody").html(`
         <tr>
             <td colspan="4" class="text-center">
@@ -562,14 +564,15 @@ function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
   if (filial) params.filial = filial;
   if (projeto) params.projeto = projeto;
 
-  // Validar e formatar datas
-  if (dataDe) {
+  // Aplica data inicial apenas se o checkbox estiver marcado
+  if (filtrarPorData && dataDe) {
     const dataDeObj = new Date(dataDe);
     if (!isNaN(dataDeObj.getTime())) {
       params.data_inicial = dataDeObj.toISOString().split("T")[0];
     }
   }
 
+  // Data final sempre é aplicada
   if (dataAte) {
     const dataAteObj = new Date(dataAte);
     if (!isNaN(dataAteObj.getTime())) {
@@ -737,6 +740,8 @@ function loadChequeReceber(
 
 // Cheque a Pagar
 function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
+  
   $("#chequesPagarTable tbody").html(`
         <tr>
             <td colspan="5" class="text-center">
@@ -753,40 +758,16 @@ function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
   };
 
   if (filial) params.filial = filial;
-  // Verifica se há projeto selecionado
-  const projetoSelecionado = projeto && projeto !== "";
-
-  // Adiciona ou remover mensagem de aviso
-  const contasBancariasCard = document.querySelector(
-    '.card-header span[class="flex-grow-1"]'
-  );
-  if (contasBancariasCard) {
-    if (projetoSelecionado) {
-      // Adiciona ícone de alerta e mensagem
-      if (!contasBancariasCard.querySelector(".projeto-warning")) {
-        const warningSpan = document.createElement("span");
-        warningSpan.className = "projeto-warning text-warning ms-2 ml-2";
-        warningSpan.innerHTML =
-          '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
-        contasBancariasCard.appendChild(warningSpan);
-      }
-    } else {
-      // Remove a mensagem se existir
-      const warningElement =
-        contasBancariasCard.querySelector(".projeto-warning");
-      if (warningElement) {
-        warningElement.remove();
-      }
-    }
-  }
-  // Validar e formatar datas
-  if (dataDe) {
+  
+  // Aplica data inicial apenas se o checkbox estiver marcado
+  if (filtrarPorData && dataDe) {
     const dataDeObj = new Date(dataDe);
     if (!isNaN(dataDeObj.getTime())) {
       params.data_inicial = dataDeObj.toISOString().split("T")[0];
     }
   }
 
+  // Data final sempre é aplicada
   if (dataAte) {
     const dataAteObj = new Date(dataAte);
     if (!isNaN(dataAteObj.getTime())) {
@@ -1730,6 +1711,7 @@ function loadInitialData() {
   loadCardsData(initialFilial, initialDataDe, initialDataAte);
   loadContasBancarias(initialFilial, initialDataDe, initialDataAte);
 
+  // Para as primeiras cargas, não considerar dataDe para contas a pagar e cheques a pagar
   Promise.all([
     loadContasReceber(
       initialFilial,
@@ -1739,13 +1721,13 @@ function loadInitialData() {
     ),
     loadContasPagar(
       initialFilial,
-      initialDataDe,
+      "", // Não passa dataDe inicialmente
       initialDataAte,
       initialProjeto
     ),
     loadChequePagar(
       initialFilial,
-      initialDataDe,
+      "", // Não passa dataDe inicialmente
       initialDataAte,
       initialProjeto
     ),
@@ -1788,21 +1770,48 @@ $(document).ready(function () {
   GetProjeto();
 });
 
+// Adiciona listener para o checkbox de filtro por data inicial
+$("#filtrarPorDataInicial").change(function() {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  const projeto = $("#projeto").val();
+  
+  // Recarrega apenas as tabelas que são afetadas pelo checkbox
+  loadContasPagar(filial, dataDe, dataAte, projeto);
+  loadChequePagar(filial, dataDe, dataAte, projeto);
+});
+
 $("#filial, #data-de, #data-ate, #projeto").change(function () {
   const filial = $("#filial").val();
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
   const projeto = $("#projeto").val();
+  const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
 
   loadCardsData(filial, dataDe, dataAte);
   loadContasBancarias(filial, dataDe, dataAte, projeto);
   loadContasReceber(filial, dataDe, dataAte, projeto);
-  loadContasPagar(filial, dataDe, dataAte, projeto);
+  
+  // Só passa dataDe se o checkbox estiver marcado
+  loadContasPagar(
+    filial, 
+    filtrarPorData ? dataDe : "", 
+    dataAte, 
+    projeto
+  );
+  
   if ($("#chequesPagarTab").hasClass("active")) {
-    loadChequePagar(filial, dataDe, dataAte, projeto);
+    loadChequePagar(
+      filial, 
+      filtrarPorData ? dataDe : "", 
+      dataAte, 
+      projeto
+    );
   } else {
     loadChequeReceber(filial, dataDe, dataAte, projeto);
   }
+  
   loadCartaoReceber(filial, dataDe, dataAte, projeto);
   loadCashFlowChart(filial, dataDe, dataAte);
   loadIncomeExpenseChart(filial, dataDe, dataAte);
@@ -1881,6 +1890,7 @@ $("#btn-limpar").click(function () {
   $("#ano").val(today.getFullYear());
   $("#projeto").val("");
   $("#filial").val("");
+  $("#filtrarPorDataInicial").prop("checked", false); // Desmarca o checkbox
 
   $("#data-de, #data-ate").trigger("change");
 });

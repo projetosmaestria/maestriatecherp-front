@@ -285,6 +285,10 @@
             .tcheque-pagar {
                 font-size: 0.6rem;
             }
+            
+            .form-check {
+                font-size: 13px;
+            }
         }
     </style>
 </head>
@@ -333,6 +337,13 @@
                                 <div class="form-group has-error mb-2">
                                     <label for="data-de">Data Inicial</label>
                                     <input type="date" class="form-control form-control-sm" id="data-de" name="data_de" value="<?= date('Y-m-d') ?>">
+                                    <!-- Checkbox -->
+                                    <div class="align-items-center mt-2">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input" type="checkbox" id="filtrarPorDataInicial">
+                                            <label class="form-check-label ms-2" for="filtrarPorDataInicial">Considerar para Pagamentos</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-12 col-md">

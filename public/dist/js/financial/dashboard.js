@@ -347,7 +347,7 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     `);
 
   const params = {
-    tipo_conta__ne: "C",
+    tipo_conta__nin: ["C", "F"],
     ativa: "S",
     tipo_consulta: "conciliado",
   };
@@ -542,6 +542,8 @@ function loadContasReceber(
 
 // Contas a Pagar
 function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  const filtrarPorData = document.getElementById('filtrarPorDataInicial').checked;
+  
   $("#contasPagarTable tbody").html(`
         <tr>
             <td colspan="4" class="text-center">
@@ -562,14 +564,15 @@ function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
   if (filial) params.filial = filial;
   if (projeto) params.projeto = projeto;
 
-  // Validar e formatar datas
-  if (dataDe) {
+  // Só aplica data inicial se o checkbox estiver marcado
+  if (filtrarPorData && dataDe) {
     const dataDeObj = new Date(dataDe);
     if (!isNaN(dataDeObj.getTime())) {
       params.data_inicial = dataDeObj.toISOString().split("T")[0];
     }
   }
 
+  // Data final sempre é aplicada
   if (dataAte) {
     const dataAteObj = new Date(dataAte);
     if (!isNaN(dataAteObj.getTime())) {
@@ -737,6 +740,8 @@ function loadChequeReceber(
 
 // Cheque a Pagar
 function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
+  const filtrarPorData = document.getElementById('filtrarPorDataInicial').checked;
+  
   $("#chequesPagarTable tbody").html(`
         <tr>
             <td colspan="5" class="text-center">
@@ -753,6 +758,7 @@ function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
   };
 
   if (filial) params.filial = filial;
+  
   // Verifica se há projeto selecionado
   const projetoSelecionado = projeto && projeto !== "";
 
@@ -779,14 +785,16 @@ function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
       }
     }
   }
-  // Validar e formatar datas
-  if (dataDe) {
+  
+  // Só aplica data inicial se o checkbox estiver marcado
+  if (filtrarPorData && dataDe) {
     const dataDeObj = new Date(dataDe);
     if (!isNaN(dataDeObj.getTime())) {
       params.data_inicial = dataDeObj.toISOString().split("T")[0];
     }
   }
 
+  // Data final sempre é aplicada
   if (dataAte) {
     const dataAteObj = new Date(dataAte);
     if (!isNaN(dataAteObj.getTime())) {
@@ -1747,6 +1755,7 @@ function loadInitialData() {
   loadCardsData(initialFilial, initialDataDe, initialDataAte);
   loadContasBancarias(initialFilial, initialDataDe, initialDataAte);
 
+  // Para as primeiras cargas, não considerar dataDe
   Promise.all([
     loadContasReceber(
       initialFilial,
@@ -1756,13 +1765,13 @@ function loadInitialData() {
     ),
     loadContasPagar(
       initialFilial,
-      initialDataDe,
+      "", // Não passa dataDe inicialmente
       initialDataAte,
       initialProjeto
     ),
     loadChequePagar(
       initialFilial,
-      initialDataDe,
+      "", // Não passa dataDe inicialmente
       initialDataAte,
       initialProjeto
     ),
@@ -1810,16 +1819,31 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
   const projeto = $("#projeto").val();
+  const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
 
   loadCardsData(filial, dataDe, dataAte);
   loadContasBancarias(filial, dataDe, dataAte, projeto);
   loadContasReceber(filial, dataDe, dataAte, projeto);
-  loadContasPagar(filial, dataDe, dataAte, projeto);
+  
+  // Só passa dataDe se o checkbox estiver marcado
+  loadContasPagar(
+    filial, 
+    filtrarPorData ? dataDe : "", 
+    dataAte, 
+    projeto
+  );
+  
   if ($("#chequesPagarTab").hasClass("active")) {
-    loadChequePagar(filial, dataDe, dataAte, projeto);
+    loadChequePagar(
+      filial, 
+      filtrarPorData ? dataDe : "", 
+      dataAte, 
+      projeto
+    );
   } else {
     loadChequeReceber(filial, dataDe, dataAte, projeto);
   }
+  
   loadCartaoReceber(filial, dataDe, dataAte, projeto);
   loadCashFlowChart(filial, dataDe, dataAte);
   loadIncomeExpenseChart(filial, dataDe, dataAte);
@@ -1898,6 +1922,7 @@ $("#btn-limpar").click(function () {
   $("#ano").val(today.getFullYear());
   $("#projeto").val("");
   $("#filial").val("");
+  $("#filtrarPorDataInicial").prop("checked", false); // Desmarca o checkbox
 
   $("#data-de, #data-ate").trigger("change");
 });
@@ -1913,4 +1938,15 @@ $(document).ready(function () {
 
   $("#data-de").val(firstDay);
   $("#data-ate").val(lastDay);
+});
+
+// Adiciona listener para o checkbox
+$("#filtrarPorDataInicial").change(function() {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  const projeto = $("#projeto").val();
+  
+  loadContasPagar(filial, dataDe, dataAte, projeto);
+  loadChequePagar(filial, dataDe, dataAte, projeto);
 });
