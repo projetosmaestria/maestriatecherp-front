@@ -336,6 +336,8 @@ function loadContasNormais(filial = "", dataDe = "", dataAte = "") {
 }
 
 function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
+  const trazerTodasContas = document.getElementById('todas-contas').checked;
+  
   $("#contasConciliadoTable tbody").html(`
         <tr>
             <td colspan="6" class="text-center">
@@ -347,10 +349,14 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     `);
 
   const params = {
-    tipo_conta__nin: ["C", "F"],
     ativa: "S",
-    tipo_consulta: "conciliado",
+    tipo_consulta: "conciliado"
   };
+
+  // Só aplica o filtro de tipo de conta se o checkbox NÃO estiver marcado
+  if (!trazerTodasContas) {
+    params.tipo_conta__nin = ["C", "F"];
+  }
 
   if (filial) params.filial = filial;
 
@@ -401,7 +407,7 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
           const saldoAnteriorClass = saldoAnterior >= 0 ? "" : "text-danger";
           const entradasClass = entradas >= 0 ? "text-info" : "text-danger";
           const saidasClass = saidas >= 0 ? "text-danger" : "text-danger";
-          const saldoClass =  saldoConciliado >= 0 ? "text-sucess" : "text-danger";
+          const saldoClass =  saldoConciliado >= 0 ? "text-success" : "text-danger";
 
           tbody.append(`
                         <tr>
@@ -1794,6 +1800,13 @@ function loadInitialData() {
   });
 }
 
+$("#todas-contas").change(function() {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  loadContasConciliadas(filial, dataDe, dataAte);
+});
+
 $(document).ready(function () {
   const today = new Date();
   const firstDay = formatDate(
@@ -1922,7 +1935,8 @@ $("#btn-limpar").click(function () {
   $("#ano").val(today.getFullYear());
   $("#projeto").val("");
   $("#filial").val("");
-  $("#filtrarPorDataInicial").prop("checked", false); // Desmarca o checkbox
+  $("#filtrarPorDataInicial").prop("checked", false);
+  $("#todas-contas").prop("checked", false); // Desmarca o checkbox de todas as contas
 
   $("#data-de, #data-ate").trigger("change");
 });

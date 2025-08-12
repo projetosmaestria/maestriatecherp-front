@@ -285,7 +285,7 @@
             .tcheque-pagar {
                 font-size: 0.6rem;
             }
-            
+
             .form-check {
                 font-size: 13px;
             }
@@ -323,6 +323,12 @@
                                     <select class="form-control form-control-sm" id="filial" name="filiais">
                                         <option value="">Todas as filiais</option>
                                     </select>
+                                </div>
+                                <div class="align-items-center mt-2">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="todas-contas">
+                                        <label class="form-check-label" for="todas-contas">Trazer todas as Contas Bancárias ativas</label>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-12 col-md">
@@ -491,7 +497,10 @@
             <!-- Abas para Contas a Receber, a Pagar e Gráficos -->
             <ul class="nav nav-tabs" id="myTab" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="receber-tab" data-bs-toggle="tab" data-bs-target="#receber" type="button" role="tab">A Receber</button>
+                    <button class="nav-link active" id="contas-tab" data-bs-toggle="tab" data-bs-target="#contas" type="button" role="tab">Contas Bancárias</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="receber-tab" data-bs-toggle="tab" data-bs-target="#receber" type="button" role="tab">A Receber</button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="pagar-tab" data-bs-toggle="tab" data-bs-target="#pagar" type="button" role="tab">A Pagar</button>
@@ -502,8 +511,47 @@
             </ul>
 
             <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active mt-4 mt-3" id="contas" role="tabpanel">
+                    <!-- Contas Bancárias -->
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-header d-flex align-items-center">
+                                    <span class="flex-grow-1"><i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas Bancárias</span>
+                                    <button class="btn btn-sm btn-outline-success">Ver todas</button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-container">
+                                        <table id="contasConciliadoTable" class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Cód.</th>
+                                                    <th>Conta</th>
+                                                    <th class="text-end">Saldo Anterior</th>
+                                                    <th class="text-end">Entradas</th>
+                                                    <th class="text-end">Saídas</th>
+                                                    <th class="text-end">Saldo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Dados serão carregados aqui -->
+                                            </tbody>
+                                        </table>
+                                        <div class="table-footer">
+                                            <div class="footer-content">
+                                                <span class="footer-label">Saldo Total Conciliado</span>
+                                                <span class="footer-value text-end fw-bold saldo-total-conciliado">R$ 0,00</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Contas a Receber -->
-                <div class="tab-pane fade show active" id="receber" role="tabpanel">
+                <div class="tab-pane fade show mt-4 mt-3" id="receber" role="tabpanel">
                     <div class="row">
                         <div class="col-12">
                             <div class="card">
@@ -616,7 +664,7 @@
                 </div>
 
                 <!-- Contas a Pagar -->
-                <div class="tab-pane fade" id="pagar" role="tabpanel">
+                <div class="tab-pane fade mt-4 mt-3" id="pagar" role="tabpanel">
                     <div class="row">
                         <div class="col-12">
                             <div class="card">
@@ -695,7 +743,7 @@
                 </div>
 
                 <!-- Gráficos -->
-                <div class="tab-pane fade" id="graficos" role="tabpanel">
+                <div class="tab-pane fade mt-4 mt-3" id="graficos" role="tabpanel">
                     <div class="row">
                         <div class="col-12">
                             <div class="card">

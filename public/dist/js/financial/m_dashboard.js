@@ -336,6 +336,8 @@ function loadContasNormais(filial = "", dataDe = "", dataAte = "") {
 }
 
 function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
+  const trazerTodasContas = document.getElementById('todas-contas').checked;
+
   $("#contasConciliadoTable tbody").html(`
         <tr>
             <td colspan="6" class="text-center">
@@ -347,10 +349,13 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     `);
 
   const params = {
-    tipo_conta__nin: ["C", "F"],
     ativa: "S",
     tipo_consulta: "conciliado",
   };
+
+  if (!trazerTodasContas) {
+    params.tipo_conta__nin = ["C", "F"];
+  }
 
   if (filial) params.filial = filial;
 
@@ -436,6 +441,13 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
             `);
     });
 }
+
+$("#todas-contas").change(function() {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  loadContasConciliadas(filial, dataDe, dataAte);
+});
 
 // Constas a Receber
 function loadContasReceber(
@@ -1788,9 +1800,9 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
   const dataAte = $("#data-ate").val();
   const projeto = $("#projeto").val();
   const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
-
+  
   loadCardsData(filial, dataDe, dataAte);
-  loadContasBancarias(filial, dataDe, dataAte, projeto);
+  loadContasConciliadas(filial, dataDe, dataAte);
   loadContasReceber(filial, dataDe, dataAte, projeto);
   
   // Só passa dataDe se o checkbox estiver marcado
@@ -1819,7 +1831,7 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
 });
 
 document.addEventListener('DOMContentLoaded', function() {
-  var tabElms = [].slice.call(document.querySelectorAll('a[data-bs-toggle="tab"]'));
+   var tabElms = [].slice.call(document.querySelectorAll('a[data-bs-toggle="tab"]'));
   tabElms.forEach(function(tabElm) {
     tabElm.addEventListener('shown.bs.tab', function(e) {
       const target = e.target.getAttribute('href');
@@ -1828,7 +1840,9 @@ document.addEventListener('DOMContentLoaded', function() {
       const dataAte = document.getElementById('data-ate').value;
       const projeto = document.getElementById('projeto').value;
 
-      if (target === '#chequesPagarTab') {
+      if (target === '#contas') {
+        loadContasConciliadas(filial, dataDe, dataAte);
+      } else if (target === '#chequesPagarTab') {
         loadChequePagar(filial, dataDe, dataAte, projeto);
       } else if (target === '#chequesReceberTab') {
         loadChequeReceber(filial, dataDe, dataAte, projeto);
@@ -1890,7 +1904,8 @@ $("#btn-limpar").click(function () {
   $("#ano").val(today.getFullYear());
   $("#projeto").val("");
   $("#filial").val("");
-  $("#filtrarPorDataInicial").prop("checked", false); // Desmarca o checkbox
+  $("#filtrarPorDataInicial").prop("checked", false);
+  $("#todas-contas").prop("checked", false); // Desmarca o checkbox de todas as contas
 
   $("#data-de, #data-ate").trigger("change");
 });
