@@ -474,6 +474,14 @@
                                     <label class="form-check-label" for="todas-contas">Trazer todas as Contas Financeiras ativas</label>
                                 </div>
                             </div>
+                            <div class="align-items-center mt-2">
+                                <div class="form-group mb-0">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="incluir-transferencias">
+                                        <label class="form-check-label" for="incluir-transferencias">Inserir Transferências na listagem</label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="col">
                             <div class="form-group mb-0">

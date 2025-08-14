@@ -100,61 +100,56 @@ function get_params_list() {
             { "responsivePriority": 5, "targets": 4 },
             { "responsivePriority": 6, "targets": 5 },
             { "responsivePriority": 7, "targets": 6 },
+            { 'orderable': false, 'targets': [ -1 ] }
         ],
         "select": {'style': 'multi'},
-        //"sDom": 'Brtipl',
-    //     "buttons": [
-    //         {
-    //             extend: 'excelHtml5',
-    //             exportOptions: {
-    //               columns: [':visible:not(:eq(0), :eq(-1))']
-    //             }
-    //         },
-    //         {
-    //             extend: 'csvHtml5',
-    //             exportOptions: {
-    //               columns: [':visible:not(:eq(0), :eq(-1))']
-    //             }
-    //         },
-    //         {
-    //             extend: 'pdfHtml5',
-    //             exportOptions: {
-    //               columns: [':visible:not(:eq(0), :eq(-1))']
-    //             }
-    //         }
-    //   ],
       "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
       "aaSorting": [ [0,'desc'] ],
       "ajax": async (data, callback) => {
-            var column_to_order = "";
-            if(data.order[0].column == 0)
-                column_to_order = "mes_emplacamentos";
-            if(data.order[0].column == 1)
-                column_to_order = "placa";
-            if(data.order[0].column == 2)
-                column_to_order = "produto";
-            if(data.order[0].column == 3)
-                column_to_order = "proprietario";
-            if(data.order[0].column == 4)
-                column_to_order = "cidade";
-            if(data.order[0].column == 5)
-                column_to_order = "estado";
-            if(data.order[0].column == 6)
-                column_to_order = "situacao";
-            
-            var params_get = { 
-                offset: data.start, 
-                limit: data.length, 
-                ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                texto : $('#datatable_filter input')[0].value, 
+          var column_to_order = "";
+          if(data.order[0].column == 0)
+              column_to_order = "mes_emplacamentos";
+          if(data.order[0].column == 1)
+              column_to_order = "placa";
+          if(data.order[0].column == 2)
+              column_to_order = "produto";
+          if(data.order[0].column == 3)
+              column_to_order = "proprietario";
+          if(data.order[0].column == 4)
+              column_to_order = "cidade";
+          if(data.order[0].column == 5)
+              column_to_order = "estado";
+          if(data.order[0].column == 6)
+              column_to_order = "situacao";
+
+            var mes = $("#modalFiltroList #mes").val();
+            var ano = $("#modalFiltroList #ano").val();
+
+            var params_get = {
+                offset: data.start,
+                limit: data.length,
+                ordem: JSON.stringify([{campo: column_to_order, ordem: data.order[0].dir}]),
+                texto: $("input[name=qtxt]").val()
             };
 
-            if ($('#microrregiao').val())
-                params_get.microrregiao = $('#microrregiao').val()
+            if (mes && ano) {
+                const primeiroDia = `${ano}-${mes.padStart(2, '0')}-01`;
+                const ultimoDia = new Date(ano, mes, 0).getDate();
+                const ultimoDiaFormatado = `${ano}-${mes.padStart(2, '0')}-${ultimoDia}`;
+                
+                params_get.dataInicial = primeiroDia;
+                params_get.dataFinal = ultimoDiaFormatado;
+            }
 
-            api_get('/tagliari_planilha/', params_get).then(response => {
+
+          if ($('#microrregiao').val()) {
+            params_get.microrregiao = $('#microrregiao').val();
+          }
+
+
+          api_get('/tagliari_planilha/', params_get).then(response => {
+                console.log(response);
                 const objs = [];
-                let contador = 0;
                 
                 $.each(response.data, function (index, value) {
                     if (value.subgrupo_id)
@@ -194,14 +189,14 @@ function get_params_list() {
                         obj.push(situacao);
                         obj.push(html);
                         objs.push(obj);
-                        contador++;
+                        
                     }
                 });
 
                 var json_data = {
                     "draw"        : data.draw,  
                     "recordsTotal"    : response.total,  
-                    "recordsFiltered" : contador, 
+                    "recordsFiltered" : response.total, 
                     "data"        : objs
                 };
                 
@@ -216,14 +211,13 @@ function get_html_list() {
     return '<table id="datatable" class="table table-striped">'+
         '<thead>'+
             '<tr>'+
-                '<th>Cód.</th>'+
-                '<th>Descrição</th>'+
-                '<th>Vendedor</th>'+
+                '<th>Mês</th>'+
+                '<th>Placa</th>'+
+                '<th>Subgrupo de produtos</th>'+
+                '<th>Proprietário</th>'+
                 '<th>Cidade</th>'+
                 '<th>Estado</th>'+
-                '<th>CEP inicial</th>'+
-                '<th>CEP final</th>'+
-                '<th>Ativo</th>'+
+                '<th>Situação</th>'+
                 '<th>Ações</th>'+
             '</tr>'+
         '</thead>'+
@@ -245,13 +239,14 @@ function get_html_modal() {
           '<table id="datatable" class="table table-striped" style="cursor:pointer">'+
             '<thead>'+
             '<tr>'+
-                '<th>Cód.</th>'+
-                '<th>Nome</th>'+
-                '<th>Apelido</th>'+
+                '<th>Mês</th>'+
+                '<th>Placa</th>'+
+                '<th>Subgrupo de produtos</th>'+
+                '<th>Proprietário</th>'+
                 '<th>Cidade</th>'+
                 '<th>Estado</th>'+
-                '<th>Tipo</th>'+
-                '<th>Ativo</th>'+
+                '<th>Situação</th>'+
+                '<th>Ações</th>'+
             '</tr>'+
             '</thead>'+
             '<tbody></tbody>'+
@@ -370,6 +365,20 @@ function ModalVendedores(){
         $("#vendedor-texto").text(this.childNodes[0].innerText + ' - ' + this.childNodes[1].innerText);
         $("#modal-vendedor").modal("hide");
     });
+}
+
+function getPrimeiroEUltimoDiaDoMes(ano, mes) {
+    // Primeiro dia do mês: sempre "ano-mes-01"
+    const primeiroDia = `${ano}-${mes}-01`;
+
+    // Último dia do mês: calcula o último dia do mês/ano selecionado
+    const ultimoDia = new Date(ano, mes, 0).getDate();
+    const ultimoDiaFormatado = `${ano}-${mes}-${ultimoDia}`;
+
+    return {
+        primeiroDia,
+        ultimoDia: ultimoDiaFormatado
+    };
 }
 
 export { datatable_html, datatable, ModalVendedores };

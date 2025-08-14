@@ -470,13 +470,8 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
 }
 
 // Constas a Receber
-function loadContasReceber(
-  filial = "",
-  dataDe = "",
-  dataAte = "",
-  projeto = ""
-) {
-  $("#contasReceberTable tbody").html(`
+function loadContasReceber(filial = "", dataDe = "", dataAte = "", projeto = "") {
+   $("#contasReceberTable tbody").html(`
         <tr>
             <td colspan="4" class="text-center">
                 <div class="spinner-border text-primary" role="status">
@@ -485,33 +480,29 @@ function loadContasReceber(
             </td>
         </tr>
     `);
-
-  const params = {
-    data_pgto: "0000-00-00",
-    valor_pago: 0,
-    limit: -1,
-    caucao: "0000-00-00",
-    cartorio: "0000-00-00",
-    agrup_destino: 0,
-  };
-
-  if (filial) params.filial = filial;
-  if (projeto) params.projeto = projeto;
-
-  // Validar e formatar datas
-  if (dataDe) {
-    const dataDeObj = new Date(dataDe);
-    if (!isNaN(dataDeObj.getTime())) {
-      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    const params = {
+        data_pgto: "0000-00-00",
+        valor_pago: 0,
+        limit: -1,
+        caucao: "0000-00-00",
+        cartorio: "0000-00-00",
+        agrup_destino: 0,
+        incluir_transferencias: $("#incluir-transferencias").is(":checked") ? "S" : "N"
+    };
+    if (filial) params.filial = filial;
+    if (projeto) params.projeto = projeto;
+    if (dataDe) {
+        const dataDeObj = new Date(dataDe);
+        if (!isNaN(dataDeObj.getTime())) {
+            params.data_inicial = dataDeObj.toISOString().split("T")[0];
+        }
     }
-  }
-
-  if (dataAte) {
-    const dataAteObj = new Date(dataAte);
-    if (!isNaN(dataAteObj.getTime())) {
-      params.data_final = dataAteObj.toISOString().split("T")[0];
+    if (dataAte) {
+        const dataAteObj = new Date(dataAte);
+        if (!isNaN(dataAteObj.getTime())) {
+            params.data_final = dataAteObj.toISOString().split("T")[0];
+        }
     }
-  }
 
   api_get("/contas_receber/", params)
     .then((response) => {
@@ -571,6 +562,14 @@ function loadContasReceber(
         `);
     });
 }
+
+$("#incluir-transferencias").change(function() {
+    const filial = $("#filial").val();
+    const dataDe = $("#data-de").val();
+    const dataAte = $("#data-ate").val();
+    const projeto = $("#projeto").val();
+    loadContasReceber(filial, dataDe, dataAte, projeto);
+});
 
 // Contas a Pagar
 function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {

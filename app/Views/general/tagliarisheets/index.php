@@ -31,6 +31,7 @@
                                 <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
                                     <button type="button" id="btn_upload" class="btn btn-default mr-2">Upload</button>
                                     <button type="button" id="btn_download" class="btn btn-default mr-2">Download</button>
+                                    <a class='btn btn-default mr-2' href="<?php echo base_url('modelo_planilha_emplacamento.xlsx'); ?>" download>Modelo de Planilha</a>
                                 </div>
                                 <div class="d-flex align-items-center buttons-grade">
                                     <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
@@ -128,6 +129,15 @@
                     <select id="mes" class="form-control"></select>
                     <p id="mes_erro" class="text-danger" style="display:none">O Selecione o mês</p>
                 </div>
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <label for="subregiao">Sub-Região</label>
+                            <select id="subregiao" placeholder="Sub-Região" class="form-control"></select>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Modal footer -->
@@ -143,16 +153,13 @@
 <div class="modal" id="modalFiltroList">
     <div class="modal-dialog">
         <div class="modal-content">
-
             <!-- Modal Header -->
             <div class="modal-header">
                 <h4 class="modal-title">Filtro</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
-
             <!-- Modal body -->
             <div class="modal-body">
-
                 <div class="row">
                     <div class="form-group validated col-sm-12 col-lg-12">
                         <label class="col-form-label">Buscar</label>
@@ -161,13 +168,56 @@
                         </div>
                     </div>
                 </div>
-                
-                <div class="form-group">
-                    <label for="microrregiao">Microrregião</label>
-                    <select id="microrregiao" placeholder="Microrregião" class="form-control"></select>
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group has-error">
+                            <label for="mes-ano">Por Período</label>
+                            <div class="input-group">
+                                <select class="form-control" id="mes" style="width: 50%;">
+                                    <option value="">Todos os meses</option>
+                                    <?php
+                                    $meses = [
+                                        '01' => 'Janeiro',
+                                        '02' => 'Fevereiro',
+                                        '03' => 'Março',
+                                        '04' => 'Abril',
+                                        '05' => 'Maio',
+                                        '06' => 'Junho',
+                                        '07' => 'Julho',
+                                        '08' => 'Agosto',
+                                        '09' => 'Setembro',
+                                        '10' => 'Outubro',
+                                        '11' => 'Novembro',
+                                        '12' => 'Dezembro'
+                                    ];
+                                    $mesAtual = date('m');
+                                    foreach ($meses as $numero => $nome) {
+                                        echo "<option value='$numero'>$nome</option>";
+                                    }
+                                    ?>
+                                </select>
+                                <select class="form-control" id="ano" style="width: 50%;">
+                                    <option value="">Todos os anos</option>
+                                    <?php
+                                    $anoAtual = date('Y');
+                                    for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) {
+                                        echo "<option value='$i'>$i</option>";
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <label for="microrregiao">Microrregião</label>
+                            <select id="microrregiao" placeholder="Microrregião" class="form-control"></select>
+                        </div>
+                    </div>
                 </div>
             </div>
-
             <!-- Modal footer -->
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
@@ -176,7 +226,6 @@
         </div>
     </div>
 </div>
-
 
 
 <?= $this->endSection() ?>

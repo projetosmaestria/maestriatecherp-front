@@ -19,9 +19,23 @@ async function ModalDownload(){
     $('#mes').html(html)
 }
 
-function Download(){
-    location.href = api_url + '/tagliari_planilha/planilha/' + $('#mes').val() + '.xlsx'
-    $('#modal_download').modal('hide')
+function Download() {
+    let filename = $('#mes').val() + '.xlsx';
+    let url = api_url + '/tagliari_planilha/planilha/' + filename;
+    if ($('#subregiao').val()) {
+        url += '/' + $('#subregiao').val();
+    }
+    location.href = url;
+    $('#modal_download').modal('hide');
+}
+
+async function SubRegiao() {
+    let subregioes = await api_get('/subregiao/', { limit: -1 });
+    let html = '<option value="">Selecione uma sub-região</option>';
+    subregioes.data.map(r => {
+        html += '<option value="' + r.codigo + '">' + r.nome + '</option>';
+    });
+    $('#subregiao').html(html);
 }
 
 async function Microrregiao() {
@@ -55,6 +69,7 @@ function SubgruposInexistentes(){
 }
 
 $(document).ready(function() {
+    SubRegiao()
     Microrregiao()
     SubgruposInexistentes()
 
