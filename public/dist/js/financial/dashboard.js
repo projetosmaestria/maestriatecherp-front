@@ -54,12 +54,18 @@ function formatarValor(valor) {
   });
 }
 
+function getExcludedAccountTypes() {
+  const trazerTodasContas = document.getElementById('todas-contas').checked;
+  return trazerTodasContas ? ['C'] : ['C', 'F'];
+}
+
 // Cards Informativos
 function loadCardsData() {
   // Obter valores dos filtros
   const filial = $("#filial").val();
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
+  const excludedTypes = getExcludedAccountTypes();
 
   // Mostrar loading nos cards
   $(".card-value").html(
@@ -70,6 +76,8 @@ function loadCardsData() {
     data_inicial: dataDe,
     data_final: dataAte,
     filial: filial,
+    tipo_conta__nin: excludedTypes, // Aplicar o mesmo filtro de tipo de conta
+    tipo_consulta: "conciliado" // Usar o mesmo tipo de consulta que as contas bancárias
   };
 
   api_get("/contas_movimento/", params)
@@ -86,8 +94,8 @@ function loadCardsData() {
           if (
             conta.movimentos &&
             (parseFloat(conta.movimentos.saldo_anterior || 0) !== 0 ||
-              parseFloat(conta.movimentos.entradas || 0) !== 0 ||
-              parseFloat(conta.movimentos.saidas || 0) !== 0)
+            parseFloat(conta.movimentos.entradas || 0) !== 0 ||
+            parseFloat(conta.movimentos.saidas || 0) !== 0)
           ) {
             hasMovements = true;
           }
@@ -189,6 +197,19 @@ function loadCardsData() {
     });
 }
 
+$("#todas-contas").change(function() {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  
+  // Atualiza as contas bancárias
+  loadContasConciliadas(filial, dataDe, dataAte);
+  
+  // Atualiza os cards com os mesmos filtros
+  loadCardsData();
+});
+
+// Contas Bancárias 
 function loadContasBancarias(filial = "", dataDe = "", dataAte = "", projeto = "") {
   // Verifica se há projeto selecionado
   const projetoSelecionado = projeto && projeto !== "";
@@ -224,6 +245,7 @@ function loadContasBancarias(filial = "", dataDe = "", dataAte = "", projeto = "
   loadContasConciliadas(filial, dataDe, dataAte);
 }
 
+// Contas Bancárias tipo normal
 function loadContasNormais(filial = "", dataDe = "", dataAte = "") {
   $("#contasMvtoTable tbody").html(`
         <tr>
@@ -335,6 +357,7 @@ function loadContasNormais(filial = "", dataDe = "", dataAte = "") {
     });
 }
 
+// Contas Bancárias tipo conciliada
 function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
   const trazerTodasContas = document.getElementById('todas-contas').checked;
   
@@ -353,8 +376,11 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     tipo_consulta: "conciliado"
   };
 
-  // Só aplica o filtro de tipo de conta se o checkbox NÃO estiver marcado
-  if (!trazerTodasContas) {
+  if (trazerTodasContas) {
+    // Quando marcado: exclui apenas contas do tipo 'C'
+    params.tipo_conta__nin = ["C"];
+  } else {
+    // Quando desmarcado: exclui contas dos tipos 'C' e 'F'
     params.tipo_conta__nin = ["C", "F"];
   }
 
@@ -760,7 +786,8 @@ function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
 
   const params = {
     situacao: "A",
-    data_baixa__ne: "0000-00-00, 1899-12-31",
+    data_baixa: "0000-00-00, 1899-12-31",
+    vencimento__ne: "0000-00-00, 1899-12-31"
   };
 
   if (filial) params.filial = filial;
@@ -851,7 +878,7 @@ function loadChequePagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
       } else {
         tbody.html(`
                 <tr>
-                    <td colspan="5" class="text-center">Nenhum cheque a pagar encontrado</td>
+                    <td colspan="6" class="text-center">Nenhum cheque a pagar encontrado</td>
                 </tr>
             `);
         footerTotal.text("R$ 0,00");
