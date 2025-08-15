@@ -1410,19 +1410,52 @@ function loadIncomeExpenseChart(filial = "", dataDe = "", dataAte = "") {
 
 // Composição das Despesas
 function loadExpensePieChart(filial = "", dataDe = "", dataAte = "", projeto = "") {
-  const checkbox = document.getElementById('incluir-transferencias-pagar');
-  const incluirTransferencias = checkbox ? checkbox.checked : true;
+  const filtrarPorData = document.getElementById('filtrarPorDataInicial').checked;
+  const projetoSelecionado = projeto && projeto !== "";
+  const expensePieCard = document.querySelector(".card-header i.fa-chart-pie").parentNode;
+
+  if (expensePieCard) {
+    if (projetoSelecionado) {
+      if (!expensePieCard.querySelector(".projeto-warning")) {
+        const warningSpan = document.createElement("span");
+        warningSpan.className = "projeto-warning text-warning ms-2 ml-2";
+        warningSpan.innerHTML = '<i class="fas fa-exclamation-triangle"></i> O Filtro de projetos não é aplicado para estas informações';
+        expensePieCard.appendChild(warningSpan);
+      }
+    } else {
+      const warningElement = expensePieCard.querySelector(".projeto-warning");
+      if (warningElement) {
+        warningElement.remove();
+      }
+    }
+  }
 
   const params = {
     data_pgto: "0000-00-00,1899-12-30",
     valor_pago: 0,
     limit: -1,
     agrup_destino: 0,
+    incluir_transferencias: $("#incluir-transferencias-pagar").is(":checked") ? "S" : "N"
   };
+
   if (filial) params.filial = filial;
   if (projeto) params.projeto = projeto;
-  if (dataDe) params.data_inicial = dataDe;
-  if (dataAte) params.data_final = dataAte;
+
+  // Só aplica data inicial se o checkbox estiver marcado
+  if (filtrarPorData && dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
+  }
+
+  // Data final sempre é aplicada
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
 
   const canvas = document.getElementById("expensePieChart");
   const loading = document.createElement("div");
@@ -1437,97 +1470,45 @@ function loadExpensePieChart(filial = "", dataDe = "", dataAte = "", projeto = "
         throw new Error("Nenhuma conta a pagar encontrada");
       }
 
-      const contasComCentroCusto = response.data.filter((conta) => conta.centro_custo);
-      if (contasComCentroCusto.length === 0) {
-        throw new Error("Nenhuma conta a pagar com centro_custo encontrado");
+      const centroCustosIds = [...new Set(response.data.map((item) => item.centro_custo).filter(Boolean))];
+      if (centroCustosIds.length === 0) {
+        throw new Error("Nenhum centro de custo encontrado nas contas");
       }
 
-      let contasFiltradas = response.data;
-      if (!incluirTransferencias) {
-        const centroCustosIds = [...new Set(response.data.map((item) => item.centro_custo).filter(Boolean))];
-
-        return api_get("/plano_financeiro/", {
-          codigo: centroCustosIds.join(","),
-          limit: -1,
-        }).then((planoResponse) => {
-          const planosMap = {};
-          if (planoResponse.data && planoResponse.data.length > 0) {
-            planoResponse.data.forEach((plano) => {
-              planosMap[plano.codigo] = plano;
-            });
-          }
-
-          contasFiltradas = response.data.filter((conta) => {
-            if (!conta.centro_custo) return false;
-            const plano = planosMap[conta.centro_custo];
-            return plano && plano.total_result === 'N';
+      return api_get("/plano_financeiro/", {
+        codigo: centroCustosIds.join(","),
+        limit: -1,
+      }).then((planoResponse) => {
+        const planosMap = {};
+        if (planoResponse.data && planoResponse.data.length > 0) {
+          planoResponse.data.forEach((plano) => {
+            planosMap[plano.codigo] = plano;
           });
+        }
 
-          if (contasFiltradas.length === 0) {
-            contasFiltradas = response.data; // Exibe todas as contas se não houver contas com total_result = 'N'
-          }
-
-          const grupos = {};
-          contasFiltradas.forEach((conta) => {
-            if (!conta.centro_custo) return;
-            const plano = planosMap[conta.centro_custo];
-            if (!plano) return;
-            const grupoKey = plano.cod_contabil ? plano.cod_contabil.substring(0, 9) : "outros";
-            if (!grupos[grupoKey]) {
-              let grupoNome = "Outros";
-              const planoGrupo = Object.values(planosMap).find((p) => p.cod_contabil && p.cod_contabil.startsWith(grupoKey));
-              if (planoGrupo) {
-                grupoNome = planoGrupo.nome || `Grupo ${grupoKey}`;
-              }
-              grupos[grupoKey] = {
-                codigo: grupoKey,
-                nome: grupoNome,
-                valor: 0,
-              };
+        const grupos = {};
+        response.data.forEach((conta) => {
+          if (!conta.centro_custo) return;
+          const plano = planosMap[conta.centro_custo];
+          if (!plano) return;
+          const grupoKey = plano.cod_contabil ? plano.cod_contabil.substring(0, 9) : "outros";
+          if (!grupos[grupoKey]) {
+            let grupoNome = "Outros";
+            const planoGrupo = Object.values(planosMap).find((p) => p.cod_contabil && p.cod_contabil.startsWith(grupoKey));
+            if (planoGrupo) {
+              grupoNome = planoGrupo.nome || `Grupo ${grupoKey}`;
             }
-            grupos[grupoKey].valor += parseFloat(conta.valor || 0);
-          });
-
-          return Object.values(grupos).filter((item) => item.valor > 0).sort((a, b) => b.valor - a.valor);
-        });
-      } else {
-        const centroCustosIds = [...new Set(response.data.map((item) => item.centro_custo).filter(Boolean))];
-
-        return api_get("/plano_financeiro/", {
-          codigo: centroCustosIds.join(","),
-          limit: -1,
-        }).then((planoResponse) => {
-          const planosMap = {};
-          if (planoResponse.data && planoResponse.data.length > 0) {
-            planoResponse.data.forEach((plano) => {
-              planosMap[plano.codigo] = plano;
-            });
+            grupos[grupoKey] = {
+              codigo: grupoKey,
+              nome: grupoNome,
+              valor: 0,
+            };
           }
-
-          const grupos = {};
-          response.data.forEach((conta) => {
-            if (!conta.centro_custo) return;
-            const plano = planosMap[conta.centro_custo];
-            if (!plano) return;
-            const grupoKey = plano.cod_contabil ? plano.cod_contabil.substring(0, 9) : "outros";
-            if (!grupos[grupoKey]) {
-              let grupoNome = "Outros";
-              const planoGrupo = Object.values(planosMap).find((p) => p.cod_contabil && p.cod_contabil.startsWith(grupoKey));
-              if (planoGrupo) {
-                grupoNome = planoGrupo.nome || `Grupo ${grupoKey}`;
-              }
-              grupos[grupoKey] = {
-                codigo: grupoKey,
-                nome: grupoNome,
-                valor: 0,
-              };
-            }
-            grupos[grupoKey].valor += parseFloat(conta.valor || 0);
-          });
-
-          return Object.values(grupos).filter((item) => item.valor > 0).sort((a, b) => b.valor - a.valor);
+          grupos[grupoKey].valor += parseFloat(conta.valor || 0);
         });
-      }
+
+        return Object.values(grupos).filter((item) => item.valor > 0).sort((a, b) => b.valor - a.valor);
+      });
     })
     .then((grupos) => {
       canvas.style.display = "block";
@@ -1535,7 +1516,7 @@ function loadExpensePieChart(filial = "", dataDe = "", dataAte = "", projeto = "
       destroyChart("expensePieChart");
 
       if (!grupos || grupos.length === 0) {
-        canvas.innerHTML = '<div class="text-center text-muted p-4">Nenhuma despesa agrupada encontrada para os filtros aplicados.</div>';
+        canvas.innerHTML = '<div class="text-center text-muted p-4">Nenhuma despesa agrupada encontrada</div>';
         return;
       }
 
