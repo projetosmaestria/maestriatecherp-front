@@ -233,6 +233,14 @@
 
         @media (max-width: 768px) {
             .card-title {
+                font-size: 0.9rem;
+            }
+
+            .incluir-transferencias-receber {
+                font-size: 0.6rem;
+            }
+
+            .incluir-transferencias-pagar {
                 font-size: 0.6rem;
             }
 
@@ -254,7 +262,7 @@
 
             .card-header {
                 padding: 8px;
-                font-size: 0.6rem;
+                font-size: 0.7rem;
             }
 
             .filter-bar {
@@ -555,10 +563,17 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="card">
-                                <div class="card-header d-flex align-items-center">
-                                    <span class="flex-grow-1"><i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas a Receber</span>
-                                    <button class="btn btn-sm btn-outline-success">Ver todas</button>
+                                <div class="card-header d-flex flex-wrap align-items-center">
+                                    <span class="flex-grow-1">
+                                        <i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas a Receber
+                                    </span>
+                                    <div class="form-check form-switch mb-0 mb-md-0 me-3 small">
+                                        <input class="form-check-input" type="checkbox" id="incluir-transferencias-receber">
+                                        <label class="form-check-label incluir-transferencias" for="incluir-transferencias-receber">Inserir Transferências</label>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-success mt-2 mt-md-0 small">Ver todas</button>
                                 </div>
+
                                 <div class="card-body p-0">
                                     <div class="table-container">
                                         <table id="contasReceberTable" class="table table-hover mb-0">
@@ -670,6 +685,10 @@
                             <div class="card">
                                 <div class="card-header d-flex align-items-center">
                                     <span class="flex-grow-1"><i class="fas fa-file-invoice text-danger me-2"></i> Contas a Pagar</span>
+                                    <div class="form-check form-switch mb-0 me-3">
+                                        <input class="form-check-input" type="checkbox" id="incluir-transferencias-pagar">
+                                        <label class="form-check-label mr-2" for="incluir-transferencias-pagar">Inserir Transferências na listagem</label>
+                                    </div>
                                     <button class="btn btn-sm btn-outline-danger">Ver todas</button>
                                 </div>
                                 <div class="card-body p-0">

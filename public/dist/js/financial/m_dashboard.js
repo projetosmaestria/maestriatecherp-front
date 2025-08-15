@@ -450,19 +450,7 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
     });
 }
 
-$("#todas-contas").change(function() {
-  const filial = $("#filial").val();
-  const dataDe = $("#data-de").val();
-  const dataAte = $("#data-ate").val();
-  
-  // Atualiza as contas bancárias
-  loadContasConciliadas(filial, dataDe, dataAte);
-  
-  // Atualiza os cards com os mesmos filtros
-  loadCardsData();
-});
-
-// Constas a Receber
+// Contas a Receber
 function loadContasReceber(
   filial = "",
   dataDe = "",
@@ -486,6 +474,7 @@ function loadContasReceber(
     caucao: "0000-00-00",
     cartorio: "0000-00-00",
     agrup_destino: 0,
+    incluir_transferencias: $("#incluir-transferencias-receber").is(":checked") ? "S" : "N"
   };
 
   if (filial) params.filial = filial;
@@ -584,6 +573,7 @@ function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
     valor_pago: 0,
     limit: -1,
     agrup_destino: 0,
+    incluir_transferencias: $("#incluir-transferencias-pagar").is(":checked") ? "S" : "N"
   };
 
   if (filial) params.filial = filial;
@@ -1269,10 +1259,23 @@ function loadCashFlowChart(filial = "", dataDe = "", dataAte = "") {
   }
 }
 
-
 // Receita vs Despesa
 function loadIncomeExpenseChart(filial = "", dataDe = "", dataAte = "") {
-  const params = {};
+  const trazerTodasContas = document.getElementById('todas-contas').checked;
+  
+  const params = {
+    tipo_consulta: "conciliado"
+  };
+
+  // Aplica o filtro de tipo de conta conforme o checkbox
+  if (trazerTodasContas) {
+    // Quando marcado: exclui apenas contas do tipo 'C'
+    params.tipo_conta__nin = ["C"];
+  } else {
+    // Quando desmarcado: exclui contas dos tipos 'C' e 'F'
+    params.tipo_conta__nin = ["C", "F"];
+  }
+
   if (filial) params.filial = filial;
   if (dataDe) params.data_inicial = dataDe;
   if (dataAte) params.data_final = dataAte;
@@ -1280,8 +1283,7 @@ function loadIncomeExpenseChart(filial = "", dataDe = "", dataAte = "") {
   const canvas = document.getElementById("incomeExpenseChart");
   const loading = document.createElement("div");
   loading.className = "text-center p-4";
-  loading.innerHTML =
-    '<div class="spinner-border text-primary" role="status"></div>';
+  loading.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
   canvas.parentNode.insertBefore(loading, canvas);
   canvas.style.display = "none";
 
@@ -1793,6 +1795,32 @@ $(document).ready(function () {
 
   GetEmpresa();
   GetProjeto();
+});
+
+$("#incluir-transferencias-receber").change(function() {
+    const filial = $("#filial").val();
+    const dataDe = $("#data-de").val();
+    const dataAte = $("#data-ate").val();
+    const projeto = $("#projeto").val();
+    loadContasReceber(filial, dataDe, dataAte, projeto);
+});
+
+$("#incluir-transferencias-pagar").change(function() {
+    const filial = $("#filial").val();
+    const dataDe = $("#data-de").val();
+    const dataAte = $("#data-ate").val();
+    const projeto = $("#projeto").val();
+    loadContasPagar(filial, dataDe, dataAte, projeto);
+});
+
+$("#todas-contas").change(function() {
+  const filial = $("#filial").val();
+  const dataDe = $("#data-de").val();
+  const dataAte = $("#data-ate").val();
+  
+  loadContasConciliadas(filial, dataDe, dataAte);
+  loadCardsData();
+  loadIncomeExpenseChart(filial, dataDe, dataAte);
 });
 
 // Adiciona listener para o checkbox de filtro por data inicial

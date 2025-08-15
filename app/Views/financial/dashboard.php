@@ -474,14 +474,6 @@
                                     <label class="form-check-label" for="todas-contas">Trazer todas as Contas Financeiras ativas</label>
                                 </div>
                             </div>
-                            <div class="align-items-center mt-2">
-                                <div class="form-group mb-0">
-                                    <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" id="incluir-transferencias">
-                                        <label class="form-check-label" for="incluir-transferencias">Inserir Transferências na listagem</label>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                         <div class="col">
                             <div class="form-group mb-0">
@@ -695,7 +687,13 @@
                     <div class="col-lg-6">
                         <div class="card">
                             <div class="card-header d-flex align-items-center">
-                                <span class="flex-grow-1"><i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas a Receber</span>
+                                <span class="flex-grow-1">
+                                    <i class="fas fa-file-invoice-dollar text-success me-2"></i> Contas a Receber
+                                </span>
+                                <div class="form-check form-switch mb-0 me-3">
+                                    <input class="form-check-input" type="checkbox" id="incluir-transferencias-receber">
+                                    <label class="form-check-label mr-2" for="incluir-transferencias-receber">Inserir Transferências na listagem</label>
+                                </div>
                                 <button class="btn btn-sm btn-outline-success">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
@@ -728,6 +726,10 @@
                         <div class="card">
                             <div class="card-header d-flex align-items-center">
                                 <span class="flex-grow-1"><i class="fas fa-file-invoice text-danger me-2"></i> Contas a Pagar</span>
+                                <div class="form-check form-switch mb-0 me-3">
+                                    <input class="form-check-input" type="checkbox" id="incluir-transferencias-pagar">
+                                    <label class="form-check-label mr-2" for="incluir-transferencias-pagar">Inserir Transferências na listagem</label>
+                                </div>
                                 <button class="btn btn-sm btn-outline-danger">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
