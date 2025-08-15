@@ -1387,15 +1387,31 @@ function loadExpensePieChart(filial = "", dataDe = "", dataAte = "", projeto = "
   }
 
   const params = {
-    data_inicial: dataDe,
-    data_final: dataAte,
+    data_pgto: "0000-00-00,1899-12-30",
     valor_pago: 0,
     limit: -1,
     agrup_destino: 0,
+    incluir_transferencias: $("#incluir-transferencias-pagar").is(":checked") ? "S" : "N"
   };
 
   if (filial) params.filial = filial;
   if (projeto) params.projeto = projeto;
+
+  // Só aplica data inicial se o checkbox estiver marcado
+  if (filtrarPorData && dataDe) {
+    const dataDeObj = new Date(dataDe);
+    if (!isNaN(dataDeObj.getTime())) {
+      params.data_inicial = dataDeObj.toISOString().split("T")[0];
+    }
+  }
+
+  // Data final sempre é aplicada
+  if (dataAte) {
+    const dataAteObj = new Date(dataAte);
+    if (!isNaN(dataAteObj.getTime())) {
+      params.data_final = dataAteObj.toISOString().split("T")[0];
+    }
+  }
 
   const canvas = document.getElementById("expensePieChart");
   const loading = document.createElement("div");
