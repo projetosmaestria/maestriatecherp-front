@@ -36,7 +36,6 @@ async function GetImpostos(id = null){
 
         if(pedido.filial_id && pedido.cliente_id && pedido.produtos.length > 0){
             let result = await api_post("/pedido/imposto", JSON.stringify(pedido))
-            console.log(result)
             return result
         }else{
             return null
@@ -82,7 +81,6 @@ async function Impostos(){
         //     text: 'Erro ao calcular os impostos!',
         //     confirmButtonColor: '#516480'
         // })
-        console.log(error)
         toastr.error('Erro ao calcular os impostos!')
     }
 }

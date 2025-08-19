@@ -1421,11 +1421,7 @@ async function Salvar(situacao = "EA") {
       //window.history.back();
       location.href = "/general/sales";
     } else {
-      Swal.fire({
-          title: "Atenção",
-          text: "Ocorreu um erro ao salvar, entre em contato com suporte",
-          icon: "warning",
-      });
+      location.href = "/general/sales";
     }
   }
 
