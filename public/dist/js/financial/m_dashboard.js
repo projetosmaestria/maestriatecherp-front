@@ -60,141 +60,157 @@ function getExcludedAccountTypes() {
 }
 
 // Cards Informativos
+// Cards Informativos
 function loadCardsData() {
   // Obter valores dos filtros
   const filial = $("#filial").val();
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
+  const projeto = $("#projeto").val();
   const excludedTypes = getExcludedAccountTypes();
 
   // Mostrar loading nos cards
   $(".card-value").html(
     '<div class="spinner-border spinner-border-sm" role="status"></div>'
   );
+  $(".a-receber-value, .a-pagar-value, .previsao-saldo-value").html(
+    '<div class="spinner-border spinner-border-sm" role="status"></div>'
+  );
 
-  const params = {
-    data_inicial: dataDe,
-    data_final: dataAte,
-    filial: filial,
-    tipo_conta__nin: excludedTypes, // Aplicar o mesmo filtro de tipo de conta
-    tipo_consulta: "conciliado" // Usar o mesmo tipo de consulta que as contas bancárias
-  };
+  // Primeiro, carregar os dados das contas a receber e a pagar
+  Promise.all([
+    // Dados das contas movimento
+    api_get("/contas_movimento/", {
+      data_inicial: dataDe,
+      data_final: dataAte,
+      filial: filial,
+      tipo_conta__nin: excludedTypes,
+      tipo_consulta: "conciliado"
+    }),
+    // Dados das contas a receber
+    api_get("/contas_receber/", {
+      data_pgto: "0000-00-00",
+      valor_pago: 0,
+      limit: -1,
+      caucao: "0000-00-00",
+      cartorio: "0000-00-00",
+      agrup_destino: 0,
+      incluir_transferencias: $("#incluir-transferencias-receber").is(":checked") ? "S" : "N",
+      filial: filial,
+      projeto: projeto,
+      data_inicial: dataDe,
+      data_final: dataAte
+    }),
+    // Dados das contas a pagar
+    api_get("/contas_pagar/", {
+      data_pgto: "0000-00-00,1899-12-30",
+      valor_pago: 0,
+      limit: -1,
+      agrup_destino: 0,
+      incluir_transferencias: $("#incluir-transferencias-pagar").is(":checked") ? "S" : "N",
+      filial: filial,
+      projeto: projeto,
+      data_inicial: $("#filtrarPorDataInicial").is(":checked") ? dataDe : "",
+      data_final: dataAte
+    })
+  ])
+  .then(([contasResponse, receberResponse, pagarResponse]) => {
+    // Processar dados das contas movimento
+    if (contasResponse.data && contasResponse.data.length > 0) {
+      let totalSaldoAnterior = 0;
+      let totalEntradas = 0;
+      let totalSaidas = 0;
+      let totalFluxo = 0;
+      let hasMovements = false;
 
-  api_get("/contas_movimento/", params)
-    .then((response) => {
-      if (response.data && response.data.length > 0) {
-        let totalSaldoAnterior = 0;
-        let totalEntradas = 0;
-        let totalSaidas = 0;
-        let totalFluxo = 0;
-        let hasMovements = false;
+      contasResponse.data.forEach((conta) => {
+        if (
+          conta.movimentos &&
+          (parseFloat(conta.movimentos.saldo_anterior || 0) !== 0 ||
+          parseFloat(conta.movimentos.entradas || 0) !== 0 ||
+          parseFloat(conta.movimentos.saidas || 0) !== 0)
+        ) {
+          hasMovements = true;
+        }
 
-        response.data.forEach((conta) => {
-          // Verifica se há movimentações nesta conta
-          if (
-            conta.movimentos &&
-            (parseFloat(conta.movimentos.saldo_anterior || 0) !== 0 ||
-            parseFloat(conta.movimentos.entradas || 0) !== 0 ||
-            parseFloat(conta.movimentos.saidas || 0) !== 0)
-          ) {
-            hasMovements = true;
-          }
+        totalSaldoAnterior += parseFloat(conta.movimentos?.saldo_anterior || 0);
+        totalEntradas += parseFloat(conta.movimentos?.entradas || 0);
+        totalSaidas += parseFloat(conta.movimentos?.saidas || 0);
+        totalFluxo += parseFloat(conta.movimentos?.saldo || 0);
+      });
 
-          totalSaldoAnterior += parseFloat(
-            conta.movimentos?.saldo_anterior || 0
-          );
-          totalEntradas += parseFloat(conta.movimentos?.entradas || 0);
-          totalSaidas += parseFloat(conta.movimentos?.saidas || 0);
-          totalFluxo += parseFloat(conta.movimentos?.saldo || 0);
-        });
+      if (hasMovements) {
+        // Atualiza os cards com os valores calculados
+        $(".total-card .card-value").text(`R$ ${formatarValor(totalSaldoAnterior)}`);
+        $(".receita-card .card-value").text(`R$ ${formatarValor(totalEntradas)}`);
+        $(".despesa-card .card-value").text(`R$ ${formatarValor(totalSaidas)}`);
+        $(".fluxo-card .card-value").text(`R$ ${formatarValor(totalFluxo)}`);
 
-        if (hasMovements) {
-          // Atualiza os cards com os valores calculados
-          $(".total-card .card-value").text(
-            `R$ ${formatarValor(totalSaldoAnterior)}`
-          );
-          $(".receita-card .card-value").text(
-            `R$ ${formatarValor(totalEntradas)}`
-          );
-          $(".despesa-card .card-value").text(
-            `R$ ${formatarValor(totalSaidas)}`
-          );
-          $(".fluxo-card .card-value").text(`R$ ${formatarValor(totalFluxo)}`);
+        $(".receita-card .card-text").text(`${formatarData(dataDe)} a ${formatarData(dataAte)}`);
+        $(".despesa-card .card-text").text(`${formatarData(dataDe)} a ${formatarData(dataAte)}`);
 
-          $(".receita-card .card-text").text(
-            `${formatarData(dataDe)} a ${formatarData(dataAte)}`
-          );
-          $(".despesa-card .card-text").text(
-            `${formatarData(dataDe)} a ${formatarData(dataAte)}`
-          );
+        const diferenca = totalEntradas - totalSaidas;
+        const percentual = totalSaidas > 0 ? ((diferenca / totalSaidas) * 100).toFixed(1) : 100;
 
-          const diferenca = totalEntradas - totalSaidas;
-          const percentual =
-            totalSaidas > 0
-              ? ((diferenca / totalSaidas) * 100).toFixed(1)
-              : 100;
-
-          if (diferenca >= 0) {
-            $(".fluxo-card .card-footer").html(
-              `<i class="fas fa-arrow-up positive"></i> ${percentual}% positivo no período`
-            );
-          } else {
-            $(".fluxo-card .card-footer").html(
-              `<i class="fas fa-arrow-down negative"></i> ${Math.abs(
-                percentual
-              )}% negativo no período`
-            );
-          }
-        } else {
-          // Mostra mensagem de nenhuma movimentação
-          $(".total-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-          $(".receita-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-          $(".despesa-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-          $(".fluxo-card .card-value")
-            .text("Nenhuma movimentação")
-            .addClass("empty");
-
-          $(".receita-card .card-text, .despesa-card .card-text").text(
-            "Sem dados no período"
-          );
+        if (diferenca >= 0) {
           $(".fluxo-card .card-footer").html(
-            '<i class="fas fa-info-circle"></i> Sem dados para comparação'
+            `<i class="fas fa-arrow-up positive"></i> ${percentual}% positivo no período`
+          );
+        } else {
+          $(".fluxo-card .card-footer").html(
+            `<i class="fas fa-arrow-down negative"></i> ${Math.abs(percentual)}% negativo no período`
           );
         }
       } else {
-        // Caso não haja contas
-        $(".total-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-        $(".receita-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-        $(".despesa-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-        $(".fluxo-card .card-value")
-          .text("Nenhuma movimentação")
-          .addClass("empty");
-
-        $(".receita-card .card-text, .despesa-card .card-text").text(
-          "Sem dados no período"
-        );
-        $(".fluxo-card .card-footer").html(
-          '<i class="fas fa-info-circle"></i> Sem dados para comparação'
-        );
+        // Mostra mensagem de nenhuma movimentação
+        mostrarMensagemSemDados();
       }
-    })
-    .catch((error) => {
-      console.error("Erro ao carregar dados dos cards:", error);
-      $(".card-value").text("Erro ao carregar").addClass("empty");
-      $(".card-text").text("Erro ao carregar dados");
-    });
+    } else {
+      // Caso não haja contas
+      mostrarMensagemSemDados();
+    }
+
+    // Processar dados das contas a receber
+    let totalAReceber = 0;
+    if (receberResponse.data && receberResponse.data.length > 0) {
+      receberResponse.data.forEach((conta) => {
+        totalAReceber += parseFloat(conta.valor || 0);
+      });
+    }
+    $(".a-receber-value").text(`R$ ${formatarValor(totalAReceber)}`);
+
+    // Processar dados das contas a pagar
+    let totalAPagar = 0;
+    if (pagarResponse.data && pagarResponse.data.length > 0) {
+      pagarResponse.data.forEach((conta) => {
+        totalAPagar += parseFloat(conta.valor || 0);
+      });
+    }
+    $(".a-pagar-value").text(`R$ ${formatarValor(totalAPagar)}`);
+
+    // Calcular previsão de saldo (saldo anterior + a receber - a pagar)
+    const saldoAnterior = parseFloat($(".total-card .card-value").text().replace("R$", "").replace(".", "").replace(",", ".")) || 0;
+    const previsaoSaldo = saldoAnterior + totalAReceber - totalAPagar;
+    $(".previsao-saldo-value").text(`R$ ${formatarValor(previsaoSaldo)}`);
+
+  })
+  .catch((error) => {
+    console.error("Erro ao carregar dados dos cards:", error);
+    $(".card-value, .a-receber-value, .a-pagar-value, .previsao-saldo-value").text("Erro ao carregar").addClass("empty");
+    $(".card-text").text("Erro ao carregar dados");
+  });
+}
+
+function mostrarMensagemSemDados() {
+  $(".total-card .card-value").text("Nenhuma movimentação").addClass("empty");
+  $(".receita-card .card-value").text("Nenhuma movimentação").addClass("empty");
+  $(".despesa-card .card-value").text("Nenhuma movimentação").addClass("empty");
+  $(".fluxo-card .card-value").text("Nenhuma movimentação").addClass("empty");
+
+  $(".receita-card .card-text, .despesa-card .card-text").text("Sem dados no período");
+  $(".fluxo-card .card-footer").html('<i class="fas fa-info-circle"></i> Sem dados para comparação');
+  
+  $(".a-receber-value, .a-pagar-value, .previsao-saldo-value").text("R$ 0,00");
 }
 
 function loadContasBancarias(filial = "", dataDe = "", dataAte = "", projeto = "") {

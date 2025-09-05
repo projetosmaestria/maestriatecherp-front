@@ -25,6 +25,44 @@
             font-size: 14px;
         }
 
+        .card-subvalue {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 5px;
+            margin-top: 5px;
+        }
+
+        .card-subvalue small {
+            opacity: 0.9;
+            font-size: 0.6rem;
+        }
+
+        .a-receber-value {
+            color: #c8f7c5;
+            font-weight: 600;
+        }
+
+        .a-pagar-value {
+            color: #ffcccb;
+            font-weight: 600;
+        }
+
+        .previsao-saldo-value {
+            color: #bde4ff;
+            font-weight: 600;
+        }
+
+        /* Ajuste para telas menores */
+        @media (max-width: 768px) {
+            .card-subvalue small {
+                font-size: 0.55rem;
+            }
+
+            .card-subvalue {
+                padding-top: 3px;
+                margin-top: 3px;
+            }
+        }
+
         .card {
             border-radius: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -431,7 +469,11 @@
                                 <div>
                                     <div class="card-title">SALDO ANTERIOR</div>
                                     <div class="card-value">R$ 0,00</div>
+                                    <div class="card-text">&nbsp;</div>
                                     <div class="card-text">Saldo Anterior em contas</div>
+                                    <div class="card-subvalue mt-1">
+                                        <small>&nbsp;</small>
+                                    </div>
                                 </div>
                                 <div class="card-icon">
                                     <i class="fas fa-piggy-bank"></i>
@@ -443,6 +485,7 @@
                         </div>
                     </div>
                 </div>
+                <!-- Card de Recebido no Período -->
                 <div class="col-6 col-md-3">
                     <div class="card receita-card info-cards">
                         <div class="card-body">
@@ -451,6 +494,10 @@
                                     <div class="card-title">RECEBIDO NO PERÍODO</div>
                                     <div class="card-value">R$ 0,00</div>
                                     <div class="card-text">00/00 a 00/00</div>
+                                    <!-- Novo campo: A Receber -->
+                                    <div class="card-subvalue mt-1">
+                                        <small>A Receber: <span class="a-receber-value">R$ 0,00</span></small>
+                                    </div>
                                 </div>
                                 <div class="card-icon">
                                     <i class="fas fa-hand-holding-usd"></i>
@@ -462,6 +509,8 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Card de Pago no Período -->
                 <div class="col-6 col-md-3">
                     <div class="card despesa-card info-cards">
                         <div class="card-body">
@@ -470,6 +519,10 @@
                                     <div class="card-title">PAGO NO PERÍODO</div>
                                     <div class="card-value">R$ 0,00</div>
                                     <div class="card-text">00/00 a 00/00</div>
+                                    <!-- Novo campo: A Pagar -->
+                                    <div class="card-subvalue mt-1">
+                                        <small>A Pagar: <span class="a-pagar-value">R$ 0,00</span></small>
+                                    </div>
                                 </div>
                                 <div class="card-icon">
                                     <i class="fas fa-file-invoice"></i>
@@ -481,14 +534,20 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Card de Saldo Final -->
                 <div class="col-6 col-md-3">
                     <div class="card fluxo-card info-cards">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="card-title">Saldo Final</div>
+                                    <div class="card-title">SALDO FINAL</div>
                                     <div class="card-value">R$ 0,00</div>
                                     <div class="card-text">Resultado no período</div>
+                                    <!-- Novo campo: Previsão de Saldo -->
+                                    <div class="card-subvalue mt-1">
+                                        <small>Previsão: <span class="previsao-saldo-value">R$ 0,00</span></small>
+                                    </div>
                                 </div>
                                 <div class="card-icon">
                                     <i class="fas fa-exchange-alt"></i>
