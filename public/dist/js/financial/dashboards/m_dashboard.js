@@ -1,4 +1,4 @@
-import { api_get } from "../helpers/api/get.js";
+import { api_get } from "../../helpers/api/get.js";
 
 function GetEmpresa() {
   api_get("/empresa/", { situacao: "A" }).then((response) => {

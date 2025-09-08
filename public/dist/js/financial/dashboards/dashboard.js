@@ -1,4 +1,4 @@
-import { api_get } from "../helpers/api/get.js";
+import { api_get } from "../../helpers/api/get.js";
 
 function GetEmpresa() {
   api_get("/empresa/", { situacao: "A" }).then((response) => {
@@ -60,6 +60,7 @@ function getExcludedAccountTypes() {
 }
 
 // Cards Informativos
+// Cards Informativos
 function loadCardsData() {
   // Obter valores dos filtros
   const filial = $("#filial").val();
@@ -76,7 +77,7 @@ function loadCardsData() {
     '<div class="spinner-border spinner-border-sm" role="status"></div>'
   );
 
-  // Primeiro, carregar os dados das contas a receber e a pagar
+  // Primeiro, carregar os dados das contas a receber, a pagar, cheques a receber e a pagar
   Promise.all([
     // Dados das contas movimento
     api_get("/contas_movimento/", {
@@ -111,9 +112,27 @@ function loadCardsData() {
       projeto: projeto,
       data_inicial: $("#filtrarPorDataInicial").is(":checked") ? dataDe : "",
       data_final: dataAte
+    }),
+    // Dados dos cheques a receber
+    api_get("/cheque_receber/", {
+      situacao: "A",
+      data_baixa__ne: "0000-00-00, 1899-12-31",
+      filial: filial,
+      projeto: projeto,
+      data_inicial: dataDe,
+      data_final: dataAte
+    }),
+    // Dados dos cheques a pagar
+    api_get("/cheque_pagar/", {
+      situacao: "A",
+      data_baixa: "0000-00-00, 1899-12-31",
+      vencimento__ne: "0000-00-00, 1899-12-31",
+      filial: filial,
+      data_inicial: $("#filtrarPorDataInicial").is(":checked") ? dataDe : "",
+      data_final: dataAte
     })
   ])
-  .then(([contasResponse, receberResponse, pagarResponse]) => {
+  .then(([contasResponse, receberResponse, pagarResponse, chequesReceberResponse, chequesPagarResponse]) => {
     // Processar dados das contas movimento
     if (contasResponse.data && contasResponse.data.length > 0) {
       let totalSaldoAnterior = 0;
@@ -169,22 +188,42 @@ function loadCardsData() {
       mostrarMensagemSemDados();
     }
 
-    // Processar dados das contas a receber
+    // Processar dados das contas a receber e cheques a receber
     let totalAReceber = 0;
+    
+    // Somar contas a receber
     if (receberResponse.data && receberResponse.data.length > 0) {
       receberResponse.data.forEach((conta) => {
         totalAReceber += parseFloat(conta.valor || 0);
       });
     }
+    
+    // Somar cheques a receber
+    if (chequesReceberResponse.data && chequesReceberResponse.data.length > 0) {
+      chequesReceberResponse.data.forEach((cheque) => {
+        totalAReceber += parseFloat(cheque.valor || 0);
+      });
+    }
+    
     $(".a-receber-value").text(`R$ ${formatarValor(totalAReceber)}`);
 
-    // Processar dados das contas a pagar
+    // Processar dados das contas a pagar e cheques a pagar
     let totalAPagar = 0;
+    
+    // Somar contas a pagar
     if (pagarResponse.data && pagarResponse.data.length > 0) {
       pagarResponse.data.forEach((conta) => {
         totalAPagar += parseFloat(conta.valor || 0);
       });
     }
+    
+    // Somar cheques a pagar
+    if (chequesPagarResponse.data && chequesPagarResponse.data.length > 0) {
+      chequesPagarResponse.data.forEach((cheque) => {
+        totalAPagar += parseFloat(cheque.valor || 0);
+      });
+    }
+    
     $(".a-pagar-value").text(`R$ ${formatarValor(totalAPagar)}`);
 
     // Calcular previsão de saldo (saldo anterior + a receber - a pagar)
@@ -1852,20 +1891,24 @@ function loadInitialData() {
   });
 }
 
+// Listener para checkbox de transferências em receber
 $("#incluir-transferencias-receber").change(function() {
     const filial = $("#filial").val();
     const dataDe = $("#data-de").val();
     const dataAte = $("#data-ate").val();
     const projeto = $("#projeto").val();
     loadContasReceber(filial, dataDe, dataAte, projeto);
+    loadCardsData(); // Atualiza os cards também
 });
 
+// Listener para checkbox de transferências em pagar
 $("#incluir-transferencias-pagar").change(function() {
     const filial = $("#filial").val();
     const dataDe = $("#data-de").val();
     const dataAte = $("#data-ate").val();
     const projeto = $("#projeto").val();
     loadContasPagar(filial, dataDe, dataAte, projeto);
+    loadCardsData(); // Atualiza os cards também
     loadExpensePieChart(filial, dataDe, dataAte, projeto);
 });
 
@@ -1906,7 +1949,7 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
   const projeto = $("#projeto").val();
   const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
 
-  loadCardsData(filial, dataDe, dataAte);
+  loadCardsData(filial, dataDe, dataAte); // Esta linha já existe
   loadContasBancarias(filial, dataDe, dataAte, projeto);
   loadContasReceber(filial, dataDe, dataAte, projeto);
   
@@ -1954,6 +1997,9 @@ document.addEventListener('DOMContentLoaded', function() {
       } else if (target === '#receitaDespesa') {
         loadIncomeExpenseChart(filial, dataDe, dataAte);
       }
+      
+      // Atualiza os cards quando mudar de aba também
+      loadCardsData();
     });
   });
 });

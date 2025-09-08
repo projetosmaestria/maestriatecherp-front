@@ -336,14 +336,38 @@
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>	
-
-			<!-- Dashboard -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\DashboardFinancial") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\DashboardFinancial") ? 'active' : '' ?>">
+			<!-- Dashboards -->
+			<?php 
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Financial\Dashboard",
+				"\App\Controllers\Financial\Dashboard_competence"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('dashboard') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>Dashboard</p>
+					<p>
+						Dashboards
+						<i class="right fas fa-angle-left"></i>
+					</p>
 				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Dahsboard Financeiro</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dashboard_competence') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Dahsboard Competência</p>
+						</a>
+					</li>
+				</ul>
 			</li>
+
+
 			<!-- Financeiro -->
 			<?php
 			$menu_open = in_array($controller, [

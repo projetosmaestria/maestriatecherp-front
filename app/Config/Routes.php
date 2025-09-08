@@ -121,6 +121,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
+        $routes->get('financial/dashboard', 'Financial\Dashboard::index');
+        $routes->get('financial/dashboards/dashboard', 'Financial\Dashboard::index');
+         // Dashboard competence
+        $routes->get('financial/dashboard_competence', 'Financial\Dashboard_competence::index');
+        $routes->get('financial/dashboards/dashboard_competence', 'Financial\Dashboard_competence::index');
+
         $routes->get('costs_center', 'Costs_center::index');
         $routes->get('costs_center/create', 'Costs_center::create');
         $routes->get('costs_center/edit/(:num)', 'Costs_center::edit/$1');

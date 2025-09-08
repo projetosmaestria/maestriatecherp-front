@@ -42,16 +42,16 @@ class Dashboard extends BaseController
     public function index()
     {   
         if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/financial/m_dashboard.js';
+            $this->scripts_m[] = '/dist/js/financial/dashboards/m_dashboard.js';
         else
-            $this->scripts_m[] = '/dist/js/financial/dashboard.js';
+            $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard.js';
 
         $this->context['scripts_m'] = $this->scripts_m;
 
         if (session()->get('mobile')) {
-            return view('financial/m_dashboard', $this->context);
+            return view('financial/dashboards/m_dashboard', $this->context);
         }
-        return view('financial/dashboard', $this->context);
+        return view('financial/dashboards/dashboard', $this->context);
     }
 
 }

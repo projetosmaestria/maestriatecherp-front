@@ -8,6 +8,7 @@ class Costs_center extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    
 
     public function __construct() {
         $this->styles = [
