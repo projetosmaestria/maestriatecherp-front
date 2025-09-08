@@ -236,7 +236,7 @@ function loadSetores(isMobile) {
 
     api_get('/setor/', params)
       .then(response => {
-        console.log(response);
+        //console.log(response);
         list.empty();
         
         if (response.data && response.data.length > 0) {
@@ -335,7 +335,7 @@ function buscarProduto() {
           tipos_prod: 7,
           ativo: 'S'
         });
-        console.log(response);
+        //console.log(response);
         
         list.empty();
         
@@ -1292,6 +1292,125 @@ async function atualizarEstoquesComComposicaoEditada(setorId) {
   }
 }
 
+async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
+  try {
+    const movimentacoes = [];
+    
+    //console.log('Iniciando preparação de movimentações para prod_notas');
+    
+    // Processa cada produto principal
+    for (const [index, produto] of produtosAdicionados.entries()) {
+      //console.log('Processando produto principal:', produto.id);
+      
+      // Movimentação de ENTRADA para o produto principal
+      const produtoInfo = await api_get(`/produto/${produto.id}`);
+      
+      const movimentacaoPrincipal = {
+        // Campos originais
+        CHAVE_MVTO: loteCodigo,
+        ITEM: index + 1,
+        TIPO: 'P', //Produção - Produto Acabado
+        ENT_SAI: 'E',
+        MOV_SALDO: 'N',
+        PRODUTO: produto.id,
+        UNIDADE: produtoInfo.unid_prod?.sigla || 'UN',
+        FATOR_VAL: produtoInfo.unid_prod?.fator_val || 1,
+        FATOR_QTDE: produtoInfo.unid_prod?.fator_qtde || 1,
+        quantidade: produto.quantidade,
+        data_movimento: new Date().toISOString().split('T')[0],
+        hora_movimento: new Date().toTimeString().split(' ')[0],
+        usuario: $('input[name="usuario_id"]').val(),
+        setor: setorId,
+        
+        // Campos obrigatórios adicionais (valores fixos)
+        valor_unitario: '0.00',
+        valor_desconto: '0.00',
+        total: '0.00',
+        produto_id: produto.id,
+        chave_mvto: loteCodigo,
+        item: index + 1,
+        tipo: 'P',
+        ent_sai: 'E'
+      };
+      
+      //console.log('Movimentação principal preparada:', movimentacaoPrincipal);
+      movimentacoes.push(movimentacaoPrincipal);
+
+      // Busca a engenharia do produto para movimentações de SAÍDA
+      const responseEngenharia = await api_get('/prod_engenharia/', {
+        produto: produto.id,
+        limit: 1000
+      });
+
+      if (responseEngenharia.data && responseEngenharia.data.length > 0) {
+        for (const [engIndex, itemEngenharia] of responseEngenharia.data.entries()) {
+          const subprodutoInfo = await api_get(`/produto/${itemEngenharia.subproduto}`);
+          
+          const movimentacaoEngenharia = {
+            // Campos originais
+            CHAVE_MVTO: loteCodigo,
+            ITEM: engIndex + 1,
+            TIPO: 'PU', //Produto Utilizado
+            ENT_SAI: 'S',
+            MOV_SALDO: 'N',
+            PRODUTO: itemEngenharia.subproduto,
+            UNIDADE: subprodutoInfo.unid_prod?.sigla || 'UN',
+            FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
+            FATOR_QTDE: subprodutoInfo.unid_prod?.fator_qtde || 1,
+            quantidade: itemEngenharia.quantidade * produto.quantidade,
+            data_movimento: new Date().toISOString().split('T')[0],
+            hora_movimento: new Date().toTimeString().split(' ')[0],
+            usuario: $('input[name="usuario_id"]').val(),
+            setor: setorId,
+            
+            // Campos obrigatórios adicionais (valores fixos)
+            valor_unitario: '0.00',
+            valor_desconto: '0.00',
+            total: '0.00',
+            produto_id: itemEngenharia.subproduto,
+            chave_mvto: loteCodigo,
+            item: engIndex + 1,
+            tipo: 'E',
+            ent_sai: 'S'
+          };
+          
+          //console.log('Movimentação de engenharia preparada:', movimentacaoEngenharia);
+          movimentacoes.push(movimentacaoEngenharia);
+        }
+      }
+    }
+
+    //console.log('Total de movimentações preparadas:', movimentacoes.length);
+
+    // Envia todas as movimentações para a API
+    if (movimentacoes.length > 0) {
+      //console.log('Enviando movimentações para API prod_notas...');
+      
+      const resultados = [];
+      
+      for (const movimentacao of movimentacoes) {
+        try {
+          //console.log('Enviando movimentação individual:', movimentacao);
+          const response = await api_post('/prod_notas/', JSON.stringify(movimentacao));
+          //console.log('Resposta da API:', response);
+          resultados.push(response);
+        } catch (error) {
+          console.error('Erro ao enviar movimentação:', error);
+          resultados.push({ error: error.message });
+        }
+      }
+      
+      return resultados.every(result => !result.error);
+    }
+    
+    return true;
+    
+  } catch (error) {
+    console.error("Erro ao enviar movimentações:", error);
+    throw error;
+  }
+}
+
 const timer = 2000;
 
 $('form').on('submit', async function(e) {
@@ -1320,8 +1439,6 @@ $('form').on('submit', async function(e) {
     return;
   }
   
-  showGlobalOverlay();
-  
   try {
     const form = $(this)[0];
     
@@ -1337,24 +1454,28 @@ $('form').on('submit', async function(e) {
       });
       
       if (isConfirmed) {
-        hideGlobalOverlay();
         const produtoId = await mostrarSeletorProdutos(setorId);
         
         if (produtoId) {
           showGlobalOverlay('Carregando composição...');
           await carregarComposicaoParaEdicao(produtoId, setorId);
+          hideGlobalOverlay();
         } else {
           showGlobalOverlay('Finalizando lote...');
           await finalizarLoteMontagem(form, setorId, true);
+          hideGlobalOverlay();
           window.location.href = base_url + '/purchase/assembly_batch';
         }
       } else {
         showGlobalOverlay('Finalizando lote...');
         await finalizarLoteMontagem(form, setorId, true);
+        hideGlobalOverlay();
         window.location.href = base_url + '/purchase/assembly_batch';
       }
     } else {
+      showGlobalOverlay('Salvando lote...');
       await finalizarLoteMontagem(form, setorId, false);
+      hideGlobalOverlay();
       window.location.href = base_url + '/purchase/assembly_batch';
     }
   } catch (error) {
@@ -1373,13 +1494,16 @@ $('#btn-confirmar-composicao').on('click', async function() {
     const atualizou = await atualizarEstoquesComComposicaoEditada(setorIdComposicao);
     
     if (atualizou) {
-      toastr["success"]("Composição atualizada e estoques ajustados com sucesso.", "Sucesso");
+      // Envia as movimentações para prod_notas com a composição editada
+      showGlobalOverlay('Registrando movimentações...');
+      await enviarMovimentacoesProdNotasComComposicaoEditada();
+      
+      toastr["success"]("Composição atualizada e movimentações registradas com sucesso.", "Sucesso");
       $('#modal-edicao-composicao').modal('hide');
       
       // Finaliza o lote de montagem
       const form = $('form')[0];
       finalizarLoteMontagem(form, setorIdComposicao, true);
-      window.location.href = base_url + '/purchase/assembly_batch';
     } else {
       toastr["error"]("Erro ao atualizar estoques com a composição editada.", "Erro");
     }
@@ -1390,11 +1514,69 @@ $('#btn-confirmar-composicao').on('click', async function() {
   }
 });
 
+async function enviarMovimentacoesProdNotasComComposicaoEditada() {
+  try {
+    if (!composicaoEditada.length || !produtoAtualComposicao) {
+      return false;
+    }
+
+    const movimentacoes = [];
+    const produtoPrincipal = produtosAdicionados.find(p => p.id == produtoAtualComposicao);
+    
+    if (!produtoPrincipal) return false;
+
+    // Movimentação do produto principal (ENTRADA)
+    const produtoInfo = await api_get(`/produto/${produtoPrincipal.id}`);
+    
+    movimentacoes.push({
+      CHAVE_MVTO: '', // Será preenchido com o código do lote
+      ITEM: 1,
+      TIPO: 'P',
+      ENT_SAI: 'E',
+      MOV_SALDO: 'N',
+      PRODUTO: produtoPrincipal.id,
+      UNIDADE: produtoInfo.unid_prod?.sigla || '',
+      FATOR_VAL: produtoInfo.unid_prod?.fator_val || 1,
+      FATOR_QTDE: produtoInfo.unid_prod?.fator_qtde || 1,
+      quantidade: produtoPrincipal.quantidade,
+      data_movimento: new Date().toISOString().split('T')[0],
+      hora_movimento: new Date().toTimeString().split(' ')[0],
+      usuario: $('input[name="usuario_id"]').val(),
+      setor: setorIdComposicao
+    });
+
+    // Movimentações dos subprodutos (SAÍDA) com quantidades editadas
+    for (const [index, item] of composicaoEditada.entries()) {
+      const subprodutoInfo = await api_get(`/produto/${item.subproduto}`);
+      
+      movimentacoes.push({
+        CHAVE_MVTO: '', // Será preenchido com o código do lote
+        ITEM: index + 1,
+        TIPO: 'P',
+        ENT_SAI: 'S',
+        MOV_SALDO: 'N',
+        PRODUTO: item.subproduto,
+        UNIDADE: subprodutoInfo.unid_prod?.sigla || '',
+        FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
+        FATOR_QTDE: subprodutoInfo.unid_prod?.fator_qtde || 1,
+        quantidade: item.nova_quantidade * produtoPrincipal.quantidade,
+        data_movimento: new Date().toISOString().split('T')[0],
+        hora_movimento: new Date().toTimeString().split(' ')[0],
+        usuario: $('input[name="usuario_id"]').val(),
+        setor: setorIdComposicao
+      });
+    }
+    return movimentacoes;
+    
+  } catch (error) {
+    console.error("Erro ao preparar movimentações com composição editada:", error);
+    throw error;
+  }
+}
+
 // Função separada para finalizar o lote de montagem
 async function finalizarLoteMontagem(form, setorId, isFinalizar) {
   return new Promise(async (resolve) => {
-    showGlobalOverlay(isFinalizar ? 'Finalizando lote...' : 'Salvando lote...');
-    
     try {
       const bodyData = {
         descricao: $('input[name="descricao"]').val(),
@@ -1410,6 +1592,7 @@ async function finalizarLoteMontagem(form, setorId, isFinalizar) {
         })
       };
       
+      showGlobalOverlay('Criando lote...');
       const response = await api_post('/lote_montagem/', JSON.stringify(bodyData));
       
       if (response && response.codigo) {
@@ -1422,29 +1605,28 @@ async function finalizarLoteMontagem(form, setorId, isFinalizar) {
         if (produtosEnviados && responsaveisEnviados) {
           if (isFinalizar) {
             try {
+              showGlobalOverlay('Registrando movimentações...');
+              await enviarMovimentacoesProdNotas(response.codigo, setorId);
+              
               if (!composicaoEditada.length) {
                 showGlobalOverlay('Atualizando estoques...');
                 await verificarEngenhariasEAtualizarEstoques(setorId);
               }
             } catch (error) {
-              console.error("Erro ao atualizar estoques:", error);
+              console.error("Erro ao processar movimentações:", error);
             }
           }
           
-          hideGlobalOverlay();
           resolve(true);
         } else {
-          hideGlobalOverlay();
           toastr["error"]("Lote criado, mas houve um erro ao registrar os produtos ou responsáveis.", "Erro");
           resolve(false);
         }
       } else {
-        hideGlobalOverlay();
         toastr["error"]("Erro ao criar lote de montagem.", "Erro");
         resolve(false);
       }
     } catch (error) {
-      hideGlobalOverlay();
       console.error("Erro ao criar lote de montagem:", error);
       toastr["error"]("Erro ao criar lote de montagem.", "Erro");
       resolve(false);
@@ -1454,15 +1636,63 @@ async function finalizarLoteMontagem(form, setorId, isFinalizar) {
 
 // Funções para controlar o overlay global
 function showGlobalOverlay(message = 'Processando, por favor aguarde...') {
-  $('#globalOverlay .message').text(message);
-  $('#globalOverlay').show();
+  const overlay = $('#globalOverlay');
+  overlay.find('.message').text(message);
+  
+  // Garante que o overlay esteja visível e com alta prioridade
+  overlay.css({
+    'display': 'flex',
+    'z-index': '99999'
+  });
+  
+  // Adiciona uma classe para escurecer o fundo
+  overlay.addClass('active');
+  
   $('body').css('overflow', 'hidden');
 }
 
 function hideGlobalOverlay() {
-  $('#globalOverlay').hide();
+  const overlay = $('#globalOverlay');
+  overlay.hide();
+  overlay.removeClass('active');
   $('body').css('overflow', 'auto');
 }
+
+// Função para verificar se há modais abertos e ajustar o z-index
+function adjustOverlayZIndex() {
+  const overlay = $('#globalOverlay');
+  
+  // Se houver algum SweetAlert aberto, reduz o z-index do overlay
+  if ($('.swal2-container').length > 0) {
+    overlay.css('z-index', '9999');
+  } else {
+    overlay.css('z-index', '99999');
+  }
+}
+
+// Monitora a abertura e fechamento de modais
+$(document).on('show.bs.modal', '.modal', function() {
+  adjustOverlayZIndex();
+});
+
+$(document).on('hidden.bs.modal', '.modal', function() {
+  adjustOverlayZIndex();
+});
+
+// Adiciona um observador para SweetAlerts
+const observer = new MutationObserver(function(mutations) {
+  mutations.forEach(function(mutation) {
+    if (mutation.addedNodes.length) {
+      mutation.addedNodes.forEach(function(node) {
+        if (node.classList && node.classList.contains('swal2-container')) {
+          adjustOverlayZIndex();
+        }
+      });
+    }
+  });
+});
+
+observer.observe(document.body, { childList: true, subtree: true });
 
 $(document).ready(function () {
   $('#data_abertura').val(getDataAtualFormatada());

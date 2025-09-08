@@ -3,7 +3,38 @@
 <?= $this->section('content') ?>
 
 <style>
-  /* Adicione no seu arquivo CSS ou em uma tag style no cabeçalho */
+  .global-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+  }
+  
+  .global-overlay .spinner {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .global-overlay .message {
+    font-size: 1.2rem;
+    text-align: center;
+    max-width: 80%;
+  }
+  
+  /* Garante que o overlay fique acima de tudo */
+  .swal2-container {
+    z-index: 100000 !important;
+  }
+
   @media (max-width: 767px) {
     .card-columns {
       column-count: 1;
@@ -41,28 +72,27 @@
       font-size: 0.875rem;
     }
     .global-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
       height: 100%;
-      background-color: rgba(0,0,0,0.5);
-      z-index: 9999;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      color: white;
+      background-color: rgba(0,0,0,0.5) !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      flex-direction: column !important;
+      color: white !important;
     }
     
     .global-overlay .spinner {
-      width: 3rem;
-      height: 3rem;
+      width: 3rem !important;
+      height: 3rem !important;
     }
     
     .global-overlay .message {
-      margin-top: 1rem;
-      font-size: 1.2rem;
+      margin-top: 1rem !important;
+      font-size: 1.2rem !important;
     }
   }
 </style>
