@@ -525,19 +525,22 @@ async function adicionarProduto() {
     
     // Verifica se há pelo menos um registro de engenharia para o produto
     if (!response.data || response.data.length === 0) {
-     Swal.fire({
-        title: 'Produto sem Engenharia',
-        text: `O produto ${produtoCodigo} - ${produtoDescricao} não possui engenharia. Por favor selecione um produto que possui engenharia`,
-        icon: 'warning',
-        confirmButtonText: 'OK',
-      });
+     showAlert({
+      title: 'Produto sem Engenharia',
+      html: `O produto ${produtoCodigo} - ${produtoDescricao} não possui engenharia.`,
+      icon: 'warning',
+      confirmButtonText: 'OK',
+      customClass: {
+        container: 'swal2-ios-fix'
+      }
+    });
       return;
     }
     
     const produtoExistente = produtosAdicionados.find(p => p.id === produtoId);
     
     if (produtoExistente) {
-      Swal.fire({
+      showAlert({
         title: 'Produto já adicionado',
         text: `O produto ${produtoCodigo} - ${produtoDescricao} já foi adicionado. Deseja atualizar a quantidade?`,
         icon: 'warning',
@@ -1105,25 +1108,29 @@ let setorIdComposicao = null;
 
 // Função para mostrar o seletor de produtos
 async function mostrarSeletorProdutos(setorId) {
-  const { value: produtoId } = await Swal.fire({
-    title: 'Selecione o Produto',
-    input: 'select',
-    inputOptions: produtosAdicionados.reduce((options, produto) => {
-      options[produto.id] = `${produto.codigo} - ${produto.descricao}`;
-      return options;
-    }, {}),
-    inputPlaceholder: 'Selecione um produto',
-    showCancelButton: true,
-    confirmButtonText: 'Editar Composição',
-    cancelButtonText: 'Cancelar',
-    inputValidator: (value) => {
-      if (!value) {
-        return 'Você precisa selecionar um produto!';
-      }
-    }
+  return new Promise((resolve) => {
+    // Pequeno timeout para garantir que o DOM esteja pronto no iOS
+    setTimeout(async () => {
+      const { value: produtoId } = await showAlert({
+        title: 'Selecione o Produto',
+        input: 'select',
+        inputOptions: produtosAdicionados.reduce((options, produto) => {
+          options[produto.id] = `${produto.codigo} - ${produto.descricao}`;
+          return options;
+        }, {}),
+        inputPlaceholder: 'Selecione um produto',
+        showCancelButton: true,
+        confirmButtonText: 'Editar Composição',
+        cancelButtonText: 'Cancelar',
+        inputValidator: (value) => {
+          if (!value) {
+            return 'Você precisa selecionar um produto!';
+          }
+        }
+      });
+      resolve(produtoId);
+    }, 100);
   });
-  
-  return produtoId;
 }
 
 $('#btn-editar-outro-produto').on('click', async function() {
@@ -1141,7 +1148,7 @@ $('#btn-editar-outro-produto').on('click', async function() {
 // Função para carregar a composição do produto no modal
 async function carregarComposicaoParaEdicao(produtoId, setorId) {
   try {
-    $('#modal-edicao-composicao .overlay').removeClass('d-none');
+    showGlobalOverlay('Carregando composição...');
     
     const produto = produtosAdicionados.find(p => p.id == produtoId);
     $('#produto-atual-nome').text(`${produto.codigo} - ${produto.descricao}`);
@@ -1152,6 +1159,7 @@ async function carregarComposicaoParaEdicao(produtoId, setorId) {
     });
 
     if (!response.data || response.data.length === 0) {
+      hideGlobalOverlay();
       toastr["error"]("Nenhuma composição encontrada para este produto.", "Erro");
       return false;
     }
@@ -1190,15 +1198,18 @@ async function carregarComposicaoParaEdicao(produtoId, setorId) {
 
     produtoAtualComposicao = produtoId;
     setorIdComposicao = setorId;
+    
+    // Esconde o overlay ANTES de mostrar o modal
+    hideGlobalOverlay();
+    
     $('#modal-edicao-composicao').modal('show');
     return true;
     
   } catch (error) {
+    hideGlobalOverlay();
     console.error("Erro ao carregar composição:", error);
     toastr["error"]("Erro ao carregar composição do produto.", "Erro");
     return false;
-  } finally {
-    $('#modal-edicao-composicao .overlay').addClass('d-none');
   }
 }
 
@@ -1420,7 +1431,7 @@ $('form').on('submit', async function(e) {
   const setorId = $("#setor_id").val();
   
   if (produtosAdicionados.length === 0) {
-    Swal.fire({
+    showAlert({
       title: 'Lote sem Produtos',
       text: `Por favor, adicione pelo menos um produto ao lote para salvar!`,
       icon: 'warning',
@@ -1430,7 +1441,7 @@ $('form').on('submit', async function(e) {
   }
 
   if (colaboradoresAdicionados.length === 0) {
-    Swal.fire({
+    showAlert({
       title: 'Lote sem Responsável',
       text: `Por favor, adicione pelo menos um responsável ao lote para salvar!`,
       icon: 'warning',
@@ -1443,7 +1454,7 @@ $('form').on('submit', async function(e) {
     const form = $(this)[0];
     
     if (isFinalizar) {
-      const { isConfirmed } = await Swal.fire({
+      const { isConfirmed } = await showAlert({
         title: 'Alterar Composição?',
         text: 'Deseja alterar a composição de algum produto antes de finalizar?',
         icon: 'question',
@@ -1457,9 +1468,15 @@ $('form').on('submit', async function(e) {
         const produtoId = await mostrarSeletorProdutos(setorId);
         
         if (produtoId) {
-          showGlobalOverlay('Carregando composição...');
-          await carregarComposicaoParaEdicao(produtoId, setorId);
-          hideGlobalOverlay();
+          // Remove o showGlobalOverlay daqui - ele será chamado dentro de carregarComposicaoParaEdicao
+          const carregou = await carregarComposicaoParaEdicao(produtoId, setorId);
+          if (!carregou) {
+            // Se não carregou a composição, finaliza normalmente
+            showGlobalOverlay('Finalizando lote...');
+            await finalizarLoteMontagem(form, setorId, true);
+            hideGlobalOverlay();
+            window.location.href = base_url + '/purchase/assembly_batch';
+          }
         } else {
           showGlobalOverlay('Finalizando lote...');
           await finalizarLoteMontagem(form, setorId, true);
@@ -1482,6 +1499,29 @@ $('form').on('submit', async function(e) {
     hideGlobalOverlay();
     console.error("Erro no processo:", error);
     toastr["error"]("Ocorreu um erro durante o processo.", "Erro");
+  }
+});
+
+// Adicione este código no final do seu $(document).ready()
+$('#modal-edicao-composicao').on('hidden.bs.modal', function() {
+  // Se o modal foi fechado sem confirmar, finaliza o lote normalmente
+  if (produtoAtualComposicao) {
+    showGlobalOverlay('Finalizando lote...');
+    
+    // Aguarda um pequeno delay para garantir que o modal foi completamente fechado
+    setTimeout(async () => {
+      try {
+        const form = $('form')[0];
+        const setorId = $("#setor_id").val();
+        await finalizarLoteMontagem(form, setorId, true);
+        hideGlobalOverlay();
+        window.location.href = base_url + '/purchase/assembly_batch';
+      } catch (error) {
+        hideGlobalOverlay();
+        console.error("Erro ao finalizar lote:", error);
+        toastr["error"]("Erro ao finalizar lote.", "Erro");
+      }
+    }, 300);
   }
 });
 
@@ -1639,15 +1679,22 @@ function showGlobalOverlay(message = 'Processando, por favor aguarde...') {
   const overlay = $('#globalOverlay');
   overlay.find('.message').text(message);
   
-  // Garante que o overlay esteja visível e com alta prioridade
+  // Verifica se há modais abertos
+  const modaisAbertos = $('.modal:visible');
+  const sweetAlertsAbertos = $('.swal2-container').length > 0;
+  
+  // Se houver modais ou SweetAlerts, não mostra o overlay ou ajusta o z-index
+  if (modaisAbertos.length > 0 || sweetAlertsAbertos) {
+    overlay.hide();
+    return;
+  }
+  
   overlay.css({
     'display': 'flex',
     'z-index': '99999'
   });
   
-  // Adiciona uma classe para escurecer o fundo
   overlay.addClass('active');
-  
   $('body').css('overflow', 'hidden');
 }
 
@@ -1657,7 +1704,6 @@ function hideGlobalOverlay() {
   overlay.removeClass('active');
   $('body').css('overflow', 'auto');
 }
-
 // Função para verificar se há modais abertos e ajustar o z-index
 function adjustOverlayZIndex() {
   const overlay = $('#globalOverlay');
@@ -1693,6 +1739,31 @@ const observer = new MutationObserver(function(mutations) {
 });
 
 observer.observe(document.body, { childList: true, subtree: true });
+
+// Função para detectar iOS
+function isIOS() {
+  return [
+    'iPad Simulator',
+    'iPhone Simulator',
+    'iPod Simulator',
+    'iPad',
+    'iPhone',
+    'iPod'
+  ].includes(navigator.platform) ||
+  (navigator.userAgent.includes("Mac") && "ontouchend" in document);
+}
+
+// Função wrapper para SweetAlert compatível com iOS
+function showAlert(options) {
+  const iosOptions = isIOS() ? {
+    customClass: {
+      container: 'swal2-ios-fix'
+    },
+    heightAuto: false
+  } : {};
+  
+  return Swal.fire({ ...options, ...iosOptions });
+}
 
 $(document).ready(function () {
   $('#data_abertura').val(getDataAtualFormatada());

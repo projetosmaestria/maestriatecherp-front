@@ -35,6 +35,24 @@
     z-index: 100000 !important;
   }
 
+  /* Fix para SweetAlert2 no iOS */
+  .swal2-ios-fix {
+    position: fixed !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Garante que o SweetAlert2 fique acima de tudo no iOS */
+  .swal2-container {
+    z-index: 100000 !important;
+    position: fixed !important;
+  }
+
+  /* Previne problemas de scroll no iOS */
+  .swal2-popup {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
   @media (max-width: 767px) {
     .card-columns {
       column-count: 1;
@@ -515,7 +533,7 @@
   </div>
 </div>
 
-<div id="globalOverlay" class="global-overlay" style="display: none;">
+<div id="globalOverlay" class="global-overlay" style="display: none !important;">
   <div class="spinner-border text-light spinner" role="status">
     <span class="sr-only">Carregando...</span>
   </div>
