@@ -176,155 +176,162 @@ function AtualizarCards(totais, competencia) {
 }
 
 function PreencherTabelaPlanos(planos) {
-  const tbody = document.querySelector(".table-contas tbody");
-  if (!tbody) return;
+    const tbody = document.querySelector(".table-contas tbody");
+    if (!tbody) return;
 
-  tbody.innerHTML = "";
+    tbody.innerHTML = "";
 
-  if (!planos || planos.length === 0) {
-    tbody.innerHTML = `
+    if (!planos || planos.length === 0) {
+        tbody.innerHTML = `
             <tr>
                 <td colspan="3" class="text-center py-4">
                     Nenhum plano financeiro encontrado para os filtros selecionados.
                 </td>
             </tr>
         `;
-    return;
-  }
-
-  // Filtrar planos para exibir apenas os que têm saldo (para tipos 'O')
-  const planosFiltrados = planos.filter((plano) => {
-    // Manter todos os planos titulares
-    if (plano.TIPO === "T") {
-      return true;
+        return;
     }
 
-    // Para planos operacionais, verificar se têm saldo
-    if (plano.TIPO === "O") {
-      const saldo = parseFloat(plano.saldo);
-      return Math.abs(saldo) > 0.01; // Considera valores acima de 1 centavo
-    }
+    // Filtrar planos para exibir apenas os que têm saldo (para tipos 'O')
+    const planosFiltrados = planos.filter((plano) => {
+        // Manter todos os planos titulares
+        if (plano.TIPO === "T") {
+            return true;
+        }
 
-    return false;
-  });
+        // Para planos operacionais, verificar se têm saldo
+        if (plano.TIPO === "O") {
+            const saldo = parseFloat(plano.saldo);
+            return Math.abs(saldo) > 0.01; // Considera valores acima de 1 centavo
+        }
 
-  if (planosFiltrados.length === 0) {
-    tbody.innerHTML = `
+        return false;
+    });
+
+    if (planosFiltrados.length === 0) {
+        tbody.innerHTML = `
             <tr>
                 <td colspan="3" class="text-center py-4">
                     Nenhum plano financeiro com movimentação encontrado para os filtros selecionados.
                 </td>
             </tr>
         `;
-    return;
-  }
-
-  // Mapa para controlar quais planos têm filhos
-  const planosComFilhos = new Map();
-  const planosPorCodigo = new Map();
-
-  planosFiltrados.forEach((plano) => {
-    const partesCodigo = plano.COD_CONTABIL.split(".");
-    const nivel = partesCodigo.length;
-
-    // Verificar se este plano tem filhos (apenas entre os planos filtrados)
-    const temFilhos = planosFiltrados.some(
-      (p) =>
-        p.COD_CONTABIL.startsWith(plano.COD_CONTABIL + ".") &&
-        p.COD_CONTABIL.split(".").length === nivel + 1
-    );
-
-    planosComFilhos.set(plano.COD_CONTABIL, temFilhos);
-    planosPorCodigo.set(plano.COD_CONTABIL, plano);
-  });
-
-  // Função para determinar se um plano deve ser exibido inicialmente
-  function deveExibirInicialmente(codigo) {
-    return true;
-  }
-
-  planos.forEach((plano) => {
-    const partesCodigo = plano.COD_CONTABIL.split(".");
-    const nivel = partesCodigo.length;
-    const nivelClass = `nivel-${nivel}`;
-
-    const tr = document.createElement("tr");
-
-    if (plano.TIPO === "T") {
-      tr.className = "conta-titular";
-    } else {
-      tr.className = "conta-operacional";
+        return;
     }
 
-    // Verificar se este plano tem filhos
-    const temFilhos = planosComFilhos.get(plano.COD_CONTABIL);
+    // Mapa para controlar quais planos têm filhos
+    const planosComFilhos = new Map();
+    const planosPorCodigo = new Map();
 
-    // Determinar se deve exibir inicialmente - SEMPRE TRUE
-    const exibirInicialmente = deveExibirInicialmente(plano.COD_CONTABIL);
+    planosFiltrados.forEach((plano) => {
+        const partesCodigo = plano.COD_CONTABIL.split(".");
+        const nivel = partesCodigo.length;
 
-    tr.innerHTML = `
-      <td>
-        <div class="conta-nome ${nivelClass}">
-          ${
-            temFilhos
-              ? `<span class="toggle-btn" onclick="toggleContas('${plano.COD_CONTABIL}', this)">-</span>`
-              : `<span class="toggle-btn" style="visibility: hidden;">+</span>`
-          }
-          <span class="conta-codigo">${plano.COD_CONTABIL}</span>
-          ${plano.NOME}
-        </div>
-      </td>
-      <td class="valor-conta">R$ ${parseFloat(plano.saldo).toLocaleString(
-        "pt-BR",
-        { minimumFractionDigits: 2 }
-      )}</td>
-      <td>
-        <span class="badge badge-tipo ${
-          plano.RECEITA_DESPESA === "R" ? "badge-success" : "badge-danger"
-        }">
-          ${plano.RECEITA_DESPESA === "R" ? "Receita" : "Despesa"}
-        </span>
-      </td>
-    `;
+        // Verificar se este plano tem filhos (apenas entre os planos filtrados)
+        const temFilhos = planosFiltrados.some(
+            (p) =>
+                p.COD_CONTABIL.startsWith(plano.COD_CONTABIL + ".") &&
+                p.COD_CONTABIL.split(".").length === nivel + 1
+        );
 
-    tr.id = `plano-${plano.COD_CONTABIL}`;
-    tr.setAttribute("data-nivel", nivel);
-    tr.setAttribute("data-codigo", plano.COD_CONTABIL);
+        planosComFilhos.set(plano.COD_CONTABIL, temFilhos);
+        planosPorCodigo.set(plano.COD_CONTABIL, plano);
+    });
 
-    tbody.appendChild(tr);
-  });
+    // Função para determinar se um plano deve ser exibido inicialmente
+    function deveExibirInicialmente(codigo) {
+        return true;
+    }
+
+    planosFiltrados.forEach((plano) => {
+        const partesCodigo = plano.COD_CONTABIL.split(".");
+        const nivel = partesCodigo.length;
+        const nivelClass = `nivel-${nivel}`;
+
+        const tr = document.createElement("tr");
+
+        if (plano.TIPO === "T") {
+            tr.className = "conta-titular";
+        } else {
+            tr.className = "conta-operacional";
+        }
+
+        // Verificar se este plano tem filhos
+        const temFilhos = planosComFilhos.get(plano.COD_CONTABIL);
+
+        // Determinar se deve exibir inicialmente - SEMPRE TRUE
+        const exibirInicialmente = deveExibirInicialmente(plano.COD_CONTABIL);
+
+        // Calcular valores e estilos
+        const saldo = parseFloat(plano.saldo);
+        const isNegativo = saldo < 0;
+        const valorClass = isNegativo ? 'valor-negativo' : '';
+        const sinal = isNegativo ? '-' : '';
+
+        tr.innerHTML = `
+            <td>
+                <div class="conta-nome ${nivelClass}" ${temFilhos ? `onclick="toggleContas('${plano.COD_CONTABIL}', this.querySelector('.toggle-btn'))" style="cursor: pointer;"` : ''}>
+                    ${temFilhos ? `<span class="toggle-btn">-</span>` : `<span class="toggle-btn" style="visibility: hidden;">+</span>`}
+                    <span class="conta-codigo">${plano.COD_CONTABIL}</span>
+                    ${plano.NOME}
+                </div>
+            </td>
+            <td class="valor-conta ${valorClass}">${sinal}R$ ${Math.abs(saldo).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
+            <td class="text-center">
+                <span class="badge badge-tipo ${plano.RECEITA_DESPESA === "R" ? "badge-success" : "badge-danger"}">
+                    ${plano.RECEITA_DESPESA === "R" ? "Receita" : "Despesa"}
+                </span>
+            </td>
+        `;
+
+        tr.id = `plano-${plano.COD_CONTABIL}`;
+        tr.setAttribute("data-nivel", nivel);
+        tr.setAttribute("data-codigo", plano.COD_CONTABIL);
+
+        tbody.appendChild(tr);
+    });
 }
 
 // Função para expandir/recolher todos os planos filhos
 function toggleContas(codigoPai, btn) {
-  const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
-  const linhaPai = document.getElementById(`plano-${codigoPai}`);
-  const nivelPai = parseInt(linhaPai.getAttribute("data-nivel"));
-
-  // Verificar se está expandido (olha o primeiro filho)
-  const primeiroFilho = Array.from(todasLinhas).find((tr) => {
-    const codigo = tr.getAttribute("data-codigo");
-    const nivel = parseInt(tr.getAttribute("data-nivel"));
-    return codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1;
-  });
-
-  const estaExpandido = primeiroFilho && primeiroFilho.style.display !== "none";
-
-  todasLinhas.forEach((tr) => {
-    const codigo = tr.getAttribute("data-codigo");
-    const nivel = parseInt(tr.getAttribute("data-nivel"));
-
-    if (codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1) {
-      if (estaExpandido) {
-        tr.style.display = "none";
-        toggleContasRecursivamente(codigo, true);
-      } else {
-        tr.style.display = "";
-      }
+    // Prevenir que o evento de clique se propague para evitar múltiplas chamadas
+    if (event) {
+        event.stopPropagation();
     }
-  });
+    
+    const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
+    const linhaPai = document.getElementById(`plano-${codigoPai}`);
+    
+    if (!linhaPai) return;
+    
+    const nivelPai = parseInt(linhaPai.getAttribute("data-nivel"));
 
-  btn.textContent = estaExpandido ? "+" : "-";
+    // Verificar se está expandido (olha o primeiro filho)
+    const primeiroFilho = Array.from(todasLinhas).find((tr) => {
+        const codigo = tr.getAttribute("data-codigo");
+        const nivel = parseInt(tr.getAttribute("data-nivel"));
+        return codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1;
+    });
+
+    const estaExpandido = primeiroFilho && primeiroFilho.style.display !== "none";
+
+    todasLinhas.forEach((tr) => {
+        const codigo = tr.getAttribute("data-codigo");
+        const nivel = parseInt(tr.getAttribute("data-nivel"));
+
+        if (codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1) {
+            if (estaExpandido) {
+                tr.style.display = "none";
+                toggleContasRecursivamente(codigo, true);
+            } else {
+                tr.style.display = "";
+            }
+        }
+    });
+
+    if (btn && btn.style.visibility !== "hidden") {
+        btn.textContent = estaExpandido ? "+" : "-";
+    }
 }
 
 function toggleContasRecursivamente(codigoPai, esconder) {

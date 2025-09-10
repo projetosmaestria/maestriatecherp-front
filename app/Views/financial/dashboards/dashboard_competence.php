@@ -195,7 +195,11 @@
 
     .valor-conta {
         font-weight: 500;
-        font-family: 'Courier New', monospace;
+        text-align: right;
+    }
+
+    .badge {
+        text-align: center;
     }
 
     .badge-tipo {
@@ -247,19 +251,17 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        /* Garantir que ocupe toda a tela mesmo com scroll */
         overflow: auto;
     }
 
     .loading-content {
         text-align: center;
         color: white;
-        /* Centralização vertical absoluta */
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-       
+
     }
 
     .spinner-white {
@@ -319,356 +321,424 @@
         display: none !important;
     }
 
-    /* Adicionar estilos para diferentes níveis hierárquicos */
-.nivel-0 {
-    padding-left: 0px;
-    font-weight: bold;
-    background-color: #f8f9fa !important;
-}
+    .nivel-0 {
+        padding-left: 0px;
+        font-weight: bold;
+        background-color: #f8f9fa !important;
+    }
 
-.nivel-1 {
-    padding-left: 20px;
-    font-weight: 600;
-}
+    .nivel-1 {
+        padding-left: 20px;
+        font-weight: 600;
+    }
 
-.nivel-2 {
-    padding-left: 40px;
-}
+    .nivel-2 {
+        padding-left: 40px;
+    }
 
-.nivel-3 {
-    padding-left: 60px;
-}
+    .nivel-3 {
+        padding-left: 60px;
+    }
 
-/* Destaque para valores positivos/negativos */
-.valor-positivo {
-    color: var(--secondary-color);
-    font-weight: bold;
-}
+    /* Destaque para valores positivos/negativos */
+    .valor-positivo {
+        color: var(--secondary-color);
+        font-weight: bold;
+    }
 
-.valor-negativo {
-    color: var(--danger-color);
-    font-weight: bold;
-}
+    .valor-negativo {
+        color: var(--danger-color);
+        font-weight: bold;
+    }
 
-/* Indicador de sinal (C/D) */
-.sinal-conta {
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
-    margin-left: 5px;
-}
+    /* Indicador de sinal (C/D) */
+    .sinal-conta {
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        margin-left: 5px;
+    }
 
-.sinal-credito {
-    color: var(--secondary-color);
-}
+    .sinal-credito {
+        color: var(--secondary-color);
+    }
 
-.sinal-debito {
-    color: var(--danger-color);
-}
-    
+    .sinal-debito {
+        color: var(--danger-color);
+    }
+
 
     /* Estilos para a tabela de planos financeiros */
-.conta-nome {
-  display: flex;
-  align-items: center;
-}
-
-.nivel-1 {
-  padding-left: 0px;
-}
-
-.nivel-2 {
-  padding-left: 30px;
-}
-
-.nivel-3 {
-  padding-left: 60px;
-}
-
-.nivel-4 {
-  padding-left: 90px;
-}
-
-.nivel-5 {
-  padding-left: 120px;
-}
-
-.toggle-btn {
-  cursor: pointer;
-  margin-right: 8px;
-  display: inline-block;
-  width: 20px;
-  text-align: center;
-  color: #6c757d;
-  font-family: inherit;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-
-.conta-codigo {
-  font-family: 'Courier New', monospace;
-  margin-right: 8px;
-  color: #6c757d;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-/* Garantir que as linhas operacionais tenham o mesmo estilo de exibição */
-.conta-operacional {
-  display: table-row;
-}
-
-.conta-operacional[style*="display: none"] {
-  display: none !important;
-}
-
-/* Estilo para quando estão escondidas */
-.hidden-row {
-  display: none;
-}
-
-/* ========== MELHORIAS PARA MOBILE ========== */
-.mobile-scroll-indicator {
-    display: none;
-    position: sticky;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    background: linear-gradient(to right, var(--primary-color), #2980b9);
-    color: white;
-    padding: 8px 15px;
-    text-align: center;
-    font-size: 0.85rem;
-    z-index: 10;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-}
-
-.mobile-scroll-indicator i {
-    margin-left: 5px;
-    animation: bounce-horizontal 2s infinite;
-}
-
-@keyframes bounce-horizontal {
-    0%, 20%, 50%, 80%, 100% {transform: translateX(0);}
-    40% {transform: translateX(-5px);}
-    60% {transform: translateX(-3px);}
-}
-
-.table-responsive-container {
-    position: relative;
-    overflow: hidden;
-}
-
-.table-scroll-shadow {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 20px;
-    height: 100%;
-    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 100%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s;
-    z-index: 5;
-}
-
-.contas-body {
-    position: relative;
-}
-
-/* Ajustes para a tabela em mobile */
-@media (max-width: 768px) {
-    .mobile-scroll-indicator {
-        display: block;
+    .conta-nome {
+        display: flex;
+        align-items: center;
     }
-    
-    /* Ajustar hierarquia para melhor visualização em mobile */
-    .nivel-1 { padding-left: 10px; }
-    .nivel-2 { padding-left: 25px; }
-    .nivel-3 { padding-left: 40px; }
-    .nivel-4 { padding-left: 55px; }
-    .nivel-5 { padding-left: 70px; }
-    
-    .conta-codigo {
-        font-size: 0.8rem;
-        margin-right: 5px;
+
+    .nivel-1 {
+        padding-left: 0px;
     }
-    
+
+    .nivel-2 {
+        padding-left: 30px;
+    }
+
+    .nivel-3 {
+        padding-left: 60px;
+    }
+
+    .nivel-4 {
+        padding-left: 90px;
+    }
+
+    .nivel-5 {
+        padding-left: 120px;
+    }
+
     .toggle-btn {
-        width: 18px;
-        font-size: 14px;
+        cursor: pointer;
+        margin-right: 8px;
+        display: inline-block;
+        width: 20px;
+        text-align: center;
+        color: #6c757d;
+        font-family: inherit;
+        font-weight: bold;
+        flex-shrink: 0;
     }
-    
-    /* Melhorar a visualização dos valores */
-    .valor-conta {
-        font-size: 0.9rem;
-    }
-    
-    /* Ajustar cabeçalho da tabela */
-    .table-contas thead th {
-        padding: 10px 12px;
-        font-size: 0.9rem;
-    }
-    
-    .table-contas tbody td {
-        padding: 10px 12px;
-    }
-    
-    /* Ajustar badges */
-    .badge-tipo {
-        font-size: 0.7rem;
-        padding: 0.3em 0.5em;
-    }
-    
-    /* Melhorar os cards informativos */
-    .card-value {
-        font-size: 1.5rem;
-    }
-    
-    .card-title {
-        font-size: 0.9rem;
-    }
-    
-    .card-icon {
-        font-size: 1.8rem;
-    }
-    
-    /* Ajustar barra de filtros */
-    .filter-bar {
-        padding: 12px;
-    }
-    
-    .align-filter-items {
-        flex-direction: column;
-        gap: 12px;
-    }
-    
-    .align-filter-items .col,
-    .align-filter-items .col-auto {
-        width: 100%;
-        margin-bottom: 0;
-    }
-    
-    .input-group {
-        flex-direction: row !important;
-    }
-    
-    .input-group .form-control {
-        width: 50% !important;
-    }
-    
-    #btn-limpar {
-        width: 100%;
-    }
-}
 
-@media (max-width: 576px) {
-    .card-value {
-        font-size: 1.3rem;
+    .conta-codigo {
+        font-family: 'Courier New', monospace;
+        margin-right: 8px;
+        color: #6c757d;
+        font-weight: 500;
+        flex-shrink: 0;
     }
-    
-    .card-title {
+
+    /* Garantir que as linhas operacionais tenham o mesmo estilo de exibição */
+    .conta-operacional {
+        display: table-row;
+    }
+
+    .conta-operacional[style*="display: none"] {
+        display: none !important;
+    }
+
+    /* Estilo para quando estão escondidas */
+    .hidden-row {
+        display: none;
+    }
+
+    /* ========== MELHORIAS PARA MOBILE ========== */
+    .mobile-scroll-indicator {
+        display: none;
+        position: sticky;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        background: linear-gradient(to right, var(--primary-color), #2980b9);
+        color: white;
+        padding: 8px 15px;
+        text-align: center;
         font-size: 0.85rem;
+        z-index: 10;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
     }
-    
-    .contas-header {
-        padding: 12px 15px;
+
+    .mobile-scroll-indicator i {
+        margin-left: 5px;
+        animation: bounce-horizontal 2s infinite;
+    }
+
+    @keyframes bounce-horizontal {
+
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+            transform: translateX(0);
+        }
+
+        40% {
+            transform: translateX(-5px);
+        }
+
+        60% {
+            transform: translateX(-3px);
+        }
+    }
+
+    .table-responsive-container {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .table-scroll-shadow {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 20px;
+        height: 100%;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 100%);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 5;
+    }
+
+    .contas-body {
+        position: relative;
+    }
+
+    /* Ajustes para a tabela em mobile */
+    @media (max-width: 768px) {
+        .mobile-scroll-indicator {
+            display: block;
+        }
+
+        /* Ajustar hierarquia para melhor visualização em mobile */
+        .nivel-1 {
+            padding-left: 10px;
+        }
+
+        .nivel-2 {
+            padding-left: 25px;
+        }
+
+        .nivel-3 {
+            padding-left: 40px;
+        }
+
+        .nivel-4 {
+            padding-left: 55px;
+        }
+
+        .nivel-5 {
+            padding-left: 70px;
+        }
+
+        .conta-codigo {
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .toggle-btn {
+            width: 18px;
+            font-size: 14px;
+        }
+
+        /* Melhorar a visualização dos valores */
+        .valor-conta {
+            font-size: 0.9rem;
+        }
+
+        /* Ajustar cabeçalho da tabela */
+        .table-contas thead th {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+        }
+
+        .table-contas tbody td {
+            padding: 10px 12px;
+        }
+
+        /* Ajustar badges */
+        .badge-tipo {
+            font-size: 0.7rem;
+            padding: 0.3em 0.5em;
+        }
+
+        /* Melhorar os cards informativos */
+        .card-value {
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+        }
+
+        /* Ajustar barra de filtros */
+        .filter-bar {
+            padding: 12px;
+        }
+
+        .align-filter-items {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .align-filter-items .col,
+        .align-filter-items .col-auto {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .input-group {
+            flex-direction: row !important;
+        }
+
+        .input-group .form-control {
+            width: 50% !important;
+        }
+
+        #btn-limpar {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .card-value {
+            font-size: 1.3rem;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+        }
+
+        .contas-header {
+            padding: 12px 15px;
+            font-size: 1.1rem;
+        }
+
+        /* Ajustar grid dos cards */
+        .row.mb-4 {
+            margin-left: -5px;
+            margin-right: -5px;
+        }
+
+        .row.mb-4>div {
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
+        /* Ajustar breadcrumb */
+        .breadcrumb {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Ajustar alerta */
+        .alert {
+            padding: 10px 15px;
+            font-size: 0.85rem;
+        }
+
+        /* Ajustar título */
+        .content-header h1 {
+            font-size: 1.4rem;
+        }
+    }
+
+    /* Indicador de scroll para a tabela */
+    .scroll-hint {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 10;
+    }
+
+    .contas-body:hover .scroll-hint {
+        opacity: 1;
+    }
+
+    /* Estilo para o header da tabela com ícone de informação */
+    .info-tooltip {
+        display: inline-flex;
+        margin-left: 5px;
+        cursor: help;
+        color: #6c757d;
+    }
+
+    /* Estado de carregamento para mobile */
+    body.loading {
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+    }
+
+    .loading-content {
+        text-align: center;
+    }
+
+    .loading-text {
+        margin-top: 15px;
         font-size: 1.1rem;
     }
-    
-    /* Ajustar grid dos cards */
-    .row.mb-4 {
-        margin-left: -5px;
-        margin-right: -5px;
+
+    /* Melhorias de acessibilidade para mobile */
+    @media (max-width: 768px) {
+        .toggle-btn {
+            min-width: 24px;
+            min-height: 24px;
+            line-height: 24px;
+        }
+
+        /* Melhorar a área de toque para botões */
+        .btn,
+        .form-control,
+        select {
+            min-height: 44px;
+        }
+
+        /* Ajustar inputs para evitar zoom no iOS */
+        .form-control {
+            font-size: 16px;
+        }
+    }
+
+    /* Estilo para o texto clicável */
+.conta-texto {
+    flex-grow: 1;
+}
+
+.conta-texto:hover {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+/* Melhorar a área de clique para mobile */
+@media (max-width: 768px) {
+    .conta-texto {
+        padding: 8px 0;
     }
     
-    .row.mb-4 > div {
-        padding-left: 5px;
-        padding-right: 5px;
-    }
-    
-    /* Ajustar breadcrumb */
-    .breadcrumb {
-        padding: 0.75rem 0.5rem;
-        font-size: 0.9rem;
-    }
-    
-    /* Ajustar alerta */
-    .alert {
-        padding: 10px 15px;
-        font-size: 0.85rem;
-    }
-    
-    /* Ajustar título */
-    .content-header h1 {
-        font-size: 1.4rem;
+    .toggle-btn {
+        min-width: 30px;
+        min-height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 }
 
-/* Indicador de scroll para a tabela */
-.scroll-hint {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(0,0,0,0.7);
-    color: white;
-    border-radius: 50%;
-    width: 25px;
-    height: 25px;
+/* Efeito visual para quando o item é clicável */
+.conta-nome {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    opacity: 0;
-    transition: opacity 0.3s;
-    z-index: 10;
+    cursor: default;
 }
 
-.contas-body:hover .scroll-hint {
-    opacity: 1;
+.conta-nome .conta-texto[style*="cursor: pointer"] {
+    transition: color 0.2s ease;
 }
 
-/* Estilo para o header da tabela com ícone de informação */
-.info-tooltip {
-    display: inline-flex;
-    margin-left: 5px;
-    cursor: help;
-    color: #6c757d;
-}
-
-/* Estado de carregamento para mobile */
-body.loading {
-    overflow: hidden;
-    position: fixed;
-    width: 100%;
-}
-
-.loading-content {
-    text-align: center;
-}
-
-.loading-text {
-    margin-top: 15px;
-    font-size: 1.1rem;
-}
-
-/* Melhorias de acessibilidade para mobile */
-@media (max-width: 768px) {
-    .toggle-btn {
-        min-width: 24px;
-        min-height: 24px;
-        line-height: 24px;
-    }
-    
-    /* Melhorar a área de toque para botões */
-    .btn, .form-control, select {
-        min-height: 44px;
-    }
-    
-    /* Ajustar inputs para evitar zoom no iOS */
-    .form-control {
-        font-size: 16px;
-    }
+.conta-nome .conta-texto[style*="cursor: pointer"]:hover {
+    color: var(--primary-color);
 }
 </style>
 
@@ -846,15 +916,15 @@ body.loading {
                     </div>
                     <div class="contas-body">
                         <div class="mobile-scroll-indicator">
-        <span>Arraste para o lado para ver mais informações</span> 
-        <i class="fas fa-arrow-right"></i>
-    </div>
+                            <span>Arraste para o lado para ver mais informações</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
                         <table class="table-contas">
                             <thead>
                                 <tr>
                                     <th style="width: 50%">Plano Financeiro</th>
-                                    <th style="width: 25%">Valor R$</th>
-                                    <th style="width: 15%">Receita/Despesa</th>
+                                    <th style="width: 25%; text-align: right;">Valor R$</th>
+                                    <th style="width: 15%; text-align: center">Receita/Despesa</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -880,23 +950,23 @@ body.loading {
             btn.textContent = '+';
         }
     }
-    
+
     // Adicionar efeito de scroll na tabela para mobile
     document.addEventListener('DOMContentLoaded', function() {
         const tableContainer = document.querySelector('.contas-body');
         const tableShadow = document.querySelector('.table-scroll-shadow');
-        
+
         if (tableContainer && tableShadow) {
             tableContainer.addEventListener('scroll', function() {
                 // Ajustar a opacidade do shadow baseado na posição do scroll
                 const scrollPercentage = (tableContainer.scrollLeft / (tableContainer.scrollWidth - tableContainer.clientWidth)) * 100;
-                
+
                 if (scrollPercentage > 5) {
                     tableShadow.style.opacity = '0.5';
                 } else {
                     tableShadow.style.opacity = '0';
                 }
-                
+
                 // Esconder o indicador de scroll móvel se o usuário já estiver rolando
                 const mobileIndicator = document.querySelector('.mobile-scroll-indicator');
                 if (scrollPercentage > 20 && mobileIndicator) {
@@ -905,13 +975,13 @@ body.loading {
                     mobileIndicator.style.opacity = '1';
                 }
             });
-            
+
             // Adicionar listener para detectar toque na tabela (mobile)
             let touchStartX = 0;
             tableContainer.addEventListener('touchstart', function(e) {
                 touchStartX = e.changedTouches[0].screenX;
             }, false);
-            
+
             tableContainer.addEventListener('touchend', function(e) {
                 const touchEndX = e.changedTouches[0].screenX;
                 // Se o usuário deslizar horizontalmente, esconder o indicador
@@ -926,12 +996,12 @@ body.loading {
                 }
             }, false);
         }
-        
+
         // Verificar se é um dispositivo móvel
         function isMobileDevice() {
             return (typeof window.orientation !== "undefined") || (navigator.userAgent.indexOf('IEMobile') !== -1);
         }
-        
+
         // Adicionar indicador de scroll para mobile
         if (isMobileDevice()) {
             const contasBody = document.querySelector('.contas-body');
@@ -940,7 +1010,7 @@ body.loading {
                 scrollIndicator.className = 'mobile-scroll-indicator';
                 scrollIndicator.innerHTML = '<span>Arraste para o lado para ver mais informações</span> <i class="fas fa-arrow-right"></i>';
                 contasBody.appendChild(scrollIndicator);
-                
+
                 // Esconder o indicador após alguns segundos
                 setTimeout(() => {
                     scrollIndicator.style.opacity = '0';
