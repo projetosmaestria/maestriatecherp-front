@@ -21,6 +21,7 @@
         margin-bottom: 20px;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
+
     .align-filter-items {
         display: flex;
         align-items: flex-end;
@@ -120,27 +121,34 @@
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         margin-bottom: 20px;
         overflow: hidden;
+        position: relative;
     }
-    
+
     .contas-header {
         padding: 15px 20px;
         border-bottom: 1px solid #e9ecef;
         font-weight: 600;
         font-size: 1.2rem;
         background-color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
-    
+
     .contas-body {
         padding: 0;
+        position: relative;
+        overflow-x: auto;
     }
-    
+
     .table-contas {
         width: 100%;
         border-collapse: collapse;
         margin: 0;
         font-family: inherit;
+        min-width: 600px;
     }
-    
+
     .table-contas thead th {
         background-color: #f8f9fa;
         padding: 12px 16px;
@@ -148,31 +156,32 @@
         font-weight: 600;
         color: #495057;
         border-bottom: 1px solid #e9ecef;
+        white-space: nowrap;
     }
-    
+
     .table-contas tbody td {
         padding: 12px 16px;
         border-bottom: 1px solid #e9ecef;
         vertical-align: top;
     }
-    
+
     .table-contas tbody tr:last-child td {
         border-bottom: none;
     }
-    
+
     .conta-titular {
         background-color: #f8f9fa;
         font-weight: 600;
     }
-    
+
     .conta-operacional {
         background-color: white;
     }
-    
+
     .conta-suboperacional {
         background-color: white;
     }
-    
+
     .toggle-btn {
         cursor: pointer;
         margin-right: 8px;
@@ -183,42 +192,492 @@
         font-family: inherit;
         font-weight: bold;
     }
-    
+
     .valor-conta {
         font-weight: 500;
         font-family: 'Courier New', monospace;
     }
-    
+
     .badge-tipo {
         font-size: 0.75rem;
         padding: 0.35em 0.65em;
         font-weight: 600;
     }
-    
+
     .hidden-row {
         display: none;
     }
-    
+
     .conta-nome {
         display: flex;
         align-items: center;
     }
-    
-    .nivel-1 { padding-left: 16px; }
-    .nivel-2 { padding-left: 40px; }
-    .nivel-3 { padding-left: 64px; }
-    
+
+    .nivel-1 {
+        padding-left: 16px;
+    }
+
+    .nivel-2 {
+        padding-left: 40px;
+    }
+
+    .nivel-3 {
+        padding-left: 64px;
+    }
+
     .conta-codigo {
         font-family: 'Courier New', monospace;
         margin-right: 8px;
         color: #6c757d;
         font-weight: 500;
     }
-    
+
     .table-contas tbody tr:hover {
         background-color: #f8f9fa;
     }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        /* Garantir que ocupe toda a tela mesmo com scroll */
+        overflow: auto;
+    }
+
+    .loading-content {
+        text-align: center;
+        color: white;
+        /* Centralização vertical absoluta */
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+       
+    }
+
+    .spinner-white {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid #ffffff;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px auto;
+    }
+
+    .loading-text {
+        font-size: 1.2rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Garantir que o overlay fique acima de tudo */
+    .loading-overlay {
+        z-index: 99999;
+    }
+
+    .badge-tipo {
+        font-size: 0.75rem;
+        padding: 0.35em 0.65em;
+        font-weight: 600;
+        border-radius: 0.25rem;
+    }
+
+    .badge-success {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+
+    .badge-danger {
+        background-color: var(--danger-color);
+        color: white;
+    }
+
+    .conta-operacional {
+        display: table-row;
+    }
+
+    /* Estilo para quando estão escondidas */
+    .conta-operacional[style*="display: none"] {
+        display: none !important;
+    }
+
+    /* Adicionar estilos para diferentes níveis hierárquicos */
+.nivel-0 {
+    padding-left: 0px;
+    font-weight: bold;
+    background-color: #f8f9fa !important;
+}
+
+.nivel-1 {
+    padding-left: 20px;
+    font-weight: 600;
+}
+
+.nivel-2 {
+    padding-left: 40px;
+}
+
+.nivel-3 {
+    padding-left: 60px;
+}
+
+/* Destaque para valores positivos/negativos */
+.valor-positivo {
+    color: var(--secondary-color);
+    font-weight: bold;
+}
+
+.valor-negativo {
+    color: var(--danger-color);
+    font-weight: bold;
+}
+
+/* Indicador de sinal (C/D) */
+.sinal-conta {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+.sinal-credito {
+    color: var(--secondary-color);
+}
+
+.sinal-debito {
+    color: var(--danger-color);
+}
+    
+
+    /* Estilos para a tabela de planos financeiros */
+.conta-nome {
+  display: flex;
+  align-items: center;
+}
+
+.nivel-1 {
+  padding-left: 0px;
+}
+
+.nivel-2 {
+  padding-left: 30px;
+}
+
+.nivel-3 {
+  padding-left: 60px;
+}
+
+.nivel-4 {
+  padding-left: 90px;
+}
+
+.nivel-5 {
+  padding-left: 120px;
+}
+
+.toggle-btn {
+  cursor: pointer;
+  margin-right: 8px;
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  color: #6c757d;
+  font-family: inherit;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.conta-codigo {
+  font-family: 'Courier New', monospace;
+  margin-right: 8px;
+  color: #6c757d;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Garantir que as linhas operacionais tenham o mesmo estilo de exibição */
+.conta-operacional {
+  display: table-row;
+}
+
+.conta-operacional[style*="display: none"] {
+  display: none !important;
+}
+
+/* Estilo para quando estão escondidas */
+.hidden-row {
+  display: none;
+}
+
+/* ========== MELHORIAS PARA MOBILE ========== */
+.mobile-scroll-indicator {
+    display: none;
+    position: sticky;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(to right, var(--primary-color), #2980b9);
+    color: white;
+    padding: 8px 15px;
+    text-align: center;
+    font-size: 0.85rem;
+    z-index: 10;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+
+.mobile-scroll-indicator i {
+    margin-left: 5px;
+    animation: bounce-horizontal 2s infinite;
+}
+
+@keyframes bounce-horizontal {
+    0%, 20%, 50%, 80%, 100% {transform: translateX(0);}
+    40% {transform: translateX(-5px);}
+    60% {transform: translateX(-3px);}
+}
+
+.table-responsive-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.table-scroll-shadow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 5;
+}
+
+.contas-body {
+    position: relative;
+}
+
+/* Ajustes para a tabela em mobile */
+@media (max-width: 768px) {
+    .mobile-scroll-indicator {
+        display: block;
+    }
+    
+    /* Ajustar hierarquia para melhor visualização em mobile */
+    .nivel-1 { padding-left: 10px; }
+    .nivel-2 { padding-left: 25px; }
+    .nivel-3 { padding-left: 40px; }
+    .nivel-4 { padding-left: 55px; }
+    .nivel-5 { padding-left: 70px; }
+    
+    .conta-codigo {
+        font-size: 0.8rem;
+        margin-right: 5px;
+    }
+    
+    .toggle-btn {
+        width: 18px;
+        font-size: 14px;
+    }
+    
+    /* Melhorar a visualização dos valores */
+    .valor-conta {
+        font-size: 0.9rem;
+    }
+    
+    /* Ajustar cabeçalho da tabela */
+    .table-contas thead th {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+    
+    .table-contas tbody td {
+        padding: 10px 12px;
+    }
+    
+    /* Ajustar badges */
+    .badge-tipo {
+        font-size: 0.7rem;
+        padding: 0.3em 0.5em;
+    }
+    
+    /* Melhorar os cards informativos */
+    .card-value {
+        font-size: 1.5rem;
+    }
+    
+    .card-title {
+        font-size: 0.9rem;
+    }
+    
+    .card-icon {
+        font-size: 1.8rem;
+    }
+    
+    /* Ajustar barra de filtros */
+    .filter-bar {
+        padding: 12px;
+    }
+    
+    .align-filter-items {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .align-filter-items .col,
+    .align-filter-items .col-auto {
+        width: 100%;
+        margin-bottom: 0;
+    }
+    
+    .input-group {
+        flex-direction: row !important;
+    }
+    
+    .input-group .form-control {
+        width: 50% !important;
+    }
+    
+    #btn-limpar {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-value {
+        font-size: 1.3rem;
+    }
+    
+    .card-title {
+        font-size: 0.85rem;
+    }
+    
+    .contas-header {
+        padding: 12px 15px;
+        font-size: 1.1rem;
+    }
+    
+    /* Ajustar grid dos cards */
+    .row.mb-4 {
+        margin-left: -5px;
+        margin-right: -5px;
+    }
+    
+    .row.mb-4 > div {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+    
+    /* Ajustar breadcrumb */
+    .breadcrumb {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    /* Ajustar alerta */
+    .alert {
+        padding: 10px 15px;
+        font-size: 0.85rem;
+    }
+    
+    /* Ajustar título */
+    .content-header h1 {
+        font-size: 1.4rem;
+    }
+}
+
+/* Indicador de scroll para a tabela */
+.scroll-hint {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 10;
+}
+
+.contas-body:hover .scroll-hint {
+    opacity: 1;
+}
+
+/* Estilo para o header da tabela com ícone de informação */
+.info-tooltip {
+    display: inline-flex;
+    margin-left: 5px;
+    cursor: help;
+    color: #6c757d;
+}
+
+/* Estado de carregamento para mobile */
+body.loading {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.loading-text {
+    margin-top: 15px;
+    font-size: 1.1rem;
+}
+
+/* Melhorias de acessibilidade para mobile */
+@media (max-width: 768px) {
+    .toggle-btn {
+        min-width: 24px;
+        min-height: 24px;
+        line-height: 24px;
+    }
+    
+    /* Melhorar a área de toque para botões */
+    .btn, .form-control, select {
+        min-height: 44px;
+    }
+    
+    /* Ajustar inputs para evitar zoom no iOS */
+    .form-control {
+        font-size: 16px;
+    }
+}
 </style>
+
+<div id="loading" class="loading-overlay" style="display: none;">
+    <div class="loading-content">
+        <div class="spinner-white"></div>
+        <div class="loading-text">Carregando dados...</div>
+    </div>
+</div>
 
 <div class="content-header">
     <div class="container-fluid">
@@ -238,9 +697,9 @@
 
 <div class="content">
     <div class="alert alert-warning alert-dismissible fade show" role="alert">
-    <i class="fas fa-tools me-2"></i>
-    <strong>Atenção!</strong> Esta tela está em manutenção. Algumas funcionalidades podem estar temporariamente indisponíveis.
-</div>
+        <i class="fas fa-tools me-2"></i>
+        <strong>Atenção!</strong> Esta tela está em manutenção. Algumas funcionalidades podem estar temporariamente indisponíveis.
+    </div>
     <div class="container-fluid">
         <div class="row mb-3">
             <div class="col-md-12">
@@ -378,162 +837,28 @@
             </div>
         </div>
 
-        <!-- Tabela de Contas -->
+        <!-- Tabela de Planos Financeiros -->
         <div class="row">
             <div class="col-12">
                 <div class="contas-card">
                     <div class="contas-header">
-                        Contas
+                        Planos Financeiros
                     </div>
                     <div class="contas-body">
+                        <div class="mobile-scroll-indicator">
+        <span>Arraste para o lado para ver mais informações</span> 
+        <i class="fas fa-arrow-right"></i>
+    </div>
                         <table class="table-contas">
                             <thead>
                                 <tr>
-                                    <th style="width: 50%">Conta</th>
+                                    <th style="width: 50%">Plano Financeiro</th>
                                     <th style="width: 25%">Valor R$</th>
                                     <th style="width: 15%">Receita/Despesa</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- Conta Titular 01 -->
-                                <tr class="conta-titular">
-                                    <td>
-                                        <div class="conta-nome nivel-1">
-                                            <span class="toggle-btn" onclick="toggleContas('operacionais-01', this)">+</span>
-                                            <span class="conta-codigo">01</span>
-                                            <span>Receitas Operacionais</span>
-                                        </div>
-                                    </td>
-                                    <td class="valor-conta">R$ 15.000,00</td>
-                                    <td><span class="badge badge-success badge-tipo">C</span></td>
-                                </tr>
-                                <!-- Contas Operacionais da Titular 01 -->
-                                <tr id="operacionais-01" class="hidden-row">
-                                    <td colspan="3" style="padding: 0; border-bottom: 1px solid #e9ecef;">
-                                        <table style="width: 100%">
-                                            <!-- Conta Operacional 01.01 -->
-                                            <tr class="conta-operacional">
-                                                <td style="width: 60%;">
-                                                    <div class="conta-nome nivel-2">
-                                                        <span class="toggle-btn" onclick="toggleContas('suboperacionais-01-01', this)">+</span>
-                                                        <span class="conta-codigo">01.01</span>
-                                                        <span>Vendas de Produtos</span>
-                                                    </div>
-                                                </td>
-                                                <td style="width: 25%;" class="valor-conta">R$ 12.000,00</td>
-                                                <td style="width: 15%;"><span class="badge badge-success badge-tipo">C</span></td>
-                                            </tr>
-                                            <!-- Contas Suboperacionais da 01.01 -->
-                                            <tr id="suboperacionais-01-01" class="hidden-row">
-                                                <td colspan="3" style="padding: 0;">
-                                                    <table style="width: 100%">
-                                                        <tr class="conta-suboperacional">
-                                                            <td style="width: 60%;">
-                                                                <div class="conta-nome nivel-3">
-                                                                    <span class="conta-codigo">01.01.001</span>
-                                                                    <span>Venda de Produto A</span>
-                                                                </div>
-                                                            </td>
-                                                            <td style="width: 25%;" class="valor-conta">R$ 7.000,00</td>
-                                                            <td style="width: 15%;"><span class="badge badge-success badge-tipo">C</span></td>
-                                                        </tr>
-                                                        <tr class="conta-suboperacional">
-                                                            <td>
-                                                                <div class="conta-nome nivel-3">
-                                                                    <span class="conta-codigo">01.01.002</span>
-                                                                    <span>Venda de Produto B</span>
-                                                                </div>
-                                                            </td>
-                                                            <td class="valor-conta">R$ 5.000,00</td>
-                                                            <td><span class="badge badge-success badge-tipo">C</span></td>
-                                                        </tr>
-                                                    </table>
-                                                </td>
-                                            </tr>
-                                            <!-- Conta Operacional 01.02 -->
-                                            <tr class="conta-operacional">
-                                                <td>
-                                                    <div class="conta-nome nivel-2">
-                                                        <span class="conta-codigo">01.02</span>
-                                                        <span>Serviços Prestados</span>
-                                                    </div>
-                                                </td>
-                                                <td class="valor-conta">R$ 3.000,00</td>
-                                                <td><span class="badge badge-success badge-tipo">C</span></td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-
-                                <!-- Conta Titular 02 -->
-                                <tr class="conta-titular">
-                                    <td>
-                                        <div class="conta-nome nivel-1">
-                                            <span class="toggle-btn" onclick="toggleContas('operacionais-02', this)">+</span>
-                                            <span class="conta-codigo">02</span>
-                                            <span>Despesas Operacionais</span>
-                                        </div>
-                                    </td>
-                                    <td class="valor-conta">R$ 8.500,00</td>
-                                    <td><span class="badge badge-danger badge-tipo">D</span></td>
-                                </tr>
-                                <!-- Contas Operacionais da Titular 02 -->
-                                <tr id="operacionais-02" class="hidden-row">
-                                    <td colspan="3" style="padding: 0; border-bottom: 1px solid #e9ecef;">
-                                        <table style="width: 100%">
-                                            <!-- Conta Operacional 02.01 -->
-                                            <tr class="conta-operacional">
-                                                <td style="width: 60%;">
-                                                    <div class="conta-nome nivel-2">
-                                                        <span class="toggle-btn" onclick="toggleContas('suboperacionais-02-01', this)">+</span>
-                                                        <span class="conta-codigo">02.01</span>
-                                                        <span>Despesas com Pessoal</span>
-                                                    </div>
-                                                </td>
-                                                <td style="width: 25%;" class="valor-conta">R$ 5.000,00</td>
-                                                <td style="width: 15%;"><span class="badge badge-danger badge-tipo">D</span></td>
-                                            </tr>
-                                            <!-- Contas Suboperacionais da 02.01 -->
-                                            <tr id="suboperacionais-02-01" class="hidden-row">
-                                                <td colspan="3" style="padding: 0;">
-                                                    <table style="width: 100%">
-                                                        <tr class="conta-suboperacional">
-                                                            <td style="width: 60%;">
-                                                                <div class="conta-nome nivel-3">
-                                                                    <span class="conta-codigo">02.01.001</span>
-                                                                    <span>Salários</span>
-                                                                </div>
-                                                            </td>
-                                                            <td style="width: 25%;" class="valor-conta">R$ 3.500,00</td>
-                                                            <td style="width: 15%;"><span class="badge badge-danger badge-tipo">D</span></td>
-                                                        </tr>
-                                                        <tr class="conta-suboperacional">
-                                                            <td>
-                                                                <div class="conta-nome nivel-3">
-                                                                    <span class="conta-codigo">02.01.002</span>
-                                                                    <span>Benefícios</span>
-                                                                </div>
-                                                            </td>
-                                                            <td class="valor-conta">R$ 1.500,00</td>
-                                                            <td><span class="badge badge-danger badge-tipo">D</span></td>
-                                                        </tr>
-                                                    </table>
-                                                </td>
-                                            </tr>
-                                            <!-- Conta Operacional 02.02 -->
-                                            <tr class="conta-operacional">
-                                                <td>
-                                                    <div class="conta-nome nivel-2">
-                                                        <span class="conta-codigo">02.02</span>
-                                                        <span>Despesas Administrativas</span>
-                                                    </div>
-                                                </td>
-                                                <td class="valor-conta">R$ 3.500,00</td>
-                                                <td><span class="badge badge-danger badge-tipo">D</span></td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
+                                <!-- Carregar dinamico os planos financeiros -->
                             </tbody>
                         </table>
                     </div>
@@ -546,7 +871,7 @@
 <script>
     function toggleContas(id, btn) {
         const element = document.getElementById(id);
-        
+
         if (element.classList.contains('hidden-row')) {
             element.classList.remove('hidden-row');
             btn.textContent = '-';
@@ -555,6 +880,77 @@
             btn.textContent = '+';
         }
     }
+    
+    // Adicionar efeito de scroll na tabela para mobile
+    document.addEventListener('DOMContentLoaded', function() {
+        const tableContainer = document.querySelector('.contas-body');
+        const tableShadow = document.querySelector('.table-scroll-shadow');
+        
+        if (tableContainer && tableShadow) {
+            tableContainer.addEventListener('scroll', function() {
+                // Ajustar a opacidade do shadow baseado na posição do scroll
+                const scrollPercentage = (tableContainer.scrollLeft / (tableContainer.scrollWidth - tableContainer.clientWidth)) * 100;
+                
+                if (scrollPercentage > 5) {
+                    tableShadow.style.opacity = '0.5';
+                } else {
+                    tableShadow.style.opacity = '0';
+                }
+                
+                // Esconder o indicador de scroll móvel se o usuário já estiver rolando
+                const mobileIndicator = document.querySelector('.mobile-scroll-indicator');
+                if (scrollPercentage > 20 && mobileIndicator) {
+                    mobileIndicator.style.opacity = '0.5';
+                } else if (mobileIndicator) {
+                    mobileIndicator.style.opacity = '1';
+                }
+            });
+            
+            // Adicionar listener para detectar toque na tabela (mobile)
+            let touchStartX = 0;
+            tableContainer.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            }, false);
+            
+            tableContainer.addEventListener('touchend', function(e) {
+                const touchEndX = e.changedTouches[0].screenX;
+                // Se o usuário deslizar horizontalmente, esconder o indicador
+                if (Math.abs(touchEndX - touchStartX) > 30) {
+                    const mobileIndicator = document.querySelector('.mobile-scroll-indicator');
+                    if (mobileIndicator) {
+                        mobileIndicator.style.opacity = '0';
+                        setTimeout(() => {
+                            mobileIndicator.style.display = 'none';
+                        }, 300);
+                    }
+                }
+            }, false);
+        }
+        
+        // Verificar se é um dispositivo móvel
+        function isMobileDevice() {
+            return (typeof window.orientation !== "undefined") || (navigator.userAgent.indexOf('IEMobile') !== -1);
+        }
+        
+        // Adicionar indicador de scroll para mobile
+        if (isMobileDevice()) {
+            const contasBody = document.querySelector('.contas-body');
+            if (contasBody) {
+                const scrollIndicator = document.createElement('div');
+                scrollIndicator.className = 'mobile-scroll-indicator';
+                scrollIndicator.innerHTML = '<span>Arraste para o lado para ver mais informações</span> <i class="fas fa-arrow-right"></i>';
+                contasBody.appendChild(scrollIndicator);
+                
+                // Esconder o indicador após alguns segundos
+                setTimeout(() => {
+                    scrollIndicator.style.opacity = '0';
+                    setTimeout(() => {
+                        scrollIndicator.style.display = 'none';
+                    }, 1000);
+                }, 5000);
+            }
+        }
+    });
 </script>
 
 <?= $this->endSection() ?>

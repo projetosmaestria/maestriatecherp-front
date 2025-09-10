@@ -15,7 +15,7 @@ function GetEmpresa() {
       empresasOrdenadas.forEach((empresa) => {
         const option = document.createElement("option");
         option.value = empresa.codigo;
-        option.textContent = empresa.nome_reduz || empresa.razao_social;
+        option.textContent = empresa.nome_fantasia || empresa.razao_social;
         filialSelect.appendChild(option);
       });
     }

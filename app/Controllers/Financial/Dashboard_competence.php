@@ -14,20 +14,29 @@ class Dashboard_competence extends BaseController
     public function __construct() {
         $this->styles = [
             '/plugins/daterangepicker/daterangepicker.css',
+            '/plugins/toastr/toastr.min.css'
         ];
         $this->scripts = [
-        '/plugins/jquery/jquery.min.js',
-        '/plugins/bootstrap/js/bootstrap.bundle.min.js',
-        '/plugins/moment/moment.min.js',
-        '/plugins/moment/locale/pt-br.js',
-        '/plugins/daterangepicker/daterangepicker.js',
-        '/plugins/select2/js/select2.full.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js',
-        '/plugins/datatables/jquery.dataTables.min.js',
-        '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
-        '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-        '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
-    ];
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
+            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
+            '/plugins/jszip/jszip.min.js',
+            '/plugins/pdfmake/vfs_fonts.js',
+            '/plugins/datatables-buttons/js/buttons.html5.min.js',
+            '/plugins/datatables-buttons/js/buttons.print.min.js',
+            '/plugins/datatables-buttons/js/buttons.colVis.min.js',
+            '/plugins/datatables-buttons/js/pdfmake.min.js',
+            '/plugins/datatables-buttons/js/vfs_fonts.js',
+            '/plugins/moment/moment.min.js',
+            '/plugins/inputmask/jquery.inputmask.min.js',
+            '/plugins/toastr/toastr.min.js'
+        ];
+
+        $this->scripts_m = [];
+
         $this->context = [
             'pagetitle' => "Dash. Financeiro Comp.",
             'controller' => service('router')->controllerName(),
@@ -41,16 +50,14 @@ class Dashboard_competence extends BaseController
 
     public function index()
     {   
-        if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/financial/dashboards/m_dashboard_competence.js';
-        else
-            $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard_competence.js';
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard_competence.js';
 
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
 
-        if (session()->get('mobile')) {
-            return view('financial/dashboards/m_dashboard_competence', $this->context);
-        }
         return view('financial/dashboards/dashboard_competence', $this->context);
     }
 
