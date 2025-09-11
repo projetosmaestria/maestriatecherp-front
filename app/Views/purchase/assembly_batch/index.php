@@ -326,50 +326,6 @@
   </div>
 </div>
 
-<!-- Modal para edição da composição -->
-<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="overlay d-none">
-        <i class="fas fa-3x fa-sync fa-spin"></i>
-      </div>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modalEdicaoComposicaoLabel">Editar Composição do Produto</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-info">
-          Editando composição do produto: <strong id="produto-atual-nome"></strong>
-        </div>
-        <div class="table-responsive">
-          <table id="tabela-composicao" class="table table-bordered table-striped">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Descrição</th>
-                <th>Quantidade Original</th>
-                <th>Nova Quantidade</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btn-editar-outro-produto">
-          <i class="fas fa-exchange-alt"></i> Editar Outro Produto
-        </button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-confirmar-composicao">
-          <i class="fas fa-check"></i> Confirmar e Finalizar
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <?= $this->section('filters_content') ?>
 <div class="row">
   <!-- Situação -->

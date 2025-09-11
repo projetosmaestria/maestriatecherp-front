@@ -1424,10 +1424,26 @@ async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
 
 const timer = 2000;
 
+let lastClickedButton = null;
+
+// Rastreia o último botão clicado
+$(document).on('click', '.btnSave', function() {
+  lastClickedButton = $(this).attr('id');
+});
+
+
 $('form').on('submit', async function(e) {
   e.preventDefault();
+
+  let isFinalizar = false;
   
-  const isFinalizar = $(document.activeElement).attr('id') === 'finalizarLM';
+  // Verifica se há um botão de submit que foi o alvo do evento
+  if (e.originalEvent && e.originalEvent.submitter) {
+    isFinalizar = e.originalEvent.submitter.id === 'finalizarLM';
+  } else {
+    // Fallback para dispositivos que não suportam event.submitter
+    isFinalizar = $(document.activeElement).attr('id') === 'finalizarLM';
+  }
   const setorId = $("#setor_id").val();
   
   if (produtosAdicionados.length === 0) {
@@ -1502,7 +1518,6 @@ $('form').on('submit', async function(e) {
   }
 });
 
-// Adicione este código no final do seu $(document).ready()
 $('#modal-edicao-composicao').on('hidden.bs.modal', function() {
   // Se o modal foi fechado sem confirmar, finaliza o lote normalmente
   if (produtoAtualComposicao) {
