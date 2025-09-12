@@ -66,6 +66,11 @@
       font-size: 0.75rem;
       color: #6c757d;
     }
+
+    .filtro {
+      margin-top: 10px;
+    }
+    
   }
 
   #mobile-pagination {
@@ -147,7 +152,7 @@
                   </div>
                 </div>
                 <div class="d-flex align-items-center buttons-grade">
-                  <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
+                  <button type="button" class="btn btn-default mr-2 filtro" data-toggle="modal" data-target="#modalFiltroList">
                     <i class="fas fa-filter"></i> Filtro (F8)
                   </button>
                 </div>

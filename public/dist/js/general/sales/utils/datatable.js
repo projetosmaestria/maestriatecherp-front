@@ -214,54 +214,55 @@ function get_params_list() {
                   api_get('/pedido/', params_get).then(response => {
                         const objs = [];
                         
+                        // No callback do DataTable, adicione a cor do status ao array de objetos
                         $.each(response.data, function (index, value) {
-                              let obj = [];
-                              obj.push(value.codigo);
-                              obj.push(value.codigo);
-                              obj.push(value.id_interna);
-                              obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
-                              obj.push(value.cliente.nome);
-                              obj.push(value.vendedor.nome);
-                              obj.push('R$ ' + value.total_produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                              obj.push('R$ ' + value.total_servico.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                              obj.push('R$ ' + value.desconto_produto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                              obj.push('R$ ' + value.total_geral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-
-                              var txt_situacao = StatusPedidoExtenso(value.situacao, value.tipo);
-                              var class_situacao = "badge-secondary"; 
-                              if(txt_situacao == "Em andamento") {
+                        let obj = [];
+                        obj.push(value.codigo);
+                        obj.push(value.codigo);
+                        obj.push(value.id_interna);
+                        obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
+                        obj.push(value.cliente.nome);
+                        obj.push(value.vendedor.nome);
+                        obj.push('R$ ' + value.total_produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push('R$ ' + value.total_servico.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push('R$ ' + value.desconto_produto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push('R$ ' + value.total_geral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        
+                        var txt_situacao = StatusPedidoExtenso(value.situacao, value.tipo);
+                        var class_situacao = "badge-secondary"; 
+                        if(txt_situacao == "Em andamento") {
                               class_situacao = "badge-primary"; 
-                              } else if(txt_situacao == "Orçamento") {
+                        } else if(txt_situacao == "Orçamento") {
                               class_situacao = "badge-info";
-                              } else if(txt_situacao == "Ordem de Serviço") {
+                        } else if(txt_situacao == "Ordem de Serviço") {
                               class_situacao = "badge-primary";
-                              }// } else if(txt_situacao == "Aprovado Parcial")
-                              //     class_situacao = "badge-success";
-                              else if(txt_situacao == "Aprovado Integral")
+                        } else if(txt_situacao == "Aprovado Integral") {
                               class_situacao = "badge-success";
-                              else if(txt_situacao == "Faturado Parcial")
+                        } else if(txt_situacao == "Faturado Parcial") {
                               class_situacao = "badge-info"; 
-                              else if(txt_situacao == "Faturado")
+                        } else if(txt_situacao == "Faturado") {
                               class_situacao = "badge-warning-light";
-                              else if(txt_situacao == "Cancelado")
+                        } else if(txt_situacao == "Cancelado") {
                               class_situacao = "badge-danger"; 
-                              obj.push('<span class="badge ' + class_situacao + '">' + txt_situacao + '</span>');
-                              let hexColor = bgrToHex(parseInt(value.status.cor));
-                              let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
-                              obj.push(colorBox);
-
-                              let btn = '<div class="btn-group">'+
-                                  '<a href="'+base_url+'/sales/details/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                                    '<span class="sr-only">Toggle Dropdown</span>'+
-                                  '</button>'+
-                                  '<div class="dropdown-menu" role="menu" style="">'+
-                                  '<a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'+
-                                  '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'+
-                                  '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>'+
-                                '</div>';
-                              obj.push(btn);
-                              objs.push(obj);
+                        }
+                        obj.push('<span class="badge ' + class_situacao + '">' + txt_situacao + '</span>');
+                        
+                        // Adicionar a cor do status para uso nos cards
+                        let hexColor = bgrToHex(parseInt(value.status.cor));
+                        obj.push(hexColor); // Esta será a coluna 11
+                        
+                        let btn = '<div class="btn-group">'+
+                              '<a href="'+base_url+'/sales/details/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                              '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                              '<span class="sr-only">Toggle Dropdown</span>'+
+                              '</button>'+
+                              '<div class="dropdown-menu" role="menu" style="">'+
+                              '<a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'+
+                              '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'+
+                              '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>'+
+                              '</div>';
+                        obj.push(btn);
+                        objs.push(obj);
                         });
                         var json_data = {
                               "draw"            : data.draw,  

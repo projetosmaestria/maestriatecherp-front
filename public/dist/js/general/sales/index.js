@@ -217,9 +217,218 @@ function getStatus() {
   });
 }
 
+// Função para detectar dispositivos móveis
+function isMobileDevice() {
+    return (typeof window.orientation !== "undefined") || 
+           (navigator.userAgent.indexOf('IEMobile') !== -1) ||
+           (window.innerWidth <= 768);
+}
+
+// Função para renderizar cards
+function renderCards(data, total, currentPage, pageLength) {
+    const container = $('#cards-container');
+    container.empty();
+    
+    data.forEach(item => {
+        const card = `
+            <div class="col-12 mb-3">
+                <div class="card">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" 
+                         style="cursor: pointer;" 
+                         data-id="${item[1]}">
+                        <span>Pedido: ${item[1]}</span>
+                        <span class="badge ${getBadgeClass(item[10])}">
+                            ${item[10].replace(/<[^>]*>/g, '')}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 col-md-6">
+                                <p class="mb-1"><strong>Data:</strong> ${item[3]}</p>
+                                <p class="mb-1"><strong>Cliente:</strong> ${item[4]}</p>
+                                <p class="mb-1"><strong>Vendedor:</strong> ${item[5]}</p>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <p class="mb-1"><strong>Total:</strong> ${item[9]}</p>
+                                <p class="mb-1"><strong>Status:</strong> ${item[11] ? item[11] : 'N/A'}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                            <div class="col-12 d-flex justify-content-between">
+                                <a href="${base_url}/sales/details/${item[1]}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Ver
+                                </a>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                                        <i class="fas fa-cog"></i> Opções
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-right">
+                                        <a class="dropdown-item" href="/sales/tag/${item[1]}" target="_blank">
+                                            <i class="fas fa-tag"></i> Etiqueta
+                                        </a>
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="${item[1]}">
+                                            <i class="fas fa-print"></i> Imprimir
+                                        </a>
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="${item[1]}" data-target="#modalStatus">
+                                            <i class="fas fa-exchange-alt"></i> Status
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.append(card);
+    });
+    
+    // Adicionar evento de clique para abrir o box
+    container.find('.card-header').on('click', function() {
+        const pedidoId = $(this).data('id');
+        Box(pedidoId);
+    });
+    
+    // Renderizar paginação
+    renderCardsPagination(total, currentPage, pageLength);
+}
+
+// Função para extrair classes CSS do badge da versão desktop
+function getBadgeClass(desktopBadgeHtml) {
+    // Extrair classes do HTML do badge desktop
+    const classMatch = desktopBadgeHtml.match(/class="([^"]*)"/);
+    if (classMatch && classMatch[1]) {
+        const classes = classMatch[1].split(' ');
+        // Encontrar a classe badge-* (badge-primary, badge-success, etc)
+        const badgeClass = classes.find(cls => cls.startsWith('badge-'));
+        return badgeClass ? badgeClass : 'badge-light';
+    }
+    return 'badge-light';
+}
+
+// Função para renderizar a paginação dos cards
+function renderCardsPagination(total, currentPage, pageLength) {
+    const totalPages = Math.ceil(total / pageLength);
+    
+    // Se não houver páginas, não renderizar paginação
+    if (totalPages <= 1) {
+        $('#cards-pagination').html('');
+        return;
+    }
+    
+    let paginationHtml = `
+        <div id="mobile-pagination">
+            <a href="#" class="paginate_button previous ${currentPage === 0 ? 'disabled' : ''}" data-page="${currentPage - 1}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+    `;
+    
+    // Sempre mostrar a primeira página
+    if (totalPages > 0) {
+        paginationHtml += `
+            <a href="#" class="paginate_button ${currentPage === 0 ? 'current' : ''}" data-page="0">1</a>
+        `;
+    }
+    
+    // Calcular o range de páginas para mostrar
+    let startPage = Math.max(1, currentPage - 1);
+    let endPage = Math.min(totalPages - 1, currentPage + 1);
+    
+    // Ajustar para garantir que mostramos 5 páginas quando possível
+    if (endPage - startPage < 4 && totalPages > 5) {
+        if (currentPage < 3) {
+            endPage = Math.min(4, totalPages - 1);
+        } else if (currentPage > totalPages - 4) {
+            startPage = Math.max(totalPages - 5, 1);
+        }
+    }
+    
+    // Mostrar reticências após a primeira página se necessário
+    if (startPage > 1) {
+        paginationHtml += `<span class="paginate_ellipsis">…</span>`;
+    }
+    
+    // Mostrar páginas do meio
+    for (let i = startPage; i <= endPage; i++) {
+        if (i > 0 && i < totalPages - 1) {
+            paginationHtml += `
+                <a href="#" class="paginate_button ${i === currentPage ? 'current' : ''}" data-page="${i}">${i + 1}</a>
+            `;
+        }
+    }
+    
+    // Mostrar reticências antes da última página se necessário
+    if (endPage < totalPages - 2) {
+        paginationHtml += `<span class="paginate_ellipsis">…</span>`;
+    }
+    
+    // Sempre mostrar a última página se houver mais de uma página
+    if (totalPages > 1) {
+        paginationHtml += `
+            <a href="#" class="paginate_button ${currentPage === totalPages - 1 ? 'current' : ''}" data-page="${totalPages - 1}">${totalPages}</a>
+        `;
+    }
+    
+    paginationHtml += `
+            <a href="#" class="paginate_button next ${currentPage >= totalPages - 1 ? 'disabled' : ''}" data-page="${currentPage + 1}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    `;
+    
+    $('#cards-pagination').html(paginationHtml);
+}
+
+
+// Gerenciar eventos de paginação dos cards
+$(document).on('click', '#mobile-pagination a.paginate_button:not(.disabled)', function(e) {
+    e.preventDefault();
+    e.stopPropagation(); // Impedir propagação do evento
+    
+    const page = parseInt($(this).data('page'));
+    if (!isNaN(page) && page >= 0) {
+        // Mudar para a página selecionada no DataTable
+        dataTable.page(page).draw('page');
+        
+        // Scroll suave para o topo dos cards
+        $('html, body').animate({
+            scrollTop: $('#cards-view').offset().top - 20
+        }, 300);
+    }
+    
+    return false;
+});
+
 $(document).ready(function () {
-  $("#datatable-list-sales").html(datatable_html_sales());
-  dataTable = datatable_sales();
+  // Verificar se é dispositivo móvel
+    const mobileView = isMobileDevice();
+    
+    if (mobileView) {
+        // Esconder a visualização de tabela e mostrar cards
+        $("#datatable-list-sales").addClass('d-none');
+        $("#cards-view").removeClass('d-none');
+        
+        // Inicializar DataTable mas não mostrar
+        $("#datatable-list-sales").html(datatable_html_sales());
+        dataTable = datatable_sales();
+        
+        // Customizar o callback para também renderizar cards
+        dataTable.on('draw', function() {
+            const data = dataTable.rows({search: 'applied'}).data();
+            const info = dataTable.page.info();
+            
+            renderCards(
+                Array.from(data), 
+                info.recordsTotal, 
+                info.page, 
+                info.length
+            );
+        });
+    } else {
+        // Visualização normal para desktop
+        $("#datatable-list-sales").html(datatable_html_sales());
+        dataTable = datatable_sales();
+    }
   filters(dataTable, "/pedido/");
 
   $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
@@ -234,4 +443,21 @@ $(document).ready(function () {
 
   $(".content-wrapper").append(datatable_html_status(true));
 
+});
+
+// Gerenciar eventos de paginação dos cards
+$(document).on('click', '#cards-pagination .page-link', function(e) {
+    e.preventDefault();
+    const page = $(this).data('page');
+    dataTable.page(page).draw('page');
+});
+
+// Atualizar a visualização quando a janela for redimensionada
+$(window).on('resize', function() {
+    const isMobileNow = isMobileDevice();
+    const currentlyMobile = !$("#cards-view").hasClass('d-none');
+    
+    if (isMobileNow !== currentlyMobile) {
+        location.reload();
+    }
 });

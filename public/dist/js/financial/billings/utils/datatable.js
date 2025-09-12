@@ -384,4 +384,5 @@ function datatable_faturamentos(is_modal = false) {
       return $("#datatable-faturamentos").DataTable(params);
 };
 
+
 export { datatable_html_faturamentos, datatable_faturamentos };

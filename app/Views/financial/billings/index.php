@@ -9,32 +9,32 @@
     }
 
     .transmitida {
-        background-color: #A7F0F7;
+        background-color: #4FD8E6;
         /* Azul Ciano */
     }
 
     .rejeitada {
-        background-color: #D3D3D3;
+        background-color: #B0B0B0;
         /* Cinza */
     }
 
     .pendente {
-        background-color: #FFFFCC;
+        background-color: #FFEB3B;
         /* Amarelo */
     }
 
     .autorizada {
-        background-color: #C8E6C9;
+        background-color: #66BB6A;
         /* Verde */
     }
 
     .denegada {
-        background-color: #9E6D79;
+        background-color: #8E4A5F;
         /* Vinho */
     }
 
     .cancelada {
-        background-color: #FFCDD2;
+        background-color: #FF8A80;
         /* Vermelha */
     }
 
@@ -60,6 +60,199 @@
         border-radius: 3px;
         margin-right: 5px;
         border: 1px solid #ddd;
+    }
+
+    /* mobile */
+
+    .cards-container {
+        display: none;
+    }
+
+    .card-item {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        background-color: #fff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-item-header {
+        padding: 10px 15px;
+        border-radius: 5px 5px 0 0;
+        border-bottom: 1px solid #eee;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-item-body {
+        padding: 15px;
+    }
+
+    .card-item-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        border-bottom: 1px dotted #eee;
+        padding-bottom: 8px;
+    }
+
+    .card-item-label {
+        font-weight: bold;
+        color: #555;
+        flex: 1;
+    }
+
+    .card-item-value {
+        flex: 2;
+        text-align: right;
+    }
+
+    .card-item-actions {
+        padding: 10px 15px;
+        border-top: 1px solid #eee;
+        text-align: right;
+    }
+
+    /* Para dispositivos móveis */
+    @media (max-width: 768px) {
+        .table-container {
+            display: none;
+        }
+
+        .cards-container {
+            display: block;
+        }
+
+        /* Ajustes no filtro para mobile */
+        .modal-lg {
+            margin: 10px;
+            width: calc(100% - 20px);
+        }
+
+        .legenda-status {
+            justify-content: flex-start;
+            margin: 10px 0;
+        }
+    }
+
+    /* Estilos para mobile */
+    @media (max-width: 767px) {
+        .card {
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            padding: 0.75rem 1rem;
+        }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        .card-footer {
+            padding: 0.75rem 1rem;
+            background: #f8f9fa;
+        }
+
+        .card-footer .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        #mobile-pagination {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        #mobile-pagination a.paginate_button {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            color: #007bff;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        #mobile-pagination a.paginate_button.current {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        #mobile-pagination a.paginate_button.disabled,
+        #mobile-pagination span.paginate_ellipsis {
+            color: #6c757d;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Melhorar legibilidade em mobile */
+        body {
+            font-size: 14px;
+        }
+
+        .card-body p {
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body small {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .filtro {
+            margin-top: 10px;
+        }
+    }
+
+    /* Estilos gerais para a paginação (também aplicável a desktop se necessário) */
+    #mobile-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        justify-content: center;
+        padding: 10px 0;
+    }
+
+    #mobile-pagination .paginate_button {
+        padding: 5px 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        color: #007bff;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    #mobile-pagination .paginate_button.current {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+
+    #mobile-pagination .paginate_button.disabled,
+    #mobile-pagination .paginate_ellipsis {
+        color: #6c757d;
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    #mobile-pagination .paginate_button:not(.disabled):not(.current):hover {
+        background-color: #f8f9fa;
+        border-color: #007bff;
+    }
+
+    /* Estilo para as reticências */
+    #mobile-pagination .paginate_ellipsis {
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 </style>
 
@@ -151,6 +344,7 @@
                     <!-- /.card-header -->
                     <div class="card-body">
                         <div class="datatable-container" id="datatable-list-faturamentos"></div>
+                        <div class="cards-container" id="cards-list-faturamentos"></div>
                     </div>
                     <!-- /.card-body -->
                 </div>
@@ -181,7 +375,7 @@
                                         <div class="">
                                             <select name="filial" class="form-control">
                                                 <option value="">Todas</option>
-                                                    <option value=""></option>
+                                                <option value=""></option>
                                             </select>
                                         </div>
                                     </div>
@@ -190,7 +384,7 @@
                                         <div class="">
                                             <select name="serie" class="form-control">
                                                 <option value="">Todas</option>
-                                                    <option value=""></option>
+                                                <option value=""></option>
                                             </select>
                                         </div>
                                     </div>

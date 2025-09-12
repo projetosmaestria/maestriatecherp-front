@@ -7,6 +7,135 @@
         display: inline-block;
         transition: opacity 0.3s ease;
     }
+
+    /* Estilos para cards em dispositivos móveis */
+    #cards-view .card {
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+    }
+
+
+    #cards-view .card-title {
+        margin-bottom: 0;
+        font-size: 1.1rem;
+        color: white;
+    }
+
+    #cards-view .card-body {
+        padding: 1rem 1.25rem;
+    }
+
+    #cards-view .card-body p {
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        color: #858796;
+    }
+
+    #cards-view .card-body p strong {
+        color: #5a5c69;
+    }
+
+    /* Estilos para a paginação mobile */
+    #mobile-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        justify-content: center;
+        padding: 10px 0;
+    }
+
+    #mobile-pagination .paginate_button {
+        padding: 5px 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        color: #007bff;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+    }
+
+    #mobile-pagination .paginate_button.current {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+
+    #mobile-pagination .paginate_button.disabled,
+    #mobile-pagination .paginate_ellipsis {
+        color: #6c757d;
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    #mobile-pagination .paginate_button:not(.disabled):not(.current):hover {
+        background-color: #f8f9fa;
+        border-color: #007bff;
+    }
+
+    /* Estilo para as reticências */
+    #mobile-pagination .paginate_ellipsis {
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #card-view .card-header {
+        padding: 10px 15px;
+        border-radius: 5px 5px 0 0;
+        border-bottom: 1px solid #eee;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Ajustes para telas muito pequenas */
+    @media (max-width: 768px) {
+        #cards-view .card-body .row>div {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        #mobile-pagination {
+            gap: 3px;
+        }
+
+        #mobile-pagination .paginate_button {
+            padding: 5px 8px;
+            min-width: 32px;
+            font-size: 0.9rem;
+        }
+        .filtro {
+            margin-top: 10px;
+        }
+        .box {
+            left: 0;
+            height: 450px;
+        }
+    }
+
+    #cards-view .card-header {
+        transition: background-color 0.2s ease;
+    }
+
+    #cards-view .card-header:hover {
+        background-color: #0069d9 !important;
+    }
+
+    #cards-view .card-header i {
+        transition: transform 0.2s ease;
+    }
+
+    #cards-view .card-header:hover i {
+        transform: translateY(2px);
+    }
+
+    
 </style>
 
 <div class="content-header">
@@ -53,7 +182,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center buttons-grade">
-                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
+                                    <button type="button" class="btn btn-default mr-2 filtro" data-toggle="modal" data-target="#modalFiltroList">
                                         <i class="fas fa-filter"></i> Filtro (F8)
                                     </button>
                                 </div>
@@ -63,6 +192,19 @@
                     <!-- /.card-header -->
                     <div class="card-body">
                         <div class="datatable-container" id="datatable-list-sales"></div>
+                        <!-- Cards View for Mobile -->
+                        <div id="cards-view" class="d-none">
+                            <div class="row" id="cards-container">
+                                <!-- Cards will be dynamically inserted here -->
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="dataTables_paginate paging_simple_numbers" id="cards-pagination">
+                                        <!-- Pagination will be inserted here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <!-- /.card-body -->
                 </div>
