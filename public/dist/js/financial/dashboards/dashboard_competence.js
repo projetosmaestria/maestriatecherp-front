@@ -140,39 +140,44 @@ function CarregarDadosDashboard() {
 }
 
 function AtualizarCards(totais, competencia) {
-  // Atualizar card de Receitas
-  const receitaCard = document.querySelector(".receita-card");
-  if (receitaCard) {
-    receitaCard.querySelector(".card-value").textContent = `R$ ${parseFloat(
-      totais.receitas
-    ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-    receitaCard.querySelector(
-      ".card-text"
-    ).textContent = `Competência ${competencia}`;
-  }
+    // Atualizar card de Receitas
+    const receitaCard = document.querySelector(".receita-card");
+    if (receitaCard) {
+        const valorReceita = parseFloat(totais.receitas);
+        const sinal = valorReceita < 0 ? "-" : "";
+        receitaCard.querySelector(".card-value").textContent = `R$ ${sinal} ${Math.abs(
+            valorReceita
+        ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+        receitaCard.querySelector(
+            ".card-text"
+        ).textContent = `Competência ${competencia}`;
+    }
 
-  // Atualizar card de Despesas
-  const despesaCard = document.querySelector(".despesa-card");
-  if (despesaCard) {
-    despesaCard.querySelector(".card-value").textContent = `R$ ${parseFloat(
-      totais.despesas
-    ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-    despesaCard.querySelector(
-      ".card-text"
-    ).textContent = `Competência ${competencia}`;
-  }
+    // Atualizar card de Despesas
+    const despesaCard = document.querySelector(".despesa-card");
+    if (despesaCard) {
+        const valorDespesa = parseFloat(totais.despesas);
+        const sinal = valorDespesa < 0 ? "-" : "";
+        despesaCard.querySelector(".card-value").textContent = `R$ ${sinal} ${Math.abs(
+            valorDespesa
+        ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+        despesaCard.querySelector(
+            ".card-text"
+        ).textContent = `Competência ${competencia}`;
+    }
 
-  // Atualizar card de Resultado Operacional
-  const resultadoCard = document.querySelector(".resultado-card");
-  if (resultadoCard) {
-    const resultado = parseFloat(totais.resultado);
-    resultadoCard.querySelector(".card-value").textContent = `R$ ${Math.abs(
-      resultado
-    ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-    resultadoCard.querySelector(
-      ".card-text"
-    ).textContent = `Competência ${competencia}`;
-  }
+    // Atualizar card de Resultado Operacional
+    const resultadoCard = document.querySelector(".resultado-card");
+    if (resultadoCard) {
+        const resultado = parseFloat(totais.resultado);
+        const sinal = resultado < 0 ? "-" : "";
+        resultadoCard.querySelector(".card-value").textContent = `R$ ${sinal} ${Math.abs(
+            resultado
+        ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+        resultadoCard.querySelector(
+            ".card-text"
+        ).textContent = `Competência ${competencia}`;
+    }
 }
 
 function PreencherTabelaPlanos(planos) {
