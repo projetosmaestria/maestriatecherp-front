@@ -117,7 +117,7 @@ function CarregarDadosDashboard() {
       }
 
       if (response.success) {
-        console.log(response);
+        //console.log(response);
         AtualizarCards(response.data.totais, response.data.competencia);
         PreencherTabelaPlanos(response.data.planos);
       } else {
@@ -167,14 +167,15 @@ function AtualizarCards(totais, competencia) {
   const resultadoCard = document.querySelector(".resultado-card");
   if (resultadoCard) {
     const resultado = parseFloat(totais.resultado);
-    resultadoCard.querySelector(".card-value").textContent = `R$ ${Math.abs(
+    const sinal = resultado < 0 ? "-" : "";
+    
+    resultadoCard.querySelector(".card-value").textContent = `${sinal}R$ ${Math.abs(
       resultado
     ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+    
     resultadoCard.querySelector(
       ".card-text"
     ).textContent = `Competência ${competencia}`;
-
-    console.log(totais);
   }
 }
 
