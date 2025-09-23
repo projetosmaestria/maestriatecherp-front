@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_put } from "../../../helpers/api/put.js";
 import { api_post } from "../../../helpers/api/post.js";
+import { api_delete } from "../../../helpers/api/delete.js";
 
 function isMobileDevice() {
   return window.matchMedia("(max-width: 767px)").matches;
@@ -364,10 +365,10 @@ $(document).ready(function () {
       // Inicialização para dispositivos móveis
       dataTable = {
         // Implementação específica para mobile
-        reload: function() {
+        reload: function () {
           // Lógica para recarregar dados em dispositivos móveis
           loadMobileData(getCurrentMobileParams());
-        }
+        },
       };
     } else {
       // Inicialização para desktop
@@ -413,7 +414,7 @@ $(document).ready(function () {
 
 function get_html_list() {
   const mobileView = isMobileDevice();
-  
+
   if (mobileView) {
     return `
       <div id="mobile-cards-container" class="row"></div>
@@ -497,19 +498,19 @@ function datatable(is_modal = false) {
   if (isMobileDevice()) {
     initializeMobileDataTable();
     return {
-      ajax: { url: '' }, // Dummy para compatibilidade
-      destroy: () => $('#mobile-cards-container').empty(),
+      ajax: { url: "" }, // Dummy para compatibilidade
+      destroy: () => $("#mobile-cards-container").empty(),
       ajax: {
-        url: '',
-        data: getCurrentMobileParams
+        url: "",
+        data: getCurrentMobileParams,
       },
       // Adicionar métodos para compatibilidade
       ajax: {
         reload: () => {
           const params = getCurrentMobileParams();
           loadMobileData(params, currentMobilePage);
-        }
-      }
+        },
+      },
     };
   } else {
     return $("#datatable").DataTable(get_params_list());
@@ -519,13 +520,13 @@ function datatable(is_modal = false) {
 async function handleFinalizarLoteMobile(codigoLote) {
   try {
     const { value: alterarComposicao } = await Swal.fire({
-      title: 'Finalizar Lote',
+      title: "Finalizar Lote",
       html: `Deseja alterar a composição antes de finalizar o lote <strong>#${codigoLote}</strong>?`,
-      icon: 'question',
+      icon: "question",
       showCancelButton: true,
-      confirmButtonText: 'Sim, alterar composição',
-      cancelButtonText: 'Não, finalizar agora',
-      reverseButtons: true
+      confirmButtonText: "Sim, alterar composição",
+      cancelButtonText: "Não, finalizar agora",
+      reverseButtons: true,
     });
 
     if (alterarComposicao === undefined) return;
@@ -533,18 +534,21 @@ async function handleFinalizarLoteMobile(codigoLote) {
     if (alterarComposicao) {
       // Buscar produtos do lote para selecionar qual editar
       const response = await api_get(`/prod_lote/find/${codigoLote}`);
-      
+
       if (!response.data || response.data.length === 0) {
-        throw new Error('Nenhum produto encontrado neste lote');
+        throw new Error("Nenhum produto encontrado neste lote");
       }
 
       // Criar opções para o select
-      const options = response.data.map(prod => 
-        `<option value="${prod.produto.codigo}">${prod.produto.codigo} - ${prod.produto.descricao}</option>`
-      ).join('');
+      const options = response.data
+        .map(
+          (prod) =>
+            `<option value="${prod.produto.codigo}">${prod.produto.codigo} - ${prod.produto.descricao}</option>`
+        )
+        .join("");
 
       const { value: produtoId } = await Swal.fire({
-        title: 'Selecione o Produto',
+        title: "Selecione o Produto",
         html: `
           <select id="swal-select-produto" class="form-control">
             <option value="">Selecione um produto</option>
@@ -552,12 +556,14 @@ async function handleFinalizarLoteMobile(codigoLote) {
           </select>
         `,
         showCancelButton: true,
-        confirmButtonText: 'Editar Composição',
-        cancelButtonText: 'Cancelar',
+        confirmButtonText: "Editar Composição",
+        cancelButtonText: "Cancelar",
         preConfirm: () => {
-          const select = document.getElementById('swal-select-produto');
-          return select.value || Swal.showValidationMessage('Selecione um produto');
-        }
+          const select = document.getElementById("swal-select-produto");
+          return (
+            select.value || Swal.showValidationMessage("Selecione um produto")
+          );
+        },
       });
 
       if (produtoId) {
@@ -574,8 +580,12 @@ async function handleFinalizarLoteMobile(codigoLote) {
       }
     }
   } catch (error) {
-    console.error('Erro ao finalizar lote:', error);
-    Swal.fire('Erro', error.message || 'Ocorreu um erro ao finalizar o lote', 'error');
+    console.error("Erro ao finalizar lote:", error);
+    Swal.fire(
+      "Erro",
+      error.message || "Ocorreu um erro ao finalizar o lote",
+      "error"
+    );
   }
 }
 
@@ -589,19 +599,23 @@ let mobileDataCache = {};
 async function loadMobileData(params, page = 1) {
   try {
     currentMobilePage = page;
-    
+
     // Verificar se os dados já estão em cache
     const cacheKey = JSON.stringify(params) + page;
     if (mobileDataCache[cacheKey]) {
-      renderMobileCards(mobileDataCache[cacheKey].data, mobileDataCache[cacheKey].total, page);
+      renderMobileCards(
+        mobileDataCache[cacheKey].data,
+        mobileDataCache[cacheKey].total,
+        page
+      );
       return;
     }
 
     // Ajustar offset baseado na página
     params.offset = (page - 1) * params.limit;
-    
+
     // Mostrar loading
-    $('#mobile-cards-container').html(`
+    $("#mobile-cards-container").html(`
       <div class="col-12 text-center my-5">
         <div class="spinner-border text-primary" role="status">
           <span class="sr-only">Carregando...</span>
@@ -611,35 +625,38 @@ async function loadMobileData(params, page = 1) {
     `);
 
     const response = await api_get("/lote_montagem/", params);
-    
+
     // Processar os dados
-    const objs = response.data.map(value => [
+    const objs = response.data.map((value) => [
       value.codigo,
       value.codigo,
-      moment(value.data_abertura).isValid() ? moment(value.data_abertura).format("DD/MM/YYYY") : "",
+      moment(value.data_abertura).isValid()
+        ? moment(value.data_abertura).format("DD/MM/YYYY")
+        : "",
       value.hora_abertura,
-      moment(value.data_fechamento).isValid() ? moment(value.data_fechamento).format("DD/MM/YYYY") : "",
+      moment(value.data_fechamento).isValid()
+        ? moment(value.data_fechamento).format("DD/MM/YYYY")
+        : "",
       value.hora_fechamento,
       value.situacao,
       value.usuario.nome,
-      value.setor_estoque.nome
+      value.setor_estoque.nome,
     ]);
 
     // Calcular total de páginas
     totalMobilePages = Math.ceil(response.total / params.limit);
-    
+
     // Armazenar em cache
     mobileDataCache[cacheKey] = {
       data: objs,
-      total: response.total
+      total: response.total,
     };
-    
+
     // Renderizar os cards
     renderMobileCards(objs, response.total, page);
-    
   } catch (error) {
     console.error("Erro ao carregar dados:", error);
-    $('#mobile-cards-container').html(`
+    $("#mobile-cards-container").html(`
       <div class="col-12">
         <div class="alert alert-danger text-center">
           Erro ao carregar os dados. <button class="btn btn-sm btn-link" onclick="reloadMobileData()">Tentar novamente</button>
@@ -650,14 +667,14 @@ async function loadMobileData(params, page = 1) {
 }
 
 // Função para recarregar dados em caso de erro
-window.reloadMobileData = function() {
+window.reloadMobileData = function () {
   const params = getCurrentMobileParams();
   loadMobileData(params, currentMobilePage);
 };
 
 // Função para renderizar os cards no mobile
 function renderMobileCards(data, total, currentPage) {
-  const container = $('#mobile-cards-container');
+  const container = $("#mobile-cards-container");
   container.empty();
 
   if (data.length === 0) {
@@ -668,18 +685,20 @@ function renderMobileCards(data, total, currentPage) {
         </div>
       </div>
     `);
-    $('#mobile-pagination').empty();
+    $("#mobile-pagination").empty();
     return;
   }
 
-  data.forEach(item => {
+  data.forEach((item) => {
     const card = `
       <div class="col-12 mb-3">
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center bg-primary">
             <h5 class="mb-0">Lote #${item[1]}</h5>
-            <span class="badge ${item[6] === 'A' ? 'badge-success' : 'badge-info'}">
-              ${item[6] === 'A' ? 'Aberto' : 'Fechado'}
+            <span class="badge ${
+              item[6] === "A" ? "badge-success" : "badge-info"
+            }">
+              ${item[6] === "A" ? "Aberto" : "Fechado"}
             </span>
           </div>
           <div class="card-body">
@@ -694,11 +713,11 @@ function renderMobileCards(data, total, currentPage) {
               </div>
               <div class="col-6">
                 <p class="mb-1"><small>Data Fechamento:</small></p>
-                <p>${item[4] || '-'}</p>
+                <p>${item[4] || "-"}</p>
               </div>
               <div class="col-6">
                 <p class="mb-1"><small>Hora Fechamento:</small></p>
-                <p>${item[5] || '-'}</p>
+                <p>${item[5] || "-"}</p>
               </div>
               <div class="col-12">
                 <p class="mb-1"><small>Setor:</small></p>
@@ -720,12 +739,16 @@ function renderMobileCards(data, total, currentPage) {
                  class="btn btn-sm btn-secondary">
                 <i class="fas fa-edit"></i> Editar
               </a>
-              ${item[6] === 'A' ? `
+              ${
+                item[6] === "A"
+                  ? `
                 <button class="btn btn-sm btn-success finalizar-lote-btn" 
                         data-lote-id="${item[1]}">
                   <i class="fas fa-check"></i> Finalizar
                 </button>
-              ` : ''}
+              `
+                  : ""
+              }
             </div>
           </div>
         </div>
@@ -735,8 +758,8 @@ function renderMobileCards(data, total, currentPage) {
   });
 
   // Adiciona event listeners para os botões de finalizar
-  $('.finalizar-lote-btn').on('click', function() {
-    const loteId = $(this).data('lote-id');
+  $(".finalizar-lote-btn").on("click", function () {
+    const loteId = $(this).data("lote-id");
     handleFinalizarLoteMobile(loteId);
   });
 
@@ -746,7 +769,7 @@ function renderMobileCards(data, total, currentPage) {
 
 // Função para atualizar a paginação mobile
 function updateMobilePagination(totalRecords, currentPage) {
-  const pagination = $('#mobile-pagination');
+  const pagination = $("#mobile-pagination");
   pagination.empty();
 
   if (totalRecords <= 10) {
@@ -754,10 +777,12 @@ function updateMobilePagination(totalRecords, currentPage) {
   }
 
   // Botão Anterior
-  const prevDisabled = currentPage <= 1 ? 'disabled' : '';
+  const prevDisabled = currentPage <= 1 ? "disabled" : "";
   pagination.append(`
     <a class="paginate_button previous ${prevDisabled}" 
-       onclick="handleMobilePageClick(${currentPage - 1})" ${prevDisabled ? 'tabindex="-1"' : ''}>
+       onclick="handleMobilePageClick(${currentPage - 1})" ${
+    prevDisabled ? 'tabindex="-1"' : ""
+  }>
       <i class="fas fa-chevron-left"></i>
     </a>
   `);
@@ -772,7 +797,7 @@ function updateMobilePagination(totalRecords, currentPage) {
   } else {
     const maxPagesBeforeCurrent = Math.floor(maxVisiblePages / 2);
     const maxPagesAfterCurrent = Math.ceil(maxVisiblePages / 2) - 1;
-    
+
     if (currentPage <= maxPagesBeforeCurrent) {
       startPage = 1;
       endPage = maxVisiblePages;
@@ -789,13 +814,13 @@ function updateMobilePagination(totalRecords, currentPage) {
   if (startPage > 1) {
     pagination.append(`
       <a class="paginate_button" onclick="handleMobilePageClick(1)">1</a>
-      ${startPage > 2 ? '<span class="paginate_ellipsis">...</span>' : ''}
+      ${startPage > 2 ? '<span class="paginate_ellipsis">...</span>' : ""}
     `);
   }
 
   // Botões numéricos
   for (let i = startPage; i <= endPage; i++) {
-    const activeClass = i === currentPage ? 'current' : '';
+    const activeClass = i === currentPage ? "current" : "";
     pagination.append(`
       <a class="paginate_button ${activeClass}" onclick="handleMobilePageClick(${i})">${i}</a>
     `);
@@ -804,32 +829,41 @@ function updateMobilePagination(totalRecords, currentPage) {
   // Botão última página
   if (endPage < totalMobilePages) {
     pagination.append(`
-      ${endPage < totalMobilePages - 1 ? '<span class="paginate_ellipsis">...</span>' : ''}
+      ${
+        endPage < totalMobilePages - 1
+          ? '<span class="paginate_ellipsis">...</span>'
+          : ""
+      }
       <a class="paginate_button" onclick="handleMobilePageClick(${totalMobilePages})">${totalMobilePages}</a>
     `);
   }
 
   // Botão Próximo
-  const nextDisabled = currentPage >= totalMobilePages ? 'disabled' : '';
+  const nextDisabled = currentPage >= totalMobilePages ? "disabled" : "";
   pagination.append(`
     <a class="paginate_button next ${nextDisabled}" 
-       onclick="handleMobilePageClick(${currentPage + 1})" ${nextDisabled ? 'tabindex="-1"' : ''}>
+       onclick="handleMobilePageClick(${currentPage + 1})" ${
+    nextDisabled ? 'tabindex="-1"' : ""
+  }>
       <i class="fas fa-chevron-right"></i>
     </a>
   `);
 }
 
 // Função para lidar com cliques na paginação mobile
-window.handleMobilePageClick = function(page) {
+window.handleMobilePageClick = function (page) {
   if (page < 1 || page > totalMobilePages) return;
-  
+
   const params = getCurrentMobileParams();
   loadMobileData(params, page);
-  
+
   // Rolagem suave para o topo dos cards
-  $('html, body').animate({
-    scrollTop: $('#mobile-cards-container').offset().top - 20
-  }, 200);
+  $("html, body").animate(
+    {
+      scrollTop: $("#mobile-cards-container").offset().top - 20,
+    },
+    200
+  );
 };
 
 // Função para obter os parâmetros atuais dos filtros
@@ -841,760 +875,65 @@ function getCurrentMobileParams() {
     produto_id: $("#produto_id").val() || "",
     data_abertura_inicial: $("input[name=data_abertura_inicial]").val() || "",
     data_abertura_final: $("input[name=data_abertura_final]").val() || "",
-    data_fechamento_inicial: $("input[name=data_fechamento_inicial]").val() || "",
+    data_fechamento_inicial:
+      $("input[name=data_fechamento_inicial]").val() || "",
     data_fechamento_final: $("input[name=data_fechamento_final]").val() || "",
     limit: 10, // Itens por página
     ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }]),
-    texto: $("#datatable_filter input").val() || "" // Pesquisa global
+    texto: $("#datatable_filter input").val() || "", // Pesquisa global
   };
 }
 
 // Função para inicializar o DataTable no mobile
 function initializeMobileDataTable() {
   // Limpar cache ao aplicar novos filtros
-  $('#btn-aplicar-filtros').off('click').on('click', function() {
-    mobileDataCache = {};
-    const params = getCurrentMobileParams();
-    loadMobileData(params, 1);
-  });
+  $("#btn-aplicar-filtros")
+    .off("click")
+    .on("click", function () {
+      mobileDataCache = {};
+      const params = getCurrentMobileParams();
+      loadMobileData(params, 1);
+    });
 
   // Limpar cache ao limpar filtros
-  $('#btn-limpar-filtros').off('click').on('click', function() {
-    mobileDataCache = {};
-    const params = getCurrentMobileParams();
-    loadMobileData(params, 1);
-  });
+  $("#btn-limpar-filtros")
+    .off("click")
+    .on("click", function () {
+      mobileDataCache = {};
+      const params = getCurrentMobileParams();
+      loadMobileData(params, 1);
+    });
 
   // Carregar dados iniciais
   const params = getCurrentMobileParams();
   loadMobileData(params, 1);
 }
 
-let empresas = [];
-
-async function carregarEmpresas() {
-  try {
-    const response = await api_get("/empresa/", {
-      situacao: "A",
-      ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]), // Ordem crescente
-    });
-    empresas = response.data || [];
-
-    const select = $("#empresa_select");
-    select.empty();
-
-    if (empresas.length > 0) {
-      select.append('<option value="">Selecione uma empresa</option>');
-
-      // Ordena as empresas por código (ascendente)
-      empresas
-        .sort((a, b) => a.codigo - b.codigo)
-        .forEach((empresa) => {
-          select.append(
-            `<option value="${empresa.codigo}">${empresa.codigo} / ${empresa.nome_fantasia}</option>`
-          );
-        });
-    } else {
-      select.append('<option value="">Nenhuma empresa encontrada</option>');
-    }
-  } catch (error) {
-    console.error("Erro ao carregar empresas:", error);
-    $("#empresa_select").html(
-      '<option value="">Erro ao carregar empresas</option>'
-    );
-  }
-}
-
-function getEstoque() {
-  const modal = $("#modal-setEstoque");
-  const table = $("#datatable-sector");
-  const modalDialog = modal.find(".modal-dialog");
-
-  if (window.matchMedia("(max-width: 767px)").matches) {
-    modalDialog.removeClass("modal-xl").addClass("modal-sm");
-    m;
-  } else {
-    modalDialog.removeClass("modal-sm").addClass("modal-lg");
-  }
-
-  $("#modalFiltroList").modal("hide");
-
-  modal.modal({
-    show: true,
-    backdrop: "static",
-  });
-  carregarEmpresas();
-
-  const isMobile = window.matchMedia("(max-width: 767px)").matches;
-
-  table.empty();
-
-  $("#empresa_select")
-    .off("change")
-    .on("change", function () {
-      const empresaId = $(this).val();
-      $("#filial_id").val(empresaId);
-      loadSetores(isMobile);
-    });
-
-  if (!isMobile) {
-    table.DataTable({
-      responsive: true,
-      destroy: true,
-      lengthChange: true,
-      pageLength: 10,
-      language: {
-        url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
-      },
-      processing: true,
-      serverSide: true,
-      order: [[0, "asc"]],
-      columns: [
-        { data: "codigo" },
-        { data: "filial" },
-        { data: "nome" },
-        { data: "data_cadastro" },
-        {
-          data: "ativo",
-          render: function (data) {
-            return data === "S" ? "Sim" : "Não";
-          },
-        },
-      ],
-      ajax: async (data, callback) => {
-        try {
-          const empresaId = $("#empresa_select").val();
-          const params = {
-            offset: data.start,
-            limit: data.length,
-            texto: data.search.value,
-            ativo: "S",
-            ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]),
-            ...(empresaId && { filial: empresaId }),
-          };
-
-          const response = await api_get("/setor/", params);
-
-          const dadosFormatados = response.data.map((item) => ({
-            codigo: item.codigo,
-            filial: item.filial?.nome_fantasia || "",
-            nome: item.nome,
-            data_cadastro: item.data_cadastro,
-            ativo: item.ativo,
-          }));
-
-          callback({
-            draw: data.draw,
-            recordsTotal: response.total,
-            recordsFiltered: response.total,
-            data: dadosFormatados,
-          });
-        } catch (error) {
-          console.error("Erro:", error);
-          callback({
-            draw: data.draw,
-            recordsTotal: 0,
-            recordsFiltered: 0,
-            data: [],
-          });
-        }
-      },
-    });
-
-    table.off("click").on("click", "tbody tr", function () {
-      const rowData = table.DataTable().row(this).data();
-      if (rowData) {
-        $("#setor_id").val(rowData.codigo);
-        $("#setor").val(`${rowData.codigo} / ${rowData.nome}`);
-        modal.modal("hide");
-        $("#modalFiltroList").modal("show");
-      }
-    });
-  } else {
-    table.html('<ul class="list-group" id="mobile-sector-list"></ul>');
-    const list = $("#mobile-sector-list");
-
-    const loadMobileSetores = async () => {
-      list
-        .empty()
-        .append('<li class="list-group-item text-center">Carregando...</li>');
-
-      try {
-        const empresaId = $("#empresa_select").val();
-        const params = {
-          limit: 20,
-          ativo: "S",
-          ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]),
-          ...(empresaId && { filial: empresaId }),
-        };
-
-        const response = await api_get("/setor/", params);
-
-        list.empty();
-
-        if (response.data && response.data.length > 0) {
-          const sortedData = response.data.sort((a, b) => a.codigo - b.codigo);
-
-          sortedData.forEach((item) => {
-            const li = $(`
-              <li class="list-group-item" style="cursor: pointer" data-codigo="${
-                item.codigo
-              }">
-                <b>Código:</b> <span>${item.codigo}</span><br>
-                <b>Filial:</b> <span>${item.filial?.codigo || ""}</span><br>
-                <b>Setor:</b> <span>${item.nome}</span><br>
-              </li>
-            `);
-            list.append(li);
-          });
-        } else {
-          list.append(
-            '<li class="list-group-item text-center">Nenhum setor encontrado</li>'
-          );
-        }
-      } catch (error) {
-        console.error("Erro ao carregar setores:", error);
-        list
-          .empty()
-          .append(
-            '<li class="list-group-item text-center">Erro ao carregar setores</li>'
-          );
-      }
-    };
-
-    list.off("click").on("click", "li", function () {
-      const codigo = $(this).data("codigo");
-      const nome = $(this).find("span").eq(2).text();
-      $("#setor_id").val(codigo);
-      $("#setor").text(`${codigo} / ${nome}`);
-      modal.modal("hide");
-    });
-
-    $("#modalFiltroList").modal("show");
-
-    loadMobileSetores();
-  }
-}
-
-function loadSetores(isMobile) {
-  if (isMobile) {
-    const list = $("#mobile-sector-list");
-    list
-      .empty()
-      .append('<li class="list-group-item text-center">Carregando...</li>');
-
-    const empresaId = $("#empresa_select").val();
-    const params = {
-      limit: 20,
-      ativo: "S",
-      ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]), // Ordem crescente
-      ...(empresaId && { filial: empresaId }),
-    };
-
-    api_get("/setor/", params)
-      .then((response) => {
-        list.empty();
-
-        if (response.data && response.data.length > 0) {
-          // Ordena os resultados por código (ascendente)
-          const sortedData = response.data.sort((a, b) => a.codigo - b.codigo);
-
-          sortedData.forEach((item) => {
-            const li = $(`
-              <li class="list-group-item" style="cursor: pointer" data-codigo="${
-                item.codigo
-              }">
-                <b>Código:</b> <span>${item.codigo}</span><br>
-                <b>Filial:</b> <span>${
-                  item.filial?.nome_fantasia || ""
-                }</span><br>
-                <b>Setor:</b> <span>${item.nome}</span><br>
-              </li>
-            `);
-            list.append(li);
-          });
-        } else {
-          list.append(
-            '<li class="list-group-item text-center">Nenhum setor encontrado</li>'
-          );
-        }
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar setores:", error);
-        list
-          .empty()
-          .append(
-            '<li class="list-group-item text-center">Erro ao carregar setores</li>'
-          );
-      });
-  } else {
-    $("#datatable-sector").DataTable().ajax.reload();
-  }
-}
-
 let dtProdutos = null;
-
-function buscarProduto() {
-  $("#modalFiltroList").modal("hide");
-
-  const modal = $("#modal-busca-produto");
-  const table = $("#datatable-produtos");
-  const isMobile = window.matchMedia("(max-width: 767px)").matches;
-
-  modal.off("shown.bs.modal hidden.bs.modal");
-  table.find("tbody").off("click");
-
-  modal.on("hidden.bs.modal", function () {
-    // Reabre o modal de filtro
-    $("#modalFiltroList").modal("show");
-  });
-
-  if ($.fn.DataTable.isDataTable(table)) {
-    table.DataTable().destroy();
-  }
-
-  table.empty();
-
-  if (isMobile) {
-    table.html(`
-      <div class="input-group mb-3" id="mobile-produto-search-container">
-        <input type="text" id="mobile-produto-search" class="form-control" placeholder="Buscar produto...">
-        <div class="input-group-append">
-          <button class="btn btn-outline-secondary" type="button" id="mobile-produto-search-btn">
-            <i class="fas fa-search"></i>
-          </button>
-        </div>
-      </div>
-      <ul class="list-group" id="mobile-produtos-list"></ul>
-    `);
-
-    const list = $("#mobile-produtos-list");
-    const searchContainer = $("#mobile-produto-search-container");
-
-    modal.modal({
-      show: true,
-      backdrop: "static",
-    });
-
-    $("#mobile-produto-search-btn").off("click");
-    $("#mobile-produto-search").off("keypress");
-
-    $("#mobile-produto-search-btn").on("click", function () {
-      loadMobileProdutos($("#mobile-produto-search").val());
-    });
-
-    $("#mobile-produto-search").on("keypress", function (e) {
-      if (e.which === 13) {
-        loadMobileProdutos($(this).val());
-      }
-    });
-
-    const loadMobileProdutos = async (searchText = "") => {
-      list
-        .empty()
-        .append('<li class="list-group-item text-center">Carregando...</li>');
-
-      try {
-        const response = await api_get("/produto/", {
-          limit: 20,
-          texto: searchText,
-          tipos_prod: 7,
-          ativo: "S",
-        });
-
-        list.empty();
-
-        if (response.data && response.data.length > 0) {
-          response.data.forEach((item) => {
-            const estoque = item.produto_setor?.estoque || 0;
-            const li = $(`
-              <li class="list-group-item" style="cursor: pointer" 
-                  data-id="${item.codigo}"
-                  data-descricao="${item.descricao}"
-                  data-num_original="${item.num_original || ""}"
-                  data-num_fabricante="${item.num_fabricante || ""}">
-                <b>Código:</b> <span>${item.codigo}</span><br>
-                <b>Descrição:</b> <span>${item.descricao}</span><br>
-                <b>Unidade:</b> <span>${item.unid_prod?.sigla || ""}</span><br>
-                <b>Estoque:</b> <span>${parseInt(estoque)}</span>
-              </li>
-            `);
-            list.append(li);
-          });
-        } else {
-          list.append(
-            '<li class="list-group-item text-center">Nenhum produto encontrado</li>'
-          );
-        }
-      } catch (error) {
-        console.error("Erro ao carregar produtos:", error);
-        list
-          .empty()
-          .append(
-            '<li class="list-group-item text-center">Erro ao carregar produtos</li>'
-          );
-      }
-    };
-
-    list.off("click").on("click", "li", function () {
-      const produtoId = $(this).data("id");
-      const produtoDescricao = $(this).data("descricao");
-
-      $("#produto_codigo").val(produtoId);
-      $("#produto_descricao").val(`${produtoId} / ${produtoDescricao}`);
-      $("#produto_id").val(produtoId);
-
-      modal.modal("hide");
-      $("#modalFiltroList").modal("show");
-    });
-
-    loadMobileProdutos();
-  } else {
-    table.html(`
-      <thead>
-        <tr>
-          <th>Código</th>
-          <th>Descrição</th>
-          <th>Unidade</th>
-          <th>Estoque</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    `);
-
-    modal.modal({
-      show: true,
-      backdrop: "static",
-    });
-
-    modal.on("hidden.bs.modal", function () {
-      if ($.fn.DataTable.isDataTable(table)) {
-        table.DataTable().destroy();
-      }
-      table.find("tbody").off("click");
-    });
-
-    dtProdutos = table.DataTable({
-      responsive: true,
-      destroy: true,
-      lengthChange: true,
-      pageLength: 10,
-      language: {
-        url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
-      },
-      processing: true,
-      serverSide: true,
-      columns: [
-        { data: "codigo" },
-        {
-          data: "descricao",
-          render: function (data, type, row) {
-            return type === "display"
-              ? `<span style="cursor: pointer">${data}</span>`
-              : data;
-          },
-        },
-        {
-          data: null,
-          render: function (data) {
-            return data?.unid_prod?.sigla || "";
-          },
-        },
-        {
-          data: null,
-          render: function (data) {
-            const estoque = data?.produto_setor?.estoque;
-            return estoque ? parseInt(estoque) : "0";
-          },
-        },
-      ],
-      ajax: async (data, callback) => {
-        try {
-          const response = await api_get("/produto/", {
-            offset: data.start,
-            limit: data.length,
-            texto: data.search.value,
-            tipos_prod: 7,
-            ativo: "S",
-          });
-
-          const dadosFormatados = response.data.map((item) => ({
-            codigo: item.codigo,
-            descricao: item.descricao,
-            unid_prod: item.unid_prod,
-            identificao1: item.num_original,
-            codigo_barras: item.num_fabricante,
-            produto_setor: item.produto_setor,
-          }));
-
-          callback({
-            draw: data.draw,
-            recordsTotal: response.total,
-            recordsFiltered: response.total,
-            data: dadosFormatados,
-          });
-        } catch (error) {
-          console.error("Erro:", error);
-          callback({
-            draw: data.draw,
-            recordsTotal: 0,
-            recordsFiltered: 0,
-            data: [],
-          });
-        }
-      },
-    });
-
-    table.on("click", "tbody tr", function () {
-      const rowData = dtProdutos.row(this).data();
-      if (rowData) {
-        $("#produto_codigo").val(rowData.codigo);
-        $("#produto_descricao").val(`${rowData.codigo} / ${rowData.descricao}`);
-        $("#produto_id").val(rowData.codigo);
-        modal.modal("hide");
-        $("#modalFiltroList").modal("show");
-      }
-    });
-  }
-}
-
-let dtColaboradores = null;
-
-function buscarColaborador() {
-  const modal = $("#modal-busca-colaborador");
-  const table = $("#datatable-colaboradores");
-  const isMobile = window.matchMedia("(max-width: 767px)").matches;
-
-  $("#modalFiltroList").modal("hide");
-
-  modal.modal({
-    show: true,
-    backdrop: "static",
-  });
-
-  modal.on("shown.bs.modal", function () {
-    modal.removeAttr("aria-hidden");
-  });
-
-  modal.on("hidden.bs.modal", function () {
-    modal.attr("aria-hidden", "true");
-  });
-
-  if (dtColaboradores !== null) {
-    dtColaboradores.destroy();
-  }
-
-  table.empty();
-
-  if (isMobile) {
-    table.html(`
-      <div class="input-group mb-3" id="mobile-colaborador-search-container">
-        <input type="text" id="mobile-colaborador-search" class="form-control" placeholder="Buscar colaborador...">
-        <div class="input-group-append">
-          <button class="btn btn-outline-secondary" type="button" id="mobile-colaborador-search-btn">
-            <i class="fas fa-search"></i>
-          </button>
-        </div>
-      </div>
-      <ul class="list-group" id="mobile-colaboradores-list"></ul>
-    `);
-
-    const list = $("#mobile-colaboradores-list");
-
-    $("#mobile-colaborador-search-btn").off("click");
-    $("#mobile-colaborador-search").off("keypress");
-
-    $("#mobile-colaborador-search-btn").on("click", function () {
-      loadMobileColaboradores($("#mobile-colaborador-search").val());
-    });
-
-    $("#mobile-colaborador-search").on("keypress", function (e) {
-      if (e.which === 13) {
-        loadMobileColaboradores($(this).val());
-      }
-    });
-
-    const loadMobileColaboradores = async (searchText = "") => {
-      list
-        .empty()
-        .append('<li class="list-group-item text-center">Carregando...</li>');
-
-      try {
-        const response = await api_get("/colaborador/", {
-          limit: 20,
-          texto: searchText,
-        });
-
-        list.empty();
-
-        if (response.data && response.data.length > 0) {
-          response.data.forEach((item) => {
-            const li = $(`
-              <li class="list-group-item" style="cursor: pointer" 
-                  data-id="${item.codigo}"
-                  data-nome="${item.nome}"
-                  data-funcao="${item.funcao?.nome || ""}">
-                <b>Código:</b> <span>${item.codigo}</span><br>
-                <b>Nome:</b> <span>${item.nome}</span><br>
-                <b>Função:</b> <span>${item.funcao?.nome || "-"}</span><br>
-                <b>Ativo:</b> <span>${item.ativo === "S" ? "Sim" : "Não"}</span>
-              </li>
-            `);
-            list.append(li);
-          });
-        } else {
-          list.append(
-            '<li class="list-group-item text-center">Nenhum colaborador encontrado</li>'
-          );
-        }
-      } catch (error) {
-        console.error("Erro ao carregar colaboradores:", error);
-        list
-          .empty()
-          .append(
-            '<li class="list-group-item text-center">Erro ao carregar colaboradores</li>'
-          );
-      }
-    };
-
-    list.off("click").on("click", "li", function () {
-      const colaboradorId = $(this).data("id");
-      const colaboradorNome = $(this).data("nome");
-
-      $("#colaborador_codigo").val(colaboradorId);
-      $("#colaborador_nome").val(`${colaboradorId} / ${colaboradorNome}`);
-      $("#colaborador_id").val(colaboradorId);
-
-      modal.modal("hide");
-      $("#modalFiltroList").modal("show");
-    });
-
-    loadMobileColaboradores();
-  } else {
-    dtColaboradores = table.DataTable({
-      responsive: true,
-      lengthChange: true,
-      pageLength: 10,
-      autoWidth: false,
-      ordering: true,
-      language: {
-        url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
-      },
-      searching: true,
-      processing: true,
-      serverSide: true,
-      columns: [
-        { data: "codigo", title: "Código" },
-        { data: "nome", title: "Nome" },
-        {
-          data: null,
-          title: "Função",
-          render: function (data) {
-            return data?.funcao?.nome || "";
-          },
-        },
-        {
-          data: "ativo",
-          title: "Ativo",
-          render: function (data) {
-            return data === "S" ? "Sim" : "Não";
-          },
-        },
-      ],
-      columnDefs: [
-        { responsivePriority: 1, targets: 0 },
-        { responsivePriority: 2, targets: 1 },
-        { responsivePriority: 3, targets: 2 },
-        { responsivePriority: 4, targets: 3 },
-      ],
-      lengthMenu: [
-        [10, 25, 50],
-        [10, 25, 50],
-      ],
-      aaSorting: [[0, "desc"]],
-      ajax: async (data, callback) => {
-        var column_to_order = "";
-        if (data.order[0].column == 0) column_to_order = "codigo";
-        if (data.order[0].column == 1) column_to_order = "nome";
-        if (data.order[0].column == 2) column_to_order = "funcao";
-        if (data.order[0].column == 3) column_to_order = "ativo";
-
-        var params_get = {
-          offset: data.start,
-          limit: data.length,
-          ordem: JSON.stringify([
-            { campo: column_to_order, ordem: data.order[0].dir },
-          ]),
-          texto: data.search.value,
-        };
-
-        try {
-          const response = await api_get("/colaborador/", params_get);
-
-          const dadosFormatados = response.data.map((item) => {
-            return {
-              codigo: item.codigo || "",
-              nome: item.nome || "",
-              funcao: item.funcao || null,
-              ativo: item.ativo || "N",
-            };
-          });
-
-          callback({
-            draw: data.draw,
-            recordsTotal: response.total,
-            recordsFiltered: response.total,
-            data: dadosFormatados,
-          });
-        } catch (error) {
-          console.error("Erro ao carregar colaboradores:", error);
-          callback({
-            draw: data.draw,
-            recordsTotal: 0,
-            recordsFiltered: 0,
-            data: [],
-          });
-        }
-      },
-    });
-
-    table.on("click", "tbody tr", function () {
-      const rowData = dtColaboradores.row(this).data();
-      if (rowData) {
-        $("#colaborador_codigo").val(rowData.codigo);
-        $("#colaborador_nome").val(`${rowData.codigo} / ${rowData.nome}`);
-        $("#colaborador_id").val(rowData.codigo);
-
-        modal.modal("hide");
-        $("#modalFiltroList").modal("show");
-      }
-    });
-  }
-}
 
 async function FinalizarLote() {
   const row = $(this).closest("tr");
   const codigoLote = row.find("td:eq(1)").text();
 
   const { value: alterarComposicao } = await Swal.fire({
-    title: 'Alterar Composição?',
+    title: "Alterar Composição?",
     html: `Deseja alterar a composição de algum produto antes de finalizar o lote <strong>#${codigoLote}</strong>?`,
-    icon: 'question',
+    icon: "question",
     showCancelButton: true,
-    confirmButtonText: 'Sim, alterar composição',
-    cancelButtonText: 'Não, finalizar sem alterar',
-    reverseButtons: true
+    confirmButtonText: "Sim, alterar composição",
+    cancelButtonText: "Não, finalizar sem alterar",
+    reverseButtons: true,
   });
 
   if (alterarComposicao) {
     await selecionarProdutoParaEdicao(codigoLote);
   } else {
     // Teste se a função existe
-    if (typeof finalizarLoteDiretamente === 'function') {
+    if (typeof finalizarLoteDiretamente === "function") {
       await finalizarLoteDiretamente(codigoLote);
     } else {
-      console.error('Função finalizarLoteDiretamente não encontrada');
-      Swal.fire('Erro', 'Função não disponível', 'error');
+      console.error("Função finalizarLoteDiretamente não encontrada");
+      Swal.fire("Erro", "Função não disponível", "error");
     }
   }
 }
@@ -1605,20 +944,23 @@ async function selecionarProdutoParaEdicao(codigoLote) {
   try {
     // Buscar produtos do lote
     const response = await api_get(`/prod_lote/find/${codigoLote}`);
-    
+
     if (!response.data || response.data.length === 0) {
-      Swal.fire('Atenção', 'Nenhum produto encontrado neste lote.', 'warning');
+      Swal.fire("Atenção", "Nenhum produto encontrado neste lote.", "warning");
       return;
     }
 
     // Criar opções para o select
-    const produtosOptions = response.data.map(prod => 
-      `<option value="${prod.produto.codigo}">${prod.produto.codigo} - ${prod.produto.descricao}</option>`
-    ).join('');
+    const produtosOptions = response.data
+      .map(
+        (prod) =>
+          `<option value="${prod.produto.codigo}">${prod.produto.codigo} - ${prod.produto.descricao}</option>`
+      )
+      .join("");
 
     // Mostrar Swal com select de produtos
     const { value: produtoId } = await Swal.fire({
-      title: 'Selecione o Produto',
+      title: "Selecione o Produto",
       html: `
         <div class="form-group">
           <label>Selecione o produto para editar a composição:</label>
@@ -1629,146 +971,234 @@ async function selecionarProdutoParaEdicao(codigoLote) {
         </div>
       `,
       showCancelButton: true,
-      confirmButtonText: 'Editar Composição',
-      cancelButtonText: 'Cancelar',
-      width: '600px',
+      confirmButtonText: "Editar Composição",
+      cancelButtonText: "Cancelar",
+      width: "600px",
       preConfirm: () => {
-        const select = document.getElementById('swal-select-produto');
+        const select = document.getElementById("swal-select-produto");
         if (!select.value) {
-          Swal.showValidationMessage('Por favor, selecione um produto');
+          Swal.showValidationMessage("Por favor, selecione um produto");
           return false;
         }
         return select.value;
-      }
+      },
     });
 
     if (produtoId) {
       await abrirModalEdicaoComposicao(produtoId, codigoLote);
     }
   } catch (error) {
-    console.error('Erro ao buscar produtos do lote:', error);
-    Swal.fire('Erro', 'Não foi possível carregar os produtos do lote.', 'error');
+    console.error("Erro ao buscar produtos do lote:", error);
+    Swal.fire(
+      "Erro",
+      "Não foi possível carregar os produtos do lote.",
+      "error"
+    );
   }
 }
 
 async function abrirModalEdicaoComposicao(produtoId, codigoLote) {
   try {
-    $('#modal-edicao-composicao .overlay').removeClass('d-none');
-    
-    // Buscar informações do produto
+    $("#modal-edicao-composicao .overlay").removeClass("d-none");
+
+    // 1. Buscar informações do produto
     const produtoInfo = await api_get(`/produto/${produtoId}`);
-    
-    // Buscar composição do produto
-    const response = await api_get('/prod_engenharia/', { 
-      produto: produtoId,
-      limit: 1000 
-    });
-    
-    if (!response.data || response.data.length === 0) {
-      throw new Error('Este produto não possui composição cadastrada');
+
+    // 2. Buscar o ITEM do produto no lote (prod_lote)
+    const responseProdLote = await api_get(`/prod_lote/find/${codigoLote}`);
+
+    // Encontrar o item do lote que corresponde ao produtoId
+    const itemLote = responseProdLote.data.find(
+      (item) => item.produto?.codigo == produtoId
+    );
+
+    if (!itemLote) {
+      throw new Error("Produto não encontrado no lote");
     }
 
-    // Preencher o modal
-    $('#produto-atual-nome').text(`${produtoInfo.codigo} - ${produtoInfo.descricao}`);
-    const tbody = $('#tabela-composicao tbody');
+    // 3. Buscar a composição do lote (comp_lote) para o ITEM e LOTE
+    const responseCompLote = await api_get("/comp_lote/", {
+      lote: codigoLote,
+      item: itemLote.item,
+      limit: 1000,
+    });
+
+    if (!responseCompLote.data || responseCompLote.data.length === 0) {
+      throw new Error("Nenhuma composição encontrada para este item no lote");
+    }
+
+    // 4. Remover duplicatas (caso existam)
+    const composicaoUnica = responseCompLote.data.reduce((acc, item) => {
+      const existe = acc.some((i) => i.subproduto === item.subproduto);
+      if (!existe) {
+        acc.push(item);
+      }
+      return acc;
+    }, []);
+
+    // 5. Preencher o modal
+    $("#produto-atual-nome").text(
+      `${produtoInfo.codigo} - ${produtoInfo.descricao}`
+    );
+    const tbody = $("#tabela-composicao tbody");
     tbody.empty();
 
-    const composicaoEditada = response.data.map(item => ({
+    const composicaoEditada = composicaoUnica.map((item) => ({
       ...item,
-      nova_quantidade: item.quantidade
+      nova_quantidade: item.quantidade,
     }));
 
-    composicaoEditada.forEach(item => {
+    composicaoEditada.forEach((item) => {
       const row = `
         <tr data-id="${item.subproduto}">
           <td>${item.subproduto}</td>
-          <td>${item.produto_info?.descricao || '-'}</td>
+          <td>${
+            item.descricaoSubproduto || "-"
+          }</td> <!-- Aqui usamos a descrição do subproduto -->
           <td>${item.quantidade}</td>
           <td>
-            <input type="number" class="form-control quantidade-composicao" 
-                   value="${item.quantidade}" min="0" step="0.0001"
-                   data-id="${item.subproduto}">
+            <input type="number" class="form-control quantidade-composicao"
+                  value="${item.quantidade}" min="0" step="0.0001"
+                  data-id="${item.subproduto}">
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm remover-item" data-id="${item.subproduto}">
+              <i class="fas fa-trash"></i>
+            </button>
           </td>
         </tr>
       `;
       tbody.append(row);
     });
 
-    // Configurar eventos dos campos de quantidade
-    $('.quantidade-composicao').on('change', function() {
-      const subprodutoId = $(this).data('id');
+    // 6. Configurar eventos dos campos de quantidade
+    $(".quantidade-composicao").on("change", function () {
+      const subprodutoId = $(this).data("id");
       const novaQuantidade = parseFloat($(this).val());
-      
-      const item = composicaoEditada.find(i => i.subproduto == subprodutoId);
+
+      const item = composicaoEditada.find((i) => i.subproduto == subprodutoId);
       if (item) {
         item.nova_quantidade = novaQuantidade;
       }
     });
 
-    // Armazenar informações para uso posterior
-    $('#modal-edicao-composicao').data({
-      'produtoId': produtoId,
-      'codigoLote': codigoLote,
-      'composicaoEditada': composicaoEditada
+    // 7. Armazenar informações para uso posterior
+    $("#modal-edicao-composicao").data({
+      produtoId: produtoId,
+      codigoLote: codigoLote,
+      itemLote: itemLote.item,
+      composicaoEditada: composicaoEditada,
+      itensParaExcluir: [],
+      itensParaAdicionar: [],
     });
 
-    // Configurar eventos dos botões do modal
-    $('#btn-confirmar-composicao').off('click').on('click', function() {
-      confirmarComposicaoEFinalizar();
-    });
+    // 8. Configurar eventos dos botões do modal
+    $("#btn-confirmar-composicao")
+      .off("click")
+      .on("click", function () {
+        confirmarComposicaoEFinalizar();
+      });
 
-    $('#btn-editar-outro-produto').off('click').on('click', function() {
-      $('#modal-edicao-composicao').modal('hide');
-      selecionarProdutoParaEdicao(codigoLote);
+    $("#btn-editar-outro-produto")
+      .off("click")
+      .on("click", function () {
+        $("#modal-edicao-composicao").modal("hide");
+        selecionarProdutoParaEdicao(codigoLote);
     });
-
-    $('#modal-edicao-composicao').modal('show');
     
+    $(".remover-item").on("click", function() {
+      const subprodutoId = $(this).data("id");
+      const index = composicaoEditada.findIndex(item => item.subproduto == subprodutoId);
+      if (index !== -1) {
+        composicaoEditada.splice(index, 1);
+        $(this).closest("tr").remove();
+        // Adiciona à lista de exclusões
+        const modalData = $("#modal-edicao-composicao").data();
+        modalData.itensParaExcluir.push({
+          subproduto: subprodutoId,
+          lote: modalData.codigoLote,
+        });
+      }
+    });
+
+    $("#modal-edicao-composicao").modal("show");
   } catch (error) {
-    console.error('Erro:', error);
-    Swal.fire('Erro', error.message || 'Erro ao carregar composição', 'error');
+    console.error("Erro:", error);
+    Swal.fire("Erro", error.message || "Erro ao carregar composição", "error");
   } finally {
-    $('#modal-edicao-composicao .overlay').addClass('d-none');
+    $("#modal-edicao-composicao .overlay").addClass("d-none");
   }
 }
 
 async function confirmarComposicaoEFinalizar() {
-  const modal = $('#modal-edicao-composicao');
-  const codigoLote = modal.data('codigoLote');
-  const produtoId = modal.data('produtoId');
-  const composicaoEditada = modal.data('composicaoEditada');
-  
+  const modal = $("#modal-edicao-composicao");
+  const codigoLote = modal.data("codigoLote");
+  const produtoId = modal.data("produtoId");
+  const composicaoEditada = modal.data("composicaoEditada");
+  const itensParaExcluir = modal.data("itensParaExcluir");
+  const itensParaAdicionar = modal.data("itensParaAdicionar");
+
   try {
-    modal.find('.overlay').removeClass('d-none');
-    
-    // 1. Finalizar o lote
+    modal.find(".overlay").removeClass("d-none");
+
+    // 1. Excluir itens marcados
+    for (const item of itensParaExcluir) {
+      await api_delete(`/comp_lote?subproduto=${item.subproduto}&lote=${item.lote}`);
+    }
+
+    // 2. Adicionar novos itens
+    for (const item of itensParaAdicionar) {
+      const itensAdicionar = {
+        subproduto: item.subproduto,
+        lote: item.lote,
+        item: item.item,
+        quantidade: item.quantidade,
+        qtde_separada: 0,
+        qtde_montada: item.quantidade,
+        sequencia: item.sequencia,
+        sincronizado: 0
+      };
+      await api_post(`/comp_lote/`, JSON.stringify(itensAdicionar));
+    }
+
+    // 3. Finalizar o lote (lógica existente)
     const dadosAtualizacao = {
       data_fechamento: new Date().toISOString().split("T")[0],
       hora_fechamento: new Date().toTimeString().split(" ")[0],
       situacao: "F",
     };
-    
-    await api_put(`/lote_montagem/${codigoLote}`, JSON.stringify(dadosAtualizacao));
+    await api_put(
+      `/lote_montagem/${codigoLote}`,
+      JSON.stringify(dadosAtualizacao)
+    );
 
-    // 2. Atualizar produtos do lote (campo produzido)
+    // 4. Atualizar produtos do lote (lógica existente)
     await atualizarProdutosLote(codigoLote);
 
-    // 3. Obter informações do lote para o setor
+    // 5. Obter informações do lote para o setor (lógica existente)
     const responseLote = await api_get(`/lote_montagem/${codigoLote}`);
     const setorId = responseLote.setor_estoque?.codigo;
-
     if (!setorId) {
-      throw new Error('Setor de origem não encontrado');
+      throw new Error("Setor de origem não encontrado");
     }
 
-    // 4. Realizar movimentações em prod_notas
-    await enviarMovimentacoesProdNotas(codigoLote, setorId);
+    // 6. Realizar movimentações em prod_notas (lógica existente)
+    await enviarMovimentacoesProdNotasComposicaoEditada(
+      codigoLote,
+      setorId,
+      produtoId,
+      composicaoEditada
+    );
 
-    // 5. Atualizar estoques com a composição editada
-    await atualizarEstoquesComComposicaoEditada(codigoLote, setorId, produtoId, composicaoEditada);
+    // 7. Atualizar estoques (lógica existente)
+    await atualizarEstoquesComComposicaoEditada(
+      codigoLote,
+      setorId,
+      produtoId,
+      composicaoEditada
+    );
 
-    modal.modal('hide');
-
+    modal.modal("hide");
     Swal.fire({
       icon: "success",
       title: "Sucesso",
@@ -1783,86 +1213,84 @@ async function confirmarComposicaoEFinalizar() {
     } else if ($.fn.DataTable.isDataTable("#datatable")) {
       $("#datatable").DataTable().ajax.reload();
     }
-    
   } catch (error) {
-    console.error('Erro ao finalizar com composição alterada:', error);
-    Swal.fire('Erro', 'Ocorreu um erro ao finalizar o lote com a composição alterada.', 'error');
+    console.error("Erro ao finalizar com composição alterada:", error);
+    Swal.fire(
+      "Erro",
+      "Ocorreu um erro ao finalizar o lote com a composição alterada.",
+      "error"
+    );
   } finally {
-    modal.find('.overlay').addClass('d-none');
+    modal.find(".overlay").addClass("d-none");
   }
 }
 
-async function atualizarEstoquesComComposicaoEditada(codigoLote, setorId, produtoId, composicaoEditada) {
+async function atualizarEstoquesComComposicaoEditada(
+  codigoLote,
+  setorId,
+  produtoId,
+  composicaoEditada
+) {
   try {
     const updates = [];
     const dataAtual = new Date().toISOString();
 
     // Buscar quantidade do produto no lote
     const responseProdutosLote = await api_get(`/prod_lote/find/${codigoLote}`);
-    const produtoLote = responseProdutosLote.data.find(p => 
-      p.produto?.codigo == produtoId || p.produto_id == produtoId
+    const produtoLote = responseProdutosLote.data.find(
+      (p) => p.produto?.codigo == produtoId || p.produto_id == produtoId
     );
-    
     if (!produtoLote) {
-      throw new Error('Produto não encontrado no lote');
+      throw new Error("Produto não encontrado no lote");
     }
-
     const quantidadeProduto = parseFloat(produtoLote.qtde || produtoLote.quantidade);
 
-    // Processar componentes com quantidades editadas
+    // Processar apenas itens não removidos
     for (const item of composicaoEditada) {
       const subprodutoId = item.subproduto;
       const quantidadeEditada = parseFloat(item.nova_quantidade);
-      
       if (isNaN(quantidadeEditada)) continue;
 
       const quantidadeTotal = quantidadeEditada * quantidadeProduto;
-
       const estoqueResponse = await api_get(`/prod_setor/find/${subprodutoId}/${setorId}`);
 
       if (estoqueResponse && estoqueResponse.success && estoqueResponse.data?.codigo) {
         const estoqueAtual = parseFloat(estoqueResponse.data.estoque) || 0;
         const novoEstoque = estoqueAtual - quantidadeTotal;
-        
         updates.push({
           codigo: estoqueResponse.data.codigo,
-          produto: subprodutoId,
+          produto: subprodutoId, // Usar subgrupo como produto
           setor: setorId,
           estoque: novoEstoque.toFixed(7),
-          data_ultima_atualizacao: dataAtual
+          data_ultima_atualizacao: dataAtual,
         });
       }
     }
 
     // Processar produto principal (adicionar ao estoque)
     const estoquePrincipalResponse = await api_get(`/prod_setor/find/${produtoId}/${setorId}`);
-    
     if (estoquePrincipalResponse && estoquePrincipalResponse.success && estoquePrincipalResponse.data?.codigo) {
       const estoqueAtual = parseFloat(estoquePrincipalResponse.data.estoque) || 0;
       const novoEstoque = estoqueAtual + quantidadeProduto;
-      
       updates.push({
         codigo: estoquePrincipalResponse.data.codigo,
         produto: produtoId,
         setor: setorId,
         estoque: novoEstoque.toFixed(7),
-        data_ultima_atualizacao: dataAtual
+        data_ultima_atualizacao: dataAtual,
       });
     }
 
     // Executar atualizações
     if (updates.length > 0) {
-      const updateResponse = await api_put('/prod_setor/', null, JSON.stringify(updates));
-      return updateResponse;
+      await api_put("/prod_setor/", null, JSON.stringify(updates));
     }
-
-    return { success: true, message: 'Nenhum estoque atualizado' };
-    
   } catch (error) {
-    console.error('Erro ao atualizar estoques com composição editada:', error);
+    console.error("Erro ao atualizar estoques com composição editada:", error);
     throw error;
   }
 }
+
 
 window.finalizarLoteDiretamente = finalizarLoteDiretamente;
 
@@ -1870,11 +1298,11 @@ async function finalizarLoteDiretamente(codigoLote) {
   try {
     // 1. Primeiro buscar informações do lote para obter o setor
     const responseLote = await api_get(`/lote_montagem/${codigoLote}`);
-    
+
     if (!responseLote || !responseLote.setor_estoque?.codigo) {
-      throw new Error('Não foi possível obter informações do lote');
+      throw new Error("Não foi possível obter informações do lote");
     }
-    
+
     const setorId = responseLote.setor_estoque.codigo;
     const dadosAtualizacao = {
       data_fechamento: new Date().toISOString().split("T")[0],
@@ -1883,14 +1311,17 @@ async function finalizarLoteDiretamente(codigoLote) {
     };
 
     // 2. Finalizar o lote
-    await api_put(`/lote_montagem/${codigoLote}`, JSON.stringify(dadosAtualizacao));
-    
+    await api_put(
+      `/lote_montagem/${codigoLote}`,
+      JSON.stringify(dadosAtualizacao)
+    );
+
     // 3. Atualizar produtos do lote (campo produzido)
     await atualizarProdutosLote(codigoLote);
-    
+
     // 4. Realizar movimentações em prod_notas
     await enviarMovimentacoesProdNotas(codigoLote, setorId);
-    
+
     // 5. Atualizar estoques
     await atualizarEstoquesLote(codigoLote, setorId);
 
@@ -1903,13 +1334,14 @@ async function finalizarLoteDiretamente(codigoLote) {
     }).then(() => {
       window.location.reload();
     });
-
   } catch (error) {
     console.error("Erro ao finalizar lote:", error);
     Swal.fire({
       icon: "error",
       title: "Erro",
-      text: "Ocorreu um erro ao finalizar o lote: " + (error.message || 'Erro desconhecido'),
+      text:
+        "Ocorreu um erro ao finalizar o lote: " +
+        (error.message || "Erro desconhecido"),
       timer: 3000,
       showConfirmButton: false,
     });
@@ -1922,16 +1354,16 @@ window.atualizarEstoquesLote = atualizarEstoquesLote;
 async function realizarMovimentacoesEstoque(codigoLote, composicaoAtualizada) {
   try {
     // 1. Obter informações do lote e produtos
-     // 1. Obter informações do lote e produtos
+    // 1. Obter informações do lote e produtos
     const [responseLote, responseProdutosLote] = await Promise.all([
       api_get(`/lote_montagem/${codigoLote}`),
-      api_get(`/prod_lote/find/${codigoLote}`)
+      api_get(`/prod_lote/find/${codigoLote}`),
     ]);
-    
+
     if (!responseLote?.setor_estoque?.codigo) {
-      throw new Error('Setor de estoque não encontrado');
+      throw new Error("Setor de estoque não encontrado");
     }
-    
+
     const setorId = responseLote.setor_estoque.codigo;
     const updates = [];
     const dataAtual = new Date().toISOString();
@@ -1945,21 +1377,27 @@ async function realizarMovimentacoesEstoque(codigoLote, composicaoAtualizada) {
     for (const item of composicaoAtualizada) {
       const produtoId = item.componente_codigo;
       const quantidadeEditada = parseFloat(item.nova_quantidade);
-      
+
       if (isNaN(quantidadeEditada)) continue;
 
-      const estoqueResponse = await api_get(`/prod_setor/find/${produtoId}/${setorId}`);
+      const estoqueResponse = await api_get(
+        `/prod_setor/find/${produtoId}/${setorId}`
+      );
 
-      if (estoqueResponse && estoqueResponse.success && estoqueResponse.data?.codigo) {
+      if (
+        estoqueResponse &&
+        estoqueResponse.success &&
+        estoqueResponse.data?.codigo
+      ) {
         const estoqueAtual = parseFloat(estoqueResponse.data.estoque) || 0;
         const novoEstoque = estoqueAtual - quantidadeEditada;
-        
+
         updates.push({
           codigo: estoqueResponse.data.codigo,
           produto: produtoId,
           setor: setorId,
           estoque: novoEstoque.toFixed(7),
-          data_ultima_atualizacao: dataAtual
+          data_ultima_atualizacao: dataAtual,
         });
       }
     }
@@ -1968,96 +1406,117 @@ async function realizarMovimentacoesEstoque(codigoLote, composicaoAtualizada) {
     for (const produtoLote of responseProdutosLote.data) {
       const produtoId = produtoLote.produto?.codigo || produtoLote.produto_id;
       const quantidade = parseFloat(produtoLote.qtde || produtoLote.quantidade);
-      
+
       if (isNaN(quantidade) || !produtoId) continue;
 
-      const estoquePrincipalResponse = await api_get(`/prod_setor/find/${produtoId}/${setorId}`);
+      const estoquePrincipalResponse = await api_get(
+        `/prod_setor/find/${produtoId}/${setorId}`
+      );
 
-      if (estoquePrincipalResponse && estoquePrincipalResponse.success && estoquePrincipalResponse.data?.codigo) {
-        const estoqueAtual = parseFloat(estoquePrincipalResponse.data.estoque) || 0;
+      if (
+        estoquePrincipalResponse &&
+        estoquePrincipalResponse.success &&
+        estoquePrincipalResponse.data?.codigo
+      ) {
+        const estoqueAtual =
+          parseFloat(estoquePrincipalResponse.data.estoque) || 0;
         const novoEstoque = estoqueAtual + quantidade;
-        
+
         updates.push({
           codigo: estoquePrincipalResponse.data.codigo,
           produto: produtoId,
           setor: setorId,
           estoque: novoEstoque.toFixed(7),
-          data_ultima_atualizacao: dataAtual
+          data_ultima_atualizacao: dataAtual,
         });
       }
     }
 
     // 5. Executar atualizações de estoque
     if (updates.length > 0) {
-      const updateResponse = await api_put('/prod_setor/', null, JSON.stringify(updates));
+      const updateResponse = await api_put(
+        "/prod_setor/",
+        null,
+        JSON.stringify(updates)
+      );
       return updateResponse;
     }
 
-    return { success: true, message: 'Nenhum estoque atualizado' };
-    
+    return { success: true, message: "Nenhum estoque atualizado" };
   } catch (error) {
-    console.error('Erro nas movimentações de estoque:', error);
+    console.error("Erro nas movimentações de estoque:", error);
     throw error;
   }
 }
 
-$('#btn-confirmar-composicao').off('click').on('click', async function() {
-  const modal = $('#modal-edicao-composicao');
-  const codigoLote = modal.data('codigoLote');
-  const composicaoOriginal = modal.data('composicaoOriginal');
-  
-  // Coletar as novas quantidades
-  const composicaoAtualizada = [];
-  $('#tabela-composicao tbody tr').each(function() {
-    const codigo = $(this).find('td:eq(0)').text();
-    const novaQuantidade = parseFloat($(this).find('.nova-quantidade').val());
-    composicaoAtualizada.push({
-      componente_codigo: codigo,
-      nova_quantidade: novaQuantidade
+$("#btn-confirmar-composicao")
+  .off("click")
+  .on("click", async function () {
+    const modal = $("#modal-edicao-composicao");
+    const codigoLote = modal.data("codigoLote");
+    const composicaoOriginal = modal.data("composicaoOriginal");
+
+    // Coletar as novas quantidades
+    const composicaoAtualizada = [];
+    $("#tabela-composicao tbody tr").each(function () {
+      const codigo = $(this).find("td:eq(0)").text();
+      const novaQuantidade = parseFloat($(this).find(".nova-quantidade").val());
+      composicaoAtualizada.push({
+        componente_codigo: codigo,
+        nova_quantidade: novaQuantidade,
+      });
     });
+
+    try {
+      // 1. Finalizar o lote
+      const dadosAtualizacao = {
+        data_fechamento: new Date().toISOString().split("T")[0],
+        hora_fechamento: new Date().toTimeString().split(" ")[0],
+        situacao: "F",
+      };
+
+      await api_put(
+        `/lote_montagem/${codigoLote}`,
+        JSON.stringify(dadosAtualizacao)
+      );
+
+      // 2. Realizar movimentações de estoque com as quantidades atualizadas
+      await realizarMovimentacoesEstoque(codigoLote, composicaoAtualizada);
+
+      // Fechar o modal
+      modal.modal("hide");
+
+      Swal.fire({
+        icon: "success",
+        title: "Sucesso",
+        text: "Lote finalizado com composição alterada!",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+
+      // Recarregar a tabela
+      $("#datatable").DataTable().ajax.reload();
+    } catch (error) {
+      console.error("Erro ao finalizar com composição alterada:", error);
+      Swal.fire(
+        "Erro",
+        "Ocorreu um erro ao finalizar o lote com a composição alterada.",
+        "error"
+      );
+    }
   });
 
-  try {
-    // 1. Finalizar o lote
-    const dadosAtualizacao = {
-      data_fechamento: new Date().toISOString().split("T")[0],
-      hora_fechamento: new Date().toTimeString().split(" ")[0],
-      situacao: "F",
-    };
-    
-    await api_put(`/lote_montagem/${codigoLote}`, JSON.stringify(dadosAtualizacao));
+$("#btn-editar-outro-produto")
+  .off("click")
+  .on("click", function () {
+    const modal = $("#modal-edicao-composicao");
+    const codigoLote = modal.data("codigoLote");
 
-    // 2. Realizar movimentações de estoque com as quantidades atualizadas
-    await realizarMovimentacoesEstoque(codigoLote, composicaoAtualizada);
+    modal.modal("hide");
 
-    // Fechar o modal
-    modal.modal('hide');
-
-    Swal.fire({
-      icon: "success",
-      title: "Sucesso",
-      text: "Lote finalizado com composição alterada!",
-      timer: 2000,
-      showConfirmButton: false,
-    });
-
-    // Recarregar a tabela
-    $("#datatable").DataTable().ajax.reload();
-  } catch (error) {
-    console.error('Erro ao finalizar com composição alterada:', error);
-    Swal.fire('Erro', 'Ocorreu um erro ao finalizar o lote com a composição alterada.', 'error');
-  }
-});
-
-$('#btn-editar-outro-produto').off('click').on('click', function() {
-  const modal = $('#modal-edicao-composicao');
-  const codigoLote = modal.data('codigoLote');
-
-  modal.modal('hide');
-  
-  // Abrir novamente a seleção de produtos
-  selecionarProdutoParaEdicao(codigoLote);
-});
+    // Abrir novamente a seleção de produtos
+    selecionarProdutoParaEdicao(codigoLote);
+  });
 
 window.atualizarProdutosLote = atualizarProdutosLote;
 
@@ -2066,38 +1525,41 @@ async function atualizarProdutosLote(codigoLote) {
   try {
     // Buscar produtos do lote
     const response = await api_get(`/prod_lote/find/${codigoLote}`);
-    
+
     if (!response.data || response.data.length === 0) {
-      console.log('Nenhum produto encontrado no lote');
-      return { success: true, message: 'Nenhum produto no lote' };
+      console.log("Nenhum produto encontrado no lote");
+      return { success: true, message: "Nenhum produto no lote" };
     }
 
     const updates = [];
-    
+
     // Para cada produto do lote, atualizar o campo produzido
     for (const produtoLote of response.data) {
       const produtoLoteId = produtoLote.codigo;
       const qtde = parseFloat(produtoLote.qtde);
-      
+
       if (isNaN(qtde)) continue;
 
       updates.push({
         codigo: produtoLoteId,
-        produzido: qtde
+        produzido: qtde,
       });
     }
 
     // Executar atualizações em lote
     if (updates.length > 0) {
-      const updateResponse = await api_put('/prod_lote/', null, JSON.stringify(updates));
+      const updateResponse = await api_put(
+        "/prod_lote/",
+        null,
+        JSON.stringify(updates)
+      );
       return updateResponse;
     }
     console.log(updateResponse);
 
-    return { success: true, message: 'Nenhum produto atualizado' };
-    
+    return { success: true, message: "Nenhum produto atualizado" };
   } catch (error) {
-    console.error('Erro ao atualizar produtos do lote:', error);
+    console.error("Erro ao atualizar produtos do lote:", error);
     throw error;
   }
 }
@@ -2106,12 +1568,12 @@ async function atualizarProdutosLote(codigoLote) {
 async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
   try {
     const movimentacoes = [];
-    
+
     // Buscar produtos do lote
     const responseProdutos = await api_get(`/prod_lote/find/${loteCodigo}`);
-    
+
     if (!responseProdutos.data || responseProdutos.data.length === 0) {
-      console.log('Nenhum produto encontrado no lote');
+      console.log("Nenhum produto encontrado no lote");
       return true;
     }
 
@@ -2119,79 +1581,84 @@ async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
     for (const [index, produtoLote] of responseProdutos.data.entries()) {
       const produtoId = produtoLote.produto?.codigo || produtoLote.produto_id;
       const quantidade = parseFloat(produtoLote.qtde || produtoLote.quantidade);
-      
+
       if (isNaN(quantidade) || !produtoId) continue;
 
       // Buscar informações do produto principal
       const produtoInfo = await api_get(`/produto/${produtoId}`);
-      
+
       // Movimentação de ENTRADA para o produto principal
       const movimentacaoPrincipal = {
         CHAVE_MVTO: loteCodigo,
         ITEM: index + 1,
-        TIPO: 'P',
-        ENT_SAI: 'E',
-        MOV_SALDO: 'N',
+        TIPO: "P",
+        ENT_SAI: "E",
+        MOV_SALDO: "N",
         PRODUTO: produtoId,
-        UNIDADE: produtoInfo.unid_prod?.sigla || 'UN',
+        UNIDADE: produtoInfo.unid_prod?.sigla || "UN",
         FATOR_VAL: produtoInfo.unid_prod?.fator_val || 1,
         FATOR_QTDE: produtoInfo.unid_prod?.fator_qtde || 1,
         quantidade: quantidade,
-        data_movimento: new Date().toISOString().split('T')[0],
-        hora_movimento: new Date().toTimeString().split(' ')[0],
-        usuario: '1', // Você pode ajustar para pegar o usuário logado
+        data_movimento: new Date().toISOString().split("T")[0],
+        hora_movimento: new Date().toTimeString().split(" ")[0],
+        usuario: "1", // Você pode ajustar para pegar o usuário logado
         setor: setorId,
-        
+
         // Campos obrigatórios adicionais
-        valor_unitario: '0.00',
-        valor_desconto: '0.00',
-        total: '0.00',
+        valor_unitario: "0.00",
+        valor_desconto: "0.00",
+        total: "0.00",
         produto_id: produtoId,
         chave_mvto: loteCodigo,
         item: index + 1,
-        tipo: 'P',
-        ent_sai: 'E'
+        tipo: "P",
+        ent_sai: "E",
       };
-      
+
       movimentacoes.push(movimentacaoPrincipal);
 
       // Buscar engenharia do produto para movimentações de SAÍDA
-      const responseEngenharia = await api_get('/prod_engenharia/', {
+      const responseEngenharia = await api_get("/prod_engenharia/", {
         produto: produtoId,
-        limit: 1000
+        limit: 1000,
       });
 
       if (responseEngenharia.data && responseEngenharia.data.length > 0) {
-        for (const [engIndex, itemEngenharia] of responseEngenharia.data.entries()) {
-          const subprodutoInfo = await api_get(`/produto/${itemEngenharia.subproduto}`);
-          
+        for (const [
+          engIndex,
+          itemEngenharia,
+        ] of responseEngenharia.data.entries()) {
+          const subprodutoInfo = await api_get(
+            `/produto/${itemEngenharia.subproduto}`
+          );
+
           const movimentacaoEngenharia = {
             CHAVE_MVTO: loteCodigo,
             ITEM: engIndex + 1,
-            TIPO: 'E',
-            ENT_SAI: 'S',
-            MOV_SALDO: 'N',
+            TIPO: "E",
+            ENT_SAI: "S",
+            MOV_SALDO: "N",
             PRODUTO: itemEngenharia.subproduto,
-            UNIDADE: subprodutoInfo.unid_prod?.sigla || 'UN',
+            UNIDADE: subprodutoInfo.unid_prod?.sigla || "UN",
             FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
             FATOR_QTDE: subprodutoInfo.unid_prod?.fator_qtde || 1,
             quantidade: itemEngenharia.quantidade * quantidade,
-            data_movimento: new Date().toISOString().split('T')[0],
-            hora_movimento: new Date().toTimeString().split(' ')[0],
-            usuario: '1',
+            data_movimento: new Date().toISOString().split("T")[0],
+            hora_movimento: new Date().toTimeString().split(" ")[0],
+            usuario: "1",
             setor: setorId,
-            
+
             // Campos obrigatórios adicionais
-            valor_unitario: '0.00',
-            valor_desconto: '0.00',
-            total: '0.00',
+            valor_unitario: "0.00",
+            valor_desconto: "0.00",
+            total: "0.00",
             produto_id: itemEngenharia.subproduto,
             chave_mvto: loteCodigo,
             item: engIndex + 1,
-            tipo: 'E',
-            ent_sai: 'S'
+            tipo: "E",
+            ent_sai: "S",
           };
-          
+
           movimentacoes.push(movimentacaoEngenharia);
         }
       }
@@ -2200,22 +1667,24 @@ async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
     // Enviar todas as movimentações
     if (movimentacoes.length > 0) {
       const resultados = [];
-      
+
       for (const movimentacao of movimentacoes) {
         try {
-          const response = await api_post('/prod_notas/', JSON.stringify(movimentacao));
+          const response = await api_post(
+            "/prod_notas/",
+            JSON.stringify(movimentacao)
+          );
           resultados.push(response);
         } catch (error) {
-          console.error('Erro ao enviar movimentação:', error);
+          console.error("Erro ao enviar movimentação:", error);
           resultados.push({ error: error.message });
         }
       }
-      
-      return resultados.every(result => !result.error);
+
+      return resultados.every((result) => !result.error);
     }
-    
+
     return true;
-    
   } catch (error) {
     console.error("Erro ao enviar movimentações:", error);
     throw error;
@@ -2230,22 +1699,22 @@ async function atualizarEstoquesLote(codigoLote, setorId) {
 
     // Buscar produtos do lote
     const responseProdutos = await api_get(`/prod_lote/find/${codigoLote}`);
-    
+
     if (!responseProdutos.data || responseProdutos.data.length === 0) {
-      return { success: true, message: 'Nenhum produto no lote' };
+      return { success: true, message: "Nenhum produto no lote" };
     }
     console.log(responseProdutos);
 
     for (const produtoLote of responseProdutos.data) {
       const produtoId = produtoLote.produto?.codigo || produtoLote.produto_id;
       const quantidade = parseFloat(produtoLote.qtde || produtoLote.quantidade);
-      
+
       if (isNaN(quantidade) || !produtoId) continue;
 
       // Buscar engenharia do produto
-      const responseEngenharia = await api_get('/prod_engenharia/', {
+      const responseEngenharia = await api_get("/prod_engenharia/", {
         produto: produtoId,
-        limit: 1000
+        limit: 1000,
       });
 
       if (responseEngenharia.data && responseEngenharia.data.length > 0) {
@@ -2254,9 +1723,15 @@ async function atualizarEstoquesLote(codigoLote, setorId) {
           const subprodutoId = itemEngenharia.subproduto;
           const quantidadeParaSubtrair = itemEngenharia.quantidade * quantidade;
 
-          const estoqueResponse = await api_get(`/prod_setor/find/${subprodutoId}/${setorId}`);
+          const estoqueResponse = await api_get(
+            `/prod_setor/find/${subprodutoId}/${setorId}`
+          );
 
-          if (estoqueResponse && estoqueResponse.success && estoqueResponse.data) {
+          if (
+            estoqueResponse &&
+            estoqueResponse.success &&
+            estoqueResponse.data
+          ) {
             const estoqueAtual = parseFloat(estoqueResponse.data.estoque) || 0;
             const novoEstoque = estoqueAtual - quantidadeParaSubtrair;
 
@@ -2265,17 +1740,24 @@ async function atualizarEstoquesLote(codigoLote, setorId) {
               produto: subprodutoId,
               setor: setorId,
               estoque: novoEstoque.toFixed(7),
-              data_ultima_atualizacao: dataAtual
+              data_ultima_atualizacao: dataAtual,
             });
           }
         }
       }
 
       // Processar produto principal (adicionar ao estoque)
-      const estoquePrincipalResponse = await api_get(`/prod_setor/find/${produtoId}/${setorId}`);
-      
-      if (estoquePrincipalResponse && estoquePrincipalResponse.success && estoquePrincipalResponse.data) {
-        const estoqueAtual = parseFloat(estoquePrincipalResponse.data.estoque) || 0;
+      const estoquePrincipalResponse = await api_get(
+        `/prod_setor/find/${produtoId}/${setorId}`
+      );
+
+      if (
+        estoquePrincipalResponse &&
+        estoquePrincipalResponse.success &&
+        estoquePrincipalResponse.data
+      ) {
+        const estoqueAtual =
+          parseFloat(estoquePrincipalResponse.data.estoque) || 0;
         const novoEstoque = estoqueAtual + quantidade;
 
         updates.push({
@@ -2283,35 +1765,348 @@ async function atualizarEstoquesLote(codigoLote, setorId) {
           produto: produtoId,
           setor: setorId,
           estoque: novoEstoque.toFixed(7),
-          data_ultima_atualizacao: dataAtual
+          data_ultima_atualizacao: dataAtual,
         });
       }
     }
 
     // Executar atualizações
     if (updates.length > 0) {
-      const updateResponse = await api_put('/prod_setor/', null, JSON.stringify(updates));
+      const updateResponse = await api_put(
+        "/prod_setor/",
+        null,
+        JSON.stringify(updates)
+      );
       return updateResponse;
     }
 
-    return { success: true, message: 'Nenhum estoque atualizado' };
-    
+    return { success: true, message: "Nenhum estoque atualizado" };
   } catch (error) {
     console.error("Erro ao atualizar estoques:", error);
     throw error;
   }
 }
 
-$(document).ready(function () {
-  $("#setor_btn").on("click", () => {
-    getEstoque();
+async function enviarMovimentacoesProdNotasComposicaoEditada(
+  loteCodigo,
+  setorId,
+  produtoId,
+  composicaoEditada
+) {
+  try {
+    const movimentacoes = [];
+
+    // Processar apenas itens não removidos
+    for (const item of composicaoEditada) {
+      const subprodutoId = item.subproduto;
+      const quantidadeEditada = parseFloat(item.nova_quantidade);
+      if (isNaN(quantidadeEditada)) continue;
+
+      // Usar subgrupo como produto
+      const movimentacao = {
+        CHAVE_MVTO: loteCodigo,
+        ITEM: 1,
+        TIPO: "E",
+        ENT_SAI: "S",
+        MOV_SALDO: "N",
+        PRODUTO: subprodutoId, // Usar subgrupo como produto
+        UNIDADE: "UN",
+        FATOR_VAL: 1,
+        FATOR_QTDE: 1,
+        quantidade: quantidadeEditada,
+        data_movimento: new Date().toISOString().split("T")[0],
+        hora_movimento: new Date().toTimeString().split(" ")[0],
+        usuario: "1",
+        setor: setorId,
+        valor_unitario: "0.00",
+        valor_desconto: "0.00",
+        total: "0.00",
+        produto_id: subprodutoId,
+        chave_mvto: loteCodigo,
+        item: 1,
+        tipo: "E",
+        ent_sai: "S",
+      };
+      movimentacoes.push(movimentacao);
+    }
+
+    // Enviar movimentações
+    if (movimentacoes.length > 0) {
+      for (const movimentacao of movimentacoes) {
+        await api_post("/prod_notas/", JSON.stringify(movimentacao));
+      }
+    }
+  } catch (error) {
+    console.error("Erro ao enviar movimentações:", error);
+    throw error;
+  }
+}
+
+async function buscarProdutoComp() {
+  const codigoLote = $("#modal-edicao-composicao").data("codigoLote");
+  if (!codigoLote) {
+    toastr["error"]("Código do lote não encontrado.", "Erro");
+    return;
+  }
+
+  try {
+    // 1. Buscar o campo 'origem' do lote
+    const responseLote = await api_get(`/lote_montagem/${codigoLote}`);
+    const origem = responseLote.origem;
+    if (!origem) {
+      toastr["error"]("Setor de origem não encontrado para este lote.", "Erro");
+      return;
+    }
+
+    // 2. Fechar o modal de composição
+    $("#modal-edicao-composicao").modal("hide");
+
+    // 3. Abrir o modal de busca de produtos
+    const modal = $("#modal-busca-produto");
+    const table = $("#datatable-produtos");
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
+    // Limpar e destruir a tabela DataTable, se existir
+    if ($.fn.DataTable.isDataTable(table)) {
+      table.DataTable().destroy();
+    }
+    table.empty();
+
+    if (isMobile) {
+      // Código para mobile (mantido igual)
+      table.html(`
+        <div class="input-group mb-3" id="mobile-produto-search-container">
+          <input type="text" id="mobile-produto-search" class="form-control" placeholder="Buscar produto...">
+          <div class="input-group-append">
+            <button class="btn btn-outline-secondary" type="button" id="mobile-produto-search-btn">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+        </div>
+        <ul class="list-group" id="mobile-produtos-list"></ul>
+      `);
+      const list = $("#mobile-produtos-list");
+      modal.modal({ show: true, backdrop: "static" });
+
+      // Função para carregar produtos no formato mobile
+      const loadMobileProdutos = async (searchText = "") => {
+        list.empty().append('<li class="list-group-item text-center">Carregando...</li>');
+        try {
+          const response = await api_get("/produto/", {
+            limit: 20,
+            texto: searchText,
+            setor: origem, // Filtrar pelo setor de origem
+            tipos_prod: 7,
+            ativo: "S",
+          });
+          list.empty();
+          if (response.data && response.data.length > 0) {
+            response.data.forEach((item) => {
+              const estoque = item.produto_setor?.estoque || 0;
+              const li = $(`
+                <li class="list-group-item" style="cursor: pointer"
+                    data-id="${item.codigo}"
+                    data-descricao="${item.descricao}">
+                  <b>Código:</b> <span>${item.codigo}</span><br>
+                  <b>Descrição:</b> <span>${item.descricao}</span><br>
+                  <b>Unidade:</b> <span>${item.unid_prod?.sigla || ""}</span><br>
+                  <b>Estoque:</b> <span>${parseInt(estoque)}</span>
+                </li>
+              `);
+              list.append(li);
+            });
+          } else {
+            list.append('<li class="list-group-item text-center">Nenhum produto encontrado</li>');
+          }
+        } catch (error) {
+          console.error("Erro ao carregar produtos:", error);
+          list.empty().append('<li class="list-group-item text-center">Erro ao carregar produtos</li>');
+        }
+      };
+
+      // Configura eventos de busca
+      $("#mobile-produto-search-btn").off("click").on("click", function () {
+        loadMobileProdutos($("#mobile-produto-search").val());
+      });
+      $("#mobile-produto-search").off("keypress").on("keypress", function (e) {
+        if (e.which === 13) {
+          loadMobileProdutos($(this).val());
+        }
+      });
+
+      // Configura clique para selecionar produto no mobile
+      list.off("click").on("click", "li", function () {
+        const produtoId = $(this).data("id");
+        const produtoDescricao = $(this).data("descricao");
+
+        // Preenche os campos no modal de composição
+        $("#produto_codigo_comp").val(produtoId);
+        $("#produto_descricao_comp").val(produtoDescricao);
+        $("#produto_id_comp").val(produtoId);
+
+        // Fecha o modal de busca
+        modal.modal("hide");
+      });
+
+      loadMobileProdutos();
+    } else {
+      // Configuração para desktop
+      table.html(`
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Unidade</th>
+            <th>Estoque</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `);
+      modal.modal({ show: true, backdrop: "static" });
+
+      // Inicializa o DataTable para desktop
+      dtProdutos = table.DataTable({
+        responsive: true,
+        destroy: true,
+        lengthChange: true,
+        pageLength: 10,
+        language: {
+          url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
+        },
+        processing: true,
+        serverSide: true,
+        columns: [
+          { data: "codigo" },
+          { data: "descricao" },
+          {
+            data: null,
+            render: function (data) {
+              return data?.unid_prod?.sigla || "";
+            },
+          },
+          {
+            data: null,
+            render: function (data) {
+              const estoque = data?.produto_setor?.estoque;
+              return estoque ? parseInt(estoque) : "0";
+            },
+          },
+        ],
+        ajax: async (data, callback) => {
+          try {
+            const response = await api_get("/produto/", {
+              offset: data.start,
+              limit: data.length,
+              texto: data.search.value,
+              setor: origem, // Filtrar pelo setor de origem
+              tipos_prod: 7,
+              ativo: "S",
+            });
+            const dadosFormatados = response.data.map((item) => ({
+              codigo: item.codigo,
+              descricao: item.descricao,
+              unid_prod: item.unid_prod,
+              produto_setor: item.produto_setor,
+            }));
+            callback({
+              draw: data.draw,
+              recordsTotal: response.total,
+              recordsFiltered: response.total,
+              data: dadosFormatados,
+            });
+          } catch (error) {
+            console.error("Erro:", error);
+            callback({
+              draw: data.draw,
+              recordsTotal: 0,
+              recordsFiltered: 0,
+              data: [],
+            });
+          }
+        },
+      });
+
+      // Configura evento de clique na linha para desktop
+      table.on("click", "tbody tr", function () {
+        const rowData = dtProdutos.row(this).data();
+        if (rowData) {
+          // Preenche os campos no modal de composição
+          $("#produto_codigo_comp").val(rowData.codigo);
+          $("#produto_descricao_comp").val(rowData.descricao);
+          $("#produto_id_comp").val(rowData.codigo);
+
+          // Fecha o modal de busca
+          modal.modal("hide");
+          $("#modal-edicao-composicao").modal("show");
+        }
+      });
+    }
+  } catch (error) {
+    console.error("Erro ao buscar produtos:", error);
+    toastr["error"](error.message || "Erro ao buscar produtos.", "Erro");
+  }
+}
+
+$("#btn_adicionar_comp_produto").on("click", function () {
+  const produtoId = $("#produto_id_comp").val();
+  const produtoCodigo = $("#produto_codigo_comp").val();
+  const produtoDescricao = $("#produto_descricao_comp").val();
+  const quantidade = parseFloat($("#produto_comp_quantidade").val());
+
+  if (!produtoId || !produtoCodigo || !produtoDescricao || isNaN(quantidade) || quantidade <= 0) {
+    toastr["error"]("Preencha todos os campos corretamente.", "Erro");
+    return;
+  }
+
+  // Adiciona à tabela
+  const tbody = $("#tabela-composicao tbody");
+  const newRow = `
+    <tr data-id="${produtoId}">
+      <td>${produtoCodigo}</td>
+      <td>${produtoDescricao}</td>
+      <td>0</td>
+      <td>
+        <input type="number" class="form-control quantidade-composicao"
+              value="${quantidade}" min="0" step="0.0001"
+              data-id="${produtoId}">
+      </td>
+      <td>
+        <button class="btn btn-danger btn-sm remover-item" data-id="${produtoId}">
+          <i class="fas fa-trash"></i>
+        </button>
+      </td>
+    </tr>
+  `;
+  tbody.append(newRow);
+
+  // Adiciona à lista de composição editada
+  const composicaoEditada = $("#modal-edicao-composicao").data("composicaoEditada") || [];
+  composicaoEditada.push({
+    subproduto: produtoId,
+    nova_quantidade: quantidade,
   });
 
-  $("#btn_busca_produto").on("click", buscarProduto);
+  // Adiciona à lista de adições, incluindo o item do produto no lote
+  const modalData = $("#modal-edicao-composicao").data();
+  modalData.itensParaAdicionar.push({
+    subproduto: produtoId,
+    lote: modalData.codigoLote,
+    item: modalData.itemLote, // Inclua o item do produto no lote
+    quantidade: quantidade,
+    sequencia: composicaoEditada.length,
+  });
 
-  $("#btn_busca_colaborador").on("click", buscarColaborador);
+  // Limpa os campos
+  $("#produto_codigo_comp").val("");
+  $("#produto_descricao_comp").val("");
+  $("#produto_id_comp").val("");
+  $("#produto_comp_quantidade").val("1");
 });
 
+$(document).ready(function () {
+  
+  $("#btn_busca_produto_comp").on("click", buscarProdutoComp);
 
+});
 
 export { datatable_html, datatable };

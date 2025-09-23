@@ -17,19 +17,19 @@
     flex-direction: column;
     color: white;
   }
-  
+
   .global-overlay .spinner {
     width: 3rem;
     height: 3rem;
     margin-bottom: 1rem;
   }
-  
+
   .global-overlay .message {
     font-size: 1.2rem;
     text-align: center;
     max-width: 80%;
   }
-  
+
   /* Garante que o overlay fique acima de tudo */
   .swal2-container {
     z-index: 100000 !important;
@@ -57,57 +57,58 @@
     .card-columns {
       column-count: 1;
     }
-    
+
     .card {
       margin-bottom: 15px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
       border-radius: 8px;
       overflow: hidden;
     }
-    
+
     .card-header {
       padding: 10px 15px;
     }
-    
+
     .card-body {
       padding: 15px;
     }
-    
+
     .card-footer {
       padding: 10px 15px;
       background-color: #f8f9fa;
     }
-    
+
     .card-title {
       font-size: 1rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    
+
     .btn-sm {
       padding: 0.25rem 0.5rem;
       font-size: 0.875rem;
     }
+
     .global-overlay {
       position: fixed !important;
       top: 0 !important;
       left: 0 !important;
       width: 100% !important;
       height: 100%;
-      background-color: rgba(0,0,0,0.5) !important;
+      background-color: rgba(0, 0, 0, 0.5) !important;
       display: flex !important;
       justify-content: center !important;
       align-items: center !important;
       flex-direction: column !important;
       color: white !important;
     }
-    
+
     .global-overlay .spinner {
       width: 3rem !important;
       height: 3rem !important;
     }
-    
+
     .global-overlay .message {
       margin-top: 1rem !important;
       font-size: 1.2rem !important;
@@ -490,7 +491,7 @@
 </div>
 
 <!-- Modal para edição da composição -->
-<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true">
+<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
   <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
       <div class="overlay d-none">
@@ -506,6 +507,39 @@
         <div class="alert alert-info">
           Editando composição do produto: <strong id="produto-atual-nome"></strong>
         </div>
+
+        <div class="row">
+          <div class="col-md-4">
+            <div class="form-group">
+              <label>Produto para Adicionar</label>
+              <div class="input-group">
+                <input type="text" id="produto_codigo_comp" class="form-control" placeholder="Código" readonly>
+                <input type="text" id="produto_descricao_comp" class="form-control" placeholder="Descrição" readonly>
+                <div class="input-group-append">
+                  <button type="button" id="btn_busca_produto_comp" class="btn btn-default">
+                    <i class="fa fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <input type="hidden" id="produto_id_comp">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label>Quantidade</label>
+              <input type="number" id="produto_comp_quantidade" class="form-control" min="0.0001" step="0.0001" value="1">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <button type="button" id="btn_adicionar_comp_produto" class="btn btn-primary btn-block">
+                <i class="fas fa-plus"></i> Adicionar
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table id="tabela-composicao" class="table table-bordered table-striped">
             <thead>
@@ -514,6 +548,7 @@
                 <th>Descrição</th>
                 <th>Quantidade Original</th>
                 <th>Nova Quantidade</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -521,10 +556,12 @@
         </div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancelar-composicao" data-dismiss="modal">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
         <button type="button" class="btn btn-secondary" id="btn-editar-outro-produto">
           <i class="fas fa-exchange-alt"></i> Editar Outro Produto
         </button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
         <button type="button" class="btn btn-primary" id="btn-confirmar-composicao">
           <i class="fas fa-check"></i> Confirmar e Finalizar
         </button>

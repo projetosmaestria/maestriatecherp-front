@@ -254,41 +254,8 @@
   </div>
 </div>
 
-<!-- Modal de busca de colaboradores -->
-<div class="modal fade" id="modal-busca-colaborador" tabindex="-1" role="dialog" aria-labelledby="modalBuscaColaboradorLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="overlay d-none">
-        <i class="fas fa-3x fa-sync fa-spin"></i>
-      </div>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modalBuscaColaboradorLabel">Buscar Colaborador</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <table id="datatable-colaboradores" class="table table-striped" style="width:100%">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Nome</th>
-              <th>Função</th>
-              <th>Ativo</th>
-            </tr>
-          </thead>
-          <tbody style="cursor:pointer !important;"></tbody>
-        </table>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Modal para edição da composição -->
-<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true">
+<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
   <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
       <div class="overlay d-none">
@@ -304,6 +271,39 @@
         <div class="alert alert-info">
           Editando composição do produto: <strong id="produto-atual-nome"></strong>
         </div>
+
+        <div class="row">
+          <div class="col-md-4">
+            <div class="form-group">
+              <label>Produto para Adicionar</label>
+              <div class="input-group">
+                <input type="text" id="produto_codigo_comp" class="form-control" placeholder="Código" readonly>
+                <input type="text" id="produto_descricao_comp" class="form-control" placeholder="Descrição" readonly>
+                <div class="input-group-append">
+                  <button type="button" id="btn_busca_produto_comp" class="btn btn-default">
+                    <i class="fa fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <input type="hidden" id="produto_id_comp">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label>Quantidade</label>
+              <input type="number" id="produto_comp_quantidade" class="form-control" min="0.0001" step="0.0001" value="1">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <button type="button" id="btn_adicionar_comp_produto" class="btn btn-primary btn-block">
+                <i class="fas fa-plus"></i> Adicionar
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table id="tabela-composicao" class="table table-bordered table-striped">
             <thead>
@@ -312,6 +312,7 @@
                 <th>Descrição</th>
                 <th>Quantidade Original</th>
                 <th>Nova Quantidade</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -319,10 +320,12 @@
         </div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancelar-composicao" data-dismiss="modal">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
         <button type="button" class="btn btn-secondary" id="btn-editar-outro-produto">
           <i class="fas fa-exchange-alt"></i> Editar Outro Produto
         </button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
         <button type="button" class="btn btn-primary" id="btn-confirmar-composicao">
           <i class="fas fa-check"></i> Confirmar e Finalizar
         </button>
