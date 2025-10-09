@@ -244,7 +244,7 @@ function PreencherTabelaPlanos(planos) {
     const sinal = isNegativo ? "-" : "";
 
     // Definir o estado inicial do toggle
-    const toggleState = exibirInicialmente ? "-" : "+";
+    const toggleState = "+";
 
     tr.innerHTML = `
         <td>
