@@ -766,10 +766,6 @@
 </div>
 
 <div class="content">
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-        <i class="fas fa-tools me-2"></i>
-        <strong>Atenção!</strong> Esta tela está em manutenção. Algumas funcionalidades podem estar temporariamente indisponíveis.
-    </div>
     <div class="container-fluid">
         <div class="row mb-3">
             <div class="col-md-12">
