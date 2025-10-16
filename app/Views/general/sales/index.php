@@ -530,11 +530,11 @@
             <label for="situacao" class="form-check-label">Vendedor</label>
         </div>
         <div class="form-check">
-            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="6">
+            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
             <label for="situacao" class="form-check-label">Produtos</label>
         </div>
         <div class="form-check">
-            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="7">
+            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
             <label for="situacao" class="form-check-label">Serviços</label>
         </div>
         <div class="form-check">

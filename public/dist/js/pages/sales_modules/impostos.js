@@ -3,7 +3,7 @@ import { getDecimal } from "./helper.js"
 import { TotalGeral } from "./helper_form_sale.js";
 
 async function GetImpostos(id = null){
-    // try{
+    try{
         let produtos = []
 
         for(let i = 0; i < $('.produtos_id').length; i++){
@@ -31,7 +31,10 @@ async function GetImpostos(id = null){
         let pedido = {
             filial_id: $('#filial_id').val(),
             cliente_id: $('#cliente_id').val(),
-            produtos
+            produtos,
+            // Adicionar o valor total do frete para cálculo de impostos
+            valor_frete_total: $('#valor_frete').val().replace('.','').replace(',','.') || 0,
+            valor_seguro_total: $('#valor_seguro').val().replace('.','').replace(',','.') || 0
         }
 
         if(pedido.filial_id && pedido.cliente_id && pedido.produtos.length > 0){
@@ -40,9 +43,9 @@ async function GetImpostos(id = null){
         }else{
             return null
         }
-    // }catch(error){
-    //     throw new error
-    // }
+    }catch(error){
+        throw error
+    }
 }
 
 async function Impostos(){

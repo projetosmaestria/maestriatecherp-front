@@ -204,7 +204,7 @@ function get_params_list() {
                   };
 
                   function bgrToHex(decimalColor) {
-                        if (!decimalColor || decimalColor === 0) return "#FFFFFF";
+                        
                         let b = (decimalColor >> 16) & 0xFF;
                         let g = (decimalColor >> 8) & 0xFF;
                         let r = decimalColor & 0xFF;
@@ -212,6 +212,7 @@ function get_params_list() {
                   }
 
                   api_get('/pedido/', params_get).then(response => {
+                        console.log(response);
                         const objs = [];
                         
                         // No callback do DataTable, adicione a cor do status ao array de objetos
@@ -247,10 +248,19 @@ function get_params_list() {
                         }
                         obj.push('<span class="badge ' + class_situacao + '">' + txt_situacao + '</span>');
                         
-                        // Adicionar a cor do status para uso nos cards
-                        let hexColor = bgrToHex(parseInt(value.status.cor));
-                        obj.push(hexColor); // Esta será a coluna 11
-                        
+                        let cor = value.status?.cor;
+                        let hexColor;
+
+                        // Se a cor for 0, null, undefined ou vazia, usa #FFFFFF (branco)
+                        if (!cor || cor === 0) {
+                        hexColor = '#FFFFFF';
+                        } else {
+                        hexColor = bgrToHex(parseInt(cor));
+                        }
+
+                        let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
+                        obj.push(colorBox);
+
                         let btn = '<div class="btn-group">'+
                               '<a href="'+base_url+'/sales/details/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                               '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+

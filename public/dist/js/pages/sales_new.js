@@ -3,8 +3,14 @@ import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
-import { GetTecnicoExId, GetTecnicoExMobile } from "./sales_modules/tecnicoex.js";
-import { GetTecnicoOsId, GetTecnicoOsMobile } from "./sales_modules/tecnicoos.js";
+import {
+  GetTecnicoExId,
+  GetTecnicoExMobile,
+} from "./sales_modules/tecnicoex.js";
+import {
+  GetTecnicoOsId,
+  GetTecnicoOsMobile,
+} from "./sales_modules/tecnicoos.js";
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
@@ -17,7 +23,13 @@ import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
 import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
 import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js";
 import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
-import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas } from "./sales_modules/helper_form_sale.js";
+import {
+  TotalGeral,
+  ProdutoTotais,
+  ServicoTotais,
+  CalculaValorParcelas,
+  SetParcelas,
+} from "./sales_modules/helper_form_sale.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#cliente_id").val()) {
@@ -53,12 +65,12 @@ async function GetEmpresaId() {
   $("#filial_spin").show();
 
   if (!filial_id) {
-    await api_get("/empresa/", { situacao: 'A' }).then((response) => {
+    await api_get("/empresa/", { situacao: "A" }).then((response) => {
       //GetEmpresaIdData(response.data[0])
       filial_id = response.data[0].codigo;
     });
   }
-  api_get("/empresa/" + filial_id, { situacao: 'A' }).then((response) => {
+  api_get("/empresa/" + filial_id, { situacao: "A" }).then((response) => {
     GetEmpresaIdData(response);
   });
 }
@@ -1927,6 +1939,18 @@ $(document).ready(function () {
     GetTabelaPrecoId();
   });
 
+  // Recalcular impostos quando o valor do frete for alterado
+  $("#valor_frete").on("change", function () {
+    // Verificar se há produtos no pedido
+    if ($(".produtos_id").length > 0) {
+      // Aguardar um pequeno delay para garantir que o valor foi atualizado
+      setTimeout(() => {
+        console.log("Recalculando impostos com frete...");
+        Impostos();
+      }, 500);
+    }
+  });
+
   GetEmpresaId();
   GetSerie();
   GetParametros();
@@ -2115,14 +2139,17 @@ $(document).ready(function () {
     );
   });
 
-  document.querySelector('#modal-setEstoque .close').addEventListener('click', function() {
-        $('#modal-setEstoque').modal('hide');
+  document
+    .querySelector("#modal-setEstoque .close")
+    .addEventListener("click", function () {
+      $("#modal-setEstoque").modal("hide");
     });
 
-    document.querySelector('#modal-setEstoque .btn-default').addEventListener('click', function() {
-        $('#modal-setEstoque').modal('hide');
+  document
+    .querySelector("#modal-setEstoque .btn-default")
+    .addEventListener("click", function () {
+      $("#modal-setEstoque").modal("hide");
     });
-
 
   // Collapses
   $("#collapseObservacoes").on("hide.bs.collapse", function () {
