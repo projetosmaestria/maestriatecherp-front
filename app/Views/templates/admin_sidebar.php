@@ -252,8 +252,8 @@
 					<p>Faturamentos</p>
 				</a>
 			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\Expedition") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\Expedition") ? 'active' : '' ?>">
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Expedition") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-truck"></i>
 					<p>Expedição</p>
 				</a>
@@ -340,7 +340,8 @@
 			<?php 
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Dashboard",
-				"\App\Controllers\Financial\Dashboard_competence"
+				"\App\Controllers\Financial\Dashboard_competence",
+				"\App\Controllers\Financial\Annual_competent"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -362,6 +363,12 @@
 						<a href="<?= base_url('financial/dashboard_competence') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
 							<p>Dahsboard Competência</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/annual_competent') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-check nav-icon"></i>
+							<p>Competências Anuais</p>
 						</a>
 					</li>
 				</ul>
