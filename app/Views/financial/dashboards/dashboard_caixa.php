@@ -789,6 +789,10 @@
     </div>
 </div>
 
+<div class="alert alert-warning text-center m-3" role="alert">
+  <strong>Aviso:</strong> Esta tela está em desenvolvimento e pode conter dados incorretos ou não coerentes.
+</div>
+
 <div class="content">
     <div class="container-fluid">
         <div class="row mb-3">
