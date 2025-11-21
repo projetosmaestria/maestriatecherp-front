@@ -60,7 +60,6 @@ function getExcludedAccountTypes() {
 }
 
 // Cards Informativos
-// Cards Informativos
 function loadCardsData() {
   // Obter valores dos filtros
   const filial = $("#filial").val();

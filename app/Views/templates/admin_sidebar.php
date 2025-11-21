@@ -341,7 +341,8 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Dashboard",
 				"\App\Controllers\Financial\Dashboard_competence",
-				"\App\Controllers\Financial\Annual_competent"
+				"\App\Controllers\Financial\Annual_competent",
+				"\App\Controllers\Financial\Dashboard_caixa"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -369,6 +370,12 @@
 						<a href="<?= base_url('financial/annual_competent') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-check nav-icon"></i>
 							<p>Competências Anuais</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dashboard_caixa') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_caixa") ? 'active' : '' ?>">
+							<i class="fas fa-chart-bar nav-icon"></i>
+							<p>Dahsboard Caixa</p>
 						</a>
 					</li>
 				</ul>
