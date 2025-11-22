@@ -3,7 +3,7 @@
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
 
-class Dashboard_caixa extends BaseController
+class Dashboard_cashier extends BaseController
 {
     protected $context = [];
     protected $styles = [];
@@ -52,13 +52,13 @@ class Dashboard_caixa extends BaseController
     {   
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard_caixa.js';
+        $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard_cashier.js';
 
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
 
-        return view('financial/dashboards/dashboard_caixa', $this->context);
+        return view('financial/dashboards/dashboard_cashier', $this->context);
     }
 
 }
