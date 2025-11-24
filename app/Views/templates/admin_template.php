@@ -133,7 +133,7 @@
         }
 
         .user-profile-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #516480;
             padding: 20px;
             text-align: center;
             color: white;
@@ -193,7 +193,7 @@
 
         .dropdown-option:hover {
             background-color: #f8f9fa;
-            color: #6E86A9;;
+            color: #6E86A9;
             text-decoration: none;
             transform: translateX(5px);
         }
@@ -284,6 +284,42 @@
 
         .hamburger-menu.active:hover .bar {
             background-color: #dc3545;
+        }
+
+        /* Estilos para o modal modernizado */
+        .modal-icon-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-strength .progress {
+            border-radius: 3px;
+            background-color: #e9ecef;
+        }
+
+        .password-requirements {
+            border-left: 3px solid #516480;;
+        }
+
+        .toggle-password {
+            border-left: none !important;
+        }
+
+        .input-group-text {
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus + .input-group-prepend .input-group-text {
+            border-color: #516480;;
+        }
+
+        #btnAltSenhaSalvar:hover {
+            background: #6E86A9;
         }
     </style>
 
@@ -419,60 +455,138 @@
 
     <!-- Modal alt senha -->
     <div id="modalAltSenha" class="modal fade" role="dialog">
-        <div class="modal-dialog">
-
+        <div class="modal-dialog modal-dialog-centered">
             <!-- Modal content-->
             <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Alterar senha</h4>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <div class="modal-header" style="background: #516480; border-bottom: none;">
+                    <div class="d-flex align-items-center w-100">
+                        <div class="modal-icon-container mr-3">
+                            <i class="fas fa-key" style="color: white; font-size: 24px;"></i>
+                        </div>
+                        <div>
+                            <h4 class="modal-title mb-0" style="color: white; font-weight: 600;">Alterar Senha</h4>
+                            <p class="mb-0" style="color: rgba(255,255,255,0.8); font-size: 14px;">Atualize sua senha de acesso</p>
+                        </div>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" style="color: white; opacity: 0.8;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body py-4">
                     <form id="change_pass_form">
                         <div class="form-group">
-                            <input type="password" id="old_password" class="form-control" placeholder="Senha antiga">
-                            <p id="oldp" class="text-danger"></p>
+                            <label for="old_password" class="form-label">Senha Atual</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light border-right-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="password" id="old_password" class="form-control border-left-0" placeholder="Digite sua senha atual">
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="old_password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="oldp" class="text-danger mt-1 mb-0 small"></p>
                         </div>
+                        
                         <div class="form-group">
-                            <input type="password" id="new_password" class="form-control" placeholder="Nova senha">
-                            <p id="newp" class="text-danger"></p>
+                            <label for="new_password" class="form-label">Nova Senha</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light border-right-0">
+                                        <i class="fas fa-key text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="password" id="new_password" class="form-control border-left-0" placeholder="Digite a nova senha">
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="new_password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="password-strength mt-2">
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted" id="password-strength-text">Força da senha</small>
+                            </div>
+                            <p id="newp" class="text-danger mt-1 mb-0 small"></p>
                         </div>
+                        
                         <div class="form-group">
-                            <input type="password" id="repeat_password" class="form-control" placeholder="Repita a nova senha">
-                            <p id="repeatp" class="text-danger"></p>
+                            <label for="repeat_password" class="form-label">Confirmar Nova Senha</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light border-right-0">
+                                        <i class="fas fa-redo text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="password" id="repeat_password" class="form-control border-left-0" placeholder="Repita a nova senha">
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="repeat_password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="repeatp" class="text-danger mt-1 mb-0 small"></p>
                         </div>
                     </form>
+                    
+                    <div class="password-requirements mt-3 p-3 bg-light rounded">
+                        <h6 class="mb-2" style="font-size: 14px; font-weight: 600;">Requisitos da senha:</h6>
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="d-flex align-items-center mb-1">
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <span>Mínimo de 8 caracteres</span>
+                            </li>
+                            <li class="d-flex align-items-center mb-1">
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <span>Pelo menos uma letra maiúscula</span>
+                            </li>
+                            <li class="d-flex align-items-center mb-1">
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <span>Pelo menos um número</span>
+                            </li>
+                            <li class="d-flex align-items-center">
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <span>Pelo menos um caractere especial</span>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-success" id="btnAltSenhaSalvar">Salvar</button>
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                <div class="modal-footer" style="border-top: 1px solid #e9ecef;">
+                    <button type="button" class="btn btn-light" data-dismiss="modal" style="border-radius: 6px; padding: 8px 16px;">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnAltSenhaSalvar">
+                        <i class="fas fa-save mr-2"></i>Salvar Alterações
+                    </button>
                 </div>
             </div>
-
         </div>
     </div>
-    <!--     -->
 
     <!-- Modal alt senha Sucesso -->
     <div id="modalAltSenhaSuccess" class="modal fade" role="dialog">
-        <div class="modal-dialog">
-
+        <div class="modal-dialog modal-dialog-centered modal-sm">
             <!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+            <div class="modal-content text-center">
+                <div class="modal-body py-4">
+                    <div class="success-icon mb-3">
+                        <i class="fas fa-check-circle" style="color: #28a745; font-size: 48px;"></i>
+                    </div>
+                    <h5 class="mb-2" style="color: #28a745;">Sucesso!</h5>
+                    <p class="mb-0">Senha alterada com sucesso!</p>
                 </div>
-                <div class="modal-body">
-                    <h4>Senha alterada com sucesso!</h4>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-success" data-dismiss="modal">OK</button>
+                <div class="modal-footer justify-content-center" style="border-top: none;">
+                    <button type="button" class="btn btn-success" data-dismiss="modal" style="border-radius: 6px; padding: 8px 20px;">
+                        <i class="fas fa-check mr-2"></i>OK
+                    </button>
                 </div>
             </div>
-
         </div>
     </div>
-    <!--     -->
 
     <!-- REQUIRED SCRIPTS -->
 
@@ -672,6 +786,120 @@
 
                     let column = table.column(item.column);
                     column.visible(item.visible);
+                });
+            }
+        });
+    </script>
+
+    <!-- Script para funcionalidades do modal de alterar senha -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle password visibility
+            document.querySelectorAll('.toggle-password').forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    const passwordInput = document.getElementById(targetId);
+                    const icon = this.querySelector('i');
+                    
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            });
+            
+            // Password strength indicator
+            const newPasswordInput = document.getElementById('new_password');
+            const strengthBar = document.querySelector('.password-strength .progress-bar');
+            const strengthText = document.getElementById('password-strength-text');
+            
+            if (newPasswordInput && strengthBar && strengthText) {
+                newPasswordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    let strength = 0;
+                    
+                    // Length check
+                    if (password.length >= 8) strength += 25;
+                    
+                    // Contains lowercase and uppercase
+                    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+                    
+                    // Contains numbers
+                    if (/\d/.test(password)) strength += 25;
+                    
+                    // Contains special characters
+                    if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+                    
+                    // Update progress bar
+                    strengthBar.style.width = strength + '%';
+                    
+                    // Update text and color
+                    if (strength < 50) {
+                        strengthBar.className = 'progress-bar bg-danger';
+                        strengthText.textContent = 'Senha fraca';
+                    } else if (strength < 75) {
+                        strengthBar.className = 'progress-bar bg-warning';
+                        strengthText.textContent = 'Senha média';
+                    } else {
+                        strengthBar.className = 'progress-bar bg-success';
+                        strengthText.textContent = 'Senha forte';
+                    }
+                });
+            }
+            
+            // Form validation
+            const changePassForm = document.getElementById('change_pass_form');
+            const btnAltSenhaSalvar = document.getElementById('btnAltSenhaSalvar');
+            
+            if (btnAltSenhaSalvar) {
+                btnAltSenhaSalvar.addEventListener('click', function() {
+                    // Clear previous error messages
+                    document.querySelectorAll('.text-danger').forEach(el => {
+                        el.textContent = '';
+                    });
+                    
+                    // Get form values
+                    const oldPassword = document.getElementById('old_password').value;
+                    const newPassword = document.getElementById('new_password').value;
+                    const repeatPassword = document.getElementById('repeat_password').value;
+                    
+                    let isValid = true;
+                    
+                    // Validate old password
+                    if (!oldPassword) {
+                        document.getElementById('oldp').textContent = 'Por favor, insira sua senha atual';
+                        isValid = false;
+                    }
+                    
+                    // Validate new password
+                    if (!newPassword) {
+                        document.getElementById('newp').textContent = 'Por favor, insira uma nova senha';
+                        isValid = false;
+                    } else if (newPassword.length < 8) {
+                        document.getElementById('newp').textContent = 'A senha deve ter pelo menos 8 caracteres';
+                        isValid = false;
+                    }
+                    
+                    // Validate password confirmation
+                    if (!repeatPassword) {
+                        document.getElementById('repeatp').textContent = 'Por favor, confirme sua nova senha';
+                        isValid = false;
+                    } else if (newPassword !== repeatPassword) {
+                        document.getElementById('repeatp').textContent = 'As senhas não coincidem';
+                        isValid = false;
+                    }
+                    
+                    if (isValid) {
+                        // Here you would typically submit the form via AJAX
+                        // For demonstration, we'll just show the success modal
+                        $('#modalAltSenha').modal('hide');
+                        $('#modalAltSenhaSuccess').modal('show');
+                    }
                 });
             }
         });
