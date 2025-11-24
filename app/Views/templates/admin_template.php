@@ -40,6 +40,195 @@
     <!-- Toastr -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
+    <style>
+        /* Dropdown de Usuário Moderno */
+        .navbar .dropdown-menu {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 0;
+            min-width: 280px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .navbar .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .navbar .dropdown-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .user-avatar-mini {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 10px;
+            border: 2px solid #516480;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-avatar-mini img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-avatar-mini .default-avatar {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .user-info-header {
+            display: flex;
+            align-items: center;
+        }
+
+        .username-mini {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .dropdown-arrow {
+            margin-left: 8px;
+            color: #6c757d;
+            transition: transform 0.3s ease;
+            font-size: 12px;
+        }
+
+        .navbar .dropdown-toggle.show .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Conteúdo expandido do dropdown */
+        .dropdown-user-content {
+            padding: 0;
+        }
+
+        .user-profile-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .user-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 12px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-avatar-large .default-avatar-large {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 36px;
+        }
+
+        .user-fullname {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-email {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .dropdown-options {
+            padding: 15px 0;
+        }
+
+        .dropdown-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .dropdown-option:hover {
+            background-color: #f8f9fa;
+            color: #6E86A9;
+            text-decoration: none;
+        }
+
+        .dropdown-option i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .dropdown-option:hover i {
+            color: #6E86A9;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #e9ecef;
+            margin: 8px 0;
+        }
+
+        .dropdown-option.logout {
+            color: #dc3545;
+        }
+
+        .dropdown-option.logout:hover {
+            background-color: #fff5f5;
+            color: #dc3545;
+        }
+
+        .dropdown-option.logout i {
+            color: #dc3545;
+        }
+
+        /* Animações */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .navbar .dropdown-menu.show {
+            animation: fadeInUp 0.3s ease;
+        }
+    </style>
+
     <?php
         if(isset($styles))
         {
@@ -78,12 +267,46 @@
         <ul class="navbar-nav ml-auto">
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
-                    <i class="fas fa-user-circle"></i> <?= current(explode(' ', @session()->get('user_data')['nome'] ?? '')) ?>
+                    <div class="user-info-header">
+                        <div class="user-avatar-mini">
+                            <?php if(isset(session()->get('user_data')['foto']) && !empty(session()->get('user_data')['foto'])): ?>
+                                <img src="<?= base_url(session()->get('user_data')['foto']) ?>" alt="<?= session()->get('user_data')['nome'] ?? 'Usuário' ?>">
+                            <?php else: ?>
+                                <i class="fas fa-user default-avatar"></i>
+                            <?php endif; ?>
+                        </div>
+                        <span class="username-mini"><?= current(explode(' ', @session()->get('user_data')['nome'] ?? 'Usuário')) ?></span>
+                    </div>
                 </a>
-                <div class="dropdown-menu">
-                    <a class="dropdown-item" href="<?= base_url('users/profile') ?>">Perfil</a>
-                    <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#modalAltSenha">Alterar Senha</a>
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="Logout()">Sair</a>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <div class="dropdown-user-content">
+                        <div class="user-profile-section">
+                            <div class="user-avatar-large">
+                                <?php if(isset(session()->get('user_data')['foto']) && !empty(session()->get('user_data')['foto'])): ?>
+                                    <img src="<?= base_url(session()->get('user_data')['foto']) ?>" alt="<?= session()->get('user_data')['nome'] ?? 'Usuário' ?>">
+                                <?php else: ?>
+                                    <i class="fas fa-user default-avatar-large"></i>
+                                <?php endif; ?>
+                            </div>
+                            <div class="user-fullname"><?= session()->get('user_data')['nome'] ?? 'Usuário' ?></div>
+                            <div class="user-email"><?= session()->get('user_data')['email'] ?? '' ?></div>
+                        </div>
+                        <div class="dropdown-options">
+                            <a class="dropdown-option" href="<?= base_url('users/profile') ?>">
+                                <i class="fas fa-user"></i>
+                                <span>Perfil</span>
+                            </a>
+                            <a class="dropdown-option" href="javascript:void(0)" data-toggle="modal" data-target="#modalAltSenha">
+                                <i class="fas fa-key"></i>
+                                <span>Alterar Senha</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-option logout" onclick="Logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Sair</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </li>
         </ul>
@@ -210,6 +433,40 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <script>
+// Script para animar a seta do dropdown
+document.addEventListener('DOMContentLoaded', function() {
+    const dropdownToggles = document.querySelectorAll('.navbar .dropdown-toggle');
+    
+    dropdownToggles.forEach(toggle => {
+        toggle.addEventListener('show.bs.dropdown', function () {
+            const arrow = this.querySelector('.dropdown-arrow');
+            if (arrow) {
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        });
+        
+        toggle.addEventListener('hide.bs.dropdown', function () {
+            const arrow = this.querySelector('.dropdown-arrow');
+            if (arrow) {
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        });
+    });
+
+    // Efeitos hover adicionais nas opções
+    const dropdownOptions = document.querySelectorAll('.dropdown-option');
+    
+    dropdownOptions.forEach(option => {
+        option.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(5px)';
+        });
+        
+        option.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+        });
+    });
+});
+
 if(localStorage.getItem("x-access-token") == null){
     localStorage.setItem("x-access-token","<?=session()->get('token')?>")
 }
