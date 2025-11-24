@@ -355,6 +355,19 @@
         }
     }
 
+    /* Estilo para a coluna de Total Anual */
+    .mes-header:last-child {
+        background-color: #e9ecef !important;
+        border-left: 2px solid #dee2e6;
+        font-weight: 600;
+    }
+
+    /* Destaque para a coluna de total anual */
+    .valor-mes:last-child {
+        font-weight: 500;
+        border-left: 1px solid #dee2e6;
+    }
+
     @media (max-width: 768px) {
         .mobile-scroll-indicator {
             display: block;
@@ -432,6 +445,14 @@
             min-width: 70px;
         }
 
+        .mes-header:last-child {
+            min-width: 90px;
+        }
+        
+        .valor-mes:last-child {
+            font-size: 0.8rem;
+        }
+
         .contas-header {
             flex-direction: column;
             align-items: flex-start;
@@ -456,6 +477,10 @@
         .mes-header {
             min-width: 60px;
             font-size: 0.75rem;
+        }
+
+        .mes-header:last-child {
+            min-width: 80px;
         }
 
         .ano-header {
@@ -705,6 +730,94 @@
             }
         }
     });
+
+    // Função global para o toggle (caso precise ser acessada do HTML)
+    window.toggleContasAnual = function(codigoPai, btn) {
+        if (event) {
+            event.stopPropagation();
+        }
+
+        const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
+        const estaExpandido = btn.textContent === '-';
+
+        // Encontrar todas as linhas filhas diretas
+        let algumFilhoEncontrado = false;
+        
+        for (let i = 0; i < todasLinhas.length; i++) {
+            const tr = todasLinhas[i];
+            const codigo = tr.getAttribute("data-codigo");
+            const nivelAttr = tr.getAttribute("data-nivel");
+            
+            // Verificação robusta dos atributos
+            if (!codigo || !nivelAttr) {
+                continue;
+            }
+            
+            const nivel = parseInt(nivelAttr);
+            if (isNaN(nivel)) {
+                continue;
+            }
+            
+            const nivelPai = codigoPai.split(".").length;
+            
+            // Verificar se é um filho direto (exatamente um nível abaixo)
+            const isFilhoDireto = 
+                typeof codigo === 'string' &&
+                codigo.startsWith(codigoPai + ".") && 
+                nivel === nivelPai + 1 &&
+                codigo.split(".").length === nivelPai + 1;
+
+            if (isFilhoDireto) {
+                algumFilhoEncontrado = true;
+                
+                if (estaExpandido) {
+                    // Recolher: esconder esta linha e todos os seus filhos
+                    tr.style.display = "none";
+                    recolherFilhosRecursivamente(codigo);
+                } else {
+                    // Expandir: mostrar apenas os filhos diretos
+                    tr.style.display = "";
+                }
+            }
+        }
+
+        // Atualizar o texto do botão
+        if (algumFilhoEncontrado) {
+            btn.textContent = estaExpandido ? "+" : "-";
+        }
+    };
+
+    function recolherFilhosRecursivamente(codigoPai) {
+        const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
+
+        for (let i = 0; i < todasLinhas.length; i++) {
+            const tr = todasLinhas[i];
+            const codigo = tr.getAttribute("data-codigo");
+            const nivelAttr = tr.getAttribute("data-nivel");
+            
+            if (!codigo || !nivelAttr) {
+                continue;
+            }
+            
+            const nivel = parseInt(nivelAttr);
+            if (isNaN(nivel)) {
+                continue;
+            }
+            
+            const nivelPai = codigoPai.split(".").length;
+
+            if (typeof codigo === 'string' && codigo.startsWith(codigoPai + ".") && nivel > nivelPai) {
+                tr.style.display = "none";
+                
+                const toggleBtn = tr.querySelector(".toggle-btn");
+                if (toggleBtn && toggleBtn.style.visibility !== "hidden") {
+                    toggleBtn.textContent = "+";
+                }
+                
+                recolherFilhosRecursivamente(codigo);
+            }
+        }
+    }
 </script>
 
 <?= $this->endSection() ?>

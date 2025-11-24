@@ -38,7 +38,7 @@ class Dashboard_competence extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Competência Anual",
+            'pagetitle' => "Dash. por Competência",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,

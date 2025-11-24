@@ -38,7 +38,7 @@ class Dashboard_cashier extends BaseController
         $this->scripts_m = [];
 
         $this->context = [
-            'pagetitle' => "Caixa Anual",
+            'pagetitle' => "Dash. por Caixa",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,

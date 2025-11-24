@@ -322,6 +322,19 @@
         background-color: #f8f9fa;
     }
 
+    /* Estilo para a coluna de Total Anual */
+    .mes-header:last-child {
+        background-color: #e9ecef !important;
+        border-left: 2px solid #dee2e6;
+        font-weight: 600;
+    }
+
+    /* Destaque para a coluna de total anual */
+    .valor-mes:last-child {
+        font-weight: 500;
+        border-left: 1px solid #dee2e6;
+    }
+
     /* ========== MELHORIAS PARA MOBILE ========== */
     .mobile-scroll-indicator {
         display: none;

@@ -188,12 +188,6 @@ function CarregarDadosAnuais() {
 
 function processarDadosAnuais(responses, mesesConfig, ano) {
   const planosAgrupados = {};
-  const totaisMensais = {};
-
-  // Inicializar totais mensais
-  mesesConfig.forEach(mes => {
-    totaisMensais[`mes_${mes.numero}`] = 0;
-  });
 
   // Processar cada resposta (cada mês)
   responses.forEach((response, index) => {
@@ -210,7 +204,8 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
           planosAgrupados[codigo] = {
             COD_CONTABIL: codigo,
             NOME: plano.NOME,
-            RECEITA_DESPESA: plano.RECEITA_DESPESA
+            RECEITA_DESPESA: plano.RECEITA_DESPESA,
+            totalAnual: 0 // Adicionar total anual para cada plano
           };
           
           // Inicializar todos os meses com zero
@@ -223,8 +218,8 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
         const saldo = parseFloat(plano.saldo) || 0;
         planosAgrupados[codigo][`mes_${mes.numero}`] = saldo;
         
-        // Acumular no total mensal
-        totaisMensais[`mes_${mes.numero}`] += saldo;
+        // Acumular no total anual do plano
+        planosAgrupados[codigo].totalAnual += saldo;
       });
     } else {
       console.log(`Resposta vazia ou erro para ${mes.nome}`);
@@ -232,13 +227,12 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
   });
 
   const planosArray = Object.values(planosAgrupados);
+  
   console.log(`Total de planos agrupados: ${planosArray.length}`);
-  console.log('Totais mensais:', totaisMensais);
 
   return {
     ano: ano,
     planos: planosArray,
-    totais: totaisMensais,
     mesesConfig: mesesConfig
   };
 }
@@ -258,7 +252,7 @@ function PreencherTabelaAnual(dadosAnuais) {
   if (!dadosAnuais || !dadosAnuais.planos || dadosAnuais.planos.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="${dadosAnuais.mesesConfig.length + 1}" class="text-center py-4">
+        <td colspan="${dadosAnuais.mesesConfig.length + 2}" class="text-center py-4">
           Nenhum plano financeiro encontrado para os filtros selecionados.
         </td>
       </tr>
@@ -266,7 +260,7 @@ function PreencherTabelaAnual(dadosAnuais) {
     return;
   }
 
-  // Configurar cabeçalho com meses
+  // Configurar cabeçalho com meses e coluna de total anual
   adicionarCabecalhoMeses(thead, dadosAnuais.mesesConfig);
 
   // Mapa para controlar quais planos têm filhos
@@ -287,9 +281,6 @@ function PreencherTabelaAnual(dadosAnuais) {
   // Adicionar planos de nível 1
   const nivel1 = dadosAnuais.planos.filter((p) => p.COD_CONTABIL.split(".").length === 1);
   nivel1.forEach((plano) => adicionarLinhaAnual(plano, 1, dadosAnuais.planos, planosComFilhos, dadosAnuais.mesesConfig, tbody));
-
-  // Adicionar linha de totais
-  adicionarLinhaTotais(dadosAnuais.totais, dadosAnuais.mesesConfig, tbody);
 }
 
 function adicionarCabecalhoMeses(thead, mesesConfig) {
@@ -300,6 +291,15 @@ function adicionarCabecalhoMeses(thead, mesesConfig) {
     th.style.textAlign = "right";
     thead.appendChild(th);
   });
+
+  // Adicionar coluna de Total Anual
+  const thTotal = document.createElement("th");
+  thTotal.className = "mes-header";
+  thTotal.textContent = "Total Anual";
+  thTotal.style.textAlign = "right";
+  thTotal.style.fontWeight = "600";
+  thTotal.style.backgroundColor = "#f8f9fa";
+  thead.appendChild(thTotal);
 }
 
 function adicionarLinhaAnual(plano, nivel, todosPlanos, planosComFilhos, mesesConfig, tbody) {
@@ -341,17 +341,25 @@ function adicionarLinhaAnual(plano, nivel, todosPlanos, planosComFilhos, mesesCo
     const isNegativo = saldo < 0;
     const valorClass = isNegativo ? "valor-negativo" : "valor-positivo";
     const sinal = isNegativo ? "-" : "";
-    const valorFormatado = Math.abs(saldo).toLocaleString("pt-BR", { 
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2 
-    });
     
     html += `
       <td class="valor-mes ${valorClass} ${isTotalizador ? 'conta-totalizadora' : 'conta-normal'}">
-        ${sinal}R$ ${valorFormatado}
+        ${sinal}R$ ${Math.abs(saldo).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
       </td>
     `;
   });
+
+  // Adicionar célula do Total Anual para este plano
+  const totalPlano = parseFloat(plano.totalAnual) || 0;
+  const isTotalNegativo = totalPlano < 0;
+  const totalClass = isTotalNegativo ? "valor-negativo" : "valor-positivo";
+  const sinalTotal = isTotalNegativo ? "-" : "";
+  
+  html += `
+    <td class="valor-mes ${totalClass} ${isTotalizador ? 'conta-totalizadora' : 'conta-normal'}" style="font-weight: ${isTotalizador ? '600' : '500'};">
+      ${sinalTotal}R$ ${Math.abs(totalPlano).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+    </td>
+  `;
 
   tr.innerHTML = html;
   
@@ -376,39 +384,6 @@ function adicionarLinhaAnual(plano, nivel, todosPlanos, planosComFilhos, mesesCo
     );
     filhos.forEach((filho) => adicionarLinhaAnual(filho, nivel + 1, todosPlanos, planosComFilhos, mesesConfig, tbody));
   }
-}
-
-function adicionarLinhaTotais(totais, mesesConfig, tbody) {
-  if (!totais) return;
-
-  const tr = document.createElement("tr");
-  tr.className = "total-row";
-
-  let html = `
-    <td style="font-weight: 600;">TOTAL</td>
-  `;
-
-  // Adicionar totais para cada mês
-  mesesConfig.forEach(mes => {
-    const totalMes = totais[`mes_${mes.numero}`] || 0;
-    const saldo = parseFloat(totalMes);
-    const isNegativo = saldo < 0;
-    const valorClass = isNegativo ? "valor-negativo" : "valor-positivo";
-    const sinal = isNegativo ? "-" : "";
-    const valorFormatado = Math.abs(saldo).toLocaleString("pt-BR", { 
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2 
-    });
-    
-    html += `
-      <td class="valor-mes ${valorClass}" style="font-weight: 600;">
-        ${sinal}R$ ${valorFormatado}
-      </td>
-    `;
-  });
-
-  tr.innerHTML = html;
-  tbody.appendChild(tr);
 }
 
 function toggleContasAnual(codigoPai, btn) {
