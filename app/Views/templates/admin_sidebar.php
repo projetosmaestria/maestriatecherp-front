@@ -374,12 +374,12 @@
 						</a>
 					</li>
 					<!-- Dashboard por Caixa (mês a mês) -->
-					<!-- <li class="nav-item">
+					<li class="nav-item">
 						<a href="<?= base_url('financial/dashboard_cashier') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-chart-bar nav-icon"></i>
 							<p>Dahsboard Caixa</p>
 						</a>
-					</li> -->
+					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('financial/annual_cashier') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-cash-register nav-icon"></i>
