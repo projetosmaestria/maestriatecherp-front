@@ -137,7 +137,7 @@ function CarregarDadosAnuais() {
   // Gerar intervalos de datas para cada mês do ano
   const mesesParaBuscar = gerarIntervalosMensais(ano);
   
-  console.log(`Buscando dados para ${mesesParaBuscar.length} meses:`, mesesParaBuscar);
+  // console.log(`Buscando dados para ${mesesParaBuscar.length} meses:`, mesesParaBuscar);
 
   // Array para armazenar todas as promessas
   const promises = mesesParaBuscar.map((mes, index) => {
@@ -148,7 +148,7 @@ function CarregarDadosAnuais() {
       data_final: mes.data_final,
       todos_planos: todosPlanos ? "S" : "N" // NOVO PARÂMETRO
     }).then(response => {
-      console.log(`Dados recebidos para ${mes.nome}/${ano}:`, response.data?.planos?.length || 0, 'planos');
+      // console.log(`Dados recebidos para ${mes.nome}/${ano}:`, response.data?.planos?.length || 0, 'planos');
       return response;
     }).catch(error => {
       console.error(`Erro ao buscar dados para ${mes.nome}/${ano}:`, error);
@@ -168,7 +168,7 @@ function CarregarDadosAnuais() {
         return;
       }
 
-      console.log('Todas as respostas recebidas:', responses.length);
+      // console.log('Todas as respostas recebidas:', responses.length);
 
       // Processar todas as respostas
       const dadosAnuais = processarDadosAnuais(responses, mesesParaBuscar, ano);
@@ -196,7 +196,7 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
     const mes = mesesConfig[index];
     
     if (response.success && response.data && response.data.planos) {
-      console.log(`Processando ${response.data.planos.length} planos para ${mes.nome}`);
+      // console.log(`Processando ${response.data.planos.length} planos para ${mes.nome}`);
       
       response.data.planos.forEach(plano => {
         const codigo = plano.COD_CONTABIL;
@@ -230,7 +230,7 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
 
   const planosArray = Object.values(planosAgrupados);
   
-  console.log(`Total de planos agrupados: ${planosArray.length}`);
+  // console.log(`Total de planos agrupados: ${planosArray.length}`);
 
   return {
     ano: ano,
