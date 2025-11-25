@@ -194,6 +194,7 @@
         0% {
             transform: rotate(0deg);
         }
+
         100% {
             transform: rotate(360deg);
         }
@@ -356,12 +357,19 @@
     }
 
     @keyframes bounce-horizontal {
-        0%, 20%, 50%, 80%, 100% {
+
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
             transform: translateX(0);
         }
+
         40% {
             transform: translateX(-5px);
         }
+
         60% {
             transform: translateX(-3px);
         }
@@ -486,21 +494,27 @@
         }
 
         .switch {
-            width: 30px; /* MAIS REDUZIDO PARA MOBILE */
-            height: 14px; /* MAIS REDUZIDO PARA MOBILE */
+            width: 30px;
+            /* MAIS REDUZIDO PARA MOBILE */
+            height: 14px;
+            /* MAIS REDUZIDO PARA MOBILE */
         }
 
         .slider:before {
-            height: 10px; /* MAIS REDUZIDO PARA MOBILE */
-            width: 10px; /* MAIS REDUZIDO PARA MOBILE */
+            height: 10px;
+            /* MAIS REDUZIDO PARA MOBILE */
+            width: 10px;
+            /* MAIS REDUZIDO PARA MOBILE */
         }
 
-        input:checked + .slider:before {
-            transform: translateX(16px); /* AJUSTADO */
+        input:checked+.slider:before {
+            transform: translateX(16px);
+            /* AJUSTADO */
         }
 
         .switch-label {
-            font-size: 0.72rem; /* MAIS REDUZIDO PARA MOBILE */
+            font-size: 0.72rem;
+            /* MAIS REDUZIDO PARA MOBILE */
         }
 
         .checkbox-container {
@@ -541,7 +555,7 @@
             padding: 6px 0;
             font-size: 0.8rem;
         }
-        
+
         .toggle-btn {
             min-width: 20px;
             min-height: 20px;
@@ -574,6 +588,36 @@
 
     .total-row td {
         font-weight: 600;
+    }
+
+    #btn-exportar-excel {
+        background-color: #1d6f42;
+        border-color: #1d6f42;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+
+    #btn-exportar-excel:hover {
+        background-color: #155d35;
+        border-color: #155d35;
+    }
+
+    @media (max-width: 768px) {
+        #btn-exportar-excel {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+
+        .contas-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .contas-header>div:last-child {
+            align-self: flex-end;
+            margin-top: -35px;
+        }
     }
 </style>
 
@@ -627,7 +671,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="col">
                             <div class="form-group mb-0">
                                 <label for="projeto">Projeto</label>
@@ -656,8 +700,8 @@
                                 <div class="d-flex align-items-end" style="height: 38px;">
                                     <button class="btn btn-primary" id="btn-limpar">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
-                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
                                         </svg>
                                         Limpar Filtros
                                     </button>
@@ -678,6 +722,9 @@
                         <div class="ano-header" id="ano-header">
                             Ano: <?= date('Y') ?>
                         </div>
+                        <button class="btn btn-success btn-sm" id="btn-exportar-excel" style="white-space: nowrap;">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
                     </div>
                     <div class="contas-body">
                         <div class="mobile-scroll-indicator">
@@ -702,6 +749,9 @@
     </div>
 </div>
 
+<!-- Adicione esta linha antes do fechamento do body -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <script>
     // Função para atualizar o header do ano
     function atualizarHeaderAno(ano) {
@@ -709,7 +759,7 @@
         if (anoHeader) {
             const anoAtual = new Date().getFullYear();
             const mesAtual = new Date().getMonth() + 1;
-            
+
             if (parseInt(ano) === anoAtual) {
                 const mesesAbreviados = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
                 const mesesExibidos = mesesAbreviados.slice(0, mesAtual);
@@ -791,34 +841,34 @@
 
         // Encontrar todas as linhas filhas diretas
         let algumFilhoEncontrado = false;
-        
+
         for (let i = 0; i < todasLinhas.length; i++) {
             const tr = todasLinhas[i];
             const codigo = tr.getAttribute("data-codigo");
             const nivelAttr = tr.getAttribute("data-nivel");
-            
+
             // Verificação robusta dos atributos
             if (!codigo || !nivelAttr) {
                 continue;
             }
-            
+
             const nivel = parseInt(nivelAttr);
             if (isNaN(nivel)) {
                 continue;
             }
-            
+
             const nivelPai = codigoPai.split(".").length;
-            
+
             // Verificar se é um filho direto (exatamente um nível abaixo)
-            const isFilhoDireto = 
+            const isFilhoDireto =
                 typeof codigo === 'string' &&
-                codigo.startsWith(codigoPai + ".") && 
+                codigo.startsWith(codigoPai + ".") &&
                 nivel === nivelPai + 1 &&
                 codigo.split(".").length === nivelPai + 1;
 
             if (isFilhoDireto) {
                 algumFilhoEncontrado = true;
-                
+
                 if (estaExpandido) {
                     // Recolher: esconder esta linha e todos os seus filhos
                     tr.style.display = "none";
@@ -843,26 +893,26 @@
             const tr = todasLinhas[i];
             const codigo = tr.getAttribute("data-codigo");
             const nivelAttr = tr.getAttribute("data-nivel");
-            
+
             if (!codigo || !nivelAttr) {
                 continue;
             }
-            
+
             const nivel = parseInt(nivelAttr);
             if (isNaN(nivel)) {
                 continue;
             }
-            
+
             const nivelPai = codigoPai.split(".").length;
 
             if (typeof codigo === 'string' && codigo.startsWith(codigoPai + ".") && nivel > nivelPai) {
                 tr.style.display = "none";
-                
+
                 const toggleBtn = tr.querySelector(".toggle-btn");
                 if (toggleBtn && toggleBtn.style.visibility !== "hidden") {
                     toggleBtn.textContent = "+";
                 }
-                
+
                 recolherFilhosRecursivamente(codigo);
             }
         }
