@@ -207,8 +207,11 @@ function AtualizarCards(data, dataInicial, dataFinal) {
     resultadoCard.querySelector(".card-text").textContent = 
       `Período ${periodoTexto}`;
     
-    // Adicionar classe para cor baseada no resultado
-    resultadoCard.querySelector(".card-value").className = `card-value ${resultadoOperacional < 0 ? 'valor-negativo' : 'valor-positivo'}`;
+    // REMOVER ESTA LINHA que adiciona a classe de cor
+    // resultadoCard.querySelector(".card-value").className = `card-value ${resultadoOperacional < 0 ? 'valor-negativo' : 'valor-positivo'}`;
+    
+    // Em vez disso, manter apenas a classe 'card-value' para garantir que fique branco
+    resultadoCard.querySelector(".card-value").className = 'card-value';
   }
 }
 
@@ -281,8 +284,8 @@ function PreencherTabelaPlanos(planos) {
     const valorClass = isNegativo ? "valor-negativo" : "valor-positivo";
     const sinal = isNegativo ? "-" : "";
 
-    // Definir o estado inicial do toggle
-    const toggleState = exibirInicialmente ? "-" : "+";
+    // CORREÇÃO AQUI: Iniciar sempre com '+' (mais) para planos que têm filhos
+    const toggleState = "+"; // Sempre começa com +
 
     tr.innerHTML = `
         <td>
@@ -316,14 +319,14 @@ function PreencherTabelaPlanos(planos) {
     tr.setAttribute("data-nivel", nivel);
     tr.setAttribute("data-codigo", plano.COD_CONTABIL);
 
-    // Ajustar a exibição inicial das linhas
-    if (!exibirInicialmente && nivel > 2) {
+    // CORREÇÃO AQUI: Ajustar a exibição inicial - esconder todos os filhos
+    if (nivel > 2) {
       tr.style.display = "none";
     }
 
     tbody.appendChild(tr);
 
-    // Adicionar filhos recursivamente
+    // Adicionar filhos recursivamente (sempre escondidos inicialmente)
     if (temFilhos) {
       const filhos = planos.filter(
         (p) =>
@@ -357,9 +360,15 @@ function toggleContas(codigoPai, btn) {
       const nivel = parseInt(tr.getAttribute("data-nivel"));
       if (codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1) {
           if (estaExpandido) {
+              // Recolher: esconder os filhos
               tr.style.display = "none";
-              toggleContasRecursivamente(codigo, true);
+              // Também recolher quaisquer netos que estejam expandidos
+              const toggleBtn = tr.querySelector(".toggle-btn");
+              if (toggleBtn && toggleBtn.textContent === '-') {
+                  toggleContas(codigo, toggleBtn);
+              }
           } else {
+              // Expandir: mostrar os filhos diretos
               tr.style.display = "";
           }
       }

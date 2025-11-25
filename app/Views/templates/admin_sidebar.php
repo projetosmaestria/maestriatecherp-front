@@ -342,7 +342,7 @@
 				"\App\Controllers\Financial\Dashboard",
 				"\App\Controllers\Financial\Dashboard_competence",
 				"\App\Controllers\Financial\Annual_competent",
-				"\App\Controllers\Financial\Dashboard_caixa",
+				"\App\Controllers\Financial\Dashboard_cashier",
 				"\App\Controllers\Financial\Annual_cashier"
 			]);
 			?>
