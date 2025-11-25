@@ -1,17 +1,13 @@
 <!doctype html>
 <html lang="pt-br">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
     <link rel="icon" href="../../xkey-05.png">
-
     <title>Login</title>
-
     <!-- new sax start sidebar-->
-
     <!--begin::Fonts -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700|Roboto:300,400,500,600,700">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
@@ -20,151 +16,161 @@
     <link rel="stylesheet" href="../../plugins/icheck-bootstrap/icheck-bootstrap.min.css">
     <link rel="stylesheet" href="../../dist/css/adminlte.min.css">
     <link rel="stylesheet" href="../../dist/css/styles.css">
-
     <link href="/dist/css/fullcalendar.bundle.css" rel="stylesheet" type="text/css" />
-    <!-- <link href="/metronic/css/uppy.bundle.css" rel="stylesheet" type="text/css" /> -->
     <link href="/dist/css/wizard.css" rel="stylesheet" type="text/css" />
-
     <link href="/css/style.css" rel="stylesheet" type="text/css" />
-
-    <!--end::Page Vendors Styles -->
-
-
-    <!--begin::Global Theme Styles(used by all pages) -->
     <link href="/dist/css/plugins.bundle.css" rel="stylesheet" type="text/css" />
     <link href="/dist/css/prismjs.bundle.css" rel="stylesheet" type="text/css" />
     <link href="/dist/css/style.bundle.css" rel="stylesheet" type="text/css" />
-
     <link href="/dist/css/pricing.css" rel="stylesheet" type="text/css" />
-    <!--end::Global Theme Styles -->
-
-    <!--begin::Layout Skins(used by all pages) -->
-
     <link href="/dist/css/light.css" rel="stylesheet" type="text/css" />
     <link href="/dist/css/light-menu.css" rel="stylesheet" type="text/css" />
     <link href="/dist/css/dark-brand.css" rel="stylesheet" type="text/css" />
     <link href="/dist/css/dark-aside.css" rel="stylesheet" type="text/css" />
-
     <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
-
     <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
     <!-- new sax end sidebar-->
-
-    <?= $this->renderSection('pageStyles') ?>
-
     <style>
+        /* Animações personalizadas para o login */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Aplicando animações aos elementos */
+        .d-flex.flex-root {
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        .login-logo {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards 0.2s;
+            text-align: left !important;
+        }
+        .login-form {
+            opacity: 0;
+            animation: fadeInScale 0.8s ease-out forwards 0.4s;
+        }
+        .justify-content-between {
+            opacity: 0;
+            animation: slideInLeft 0.8s ease-out forwards;
+        }
+        .btn-entrar {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        .btn-entrar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .form-control {
+            transition: all 0.3s ease;
+            border-color: #ced4da;
+        }
+        .form-control:focus {
+            border-color: #758da6;
+            box-shadow: 0 0 0 0.2rem rgba(117, 141, 166, 0.25);
+        }
         .title-transition {
             transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
         }
-
         .admin-title {
             color: #F64E60 !important;
         }
-
         .title-slide {
             animation: slideIn 0.5s forwards;
         }
-
         @keyframes slideIn {
             0% {
                 opacity: 0;
                 transform: translateY(-20px);
             }
-
             100% {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-
         .btn-icon {
             transition: all 0.4s ease;
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
         }
-
-
         .btn-icon-active {
             animation: iconBounce 0.6s;
         }
-
         @keyframes iconBounce {
-
             0%,
             100% {
                 transform: scale(1);
             }
-
             30% {
                 transform: scale(1.2);
             }
-
             60% {
                 transform: scale(0.9);
             }
         }
-
         .admin-icon {
             animation: adminPulse 2s infinite;
         }
-
         .btn-entrar {
             background-color: #375265 !important;
             color: #fff !important;
             transition: all 0.3s ease;
         }
-
         .btn-entrar:hover {
             background-color: #fff !important;
             border: 1px solid #375265 !important;
             color: #375265 !important;
         }
-
         .checkbox-primary input[type="checkbox"]:checked+span {
             background-color: #375265;
             animation: checkPop 0.3s ease;
         }
-
         @keyframes checkPop {
             0% {
                 transform: scale(1);
             }
-
             50% {
                 transform: scale(1.15);
             }
-
             100% {
                 transform: scale(1);
             }
         }
-
         input#login {
             text-transform: lowercase;
         }
+        .footer-info {
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards 0.8s;
+        }
     </style>
 </head>
-
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
-
     <div class="d-flex flex-column flex-root justify-content-center">
-
         <div class="login login-2 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid" id="kt_login">
-
             <!-- sidebar left start -->
             <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex">
-
                 <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center">
                     <ul class="nav flex-column text-center">
                         <li class="nav-item">
                             <a class="nav-link active" aria-label="Home" title="Home" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" title="Suporte Ténico" aria-label="Suporte Ténico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" title="Suporte Técnico" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link restrito" aria-label="Solicitar acesso restrito" title="Solicitar acesso restrito" href="javascript:void(0)" onclick="ChangeAdmin()">
@@ -183,38 +189,31 @@
                         </li>
                     </ul>
                 </div>
-
             </div>
-            <!-- sidebar left start -->
-
+            <!-- sidebar left end -->
             <div class="content order-1 order-lg-2 d-flex flex-column w-100 py-20 px-15 justify-content-center align-items-left">
-
                 <!-- logo start -->
-                <a href="#" class="pt-2">
+                <a href="#" class="pt-2 login-logo">
                     <img src="/imgs/xkey-01.png" class="max-h-130px" alt="" />
                 </a>
                 <!-- logo end -->
-
                 <!-- login body start -->
                 <div class="d-flex flex-column-fluid flex-column">
-
                     <div class="login-form login-signin py-11">
-
                         <form action="<?= base_url('auth/check') ?>" method="post">
                             <?= csrf_field() ?>
                             <input type="hidden" id="modo" name="modo" value="">
                             <input type="hidden" id="mobile" name="mobile">
-
                             <div class="pb-8">
                                 <h2 id="headForm" class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest">Seja bem vindo</h2>
                                 <p class="text-dark font-size-base">Informe seus dados de acesso para efetuar login</p>
                             </div>
-
                             <?php if (!empty(session()->getFlashdata('error'))) : ?>
-                                <div class="alert alert-danger alert-dismissible form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50"><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button><?= session()->getFlashdata('error') ?></div>
+                                <div class="alert alert-danger alert-dismissible form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50">
+                                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                    <?= session()->getFlashdata('error') ?>
+                                </div>
                             <?php endif; ?>
-
-
                             <input type="hidden" value="{{session('uri')}}" name="uri">
                             <div class="form-group">
                                 <input type="text"
@@ -234,35 +233,22 @@
                                 <span></span>
                                 <b style="margin-left: 3px;">Lembrar-me</b>
                             </label>
-
                             <div class="text-center pt-2">
                                 <button type="submit" class="btn-entrar btn btn-block font-weight-bolder font-size-h6 px-8 py-4 my-3 w-lg-50">Entrar</button>
                             </div>
-
-                            <!-- <a class="btn btn-outline-success btn-block w-lg-50" href="/cadastro"> 
-                    <i class="la la-check"></i>
-                    Quero cadastrar minha empresa
-                </a>-->
-
                             <div class="text-center pt-2">
-
                             </div>
-
                         </form>
-
                     </div>
-
                     <form class="form" method="post" action="/recuperarSenha">
                         <button id="btn-esqueci" type="button" class="btn btn-outline-danger btn-block w-lg-50">
                             <i class="la la-refresh"></i>
                             Esqueci minha senha
                         </button>
-
                         <div id="div-senha" class="animate__animated animate__backInDown" style="display: none">
                             <div class="form-group">
                                 <input name="email" class="form-control form-control-solid h-auto py-7 px-12 rounded-lg w-lg-50" type="email" autocomplete="off" placeholder="E-mail" />
                             </div>
-
                             <div class="text-center pt-2">
                                 <button id="kt_login_signin_submit" class="btn btn-dark btn-block font-weight-bolder font-size-h6 px-8 py-4 my-3 w-lg-50">Enviar</button>
                             </div>
@@ -270,9 +256,8 @@
                     </form>
                 </div>
                 <!-- login body end -->
-
                 <!-- footer info start -->
-                <div class="login-form login-forgot pt-11 ">
+                <div class="login-form login-forgot pt-11 footer-info">
                     <p class="text-dark font-size-base">Av. Carneiro Leão, 294 - Sala 302 - Zona 01 | Tel. (44) 3026-0038 | Maringá/PR | CEP: 87014-010</p>
                     <h5 class="text-dark font-size-base font-weight-bold">
                         <a href="https://www.xkeysti.com.br" target="_blank" class="text-dark">www.xkeysti.com.br</a> |
@@ -280,39 +265,28 @@
                     </h5>
                 </div>
                 <!-- footer info end -->
-
             </div>
         </div>
-
     </div>
-
-    </div>
-
     <script>
         function ChangeAdmin() {
             const imgElement = document.querySelector('.restrito img');
             const headForm = document.getElementById('headForm');
             const loginField = document.getElementById('login');
             const restritoBtn = document.querySelector('.restrito');
-
             imgElement.classList.add('btn-icon');
             headForm.classList.add('title-transition');
-
             imgElement.classList.add('btn-icon-active');
-
             headForm.style.opacity = '0';
             headForm.style.transform = 'translateY(20px)';
-
             setTimeout(() => {
                 const isAdminMode = document.getElementById('modo').value === '';
-
                 if (isAdminMode) {
                     document.getElementById('modo').value = 'admin';
                     imgElement.src = '/login2/images/icons/iconLock.png';
                     headForm.innerText = 'Acesso restrito';
                     headForm.classList.add('admin-title');
                     loginField.placeholder = 'E-mail';
-
                     imgElement.classList.add('admin-icon');
                 } else {
                     document.getElementById('modo').value = '';
@@ -320,46 +294,36 @@
                     headForm.innerText = 'Seja bem vindo';
                     headForm.classList.remove('admin-title');
                     loginField.placeholder = 'Usuário';
-
                     imgElement.classList.remove('admin-icon');
                 }
-
                 headForm.classList.add('title-slide');
                 headForm.style.opacity = '1';
                 headForm.style.transform = 'translateY(0)';
-
                 setTimeout(() => {
                     imgElement.classList.remove('btn-icon-active');
                     headForm.classList.remove('title-slide');
                 }, 600);
-
             }, 200);
         }
-
         function WindowSize() {
             if (window.innerWidth < 990) {
                 let navItens = document.getElementsByClassName('l-none')
                 for (let i = 0; i < navItens.length; i++) {
                     navItens[i].style = "display:none"
                 }
-
                 document.getElementsByClassName('nav')[0].style = "display: ruby"
                 document.getElementsByClassName('bg-dark-aside')[0].style = "padding: 0 !important"
-
                 if (document.getElementById('mobile')) document.getElementById('mobile').value = 'mobile'
             } else {
                 let navItens = document.getElementsByClassName('l-none')
                 for (let i = 0; i < navItens.length; i++) {
                     navItens[i].removeAttribute('style')
                 }
-
                 document.getElementsByClassName('nav')[0].removeAttribute('style')
                 document.getElementsByClassName('bg-dark-aside')[0].removeAttribute('style')
-
                 if (document.getElementById('mobile')) document.getElementById('mobile').value = ''
             }
         }
-
         document.addEventListener('DOMContentLoaded', () => {
             WindowSize()
         })
@@ -368,5 +332,4 @@
         }, true);
     </script>
 </body>
-
 </html>

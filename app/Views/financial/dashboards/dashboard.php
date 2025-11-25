@@ -19,7 +19,7 @@
 
 <style>
     :root {
-        --primary-color: #3498db;
+        --primary-color: #516480;
         --secondary-color: #2ecc71;
         --danger-color: #e74c3c;
         --warning-color: #f39c12;

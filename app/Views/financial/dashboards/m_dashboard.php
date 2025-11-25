@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         :root {
-            --primary-color: #3498db;
+            --primary-color: #516480;
             --secondary-color: #2ecc71;
             --danger-color: #e74c3c;
             --warning-color: #f39c12;

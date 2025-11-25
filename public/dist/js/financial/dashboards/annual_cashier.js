@@ -124,6 +124,7 @@ function CarregarDadosAnuais() {
   const filial = document.getElementById("filial").value;
   const projeto = document.getElementById("projeto").value;
   const ano = document.getElementById("ano").value;
+  const todosPlanos = document.getElementById("todos_planos").checked; // NOVO PARÂMETRO
 
   // Atualizar header do ano
   atualizarHeaderAno(ano);
@@ -144,7 +145,8 @@ function CarregarDadosAnuais() {
       filial,
       projeto,
       data_inicial: mes.data_inicial,
-      data_final: mes.data_final
+      data_final: mes.data_final,
+      todos_planos: todosPlanos ? "S" : "N" // NOVO PARÂMETRO
     }).then(response => {
       console.log(`Dados recebidos para ${mes.nome}/${ano}:`, response.data?.planos?.length || 0, 'planos');
       return response;
@@ -483,6 +485,7 @@ function ConfigurarEventListeners() {
   const filialSelect = document.getElementById("filial");
   const projetoSelect = document.getElementById("projeto");
   const anoSelect = document.getElementById("ano");
+  const todosPlanosCheckbox = document.getElementById("todos_planos"); // NOVO
   const btnLimpar = document.getElementById("btn-limpar");
 
   let timeoutId;
@@ -497,12 +500,14 @@ function ConfigurarEventListeners() {
     atualizarHeaderAno(this.value);
     debouncedCarregarDados();
   });
+  if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados); // NOVO
 
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
       if (filialSelect) filialSelect.value = "1";
       if (projetoSelect) projetoSelect.value = "";
       if (anoSelect) anoSelect.value = new Date().getFullYear();
+      if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false; // NOVO
 
       atualizarHeaderAno(anoSelect.value);
       CarregarDadosAnuais();

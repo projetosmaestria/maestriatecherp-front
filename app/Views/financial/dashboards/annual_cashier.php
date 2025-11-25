@@ -24,7 +24,6 @@
 
     .align-filter-items {
         display: flex;
-        align-items: flex-end;
     }
 
     .card-header {
@@ -368,6 +367,29 @@
         }
     }
 
+    /* Container para filial + checkbox */
+    .filial-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .checkbox-container {
+        margin-top: 10px;
+        flex-shrink: 0;
+        font-size: 13px;
+    }
+
+    /* Ajuste para alinhar os selects */
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .filter-select {
+        height: 38px;
+    }
+
     @media (max-width: 768px) {
         .mobile-scroll-indicator {
             display: block;
@@ -457,6 +479,32 @@
             align-self: flex-end;
             margin-top: -35px;
             font-size: 0.8rem;
+        }
+
+        .switch-container {
+            justify-content: flex-start;
+        }
+
+        .switch {
+            width: 30px; /* MAIS REDUZIDO PARA MOBILE */
+            height: 14px; /* MAIS REDUZIDO PARA MOBILE */
+        }
+
+        .slider:before {
+            height: 10px; /* MAIS REDUZIDO PARA MOBILE */
+            width: 10px; /* MAIS REDUZIDO PARA MOBILE */
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(16px); /* AJUSTADO */
+        }
+
+        .switch-label {
+            font-size: 0.72rem; /* MAIS REDUZIDO PARA MOBILE */
+        }
+
+        .checkbox-container {
+            margin-top: 4px;
         }
     }
 
@@ -559,18 +607,31 @@
                 <!-- Barra de Filtros -->
                 <div class="filter-bar">
                     <div class="row align-filter-items">
+                        <!-- Container para Filial + Checkbox -->
                         <div class="col">
-                            <div class="form-group mb-0">
-                                <label for="filial">Filial</label>
-                                <select class="form-control" id="filial" name="filiais">
-                                    <option value="">Todas as filiais</option>
-                                </select>
+                            <div class="filial-container">
+                                <div class="form-group mb-0">
+                                    <label for="filial">Filial</label>
+                                    <select class="form-control filter-select" id="filial" name="filiais">
+                                        <option value="">Todas as filiais</option>
+                                    </select>
+                                </div>
+                                <div class="checkbox-container">
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="todos_planos">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="switch-label">Trazer todos os Planos Financeiros Ativos</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                        
                         <div class="col">
                             <div class="form-group mb-0">
                                 <label for="projeto">Projeto</label>
-                                <select class="form-control" id="projeto" name="projetos">
+                                <select class="form-control filter-select" id="projeto" name="projetos">
                                     <option value="">Todos os Projetos</option>
                                 </select>
                             </div>
@@ -578,7 +639,7 @@
                         <div class="col">
                             <div class="form-group has-error mb-0">
                                 <label for="ano">Ano</label>
-                                <select class="form-control" id="ano">
+                                <select class="form-control filter-select" id="ano">
                                     <?php
                                     $anoAtual = date('Y');
                                     for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) {

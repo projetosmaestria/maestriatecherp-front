@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="pt-br">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -51,7 +50,6 @@
     </script>
     <script>
         window.dataLayer = window.dataLayer || [];
-
         function gtag() {
             dataLayer.push(arguments);
         }
@@ -70,12 +68,10 @@
             transition: all 0.3s ease;
             font-size: 20px;
         }
-
         .footer .footer .btn-icon:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-
         .suporte-float {
             position: fixed;
             bottom: 30px;
@@ -94,13 +90,18 @@
             justify-content: center;
             cursor: pointer;
             transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
         }
-
+        .suporte-float.show {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
         .suporte-float:hover {
             transform: scale(1.1);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
         }
-
         .support-modal .btn-support {
             display: flex;
             flex-direction: column;
@@ -111,43 +112,35 @@
             transition: all 0.3s ease;
             text-align: center;
         }
-
         .support-modal .btn-support:hover {
             transform: translateY(-3px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-
         .support-modal .btn-support img {
             width: 50px;
             height: 50px;
             margin-bottom: 10px;
         }
-
         .fab {
             font-size: 30px !important;
             color: #f9f9f9 !important;
         }
-
         .fas {
             font-size: 1.6rem !important;
         }
-
         .btn-primary {
             background-color: #758da6 !important;
             border: 2px solid #758da6 !important;
         }
-
         .btn-primary:hover {
             transform: translateY(-2px);
             color: #375265 !important;
             border: 2px solid #375265 !important;
             background-color: #F9F9F9 !important;
         }
-
         .support-modal .btn-support img {
             border-radius: 5px;
         }
-
         .comic-bubble {
             position: absolute;
             background: #fff;
@@ -163,7 +156,6 @@
             display: none;
             z-index: 1000;
         }
-
         .comic-bubble:after {
             content: '';
             position: absolute;
@@ -176,7 +168,6 @@
             border-left: 10px solid transparent;
             border-right: 10px solid transparent;
         }
-
         .comic-bubble:before {
             content: '';
             position: absolute;
@@ -190,23 +181,19 @@
             border-right: 8px solid transparent;
             z-index: 1;
         }
-
         .support-container {
             position: relative;
             display: inline-block;
         }
-
         .form-group {
             margin-bottom: 10px;
         }
-
         .form-control {
             border: 1px solid #ced4da;
             border-radius: 4px;
             padding: 8px;
             width: 100%;
         }
-
         .btn-send {
             background-color: #758da6;
             color: white;
@@ -216,29 +203,24 @@
             cursor: pointer;
             width: 100%;
         }
-
         .btn-send:hover {
             background-color: #5a6b7f;
         }
-
         .my-sw-icon {
             margin: 0 auto !important;
             display: flex !important;
             justify-content: center !important;
         }
-
         .swal2-confirm {
             background-color: #758da6 !important;
             border: 2px solid #758da6 !important;
         }
-
         .swal2-confirm:hover {
             transform: translateY(-2px);
             color: #375265 !important;
             border: 2px solid #375265 !important;
             background-color: #F9F9F9 !important;
         }
-
         /* Estilos para o footer responsivo */
         .footer-fixed {
             bottom: 0;
@@ -246,30 +228,31 @@
             right: 0;
             padding: 10px 0;
         }
-
         .footer .btn-group {
             flex-wrap: wrap;
             justify-content: center;
         }
-
         .footer .btn-icon {
             width: 60px;
             height: 40px;
             margin: 5px;
             font-size: 16px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
         }
-
+        .footer .btn-icon.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
         /* Estilos para o botão flutuante responsivo */
         .suporte-float {
-
             bottom: 20px;
             right: 20px;
             width: 50px;
             height: 50px;
             font-size: 20px;
-
         }
-
         /* Ajustes para telas muito pequenas */
         @media (max-width: 575.98px) {
             .footer .btn-icon {
@@ -278,7 +261,6 @@
                 font-size: 14px;
                 margin: 3px;
             }
-
             .suporte-float {
                 width: 45px;
                 height: 45px;
@@ -286,7 +268,6 @@
                 right: 15px;
             }
         }
-
         /* Ajustes para tablets */
         @media (min-width: 576px) and (max-width: 991.98px) {
             .footer .btn-icon {
@@ -295,14 +276,68 @@
                 font-size: 18px;
             }
         }
+        /* Animações personalizadas */
+        .slide-left-to-right {
+            animation: slideLeftToRight 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .slide-top-to-bottom {
+            animation: slideTopToBottom 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .slide-right-to-left {
+            animation: slideRightToLeft 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes slideLeftToRight {
+            from {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideTopToBottom {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideRightToLeft {
+            from {
+                transform: translateX(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
     </style>
 </head>
-
-<body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
+<body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page login-2">
     <div class="d-flex flex-column flex-lg-row flex-column-fluid page login-2">
         <!-- Menu lateral -->
-        <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex">
-            <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center">
+        <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex fade-in">
+            <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center fade-in">
                 <ul class="nav flex-column text-center">
                     <li class="nav-item">
                         <a class="nav-link" title="Suporte Técnico" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
@@ -331,48 +366,59 @@
         </div>
         <!-- Módulos -->
         <div class="content order-1 order-lg-2 d-flex flex-column w-100 pb-10 px-15 pt-15 my-10" id="kt_wrapper">
-            <a href="#" class="mt-20 mt-lg-0">
+            <a href="#" class="mt-20 mt-lg-0 fade-in" style="opacity: 0; transition: opacity 0.8s ease;">
                 <img src="/imgs/xkey-01.png" class="max-h-130px" alt="" />
             </a>
             <div id="kt_content" class="d-flex flex-column flex-column-fluid">
                 <div class="row">
-                    <div class="list-group col-xl-4 col-lg-6">
+                    <div class="list-group col-xl-4 col-lg-6 slide-left-to-right">
                         <a href="/modulos/1" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone1-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone1-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone1-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">Venda e Faturamento
+                            <img src="/login2/images/icons/icone1-50x50-branco.png" class="max-w-30px mx-5" alt="Venda e Faturamento">
+                            Venda e Faturamento
                         </a>
                         <a href="/modulos/2" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone2-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone2-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone2-50x50-branco.png" class="max-w-30px mx-5" alt="Compra e Estoque">Compra e Estoque
+                            <img src="/login2/images/icons/icone2-50x50-branco.png" class="max-w-30px mx-5" alt="Compra e Estoque">
+                            Compra e Estoque
                         </a>
                         <a href="/modulos/3" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone3-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone3-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone3-50x50-branco.png" class="max-w-30px mx-5" alt="Financeiro">Financeiro
+                            <img src="/login2/images/icons/icone3-50x50-branco.png" class="max-w-30px mx-5" alt="Financeiro">
+                            Financeiro
                         </a>
                         <a href="/modulos/4" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone4-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone4-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone4-50x50-branco.png" class="max-w-30px mx-5" alt="Contábil e Escrita">Contábil e Escrita
+                            <img src="/login2/images/icons/icone4-50x50-branco.png" class="max-w-30px mx-5" alt="Contábil e Escrita">
+                            Contábil e Escrita
                         </a>
                     </div>
-                    <div class="list-group col-xl-4 col-lg-6">
+                    <div class="list-group col-xl-4 col-lg-6 slide-top-to-bottom">
                         <a href="/modulos/5" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone6-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone6-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone6-50x50-branco.png" class="max-w-30px mx-5" alt="Pedagogia">Pedagogia
+                            <img src="/login2/images/icons/icone6-50x50-branco.png" class="max-w-30px mx-5" alt="Pedagogia">
+                            Pedagogia
                         </a>
                         <a href="/modulos/6" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone7-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone7-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone7-50x50-branco.png" class="max-w-30px mx-5" alt="CRM e BI">CRM e BI
+                            <img src="/login2/images/icons/icone7-50x50-branco.png" class="max-w-30px mx-5" alt="CRM e BI">
+                            CRM e BI
                         </a>
                         <a href="/modulos/7" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone8-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone8-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone8-50x50-branco.png" class="max-w-30px mx-5" alt="Gerenciamento de Projeto">Gerenciamento de Projeto
+                            <img src="/login2/images/icons/icone8-50x50-branco.png" class="max-w-30px mx-5" alt="Gerenciamento de Projeto">
+                            Gerenciamento de Projeto
                         </a>
                         <a href="/modulos/8" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone9-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone9-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone9-50x50-branco.png" class="max-w-30px mx-5" alt="Imobiliária">Imobiliária
+                            <img src="/login2/images/icons/icone9-50x50-branco.png" class="max-w-30px mx-5" alt="Imobiliária">
+                            Imobiliária
                         </a>
                     </div>
-                    <div class="list-group col-xl-4 col-lg-6">
+                    <div class="list-group col-xl-4 col-lg-6 slide-right-to-left">
                         <a href="/modulos/9" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone5-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone5-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone5-50x50-branco.png" class="max-w-30px mx-5" alt="PPCP">PPCP
+                            <img src="/login2/images/icons/icone5-50x50-branco.png" class="max-w-30px mx-5" alt="PPCP">
+                            PPCP
                         </a>
                         <a href="/modulos/10" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone10-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone10-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone10-50x50-branco.png" class="max-w-30px mx-5" alt="Editora">Editora
+                            <img src="/login2/images/icons/icone10-50x50-branco.png" class="max-w-30px mx-5" alt="Editora">
+                            Editora
                         </a>
                         <a href="/modulos/11" class="list-group-item list-group-item-action py-lg-8 py-xxl-10 my-3 rounded" onmouseover="this.firstElementChild.setAttribute('src','/login2/images/icons/icone11-50x50-azul.png');" onmouseout="this.firstElementChild.setAttribute('src','/login2/images/icons/icone11-50x50-branco.png');">
-                            <img src="/login2/images/icons/icone11-50x50-branco.png" class="max-w-30px mx-5" alt="Parâmetros e Configurações">Parâmetros e Configurações
+                            <img src="/login2/images/icons/icone11-50x50-branco.png" class="max-w-30px mx-5" alt="Parâmetros e Configurações">
+                            Parâmetros e Configurações
                         </a>
                     </div>
                 </div>
@@ -449,7 +495,6 @@
                                 </a>
                             </div>
                         </div>
-
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-primary" data-dismiss="modal">Fechar</button>
@@ -464,46 +509,33 @@
     <script src="/dist/js/api_config.js"></script>
     <script type="module" src="/dist/js/helpers/api/get.js"></script>
     <script type="module" src="/dist/js/pages/modulos.js"></script>
-
     <script>
         function adjustMobileElements() {
             if (window.innerWidth < 576) {
-                // Ajustes para telas muito pequenas
                 document.querySelector('.suporte-float i').style.fontSize = '20px !important';
             } else {
-                // Restaurar valores padrão para telas maiores
                 document.querySelector('.suporte-float i').style.fontSize = '25px !important';
             }
         }
-
-        // Executar ao carregar e ao redimensionar
         document.addEventListener("DOMContentLoaded", adjustMobileElements);
         window.addEventListener("resize", adjustMobileElements);
-
         document.addEventListener("DOMContentLoaded", function() {
             const supportButton = document.getElementById("supportButton");
             const supportBubble = document.getElementById("supportBubble");
             const sendToWhatsApp = document.getElementById("sendToWhatsApp");
-
             supportButton.addEventListener("click", function(e) {
                 e.preventDefault();
-                supportBubble.style.display =
-                    supportBubble.style.display === "block" ? "none" : "block";
+                supportBubble.style.display = supportBubble.style.display === "block" ? "none" : "block";
             });
-
             sendToWhatsApp.addEventListener("click", function() {
                 const userNameInput = document.getElementById("userName");
                 const userName = userNameInput.value.trim() || userNameInput.defaultValue;
                 const companySelect = document.getElementById("companyName");
                 const companyName = companySelect.options[companySelect.selectedIndex].text;
-
                 if ((userName || userNameInput.defaultValue) && companyName && companySelect.value) {
                     const message = `Olá, meu nome é ${userName} da empresa ${companyName}. Preciso de suporte técnico.`;
                     const encodedMessage = encodeURIComponent(message);
-                    window.open(
-                        `https://api.whatsapp.com/send?phone=554431234653&text=${encodedMessage}`,
-                        "_blank"
-                    );
+                    window.open(`https://api.whatsapp.com/send?phone=554431234653&text=${encodedMessage}`, "_blank");
                     supportBubble.style.display = "none";
                 } else {
                     Swal.fire({
@@ -512,23 +544,16 @@
                         text: 'Por favor, preencha seu nome e selecione uma empresa.',
                         confirmButtonColor: '#375265',
                         confirmButtonText: 'Entendi',
-                        customClass: {
-                            icon: 'my-sw-icon'
-                        }
+                        customClass: { icon: 'my-sw-icon' }
                     });
                 }
             });
-
             document.addEventListener("click", function(e) {
-                if (
-                    !supportButton.contains(e.target) &&
-                    !supportBubble.contains(e.target)
-                ) {
+                if (!supportButton.contains(e.target) && !supportBubble.contains(e.target)) {
                     supportBubble.style.display = "none";
                 }
             });
         });
-
         function WindowSize() {
             if (window.innerWidth < 990) {
                 let navItens = document.getElementsByClassName("l-none");
@@ -536,34 +561,34 @@
                     navItens[i].style = "display:none";
                 }
                 document.getElementsByClassName("nav")[0].style = "display: ruby";
-                document.getElementsByClassName("bg-dark-aside")[0].style =
-                    "padding: 0 !important";
-                if (document.getElementById("mobile"))
-                    document.getElementById("mobile").value = "mobile";
+                document.getElementsByClassName("bg-dark-aside")[0].style = "padding: 0 !important";
+                if (document.getElementById("mobile")) document.getElementById("mobile").value = "mobile";
             } else {
                 let navItens = document.getElementsByClassName("l-none");
                 for (let i = 0; i < navItens.length; i++) {
                     navItens[i].removeAttribute("style");
                 }
                 document.getElementsByClassName("nav")[0].removeAttribute("style");
-                document
-                    .getElementsByClassName("bg-dark-aside")[0]
-                    .removeAttribute("style");
-                if (document.getElementById("mobile"))
-                    document.getElementById("mobile").value = "";
+                document.getElementsByClassName("bg-dark-aside")[0].removeAttribute("style");
+                if (document.getElementById("mobile")) document.getElementById("mobile").value = "";
             }
         }
-        document.addEventListener("DOMContentLoaded", () => {
-            WindowSize();
+        document.addEventListener("DOMContentLoaded", () => { WindowSize(); });
+        window.addEventListener("resize", function(event) { WindowSize(); }, true);
+        // Animações de entrada
+        document.addEventListener("DOMContentLoaded", function() {
+            document.querySelector('.fade-in').style.opacity = '1';
+            document.querySelector('a[href="#"] img').parentElement.style.opacity = '1';
+            setTimeout(() => { document.querySelector('.suporte-float').classList.add('show'); }, 300);
+            const footerIcons = document.querySelectorAll('.footer .btn-icon');
+            footerIcons.forEach((icon, index) => {
+                setTimeout(() => { icon.classList.add('show'); }, 200 * index);
+            });
+            const columns = document.querySelectorAll('.slide-left-to-right, .slide-top-to-bottom, .slide-right-to-left');
+            columns.forEach((col, index) => {
+                setTimeout(() => { col.style.opacity = '1'; }, 200 * index);
+            });
         });
-        window.addEventListener(
-            "resize",
-            function(event) {
-                WindowSize();
-            },
-            true
-        );
     </script>
 </body>
-
 </html>
