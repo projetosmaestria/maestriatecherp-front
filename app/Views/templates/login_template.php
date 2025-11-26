@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-br">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -32,22 +33,73 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
     <!-- new sax end sidebar-->
     <style>
+        /* OVERRIDE PARA AS ANIMAÇÕES DO MENU LATERAL */
+        /* Sobrescreve a regra que desabilita transições apenas para os elementos do menu */
+        body.page-loading .bg-dark-aside .nav-item,
+        body.page-loading .bg-dark-aside .nav-item *,
+        body.page-loading .bg-dark-aside .nav-item:hover,
+        body.page-loading .bg-dark-aside .nav-item:hover * {
+            -webkit-transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+        }
+
+        body.page-loading .bg-dark-aside .nav-item img {
+            -webkit-transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+        }
+
+        body.page-loading .nav-item .tooltip-icon {
+            -webkit-transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+        }
+
         /* Animações personalizadas para o login */
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
+
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
+
         @keyframes fadeInScale {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
+
         @keyframes slideInLeft {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
         /* Aplicando animações aos elementos */
@@ -55,127 +107,292 @@
             opacity: 0;
             animation: fadeIn 0.6s ease-out forwards;
         }
+
         .login-logo {
             opacity: 0;
             animation: fadeInUp 0.8s ease-out forwards 0.2s;
             text-align: left !important;
         }
+
         .login-form {
             opacity: 0;
             animation: fadeInScale 0.8s ease-out forwards 0.4s;
         }
+
         .justify-content-between {
             opacity: 0;
             animation: slideInLeft 0.8s ease-out forwards;
         }
+
         .btn-entrar {
             transition: all 0.3s ease;
             transform: translateY(0);
         }
+
         .btn-entrar:hover {
             transform: translateY(-3px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
+
         .form-control {
             transition: all 0.3s ease;
             border-color: #ced4da;
         }
+
         .form-control:focus {
             border-color: #758da6;
             box-shadow: 0 0 0 0.2rem rgba(117, 141, 166, 0.25);
         }
+
         .title-transition {
             transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
         }
+
         .admin-title {
             color: #F64E60 !important;
         }
+
         .title-slide {
             animation: slideIn 0.5s forwards;
         }
+
         @keyframes slideIn {
             0% {
                 opacity: 0;
                 transform: translateY(-20px);
             }
+
             100% {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
+
         .btn-icon {
             transition: all 0.4s ease;
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
         }
+
         .btn-icon-active {
             animation: iconBounce 0.6s;
         }
+
         @keyframes iconBounce {
+
             0%,
             100% {
                 transform: scale(1);
             }
+
             30% {
                 transform: scale(1.2);
             }
+
             60% {
                 transform: scale(0.9);
             }
         }
+
         .admin-icon {
             animation: adminPulse 2s infinite;
         }
+
         .btn-entrar {
             background-color: #375265 !important;
             color: #fff !important;
             transition: all 0.3s ease;
         }
+
         .btn-entrar:hover {
             background-color: #fff !important;
             border: 1px solid #375265 !important;
             color: #375265 !important;
         }
+
         .checkbox-primary input[type="checkbox"]:checked+span {
             background-color: #375265;
             animation: checkPop 0.3s ease;
         }
+
         @keyframes checkPop {
             0% {
                 transform: scale(1);
             }
+
             50% {
                 transform: scale(1.15);
             }
+
             100% {
                 transform: scale(1);
             }
         }
+
         input#login {
             text-transform: lowercase;
         }
+
         .footer-info {
             opacity: 0;
             animation: fadeIn 1s ease-out forwards 0.8s;
         }
+
+        /* Tooltips personalizados */
+        .form-group {
+            position: relative;
+        }
+
+        .tooltip-custom {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #758da6;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 9999;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            margin-left: 10px;
+        }
+
+        .tooltip-custom:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 100%;
+            margin-top: -5px;
+            width: 0;
+            height: 0;
+            border-width: 5px;
+            border-style: solid;
+            border-color: transparent #758da6 transparent transparent;
+        }
+
+        .form-group:hover .tooltip-custom {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .page-loading {
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+        }
+
+        /* Efeitos do menu lateral - MESMOS DO INDEX.PHP */
+        .bg-dark-aside .nav-item {
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 8px;
+            margin: 3px 0;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        .bg-dark-aside .nav-item:hover {
+            background-color: rgba(117, 141, 166, 0.3);
+            transform: translateX(5px);
+        }
+
+        /* Efeito de hover para os ícones */
+        .bg-dark-aside .nav-item img {
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .bg-dark-aside .nav-item:hover img {
+            transform: scale(1.08);
+        }
+
+        /* Tooltip personalizado - MESMO DO INDEX.PHP */
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-item .tooltip-icon {
+            position: absolute;
+            left: calc(100% + 5px);
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #758da6;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 9999;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-item .tooltip-icon:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 100%;
+            margin-top: -5px;
+            width: 0;
+            height: 0;
+            border-width: 5px;
+            border-style: solid;
+            border-color: transparent #758da6 transparent transparent;
+        }
+
+        .nav-item:hover .tooltip-icon {
+            opacity: 1;
+            visibility: visible;
+            z-index: 9999;
+        }
+
+        /* Efeito de pulse para o bloco de data - MESMO DO INDEX.PHP */
+        .my-10.l-none {
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
     </style>
 </head>
+
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
     <div class="d-flex flex-column flex-root justify-content-center">
         <div class="login login-2 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid" id="kt_login">
             <!-- sidebar left start -->
-            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex">
+            <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex" style="z-index: 999;">
                 <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center">
                     <ul class="nav flex-column text-center">
                         <li class="nav-item">
-                            <a class="nav-link active" aria-label="Home" title="Home" href="/"><img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link active" aria-label="Home" title="Home" href="/">
+                                <img src="/login2/images/icons/iconHome.png" class="img-responsive max-w-30px">
+                            </a>
+                            <span class="tooltip-icon">Home</span>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" title="Suporte Técnico" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" title="Suporte Técnico" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653">
+                                <img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px">
+                            </a>
+                            <span class="tooltip-icon">Suporte Técnico</span>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link restrito" aria-label="Solicitar acesso restrito" title="Solicitar acesso restrito" href="javascript:void(0)" onclick="ChangeAdmin()">
                                 <img src="/login2/images/icons/iconUnlock.png" class="img-responsive max-w-30px btn-icon">
                             </a>
+                            <span class="tooltip-icon">Acesso Restrito</span>
                         </li>
                         <li class="nav-item my-10 l-none" aria-label="Data atual" title="Data atual">
                             <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light" style="cursor: default !important;"><?php echo date("d") ?></h3>
@@ -185,7 +402,10 @@
                             <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest" style="cursor: default !important;"><?php echo date("Y") ?></h2>
                         </li>
                         <li class="nav-item l-none">
-                            <a class="nav-link" target="_blank" title="Ajuda/Wiki" arial-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/"><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
+                            <a class="nav-link" target="_blank" title="Ajuda/Wiki" arial-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/">
+                                <img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px">
+                            </a>
+                            <span class="tooltip-icon">Ajuda/Wiki</span>
                         </li>
                     </ul>
                 </div>
@@ -221,12 +441,14 @@
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
                                 </div>
+                                <span class="tooltip-custom">Digite seu usuário</span>
                             </div>
                             <div class="form-group">
                                 <input type="password" name="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
                                 </div>
+                                <span class="tooltip-custom">Digite sua senha</span>
                             </div>
                             <label class="checkbox checkbox-inline checkbox-primary">
                                 <input type="checkbox" id="remember" name="remember" class="form-check-input" <?php if (old('remember')) : ?> checked <?php endif ?>>
@@ -305,6 +527,7 @@
                 }, 600);
             }, 200);
         }
+
         function WindowSize() {
             if (window.innerWidth < 990) {
                 let navItens = document.getElementsByClassName('l-none')
@@ -332,4 +555,5 @@
         }, true);
     </script>
 </body>
+
 </html>

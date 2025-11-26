@@ -127,7 +127,6 @@ function CarregarDadosDashboard() {
     loadingText.textContent = `Carregando dados de ${formatarDataParaExibicao(dataInicial)} até ${formatarDataParaExibicao(dataFinal)}...`;
   }
 
-  // Resto do código permanece igual...
   api_get("/dashboard_caixa/", {
     filial,
     projeto,
@@ -207,15 +206,11 @@ function AtualizarCards(data, dataInicial, dataFinal) {
     resultadoCard.querySelector(".card-text").textContent = 
       `Período ${periodoTexto}`;
     
-    // REMOVER ESTA LINHA que adiciona a classe de cor
-    // resultadoCard.querySelector(".card-value").className = `card-value ${resultadoOperacional < 0 ? 'valor-negativo' : 'valor-positivo'}`;
-    
-    // Em vez disso, manter apenas a classe 'card-value' para garantir que fique branco
     resultadoCard.querySelector(".card-value").className = 'card-value';
   }
 }
 
-// Nova função para formatar data para exibição (sem problemas de fuso horário)
+// função para formatar data para exibição
 function formatarDataParaExibicao(dataString) {
   // Dividir a string YYYY-MM-DD diretamente
   const partes = dataString.split('-');
@@ -284,7 +279,7 @@ function PreencherTabelaPlanos(planos) {
     const valorClass = isNegativo ? "valor-negativo" : "valor-positivo";
     const sinal = isNegativo ? "-" : "";
 
-    // CORREÇÃO AQUI: Iniciar sempre com '+' (mais) para planos que têm filhos
+    // Iniciar sempre com '+' (mais) para planos que têm filhos
     const toggleState = "+"; // Sempre começa com +
 
     tr.innerHTML = `
@@ -319,7 +314,7 @@ function PreencherTabelaPlanos(planos) {
     tr.setAttribute("data-nivel", nivel);
     tr.setAttribute("data-codigo", plano.COD_CONTABIL);
 
-    // CORREÇÃO AQUI: Ajustar a exibição inicial - esconder todos os filhos
+    // Ajustar a exibição inicial - esconder todos os filhos
     if (nivel > 2) {
       tr.style.display = "none";
     }

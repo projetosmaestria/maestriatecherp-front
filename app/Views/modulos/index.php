@@ -331,27 +331,122 @@
                 opacity: 1;
             }
         }
+
+        /* Efeito de hover para os itens do menu lateral */
+        .bg-dark-aside .nav-item {
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 8px;
+            margin: 3px 0;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        .bg-dark-aside .nav-item:hover {
+            background-color: rgba(117, 141, 166, 0.3);
+            transform: translateX(5px);
+        }
+
+        /* Efeito de hover para os ícones */
+        .bg-dark-aside .nav-item img {
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .bg-dark-aside .nav-item:hover img {
+            transform: scale(1.08);
+        }
+
+        /* Tooltip personalizado */
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-item .tooltip-custom {
+            position: absolute;
+            left: calc(100% + 5px);
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #758da6;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 9999; /* Ajustado para garantir que fique sempre na frente */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-item .tooltip-custom:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 100%;
+            margin-top: -5px;
+            width: 0;
+            height: 0;
+            border-width: 5px;
+             z-index: 9999;
+            border-style: solid;
+            border-color: transparent #758da6 transparent transparent;
+        }
+
+        .nav-item:hover .tooltip-custom {
+            opacity: 1;
+            visibility: visible;
+            z-index: 9999;
+        }
+
+        /* Efeito de pulse para o bloco de data */
+        .my-10.l-none {
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
     </style>
 </head>
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page login-2">
     <div class="d-flex flex-column flex-lg-row flex-column-fluid page login-2">
         <!-- Menu lateral -->
-        <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex fade-in">
+        <div class="justify-content-between py-9 px-7 py-lg-13 px-lg-15 align-items-center d-flex fade-in" style="opacity: 1;z-index: 9999;">
             <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center fade-in">
                 <ul class="nav flex-column text-center">
                     <li class="nav-item">
-                        <a class="nav-link" title="Suporte Técnico" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653"><img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px"></a>
+                        <a class="nav-link" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653">
+                            <img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px">
+                        </a>
+                        <span class="tooltip-custom">Suporte Técnico</span>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/"><img src="/login2/images/icons/iconDownload.png" class="img-responsive max-w-30px"></a>
+                        <a class="nav-link" href="/" aria-label="Download">
+                            <img src="/login2/images/icons/iconDownload.png" class="img-responsive max-w-30px">
+                        </a>
+                        <span class="tooltip-custom">Download</span>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" aria-label="Sair/Log off" title="Sair/Log off" href="<?= base_url('auth/logout') ?>"><img src="/login2/images/icons/iconRefresh.png" class="img-responsive max-w-30px"></a>
+                        <a class="nav-link" aria-label="Sair/Log off" title="Sair/Log off" href="<?= base_url('auth/logout') ?>">
+                            <img src="/login2/images/icons/iconRefresh.png" class="img-responsive max-w-30px">
+                        </a>
+                        <span class="tooltip-custom">Sair/Log off</span>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/"><img src="/login2/images/icons/iconUser.png" class="img-responsive max-w-30px"></a>
+                        <a class="nav-link" href="/" aria-label="Usuário">
+                            <img src="/login2/images/icons/iconUser.png" class="img-responsive max-w-30px">
+                        </a>
+                        <span class="tooltip-custom">Usuário</span>
                     </li>
-                    <li class="nav-item my-10 l-none" aria-label="Data atual" title="Data atual">
+                    <li class="nav-item my-10 l-none" aria-label="Data atual">
                         <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light" style="cursor: default !important;"><?php echo date("d") ?></h3>
                         <hr class="m-0 border-white">
                         <h3 class="m-0 text-white font-size-h3 font-size-h3-lg font-weight-light" style="cursor: default !important;"><?php echo strtoupper(date("M")) ?></h3>
@@ -359,7 +454,10 @@
                         <h2 class="m-0 text-white font-size-h2 font-size-h2-lg font-weight-boldest" style="cursor: default !important;"><?php echo date("Y") ?></h2>
                     </li>
                     <li class="nav-item l-none">
-                        <a class="nav-link" target="_blank" title="Ajuda/Wiki" arial-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/"><img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px"></a>
+                        <a class="nav-link" target="_blank" aria-label="Ajuda/Wiki" href="https://www.xkeysti.com.br/wiki/">
+                            <img src="/login2/images/icons/iconInfo.png" class="img-responsive max-w-30px">
+                        </a>
+                        <span class="tooltip-custom">Ajuda/Wiki</span>
                     </li>
                 </ul>
             </div>
