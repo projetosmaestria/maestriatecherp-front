@@ -24,7 +24,12 @@
 
     .align-filter-items {
         display: flex;
-        align-items: flex-end;
+    }
+
+    .checkbox-container {
+        margin-top: 10px;
+        flex-shrink: 0;
+        font-size: 13px;
     }
 
     .card-header {
@@ -577,6 +582,15 @@
                                 <select class="form-control" id="filial" name="filiais">
                                     <option value="">Todas as filiais</option>
                                 </select>
+                            </div>
+                            <div class="checkbox-container">
+                                <div class="switch-container">
+                                    <label class="switch">
+                                        <input type="checkbox" id="todos_planos">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="switch-label">Trazer todos os Planos Financeiros Ativos</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col">

@@ -100,6 +100,7 @@ function CarregarDadosDashboard() {
   const projeto = document.getElementById("projeto").value;
   const dataInicial = document.getElementById("data-inicial").value;
   const dataFinal = document.getElementById("data-final").value;
+  const todosPlanos = document.getElementById("todos_planos").checked;
 
   console.log('Filtros enviados para API:', {
     filial,
@@ -132,6 +133,7 @@ function CarregarDadosDashboard() {
     projeto,
     data_inicial: dataInicial,
     data_final: dataFinal,
+    todos_planos: todosPlanos ? "S" : "N"
   })
     .then((response) => {
       if (requestId !== currentRequestId) {
@@ -404,6 +406,7 @@ function ConfigurarEventListeners() {
   const projetoSelect = document.getElementById("projeto");
   const dataInicialInput = document.getElementById("data-inicial");
   const dataFinalInput = document.getElementById("data-final");
+  const todosPlanosCheckbox = document.getElementById("todos_planos");
   const btnLimpar = document.getElementById("btn-limpar");
 
   let timeoutId;
@@ -416,6 +419,8 @@ function ConfigurarEventListeners() {
   if (projetoSelect) projetoSelect.addEventListener("change", debouncedCarregarDados);
   if (dataInicialInput) dataInicialInput.addEventListener("change", debouncedCarregarDados);
   if (dataFinalInput) dataFinalInput.addEventListener("change", debouncedCarregarDados);
+
+  if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados);
 
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
@@ -433,6 +438,7 @@ function ConfigurarEventListeners() {
       if (projetoSelect) projetoSelect.value = "";
       if (dataInicialInput) dataInicialInput.value = formatarParaInput(primeiroDia);
       if (dataFinalInput) dataFinalInput.value = formatarParaInput(ultimoDia);
+      if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
 
       CarregarDadosDashboard();
     });

@@ -94,6 +94,7 @@ function CarregarDadosDashboard() {
   const projeto = document.getElementById("projeto").value;
   const mes = document.getElementById("mes").value;
   const ano = document.getElementById("ano").value;
+  const todosPlanos = document.getElementById("todos_planos").checked;
 
   //console.log('Carregando dados com filtros:', { filial, projeto, mes, ano });
 
@@ -107,6 +108,7 @@ function CarregarDadosDashboard() {
     projeto,
     mes,
     ano,
+    todos_planos: todosPlanos ? "S" : "N" // NOVO PARÂMETRO
   })
     .then((response) => {
       //console.log(`Resposta recebida para requisição #${requestId}:`, response);
@@ -362,6 +364,7 @@ function ConfigurarEventListeners() {
   const projetoSelect = document.getElementById("projeto");
   const mesSelect = document.getElementById("mes");
   const anoSelect = document.getElementById("ano");
+  const todosPlanosCheckbox = document.getElementById("todos_planos");
   const btnLimpar = document.getElementById("btn-limpar");
 
   let timeoutId;
@@ -376,13 +379,15 @@ function ConfigurarEventListeners() {
     projetoSelect.addEventListener("change", debouncedCarregarDados);
   if (mesSelect) mesSelect.addEventListener("change", debouncedCarregarDados);
   if (anoSelect) anoSelect.addEventListener("change", debouncedCarregarDados);
-
+  if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados);
+  
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
       if (filialSelect) filialSelect.value = "1";
       if (projetoSelect) projetoSelect.value = "";
       if (mesSelect) mesSelect.value = new Date().getMonth() + 1;
       if (anoSelect) anoSelect.value = new Date().getFullYear();
+      if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
 
       CarregarDadosDashboard();
     });

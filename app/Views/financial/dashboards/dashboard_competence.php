@@ -24,7 +24,6 @@
 
     .align-filter-items {
         display: flex;
-        align-items: flex-end;
     }
 
     /* Cards */
@@ -702,44 +701,50 @@
     }
 
     /* Estilo para o texto clicável */
-.conta-texto {
-    flex-grow: 1;
-}
-
-.conta-texto:hover {
-    color: var(--primary-color);
-    text-decoration: underline;
-}
-
-/* Melhorar a área de clique para mobile */
-@media (max-width: 768px) {
     .conta-texto {
-        padding: 8px 0;
+        flex-grow: 1;
     }
-    
-    .toggle-btn {
-        min-width: 30px;
-        min-height: 30px;
+
+    .conta-texto:hover {
+        color: var(--primary-color);
+        text-decoration: underline;
+    }
+
+    /* Melhorar a área de clique para mobile */
+    @media (max-width: 768px) {
+        .conta-texto {
+            padding: 8px 0;
+        }
+
+        .toggle-btn {
+            min-width: 30px;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    /* Efeito visual para quando o item é clicável */
+    .conta-nome {
         display: flex;
         align-items: center;
-        justify-content: center;
+        cursor: default;
     }
-}
 
-/* Efeito visual para quando o item é clicável */
-.conta-nome {
-    display: flex;
-    align-items: center;
-    cursor: default;
-}
+    .conta-nome .conta-texto[style*="cursor: pointer"] {
+        transition: color 0.2s ease;
+    }
 
-.conta-nome .conta-texto[style*="cursor: pointer"] {
-    transition: color 0.2s ease;
-}
+    .conta-nome .conta-texto[style*="cursor: pointer"]:hover {
+        color: var(--primary-color);
+    }
 
-.conta-nome .conta-texto[style*="cursor: pointer"]:hover {
-    color: var(--primary-color);
-}
+    .checkbox-container {
+        margin-top: 10px;
+        flex-shrink: 0;
+        font-size: 13px;
+    }
 </style>
 
 <div id="loading" class="loading-overlay" style="display: none;">
@@ -778,6 +783,15 @@
                                 <select class="form-control" id="filial" name="filiais">
                                     <option value="">Todas as filiais</option>
                                 </select>
+                            </div>
+                            <div class="checkbox-container">
+                                <div class="switch-container">
+                                    <label class="switch">
+                                        <input type="checkbox" id="todos_planos">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="switch-label">Trazer todos os Planos Financeiros Ativos</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col">

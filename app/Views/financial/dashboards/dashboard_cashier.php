@@ -24,7 +24,12 @@
 
     .align-filter-items {
         display: flex;
-        align-items: flex-end;
+    }
+
+    .checkbox-container {
+        margin-top: 10px;
+        flex-shrink: 0;
+        font-size: 13px;
     }
 
     /* Cards */
@@ -716,7 +721,7 @@
         .conta-texto {
             padding: 8px 0;
         }
-        
+
         .toggle-btn {
             min-width: 30px;
             min-height: 30px;
@@ -761,7 +766,8 @@
 
     @media (max-width: 768px) {
         .form-control[type="date"] {
-            font-size: 16px; /* Evita zoom no iOS */
+            font-size: 16px;
+            /* Evita zoom no iOS */
         }
     }
 </style>
@@ -803,6 +809,15 @@
                                     <option value="">Todas as filiais</option>
                                 </select>
                             </div>
+                            <div class="checkbox-container">
+                                <div class="switch-container">
+                                    <label class="switch">
+                                        <input type="checkbox" id="todos_planos">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="switch-label">Trazer todos os Planos Financeiros Ativos</span>
+                                </div>
+                            </div>
                         </div>
                         <div class="col">
                             <div class="form-group mb-0">
@@ -815,15 +830,15 @@
                         <div class="col">
                             <div class="form-group mb-0">
                                 <label for="data-inicial">Data Inicial</label>
-                                <input type="date" class="form-control" id="data-inicial" 
-                                       value="<?= date('Y-m-01') ?>">
+                                <input type="date" class="form-control" id="data-inicial"
+                                    value="<?= date('Y-m-01') ?>">
                             </div>
                         </div>
                         <div class="col">
                             <div class="form-group mb-0">
                                 <label for="data-final">Data Final</label>
-                                <input type="date" class="form-control" id="data-final" 
-                                       value="<?= date('Y-m-t') ?>">
+                                <input type="date" class="form-control" id="data-final"
+                                    value="<?= date('Y-m-t') ?>">
                             </div>
                         </div>
                         <div class="col-auto">
