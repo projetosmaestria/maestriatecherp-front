@@ -1413,7 +1413,7 @@ async function Salvar(situacao = "EA") {
     $("#salvar_btn").attr("disabled", false);
     $("#salvar_finalizar_btn").html("Salvar e Finalizar");
     $("#salvar_finalizar_btn").attr("disabled", false);
-
+    console.log(json);
     if (result.codigo) {
       //location.href = '/sales'
       toastr["success"](

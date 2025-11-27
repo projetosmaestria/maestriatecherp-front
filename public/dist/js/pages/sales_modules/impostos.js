@@ -67,6 +67,7 @@ async function Impostos(){
                 $('#valor_fcp').val(getDecimal(result.valor_fcp))
                 $('#valor_difal').val(getDecimal(result.valor_difal))
                 TotalGeral();
+                console.log(TotalGeral);
             }else{
                 // Swal.fire({
                 //     icon: 'error',
