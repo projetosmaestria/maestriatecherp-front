@@ -90,6 +90,7 @@ function CarregarDadosAnuais() {
   const projeto = document.getElementById("projeto").value;
   const ano = document.getElementById("ano").value;
   const todosPlanos = document.getElementById("todos_planos").checked;
+  const competenciaPagamento = document.getElementById("competencia_pagamento").checked; // NOVO PARÂMETRO
 
   // Atualizar header do ano
   atualizarHeaderAno(ano);
@@ -109,7 +110,8 @@ function CarregarDadosAnuais() {
       projeto,
       mes: mes.numero,
       ano,
-      todos_planos: todosPlanos ? "S" : "N"
+      todos_planos: todosPlanos ? "S" : "N",
+      competencia_pagamento: competenciaPagamento ? "S" : "N" // NOVO PARÂMETRO
     });
   });
 
@@ -352,7 +354,7 @@ function adicionarLinhaAnual(plano, nivel, todosPlanos, planosComFilhos, mesesCo
 
   tr.innerHTML = html;
   
-  // ATRIBUTOS DATA - CORRIGIDOS
+  // ATRIBUTOS DATA
   tr.id = `plano-${plano.COD_CONTABIL}`;
   tr.setAttribute("data-nivel", nivel.toString());
   tr.setAttribute("data-codigo", plano.COD_CONTABIL);
@@ -473,6 +475,7 @@ function ConfigurarEventListeners() {
   const projetoSelect = document.getElementById("projeto");
   const anoSelect = document.getElementById("ano");
   const todosPlanosCheckbox = document.getElementById("todos_planos");
+  const competenciaPagamentoCheckbox = document.getElementById("competencia_pagamento"); // NOVO
   const btnLimpar = document.getElementById("btn-limpar");
 
   let timeoutId;
@@ -485,6 +488,7 @@ function ConfigurarEventListeners() {
   if (projetoSelect) projetoSelect.addEventListener("change", debouncedCarregarDados);
   if (anoSelect) anoSelect.addEventListener("change", function() {atualizarHeaderAno(this.value); debouncedCarregarDados();});
   if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados);
+  if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.addEventListener("change", debouncedCarregarDados); // NOVO
 
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
@@ -492,6 +496,7 @@ function ConfigurarEventListeners() {
       if (projetoSelect) projetoSelect.value = "";
       if (anoSelect) anoSelect.value = new Date().getFullYear();
       if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
+      if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.checked = false; // NOVO
 
       atualizarHeaderAno(anoSelect.value);
       CarregarDadosAnuais();

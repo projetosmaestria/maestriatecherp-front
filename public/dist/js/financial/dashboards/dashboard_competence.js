@@ -95,6 +95,7 @@ function CarregarDadosDashboard() {
   const mes = document.getElementById("mes").value;
   const ano = document.getElementById("ano").value;
   const todosPlanos = document.getElementById("todos_planos").checked;
+  const competenciaPagamento = document.getElementById("competencia_pagamento").checked; // NOVO PARÂMETRO
 
   //console.log('Carregando dados com filtros:', { filial, projeto, mes, ano });
 
@@ -108,7 +109,8 @@ function CarregarDadosDashboard() {
     projeto,
     mes,
     ano,
-    todos_planos: todosPlanos ? "S" : "N" // NOVO PARÂMETRO
+    todos_planos: todosPlanos ? "S" : "N",
+    competencia_pagamento: competenciaPagamento ? "S" : "N" // NOVO PARÂMETRO
   })
     .then((response) => {
       //console.log(`Resposta recebida para requisição #${requestId}:`, response);
@@ -365,6 +367,7 @@ function ConfigurarEventListeners() {
   const mesSelect = document.getElementById("mes");
   const anoSelect = document.getElementById("ano");
   const todosPlanosCheckbox = document.getElementById("todos_planos");
+  const competenciaPagamentoCheckbox = document.getElementById("competencia_pagamento"); // NOVO
   const btnLimpar = document.getElementById("btn-limpar");
 
   let timeoutId;
@@ -380,6 +383,7 @@ function ConfigurarEventListeners() {
   if (mesSelect) mesSelect.addEventListener("change", debouncedCarregarDados);
   if (anoSelect) anoSelect.addEventListener("change", debouncedCarregarDados);
   if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados);
+  if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.addEventListener("change", debouncedCarregarDados); // NOVO
   
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
@@ -388,6 +392,7 @@ function ConfigurarEventListeners() {
       if (mesSelect) mesSelect.value = new Date().getMonth() + 1;
       if (anoSelect) anoSelect.value = new Date().getFullYear();
       if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
+      if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.checked = false; // NOVO
 
       CarregarDadosDashboard();
     });

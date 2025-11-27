@@ -327,6 +327,23 @@
         background-color: #f8f9fa;
     }
 
+    /* Estilos para checkbox normal */
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        color: #495057;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        margin-right: 8px;
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
     /* ========== MELHORIAS PARA MOBILE ========== */
     .mobile-scroll-indicator {
         display: none;
@@ -584,13 +601,10 @@
                                 </select>
                             </div>
                             <div class="checkbox-container">
-                                <div class="switch-container">
-                                    <label class="switch">
-                                        <input type="checkbox" id="todos_planos">
-                                        <span class="slider"></span>
-                                    </label>
-                                    <span class="switch-label">Trazer todos os Planos Financeiros Ativos</span>
-                                </div>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="todos_planos">
+                                    Trazer todos os Planos Financeiros Ativos
+                                </label>
                             </div>
                         </div>
                         <div class="col">
@@ -599,6 +613,13 @@
                                 <select class="form-control" id="projeto" name="projetos">
                                     <option value="">Todos os Projetos</option>
                                 </select>
+                            </div>
+                            <!-- NOVO CHECKBOX ADICIONADO AQUI -->
+                            <div class="checkbox-container">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="competencia_pagamento">
+                                    Considerar competência em Data de Pagamento
+                                </label>
                             </div>
                         </div>
                         <div class="col">
