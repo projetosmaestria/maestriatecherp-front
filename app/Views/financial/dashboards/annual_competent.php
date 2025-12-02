@@ -13,7 +13,6 @@
         --purple-color: #9b59b6;
     }
 
-    /* Filtros */
     .filter-bar {
         background-color: white;
         border-radius: 10px;
@@ -40,7 +39,6 @@
         border-radius: 10px 10px 0 0 !important;
     }
 
-    /* Tabela de Contas - Estilo Minimalista */
     .contas-card {
         background-color: white;
         border-radius: 10px;
@@ -230,7 +228,6 @@
         display: none !important;
     }
 
-    /* Estilos para hierarquia */
     .nivel-1 {
         padding-left: 0px;
     }
@@ -251,7 +248,6 @@
         padding-left: 80px;
     }
 
-    /* Fontes em negrito apenas para totalizadores */
     .conta-totalizadora {
         font-weight: 600 !important;
     }
@@ -316,7 +312,6 @@
         display: none;
     }
 
-    /* Estilos para os meses na tabela */
     .mes-header {
         min-width: 90px;
         text-align: right;
@@ -327,7 +322,6 @@
         background-color: #f8f9fa;
     }
 
-    /* Estilos para checkbox normal */
     .checkbox-label {
         display: flex;
         align-items: center;
@@ -344,7 +338,6 @@
         cursor: pointer;
     }
 
-    /* ========== MELHORIAS PARA MOBILE ========== */
     .mobile-scroll-indicator {
         display: none;
         position: sticky;
@@ -377,14 +370,12 @@
         }
     }
 
-    /* Estilo para a coluna de Total Anual */
     .mes-header:last-child {
         background-color: #e9ecef !important;
         border-left: 2px solid #dee2e6;
         font-weight: 600;
     }
 
-    /* Destaque para a coluna de total anual */
     .valor-mes:last-child {
         font-weight: 500;
         border-left: 1px solid #dee2e6;
@@ -511,7 +502,6 @@
         }
     }
 
-    /* Estilo para o texto clicável */
     .conta-texto {
         flex-grow: 1;
         font-size: 0.85rem;
@@ -551,7 +541,6 @@
         color: var(--primary-color);
     }
 
-    /* Destaque para totais */
     .total-row {
         background-color: #f8f9fa !important;
         font-weight: 600;

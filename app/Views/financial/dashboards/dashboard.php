@@ -386,7 +386,6 @@
         font-weight: 600;
     }
 
-    /* Mantém as cores originais */
     .valor-receber {
         color: var(--secondary-color);
     }
@@ -400,7 +399,6 @@
         color: var(--danger-color);
     }
 
-    /* Ajuste para o thead sticky */
     .table-container thead th {
         position: sticky;
         top: 0;
@@ -624,7 +622,7 @@
                             <div>
                                 <div class="card-title">RECEBIDO NO PERÍODO</div>
                                 <div class="card-value">R$ 0,00</div>
-                                <!-- Novo campo: A Receber -->
+                                <!-- A Receber -->
                                 <div class="card-subvalue mt-2">
                                     <small>A Receber: <span class="a-receber-value">R$ 0,00</span></small>
                                 </div>
@@ -649,7 +647,7 @@
                             <div>
                                 <div class="card-title">PAGO NO PERÍODO</div>
                                 <div class="card-value">R$ 0,00</div>
-                                <!-- Novo campo: A Pagar -->
+                                <!-- A Pagar -->
                                 <div class="card-subvalue mt-2">
                                     <small>A Pagar: <span class="a-pagar-value">R$ 0,00</span></small>
                                 </div>
@@ -674,7 +672,7 @@
                             <div>
                                 <div class="card-title">SALDO FINAL</div>
                                 <div class="card-value">R$ 0,00</div>
-                                <!-- Novo campo: Previsão de Saldo -->
+                                <!-- Previsão de Saldo -->
                                 <div class="card-subvalue mt-2">
                                     <small>Previsão de Saldo: <span class="previsao-saldo-value">R$ 0,00</span></small>
                                 </div>

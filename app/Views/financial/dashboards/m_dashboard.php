@@ -51,7 +51,6 @@
             font-weight: 600;
         }
 
-        /* Ajuste para telas menores */
         @media (max-width: 768px) {
             .card-subvalue small {
                 font-size: 0.55rem;
@@ -494,7 +493,7 @@
                                     <div class="card-title">RECEBIDO NO PERÍODO</div>
                                     <div class="card-value">R$ 0,00</div>
                                     <div class="card-text">00/00 a 00/00</div>
-                                    <!-- Novo campo: A Receber -->
+                                    <!-- A Receber -->
                                     <div class="card-subvalue mt-1">
                                         <small>A Receber: <span class="a-receber-value">R$ 0,00</span></small>
                                     </div>
@@ -519,7 +518,7 @@
                                     <div class="card-title">PAGO NO PERÍODO</div>
                                     <div class="card-value">R$ 0,00</div>
                                     <div class="card-text">00/00 a 00/00</div>
-                                    <!-- Novo campo: A Pagar -->
+                                    <!-- A Pagar -->
                                     <div class="card-subvalue mt-1">
                                         <small>A Pagar: <span class="a-pagar-value">R$ 0,00</span></small>
                                     </div>
@@ -544,7 +543,7 @@
                                     <div class="card-title">SALDO FINAL</div>
                                     <div class="card-value">R$ 0,00</div>
                                     <div class="card-text">Resultado no período</div>
-                                    <!-- Novo campo: Previsão de Saldo -->
+                                    <!-- Previsão de Saldo -->
                                     <div class="card-subvalue mt-1">
                                         <small>Previsão: <span class="previsao-saldo-value">R$ 0,00</span></small>
                                     </div>

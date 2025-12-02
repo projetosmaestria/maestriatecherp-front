@@ -441,14 +441,12 @@
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
                                 </div>
-                                <span class="tooltip-custom">Digite seu usuário</span>
                             </div>
                             <div class="form-group">
                                 <input type="password" name="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
                                 </div>
-                                <span class="tooltip-custom">Digite sua senha</span>
                             </div>
                             <label class="checkbox checkbox-inline checkbox-primary">
                                 <input type="checkbox" id="remember" name="remember" class="form-check-input" <?php if (old('remember')) : ?> checked <?php endif ?>>

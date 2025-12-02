@@ -13,7 +13,6 @@
         --purple-color: #9b59b6;
     }
 
-    /* Filtros */
     .filter-bar {
         background-color: white;
         border-radius: 10px;
@@ -32,7 +31,6 @@
         font-size: 13px;
     }
 
-    /* Cards */
     .card {
         border-radius: 10px;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -119,7 +117,6 @@
         opacity: 0.8;
     }
 
-    /* Tabela de Contas - Estilo Minimalista */
     .contas-card {
         background-color: white;
         border-radius: 10px;
@@ -295,7 +292,6 @@
         }
     }
 
-    /* Garantir que o overlay fique acima de tudo */
     .loading-overlay {
         z-index: 99999;
     }
@@ -321,7 +317,6 @@
         display: table-row;
     }
 
-    /* Estilo para quando estão escondidas */
     .conta-operacional[style*="display: none"] {
         display: none !important;
     }
@@ -345,7 +340,6 @@
         padding-left: 60px;
     }
 
-    /* Destaque para valores positivos/negativos */
     .valor-positivo {
         color: var(--secondary-color);
         font-weight: bold;
@@ -356,7 +350,6 @@
         font-weight: bold;
     }
 
-    /* Indicador de sinal (C/D) */
     .sinal-conta {
         font-family: 'Courier New', monospace;
         font-weight: bold;
@@ -371,8 +364,6 @@
         color: var(--danger-color);
     }
 
-
-    /* Estilos para a tabela de planos financeiros */
     .conta-nome {
         display: flex;
         align-items: center;
@@ -418,7 +409,6 @@
         flex-shrink: 0;
     }
 
-    /* Garantir que as linhas operacionais tenham o mesmo estilo de exibição */
     .conta-operacional {
         display: table-row;
     }
@@ -427,12 +417,10 @@
         display: none !important;
     }
 
-    /* Estilo para quando estão escondidas */
     .hidden-row {
         display: none;
     }
 
-    /* ========== MELHORIAS PARA MOBILE ========== */
     .mobile-scroll-indicator {
         display: none;
         position: sticky;
@@ -494,13 +482,11 @@
         position: relative;
     }
 
-    /* Ajustes para a tabela em mobile */
     @media (max-width: 768px) {
         .mobile-scroll-indicator {
             display: block;
         }
 
-        /* Ajustar hierarquia para melhor visualização em mobile */
         .nivel-1 {
             padding-left: 10px;
         }
@@ -531,12 +517,10 @@
             font-size: 14px;
         }
 
-        /* Melhorar a visualização dos valores */
         .valor-conta {
             font-size: 0.9rem;
         }
 
-        /* Ajustar cabeçalho da tabela */
         .table-contas thead th {
             padding: 10px 12px;
             font-size: 0.9rem;
@@ -546,13 +530,11 @@
             padding: 10px 12px;
         }
 
-        /* Ajustar badges */
         .badge-tipo {
             font-size: 0.7rem;
             padding: 0.3em 0.5em;
         }
 
-        /* Melhorar os cards informativos */
         .card-value {
             font-size: 1.5rem;
         }
@@ -565,7 +547,6 @@
             font-size: 1.8rem;
         }
 
-        /* Ajustar barra de filtros */
         .filter-bar {
             padding: 12px;
         }
@@ -608,7 +589,6 @@
             font-size: 1.1rem;
         }
 
-        /* Ajustar grid dos cards */
         .row.mb-4 {
             margin-left: -5px;
             margin-right: -5px;
@@ -619,25 +599,22 @@
             padding-right: 5px;
         }
 
-        /* Ajustar breadcrumb */
         .breadcrumb {
             padding: 0.75rem 0.5rem;
             font-size: 0.9rem;
         }
 
-        /* Ajustar alerta */
+
         .alert {
             padding: 10px 15px;
             font-size: 0.85rem;
         }
 
-        /* Ajustar título */
         .content-header h1 {
             font-size: 1.4rem;
         }
     }
 
-    /* Indicador de scroll para a tabela */
     .scroll-hint {
         position: absolute;
         right: 10px;
@@ -661,7 +638,6 @@
         opacity: 1;
     }
 
-    /* Estilo para o header da tabela com ícone de informação */
     .info-tooltip {
         display: inline-flex;
         margin-left: 5px;
@@ -669,7 +645,6 @@
         color: #6c757d;
     }
 
-    /* Estado de carregamento para mobile */
     body.loading {
         overflow: hidden;
         position: fixed;
@@ -685,7 +660,6 @@
         font-size: 1.1rem;
     }
 
-    /* Melhorias de acessibilidade para mobile */
     @media (max-width: 768px) {
         .toggle-btn {
             min-width: 24px;
@@ -693,20 +667,17 @@
             line-height: 24px;
         }
 
-        /* Melhorar a área de toque para botões */
         .btn,
         .form-control,
         select {
             min-height: 44px;
         }
 
-        /* Ajustar inputs para evitar zoom no iOS */
         .form-control {
             font-size: 16px;
         }
     }
 
-    /* Estilo para o texto clicável */
     .conta-texto {
         flex-grow: 1;
     }
@@ -716,7 +687,6 @@
         text-decoration: underline;
     }
 
-    /* Melhorar a área de clique para mobile */
     @media (max-width: 768px) {
         .conta-texto {
             padding: 8px 0;
@@ -731,7 +701,6 @@
         }
     }
 
-    /* Efeito visual para quando o item é clicável */
     .conta-nome {
         display: flex;
         align-items: center;
@@ -746,7 +715,6 @@
         color: var(--primary-color);
     }
 
-    /* Estilo para inputs de data */
     .form-control[type="date"] {
         position: relative;
     }
@@ -767,7 +735,6 @@
     @media (max-width: 768px) {
         .form-control[type="date"] {
             font-size: 16px;
-            /* Evita zoom no iOS */
         }
     }
 </style>
@@ -961,14 +928,14 @@
         }
     }
 
-    // Adicionar efeito de scroll na tabela para mobile
+    // Adiciona efeito de scroll na tabela para mobile
     document.addEventListener('DOMContentLoaded', function() {
         const tableContainer = document.querySelector('.contas-body');
         const tableShadow = document.querySelector('.table-scroll-shadow');
 
         if (tableContainer && tableShadow) {
             tableContainer.addEventListener('scroll', function() {
-                // Ajustar a opacidade do shadow baseado na posição do scroll
+                // Ajusta a opacidade do shadow baseado na posição do scroll
                 const scrollPercentage = (tableContainer.scrollLeft / (tableContainer.scrollWidth - tableContainer.clientWidth)) * 100;
 
                 if (scrollPercentage > 5) {
@@ -977,7 +944,7 @@
                     tableShadow.style.opacity = '0';
                 }
 
-                // Esconder o indicador de scroll móvel se o usuário já estiver rolando
+                // Esconde o indicador de scroll móvel se o usuário já estiver rolando
                 const mobileIndicator = document.querySelector('.mobile-scroll-indicator');
                 if (scrollPercentage > 20 && mobileIndicator) {
                     mobileIndicator.style.opacity = '0.5';
@@ -986,7 +953,7 @@
                 }
             });
 
-            // Adicionar listener para detectar toque na tabela (mobile)
+            // Adiciona listener para detectar toque na tabela (mobile)
             let touchStartX = 0;
             tableContainer.addEventListener('touchstart', function(e) {
                 touchStartX = e.changedTouches[0].screenX;
@@ -1007,12 +974,12 @@
             }, false);
         }
 
-        // Verificar se é um dispositivo móvel
+        // Verifica se é um dispositivo móvel
         function isMobileDevice() {
             return (typeof window.orientation !== "undefined") || (navigator.userAgent.indexOf('IEMobile') !== -1);
         }
 
-        // Adicionar indicador de scroll para mobile
+        // Adiciona indicador de scroll para mobile
         if (isMobileDevice()) {
             const contasBody = document.querySelector('.contas-body');
             if (contasBody) {
@@ -1021,7 +988,7 @@
                 scrollIndicator.innerHTML = '<span>Arraste para o lado para ver mais informações</span> <i class="fas fa-arrow-right"></i>';
                 contasBody.appendChild(scrollIndicator);
 
-                // Esconder o indicador após alguns segundos
+                // Esconde o indicador após alguns segundos
                 setTimeout(() => {
                     scrollIndicator.style.opacity = '0';
                     setTimeout(() => {
