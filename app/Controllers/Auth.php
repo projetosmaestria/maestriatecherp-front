@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use CodeIgniter\HTTP\Exceptions\HTTPException;
+
 class Auth extends BaseController
 {
     protected $curl;
@@ -27,11 +29,9 @@ class Auth extends BaseController
                 ],
             ],
             'password' => [
-                //'rules' => 'required|min_length[8]',
                 'rules' => 'required',
                 'errors' => [
                     'required' => 'Senha obrigatória.',
-                    //'min_length' => 'A quantidade mínima de dígitos é 8.',
                 ],
             ],
         ]);
@@ -39,43 +39,73 @@ class Auth extends BaseController
         if (!$validation) {
             return redirect()->to('/auth')->with('validation', $this->validator);
         } else {
-            $client = $this->curl;
+            try {
+                $client = $this->curl;
 
-            $response = $client->request('POST', 'auth', [
-                'json' => [
-                    'usuario' => trim($this->request->getPost('login')),
-                    'senha' => $this->request->getPost('password'),
-                    'modo' => $this->request->getPost('modo')
-                ]
-            ]);
-            $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
-            $body = $response->getBody();
-            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-                $body = json_decode($body);
-            }
+                $response = $client->request('POST', 'auth', [
+                    'json' => [
+                        'usuario' => trim($this->request->getPost('login')),
+                        'senha' => $this->request->getPost('password'),
+                        'modo' => $this->request->getPost('modo')
+                    ],
+                    'timeout' => 10, // Timeout de 10 segundos
+                    'connect_timeout' => 5, // Timeout de conexão de 5 segundos
+                ]);
 
-            if ($body->auth == false) {
-                session()->setFlashdata('error', $body->mensagem);
+                $code = $response->getStatusCode();
+                $reason = $response->getReason();
+                $body = $response->getBody();
+
+                if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
+                    $body = json_decode($body);
+                }
+
+                if ($body->auth == false) {
+                    session()->setFlashdata('error', $body->mensagem);
+                    return redirect()->to('/auth')->withInput();
+                }
+
+                $session_user = [
+                    'logged_in' => true,
+                    'user_data' => [
+                        'id' => $body->usuario->codigo,
+                        'nome' => $body->usuario->nome,
+                        'tipo' => $body->usuario->tipo,
+                        'cpf' => $body->usuario->cpf,
+                        'permissoes' => [],
+                    ]
+                ];
+
+                session()->set($session_user);
+                session()->set('token', $body->token);
+                session()->set('mobile', $this->request->getPost('mobile'));
+
+                return redirect()->to('/modulos');
+
+            } catch (HTTPException $e) {
+                // Log do erro para depuração
+                log_message('error', 'Erro de conexão com API: ' . $e->getMessage());
+
+                // Tratamento específico para erros de conexão
+                if (strpos($e->getMessage(), 'Failed to connect') !== false ||
+                    strpos($e->getMessage(), 'Connection refused') !== false ||
+                    strpos($e->getMessage(), 'timed out') !== false) {
+
+                    session()->setFlashdata('error', 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.');
+                    return redirect()->to('/auth')->withInput();
+                }
+
+                // Para outros erros HTTP
+                session()->setFlashdata('error', 'Ocorreu um erro no sistema. Por favor, tente novamente ou entre em contato com o suporte.');
+                return redirect()->to('/auth')->withInput();
+
+            } catch (\Exception $e) {
+                // Captura qualquer outra exceção
+                log_message('error', 'Erro inesperado no login: ' . $e->getMessage());
+
+                session()->setFlashdata('error', 'Ocorreu um erro inesperado. Por favor, entre em contato com o suporte técnico.');
                 return redirect()->to('/auth')->withInput();
             }
-            //exit("<pre>".print_r($body,true)."</pre>");
-            $session_user = [
-                'logged_in' => true,
-                'user_data' => [
-                    'id' => $body->usuario->codigo,
-                    'nome' => $body->usuario->nome,
-                    'tipo' => $body->usuario->tipo,
-                    'cpf' => $body->usuario->cpf,
-                    'permissoes' => [],
-                ]
-            ];
-
-            session()->set($session_user);
-            session()->set('token', $body->token);
-            session()->set('mobile', $this->request->getPost('mobile'));
-
-            return redirect()->to('/modulos');
         }
     }
 
