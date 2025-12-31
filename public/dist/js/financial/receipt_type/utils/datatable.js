@@ -63,8 +63,8 @@ function get_params_modal() {
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
-                              obj.push(value.nome);
                               obj.push(value.filial);
+                              obj.push(value.nome);
                               obj.push(value.tipo_juros);
                               obj.push(value.juros);
                               obj.push(value.multa);
@@ -174,8 +174,8 @@ function get_params_list() {
                         $.each(response.data, function (index, value) {
                               let obj = [];
                               obj.push(value.codigo);
-                              obj.push(value.filial);
                               obj.push(value.codigo);
+                              obj.push(value.filial);
                               obj.push(value.nome);
                               obj.push(value.tipo_juros);
                               obj.push(value.juros);
@@ -212,8 +212,8 @@ function get_html_list() {
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
-                        '<th>Filial</th>'+
                         '<th>Cód.</th>'+
+                        '<th>Filial</th>'+
                         '<th>Descrição</th>'+
                         '<th>Tipo de Juros</th>'+
                         '<th>% de Juros Diário</th>'+
@@ -242,11 +242,15 @@ function get_html_modal() {
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód.</th>'+
+                        '<th>Filial</th>'+
                         '<th>Descrição</th>'+
-                        '<th>Prazo Médio</th>'+
-                        '<th>% de Acréscimo</th>'+
-                        '<th>% de Desconto</th>'+
-                        '<th>% de Desc. Máximo</th>'+
+                        '<th>Tipo de Juros</th>'+
+                        '<th>% de Juros Diário</th>'+
+                        '<th>% de Multa</th>'+
+                        '<th>Dinheiro</th>'+
+                        '<th>Cobrança</th>'+
+                        '<th>Conta</th>'+
+                        '<th>Ativo?</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+
@@ -273,8 +277,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false) {
-
+function datatable(is_modal = false, tableId = "#datatable") {
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
             var params = get_params_list();
@@ -284,7 +287,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable").DataTable(params);
+      return $(tableId).DataTable(params);
 };
 
 export { datatable_html, datatable };

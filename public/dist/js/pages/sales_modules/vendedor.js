@@ -37,7 +37,7 @@ function GetVendedorId() {
             $('#vendedor_p').text('Vendedor não encontrado');
         }
     }).catch(error => {
-        console.error("Erro ao buscar vendedor:", error);
+        // console.error("Erro ao buscar vendedor:", error);
         $('#vendedor_spin').hide();
     });
 }

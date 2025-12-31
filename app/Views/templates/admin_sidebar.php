@@ -393,6 +393,7 @@
 			<!-- Financeiro -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Payment_form",
@@ -410,6 +411,18 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
+							<i class="fas fa-download nav-icon"></i>
+							<p>Recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
+							<i class="fas fa-upload nav-icon"></i>
+							<p>Pagamentos</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('financial/costs_center') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Costs_center") ? 'active' : '' ?>">
 							<i class="fas fa-piggy-bank nav-icon"></i>

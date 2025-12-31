@@ -20,10 +20,6 @@ function get_params_modal() {
                   { "responsivePriority": 4, "targets": 3 },
                   { "responsivePriority": 5, "targets": 4 },
                   { "responsivePriority": 6, "targets": 5 },
-                  { "responsivePriority": 7, "targets": 6 },
-                  { "responsivePriority": 8, "targets": 7 },
-                  { "responsivePriority": 9, "targets": 8 },
-                  { "responsivePriority": 10, "targets": 9 },
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -40,14 +36,6 @@ function get_params_modal() {
                   if(data.order[0].column == 4)
                         column_to_order = "codigo_cli_for";
                   if(data.order[0].column == 5)
-                        column_to_order = "total_produtos";
-                  if(data.order[0].column == 6)
-                        column_to_order = "total_servicos";
-                  if(data.order[0].column == 7)
-                        column_to_order = "desc_prod";
-                  if(data.order[0].column == 8)
-                        column_to_order = "desc_serv";
-                  if(data.order[0].column == 9)
                         column_to_order = "total_nf";
 
                   var params_get = { 
@@ -63,8 +51,9 @@ function get_params_modal() {
                         
                         $.each(response.data, function (index, value) {
                               let obj = [];
+                              obj.push(value.codigo);
                               obj.push(value.filial);
-                              obj.push(value.serie);
+                              obj.push(value.serie.nome);
                               obj.push(value.numero_nf);
                               obj.push((moment(value.dt_saida_entrada).isValid()) ? moment(value.dt_saida_entrada).format('DD/MM/YYYY') : "");
                               let nomeCliFor = '';
@@ -76,10 +65,6 @@ function get_params_modal() {
                                   nomeCliFor = value.codigo_cli_for;
                               }
                               obj.push(nomeCliFor);
-                              obj.push('R$ ' + value.total_produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                              obj.push('R$ ' + value.total_servicos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                              obj.push(value.desc_prod);
-                              obj.push(value.desc_serv);
                               obj.push('R$ ' + value.total_nf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
                               objs.push(obj);
                         });
@@ -334,15 +319,12 @@ function get_html_modal() {
               '<table id="datatable-faturamentos" class="table table-striped" style="cursor:pointer">'+
                 '<thead>'+
                   '<tr>'+
-                        '<th>Emp.</th>'+
+                        '<th>Código</th>'+
+                        '<th>Filial</th>'+
                         '<th>Série</th>'+
                         '<th>Faturamento</th>'+
                         '<th>Entr./Saída</th>'+
                         '<th>Cliente/Fornecedor</th>'+
-                        '<th>Produtos</th>'+
-                        '<th>Serviços</th>'+
-                        '<th>Desc. de Prod.</th>'+
-                        '<th>Desc. de Serv.</th>'+
                         '<th>Total</th>'+
                   '</tr>'+
                 '</thead>'+
@@ -370,7 +352,7 @@ function datatable_html_faturamentos(is_modal = false) {
 }
 
 
-function datatable_faturamentos(is_modal = false) {
+function datatable_faturamentos(is_modal = false, tableId = "#datatable-faturamentos") {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -381,7 +363,7 @@ function datatable_faturamentos(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-faturamentos").DataTable(params);
+      return $(tableId).DataTable(params);
 };
 
 

@@ -56,7 +56,7 @@ function get_params_modal() {
                         value.codigo || '',
                         value.cod_contabil || '',
                         value.nome || '',
-                        value.tipo_conta || '',
+                        (value.tipo_conta == "R") ? "Receita" : "Despesa",
                         (value.ativo == "S") ? "Sim" : "Não",
                         (moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : ""
                     ]);
@@ -255,7 +255,7 @@ function datatable_html(is_modal = false) {
 }
 
 
-function datatable(is_modal = false) {
+function datatable(is_modal = false, tableId = "#datatable-plano_financeiro") {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -266,7 +266,7 @@ function datatable(is_modal = false) {
             var params = get_params_modal();
       }
 
-      return $("#datatable-plano_financeiro").DataTable(params);
+      return $(tableId).DataTable(params);
 };
 
 export { datatable_html, datatable };
