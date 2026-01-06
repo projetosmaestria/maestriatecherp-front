@@ -63,7 +63,7 @@ function get_params_modal(id) {
                               obj.push((value.para_consumo == "S") ? "Sim" : "Não");
                               obj.push((value.contrib == "S") ? "Sim" : "Não");
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
-                              obj.push('<button type="button" class="btn btn-warning btn-edit-forn" data-id="'+value.codigo+'" title="Alterar Fornecedor"><i class="fas fa-edit"></i></button>');
+                              obj.push('<button type="button" class="btn btn-warning btn-edit-fornecedor" data-id="'+value.codigo+'" title="Alterar Fornecedor"><i class="fas fa-edit"></i></button>');
                               objs.push(obj);
                         });
                         var json_data = {

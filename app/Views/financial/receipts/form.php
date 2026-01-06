@@ -705,8 +705,6 @@
     function loadSerieForEdit(filialId, serieId) {
         if (!filialId || !serieId) return;
         
-        // Simule uma requisição para buscar séries da filial
-        // Você precisa implementar a chamada API real aqui
         fetch('/api/serie?filial=' + filialId)
             .then(response => response.json())
             .then(data => {
@@ -1170,7 +1168,7 @@
     </div>
 </div>
 
-<!-- Forma de pagamento -->
+<!-- Tipo de Recebimento -->
 <div class="modal fade" id="modal-tipo_recebimento" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">

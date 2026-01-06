@@ -31,12 +31,80 @@ async function GetEmpresaId(){
             if(!$('#indicador_presenca').val() || !$('#cliente_id').val()){
                 $('#indicador_presenca').val(response.indicador_presenca)
             }
+            
+            // Carregar séries da empresa
+            GetSerie();
         }else{
             $('#filial_id').val('')
             $('#filial').text('')
             $('#empresa_p').text('Empresa não encontrada')
         }
     })
+}
+
+
+function GetEmpresaIdData(response) {
+  $("#filial_spin").hide();
+
+  if (response != null) {
+    $("#filial_id").val(response.codigo);
+    $("#filial").text(response.codigo + " / " + response.razao_social);
+    $("#empresa_p").text("");
+
+    // Carregar séries da empresa
+    GetSerie();
+    
+    // Ocultar/mostrar campos conforme parâmetros
+    $(".parametro_campo").hide();
+    if (response.parametro_campos) {
+      response.parametro_campos.map((r) => {
+        if (r.ativo == "S") {
+          $("#campo_" + r.campo).show();
+        }
+      });
+    }
+  } else {
+    $("#filial_id").val("");
+    $("#filial").text("");
+    $("#empresa_p").text("Empresa não encontrada");
+  }
+}
+
+function GetSerie() {
+  if ($("#filial_id").val() != "") {
+    let params_get = {
+      filial: $("#filial_id").val(),
+    };
+
+    api_get("/serie/", params_get).then((response) => {
+      let html = '<option value="">Selecione...</option>';
+      
+      // Verifique se há dados
+      if (response && response.data && response.data.length > 0) {
+        response.data.forEach((item) => {
+          // Use item.codigo se existir, caso contrário use item.id
+          const valor = item.codigo || item.id;
+          const texto = item.nome || item.descricao || `Série ${valor}`;
+          html += `<option value='${valor}'>${texto}</option>`;
+        });
+      } else {
+        html = '<option value="">Nenhuma série encontrada</option>';
+      }
+      
+      $("#serie").html(html);
+      
+      // Se estiver em modo de edição, selecione a série correta
+      const serieSelecionada = $("#serie_selecionada").val();
+      if (serieSelecionada) {
+        $("#serie").val(serieSelecionada);
+      }
+    }).catch((error) => {
+      console.error("Erro ao carregar séries:", error);
+      $("#serie").html('<option value="">Erro ao carregar séries</option>');
+    });
+  } else {
+    $("#serie").html('<option value="">Selecione uma empresa primeiro</option>');
+  }
 }
 
 function Lista() {
@@ -82,6 +150,9 @@ function GetEmpresaMobile() {
         $( "#modal-empresa" ).modal( "hide" );
         
         SetEmpresaDecimal(lista[0].innerText)
+        
+        // Carregar séries da empresa selecionada
+        GetSerie();
     });
 }
 
@@ -102,4 +173,5 @@ async function SetEmpresaDecimal(id, decimais = null){
     $('#decimal_prod_qtde_vendas').val(decimais.decimal_prod_qtde_vendas)
 }
 
-export { GetEmpresaId, GetEmpresaMobile }
+// Exportar GetSerie para uso externo
+export { GetEmpresaId, GetEmpresaMobile, GetSerie }

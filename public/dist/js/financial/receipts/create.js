@@ -895,7 +895,7 @@ function salvarRecebimento(e) {
         plano_financeiro: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
         centro_custo: parseInt($('input[name="centro_custo_id"]').val()) || 0,
         parcela_id: null,
-        valor: valorTotal,
+        valor: valor,
         vencimento: $('input[name="vencimento"]').val(),
         valor_pago: 0,
         data_pagamento: null,

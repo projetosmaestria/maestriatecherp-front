@@ -927,7 +927,7 @@ $(function () {
     // Preencher plano financeiro
     if (response.plano_financeiro) {
       $("input[name=plano_financeiro_id]").val(response.plano_financeiro.codigo);
-      $("#plano_financeiro").text(response.plano_financeiro.codigo + " / " + (response.plano_financeiro.descricao || response.plano_financeiro.nome));
+      $("#plano_financeiro").text(response.plano_financeiro.codigo + " / " + (response.plano_financeiro.descricao || response.plano_financeiro.nome) + " / " + (response.plano_financeiro.cod_contabil));
     }
     
     // Preencher centro de custo

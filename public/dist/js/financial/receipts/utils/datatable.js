@@ -1,59 +1,226 @@
 import { api_get } from "../../../helpers/api/get.js";
 
+// Variável global para controle do modo
+let isMobileMode = false;
+let currentDataTable = null;
+
+// Função para detectar se é mobile
+function detectMobile() {
+    return window.innerWidth <= 768;
+}
+
 // Função auxiliar para formatar datas
 function formatarData(data) {
-  if (!data || data === '0000-00-00' || data === '' || data === null || data === '1899-12-30') {
-    return '';
-  }
-  
-  // Converte de YYYY-MM-DD para DD/MM/YYYY
-  const partes = data.split('-');
-  if (partes.length === 3) {
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
-  }
-  
-  return data;
+    if (!data || data === '0000-00-00' || data === '' || data === null || data === '1899-12-30') {
+        return '';
+    }
+    
+    const partes = data.split('-');
+    if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+    
+    return data;
 }
 
 // Função auxiliar para formatar valores monetários
 function formatarValor(valor) {
-  if (!valor && valor !== 0) return '';
-  // Converte para número e formata com 2 casas decimais
-  const num = parseFloat(valor);
-  if (isNaN(num)) return valor;
-  // Formata com R$ na frente
-  return 'R$ ' + num.toLocaleString('pt-BR', { 
-    minimumFractionDigits: 2, 
-    maximumFractionDigits: 2 
-  });
+    if (!valor && valor !== 0) return '';
+    const num = parseFloat(valor);
+    if (isNaN(num)) return valor;
+    return 'R$ ' + num.toLocaleString('pt-BR', { 
+        minimumFractionDigits: 2, 
+        maximumFractionDigits: 2 
+    });
 }
 
-// Função para determinar a situação com base nas datas
+// Função para determinar a situação
 function determinarSituacao(vencimento, dataPagamento) {
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0); // Remove horas para comparar apenas datas
-  
-  // Se tem data de pagamento válida, está PAGO
-  if (dataPagamento && dataPagamento !== '0000-00-00' && dataPagamento !== '' && 
-      dataPagamento !== null && dataPagamento !== '1899-12-30') {
-    return '<span class="badge badge-success">PAGO</span>';
-  }
-  
-  // Se não tem data de pagamento, verifica o vencimento
-  if (vencimento && vencimento !== '0000-00-00' && vencimento !== '') {
-    const dataVencimento = new Date(vencimento);
-    dataVencimento.setHours(0, 0, 0, 0);
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
     
-    // Compara as datas
-    if (dataVencimento < hoje) {
-      return '<span class="badge badge-danger">VENCIDO</span>';
-    } else {
-      return '<span class="badge badge-warning">À VENCER</span>';
+    if (dataPagamento && dataPagamento !== '0000-00-00' && dataPagamento !== '' && 
+        dataPagamento !== null && dataPagamento !== '1899-12-30') {
+        return { 
+            html: '<span class="badge badge-success">PAGO</span>',
+            text: 'PAGO',
+            class: 'success'
+        };
     }
-  }
-  
-  // Se não tem vencimento definido
-  return '<span class="badge badge-secondary">SEM VENCIMENTO</span>';
+    
+    if (vencimento && vencimento !== '0000-00-00' && vencimento !== '') {
+        const dataVencimento = new Date(vencimento);
+        dataVencimento.setHours(0, 0, 0, 0);
+        
+        if (dataVencimento < hoje) {
+            return { 
+                html: '<span class="badge badge-danger">VENCIDO</span>',
+                text: 'VENCIDO',
+                class: 'danger'
+            };
+        } else {
+            return { 
+                html: '<span class="badge badge-warning">À VENCER</span>',
+                text: 'À VENCER',
+                class: 'warning'
+            };
+        }
+    }
+    
+    return { 
+        html: '<span class="badge badge-secondary">SEM VENCIMENTO</span>',
+        text: 'SEM VENCIMENTO',
+        class: 'secondary'
+    };
+}
+
+// Função para criar cards
+function criarCardsRecebimentos(data) {
+    const container = document.getElementById('receipts-cards');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (!data || data.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-4">
+                <p class="text-muted">Nenhum registro encontrado</p>
+            </div>
+        `;
+        return;
+    }
+    
+    data.forEach(item => {
+        const situacao = determinarSituacao(item.vencimento, item.data_pagamento);
+        const clienteTexto = item.cliente ? `${item.cliente.codigo || ''} ${item.cliente.nome ? '/ ' + item.cliente.nome : ''}`.trim() : '-';
+        
+        const card = document.createElement('div');
+        card.className = 'receipt-card';
+        card.innerHTML = `
+            <div class="receipt-card-header">
+                <div>
+                    <strong>Código: ${item.codigo}</strong>
+                    <div class="text-muted" style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
+                </div>
+                <div>
+                    <span class="receipt-card-badge receipt-card-badge-${situacao.class}">
+                        ${situacao.text}
+                    </span>
+                </div>
+            </div>
+            <div class="receipt-card-body">
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Filial:</div>
+                    <div class="receipt-card-value">${item.filial || '-'}</div>
+                </div>
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Núm. Bloqueto:</div>
+                    <div class="receipt-card-value">${item.num_bloqueto || '-'}</div>
+                </div>
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Cliente:</div>
+                    <div class="receipt-card-value">${clienteTexto}</div>
+                </div>
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Valor:</div>
+                    <div class="receipt-card-value">${formatarValor(item.valor)}</div>
+                </div>
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Vencimento:</div>
+                    <div class="receipt-card-value">${formatarData(item.vencimento)}</div>
+                </div>
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Lançamento:</div>
+                    <div class="receipt-card-value">${formatarData(item.data_lancamento)}</div>
+                </div>
+                <div class="receipt-card-row">
+                    <div class="receipt-card-label">Pagamento:</div>
+                    <div class="receipt-card-value">${formatarData(item.data_pagamento)}</div>
+                </div>
+                <div class="receipt-card-actions">
+                    <a href="${base_url}/financial/receipts/edit/${item.codigo}" class="btn btn-sm btn-default">Editar</a>
+                    <a href="${base_url}/financial/receipt/baixar${item.codigo}" class="btn btn-sm btn-default">Baixar</a>
+                    <a href="${base_url}/financial/receipt/boleto${item.codigo}" class="btn btn-sm btn-default">Boleto</a>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// Função para carregar dados (usada tanto para tabela quanto para cards)
+async function carregarDados(params_get, isForCards = false) {
+    try {
+        const response = await api_get("/contas_receber/", params_get);
+        
+        if (isForCards) {
+            return response.data;
+        }
+        
+        return {
+            objs: response.data.map(value => {
+                const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
+                const clienteTexto = value.cliente ? `${value.cliente.codigo || ''} ${value.cliente.nome ? '/ ' + value.cliente.nome : ''}`.trim() : '-';
+                
+                return [
+                    value.codigo,
+                    value.codigo,
+                    value.filial,
+                    value.documento,
+                    value.num_bloqueto,
+                    situacao.html,
+                    clienteTexto,
+                    formatarValor(value.valor),
+                    formatarData(value.vencimento),
+                    formatarData(value.data_lancamento),
+                    formatarData(value.data_pagamento),
+                    `<div class="btn-group">
+                        <a href="${base_url}/financial/receipts/edit/${value.codigo}" class="btn btn-default">Editar</a>
+                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                            <span class="sr-only">Toggle Dropdown</span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a class="dropdown-item" href="${base_url}/financial/receipt/baixar${value.codigo}">Baixar</a>
+                            <a class="dropdown-item" href="${base_url}/financial/receipt/estornar${value.codigo}">Estornar</a>
+                            <a class="dropdown-item" href="${base_url}/financial/receipt/boleto${value.codigo}">Boleto</a>
+                        </div>
+                    </div>`
+                ];
+            }),
+            total: response.total
+        };
+    } catch (error) {
+        console.error('Erro ao carregar dados:', error);
+        return isForCards ? [] : { objs: [], total: 0 };
+    }
+}
+
+// Função auxiliar para obter parâmetros do filtro
+function obterParametrosFiltro() {
+    var situacao = $("#situacao").val();
+    var data_inicial = $("#data_inicial").val();
+    var data_final = $("#data_final").val();
+    var filtrar_pendentes = !situacao || situacao === "pendentes";
+
+    return {
+        offset: 0,
+        limit: 10,
+        ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }]),
+        texto: $("input[name=qtxt]").val(),
+        situacao: situacao,
+        data_inicial: data_inicial,
+        data_final: data_final,
+        filtrar_pendentes: filtrar_pendentes,
+        filtrar_vencimento_inicial: !!data_inicial,
+        filtrar_vencimento_final: !!data_final
+    };
+}
+
+// Função para recarregar cards
+async function recarregarCards() {
+    const params_get = obterParametrosFiltro();
+    const dados = await carregarDados(params_get, true);
+    criarCardsRecebimentos(dados);
 }
 
 function get_params_modal() {
@@ -121,8 +288,10 @@ function get_params_modal() {
           obj.push(value.filial);
           obj.push(value.documento);
           obj.push(value.num_bloqueto);
-          obj.push(value.situacao || determinarSituacao(value.vencimento, value.data_pagamento)); 
-          obj.push(`${value.cliente_codigo} / ${value.cliente_nome}`);
+          const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
+          obj.push(situacao.html);
+          const clienteTexto = value.cliente ? `${value.cliente.codigo || ''} ${value.cliente.nome ? '/ ' + value.cliente.nome : ''}`.trim() : '-';
+          obj.push(clienteTexto);
           obj.push(formatarValor(value.valor));
           obj.push(formatarData(value.vencimento));
           obj.push(formatarData(value.data_lancamento));
@@ -156,7 +325,7 @@ function get_params_list() {
     processing: true,
     serverSide: true,
     columnDefs: [
-      {responsivePriority: 1, targets: 0, checkboxes: { selectRow: true }, orderable: false,},
+      {responsivePriority: 1, targets: 0, checkboxes: { selectRow: true }, orderable: false},
       { responsivePriority: 2, targets: 1 },
       { responsivePriority: 3, targets: 2 },
       { responsivePriority: 4, targets: 3 },
@@ -214,9 +383,6 @@ function get_params_list() {
       var situacao = $("#situacao").val();
       var data_inicial = $("#data_inicial").val();
       var data_final = $("#data_final").val();
-      
-      // Aplicar filtro padrão (apenas pendentes) se não houver filtro de situação selecionado
-      // ou se estiver selecionado "pendentes"
       var filtrar_pendentes = !situacao || situacao === "pendentes";
 
       var params_get = {
@@ -229,68 +395,98 @@ function get_params_list() {
         situacao: situacao,
         data_inicial: data_inicial,
         data_final: data_final,
-        // Adicionar parâmetros específicos para cada filtro
         filtrar_pendentes: filtrar_pendentes,
-        filtrar_vencimento_inicial: data_inicial ? true : false,
-        filtrar_vencimento_final: data_final ? true : false
+        filtrar_vencimento_inicial: !!data_inicial,
+        filtrar_vencimento_final: !!data_final
       };
 
-      api_get("/contas_receber/", params_get).then((response) => {
-        const objs = [];
-        $.each(response.data, function (index, value) {
-          let obj = [];
-          obj.push(value.codigo);
-          obj.push(value.codigo);
-          obj.push(value.filial);
-          obj.push(value.documento);
-          obj.push(value.num_bloqueto);
-          obj.push(determinarSituacao(value.vencimento, value.data_pagamento));
-          obj.push(`${value.cliente.codigo} / ${value.cliente.nome}`);
-          obj.push(formatarValor(value.valor));
-          obj.push(formatarData(value.vencimento));
-          obj.push(formatarData(value.data_lancamento));
-          obj.push(formatarData(value.data_pagamento));
-          obj.push('<div class="btn-group">'+
-              '<a href="'+base_url+'/financial/receipts/edit/'+value.codigo+'" class="btn btn-default">Editar</a>'+
-              '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                '<span class="sr-only">Toggle Dropdown</span>'+
-              '</button>'+
-              '<div class="dropdown-menu" role="menu" style="">'+
-                '<a class="dropdown-item" href="'+base_url+'/financial/receipt/baixar'+value.codigo+'">Baixar</a>'+
-                '<a class="dropdown-item" href="'+base_url+'/financial/receipt/estornar'+value.codigo+'">Estornar</a>'+
-                '<a class="dropdown-item" href="'+base_url+'/financial/receipt/boleto'+value.codigo+'">Boleto</a>'+
-              '</div>'+
-            '</div>');
-          objs.push(obj);
-        });
-        var json_data = {
+      // Verificar se é mobile e carregar cards
+      if (detectMobile()) {
+        isMobileMode = true;
+        const dados = await carregarDados(params_get, true);
+        criarCardsRecebimentos(dados);
+        
+        // Retornar dados vazios para a tabela (ela será escondida pelo CSS)
+        callback({
           draw: data.draw,
-          recordsTotal: response.total,
-          recordsFiltered: response.total,
-          data: objs,
-        };
-        callback(json_data);
-      });
+          recordsTotal: dados.length,
+          recordsFiltered: dados.length,
+          data: []
+        });
+      } else {
+        isMobileMode = false;
+        const resultado = await carregarDados(params_get, false);
+        
+        callback({
+          draw: data.draw,
+          recordsTotal: resultado.total,
+          recordsFiltered: resultado.total,
+          data: resultado.objs
+        });
+      }
     },
-    initComplete: function() {
+    initComplete: function(settings, json) {
+      currentDataTable = this.api();
+      
       // Adicionar evento ao botão Buscar
       $('#btnBuscar').on('click', function() {
-        var table = $('#datatable').DataTable();
-        table.ajax.reload();
+        if (detectMobile()) {
+          // Recarregar cards para mobile
+          recarregarCards();
+        } else {
+          // Recarregar tabela para desktop
+          currentDataTable.ajax.reload();
+        }
       });
       
       // Adicionar evento ao botão Limpar
       $('#btnLimparBusca').on('click', function() {
-        // Limpar os campos do filtro
         $("input[name=qtxt]").val('');
         $("#data_inicial").val('');
         $("#data_final").val('');
         $("#situacao").val('pendentes');
         
-        // Recarregar a tabela com filtros limpos
-        var table = $('#datatable').DataTable();
-        table.ajax.reload();
+        if (detectMobile()) {
+          recarregarCards();
+        } else {
+          currentDataTable.ajax.reload();
+        }
       });
+      
+      // Detectar redimensionamento da tela
+      let resizeTimer;
+      $(window).on('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          const agoraMobile = detectMobile();
+          
+          if (agoraMobile && !isMobileMode) {
+            // Se mudou para mobile, carregar cards
+            isMobileMode = true;
+            recarregarCards();
+          } else if (!agoraMobile && isMobileMode) {
+            // Se mudou para desktop, recarregar tabela
+            isMobileMode = false;
+            currentDataTable.ajax.reload();
+          }
+        }, 250);
+      });
+      
+      // Verificar inicialmente se é mobile
+      if (detectMobile()) {
+        isMobileMode = true;
+        recarregarCards();
+      }
+    },
+    drawCallback: function(settings) {
+      // Se for mobile, garantir que a tabela esteja escondida
+      if (detectMobile()) {
+        $('#datatable').hide();
+        $('#receipts-cards').show();
+      } else {
+        $('#datatable').show();
+        $('#receipts-cards').hide();
+      }
     }
   };
   return params;
@@ -298,6 +494,9 @@ function get_params_list() {
 
 function get_html_list() {
   return (
+    '<div class="receipts-cards-container" id="receipts-cards">' +
+    '    <!-- Cards serão carregados aqui para dispositivos móveis -->' +
+    '</div>' +
     '<table id="datatable" class="table table-striped">' +
     "<thead>" +
     "<tr>" +
@@ -382,4 +581,4 @@ function datatable(is_modal = false) {
   return $("#datatable").DataTable(params);
 }
 
-export { datatable_html, datatable };
+export { datatable_html, datatable, recarregarCards };

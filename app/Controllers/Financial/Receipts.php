@@ -57,21 +57,37 @@ class Receipts extends BaseController
     }
 
     public function create() {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/financial/receipts/create.js';
+    $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+    
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/financial/receipts/m_create.js';
+        else
+            $this->scripts_m[] = '/dist/js/financial/receipts/create.js';
+
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['estados'] = get_uf();
+        if (session()->get('mobile')) {
+            return view('financial/receipts/m_form', $this->context);
+        }
         return view('financial/receipts/form', $this->context);
     }
 
     public function edit($id) {
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/financial/receipts/edit.js';
+        
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/financial/receipts/m_edit.js';
+        else
+            $this->scripts_m[] = '/dist/js/financial/receipts/edit.js';
+
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         $this->context['estados'] = get_uf();
+        if (session()->get('mobile')) {
+            return view('financial/receipts/m_form', $this->context);
+        }
         return view('financial/receipts/form', $this->context);
     }
 
