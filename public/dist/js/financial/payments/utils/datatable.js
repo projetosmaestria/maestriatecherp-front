@@ -34,11 +34,9 @@ function formatarValor(valor) {
     });
 }
 
-// Função para determinar a situação
+// Função alternativa mais simples para determinar situação
 function determinarSituacao(vencimento, dataPagamento) {
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    
+    // Se tem data de pagamento, está PAGO
     if (dataPagamento && dataPagamento !== '0000-00-00' && dataPagamento !== '' && 
         dataPagamento !== null && dataPagamento !== '1899-12-30') {
         return { 
@@ -48,30 +46,33 @@ function determinarSituacao(vencimento, dataPagamento) {
         };
     }
     
-    if (vencimento && vencimento !== '0000-00-00' && vencimento !== '') {
-        const dataVencimento = new Date(vencimento);
-        dataVencimento.setHours(0, 0, 0, 0);
-        
-        if (dataVencimento < hoje) {
-            return { 
-                html: '<span class="badge badge-danger">VENCIDO</span>',
-                text: 'VENCIDO',
-                class: 'danger'
-            };
-        } else {
-            return { 
-                html: '<span class="badge badge-warning">À VENCER</span>',
-                text: 'À VENCER',
-                class: 'warning'
-            };
-        }
+    // Se não tem vencimento, está SEM VENCIMENTO
+    if (!vencimento || vencimento === '0000-00-00' || vencimento === '') {
+        return { 
+            html: '<span class="badge badge-secondary">SEM VENCIMENTO</span>',
+            text: 'SEM VENCIMENTO',
+            class: 'secondary'
+        };
     }
     
-    return { 
-        html: '<span class="badge badge-secondary">SEM VENCIMENTO</span>',
-        text: 'SEM VENCIMENTO',
-        class: 'secondary'
-    };
+    // Obter data atual no formato YYYY-MM-DD
+    const hoje = new Date();
+    const hojeStr = hoje.toISOString().split('T')[0];
+    
+    // Comparar strings diretamente (YYYY-MM-DD)
+    if (vencimento < hojeStr) {
+        return { 
+            html: '<span class="badge badge-danger">VENCIDO</span>',
+            text: 'VENCIDO',
+            class: 'danger'
+        };
+    } else {
+        return { 
+            html: '<span class="badge badge-warning">À VENCER</span>',
+            text: 'À VENCER',
+            class: 'warning'
+        };
+    }
 }
 
 // Função para criar cards
@@ -111,7 +112,7 @@ function criarCardsRecebimentos(data) {
             <div class="payment-card-body">
                 <div class="payment-card-row">
                     <div class="payment-card-label">Filial:</div>
-                    <div class="payment-card-value">${item.filial || '-'}</div>
+                    <div class="payment-card-value">${item.filial.codigo} / ${item.filial.nome_reduz || '-'}</div>
                 </div>
                 <div class="payment-card-row">
                     <div class="payment-card-label">fornecedor:</div>
@@ -162,7 +163,7 @@ async function carregarDados(params_get, isForCards = false) {
                 return [
                     value.codigo,
                     value.codigo,
-                    value.filial,
+                    `${value.filial.codigo} / ${value.filial.nome_reduz || '-'}`, 
                     value.documento,
                     situacao.html,
                     fornecedorTexto,
@@ -280,7 +281,7 @@ function get_params_modal() {
         $.each(response.data, function (index, value) {
           let obj = [];
           obj.push(value.codigo);
-          obj.push(value.filial);
+          obj.push(`${value.filial.codigo} / ${value.filial.nome_reduz || '-'}`);
           obj.push(value.documento);
           const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
           obj.push(situacao.html);

@@ -394,6 +394,7 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Receipts",
+				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Payment_form",

@@ -542,7 +542,7 @@ function GetFaturamentoId() {
   let FaturamentoId = $("#faturamento_id").val();
   
   if (!FaturamentoId) {
-    console.log("Nenhum ID de Plano Financeiro definido");
+    console.log("Nenhum ID de Faturamento definido");
     return;
   }
   
@@ -553,6 +553,7 @@ function GetFaturamentoId() {
 
       if (response != null) {
         $("#faturamento").text(response.serie.nome + " / " + response.numero_nf);
+        $("#faturamento_id").text(response.codigo);
       } else {
         $("#faturamento_id").val("");
         $("#faturamento").text("");
@@ -953,7 +954,7 @@ $(function () {
       $("input[name=faturamento_id]").val(response.faturamento.codigo);
       $("#faturamento").text(response.faturamento.numero_nf || '');
     } else if (response.chave_mvto) {
-      $("input[name=faturamento_id]").val(response.chave_mvto);
+      $("input[name=faturamento_id]").val(response.chave_mvto.codigo);
     }
     
     // Preencher histórico
@@ -973,7 +974,6 @@ $(function () {
     const acrescimo = parseFloat($('input[name="acrescimo"]').val().replace(',', '.')) || 0;
     const juros = parseFloat($('input[name="juros"]').val().replace(',', '.')) || 0;
     const desconto = parseFloat($('input[name="desconto"]').val().replace(',', '.')) || 0;
-    const valorTotal = valor + acrescimo + juros - desconto;
     
     // Obter faturamento_id
     const faturamentoId = $('input[name="faturamento_id"]').val();
@@ -989,10 +989,9 @@ $(function () {
         plano_financeiro: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
         centro_custo: parseInt($('input[name="centro_custo_id"]').val()) || 0,
         parcela_id: null,
-        valor: valorTotal,
+        valor: valor,
         vencimento: $('input[name="vencimento"]').val(),
         valor_pago: 0,
-        data_pagamento: null,
         tipo_recebimento: parseInt($('input[name="tipo_recebimento_id"]').val()) || 0,
         competencia: competenciaFormatada,
         impres_duplic: "N",
@@ -1005,14 +1004,14 @@ $(function () {
         multa: 0,
         acrescimo: acrescimo,
         parcela: 1,
-        id_projeto: parseInt($('input[name="projeto_id"]').val()) || null,
-        id_atividade: parseInt($('input[name="atividade_id"]').val()) || null,
+        id_projeto: $('input[name="projeto_id"]').val() || null,
+        id_atividade: $('input[name="atividade_id"]').val() || null,
         agrup_destino: 0,
         num_bloqueto: numBloqueto || '',
         vendedor: $('input[name="vendedor_id"]').val() || '',
         serie: parseInt($('#serie').val()) || 0,
         historico: $('#historico').val() || null,
-        chave_mvto: faturamentoId || null,
+        chave_mvto: $('input[name="faturamento_id"]').val() || null,
         desconto_pontualidade: parseFloat($('input[name="desconto_pontualidade"]').val().replace(',', '.')) || 0,
         prazo_pontualidade: parseInt($('input[name="prazo_pontualidade"]').val()) || 0
     });
