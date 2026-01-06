@@ -9,8 +9,9 @@ import { datatable as dtCentroCusto } from "../../financial/costs_center/utils/d
 import { datatable as dtTipoReceb } from "../../financial/receipt_type/utils/datatable.js";
 import { datatable as dtPlanoFin } from "../../financial/financial_plan/utils/datatable.js";
 
-// Variável global para armazenar a série selecionada
+// Variáveis globais para armazenar a série selecionada e a série original
 let serieSelecionada = null;
+let serieOriginal = null; // Nova variável para armazenar a série original carregada
 
 async function GetEmpresaId() {
   let filial_id = $("#filial_id").val();
@@ -112,6 +113,25 @@ function loadSeriesWithSelected() {
     // Se não tiver filial mas tem série selecionada
     $("#serie").html(`<option value="${serieSelecionada.codigo}" selected>${serieSelecionada.nome}</option>`);
   }
+}
+
+// Função para obter o valor da série (considerando se foi alterada ou não)
+function getSerieValue() {
+  const serieSelect = $("#serie");
+  const valorAtual = serieSelect.val();
+  
+  // Se não houver valor selecionado (vazio) e houver série original, usar a original
+  if (!valorAtual && serieOriginal && serieOriginal.codigo) {
+    return serieOriginal.codigo;
+  }
+  
+  // Se houver valor selecionado e é diferente da série original, usar o novo valor
+  if (valorAtual && serieOriginal && valorAtual !== serieOriginal.codigo) {
+    return valorAtual;
+  }
+  
+  // Caso contrário, usar a série original (inclui quando é igual)
+  return serieOriginal ? serieOriginal.codigo : valorAtual;
 }
 
 function GetClienteId() {
@@ -260,7 +280,7 @@ function SalvarEditClie() {
     });
 }
 
-function SalvarNC() {
+function SalvarNF() {
   let subregioes = [];
   if ($("#subregiao_id").val() != "")
     subregioes.push({ subregiao_id: $("#subregiao_id").val() });
@@ -848,8 +868,15 @@ $(function () {
   api_get_id('/contas_pagar/', $("#id").val()).then(response => {
     console.log("Dados do recebimento: ", response);
     
+    // 1. Armazenar a série original (tanto em serieSelecionada quanto em serieOriginal)
     if (response.serie) {
       serieSelecionada = {
+        codigo: response.serie.codigo,
+        nome: response.serie.nome
+      };
+      
+      // Armazenar também na variável de série original
+      serieOriginal = {
         codigo: response.serie.codigo,
         nome: response.serie.nome
       };
@@ -947,45 +974,41 @@ $(function () {
     
     // Calcular valor total
     const valor = parseFloat($('input[name="valor"]').val().replace(',', '.')) || 0;
-    const acrescimo = parseFloat($('input[name="acrescimo"]').val().replace(',', '.')) || 0;
-    const juros = parseFloat($('input[name="juros"]').val().replace(',', '.')) || 0;
-    const desconto = parseFloat($('input[name="desconto"]').val().replace(',', '.')) || 0;
-    const valorTotal = valor + acrescimo + juros - desconto;
     
-    // Obter faturamento_id
-    const faturamentoId = $('input[name="faturamento_id"]').val();
+    // Obter o valor da série (usa a função que considera a série original)
+    const serieValor = getSerieValue();
     
     // Preparar dados para envio
     var body = JSON.stringify({
         filial: parseInt($('input[name="filial_id"]').val()) || 0,
         documento: $('input[name="documento"]').val() || '',
         fornecedor: parseInt($('input[name="fornecedor_id"]').val()) || 0,
-        plano_financeiro: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
-        centro_custo: parseInt($('input[name="centro_custo_id"]').val()) || 0,
+        centro_custo: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
+        depart: parseInt($('input[name="centro_custo_id"]').val()) || 0,
         parcela_id: null,
-        valor: valorTotal,
+        valor: valor,
         vencimento: $('input[name="vencimento"]').val(),
         valor_pago: 0,
-        data_pagamento: null,
-        tipo_recebimento: parseInt($('input[name="tipo_recebimento_id"]').val()) || 0,
+        tipo_pagamento: parseInt($('input[name="tipo_pagamento_id"]').val()) || 0,
         competencia: competenciaFormatada,
         impres_duplic: "N",
         impresso: "N",
         em_remessa: "N",
         parcial: "N",
-        data_lancamento: $('input[name="data_lancamento"]').val(),
         juros: 0,
-        multa: 0,
+        data_lancamento: $('input[name="data_lancamento"]').val(),
         parcela: 1,
-        id_projeto: parseInt($('input[name="projeto_id"]').val()) || null,
-        id_atividade: parseInt($('input[name="atividade_id"]').val()) || null,
+        id_projeto: parseInt($('input[name="projeto_id"]').val()) || 0,
+        id_atividade: parseInt($('input[name="atividade_id"]').val()) || 0,
         agrup_destino: 0,
-        vendedor: $('input[name="vendedor_id"]').val() || '',
-        serie: parseInt($('#serie').val()) || 0,
+        comprador: $('input[name="vendedor_id"]').val() || '',
+        serie: serieValor || '', // Usa o valor retornado pela função
         historico: $('#historico').val() || null,
-        desconto_pontualidade: parseFloat($('input[name="desconto_pontualidade"]').val().replace(',', '.')) || 0,
-        prazo_pontualidade: parseInt($('input[name="prazo_pontualidade"]').val()) || 0
+        chave_mvto: 0,
+        desconto: 0,
     });
+    
+    console.log("Enviando série:", serieValor); // Para debug
     
     // Mostrar loading
     const btnSalvar = $('.btnSave');
@@ -997,7 +1020,7 @@ $(function () {
     .then(response => {
       toastr["success"]("Recebimento #"+$("#id").val()+" editado.", "Sucesso");
       setTimeout(() => {
-        window.location.href = '/financial/receipts/';
+        window.location.href = '/financial/payments/';
       }, 1500);
     })
     .catch(error => {

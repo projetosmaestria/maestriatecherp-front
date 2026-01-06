@@ -6,11 +6,11 @@ import { GetFornecedorMobile } from "../../pages/sales_modules/fornecedor.js";
 import { GetEmpresaId, GetEmpresaMobile } from "../../pages/sales_modules/empresa.js";
 import { GetCentroCustoId, GetCentroCustoMobile } from "../../pages/sales_modules/centro_custo.js";
 import { GetPlanoFinanceiroId, GetPlanoFinanceiroMobile } from "../../pages/sales_modules/plano_financeiro.js";
-import { GetTipoRecebimentoId, GetTipoRecebimentoMobile } from "../../pages/sales_modules/tipo_recebimento.js";
+import { GetTipoPagamentoId, GetTipoPagamentoMobile } from "../../pages/sales_modules/tipo_pagamento.js";
 
-// Variável global para armazenar a série selecionada
+// Variáveis globais para armazenar a série selecionada e a série original
 let serieSelecionada = null;
-
+let serieOriginal = null; // Nova variável para armazenar a série original carregada
 
 function loadSeriesWithSelected() {
   if ($("#filial_id").val() != "") {
@@ -58,6 +58,25 @@ function loadSeriesWithSelected() {
     // Se não tiver filial mas tem série selecionada
     $("#serie").html(`<option value="${serieSelecionada.codigo}" selected>${serieSelecionada.nome}</option>`);
   }
+}
+
+// Função para obter o valor da série (considerando se foi alterada ou não)
+function getSerieValue() {
+  const serieSelect = $("#serie");
+  const valorAtual = serieSelect.val();
+  
+  // Se não houver valor selecionado (vazio) e houver série original, usar a original
+  if (!valorAtual && serieOriginal && serieOriginal.codigo) {
+    return serieOriginal.codigo;
+  }
+  
+  // Se houver valor selecionado e é diferente da série original, usar o novo valor
+  if (valorAtual && serieOriginal && valorAtual !== serieOriginal.codigo) {
+    return valorAtual;
+  }
+  
+  // Caso contrário, usar a série original (inclui quando é igual)
+  return serieOriginal ? serieOriginal.codigo : valorAtual;
 }
 
 function EdicaoFornecedor(fornecedorId) {
@@ -566,8 +585,15 @@ $(function () {
   api_get_id('/contas_pagar/', $("#id").val()).then(response => {
     console.log("Dados do pagamento: ", response);
     
+    // 1. Armazenar a série original (tanto em serieSelecionada quanto em serieOriginal)
     if (response.serie) {
       serieSelecionada = {
+        codigo: response.serie.codigo,
+        nome: response.serie.nome
+      };
+      
+      // Armazenar também na variável de série original
+      serieOriginal = {
         codigo: response.serie.codigo,
         nome: response.serie.nome
       };
@@ -575,8 +601,17 @@ $(function () {
     
     // 2. Preencher todos os outros campos
     $("input[name=codigo]").val(response.codigo);
-    $("input[name=vencimento]").val(response.vencimento);
-    $("input[name=data_lancamento]").val(response.data_lancamento);
+    
+    // Formatar datas corretamente
+    if (response.vencimento) {
+      const vencimento = response.vencimento.split('T')[0];
+      $("input[name=vencimento]").val(vencimento);
+    }
+    
+    if (response.data_lancamento) {
+      const dataLancamento = response.data_lancamento.split('T')[0];
+      $("input[name=data_lancamento]").val(dataLancamento);
+    }
     
     // Formatar e preencher competência
     if (response.competencia && response.competencia.length === 6) {
@@ -589,7 +624,7 @@ $(function () {
       $("input[name=filial_id]").val(response.filial.codigo);
       $("#filial").text(response.filial.codigo + " / " + response.filial.razao_social);
       
-      // 3. Carregar séries (já com a selecionada armazenada)
+      // 3. Carregar séries
       loadSeriesWithSelected();
     }
     
@@ -659,10 +694,13 @@ $(function () {
     
     // Calcular valor total
     const valor = parseFloat($('input[name="valor"]').val().replace(',', '.')) || 0;
+    
+    // Obter o valor da série
+    const serieValor = getSerieValue();
 
     // Preparar dados para envio
     var body = JSON.stringify({
-         filial: parseInt($('input[name="filial_id"]').val()) || 0,
+        filial: parseInt($('input[name="filial_id"]').val()) || 0,
         documento: $('input[name="documento"]').val() || '',
         fornecedor: parseInt($('input[name="fornecedor_id"]').val()) || 0,
         plano_financeiro: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
@@ -671,7 +709,6 @@ $(function () {
         valor: valor,
         vencimento: $('input[name="vencimento"]').val(),
         valor_pago: 0,
-        data_pagamento: null,
         tipo_pagamento: parseInt($('input[name="tipo_pagamento_id"]').val()) || 0,
         competencia: competenciaFormatada,
         impres_duplic: "N",
@@ -686,9 +723,9 @@ $(function () {
         vendedor: $('input[name="vendedor_id"]').val() || '',
         serie: serieValor || '',
         historico: $('#historico').val() || null,
-        chave_mvto: null,
-        desconto_pontualidade: parseFloat($('input[name="desconto_pontualidade"]').val().replace(',', '.')) || 0,
-        prazo_pontualidade: parseInt($('input[name="prazo_pontualidade"]').val()) || 0
+        chave_mvto: 0,
+        juros: 0,
+        desconto: 0
     });
     
     // Mostrar loading
@@ -706,6 +743,7 @@ $(function () {
     })
     .catch(error => {
       console.error("Erro ao editar Pagamento:", error);
+      console.error("Erro detalhado:", error.response?.data);
       
       let errorMessage = "Erro ao editar Pagamento";
       if (error.response && error.response.data) {
@@ -739,11 +777,11 @@ $(document).ready(function () {
         GetEmpresaMobile();
     });
 
-    $("#cliente_id").on("blur", () => {
-        GetClienteId();
+    $("#fornecedor_id").on("blur", () => {
+        GetFornecedorId(); // Ajuste: mudar de GetClienteId para GetFornecedorId se existir
     });
-    $("#cliente_btn").on("click", () => {
-        GetClienteMobile();
+    $("#fornecedor_btn").on("click", () => {
+        GetFornecedorMobile();
     });
 
     $("#novoForn_btn").on("click", () => {
@@ -755,8 +793,8 @@ $(document).ready(function () {
     });
 
     $(document).on("click", ".btn-edit-cliente", function () {
-      var clienteId = $(this).data("id");
-      EdicaoFornecedor(clienteId);
+      var fornecedorId = $(this).data("id");
+      EdicaoFornecedor(fornecedorId);
     });
 
     $("#vendedor_id").on("blur", () => {
@@ -772,10 +810,10 @@ $(document).ready(function () {
     }
 
     $("#tipo_pagamento_id").on("blur", () => {
-        GetTipoRecebimentoId();
+        GetTipoPagamentoId();
     });
     $("#tipo_pagamento_btn").on("click", () => {
-        GetTipoRecebimentoMobile();
+        GetTipoPagamentoMobile();
     });
 
     $("#centro_custo_id").on("blur", () => {
@@ -790,13 +828,6 @@ $(document).ready(function () {
     });
     $("#plano_financeiro_btn").on("click", () => {
         GetPlanoFinanceiroMobile();
-    });
-
-    $("#faturamento_id").on("blur", () => {
-        GetFaturamentoId();
-    });
-    $("#faturamento_btn").on("click", () => {
-        GetFaturamentoMobile();
     });
 
     $("#projeto_id").on("blur", () => {

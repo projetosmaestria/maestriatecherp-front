@@ -1065,8 +1065,8 @@
     </div>
 </div>
 
-<!-- Tipo de Recebimento -->
-<div class="modal fade" id="modal-tipo_recebimento" tabindex="-1" role="dialog" aria-labelledby="modal-empresa">
+<!-- Tipo de Pagamento -->
+<div class="modal fade" id="modal-tipo_pagamento" tabindex="-1" role="dialog" aria-labelledby="modal-empresa">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1077,10 +1077,10 @@
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <input type="text" id="m_busca-tipo_recebimento" class="form-control form-control-sm" placeholder="Buscar">
+                    <input type="text" id="m_busca-tipo_pagamento" class="form-control form-control-sm" placeholder="Buscar">
                 </div>
 
-                <ul class="list-group" id="lista-tipo_recebimento">
+                <ul class="list-group" id="lista-tipo_pagamento">
                     <li class="list-group-item">
                         <div class="spinner-border spinner-border-sm"></div>
                     </li>

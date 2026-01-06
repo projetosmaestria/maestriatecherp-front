@@ -858,8 +858,8 @@ function salvarPagamento(e) {
         filial: parseInt($('input[name="filial_id"]').val()) || 0,
         documento: $('input[name="documento"]').val() || '',
         fornecedor: parseInt($('input[name="fornecedor_id"]').val()) || 0,
-        plano_financeiro: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
-        centro_custo: parseInt($('input[name="centro_custo_id"]').val()) || 0,
+        centro_custo: parseInt($('input[name="plano_financeiro_id"]').val()) || 0,
+        depart: parseInt($('input[name="centro_custo_id"]').val()) || 0,
         parcela_id: null,
         valor: valor,
         vencimento: $('input[name="vencimento"]').val(),
@@ -871,17 +871,18 @@ function salvarPagamento(e) {
         impresso: "N",
         em_remessa: "N",
         parcial: "N",
+        juros: 0,
         data_lancamento: $('input[name="data_lancamento"]').val(),
         parcela: 1,
         id_projeto: parseInt($('input[name="projeto_id"]').val()) || 0,
         id_atividade: parseInt($('input[name="atividade_id"]').val()) || 0,
         agrup_destino: 0,
-        vendedor: $('input[name="vendedor_id"]').val() || '',
+        comprador: $('input[name="vendedor_id"]').val() || '',
         serie: serieValor || '',
         historico: $('#historico').val() || null,
-        chave_mvto: null,
-        desconto_pontualidade: parseFloat($('input[name="desconto_pontualidade"]').val().replace(',', '.')) || 0,
-        prazo_pontualidade: parseInt($('input[name="prazo_pontualidade"]').val()) || 0
+        chave_mvto: 0,
+        desconto: 0,
+        data_pagamento: '0000-00-00',
     };
 
       const projetoId = parseInt($('input[name="projeto_id"]').val()) || null;
@@ -915,8 +916,8 @@ function salvarPagamento(e) {
         isValid = false;
     }
     
-    if (!formData.vendedor || formData.vendedor === '') {
-        errorMessages.push("Vendedor é obrigatório!");
+    if (!formData.comprador || formData.comprador === '') {
+        errorMessages.push("Comprador é obrigatório!");
         if (isValid && $('#vendedor_btn').length) $('#vendedor_btn').focus();
         isValid = false;
     }
@@ -927,13 +928,13 @@ function salvarPagamento(e) {
         isValid = false;
     }
     
-    if (!formData.plano_financeiro || formData.plano_financeiro <= 0) {
+    if (!formData.centro_custo || formData.centro_custo <= 0) {
         errorMessages.push("Plano financeiro é obrigatório!");
         if (isValid && $('#plano_financeiro_btn').length) $('#plano_financeiro_btn').focus();
         isValid = false;
     }
     
-    if (!formData.centro_custo || formData.centro_custo <= 0) {
+    if (!formData.depart || formData.depart <= 0) {
         errorMessages.push("Centro de custo é obrigatório!");
         if (isValid && $('#centro_custo_btn').length) $('#centro_custo_btn').focus();
         isValid = false;
@@ -968,7 +969,7 @@ function salvarPagamento(e) {
     btnSalvar.html('<i class="fas fa-spinner fa-spin"></i> Salvando...').prop('disabled', true);
     
     // Realizar a requisição POST
-    api_post('/contas_receber', JSON.stringify(formData))
+    api_post('/contas_pagar', JSON.stringify(formData))
         .then((response) => {
             Swal.fire({
                 icon: 'success',
@@ -977,7 +978,7 @@ function salvarPagamento(e) {
                 showConfirmButton: false,
                 timer: 1500
             }).then(() => {
-              window.location.href = '/financial/receipts/';
+              window.location.href = '/financial/payments/';
             });
         })
         .catch((error) => {
