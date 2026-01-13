@@ -165,12 +165,12 @@ async function carregarDados(params_get, isForCards = false) {
                     value.codigo,
                     `${value.filial.codigo} / ${value.filial.nome_reduz || '-'}`, 
                     value.documento,
-                    situacao.html,
                     fornecedorTexto,
                     formatarValor(value.valor),
                     formatarData(value.vencimento),
                     formatarData(value.data_lancamento),
                     formatarData(value.data_pagamento),
+                    situacao.html,
                     `<div class="btn-group">
                         <a href="${base_url}/financial/payments/edit/${value.codigo}" class="btn btn-default">Editar</a>
                         <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
@@ -259,12 +259,12 @@ function get_params_modal() {
       if (data.order[0].column == 0) column_to_order = "codigo";
       if (data.order[0].column == 1) column_to_order = "filial";
       if (data.order[0].column == 2) column_to_order = "documento";
-      if (data.order[0].column == 3) column_to_order = "situacao";
       if (data.order[0].column == 4) column_to_order = "fornecedor";
       if (data.order[0].column == 5) column_to_order = "valor";
       if (data.order[0].column == 6) column_to_order = "vencimento";
       if (data.order[0].column == 7) column_to_order = "data_lancamento";
       if (data.order[0].column == 8) column_to_order = "data_pagamento";
+      if (data.order[0].column == 3) column_to_order = "situacao";
 
       var params_get = {
         offset: data.start,
@@ -283,14 +283,14 @@ function get_params_modal() {
           obj.push(value.codigo);
           obj.push(`${value.filial.codigo} / ${value.filial.nome_reduz || '-'}`);
           obj.push(value.documento);
-          const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
-          obj.push(situacao.html);
           const fornecedorTexto = value.fornecedor ? `${value.fornecedor.codigo || ''} ${value.fornecedor.nome_fantasia ? '/ ' + value.fornecedor.nome_fantasia : ''}`.trim() : '-';
           obj.push(fornecedorTexto);
           obj.push(formatarValor(value.valor));
           obj.push(formatarData(value.vencimento));
           obj.push(formatarData(value.data_lancamento));
           obj.push(formatarData(value.data_pagamento));
+          const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
+          obj.push(situacao.html);
           objs.push(obj);
         });
         var json_data = {
@@ -366,12 +366,12 @@ function get_params_list() {
       if (data.order[0].column == 1) column_to_order = "codigo";
       if (data.order[0].column == 2) column_to_order = "filial";
       if (data.order[0].column == 3) column_to_order = "documento";
-      if (data.order[0].column == 4) column_to_order = "situacao";
-      if (data.order[0].column == 5) column_to_order = "fornecedor";
-      if (data.order[0].column == 6) column_to_order = "valor";
-      if (data.order[0].column == 7) column_to_order = "vencimento";
-      if (data.order[0].column == 8) column_to_order = "data_lancamento";
-      if (data.order[0].column == 9) column_to_order = "data_pagamento";
+      if (data.order[0].column == 4) column_to_order = "fornecedor";
+      if (data.order[0].column == 5) column_to_order = "valor";
+      if (data.order[0].column == 6) column_to_order = "vencimento";
+      if (data.order[0].column == 7) column_to_order = "data_lancamento";
+      if (data.order[0].column == 8) column_to_order = "data_pagamento";
+      if (data.order[0].column == 9) column_to_order = "situacao";
 
       // Obter valores dos filtros
       var situacao = $("#situacao").val();
@@ -498,12 +498,12 @@ function get_html_list() {
     "<th>Cód.</th>" +
     "<th>Filial</th>" +
     "<th>Documento</th>" +
-    "<th>Situação</th>" +
     "<th>Fornecedor</th>" +
     "<th>Valor</th>" +
     "<th>Vencimento</th>" +
     "<th>Lançamento</th>" +
     "<th>Pagamento</th>" +
+    "<th>Situação</th>" +
     "<th>Ações</th>" +
     "</tr>" +
     "</thead>" +

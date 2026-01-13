@@ -366,6 +366,139 @@
                 transform: scale(1);
             }
         }
+
+        /* Estilos para o botão de mostrar/ocultar senha - MELHORADO */
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #8a9fb1;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 8px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: 10;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .password-toggle:hover {
+            color: #375265;
+            background-color: rgba(55, 82, 101, 0.08);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .password-toggle:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .password-toggle:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(117, 141, 166, 0.25);
+        }
+
+        .password-toggle i {
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform-origin: center;
+        }
+
+        .password-toggle:hover i {
+            transform: scale(1.1);
+        }
+
+        .password-input-wrapper {
+            position: relative;
+            width: 50%;
+        }
+
+        @media (max-width: 991px) {
+            .password-input-wrapper {
+                width: 100%;
+            }
+            
+            .password-toggle {
+                right: 10px;
+                font-size: 18px;
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .form-control.form-control-solid.h-auto.py-7.px-6.rounded-lg {
+            padding-right: 60px !important;
+        }
+
+        /* Animação suave para a troca do ícone */
+        @keyframes eyeBlink {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(0.8);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .password-toggle.eye-changing i {
+            animation: eyeBlink 0.4s ease;
+        }
+
+        /* Efeito de tooltip para o botão do olho */
+        .password-toggle::after {
+            content: "Mostrar senha";
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #758da6;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 10000;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+        }
+
+        .password-toggle::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid #758da6;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .password-toggle:hover::after,
+        .password-toggle:hover::before {
+            opacity: 1;
+            visibility: visible;
+        }
     </style>
 </head>
 
@@ -443,7 +576,12 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <input type="password" name="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
+                                <div class="password-input-wrapper">
+                                    <input type="password" name="password" id="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
+                                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Mostrar senha">
+                                        <i class="la la-eye"></i>
+                                    </button>
+                                </div>
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "password") : '' ?>
                                 </div>
@@ -545,11 +683,75 @@
                 if (document.getElementById('mobile')) document.getElementById('mobile').value = ''
             }
         }
+
+        // Função para mostrar/ocultar senha com animações
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleButton = document.getElementById('togglePassword');
+            const icon = toggleButton.querySelector('i');
+            
+            // Adiciona classe para animação
+            toggleButton.classList.add('eye-changing');
+            
+            // Altera o tipo do input com delay para sincronizar com animação
+            setTimeout(() => {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('la-eye');
+                    icon.classList.add('la-eye-slash');
+                    toggleButton.setAttribute('aria-label', 'Ocultar senha');
+                    toggleButton.style.color = '#375265';
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('la-eye-slash');
+                    icon.classList.add('la-eye');
+                    toggleButton.setAttribute('aria-label', 'Mostrar senha');
+                    toggleButton.style.color = '#8a9fb1';
+                }
+                
+                // Foca no input após alterar
+                passwordInput.focus();
+            }, 150);
+            
+            setTimeout(() => {
+                toggleButton.classList.remove('eye-changing');
+            }, 400);
+        }
+
+        // Adiciona funcionalidade de pressionar Enter para mostrar/ocultar senha
+        function handlePasswordKeydown(e) {
+            if (e.key === 'Enter' && e.target.id === 'password') {
+                e.preventDefault();
+                togglePasswordVisibility();
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            WindowSize()
-        })
+            WindowSize();
+            
+            // Adicionar evento ao botão de mostrar/ocultar senha
+            const toggleButton = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            
+            if (toggleButton) {
+                toggleButton.addEventListener('click', togglePasswordVisibility);
+            }
+            
+            if (passwordInput) {
+                // Adiciona evento de keydown para o input de senha
+                passwordInput.addEventListener('keydown', handlePasswordKeydown);
+                
+                // Adiciona evento para focar no input quando página carrega
+                setTimeout(() => {
+                    if (!passwordInput.value) {
+                        document.getElementById('login')?.focus();
+                    }
+                }, 500);
+            }
+        });
+
         window.addEventListener('resize', function(event) {
-            WindowSize()
+            WindowSize();
         }, true);
     </script>
 </body>

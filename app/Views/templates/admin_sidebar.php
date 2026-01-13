@@ -343,7 +343,7 @@
 				"\App\Controllers\Financial\Dashboard_competence",
 				"\App\Controllers\Financial\Annual_competent",
 				"\App\Controllers\Financial\Dashboard_cashier",
-				"\App\Controllers\Financial\Annual_cashier"
+				"\App\Controllers\Financial\Annual_cashier",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -395,6 +395,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
+				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Payment_form",
@@ -422,6 +423,12 @@
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
+							<i class="fas fa-link nav-icon"></i>
+							<p>Conciliações</p>
 						</a>
 					</li>
 					<li class="nav-item">

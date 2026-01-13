@@ -170,12 +170,12 @@ async function carregarDados(params_get, isForCards = false) {
                     filialTexto,
                     value.documento,
                     value.num_bloqueto,
-                    situacao.html,
                     clienteTexto,
                     formatarValor(value.valor),
                     formatarData(value.vencimento),
                     formatarData(value.data_lancamento),
                     formatarData(value.data_pagamento),
+                    situacao.html,
                     `<div class="btn-group">
                         <a href="${base_url}/financial/receipts/edit/${value.codigo}" class="btn btn-default">Editar</a>
                         <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
@@ -290,14 +290,14 @@ function get_params_modal() {
           obj.push(value.filial);
           obj.push(value.documento);
           obj.push(value.num_bloqueto);
-          const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
-          obj.push(situacao.html);
           const clienteTexto = value.cliente ? `${value.cliente.codigo || ''} ${value.cliente.nome ? '/ ' + value.cliente.nome : ''}`.trim() : '-';
           obj.push(clienteTexto);
           obj.push(formatarValor(value.valor));
           obj.push(formatarData(value.vencimento));
           obj.push(formatarData(value.data_lancamento));
           obj.push(formatarData(value.data_pagamento));
+          const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
+          obj.push(situacao.html);
           objs.push(obj);
         });
         var json_data = {
@@ -374,12 +374,12 @@ function get_params_list() {
       if (data.order[0].column == 2) column_to_order = "filial";
       if (data.order[0].column == 3) column_to_order = "documento";
       if (data.order[0].column == 4) column_to_order = "num_bloqueto";
-      if (data.order[0].column == 5) column_to_order = "situacao";
-      if (data.order[0].column == 6) column_to_order = "cliente";
-      if (data.order[0].column == 7) column_to_order = "valor";
-      if (data.order[0].column == 8) column_to_order = "vencimento";
-      if (data.order[0].column == 9) column_to_order = "data_lancamento";
-      if (data.order[0].column == 10) column_to_order = "data_pagamento";
+      if (data.order[0].column == 5) column_to_order = "cliente";
+      if (data.order[0].column == 6) column_to_order = "valor";
+      if (data.order[0].column == 7) column_to_order = "vencimento";
+      if (data.order[0].column == 8) column_to_order = "data_lancamento";
+      if (data.order[0].column == 9) column_to_order = "data_pagamento";
+      if (data.order[0].column == 10) column_to_order = "situacao";
 
       // Obter valores dos filtros
       var situacao = $("#situacao").val();
@@ -507,12 +507,12 @@ function get_html_list() {
     "<th>Filial</th>" +
     "<th>Documento</th>" +
     "<th>Num. Bloqueto</th>" +
-    "<th>Situação</th>" +
     "<th>Cliente</th>" +
     "<th>Valor</th>" +
     "<th>Vencimento</th>" +
     "<th>Lançamento</th>" +
     "<th>Pagamento</th>" +
+    "<th>Situação</th>" +
     "<th>Ações</th>" +
     "</tr>" +
     "</thead>" +
@@ -540,12 +540,12 @@ function get_html_modal() {
     "<th>Filial</th>" +
     "<th>Documento</th>" +
     "<th>Num. Bloqueto</th>" +
-    "<th>Situação</th>" +
     "<th>Cliente</th>" +
     "<th>Valor</th>" +
     "<th>Vencimento</th>" +
     "<th>Lançamento</th>" +
     "<th>Pagamento</th>" +
+    "<th>Situação</th>" +
     "</tr>" +
     "</thead>" +
     "<tbody></tbody>" +
