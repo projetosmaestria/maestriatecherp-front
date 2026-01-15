@@ -38,6 +38,20 @@ $(document).ready(function () {
   dataTable = datatable();
   filters(dataTable, "/conta_receber/");
 
+  // Adicionar evento de clique para os cards (quando em mobile)
+  $(document).on('click', '.receipt-card', function(e) {
+    // Evitar que clique nos botões de ação também ative o box
+    if (!$(e.target).closest('.receipt-card-actions').length && 
+        !$(e.target).is('a') && 
+        !$(e.target).is('button')) {
+      const codigo = $(this).find('.receipt-card-header strong').text().replace('Código: ', '');
+      if (codigo) {
+        Box(codigo);
+      }
+    }
+  });
+
+  // Manter o evento original para a tabela
   $("#datatable tbody").on("click", "tr td:nth-child(4)", function () {
     let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
     Box(codigo);

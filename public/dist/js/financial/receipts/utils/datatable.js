@@ -3,6 +3,11 @@ import { api_get } from "../../../helpers/api/get.js";
 // Variável global para controle do modo
 let isMobileMode = false;
 let currentDataTable = null;
+let currentPage = 1;
+let pageSize = 10;
+let totalRecords = 0;
+let totalPages = 0;
+let currentData = [];
 
 // Função para detectar se é mobile
 function detectMobile() {
@@ -76,77 +81,132 @@ function determinarSituacao(vencimento, dataPagamento) {
 }
 
 // Função para criar cards
-function criarCardsRecebimentos(data) {
+function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros) {
     const container = document.getElementById('receipts-cards');
     if (!container) return;
     
+    // Limpar container principal
     container.innerHTML = '';
     
+    // Criar div principal para os cards
+    const cardsContainer = document.createElement('div');
+    cardsContainer.id = 'cards-content';
+    
+    // Adicionar cards
     if (!data || data.length === 0) {
-        container.innerHTML = `
+        cardsContainer.innerHTML = `
             <div class="text-center py-4">
                 <p class="text-muted">Nenhum registro encontrado</p>
             </div>
         `;
-        return;
+    } else {
+        data.forEach(item => {
+            const situacao = determinarSituacao(item.vencimento, item.data_pagamento);
+            const clienteTexto = item.cliente ? `${item.cliente.codigo || ''} ${item.cliente.nome ? '/ ' + item.cliente.nome : ''}`.trim() : '-';
+            const filialTexto = item.filial ? `${item.filial.codigo || ''} ${item.filial.nome_reduz ? '/ ' + item.filial.nome_reduz : ''}`.trim() : '-';
+            
+            const card = document.createElement('div');
+            card.className = 'receipt-card';
+            card.innerHTML = `
+                <div class="receipt-card-header">
+                    <div>
+                        <strong>Código: ${item.codigo}</strong>
+                        <div class="text-muted" style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
+                    </div>
+                    <div>
+                        <span class="receipt-card-badge receipt-card-badge-${situacao.class}">
+                            ${situacao.text}
+                        </span>
+                    </div>
+                </div>
+                <div class="receipt-card-body">
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Filial:</div>
+                        <div class="receipt-card-value">${filialTexto}</div>
+                    </div>
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Núm. Bloqueto:</div>
+                        <div class="receipt-card-value">${item.num_bloqueto || '-'}</div>
+                    </div>
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Cliente:</div>
+                        <div class="receipt-card-value">${clienteTexto}</div>
+                    </div>
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Valor:</div>
+                        <div class="receipt-card-value">${formatarValor(item.valor)}</div>
+                    </div>
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Vencimento:</div>
+                        <div class="receipt-card-value">${formatarData(item.vencimento)}</div>
+                    </div>
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Lançamento:</div>
+                        <div class="receipt-card-value">${formatarData(item.data_lancamento)}</div>
+                    </div>
+                    <div class="receipt-card-row">
+                        <div class="receipt-card-label">Pagamento:</div>
+                        <div class="receipt-card-value">${formatarData(item.data_pagamento)}</div>
+                    </div>
+                    <div class="receipt-card-actions">
+                        <a href="${base_url}/financial/receipts/edit/${item.codigo}" class="btn btn-sm btn-default">Editar</a>
+                        <a href="${base_url}/financial/receipt/baixar/${item.codigo}" class="btn btn-sm btn-default">Baixar</a>
+                        <a href="${base_url}/financial/receipt/boleto/${item.codigo}" class="btn btn-sm btn-default">Boleto</a>
+                    </div>
+                </div>
+            `;
+            cardsContainer.appendChild(card);
+        });
     }
     
-    data.forEach(item => {
-        const situacao = determinarSituacao(item.vencimento, item.data_pagamento);
-        const clienteTexto = item.cliente ? `${item.cliente.codigo || ''} ${item.cliente.nome ? '/ ' + item.cliente.nome : ''}`.trim() : '-';
+    container.appendChild(cardsContainer);
+    
+    // Criar paginação para mobile
+    const paginationDiv = document.createElement('div');
+    paginationDiv.className = 'receipts-cards-pagination';
+    
+    if (totalRegistros > 0) {
+        const inicio = ((paginaAtual - 1) * pageSize) + 1;
+        const fim = Math.min(paginaAtual * pageSize, totalRegistros);
         
-        const card = document.createElement('div');
-        card.className = 'receipt-card';
-        card.innerHTML = `
-            <div class="receipt-card-header">
-                <div>
-                    <strong>Código: ${item.codigo}</strong>
-                    <div class="text-muted" style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
-                </div>
-                <div>
-                    <span class="receipt-card-badge receipt-card-badge-${situacao.class}">
-                        ${situacao.text}
-                    </span>
-                </div>
-            </div>
-            <div class="receipt-card-body">
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Filial:</div>
-                    <div class="receipt-card-value">${item.filial || '-'}</div>
-                </div>
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Núm. Bloqueto:</div>
-                    <div class="receipt-card-value">${item.num_bloqueto || '-'}</div>
-                </div>
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Cliente:</div>
-                    <div class="receipt-card-value">${clienteTexto}</div>
-                </div>
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Valor:</div>
-                    <div class="receipt-card-value">${formatarValor(item.valor)}</div>
-                </div>
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Vencimento:</div>
-                    <div class="receipt-card-value">${formatarData(item.vencimento)}</div>
-                </div>
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Lançamento:</div>
-                    <div class="receipt-card-value">${formatarData(item.data_lancamento)}</div>
-                </div>
-                <div class="receipt-card-row">
-                    <div class="receipt-card-label">Pagamento:</div>
-                    <div class="receipt-card-value">${formatarData(item.data_pagamento)}</div>
-                </div>
-                <div class="receipt-card-actions">
-                    <a href="${base_url}/financial/receipts/edit/${item.codigo}" class="btn btn-sm btn-default">Editar</a>
-                    <a href="${base_url}/financial/receipt/baixar${item.codigo}" class="btn btn-sm btn-default">Baixar</a>
-                    <a href="${base_url}/financial/receipt/boleto${item.codigo}" class="btn btn-sm btn-default">Boleto</a>
-                </div>
-            </div>
+        paginationDiv.innerHTML = `
+            <button class="btn btn-sm btn-default ${paginaAtual === 1 ? 'disabled' : ''}" id="prevPageBtn" ${paginaAtual === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i> Anterior
+            </button>
+            <span class="page-info">${inicio}-${fim} de ${totalRegistros}</span>
+            <button class="btn btn-sm btn-default ${paginaAtual === totalPaginas ? 'disabled' : ''}" id="nextPageBtn" ${paginaAtual === totalPaginas ? 'disabled' : ''}>
+                Próxima <i class="fas fa-chevron-right"></i>
+            </button>
         `;
-        container.appendChild(card);
-    });
+        
+        // Adicionar eventos de clique na paginação
+        setTimeout(() => {
+            const prevBtn = document.getElementById('prevPageBtn');
+            const nextBtn = document.getElementById('nextPageBtn');
+            
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    if (paginaAtual > 1) {
+                        currentPage--;
+                        recarregarCards();
+                    }
+                });
+            }
+            
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    if (paginaAtual < totalPaginas) {
+                        currentPage++;
+                        recarregarCards();
+                    }
+                });
+            }
+        }, 100);
+    } else {
+        paginationDiv.innerHTML = '<span class="text-muted">Nenhum registro encontrado</span>';
+    }
+    
+    container.appendChild(paginationDiv);
 }
 
 // Função para carregar dados (usada tanto para tabela quanto para cards)
@@ -155,7 +215,10 @@ async function carregarDados(params_get, isForCards = false) {
         const response = await api_get("/contas_receber/", params_get);
         
         if (isForCards) {
-            return response.data;
+            return {
+                data: response.data,
+                total: response.total
+            };
         }
         
         return {
@@ -182,9 +245,9 @@ async function carregarDados(params_get, isForCards = false) {
                             <span class="sr-only">Toggle Dropdown</span>
                         </button>
                         <div class="dropdown-menu">
-                            <a class="dropdown-item" href="${base_url}/financial/receipt/baixar${value.codigo}">Baixar</a>
-                            <a class="dropdown-item" href="${base_url}/financial/receipt/estornar${value.codigo}">Estornar</a>
-                            <a class="dropdown-item" href="${base_url}/financial/receipt/boleto${value.codigo}">Boleto</a>
+                            <a class="dropdown-item" href="${base_url}/financial/receipt/baixar/${value.codigo}">Baixar</a>
+                            <a class="dropdown-item" href="${base_url}/financial/receipt/estornar/${value.codigo}">Estornar</a>
+                            <a class="dropdown-item" href="${base_url}/financial/receipt/boleto/${value.codigo}">Boleto</a>
                         </div>
                     </div>`
                 ];
@@ -193,7 +256,7 @@ async function carregarDados(params_get, isForCards = false) {
         };
     } catch (error) {
         console.error('Erro ao carregar dados:', error);
-        return isForCards ? [] : { objs: [], total: 0 };
+        return isForCards ? { data: [], total: 0 } : { objs: [], total: 0 };
     }
 }
 
@@ -205,10 +268,6 @@ function obterParametrosFiltro() {
     var filtrar_pendentes = !situacao || situacao === "pendentes";
 
     return {
-        offset: 0,
-        limit: 10,
-        ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }]),
-        texto: $("input[name=qtxt]").val(),
         situacao: situacao,
         data_inicial: data_inicial,
         data_final: data_final,
@@ -220,9 +279,21 @@ function obterParametrosFiltro() {
 
 // Função para recarregar cards
 async function recarregarCards() {
-    const params_get = obterParametrosFiltro();
-    const dados = await carregarDados(params_get, true);
-    criarCardsRecebimentos(dados);
+    const filtros = obterParametrosFiltro();
+    const params_get = {
+        offset: (currentPage - 1) * pageSize,
+        limit: pageSize,
+        ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }]),
+        texto: $("input[name=qtxt]").val(),
+        ...filtros
+    };
+    
+    const resultado = await carregarDados(params_get, true);
+    totalRecords = resultado.total;
+    totalPages = Math.ceil(totalRecords / pageSize);
+    currentData = resultado.data;
+    
+    criarCardsRecebimentos(currentData, currentPage, totalPages, totalRecords);
 }
 
 function get_params_modal() {
@@ -287,7 +358,8 @@ function get_params_modal() {
         $.each(response.data, function (index, value) {
           let obj = [];
           obj.push(value.codigo);
-          obj.push(value.filial);
+          const filialTexto = value.filial ? `${value.filial.codigo || ''} ${value.filial.nome_reduz ? '/ ' + value.filial.nome_reduz : ''}`.trim() : '-';
+          obj.push(filialTexto);
           obj.push(value.documento);
           obj.push(value.num_bloqueto);
           const clienteTexto = value.cliente ? `${value.cliente.codigo || ''} ${value.cliente.nome ? '/ ' + value.cliente.nome : ''}`.trim() : '-';
@@ -314,7 +386,8 @@ function get_params_modal() {
 }
 
 function get_params_list() {
-  var params = {
+  // Configuração base para desktop
+  var baseParams = {
     responsive: true,
     lengthChange: true,
     pageLength: 10,
@@ -323,7 +396,7 @@ function get_params_list() {
     language: {
       url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
     },
-    searching: true,
+    searching: false,
     processing: true,
     serverSide: true,
     columnDefs: [
@@ -341,27 +414,6 @@ function get_params_list() {
       { responsivePriority: 12, targets: -1 },
     ],
     select: { style: "multi" },
-    sDom: "Brtipl",
-    buttons: [
-      {
-        extend: "excelHtml5",
-        exportOptions: {
-          columns: [":visible:not(:eq(0), :eq(-1))"],
-        },
-      },
-      {
-        extend: "csvHtml5",
-        exportOptions: {
-          columns: [":visible:not(:eq(0), :eq(-1))"],
-        },
-      },
-      {
-        extend: "pdfHtml5",
-        exportOptions: {
-          columns: [":visible:not(:eq(0), :eq(-1))"],
-        },
-      },
-    ],
     lengthMenu: [
       [10, 25, 50, -1],
       [10, 25, 50, "Todos"],
@@ -402,36 +454,72 @@ function get_params_list() {
         filtrar_vencimento_final: !!data_final
       };
 
-      // Verificar se é mobile e carregar cards
-      if (detectMobile()) {
-        isMobileMode = true;
-        const dados = await carregarDados(params_get, true);
-        criarCardsRecebimentos(dados);
-        
-        // Retornar dados vazios para a tabela (ela será escondida pelo CSS)
-        callback({
-          draw: data.draw,
-          recordsTotal: dados.length,
-          recordsFiltered: dados.length,
-          data: []
-        });
-      } else {
-        isMobileMode = false;
-        const resultado = await carregarDados(params_get, false);
-        
-        callback({
-          draw: data.draw,
-          recordsTotal: resultado.total,
-          recordsFiltered: resultado.total,
-          data: resultado.objs
-        });
-      }
+      const resultado = await carregarDados(params_get, false);
+      
+      callback({
+        draw: data.draw,
+        recordsTotal: resultado.total,
+        recordsFiltered: resultado.total,
+        data: resultado.objs
+      });
     },
     initComplete: function(settings, json) {
       currentDataTable = this.api();
       
+      // Verificar se é mobile inicialmente
+      const isMobile = detectMobile();
+      
+      // Aplicar configurações baseadas no dispositivo
+      if (isMobile) {
+        // Remover botões de exportação e paginação do DataTables para mobile
+        if (currentDataTable.buttons) {
+          currentDataTable.buttons().destroy();
+        }
+        
+        // Ocultar elementos de paginação do DataTables
+        $('.dataTables_length').hide();
+        $('.dataTables_info').hide();
+        $('.dataTables_paginate').hide();
+        
+        isMobileMode = true;
+        currentPage = 1;
+        recarregarCards();
+      } else {
+        // Adicionar configurações para desktop
+        baseParams.sDom = "Brtipl";
+        baseParams.buttons = [
+          {
+            extend: "excelHtml5",
+            exportOptions: {
+              columns: [":visible:not(:eq(0), :eq(-1))"],
+            },
+          },
+          {
+            extend: "csvHtml5",
+            exportOptions: {
+              columns: [":visible:not(:eq(0), :eq(-1))"],
+            },
+          },
+          {
+            extend: "pdfHtml5",
+            exportOptions: {
+              columns: [":visible:not(:eq(0), :eq(-1))"],
+            },
+          },
+        ];
+        
+        // Mostrar elementos de paginação do DataTables
+        $('.dataTables_length').show();
+        $('.dataTables_info').show();
+        $('.dataTables_paginate').show();
+        
+        isMobileMode = false;
+      }
+      
       // Adicionar evento ao botão Buscar
       $('#btnBuscar').on('click', function() {
+        currentPage = 1; // Resetar para primeira página
+        
         if (detectMobile()) {
           // Recarregar cards para mobile
           recarregarCards();
@@ -443,6 +531,8 @@ function get_params_list() {
       
       // Adicionar evento ao botão Limpar
       $('#btnLimparBusca').on('click', function() {
+        currentPage = 1; // Resetar para primeira página
+        
         $("input[name=qtxt]").val('');
         $("#data_inicial").val('');
         $("#data_final").val('');
@@ -463,35 +553,87 @@ function get_params_list() {
           const agoraMobile = detectMobile();
           
           if (agoraMobile && !isMobileMode) {
-            // Se mudou para mobile, carregar cards
+            // Se mudou para mobile
             isMobileMode = true;
+            currentPage = 1;
+            
+            // Remover botões de exportação
+            if (currentDataTable.buttons) {
+              currentDataTable.buttons().destroy();
+            }
+            
+            // Ocultar elementos de paginação do DataTables
+            $('.dataTables_length').hide();
+            $('.dataTables_info').hide();
+            $('.dataTables_paginate').hide();
+            
+            // Carregar cards
             recarregarCards();
           } else if (!agoraMobile && isMobileMode) {
-            // Se mudou para desktop, recarregar tabela
+            // Se mudou para desktop
             isMobileMode = false;
+            
+            // Mostrar elementos de paginação do DataTables
+            $('.dataTables_length').show();
+            $('.dataTables_info').show();
+            $('.dataTables_paginate').show();
+            
+            // Recarregar tabela com configurações completas
+            currentDataTable.destroy();
+            
+            // Recriar DataTable com configurações completas
+            const newParams = get_params_list();
+            newParams.sDom = "Brtipl";
+            newParams.buttons = [
+              {
+                extend: "excelHtml5",
+                exportOptions: {
+                  columns: [":visible:not(:eq(0), :eq(-1))"],
+                },
+              },
+              {
+                extend: "csvHtml5",
+                exportOptions: {
+                  columns: [":visible:not(:eq(0), :eq(-1))"],
+                },
+              },
+              {
+                extend: "pdfHtml5",
+                exportOptions: {
+                  columns: [":visible:not(:eq(0), :eq(-1))"],
+                },
+              },
+            ];
+            
+            currentDataTable = $("#datatable").DataTable(newParams);
             currentDataTable.ajax.reload();
           }
         }, 250);
       });
-      
-      // Verificar inicialmente se é mobile
-      if (detectMobile()) {
-        isMobileMode = true;
-        recarregarCards();
-      }
     },
     drawCallback: function(settings) {
       // Se for mobile, garantir que a tabela esteja escondida
       if (detectMobile()) {
         $('#datatable').hide();
         $('#receipts-cards').show();
+        
+        // Ocultar elementos de paginação do DataTables
+        $('.dataTables_length').hide();
+        $('.dataTables_info').hide();
+        $('.dataTables_paginate').hide();
       } else {
         $('#datatable').show();
         $('#receipts-cards').hide();
+        
+        // Mostrar elementos de paginação do DataTables
+        $('.dataTables_length').show();
+        $('.dataTables_info').show();
+        $('.dataTables_paginate').show();
       }
     }
   };
-  return params;
+  
+  return baseParams;
 }
 
 function get_html_list() {

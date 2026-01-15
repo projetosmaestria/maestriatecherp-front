@@ -112,6 +112,25 @@
             background-color: #6c757d;
         }
 
+        /* Paginação para cards mobile */
+        .receipts-cards-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .receipts-cards-pagination .btn {
+            padding: 5px 15px;
+        }
+
+        .receipts-cards-pagination .page-info {
+            margin: 0 15px;
+            font-size: 14px;
+        }
+
         /* Responsividade */
         @media (max-width: 768px) {
             .datatable-container table {
