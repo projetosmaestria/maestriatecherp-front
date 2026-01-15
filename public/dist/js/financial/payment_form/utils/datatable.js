@@ -185,7 +185,7 @@ function get_params_list() {
 }
 
 function get_html_list() {
-      return '<table id="datatable-forma_pagamento" class="table table-striped">'+
+      return '<table id="datatable" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+

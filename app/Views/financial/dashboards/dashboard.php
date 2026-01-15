@@ -743,7 +743,7 @@
                                     <input class="form-check-input" type="checkbox" id="incluir-transferencias-receber">
                                     <label class="form-check-label mr-2" for="incluir-transferencias-receber">Inserir Transferências na listagem</label>
                                 </div>
-                                <button class="btn btn-sm btn-outline-success">Ver todas</button>
+                                <button class="btn btn-sm btn-outline-success" onclick="window.open('/financial/receipts', '_blank')">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-container">
@@ -779,7 +779,7 @@
                                     <input class="form-check-input" type="checkbox" id="incluir-transferencias-pagar">
                                     <label class="form-check-label mr-2" for="incluir-transferencias-pagar">Inserir Transferências na listagem</label>
                                 </div>
-                                <button class="btn btn-sm btn-outline-danger">Ver todas</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="window.open('/financial/payments', '_blank')">Ver todas</button>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-container">

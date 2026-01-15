@@ -19,6 +19,57 @@
     </div>
     <!-- /.content-header -->
     
+    <style>
+        .table-container {
+            position: relative;
+            overflow: auto;
+        }
+        
+        .table-container {
+            padding: 0 !important;
+        }
+        
+        #tabelaContas {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        #tabelaContas thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            margin: 0;
+            padding: 0;
+        }
+
+        #tabelaContas thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            vertical-align: middle;
+            font-weight: 600;
+            border-top: 0;
+            position: relative;
+        }
+        
+        #tabelaContas {
+            border-top: 0;
+        }
+        
+        #tabelaContas tbody tr:first-child td {
+            border-top: 0;
+        }
+
+        #tabelaContas thead tr {
+            margin: 0;
+            padding: 0;
+        }
+        
+        #tabelaContas tbody td {
+            vertical-align: middle;
+        }
+    </style>
+
     <!-- Main content -->
     <div class="content">
         <div class="container-fluid">
@@ -26,7 +77,7 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <div class="mb-7">
+                            <div class="mb-3">
                                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                                     <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">                                        
                                         <div class="btn-group">
@@ -39,6 +90,16 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                    <div id="saldoAnteriorContainer" style="display: none;">
+                                        <div class="d-flex align-items-center justify-content-end">
+                                            <div class="saldo-info bg-light p-2 rounded border btn">
+                                                <strong>Saldo Anterior:</strong>
+                                                <span id="saldoAnteriorValor" class="ml-2 font-weight-bold text-primary">R$ 0,00</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="d-flex align-items-center buttons-grade">
                                         <!-- Campo para data de conciliação -->
                                         <div class="input-group mr-2" style="width: 180px;">
@@ -58,6 +119,7 @@
                                     </div>
                                 </div>
                             </div>
+                            
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
@@ -77,15 +139,15 @@
 
 <!-- Modal Filtro-->
 <div class="modal fade" id="modalFiltroList" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">Filtro</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <i aria-hidden="true" class="ki ki-close"></i>
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body" style="height: 300px;">
+            <div class="modal-body">
                 <div class="row">
                     <div class="col-xl-12">
                         <div class="kt-section kt-section--first">
@@ -152,9 +214,29 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="form-group validated col-sm-4 col-lg-4">
+                                    <div class="form-group validated col-sm-12 col-lg-12">
                                         <label class="col-form-label">Contas</label>
-                                        <table></table>
+                                        <div class="border p-0 rounded table-container" style="max-height: 300px;">
+                                            <table id="tabelaContas" class="table table-sm table-hover mb-0">
+                                                <thead class="thead-light">
+                                                    <tr>
+                                                        <th style="width: 30px;"></th>
+                                                        <th>Filial</th>
+                                                        <th>Código</th>
+                                                        <th>Nome</th>
+                                                        <th>Titular</th>
+                                                        <th>Banco</th>
+                                                        <th>Agência</th>
+                                                        <th>Saldo Sistema</th>
+                                                        <th>Saldo Conciliado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- As contas serão carregadas aqui  -->
+                                                </tbody>
+                                            </table>
+                                            <input type="hidden" id="conta_id" name="conta_id" value="">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +293,11 @@
                 <label for="saida" class="form-check-label">Saída</label>
             </div>
             <div class="form-check">
-                <input id="centro_custo" class="form-check-input toggle-vis" type="checkbox" data-column="9" checked>
+                <input id="saldo" class="form-check-input toggle-vis" type="checkbox" data-column="9" checked>
+                <label for="saldo" class="form-check-label">Saldo</label>
+            </div>
+            <div class="form-check">
+                <input id="centro_custo" class="form-check-input toggle-vis" type="checkbox" data-column="10" checked>
                 <label for="centro_custo" class="form-check-label">Centro de Custo</label>
             </div>
         </div>
