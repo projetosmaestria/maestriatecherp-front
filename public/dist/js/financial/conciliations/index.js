@@ -5,7 +5,7 @@ import { api_get } from "../../helpers/api/get.js";
 
 var dataTable;
 var filtrosAtuais = {
-    conciliado: 'N', // Valor padrão
+    conciliado: 'N',
     origem: 'todas',
     tipo: '',
     data_inicial: '',
@@ -120,7 +120,6 @@ function atualizarVisibilidadeColunaSaldo() {
 }
 
 // Função para renderizar cards mobile
-// Função para renderizar cards mobile - ATUALIZADA
 function renderMobileCards(data) {
     const container = $('#mobile-cards-container');
     container.empty();
@@ -209,7 +208,7 @@ function renderMobileCards(data) {
         container.append(cardHtml);
     });
     
-    // Adicionar eventos aos checkboxes - ATUALIZADO
+    // Adicionar eventos aos checkboxes
     $('.card-checkbox').on('change', function() {
         const id = $(this).data('id').toString();
         const card = $(this).closest('.mobile-card');
@@ -230,7 +229,7 @@ function renderMobileCards(data) {
         updateMobileSelectedCounter();
     });
     
-    // Evento de clique no card (exceto no checkbox) - ATUALIZADO
+    // Evento de clique no card (exceto no checkbox)
     $('.mobile-card').on('click', function(e) {
         // Permitir clique apenas no corpo do card, não no header
         if ($(e.target).closest('.card-header').length === 0) {
@@ -239,7 +238,7 @@ function renderMobileCards(data) {
         }
     });
     
-    // Evento de clique no header (para selecionar via código) - NOVO
+    // Evento de clique no header (para selecionar via código)
     $('.card-header-checkbox').on('click', function(e) {
         // Se clicar no span do código, também seleciona
         if ($(e.target).is('.card-header-code')) {
@@ -741,7 +740,7 @@ $(document).ready(function() {
         $('input[name=qtxt]').val('');
         $('#data_inicial').val('');
         $('#data_final').val('');
-        $('#conciliado').val('N'); // Volta para padrão
+        $('#conciliado').val('N');
         $('#origem').val('todas');
         $('#tipo').val('');
         $('#conta_id').val('');

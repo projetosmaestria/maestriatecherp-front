@@ -396,6 +396,7 @@
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Conciliations",
+				"\App\Controllers\Financial\Movement_accounts",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Payment_form",
@@ -429,6 +430,12 @@
 						<a href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
 							<i class="fas fa-link nav-icon"></i>
 							<p>Conciliações</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/movement_accounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Movement_accounts") ? 'active' : '' ?>">
+							<i class="fas fa-sync-alt nav-icon"></i>
+							<p>Contas Movimento</p>
 						</a>
 					</li>
 					<li class="nav-item">
