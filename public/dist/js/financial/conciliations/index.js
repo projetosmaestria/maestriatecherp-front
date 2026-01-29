@@ -152,7 +152,7 @@ function renderMobileCards(data) {
         
         const cardHtml = `
             <div class="${cardClass}" data-id="${item.CODIGO}">
-                <div class="card-header">
+                <div class="card-header bg-primary">
                     <div class="card-header-checkbox">
                         <input type="checkbox" class="card-checkbox" 
                                data-id="${item.CODIGO}"

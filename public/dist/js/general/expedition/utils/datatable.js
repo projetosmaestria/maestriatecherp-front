@@ -1,5 +1,249 @@
 import { api_get } from "../../../helpers/api/get.js";
 
+// Variável global para controle do modo
+let isMobileMode = false;
+let currentDataTable = null;
+
+// Função para detectar se é mobile
+function detectMobile() {
+    return window.innerWidth <= 768;
+}
+
+// Função para formatar data/hora
+function formatarDataHora(dataHora) {
+    if (!dataHora || dataHora === '0000-00-00 00:00:00' || dataHora === '' || dataHora === null) {
+        return '';
+    }
+    
+    try {
+        const data = new Date(dataHora);
+        if (isNaN(data.getTime())) return dataHora;
+        
+        const dia = data.getDate().toString().padStart(2, '0');
+        const mes = (data.getMonth() + 1).toString().padStart(2, '0');
+        const ano = data.getFullYear();
+        const horas = data.getHours().toString().padStart(2, '0');
+        const minutos = data.getMinutes().toString().padStart(2, '0');
+        
+        return `${dia}/${mes}/${ano} ${horas}:${minutos}`;
+    } catch (error) {
+        return dataHora;
+    }
+}
+
+// Função para formatar valores monetários
+function formatarValor(valor) {
+    if (!valor && valor !== 0) return 'R$ 0,00';
+    const num = parseFloat(valor);
+    if (isNaN(num)) return 'R$ 0,00';
+    return 'R$ ' + num.toLocaleString('pt-BR', { 
+        minimumFractionDigits: 2, 
+        maximumFractionDigits: 2 
+    });
+}
+
+// Função para determinar situação da expedição
+function determinarSituacao(situacao) {
+    if (situacao === 'A') {
+        return { 
+            html: '<span class="badge badge-warning">AGUARDANDO</span>',
+            text: 'AGUARDANDO',
+            class: 'warning'
+        };
+    } else if (situacao === 'E') {
+        return { 
+            html: '<span class="badge badge-success">ENTREGUE</span>',
+            text: 'ENTREGUE',
+            class: 'success'
+        };
+    } else {
+        return { 
+            html: '<span class="badge badge-secondary">DESCONHECIDA</span>',
+            text: 'DESCONHECIDA',
+            class: 'secondary'
+        };
+    }
+}
+
+// Função para criar cards de expedição
+function criarCardsExpedicao(data) {
+    const container = document.getElementById('expedition-cards');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (!data || data.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Nenhuma expedição encontrada</p>
+            </div>
+        `;
+        return;
+    }
+    
+    data.forEach(item => {
+        const situacao = determinarSituacao(item.situacao);
+        
+        // Calcular total das notas
+        let totalNotas = 0;
+        if (item.notas && Array.isArray(item.notas)) {
+            totalNotas = item.notas.reduce((soma, nota) => {
+                return soma + parseFloat(nota.total_nf || 0);
+            }, 0);
+        }
+        
+        const veiculoFormatado = (!item.veiculo || item.veiculo === 0) ? '-' : item.veiculo;
+        const dataFormatada = formatarDataHora(item.data_hora_cadastro);
+        const totalFormatado = formatarValor(totalNotas);
+        
+        const card = document.createElement('div');
+        card.className = 'expedition-card';
+        card.innerHTML = `
+            <div class="expedition-card-header bg-primary">
+                <div class="expedition-card-code ">
+                    Código: ${item.codigo}
+                </div>
+                <div>
+                    <span class="expedition-card-badge badge-${situacao.class}">
+                        ${situacao.text}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="expedition-card-body">
+                <div class="expedition-card-info-group">
+                    <div class="expedition-card-label">Cadastro</div>
+                    <div class="expedition-card-value">${dataFormatada}</div>
+                </div>
+                
+                <div class="expedition-card-info-group">
+                    <div class="expedition-card-label">Responsável</div>
+                    <div class="expedition-card-value">${item.responsavel || '-'}</div>
+                </div>
+                
+                <div class="expedition-card-row">
+                    <div class="expedition-card-col">
+                        <div class="expedition-card-info-group">
+                            <div class="expedition-card-label">Transportadora</div>
+                            <div class="expedition-card-value">${item.transportadora || '-'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                  <div class="expedition-card-row">
+                        <div class="expedition-card-col">
+                              <div class="expedition-card-info-group">
+                              <div class="expedition-card-label">Veículo</div>
+                              <div class="expedition-card-value">${veiculoFormatado || '-'}</div>
+                              </div>
+                        </div>
+                  </div>
+                  
+                <div class="expedition-card-total">
+                    <div class="expedition-card-total-label">Valor Total</div>
+                    <div class="expedition-card-total-value">${totalFormatado}</div>
+                </div>
+                
+                <div class="expedition-card-actions">
+                    <a href="${base_url}/general/expedition/exp_invoices/${item.codigo}" class="btn btn-sm btn-default">
+                        Ver
+                    </a>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// Função para carregar dados
+async function carregarDados(params_get, isForCards = false) {
+    try {
+        const response = await api_get("/expedicao/", params_get);
+        
+        if (isForCards) {
+            return response.data;
+        }
+        
+        return {
+            objs: response.data.map(value => {
+                const situacao = determinarSituacao(value.situacao);
+                
+                // Formatar data_hora_cadastro
+                const dataFormatada = formatarDataHora(value.data_hora_cadastro);
+
+                // Calcular soma total das notas
+                let totalNotas = 0;
+                if (value.notas && Array.isArray(value.notas)) {
+                    totalNotas = value.notas.reduce((soma, nota) => {
+                        return soma + parseFloat(nota.total_nf || 0);
+                    }, 0);
+                }
+
+                // Formatar o valor monetário
+                const totalFormatado = formatarValor(totalNotas);
+
+                // Verificar se veiculo é 0, undefined ou null e substituir por "-"
+                const veiculoFormatado = (!value.veiculo || value.veiculo === 0) ? '-' : value.veiculo;
+
+                return [
+                    value.codigo,
+                    value.codigo,
+                    dataFormatada,
+                    value.responsavel || '-',
+                    value.transportadora || '-',
+                    veiculoFormatado,
+                    totalFormatado,
+                    situacao.html,
+                    `<div class="btn-group">
+                        <a href="${base_url}/general/expedition/exp_invoices/${value.codigo}" class="btn btn-default">Ver</a>
+                    </div>`
+                ];
+            }),
+            total: response.total
+        };
+    } catch (error) {
+        console.error('Erro ao carregar dados:', error);
+        return isForCards ? [] : { objs: [], total: 0 };
+    }
+}
+
+// Função auxiliar para obter parâmetros do filtro
+function obterParametrosFiltro() {
+    const situacaoFiltro = $("select[name=situacao]").val();
+    
+    // Determinar situação para filtro
+    let situacaoApi = '';
+    if (situacaoFiltro === 'A') {
+        situacaoApi = 'A';
+    } else if (situacaoFiltro === 'E') {
+        situacaoApi = 'E';
+    }
+    // Se for vazio ou null, busca todas
+    
+    const dataInicial = $("input[name=data_inicial]").val();
+    const dataFinal = $("input[name=data_final]").val();
+    
+    return {
+        offset: 0,
+        limit: 10,
+        ordem: JSON.stringify([{ campo: "codigo", ordem: "desc" }]),
+        texto: $("input[name=qtxt]").val(),
+        situacao: situacaoApi,
+        data_inicial: dataInicial && dataInicial !== '' ? 
+            moment(dataInicial, 'DD/MM/YYYY').format('YYYY-MM-DD') : "",
+        data_final: dataFinal && dataFinal !== '' ? 
+            moment(dataFinal, 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
+    };
+}
+
+// Função para recarregar cards
+async function recarregarCards() {
+    const params_get = obterParametrosFiltro();
+    const dados = await carregarDados(params_get, true);
+    criarCardsExpedicao(dados);
+}
+
 function get_params_modal() {
       var params = {
             "responsive": true, 
@@ -20,6 +264,8 @@ function get_params_modal() {
                   { "responsivePriority": 4, "targets": 3 },
                   { "responsivePriority": 5, "targets": 4 },
                   { "responsivePriority": 6, "targets": 5 },
+                  { "responsivePriority": 7, "targets": 6 },
+                  { "responsivePriority": 8, "targets": 7 },
             ],
             "lengthMenu": [ [10, 25, 50], [10, 25, 50] ],
             "aaSorting": [ [0,'desc'] ],
@@ -36,23 +282,26 @@ function get_params_modal() {
                   if(data.order[0].column == 4)
                         column_to_order = "veiculo";    
                   if(data.order[0].column == 5)
-                        column_to_order = "total";  
+                        column_to_order = "total";
+                  if(data.order[0].column == 6)
+                        column_to_order = "situacao";
 
                   var params_get = { 
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : data.search.value
+                        texto : data.search.value,
+                        situacao: 'A' // Modal sempre busca apenas Aguardando
                   };
 
                   api_get('/expedicao/', params_get).then(response => {
                     const objs = [];
 
                     $.each(response.data, function (index, value) {
+                        const situacao = determinarSituacao(value.situacao);
+                        
                         // Formatar data_hora_cadastro
-                        const dataFormatada = moment(value.data_hora_cadastro).isValid() 
-                            ? moment(value.data_hora_cadastro).format('DD/MM/YYYY HH:mm')
-                            : value.data_hora_cadastro;
+                        const dataFormatada = formatarDataHora(value.data_hora_cadastro);
 
                         // Calcular soma total das notas
                         let totalNotas = 0;
@@ -63,10 +312,7 @@ function get_params_modal() {
                         }
 
                         // Formatar o valor monetário
-                        const totalFormatado = new Intl.NumberFormat('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL'
-                        }).format(totalNotas);
+                        const totalFormatado = formatarValor(totalNotas);
 
                         // Verificar se veiculo é 0, undefined ou null e substituir por "-"
                         const veiculoFormatado = (!value.veiculo || value.veiculo === 0) ? '-' : value.veiculo;
@@ -74,10 +320,11 @@ function get_params_modal() {
                         let obj = [];
                         obj.push(value.codigo);
                         obj.push(dataFormatada)
-                        obj.push(value.responsavel);
-                        obj.push(value.transportadora);
+                        obj.push(value.responsavel || '-');
+                        obj.push(value.transportadora || '-');
                         obj.push(veiculoFormatado);
                         obj.push(totalFormatado);
+                        obj.push(situacao.html);
                         objs.push(obj);
                     });
 
@@ -116,7 +363,8 @@ function get_params_list() {
                   { "responsivePriority": 5, "targets": 4 },
                   { "responsivePriority": 6, "targets": 5 },
                   { "responsivePriority": 7, "targets": 6 },
-                  
+                  { "responsivePriority": 8, "targets": 7 },
+                  { "responsivePriority": 9, "targets": 8 },
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -158,77 +406,136 @@ function get_params_list() {
                   if(data.order[0].column == 5)
                         column_to_order = "veiculo";    
                   if(data.order[0].column == 6)
-                        column_to_order = "total";  
+                        column_to_order = "total";
+                  if(data.order[0].column == 7)
+                        column_to_order = "situacao";
                   
+                  // Obter valor do filtro de situação
+                  var situacaoFiltro = $("select[name=situacao]").val();
+                  
+                  // Determinar situação para filtro
+                  let situacaoApi = 'A'; // Padrão: Aguardando
+                  if (situacaoFiltro === 'A') {
+                        situacaoApi = 'A';
+                  } else if (situacaoFiltro === 'E') {
+                        situacaoApi = 'E';
+                  } else {
+                        situacaoApi = ''; // Vazio busca todas
+                  }
+
                   var params_get = { 
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(),
+                        situacao: situacaoApi,
                         data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
                         data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
                   };
 
-                  api_get('/expedicao/', params_get).then(response => {
-                        const objs = [];
+                  // Verificar se é mobile e carregar cards
+                  if (detectMobile()) {
+                        isMobileMode = true;
+                        const dados = await carregarDados(params_get, true);
+                        criarCardsExpedicao(dados);
                         
-                        $.each(response.data, function (index, value) {
-                              // Formatar data_hora_cadastro
-                              const dataFormatada = moment(value.data_hora_cadastro).isValid() 
-                                  ? moment(value.data_hora_cadastro).format('DD/MM/YYYY HH:mm')
-                                  : value.data_hora_cadastro;
-
-                              // Calcular soma total das notas
-                              let totalNotas = 0;
-                              if (value.notas && Array.isArray(value.notas)) {
-                                  totalNotas = value.notas.reduce((soma, nota) => {
-                                      return soma + parseFloat(nota.total_nf || 0);
-                                  }, 0);
-                              }
-
-                              // Formatar o valor monetário
-                              const totalFormatado = new Intl.NumberFormat('pt-BR', {
-                                  style: 'currency',
-                                  currency: 'BRL'
-                              }).format(totalNotas);
-
-                              // Verificar se veiculo é 0, undefined ou null e substituir por "-"
-                              const veiculoFormatado = (!value.veiculo || value.veiculo === 0) ? '-' : value.veiculo;
-
-                              let obj = [];
-                              obj.push(value.codigo);
-                              obj.push(value.codigo);
-                              obj.push(dataFormatada);
-                              obj.push(value.responsavel);
-                              obj.push(value.transportadora);
-                              obj.push(veiculoFormatado);
-                              obj.push(totalFormatado);
-                              obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/general/expedition/view/'+value.id+'" class="btn btn-default">Ver</a>'+
-                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                                    '<span class="sr-only">Toggle Dropdown</span>'+
-                                  '</button>'+
-                                  '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/general/expedition/edit/'+value.id+'">Editar</a>'+
-                                  '</div>'+
-                                '</div>');
-                              objs.push(obj);
+                        // Retornar dados vazios para a tabela (ela será escondida pelo CSS)
+                        callback({
+                              draw: data.draw,
+                              recordsTotal: dados.length,
+                              recordsFiltered: dados.length,
+                              data: []
                         });
-                        var json_data = {
-                              "draw"            : data.draw,  
-                              "recordsTotal"    : response.total,  
-                              "recordsFiltered" : response.total, 
-                              "data"            : objs
-                        };
-                        callback(json_data);
-                  })
+                  } else {
+                        isMobileMode = false;
+                        const resultado = await carregarDados(params_get, false);
+                        
+                        callback({
+                              draw: data.draw,
+                              recordsTotal: resultado.total,
+                              recordsFiltered: resultado.total,
+                              data: resultado.objs
+                        });
+                  }
+            },
+            initComplete: function(settings, json) {
+                  currentDataTable = this.api();
+                  
+                  // Adicionar evento ao botão Filtro
+                  $('button[data-target="#modalFiltroList"]').on('click', function() {
+                        // Quando abrir o modal de filtro, o filtro já estará configurado
+                  });
+                  
+                  // Adicionar evento ao botão Aplicar Filtro (dentro do modal)
+                  $('#btnAplicarFiltro').on('click', function() {
+                        if (detectMobile()) {
+                              // Recarregar cards para mobile
+                              recarregarCards();
+                        } else {
+                              // Recarregar tabela para desktop
+                              currentDataTable.ajax.reload();
+                        }
+                        $('#modalFiltroList').modal('hide');
+                  });
+                  
+                  // Adicionar evento ao botão Limpar Filtro (dentro do modal)
+                  $('#btnLimparFiltro').on('click', function() {
+                        $("input[name=qtxt]").val('');
+                        $("select[name=situacao]").val('A');
+                        $("input[name=data_inicial]").val('');
+                        $("input[name=data_final]").val('');
+                        
+                        if (detectMobile()) {
+                              recarregarCards();
+                        } else {
+                              currentDataTable.ajax.reload();
+                        }
+                  });
+                  
+                  // Detectar redimensionamento da tela
+                  let resizeTimer;
+                  $(window).on('resize', function() {
+                        clearTimeout(resizeTimer);
+                        resizeTimer = setTimeout(function() {
+                              const agoraMobile = detectMobile();
+                              
+                              if (agoraMobile && !isMobileMode) {
+                                    // Se mudou para mobile, carregar cards
+                                    isMobileMode = true;
+                                    recarregarCards();
+                              } else if (!agoraMobile && isMobileMode) {
+                                    // Se mudou para desktop, recarregar tabela
+                                    isMobileMode = false;
+                                    currentDataTable.ajax.reload();
+                              }
+                        }, 250);
+                  });
+                  
+                  // Verificar inicialmente se é mobile
+                  if (detectMobile()) {
+                        isMobileMode = true;
+                        recarregarCards();
+                  }
+            },
+            drawCallback: function(settings) {
+                  // Se for mobile, garantir que a tabela esteja escondida
+                  if (detectMobile()) {
+                        $('#datatable').hide();
+                        $('#expedition-cards').show();
+                  } else {
+                        $('#datatable').show();
+                        $('#expedition-cards').hide();
+                  }
             }
       };
       return params;
 }
 
 function get_html_list() {
-      return '<table id="datatable" class="table table-striped">'+
+      return '<div class="expedition-cards-container" id="expedition-cards">' +
+            '    <!-- Cards serão carregados aqui para dispositivos móveis -->' +
+            '</div>' +
+            '<table id="datatable" class="table table-striped">'+
             '<thead>'+
                   '<tr>'+
                         '<th></th>'+
@@ -238,6 +545,7 @@ function get_html_list() {
                         '<th>Transportadora</th>'+
                         '<th>Veículo</th>'+
                         '<th>Total</th>'+
+                        '<th>Situação</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
@@ -265,6 +573,7 @@ function get_html_modal() {
                         '<th>Transportadora</th>'+
                         '<th>Veículo</th>'+
                         '<th>Total</th>'+
+                        '<th>Situação</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+
@@ -301,6 +610,6 @@ function datatable(is_modal = false) {
       }
 
       return $("#datatable").DataTable(params);
-};
+}
 
-export { datatable_html, datatable };
+export { datatable_html, datatable, recarregarCards };

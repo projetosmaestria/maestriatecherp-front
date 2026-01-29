@@ -4,7 +4,6 @@ import { api_get } from "../../helpers/api/get.js";
 $(function () {
     const expedicaoId = $('#id').val();
     api_get_id("/expedicao/", expedicaoId).then((response) => {
-        console.log('Dados da expedição:', response);
         carregarNotasFiscais(response.notas || []);
     }).catch(error => {
         console.error('Erro ao carregar expedição:', error);
@@ -84,14 +83,8 @@ $(function () {
                 const expedicaoId = $('#id').val();
                 const notaCodigo = $(this).data('nota-codigo');
                 
-                console.log('Nota clicada - Código:', notaCodigo);
-                
                 if (expedicaoId && notaCodigo) {
-                    try {
-                        // Buscar dados completos da nota fiscal
-                        const dadosNota = await buscarDadosNotaFiscal(notaCodigo);
-                        console.log('Dados da nota fiscal:', dadosNota);
-                        
+                    try {                        
                         // Redirecionar para a página de detalhes com os dados
                         window.location.href = `/general/expedition/details/${expedicaoId}/${notaCodigo}/`;
                     } catch (error) {

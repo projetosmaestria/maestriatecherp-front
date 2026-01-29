@@ -108,10 +108,10 @@ function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros)
             const card = document.createElement('div');
             card.className = 'receipt-card';
             card.innerHTML = `
-                <div class="receipt-card-header">
+                <div class="receipt-card-header bg-primary">
                     <div>
                         <strong>Código: ${item.codigo}</strong>
-                        <div class="text-muted" style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
+                        <div style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
                     </div>
                     <div>
                         <span class="receipt-card-badge receipt-card-badge-${situacao.class}">

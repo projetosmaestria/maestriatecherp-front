@@ -98,10 +98,10 @@ function criarCardsRecebimentos(data) {
         const card = document.createElement('div');
         card.className = 'payment-card';
         card.innerHTML = `
-            <div class="payment-card-header">
+            <div class="payment-card-header bg-primary">
                 <div>
                     <strong>Código: ${item.codigo}</strong>
-                    <div class="text-muted" style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
+                    <div class="" style="font-size: 0.85rem;">Documento: ${item.documento || '-'}</div>
                 </div>
                 <div>
                     <span class="payment-card-badge payment-card-badge-${situacao.class}">

@@ -44,6 +44,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border-radius: 0.25rem 0.25rem 0 0;
         }
 
         .receipt-card-body {
@@ -131,6 +132,47 @@
             font-size: 14px;
         }
 
+        .header-actions {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 10px;
+        }
+
+        .header-actions>div {
+            width: 100% !important;
+        }
+
+        .header-actions .buttons-grade {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px !important;
+        }
+
+        .header-actions .buttons-grade>* {
+            width: 100% !important;
+            margin-right: 0 !important;
+            margin-bottom: 5px;
+        }
+
+        .header-actions .input-group {
+            width: 100% !important;
+        }
+
+        .header-actions a {
+            width: 100% !important;
+            margin-right: 0 !important;
+            margin-bottom: 5px;
+        }
+        
+        .header-actions .btn-group {
+            width: 100%;
+        }
+
+        .header-actions .btn-group .btn {
+            flex: 1;
+        }
+        
         /* Responsividade */
         @media (max-width: 768px) {
             .datatable-container table {
@@ -161,7 +203,7 @@
                     <div class="card">
                         <div class="card-header">
                             <div class="mb-7">
-                                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap header-actions">
                                     <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
                                         <a href="<?= base_url('financial/receipts/create') ?>" class="btn btn-default mr-2">
                                             <i class="fas fa-plus"></i> Novo

@@ -19,6 +19,170 @@
   </div>
   <!-- /.content-header -->
 
+  <style>
+   /* Estilos para cards de expedição em mobile */
+  .expedition-cards-container {
+      display: none; /* Inicialmente escondido, será mostrado apenas no mobile */
+  }
+
+  .expedition-card {
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      margin-bottom: 15px;
+      overflow: hidden;
+  }
+
+  .expedition-card-header {
+      background-color: #007bff;
+      color: white;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+  }
+
+  .expedition-card-code {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+  }
+
+  .expedition-card-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+  }
+
+  .expedition-card-body {
+      padding: 15px;
+      background-color: white;
+  }
+
+  .expedition-card-info-group {
+      margin-bottom: 12px;
+  }
+
+  .expedition-card-label {
+      font-size: 12px;
+      color: #6c757d;
+      font-weight: 500;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+  }
+
+  .expedition-card-value {
+      font-size: 14px;
+      color: #343a40;
+      font-weight: 400;
+      line-height: 1.4;
+  }
+
+  .expedition-card-row {
+      display: flex;
+      margin-bottom: 10px;
+  }
+
+  .expedition-card-row .expedition-card-col {
+      flex: 1;
+  }
+
+  .expedition-card-total {
+      background-color: #f8f9fa;
+      border-radius: 6px;
+      padding: 10px;
+      margin: 15px 0;
+      text-align: center;
+  }
+
+  .expedition-card-total-label {
+      font-size: 12px;
+      color: #6c757d;
+      font-weight: 500;
+      margin-bottom: 5px;
+  }
+
+  .expedition-card-total-value {
+      font-size: 18px;
+      color: #28a745;
+      font-weight: 600;
+  }
+
+  .expedition-card-actions {
+      text-align: right;
+      padding-top: 10px;
+      border-top: 1px solid #e9ecef;
+  }
+
+  /* Badge colors */
+  .badge-warning {
+      background-color: #ffc107;
+      color: #212529;
+  }
+
+  .badge-success {
+      background-color: #28a745;
+      color: white;
+  }
+
+  .badge-secondary {
+      background-color: #6c757d;
+      color: white;
+  }
+
+  /* Para dispositivos móveis */
+  @media (max-width: 768px) {
+      .header-actions {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 10px;
+        }
+
+        .header-actions>div {
+            width: 100% !important;
+        }
+
+        .header-actions .buttons-grade {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px !important;
+        }
+
+        .header-actions .buttons-grade>* {
+            width: 100% !important;
+            margin-right: 0 !important;
+            margin-bottom: 5px;
+        }
+
+        .header-actions .input-group {
+            width: 100% !important;
+        }
+
+        .header-actions .btn-group {
+            width: 100%;
+        }
+
+        .header-actions .btn-group .btn {
+            flex: 1;
+        }
+
+      .expedition-cards-container {
+          display: block;
+      }
+      
+      #datatable_wrapper {
+          display: none;
+      }
+      
+      .expedition-card {
+          margin-bottom: 15px;
+      }
+  }
+  </style>
+
   <!-- Main content -->
   <div class="content">
     <div class="container-fluid">
@@ -27,11 +191,11 @@
           <div class="card">
             <div class="card-header">
               <div class="mb-7">
-                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                <div class="d-flex align-items-center justify-content-between flex-wrap header-actions">
                   <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('general/expedition/create') ?>" class="btn btn-default mr-2">
+                    <!-- <a href="<?= base_url('general/expedition/create') ?>" class="btn btn-default mr-2">
                       <i class="fas fa-plus"></i> Novo
-                    </a>
+                    </a> -->
                     <div class="btn-group">
                       <button type="button" class="btn btn-default">Outras Opções</button>
                       <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
@@ -71,12 +235,12 @@
   <?= $this->section('filters_content') ?>
     <div class="row">
       <div class="form-group validated col-sm-12 col-lg-12">
-        <label class="col-form-label">Ativo</label>
+        <label class="col-form-label">Situação</label>
         <div class="">
-          <select name="ativo" class="form-control">
+          <select name="situacao" class="form-control">
             <option value="">Todas</option>
-            <option value="S" selected>Sim</option>
-            <option value="N">Não</option>
+            <option value="A" selected>Aguardando</option>
+            <option value="E">Entregue</option>
           </select>
         </div>
       </div>

@@ -15,7 +15,7 @@ $(function () {
 
   // Extrair o código da nota da URL
   const pathParts = window.location.pathname.split("/");
-  const notaCodigo = pathParts[pathParts.length - 2]; // Pega o penúltimo segmento da URL
+    const notaCodigo = pathParts[pathParts.length - 2]; // Pega o núltimo segmento da URL OBS: SE FOR LOCAL MUDAR PARA 2
 
   // Inicializar upload de fotos
   setupFotosUpload();
@@ -49,7 +49,7 @@ $(function () {
   // Função para buscar dados da nota fiscal
   async function buscarDadosNotaFiscal(codigoNota) {
     try {
-      // Buscar usando o endpoint específico: faturamentos/82363
+      // Buscar usando o endpoint específico: faturamentos
       const response = await api_get_id("/faturamentos/", codigoNota);
       if (response) {
         return response;

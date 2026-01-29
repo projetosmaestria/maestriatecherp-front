@@ -9,13 +9,13 @@ $(document).ready(function() {
     filters(dataTable, "/expedition/"); 
     
     // Adicionar evento de clique nas linhas da tabela
-    $('#datatable-list-expedition').on('click', '#datatable tbody tr', function() {
-        var codigo = dataTable.row(this).data()[0];
+    $('#datatable-list-expedition').on('click', 'tr td:nth-child(4)', function() {
+        var codigo = $(this).closest("tr").find("td:nth-child(2)").text();
         
         window.location.href = base_url + '/general/expedition/exp_invoices/' + codigo;
     });
     
-    $('#datatable-list-expedition').on('mouseenter', '#datatable tbody tr', function() {
+    $('#datatable-list-expedition').on('mouseenter', 'tr td:nth-child(4)', function() {
         $(this).css('cursor', 'pointer');
     });
 });
