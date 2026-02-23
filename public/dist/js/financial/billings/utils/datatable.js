@@ -167,16 +167,16 @@ function get_params_list() {
                   var qtxt = $('input[name="qtxt"]').val();
                   
                   var params_get = { 
-                  offset: data.start, 
-                  limit: data.length, 
-                  ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                  texto: qtxt || data.search.value,
-                  filial: filial,
-                  serie: serie,
-                  cli_for: cli_for,
-                  situacao_nfe: situacao_nfe,
-                  data_inicial: data_inicial,
-                  data_final: data_final
+                    offset: data.start, 
+                    limit: data.length, 
+                    ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
+                    texto: qtxt || data.search.value,
+                    filial: filial,
+                    serie: serie,
+                    cli_for: cli_for,
+                    situacao_nfe: situacao_nfe,
+                    data_inicial: data_inicial,
+                    data_final: data_final
                   };
 
 

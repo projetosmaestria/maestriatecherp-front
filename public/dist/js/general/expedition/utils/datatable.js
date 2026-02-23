@@ -65,7 +65,100 @@ function determinarSituacao(situacao) {
     }
 }
 
-// Função para criar cards de expedição
+async function carregarDados(params_get, isForCards = false) {
+    try {
+        const response = await api_get("/expedicao/", params_get);
+        console.log(response);
+        
+        if (isForCards) {
+            return response.data;
+        }
+        
+        // Para cada expedição, buscar a contagem de fotos das notas
+        const objs = await Promise.all(response.data.map(async (value) => {
+            const situacao = determinarSituacao(value.situacao);
+            
+            // Formatar data_hora_cadastro
+            const dataFormatada = formatarDataHora(value.data_hora_cadastro);
+
+            // Calcular soma total das notas
+            let totalNotas = 0;
+            if (value.notas && Array.isArray(value.notas)) {
+                totalNotas = value.notas.reduce((soma, nota) => {
+                    return soma + parseFloat(nota.total_nf || 0);
+                }, 0);
+            }
+
+            const totalFormatado = formatarValor(totalNotas);
+
+            const veiculoFormatado = (!value.veiculo || value.veiculo === 0) ? '-' : value.veiculo.placa || '-';
+
+            // Contar notas com fotos
+            let notasComFotos = 0;
+            let totalNotasExpedicao = 0;
+            
+            if (value.notas && Array.isArray(value.notas)) {
+                totalNotasExpedicao = value.notas.length;
+                
+                // Para cada nota, verificar se tem fotos
+                for (const nota of value.notas) {
+                    try {
+                        // Buscar fotos da nota - filtrando por numero_nf E expedicao_id
+                        const fotosResponse = await api_get(`/fotos_exped?numero_nf=${nota.codigo}&expedicao_id=${value.codigo}`);
+                        
+                        // Verificar se a resposta tem dados e se as fotos realmente pertencem a esta nota
+                        if (fotosResponse && fotosResponse.data && Array.isArray(fotosResponse.data)) {
+                            // Filtrar apenas as fotos que têm o numero_nf exato desta nota
+                            const fotosDaNota = fotosResponse.data.filter(foto => 
+                                foto.numero_nf == nota.codigo && foto.expedicao_id == value.codigo
+                            );
+                            
+                            if (fotosDaNota.length > 0) {
+                                notasComFotos++;
+                            }
+                        }
+                    } catch (error) {
+                        console.error(`Erro ao buscar fotos da nota ${nota.codigo}:`, error);
+                    }
+                }
+            }
+            
+            // Gerar HTML para a coluna de progresso de fotos
+            let progressoFotosHtml = '';
+            if (totalNotasExpedicao === 0) {
+                progressoFotosHtml = '<span class="badge badge-secondary">Sem notas</span>';
+            } else if (notasComFotos === totalNotasExpedicao) {
+                progressoFotosHtml = '<span class="badge badge-success">Completo</span>';
+            } else {
+                progressoFotosHtml = `<span class="badge badge-warning">${notasComFotos}/${totalNotasExpedicao} Notas</span>`;
+            }
+
+            return [
+                value.codigo,
+                value.codigo,
+                dataFormatada,
+                value.responsavel?.apelido || '-',
+                value.transportadora?.codigo + ' / ' + value.transportadora?.nome_fantasia || '-',
+                veiculoFormatado,
+                totalFormatado,
+                progressoFotosHtml,
+                situacao.html,
+                `<div class="btn-group">
+                    <a href="${base_url}/general/expedition/exp_invoices/${value.codigo}" class="btn btn-default">Ver</a>
+                </div>`
+            ];
+        }));
+        
+        return {
+            objs: objs,
+            total: response.total
+        };
+    } catch (error) {
+        console.error('Erro ao carregar dados:', error);
+        return isForCards ? [] : { objs: [], total: 0 };
+    }
+}
+
 function criarCardsExpedicao(data) {
     const container = document.getElementById('expedition-cards');
     if (!container) return;
@@ -82,7 +175,8 @@ function criarCardsExpedicao(data) {
         return;
     }
     
-    data.forEach(item => {
+    // Usar Promise.all para processar todas as expedições em paralelo
+    Promise.all(data.map(async (item) => {
         const situacao = determinarSituacao(item.situacao);
         
         // Calcular total das notas
@@ -93,119 +187,123 @@ function criarCardsExpedicao(data) {
             }, 0);
         }
         
-        const veiculoFormatado = (!item.veiculo || item.veiculo === 0) ? '-' : item.veiculo;
+        // Contar notas com fotos
+        let notasComFotos = 0;
+        let totalNotasExpedicao = 0;
+        
+        if (item.notas && Array.isArray(item.notas)) {
+            totalNotasExpedicao = item.notas.length;
+            
+            // Para cada nota, verificar se tem fotos
+            for (const nota of item.notas) {
+                try {
+                    const fotosResponse = await api_get(`/fotos_exped?numero_nf=${nota.codigo}&expedicao_id=${item.codigo}`);
+                    
+                    // Filtrar apenas as fotos que pertencem exatamente a esta nota
+                    if (fotosResponse && fotosResponse.data && Array.isArray(fotosResponse.data)) {
+                        const fotosDaNota = fotosResponse.data.filter(foto => 
+                            foto.numero_nf == nota.codigo && foto.expedicao_id == item.codigo
+                        );
+                        
+                        if (fotosDaNota.length > 0) {
+                            notasComFotos++;
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Erro ao buscar fotos da nota ${nota.codigo}:`, error);
+                }
+            }
+        }
+        
+        // Gerar HTML para o progresso de fotos
+        let progressoFotosHtml = '';
+        if (totalNotasExpedicao === 0) {
+            progressoFotosHtml = '<span class="badge badge-secondary">Sem notas</span>';
+        } else if (notasComFotos === totalNotasExpedicao) {
+            progressoFotosHtml = '<span class="badge badge-success">Completo</span>';
+        } else {
+            progressoFotosHtml = `<span class="badge badge-warning">${notasComFotos}/${totalNotasExpedicao}</span>`;
+        }
+        
+        const veiculoFormatado = (!item.veiculo || item.veiculo === 0) ? '-' : item.veiculo.placa || '-';
         const dataFormatada = formatarDataHora(item.data_hora_cadastro);
         const totalFormatado = formatarValor(totalNotas);
         
-        const card = document.createElement('div');
-        card.className = 'expedition-card';
-        card.innerHTML = `
-            <div class="expedition-card-header bg-primary">
-                <div class="expedition-card-code ">
-                    Código: ${item.codigo}
-                </div>
-                <div>
-                    <span class="expedition-card-badge badge-${situacao.class}">
-                        ${situacao.text}
-                    </span>
-                </div>
-            </div>
-            
-            <div class="expedition-card-body">
-                <div class="expedition-card-info-group">
-                    <div class="expedition-card-label">Cadastro</div>
-                    <div class="expedition-card-value">${dataFormatada}</div>
-                </div>
-                
-                <div class="expedition-card-info-group">
-                    <div class="expedition-card-label">Responsável</div>
-                    <div class="expedition-card-value">${item.responsavel || '-'}</div>
-                </div>
-                
-                <div class="expedition-card-row">
-                    <div class="expedition-card-col">
-                        <div class="expedition-card-info-group">
-                            <div class="expedition-card-label">Transportadora</div>
-                            <div class="expedition-card-value">${item.transportadora || '-'}</div>
-                        </div>
+        return {
+            item,
+            situacao,
+            veiculoFormatado,
+            dataFormatada,
+            totalFormatado,
+            progressoFotosHtml,
+            notasComFotos,
+            totalNotasExpedicao
+        };
+    })).then(resultados => {
+        resultados.forEach(({item, situacao, veiculoFormatado, dataFormatada, totalFormatado, progressoFotosHtml}) => {
+            const card = document.createElement('div');
+            card.className = 'expedition-card';
+            card.innerHTML = `
+                <div class="expedition-card-header bg-primary">
+                    <div class="expedition-card-code">
+                        Código: ${item.codigo}
+                    </div>
+                    <div>
+                        <span class="expedition-card-badge badge-${situacao.class}">
+                            ${situacao.text}
+                        </span>
                     </div>
                 </div>
-
-                  <div class="expedition-card-row">
+                
+                <div class="expedition-card-body">
+                    <div class="expedition-card-info-group">
+                        <div class="expedition-card-label">Cadastro</div>
+                        <div class="expedition-card-value">${dataFormatada}</div>
+                    </div>
+                    
+                    <div class="expedition-card-info-group">
+                        <div class="expedition-card-label">Responsável</div>
+                        <div class="expedition-card-value">${item.responsavel?.apelido || '-'}</div>
+                    </div>
+                    
+                    <div class="expedition-card-row">
                         <div class="expedition-card-col">
-                              <div class="expedition-card-info-group">
-                              <div class="expedition-card-label">Veículo</div>
-                              <div class="expedition-card-value">${veiculoFormatado || '-'}</div>
-                              </div>
+                            <div class="expedition-card-info-group">
+                                <div class="expedition-card-label">Transportadora</div>
+                                <div class="expedition-card-value">${item.transportadora?.codigo + ' / ' + item.transportadora?.nome_fantasia || '-'}</div>
+                            </div>
                         </div>
-                  </div>
-                  
-                <div class="expedition-card-total">
-                    <div class="expedition-card-total-label">Valor Total</div>
-                    <div class="expedition-card-total-value">${totalFormatado}</div>
+                    </div>
+
+                    <div class="expedition-card-row">
+                        <div class="expedition-card-col">
+                            <div class="expedition-card-info-group">
+                                <div class="expedition-card-label">Veículo</div>
+                                <div class="expedition-card-value">${veiculoFormatado || '-'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="expedition-card-info-group">
+                        <div class="expedition-card-label">Progresso Fotos</div>
+                        <div class="expedition-card-value">${progressoFotosHtml}</div>
+                    </div>
+                    
+                    <div class="expedition-card-total">
+                        <div class="expedition-card-total-label">Valor Total</div>
+                        <div class="expedition-card-total-value">${totalFormatado}</div>
+                    </div>
+                    
+                    <div class="expedition-card-actions">
+                        <a href="${base_url}/general/expedition/exp_invoices/${item.codigo}" class="btn btn-sm btn-default">
+                            Ver
+                        </a>
+                    </div>
                 </div>
-                
-                <div class="expedition-card-actions">
-                    <a href="${base_url}/general/expedition/exp_invoices/${item.codigo}" class="btn btn-sm btn-default">
-                        Ver
-                    </a>
-                </div>
-            </div>
-        `;
-        container.appendChild(card);
+            `;
+            container.appendChild(card);
+        });
     });
-}
-
-// Função para carregar dados
-async function carregarDados(params_get, isForCards = false) {
-    try {
-        const response = await api_get("/expedicao/", params_get);
-        
-        if (isForCards) {
-            return response.data;
-        }
-        
-        return {
-            objs: response.data.map(value => {
-                const situacao = determinarSituacao(value.situacao);
-                
-                // Formatar data_hora_cadastro
-                const dataFormatada = formatarDataHora(value.data_hora_cadastro);
-
-                // Calcular soma total das notas
-                let totalNotas = 0;
-                if (value.notas && Array.isArray(value.notas)) {
-                    totalNotas = value.notas.reduce((soma, nota) => {
-                        return soma + parseFloat(nota.total_nf || 0);
-                    }, 0);
-                }
-
-                // Formatar o valor monetário
-                const totalFormatado = formatarValor(totalNotas);
-
-                // Verificar se veiculo é 0, undefined ou null e substituir por "-"
-                const veiculoFormatado = (!value.veiculo || value.veiculo === 0) ? '-' : value.veiculo;
-
-                return [
-                    value.codigo,
-                    value.codigo,
-                    dataFormatada,
-                    value.responsavel || '-',
-                    value.transportadora || '-',
-                    veiculoFormatado,
-                    totalFormatado,
-                    situacao.html,
-                    `<div class="btn-group">
-                        <a href="${base_url}/general/expedition/exp_invoices/${value.codigo}" class="btn btn-default">Ver</a>
-                    </div>`
-                ];
-            }),
-            total: response.total
-        };
-    } catch (error) {
-        console.error('Erro ao carregar dados:', error);
-        return isForCards ? [] : { objs: [], total: 0 };
-    }
 }
 
 // Função auxiliar para obter parâmetros do filtro
@@ -295,6 +393,7 @@ function get_params_modal() {
                   };
 
                   api_get('/expedicao/', params_get).then(response => {
+                        
                     const objs = [];
 
                     $.each(response.data, function (index, value) {
@@ -363,8 +462,9 @@ function get_params_list() {
                   { "responsivePriority": 5, "targets": 4 },
                   { "responsivePriority": 6, "targets": 5 },
                   { "responsivePriority": 7, "targets": 6 },
-                  { "responsivePriority": 8, "targets": 7 },
-                  { "responsivePriority": 9, "targets": 8 },
+                  { "responsivePriority": 8, "targets": 7 },  // Progresso Fotos
+                  { "responsivePriority": 9, "targets": 8 },  // Situação
+                  { "responsivePriority": 10, "targets": 9 }, // Ações
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -408,6 +508,8 @@ function get_params_list() {
                   if(data.order[0].column == 6)
                         column_to_order = "total";
                   if(data.order[0].column == 7)
+                        column_to_order = "progresso_fotos"; // Nova coluna
+                  if(data.order[0].column == 8)
                         column_to_order = "situacao";
                   
                   // Obter valor do filtro de situação
@@ -545,6 +647,7 @@ function get_html_list() {
                         '<th>Transportadora</th>'+
                         '<th>Veículo</th>'+
                         '<th>Total</th>'+
+                        '<th>Progresso Fotos</th>'+
                         '<th>Situação</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+

@@ -22,24 +22,28 @@
 <!-- Main content -->
 <div class="content">
     <div class="container-fluid">
-        <form method="post" enctype="multipart/form-data">
-            <input type="hidden" name="id" id="id" value="<?= $id ?>">
+        <div class="row">
+            <div class="col-12">
 
-            <!-- Cards das Notas Fiscais - um abaixo do outro -->
-            <div class="row">
-                <div class="col-md-12" id="notas-container">
-                    <!-- As notas serão carregadas aqui via JavaScript -->
-                </div>
-            </div>
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="id" id="id" value="<?= $id ?>">
 
-            <div class="row">
-                <div class="col-12">
-                    <div class="card-footer">
-                        <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+                    <!-- Cards das Notas Fiscais - um abaixo do outro -->
+                    <div class="row">
+                        <div class="col-md-12" id="notas-container">
+                            <!-- As notas serão carregadas aqui via JavaScript -->
+                        </div>
+                    </div>
+                </form>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card-footer">
+                            <a href="/general/expedition" class="btn btn-default">Voltar</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </form>
+        </div>
     </div>
     <!-- /.container-fluid -->
 </div>

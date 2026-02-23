@@ -1,222 +1,222 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Pagamentos</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="#">Home</a></li>
-                        <li class="breadcrumb-item">Pagamentos</li>
-                        <li class="breadcrumb-item active">Lançamentos/Baixas - Pagamentos</li>
-                    </ol>
-                </div><!-- /.col -->
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </div>
-    <!-- /.content-header -->
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Pagamentos</h1>
+            </div><!-- /.col -->
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item">Pagamentos</li>
+                    <li class="breadcrumb-item active">Lançamentos/Baixas - Pagamentos</li>
+                </ol>
+            </div><!-- /.col -->
+        </div><!-- /.row -->
+    </div><!-- /.container-fluid -->
+</div>
+<!-- /.content-header -->
 
-    <style>
-        /* Cards para mobile */
+<style>
+    /* Cards para mobile */
+    .payments-cards-container {
+        display: none;
+    }
+
+    .payment-card {
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+        margin-bottom: 15px;
+        background-color: #fff;
+        transition: all 0.3s ease;
+    }
+
+    .payment-card:hover {
+        box-shadow: 0 0 11px rgba(33, 33, 33, .2);
+    }
+
+    .payment-card-header {
+        background-color: #f8f9fa;
+        padding: 10px 15px;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 0.25rem 0.25rem 0 0;
+    }
+
+    .payment-card-body {
+        padding: 15px;
+    }
+
+    .payment-card-row {
+        display: flex;
+        margin-bottom: 8px;
+        align-items: flex-start;
+    }
+
+    .payment-card-label {
+        font-weight: bold;
+        min-width: 120px;
+        color: #495057;
+        font-size: 0.9rem;
+    }
+
+    .payment-card-value {
+        flex: 1;
+        color: #212529;
+        font-size: 0.9rem;
+        word-break: break-word;
+    }
+
+    .payment-card-actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    /* Badges para cards */
+    .payment-card-badge {
+        display: inline-block;
+        padding: 0.25em 0.6em;
+        font-size: 75%;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 10rem;
+    }
+
+    .payment-card-badge-success {
+        color: #fff;
+        background-color: #28a745;
+    }
+
+    .payment-card-badge-danger {
+        color: #fff;
+        background-color: #dc3545;
+    }
+
+    .payment-card-badge-warning {
+        color: #212529;
+        background-color: #ffc107;
+    }
+
+    .payment-card-badge-secondary {
+        color: #fff;
+        background-color: #6c757d;
+    }
+
+
+    .header-actions {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px;
+    }
+
+    .header-actions>div {
+        width: 100% !important;
+    }
+
+    .header-actions .buttons-grade {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 5px !important;
+    }
+
+    .header-actions .buttons-grade>* {
+        width: 100% !important;
+        margin-right: 0 !important;
+        margin-bottom: 5px;
+    }
+
+    .header-actions .input-group {
+        width: 100% !important;
+    }
+
+    .header-actions a {
+        width: 100% !important;
+        margin-right: 0 !important;
+        margin-bottom: 5px;
+    }
+
+    .header-actions .btn-group {
+        width: 100%;
+    }
+
+    .header-actions .btn-group .btn {
+        flex: 1;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        .datatable-container table {
+            display: none !important;
+        }
+
         .payments-cards-container {
-            display: none;
-        }
-
-        .payment-card {
-            border: 1px solid #dee2e6;
-            border-radius: 0.25rem;
-            margin-bottom: 15px;
-            background-color: #fff;
-            transition: all 0.3s ease;
-        }
-
-        .payment-card:hover {
-            box-shadow: 0 0 11px rgba(33,33,33,.2);
-        }
-
-        .payment-card-header {
-            background-color: #f8f9fa;
-            padding: 10px 15px;
-            border-bottom: 1px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-radius: 0.25rem 0.25rem 0 0;
-        }
-
-        .payment-card-body {
-            padding: 15px;
+            display: block !important;
         }
 
         .payment-card-row {
-            display: flex;
-            margin-bottom: 8px;
-            align-items: flex-start;
+            flex-direction: column;
+            margin-bottom: 10px;
         }
 
         .payment-card-label {
-            font-weight: bold;
-            min-width: 120px;
-            color: #495057;
-            font-size: 0.9rem;
+            min-width: auto;
+            margin-bottom: 3px;
         }
+    }
+</style>
 
-        .payment-card-value {
-            flex: 1;
-            color: #212529;
-            font-size: 0.9rem;
-            word-break: break-word;
-        }
-
-        .payment-card-actions {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #dee2e6;
-        }
-
-        /* Badges para cards */
-        .payment-card-badge {
-            display: inline-block;
-            padding: 0.25em 0.6em;
-            font-size: 75%;
-            font-weight: 700;
-            line-height: 1;
-            text-align: center;
-            white-space: nowrap;
-            vertical-align: baseline;
-            border-radius: 10rem;
-        }
-
-        .payment-card-badge-success {
-            color: #fff;
-            background-color: #28a745;
-        }
-
-        .payment-card-badge-danger {
-            color: #fff;
-            background-color: #dc3545;
-        }
-
-        .payment-card-badge-warning {
-            color: #212529;
-            background-color: #ffc107;
-        }
-
-        .payment-card-badge-secondary {
-            color: #fff;
-            background-color: #6c757d;
-        }
-
-        
-        .header-actions {
-            flex-direction: column !important;
-            align-items: stretch !important;
-            gap: 10px;
-        }
-
-        .header-actions>div {
-            width: 100% !important;
-        }
-
-        .header-actions .buttons-grade {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 5px !important;
-        }
-
-        .header-actions .buttons-grade>* {
-            width: 100% !important;
-            margin-right: 0 !important;
-            margin-bottom: 5px;
-        }
-
-        .header-actions .input-group {
-            width: 100% !important;
-        }
-
-        .header-actions a {
-            width: 100% !important;
-            margin-right: 0 !important;
-            margin-bottom: 5px;
-        }
-        
-        .header-actions .btn-group {
-            width: 100%;
-        }
-
-        .header-actions .btn-group .btn {
-            flex: 1;
-        }
-
-        /* Responsividade */
-        @media (max-width: 768px) {
-            .datatable-container table {
-                display: none !important;
-            }
-            
-            .payments-cards-container {
-                display: block !important;
-            }
-            
-            .payment-card-row {
-                flex-direction: column;
-                margin-bottom: 10px;
-            }
-            
-            .payment-card-label {
-                min-width: auto;
-                margin-bottom: 3px;
-            }
-        }
-    </style>
-
-    <!-- Main content -->
-    <div class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="mb-7">
-                                <div class="d-flex align-items-center justify-content-between flex-wrap header-actions">
-                                    <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                        <a href="<?= base_url('financial/payments/create') ?>" class="btn btn-default mr-2">
-                                            <i class="fas fa-plus"></i> Novo
-                                        </a>
-                                        <div class="btn-group">
-                                            <button type="button" class="btn btn-default">Outras Opções</button>
-                                            <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                                                <span class="sr-only">Toggle Dropdown</span>
-                                            </button>
-                                            <div class="dropdown-menu" role="menu" style="">
-                                                <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                                            </div>
+<!-- Main content -->
+<div class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="mb-7">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
+                                    <a href="<?= base_url('financial/receipt_type/create') ?>" class="btn btn-default mr-2">
+                                        <i class="fas fa-plus"></i> Novo
+                                    </a>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-default">Outras Opções</button>
+                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                                            <span class="sr-only">Toggle Dropdown</span>
+                                        </button>
+                                        <div class="dropdown-menu" role="menu" style="">
+                                            <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
                                         </div>
                                     </div>
-                                    <div class="d-flex align-items-center buttons-grade">
-                                        <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                                            <i class="fas fa-filter"></i> Filtro (F8)
-                                        </button>
-                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center buttons-grade">
+                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
+                                        <i class="fas fa-filter"></i> Filtro (F8)
+                                    </button>
                                 </div>
                             </div>
                         </div>
-                        <!-- /.card-header -->
-                        <div class="card-body">
-                            <div class="datatable-container" id="datatable-list-payment"></div>
-                        </div>
-                        <!-- /.card-body -->
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <div class="datatable-container" id="datatable-list-payment"></div>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
 
-               <div class="button-open"><i class="fa fa-chevron-up"></i></div>
+                <div class="button-open"><i class="fa fa-chevron-up"></i></div>
 
                 <div class="box">
                     <div class="button-close"><i class="fa fa-chevron-down"></i></div>
@@ -247,7 +247,7 @@
                                                     <div class="col-sm-6">
                                                         <label>Empresa: </label>
                                                         <span id="box_filial"></span>
-                                                    </div>                                                      
+                                                    </div>
                                                 </div>
                                                 <div class="row">
                                                     <div class="col-sm-4">
@@ -306,7 +306,7 @@
                                                 </div>
                                                 <div class="col-sm-4">
                                                     <label>Tipo de Pagamento: </label>
-                                                        <span id="box_tipo_pagamento"></span>
+                                                    <span id="box_tipo_pagamento"></span>
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -365,14 +365,14 @@
 
                 </div>
 
-                </div>
-                <!-- /.col -->
             </div>
-            <!-- /.row -->
+            <!-- /.col -->
         </div>
-        <!-- /.container-fluid -->
+        <!-- /.row -->
     </div>
-    <!-- /.container -->
+    <!-- /.container-fluid -->
+</div>
+<!-- /.container -->
 
 <!-- Modal Filtro-->
 <div class="modal fade" id="modalFiltroList" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
@@ -452,46 +452,46 @@
 <?= $this->include('includes/modals/filters_list') ?>
 
 <?= $this->section('columns_content') ?>
-    <div class="row">
-        <div class="form-group">
-            <div class="form-check">
-                <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-                <label for="codigo" class="form-check-label">Código</label>
-            </div>
-            <div class="form-check">
-                <input id="filial" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-                <label for="filial" class="form-check-label">Filial</label>
-            </div>
-            <div class="form-check">
-                <input id="documento" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-                <label for="documento" class="form-check-label">Documento</label>
-            </div>
-            <div class="form-check">
-                <input id="fornecedor" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-                <label for="fornecedor" class="form-check-label">Fornecedor</label>
-            </div>
-            <div class="form-check">
-                <input id="valor" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
-                <label for="valor" class="form-check-label">Valor</label>
-            </div>
-            <div class="form-check">
-                <input id="vencimento" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
-                <label for="vencimento" class="form-check-label">Vencimento</label>
-            </div>
-            <div class="form-check">
-                <input id="lancamento" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
-                <label for="lancamento" class="form-check-label">Lançamento</label>
-            </div>
-            <div class="form-check">
-                <input id="pamento" class="form-check-input toggle-vis" type="checkbox" data-column="8" checked>
-                <label for="pagamento" class="form-check-label">Pagamento</label>
-            </div>
-            <div class="form-check">
-                <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="9" checked>
-                <label for="situacao" class="form-check-label">Situação</label>
-            </div>
+<div class="row">
+    <div class="form-group">
+        <div class="form-check">
+            <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
+            <label for="codigo" class="form-check-label">Código</label>
+        </div>
+        <div class="form-check">
+            <input id="filial" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+            <label for="filial" class="form-check-label">Filial</label>
+        </div>
+        <div class="form-check">
+            <input id="documento" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+            <label for="documento" class="form-check-label">Documento</label>
+        </div>
+        <div class="form-check">
+            <input id="fornecedor" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+            <label for="fornecedor" class="form-check-label">Fornecedor</label>
+        </div>
+        <div class="form-check">
+            <input id="valor" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
+            <label for="valor" class="form-check-label">Valor</label>
+        </div>
+        <div class="form-check">
+            <input id="vencimento" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
+            <label for="vencimento" class="form-check-label">Vencimento</label>
+        </div>
+        <div class="form-check">
+            <input id="lancamento" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
+            <label for="lancamento" class="form-check-label">Lançamento</label>
+        </div>
+        <div class="form-check">
+            <input id="pamento" class="form-check-input toggle-vis" type="checkbox" data-column="8" checked>
+            <label for="pagamento" class="form-check-label">Pagamento</label>
+        </div>
+        <div class="form-check">
+            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="9" checked>
+            <label for="situacao" class="form-check-label">Situação</label>
         </div>
     </div>
+</div>
 <?= $this->endSection() ?>
 <?= $this->include('includes/modals/columns') ?>
 

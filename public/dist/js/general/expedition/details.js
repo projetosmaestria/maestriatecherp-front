@@ -15,10 +15,13 @@ $(function () {
 
   // Extrair o código da nota da URL
   const pathParts = window.location.pathname.split("/");
-    const notaCodigo = pathParts[pathParts.length - 2]; // Pega o núltimo segmento da URL OBS: SE FOR LOCAL MUDAR PARA 2
+  const notaCodigo = pathParts[pathParts.length - 2]; // Pega o núltimo segmento da URL OBS: SE FOR LOCAL MUDAR PARA 2
 
   // Inicializar upload de fotos
   setupFotosUpload();
+
+  // Carregar quantidades já separadas
+  carregarQuantidadesSeparadas(expedicaoId);
 
   // Buscar dados da expedição E da nota fiscal
   Promise.all([
@@ -79,13 +82,269 @@ $(function () {
     }
   }
 
+  // Função para carregar quantidades já separadas
+  function carregarQuantidadesSeparadas(expedicaoId) {
+    if (!expedicaoId) return;
+
+    api_get(`/expedicao_volumes?expedicao_id=${expedicaoId}`)
+      .then((response) => {
+        if (response && Array.isArray(response.data)) {
+          // Armazenar os volumes em um objeto para fácil acesso
+          window.volumesSeparados = {};
+          response.data.forEach((volume) => {
+            window.volumesSeparados[volume.produto_id] =
+              volume.quantidade_separada;
+          });
+
+          console.log("Volumes carregados:", window.volumesSeparados);
+        } else {
+          window.volumesSeparados = {};
+        }
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar quantidades separadas:", error);
+        window.volumesSeparados = {};
+      });
+  }
+
+  // Função para salvar/atualizar volume
+  function salvarVolume() {
+    var quantidadeSepararAdicional = parseInt($("#quantidadeSeparar").val()); // QUANTIDADE ADICIONAL
+    var index = $("#produtoIndex").val();
+    var maxQuantidade = parseInt($("#quantidadeMaxima").val()); // Total do produto
+    var produtoId = $("#produtoId").val();
+    var expedicaoId = $("#expedicaoId").val();
+    var produtoCodigo = $("#produtoCodigo").val();
+    var quantidadeJaSeparada = parseInt($("#quantidadeJaSeparada").val()) || 0;
+
+    if (isNaN(quantidadeSepararAdicional) || quantidadeSepararAdicional < 0) {
+      Swal.fire({
+        title: "Atenção!",
+        text: "Por favor, informe uma quantidade válida.",
+        icon: "warning",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+
+    // Calcular a quantidade total que será separada (já separada + adicional)
+    var quantidadeSeparadaTotal =
+      quantidadeJaSeparada + quantidadeSepararAdicional;
+
+    // Verificar se a quantidade total não excede o máximo
+    if (quantidadeSeparadaTotal > maxQuantidade) {
+      Swal.fire({
+        title: "Atenção!",
+        text: "A quantidade total não pode ser maior que " + maxQuantidade,
+        icon: "warning",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+
+    // Verificar se a quantidade adicional é válida
+    var quantidadeDisponivel = maxQuantidade - quantidadeJaSeparada;
+    if (quantidadeSepararAdicional > quantidadeDisponivel) {
+      Swal.fire({
+        title: "Atenção!",
+        text:
+          "A quantidade adicional não pode ser maior que " +
+          quantidadeDisponivel,
+        icon: "warning",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+
+    var volumeData = {
+      expedicao_id: parseInt(expedicaoId),
+      produto_id: produtoId,
+      quantidade_separada: quantidadeSeparadaTotal,
+      volume: 0,
+    };
+
+    // Mostrar loading
+    Swal.fire({
+      title: "Processando...",
+      text: "Salvando separação do produto",
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
+    // Primeiro verificar se já existe um registro
+    api_get(`/expedicao_volumes?expedicao_id=${expedicaoId}&produto_id=${produtoId}`,).then((response) => {
+
+        if (response && response.data && response.data.length > 0) {
+          
+          var volumeCodigo = response.data[0].id || response.data[0].codigo;
+          var body = JSON.stringify(volumeData);
+
+          return api_put('/expedicao_volumes/', volumeCodigo, body).then((updateResponse) => {
+            // Atualizar o objeto de volumes
+            if (!window.volumesSeparados) window.volumesSeparados = {};
+            window.volumesSeparados[produtoId] = quantidadeSeparadaTotal;
+
+            // Atualizar a interface com as novas quantidades
+            atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
+
+            Swal.fire({
+              title: "Sucesso!",
+              text: `Quantidade separada atualizada com sucesso. Foram adicionadas ${quantidadeSepararAdicional} unidades.`,
+              icon: "success",
+              confirmButtonColor: "#3085d6",
+            });
+
+            $("#modalQuantidade").modal("hide");
+          });
+        } else {
+          // Não existe - criar novo (POST)
+          return api_post("/expedicao_volumes/", JSON.stringify(volumeData),).then((createResponse) => {
+            // Atualizar o objeto de volumes
+            if (!window.volumesSeparados) window.volumesSeparados = {};
+            window.volumesSeparados[produtoId] = quantidadeSeparadaTotal;
+
+            // Atualizar a interface com as novas quantidades
+            atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
+
+            Swal.fire({
+              title: "Sucesso!",
+              text: `Quantidade separada registrada com sucesso. Foram separadas ${quantidadeSeparadaTotal} unidades.`,
+              icon: "success",
+              confirmButtonColor: "#3085d6",
+            });
+
+            $("#modalQuantidade").modal("hide");
+          });
+        }
+      })
+      .catch((error) => {
+        console.error("Erro ao verificar volume existente:", error);
+
+        // Se der erro na verificação, tenta criar diretamente
+        api_post("/expedicao_volumes/", JSON.stringify(volumeData))
+          .then((createResponse) => {
+            window.volumesSeparados = window.volumesSeparados || {};
+            window.volumesSeparados[produtoId] = quantidadeSeparadaTotal;
+
+            // Atualizar a interface com as novas quantidades
+            atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
+
+            Swal.fire({
+              title: "Sucesso!",
+              text: `Quantidade separada registrada com sucesso. Foram separadas ${quantidadeSeparadaTotal} unidades.`,
+              icon: "success",
+              confirmButtonColor: "#3085d6",
+            });
+
+            $("#modalQuantidade").modal("hide");
+          })
+          .catch((postError) => {
+            console.error("Erro na criação:", postError);
+            Swal.fire({
+              title: "Erro!",
+              text:
+                "Erro ao registrar quantidade separada: " +
+                (postError.message || "Erro desconhecido"),
+              icon: "error",
+              confirmButtonColor: "#d33",
+            });
+          });
+      });
+  }
+
+  // Função para atualizar as quantidades na interface
+  function atualizarQuantidadesProduto(produtoId, novaQuantidadeSeparada) {
+    // Encontrar a linha na tabela desktop
+    $(`.table tbody tr`).each(function () {
+      const codigoCelula = $(this).find("td:first").text().trim();
+      if (codigoCelula === produtoId) {
+        const quantidadeTotal = parseInt(
+          $(this).find(".quantidade-atual").text(),
+        );
+        const novaQuantidadeNaoSeparada =
+          quantidadeTotal - novaQuantidadeSeparada;
+
+        // Atualizar displays
+        $(this)
+          .find(".quantidade-separada-display")
+          .text(novaQuantidadeSeparada);
+        $(this).find(".quantidade-separada").val(novaQuantidadeSeparada);
+        $(this)
+          .find(".quantidade-nao-separada-display")
+          .text(novaQuantidadeNaoSeparada);
+        $(this).find(".quantidade-nao-separada").val(novaQuantidadeNaoSeparada);
+
+        // Atualizar dados do botão
+        const btn = $(this).find(".btn-alterar-quantidade");
+        btn.data("quantidade-separada", novaQuantidadeSeparada);
+        btn.data("quantidade-nao-separada", novaQuantidadeNaoSeparada);
+
+        // Atualizar a cor da linha
+        atualizarCorLinhaProduto(
+          produtoId,
+          quantidadeTotal,
+          novaQuantidadeSeparada,
+        );
+      }
+    });
+
+    // Atualizar nos cards mobile
+    $(`.d-block.d-md-none .card`).each(function () {
+      const codigoTexto = $(this).find(".col-6:first p").text().trim();
+      if (codigoTexto === produtoId) {
+        const quantidadeTotal = parseInt(
+          $(this).find(".quantidade-atual").text(),
+        );
+        const novaQuantidadeNaoSeparada =
+          quantidadeTotal - novaQuantidadeSeparada;
+
+        // Atualizar displays
+        $(this)
+          .find(".quantidade-separada-display")
+          .text(novaQuantidadeSeparada);
+        $(this).find(".quantidade-separada").val(novaQuantidadeSeparada);
+        $(this)
+          .find(".quantidade-nao-separada-display")
+          .text(novaQuantidadeNaoSeparada);
+        $(this).find(".quantidade-nao-separada").val(novaQuantidadeNaoSeparada);
+
+        // Atualizar dados do botão
+        const btn = $(this).find(".btn-alterar-quantidade");
+        btn.data("quantidade-separada", novaQuantidadeSeparada);
+        btn.data("quantidade-nao-separada", novaQuantidadeNaoSeparada);
+
+        // Atualizar a cor do card
+        atualizarCorCardMobile(
+          $(this),
+          quantidadeTotal,
+          novaQuantidadeSeparada,
+        );
+      }
+    });
+  }
+
+  // Função auxiliar para atualizar a cor do card mobile
+  function atualizarCorCardMobile(card, quantidadeTotal, quantidadeSeparada) {
+    card.removeClass("border-warning border-info border-success");
+
+    if (quantidadeSeparada === 0) {
+      card.addClass("border-warning"); // Nada separado
+    } else if (quantidadeSeparada < quantidadeTotal) {
+      card.addClass("border-info"); // Parcialmente separado
+    } else if (quantidadeSeparada === quantidadeTotal) {
+      card.addClass("border-success"); // Totalmente separado
+    }
+  }
+
   // Função para preencher os dados da nota fiscal na interface
   function preencherDadosNotaFiscal(dadosNota) {
     if (!dadosNota) return;
 
     // Preencher dados do cliente
     $("#cliente").val(
-      dadosNota.codigo_cli_for + " - " + (dadosNota.cliente?.nome || "")
+      dadosNota.codigo_cli_for + " - " + (dadosNota.cliente?.nome || ""),
     );
 
     // Preencher endereço
@@ -116,94 +375,152 @@ $(function () {
 
     if (produtos.length === 0) {
       tbody.html(
-        '<tr><td colspan="5" class="text-center">Nenhum produto encontrado</td></tr>'
+        '<tr><td colspan="6" class="text-center">Nenhum produto encontrado</td></tr>',
       );
       mobileContainer.html(
-        '<p class="text-center">Nenhum produto encontrado</p>'
+        '<p class="text-center">Nenhum produto encontrado</p>',
       );
       return;
     }
 
     // Preencher tabela desktop
     produtos.forEach((produto, index) => {
+      const produtoId =
+        produto.produto_id || produto.codigo_produto || produto.codigo || "N/A";
+      const quantidadeDisponivel = produto.quantidade || produto.qtde || 0;
+      const quantidadeSeparada =
+        (window.volumesSeparados && window.volumesSeparados[produtoId]) || 0;
+      const quantidadeNaoSeparada = quantidadeDisponivel - quantidadeSeparada;
+
+      // Determinar a classe da linha baseada na quantidade separada
+      let rowClass = "";
+      if (quantidadeSeparada === 0) {
+        rowClass = "table-warning"; // Nada separado
+      } else if (quantidadeSeparada < quantidadeDisponivel) {
+        rowClass = "table-info"; // Parcialmente separado
+      } else if (quantidadeSeparada === quantidadeDisponivel) {
+        rowClass = "table-success"; // Totalmente separado
+      }
+
       const row = `
-                    <tr>
-                        <td>${produto.produto_id || "N/A"}</td>
-                        <td>${
-                          produto.produto.descricao ||
-                          "Produto não possui descrição"
-                        }</td>
-                        <td>
-                            <span class="quantidade-atual">${
-                              produto.quantidade || produto.qtde || 0
-                            }</span>
-                            <input type="hidden" name="produtos[${index}][quantidade_original]" value="${
-        produto.quantidade || produto.qtde || 0
-      }">
-                        </td>
-                        <td>R$ ${
-                          produto.total
-                            ? parseFloat(produto.total)
-                                .toFixed(2)
-                                .replace(".", ",")
-                            : "0,00"
-                        }</td>
-                       
-                    </tr>
-                `;
+        <tr class="${rowClass}">
+          <td>${produtoId}</td>
+          <td>${
+            produto.produto?.descricao ||
+            produto.descricao ||
+            produto.nome_produto ||
+            "Produto não possui descrição"
+          }</td>
+          <td>
+            <span class="quantidade-atual">${quantidadeDisponivel}</span>
+            <input type="hidden" name="produtos[${index}][quantidade_original]" value="${quantidadeDisponivel}">
+          </td>
+          <td>
+            <span class="quantidade-separada-display">${quantidadeSeparada}</span>
+            <input type="hidden" class="quantidade-separada" value="${quantidadeSeparada}">
+          </td>
+          <td>
+            <span class="quantidade-nao-separada-display">${quantidadeNaoSeparada}</span>
+            <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparada}">
+          </td>
+          <td>
+            <button type="button" class="btn btn-warning btn-sm btn-alterar-quantidade" 
+                    data-codigo="${produtoId}" 
+                    data-descricao="${
+                      produto.produto?.descricao ||
+                      produto.descricao ||
+                      produto.nome_produto ||
+                      "Produto sem descrição"
+                    }" 
+                    data-quantidade="${quantidadeDisponivel}" 
+                    data-produto-id="${produtoId}"
+                    data-quantidade-separada="${quantidadeSeparada}"
+                    data-quantidade-nao-separada="${quantidadeNaoSeparada}"
+                    data-index="${index}">
+              <i class="fas fa-edit"></i> Separar
+            </button>
+          </td>
+        </tr>
+      `;
       tbody.append(row);
     });
 
     // Preencher cards mobile
     produtos.forEach((produto, index) => {
+      const produtoId =
+        produto.produto_id || produto.codigo_produto || produto.codigo || "N/A";
+      const quantidadeDisponivel = produto.quantidade || produto.qtde || 0;
+      const quantidadeSeparada =
+        (window.volumesSeparados && window.volumesSeparados[produtoId]) || 0;
+      const quantidadeNaoSeparada = quantidadeDisponivel - quantidadeSeparada;
+
+      // Determinar a classe do card baseada na quantidade separada
+      let cardClass = "";
+      if (quantidadeSeparada === 0) {
+        cardClass = "border-warning"; // Nada separado
+      } else if (quantidadeSeparada < quantidadeDisponivel) {
+        cardClass = "border-info"; // Parcialmente separado
+      } else if (quantidadeSeparada === quantidadeDisponivel) {
+        cardClass = "border-success"; // Totalmente separado
+      }
+
       const card = `
-                    <div class="card mb-3">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-6">
-                                    <strong>Código:</strong>
-                                    <p>${
-                                      produto.codigo ||
-                                      produto.codigo_produto ||
-                                      "N/A"
-                                    }</p>
-                                </div>
-                                <div class="col-6">
-                                    <strong>Quantidade:</strong>
-                                    <p class="quantidade-atual">${
-                                      produto.quantidade || produto.qtde || 0
-                                    }</p>
-                                    <input type="hidden" name="produtos[${index}][quantidade_original]" value="${
-        produto.quantidade || produto.qtde || 0
-      }">
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12">
-                                    <strong>Descrição:</strong>
-                                    <p>${
-                                      produto.descricao ||
-                                      produto.nome_produto ||
-                                      "N/A"
-                                    }</p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-6">
-                                    <strong>Valor Total:</strong>
-                                    <p>R$ ${
-                                      produto.total
-                                        ? parseFloat(produto.total)
-                                            .toFixed(2)
-                                            .replace(".", ",")
-                                        : "0,00"
-                                    }</p>
-                                </div>
-                                
-                            </div>
-                        </div>
-                    </div>
-                `;
+        <div class="card mb-3 ${cardClass}">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-6">
+                <strong>Código:</strong>
+                <p>${produtoId}</p>
+              </div>
+              <div class="col-6">
+                <strong>Quantidade:</strong>
+                <p class="quantidade-atual">${quantidadeDisponivel}</p>
+                <input type="hidden" name="produtos[${index}][quantidade_original]" value="${quantidadeDisponivel}">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <strong>Descrição:</strong>
+                <p>${
+                  produto.produto?.descricao ||
+                  produto.descricao ||
+                  produto.nome_produto ||
+                  "N/A"
+                }</p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-4">
+                <strong>Separada:</strong>
+                <p class="quantidade-separada-display">${quantidadeSeparada}</p>
+                <input type="hidden" class="quantidade-separada" value="${quantidadeSeparada}">
+              </div>
+              <div class="col-4">
+                <strong>Não Separada:</strong>
+                <p class="quantidade-nao-separada-display">${quantidadeNaoSeparada}</p>
+                <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparada}">
+              </div>
+              <div class="col-4">
+                <button type="button" class="btn btn-warning btn-sm btn-alterar-quantidade mt-2 w-100" 
+                        data-codigo="${produtoId}" 
+                        data-descricao="${
+                          produto.produto?.descricao ||
+                          produto.descricao ||
+                          produto.nome_produto ||
+                          "Produto sem descrição"
+                        }" 
+                        data-quantidade="${quantidadeDisponivel}" 
+                        data-produto-id="${produtoId}"
+                        data-quantidade-separada="${quantidadeSeparada}"
+                        data-quantidade-nao-separada="${quantidadeNaoSeparada}"
+                        data-index="${index}">
+                  <i class="fas fa-edit"></i> Separar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
       mobileContainer.append(card);
     });
 
@@ -215,18 +532,101 @@ $(function () {
         const descricao = $(this).data("descricao");
         const quantidade = $(this).data("quantidade");
         const index = $(this).data("index");
+        const produtoId = $(this).data("produto-id");
+        const quantidadeSeparada = $(this).data("quantidade-separada") || 0;
+        const quantidadeNaoSeparada =
+          $(this).data("quantidade-nao-separada") || quantidade;
 
         $("#produtoCodigo").val(codigo);
         $("#produtoDescricao").val(descricao);
         $("#quantidadeAtual").val(quantidade);
+        $("#quantidadeJaSeparada").val(quantidadeSeparada);
+        $("#quantidadeNaoSeparada").val(quantidadeNaoSeparada);
         $("#quantidadeMaxima").val(quantidade);
         $("#produtoIndex").val(index);
-        $("#novaQuantidade").val(quantidade);
-        $("#novaQuantidade").attr("max", quantidade);
+        $("#produtoId").val(produtoId);
+
+        // Calcular quantidade disponível para separar (o que ainda não foi separado)
+        const quantidadeDisponivelParaSeparar = quantidade - quantidadeSeparada;
+
+        // Calcular quantidade restante (mesmo valor)
+        $("#quantidadeRestante").val(quantidadeDisponivelParaSeparar);
+
+        // Iniciar o campo com 0 ou com a quantidade que falta?
+        // Melhor iniciar com 0 para o usuário digitar apenas o que quer separar agora
+        $("#quantidadeSeparar").val(0);
+        $("#quantidadeSeparar").attr("max", quantidadeDisponivelParaSeparar);
+        $("#quantidadeSeparar").attr("min", 0);
+
+        // Atualizar o texto informativo
+        $("#quantidadeInfo").text(
+          `Quantidade disponível para separar: ${quantidadeDisponivelParaSeparar}. Digite apenas a quantidade adicional.`,
+        );
 
         $("#modalQuantidade").modal("show");
       });
   }
+
+  // Função para atualizar a cor da linha do produto baseado na quantidade separada
+  function atualizarCorLinhaProduto(
+    produtoCodigo,
+    quantidadeTotal,
+    quantidadeSeparada,
+  ) {
+    // Encontrar a linha na tabela desktop
+    $(".table tbody tr").each(function () {
+      var codigoCelula = $(this).find("td:first").text().trim();
+      if (codigoCelula === produtoCodigo) {
+        // Remover classes existentes
+        $(this).removeClass("table-warning table-info table-success");
+
+        // Adicionar classe baseada na quantidade separada
+        if (quantidadeSeparada === 0) {
+          $(this).addClass("table-warning"); // Nada separado
+        } else if (quantidadeSeparada < quantidadeTotal) {
+          $(this).addClass("table-info"); // Parcialmente separado
+        } else if (quantidadeSeparada === quantidadeTotal) {
+          $(this).addClass("table-success"); // Totalmente separado
+        }
+      }
+    });
+  }
+
+  // Vincular evento de confirmação do modal
+  $(document).on("click", "#btn-confirmar-quantidade", function () {
+    salvarVolume();
+  });
+
+  // Validação da nova quantidade no modal
+  $(document).on("input", "#quantidadeSeparar", function () {
+    var maxQuantidade = parseInt($("#quantidadeMaxima").val());
+    var quantidadeJaSeparada = parseInt($("#quantidadeJaSeparada").val()) || 0;
+    var quantidadeDisponivelParaSeparar = maxQuantidade - quantidadeJaSeparada;
+    var quantidadeSeparar = parseInt($(this).val()) || 0;
+
+    if (quantidadeSeparar > quantidadeDisponivelParaSeparar) {
+      $(this).val(quantidadeDisponivelParaSeparar);
+      Swal.fire({
+        title: "Atenção!",
+        text:
+          "A quantidade não pode ser maior que " +
+          quantidadeDisponivelParaSeparar,
+        icon: "warning",
+        confirmButtonColor: "#3085d6",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    }
+
+    if (quantidadeSeparar < 0) {
+      $(this).val(0);
+    }
+
+    // Calcular quantidade restante (total - (jaSeparada + novaSeparacao))
+    var quantidadeRestante =
+      maxQuantidade - (quantidadeJaSeparada + (parseInt($(this).val()) || 0));
+    $("#quantidadeRestante").val(quantidadeRestante);
+  });
 
   // Função para converter blob para base64
   function blobToBase64(blob) {
@@ -272,7 +672,7 @@ $(function () {
       progressBar.classList.add(
         "bg-info",
         "progress-bar-striped",
-        "progress-bar-animated"
+        "progress-bar-animated",
       );
       progressBar.style.width = "30%";
 
@@ -292,12 +692,12 @@ $(function () {
       // Preparar dados para a API fotos_exped
       const fotoData = {
         expedicao_id: expedicaoId,
-        numero_nf: codigoNotaFiscal, // CORREÇÃO: Usar código da nota ao invés do número
-        nome_arquivo: nomeArquivoFinal, // Nome seguro sem caracteres especiais
+        numero_nf: codigoNotaFiscal,
+        nome_arquivo: nomeArquivoFinal,
         imagem_base64: base64String,
         tipo_imagem: blob.type || "image/jpeg",
         tamanho_arquivo: blob.size,
-        nome_original: fileName, // Salvar o nome original para referência
+        nome_original: fileName,
       };
 
       // Converter para JSON
@@ -311,7 +711,7 @@ $(function () {
 
       if (!fotoResponse.success) {
         throw new Error(
-          fotoResponse.message || "Erro ao salvar no banco de dados"
+          fotoResponse.message || "Erro ao salvar no banco de dados",
         );
       }
 
@@ -320,7 +720,7 @@ $(function () {
       progressBar.classList.remove(
         "progress-bar-animated",
         "progress-bar-striped",
-        "bg-info"
+        "bg-info",
       );
       progressBar.classList.add("bg-success");
       progressText.textContent = "Enviado com sucesso!";
@@ -332,7 +732,7 @@ $(function () {
         fileNameElement.title = `Original: ${fileName}`;
       }
 
-      // *** NOVO: Armazenar o código da foto no elemento para uso futuro ***
+      // Armazenar o código da foto no elemento para uso futuro
       if (fotoResponse.data && fotoResponse.data.codigo) {
         previewCol.setAttribute("data-foto-codigo", fotoResponse.data.codigo);
       }
@@ -347,7 +747,7 @@ $(function () {
         "progress-bar-animated",
         "progress-bar-striped",
         "bg-info",
-        "bg-success"
+        "bg-success",
       );
       progressBar.classList.add("bg-danger");
       progressText.textContent = "Erro no envio: " + error.message;
@@ -469,18 +869,18 @@ $(function () {
       type === "success"
         ? "alert-success"
         : type === "error"
-        ? "alert-danger"
-        : type === "warning"
-        ? "alert-warning"
-        : "alert-info";
+          ? "alert-danger"
+          : type === "warning"
+            ? "alert-warning"
+            : "alert-info";
 
     const alertHtml = `
-        <div class="custom-alert alert ${alertClass} alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
-            ${message}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
+      <div class="custom-alert alert ${alertClass} alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+        ${message}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
     `;
 
     $("body").append(alertHtml);
@@ -500,12 +900,10 @@ $(function () {
     const card = document.createElement("div");
     card.className = "card foto-preview-card";
 
-    // USAR DIRECTAMENTE O base64 QUE VEM DA API
     const img = document.createElement("img");
     if (foto.imagem_base64) {
       img.src = foto.imagem_base64;
     } else {
-      img.src = "/assets/img/placeholder.jpg"; // Imagem placeholder
       console.warn("Imagem base64 não disponível para:", foto.nome_arquivo);
     }
 
@@ -526,7 +924,6 @@ $(function () {
     fileNameElement.textContent = foto.nome_arquivo;
     fileNameElement.title = foto.nome_arquivo;
 
-    // USAR A FUNÇÃO formatFileSize
     const fileSizeElement = document.createElement("small");
     fileSizeElement.className = "file-size text-muted d-block";
     fileSizeElement.textContent = formatFileSize(foto.tamanho_arquivo);
@@ -567,18 +964,23 @@ $(function () {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   }
 
-  //Carregar fotos existentes usando a rota correta
   async function carregarFotosExistentes() {
     try {
-      // Usando a rota correta: /fotos_exped/expedicao/:expedicao_id
-      const response = await api_get_id("/fotos_exped/expedicao/", expedicaoId);
+      if (!notaCodigo) {
+        console.warn("Número da nota não disponível");
+        return;
+      }
+
+      const response = await api_get(
+        `/fotos_exped/expedicao/${expedicaoId}?numero_nf=${notaCodigo}`,
+      );
 
       if (response.success && response.data && Array.isArray(response.data)) {
         response.data.forEach((foto) => {
           adicionarFotoExistente(foto);
         });
       } else {
-        console.log("Nenhuma foto existente encontrada para esta expedição");
+        console.log("Nenhuma foto existente encontrada para esta nota");
       }
     } catch (error) {
       console.error("Erro ao carregar fotos existentes:", error);
@@ -695,7 +1097,7 @@ $(function () {
           originalImgSrc,
           file.name,
           file.size,
-          false
+          false,
         );
         // Enviar arquivo original
         enviarFotoParaAPI(file, file.name, previewCol);
@@ -713,7 +1115,6 @@ $(function () {
 
       img.onload = function () {
         let quality = 0.9;
-        let compressedBlob = null;
         let attempts = 0;
         const maxAttempts = 10;
 
@@ -722,7 +1123,7 @@ $(function () {
           originalImgSrc,
           file.name,
           file.size,
-          true
+          true,
         );
         const progressText = previewCol.querySelector(".progress-text");
 
@@ -764,7 +1165,7 @@ $(function () {
               }
             },
             "image/jpeg",
-            quality
+            quality,
           );
         }
 
@@ -791,7 +1192,7 @@ $(function () {
           progressBar.style.width = "100%";
           progressBar.classList.remove(
             "progress-bar-animated",
-            "progress-bar-striped"
+            "progress-bar-striped",
           );
           progressBar.classList.add("bg-success");
           progressText.textContent = `Comprimido: ${formatFileSize(blob.size)}`;
@@ -816,7 +1217,7 @@ $(function () {
         progressBar.style.width = "100%";
         progressBar.classList.remove(
           "progress-bar-animated",
-          "progress-bar-striped"
+          "progress-bar-striped",
         );
         progressBar.classList.add("bg-warning");
         progressText.textContent = "Arquivo grande - enviando original";
@@ -832,7 +1233,7 @@ $(function () {
       imgSrc,
       fileName,
       fileSize,
-      isCompressing = false
+      isCompressing = false,
     ) {
       const col = document.createElement("div");
       col.className = "col-md-3 col-sm-4 col-6 mb-3";
@@ -883,7 +1284,7 @@ $(function () {
       // Informações do arquivo
       const fileInfo = document.createElement("div");
       fileInfo.className = "file-info";
-      fileInfo.style.display = "block"; // Mostrar sempre as informações
+      fileInfo.style.display = "block";
 
       const fileNameElement = document.createElement("small");
       fileNameElement.className = "file-name text-muted d-block text-truncate";
@@ -918,16 +1319,8 @@ $(function () {
 
       return col;
     }
-
-    function formatFileSize(bytes) {
-      if (bytes === 0) return "0 Bytes";
-      const k = 1024;
-      const sizes = ["Bytes", "KB", "MB", "GB"];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-    }
   }
 
-  // Chame esta função no final do document.ready, após setupFotosUpload()
+  // Carregar fotos existentes
   carregarFotosExistentes();
 });

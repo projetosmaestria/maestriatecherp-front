@@ -44,11 +44,7 @@ $(document).ready(function() {
     
     // Evento do botão Buscar
     $('#btnBuscar').on('click', function() {
-        if (isMobile) {
-            loadMobileData(1);
-        } else {
-            applyFilters();
-        }
+        applyFilters();
     });
     
     // Evento do botão Limpar
@@ -90,6 +86,7 @@ function loadMobileData(page = 1) {
         $('#mobile-pagination-container').html('<div class="text-center py-2"><i class="fas fa-spinner fa-spin"></i></div>');
     }
     
+    // USE api_get em vez de chamada direta
     api_get('/faturamentos/', params_get).then(response => {
         totalRecords = response.total;
         totalPages = Math.ceil(totalRecords / limitPerPage);
@@ -384,25 +381,19 @@ function loadSeries(filialCodigo) {
 }
 
 // Função para aplicar os filtros
+// Função para aplicar os filtros
 function applyFilters() {
-    const filial = $('select[name="filial"]').val();
-    const serie = $('select[name="serie"]').val();
-    const cli_for = $('input[name="cli_for"]').val();
-    const situacao_nfe = $('select[name="situacao_nfe"]').val();
-    const data_inicial = $('input[name="data_inicial"]').val();
-    const data_final = $('input[name="data_final"]').val();
-    const qtxt = $('input[name="qtxt"]').val();
-    
-    // Atualiza os parâmetros do DataTable
-    dataTable.ajax.url('/faturamentos/?' + $.param({
-        filial: filial,
-        serie: serie,
-        cli_for: cli_for,
-        situacao_nfe: situacao_nfe,
-        data_inicial: data_inicial,
-        data_final: data_final,
-        qtxt: qtxt
-    })).load();
+    if (isMobile) {
+        // Para mobile, recarrega os dados com os filtros
+        loadMobileData(1);
+    } else {
+        // Para desktop, usa o DataTable
+        // O DataTable já faz a requisição através do api_get
+        // via ajax, então ele já está apontando para a API correta
+        
+        // Apenas reinicia o DataTable
+        dataTable.ajax.reload();
+    }
 }
 
 // Função para limpar os filtros
