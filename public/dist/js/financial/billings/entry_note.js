@@ -13,7 +13,7 @@ import { datatable_html as datatable_html_formapagamento } from "../payment_form
 import { datatable_html_projects, datatable_projects } from "../../general/projects/utils/datatable.js";
 import { datatable_html_activities, datatable_activities } from "../../general/projects_ativities/utils/datatable.js";
 import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas,} from "../../pages/sales_modules/helper_form_sale.js";
-import { GetTransacao, SetEmpresaDecimal } from "./entry_note_helper.js";
+import { GetTransacao, SetEmpresaDecimal, atualizarEstadoFornecedor } from "./entry_note_helper.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#fornecedor_id").val()) {
@@ -45,17 +45,9 @@ function GetEmpresaIdData(response) {
     );
     $("#empresa_p").text("");
 
-    // $(".parametro_campo").hide();
-    // response.parametro_campos.map((r) => {
-    //   if (r.ativo == "S") {
-    //     $("#campo_" + r.campo).show();
-    //   }
-    // });
-
     SelectIndicadorPresenca(response.indicador_presenca);
     GetTransacao();
     SetEmpresaDecimal(response.codigo);
-   // Impostos();
   } else {
     $("#filial_id").val("");
     $("#filial").text("");
@@ -75,9 +67,7 @@ function getEmpresa() {
       this.childNodes[0].innerText + " / " + this.childNodes[1].innerText
     );
     $("#modal-empresa").modal("hide");
-    //GetTransacao();
     SetEmpresaDecimal(this.childNodes[0].innerText);
-    //Impostos();
   });
 }
 
@@ -85,11 +75,17 @@ function GetFornecedorId() {
   $("#fornecedor_spin").show();
   api_get("/fornecedor/" + $("#fornecedor_id").val(), { ativo: "S" }).then(
     (response) => {
+      console.log(response);
       $("#fornecedor_spin").hide();
 
       if (response != null) {
         $("#fornecedor").text(response.codigo + " / " + response.nome_fantasia);
         $("#fornecedor_p").text("");
+
+        // Atualiza o estado do fornecedor no helper
+        if (response.estado) {
+          atualizarEstadoFornecedor(response.estado);
+        }
 
         if (response.chave_pix) {
           $("#chave_pix").val(response.chave_pix);
@@ -105,6 +101,7 @@ function GetFornecedorId() {
         $("#fornecedor_id").val("");
         $("#fornecedor").text("");
         $("#fornecedor_p").text("Fornecedor não encontrado");
+        atualizarEstadoFornecedor(null);
         $("#chave_pix").val("");
         $("#chave_pix").attr(
           "placeholder",
@@ -168,7 +165,6 @@ function getVendedor() {
   dtVendedor(true, "#datatable-vendedor");
 
   $("#datatable-vendedor tbody").on("click", "tr", function () {
-    //SetVendedor(dt_vendedor.row( this ).data())
     SetVendedor(this.childNodes);
     GetTabelaPrecoId();
     $("#modal-vendedor").modal("hide");
@@ -281,7 +277,7 @@ function getCentroCusto() {
 }
 
 function GetPlanoFinId() {
-  $("#plano_financeirospin").show();
+  $("#plano_financeiro_spin").show();
   api_get("/plano_financeiro/" + $("#plano_financeiro_id").val(), {
     ativo: "S",
   }).then((response) => {
@@ -324,7 +320,6 @@ function getPlanoFin() {
 function SetPlanoFin(data) {
   $("#plano_financeiro_id").val(data[0].innerText);
   $("#plano_financeiro").text(data[0].innerText + " / " + data[2].innerText);
-  //GetPlanoFinId();
 }
 
 function GetProjetoId() {
@@ -424,10 +419,6 @@ $(document).ready(function () {
 
   GetEmpresaId();
 
-  // $("#filial_id").on("blur", () => {
-  //   GetEmpresaId();
-  // });
-
   $("#filial_btn").on("click", () => {
     getEmpresa();
   });
@@ -504,10 +495,8 @@ $(document).ready(function () {
     $("#filial").text(`${codigo} / ${razaoSocial}`);
     $("#modal-empresa").modal("hide");
 
-    // Atualiza os campos dependentes da empresa
     GetTransacao();
     SetEmpresaDecimal(codigo);
-    //Impostos();
   });
 
   $("#datatable-forma_pagamento tbody").on("click", "td", function () {
@@ -521,3 +510,10 @@ $(document).ready(function () {
     $("#modal-forma_pagamento").modal("hide");
   });
 });
+
+// Manter a estrutura original que funcionava
+window.atualizarTabelaProdutos = function() {
+  if (typeof window.atualizarTabelaProdutosHelper !== 'undefined') {
+    window.atualizarTabelaProdutosHelper();
+  }
+};

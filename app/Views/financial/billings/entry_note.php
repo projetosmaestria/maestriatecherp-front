@@ -166,9 +166,9 @@
                                         </div>
                                         <div class="col-sm-12">
                                             <div class="input-group">
-                                                <span class="form-control span_input" id="plano_financeiro"  ><?= (isset($venda->plano_financeiro)) ? $venda->plano_financeiro->nome : '' ?></span>
+                                                <span class="form-control span_input" id="plano_financeiro"><?= (isset($venda->plano_financeiro)) ? $venda->plano_financeiro->nome : '' ?></span>
                                                 <div class="input-group-append">
-                                                    <button type="button" id="plano_financeiro_btn" class="btn btn-default" >
+                                                    <button type="button" id="plano_financeiro_btn" class="btn btn-default">
                                                         <i class="fa fa-search"></i>
                                                     </button>
                                                 </div>
@@ -236,7 +236,7 @@
                                         </div>
                                         <div class="col-sm-12">
                                             <div class="input-group">
-                                                <span class="form-control span_input" id="vendedor"><?= (session()->get('user_data')['id']) ? session()->get('user_data')['id'].' / '.session()->get('user_data')['nome'] : '' ?></span>
+                                                <span class="form-control span_input" id="vendedor"><?= (session()->get('user_data')['id']) ? session()->get('user_data')['id'] . ' / ' . session()->get('user_data')['nome'] : '' ?></span>
                                                 <div class="input-group-append">
                                                     <button type="button" id="vendedor_btn" class="btn btn-default" disabled>
                                                         <i class="fa fa-search"></i>
@@ -334,13 +334,14 @@
                                 <thead>
                                     <tr>
                                         <th width="5%">Código</th>
-                                        <th width="35%">Descrição</th>
-                                        <th width="10%">Quantidade</th>
-                                        <th width="10%">Preço Unit.</th>
-                                        <th width="10%">% Desc.</th>
-                                        <th width="10%">Valor Desc.</th>
-                                        <th width="10%">Total</th>
-                                        <th width="10%">Ações</th>
+                                        <th width="30%">Descrição</th>
+                                        <th width="8%">CFOP</th>
+                                        <th width="8%">Quantidade</th>
+                                        <th width="8%">Preço Unit.</th>
+                                        <th width="8%">% Desc.</th>
+                                        <th width="8%">Valor Desc.</th>
+                                        <th width="8%">Total</th>
+                                        <th width="7%">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="lista-produtos">
@@ -348,7 +349,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="6" class="text-right"><strong>Total R$:</strong></td>
+                                        <td colspan="7" class="text-right"><strong>Total R$:</strong></td>
                                         <td><input type="text" class="form-control" id="total_geral" value="0,00" readonly="" style="text-align: right;" inputmode="decimal"></td>
                                         <td></td>
                                     </tr>
