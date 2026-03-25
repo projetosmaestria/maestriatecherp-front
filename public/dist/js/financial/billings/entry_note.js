@@ -75,7 +75,6 @@ function GetFornecedorId() {
   $("#fornecedor_spin").show();
   api_get("/fornecedor/" + $("#fornecedor_id").val(), { ativo: "S" }).then(
     (response) => {
-      console.log(response);
       $("#fornecedor_spin").hide();
 
       if (response != null) {
@@ -418,6 +417,16 @@ $(document).ready(function () {
   $(".content-wrapper").append(datatable_html_activities(true));
 
   GetEmpresaId();
+
+  $("#transacao").select2({
+    theme: "bootstrap4",
+    language: {
+      noResults: function () {
+        return "Sem resultado(s)";
+      },
+    },
+    width: "100%",
+  });
 
   $("#filial_btn").on("click", () => {
     getEmpresa();

@@ -8,6 +8,7 @@ class Billings extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
 
     public function __construct() {
         $this->styles = [
@@ -66,6 +67,7 @@ class Billings extends BaseController
 
     public function entry_note(){
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
 
         if(session()->get('mobile'))
             $this->scripts_m[] = '/dist/js/financial/billings/m_entry_note.js';

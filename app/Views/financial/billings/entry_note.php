@@ -103,7 +103,7 @@
                             <div class="col-sm-6" id="campo_transacao">
                                 <div class="form-group has-error">
                                     <label for="transacao">Transação <span class="text-danger font-weight-bold">*</span></label>
-                                    <select class="form-control" id="transacao" required></select>
+                                    <select class="form-control select2" id="transacao" data-placeholder="Selecione..." required></select>
                                 </div>
                             </div>
                             <!-- Série -->

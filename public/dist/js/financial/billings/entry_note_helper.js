@@ -19,7 +19,6 @@ let estadoFornecedor = null;
 // Função para atualizar o estado do fornecedor a partir do entry_note.js
 export function atualizarEstadoFornecedor(estado) {
   estadoFornecedor = estado;
-  console.log("Estado do fornecedor atualizado:", estadoFornecedor);
   
   // Quando o fornecedor é atualizado, reaplica os prefixos nos produtos existentes
   if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
@@ -33,7 +32,6 @@ async function buscarEstadoEmpresa(filialId) {
     const response = await api_get("/empresa/" + filialId, {});
     if (response && response.estado) {
       estadoEmpresa = response.estado;
-      console.log("Estado da empresa:", estadoEmpresa);
       
       // Quando a empresa é atualizada, reaplica os prefixos nos produtos existentes
       if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
@@ -48,20 +46,14 @@ async function buscarEstadoEmpresa(filialId) {
 // Função para determinar o prefixo do CFOP baseado nos estados
 function determinarPrefixoCFOP() {
   if (!estadoEmpresa || !estadoFornecedor) {
-    console.log("Estados não carregados completamente. Empresa:", estadoEmpresa, "Fornecedor:", estadoFornecedor);
     return "";
   }
   
-  console.log("Comparando estados:", estadoEmpresa, "vs", estadoFornecedor);
-  
   if (estadoEmpresa === estadoFornecedor) {
-    console.log("Mesmo estado - usando prefixo 1.");
     return "1."; // Mesmo estado
   } else if (estadoEmpresa === "EX" || estadoFornecedor === "EX") {
-    console.log("Estado EX - usando prefixo 3.");
     return "3."; // Estado EX
   } else {
-    console.log("Estados diferentes - usando prefixo 2.");
     return "2."; // Estados diferentes
   }
 }
@@ -83,11 +75,9 @@ function aplicarPrefixoCFOPaProdutos() {
   const prefixo = determinarPrefixoCFOP();
   
   if (!prefixo) {
-    console.log("Não foi possível determinar o prefixo, mantendo CFOPs originais");
     return;
   }
   
-  console.log("Aplicando prefixo", prefixo, "aos produtos");
   let modificados = 0;
   
   window.produtosSelecionados.forEach(produto => {
@@ -99,7 +89,6 @@ function aplicarPrefixoCFOPaProdutos() {
       if (produto.cfop !== novoCfop) {
         produto.cfop = novoCfop;
         modificados++;
-        console.log("CFOP alterado para:", produto.cfop);
       }
     }
   });
@@ -591,6 +580,7 @@ function GetTransacao() {
       }
 
       $("#transacao").html(html);
+      $("#transacao").trigger("change");
     })
     .catch((error) => {
       console.error("Erro ao carregar transações:", error);
@@ -615,7 +605,6 @@ function SetEmpresaDecimal(id) {
       // Atualiza o estado da empresa
       if (response.estado) {
         estadoEmpresa = response.estado;
-        console.log("Estado da empresa atualizado via SetEmpresaDecimal:", estadoEmpresa);
         
         // Reaplica os prefixos nos produtos existentes
         if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
@@ -674,7 +663,6 @@ async function carregarCfopsTransacao(transacaoId) {
 
     if (response.data && Array.isArray(response.data)) {
       cfopsTransacao = response.data;
-      console.log("CFOPs carregados:", cfopsTransacao);
     } else {
       cfopsTransacao = [];
     }
@@ -938,7 +926,6 @@ function SalvarFornecedor() {
       // Atualiza o estado do novo fornecedor
       if (response.estado) {
         estadoFornecedor = response.estado;
-        console.log("Estado do fornecedor atualizado via cadastro:", estadoFornecedor);
         
         // Reaplica os prefixos nos produtos existentes
         if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
@@ -1086,7 +1073,7 @@ function SalvarEntryNote() {
       tipo_pagamento: parcelas_tipo_recebimento[i].value,
       historico: $(".container-fluid").find("#chave_pix").val(),
       competencia: competencia,
-      id_projeto: $("#projeto_id").val(),
+      id_projeto: $("#projeto_id").val() || null,
     });
   }
 

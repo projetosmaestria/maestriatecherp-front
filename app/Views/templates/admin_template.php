@@ -303,7 +303,8 @@
         }
 
         .password-requirements {
-            border-left: 3px solid #516480;;
+            border-left: 3px solid #516480;
+            ;
         }
 
         .toggle-password {
@@ -314,8 +315,9 @@
             transition: all 0.3s ease;
         }
 
-        .form-control:focus + .input-group-prepend .input-group-text {
-            border-color: #516480;;
+        .form-control:focus+.input-group-prepend .input-group-text {
+            border-color: #516480;
+            ;
         }
 
         #btnAltSenhaSalvar:hover {
@@ -491,7 +493,7 @@
                             </div>
                             <p id="oldp" class="text-danger mt-1 mb-0 small"></p>
                         </div>
-                        
+
                         <div class="form-group">
                             <label for="new_password" class="form-label">Nova Senha</label>
                             <div class="input-group">
@@ -515,7 +517,7 @@
                             </div>
                             <p id="newp" class="text-danger mt-1 mb-0 small"></p>
                         </div>
-                        
+
                         <div class="form-group">
                             <label for="repeat_password" class="form-label">Confirmar Nova Senha</label>
                             <div class="input-group">
@@ -534,7 +536,7 @@
                             <p id="repeatp" class="text-danger mt-1 mb-0 small"></p>
                         </div>
                     </form>
-                    
+
                     <div class="password-requirements mt-3 p-3 bg-light rounded">
                         <h6 class="mb-2" style="font-size: 14px; font-weight: 600;">Requisitos da senha:</h6>
                         <ul class="list-unstyled mb-0 small">
@@ -800,7 +802,7 @@
                     const targetId = this.getAttribute('data-target');
                     const passwordInput = document.getElementById(targetId);
                     const icon = this.querySelector('i');
-                    
+
                     if (passwordInput.type === 'password') {
                         passwordInput.type = 'text';
                         icon.classList.remove('fa-eye');
@@ -812,32 +814,32 @@
                     }
                 });
             });
-            
+
             // Password strength indicator
             const newPasswordInput = document.getElementById('new_password');
             const strengthBar = document.querySelector('.password-strength .progress-bar');
             const strengthText = document.getElementById('password-strength-text');
-            
+
             if (newPasswordInput && strengthBar && strengthText) {
                 newPasswordInput.addEventListener('input', function() {
                     const password = this.value;
                     let strength = 0;
-                    
+
                     // Length check
                     if (password.length >= 8) strength += 25;
-                    
+
                     // Contains lowercase and uppercase
                     if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
-                    
+
                     // Contains numbers
                     if (/\d/.test(password)) strength += 25;
-                    
+
                     // Contains special characters
                     if (/[^A-Za-z0-9]/.test(password)) strength += 25;
-                    
+
                     // Update progress bar
                     strengthBar.style.width = strength + '%';
-                    
+
                     // Update text and color
                     if (strength < 50) {
                         strengthBar.className = 'progress-bar bg-danger';
@@ -851,31 +853,31 @@
                     }
                 });
             }
-            
+
             // Form validation
             const changePassForm = document.getElementById('change_pass_form');
             const btnAltSenhaSalvar = document.getElementById('btnAltSenhaSalvar');
-            
+
             if (btnAltSenhaSalvar) {
                 btnAltSenhaSalvar.addEventListener('click', function() {
                     // Clear previous error messages
                     document.querySelectorAll('.text-danger').forEach(el => {
                         el.textContent = '';
                     });
-                    
+
                     // Get form values
                     const oldPassword = document.getElementById('old_password').value;
                     const newPassword = document.getElementById('new_password').value;
                     const repeatPassword = document.getElementById('repeat_password').value;
-                    
+
                     let isValid = true;
-                    
+
                     // Validate old password
                     if (!oldPassword) {
                         document.getElementById('oldp').textContent = 'Por favor, insira sua senha atual';
                         isValid = false;
                     }
-                    
+
                     // Validate new password
                     if (!newPassword) {
                         document.getElementById('newp').textContent = 'Por favor, insira uma nova senha';
@@ -884,7 +886,7 @@
                         document.getElementById('newp').textContent = 'A senha deve ter pelo menos 8 caracteres';
                         isValid = false;
                     }
-                    
+
                     // Validate password confirmation
                     if (!repeatPassword) {
                         document.getElementById('repeatp').textContent = 'Por favor, confirme sua nova senha';
@@ -893,7 +895,7 @@
                         document.getElementById('repeatp').textContent = 'As senhas não coincidem';
                         isValid = false;
                     }
-                    
+
                     if (isValid) {
                         // Here you would typically submit the form via AJAX
                         // For demonstration, we'll just show the success modal
