@@ -51,6 +51,129 @@
         object-fit: contain !important;
         object-position: center;
     }
+
+    /* Estilos para o visualizador de fotos em tamanho original */
+    .img-viewer-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .img-viewer-container {
+        position: relative;
+        max-width: 90%;
+        max-height: 90%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .img-viewer-container img {
+        max-width: 100%;
+        max-height: 90vh;
+        border: 3px solid #fff;
+        border-radius: 4px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .img-viewer-close {
+        position: absolute;
+        top: -15px;
+        right: -15px;
+        background: #ff4d4d;
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 20px;
+        border: 2px solid white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        z-index: 10000;
+        transition: transform 0.2s;
+    }
+
+    .img-viewer-close:hover {
+        transform: scale(1.1);
+        background: #e60000;
+    }
+
+    #fotos-preview img {
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    #fotos-preview img:hover {
+        opacity: 0.8;
+    }
+
+    /* Estilos para a Linha do Tempo (Timeline) */
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+        list-style: none;
+    }
+
+    .timeline:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 40px;
+        width: 2px;
+        background: #e9ecef;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+        margin-left: 60px;
+    }
+
+    .timeline-item:before {
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background-color: #343a40;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        left: -25px;
+        top: 5px;
+        z-index: 1;
+    }
+
+    .timeline-content {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border-left: 3px solid #343a40;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .timeline-header {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 5px;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 3px;
+    }
+
+    .timeline-body {
+        font-size: 0.95rem;
+        color: #212529;
+    }
 </style>
 
 <div class="content-header">
@@ -74,6 +197,7 @@
 <!-- Main content -->
 <div class="content">
     <input type="hidden" name="numero_nf" id="numero_nf" value="<?= isset($numero_nf) ? $numero_nf : '' ?>">
+    <input type="hidden" id="usuario_id_sessao" value="<?= session()->get('user_data')['id'] ?? session()->get('id') ?>">
     <div class="container-fluid">
         <div class="row">
             <div class="col-12">
@@ -291,13 +415,29 @@
                         </div>
                     </div>
 
+                    <!-- Card Histórico de Ações -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card card-dark">
+                                <div class="card-header">
+                                    <h3 class="card-title">Histórico de Ações</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div id="historico-timeline" class="timeline">
+                                        <div class="text-center p-3">Carregando histórico...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-12">
                             <div class="card-footer">
                                 <?php if ($method == "create" || $method == "edit"): ?>
                                     <button type="submit" class="btn btn-primary btnSave">Salvar</button>
                                 <?php endif ?>
-                                <a href="javascript:window.history.go(-1);" class="btn btn-primary">Salvar Alterações</a>
+                                <button type="button" id="btn-salvar-batch" class="btn btn-primary">Salvar Alterações</button>
                                 <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
                             </div>
                         </div>
@@ -311,6 +451,14 @@
     </div>
     <!-- /.container-fluid -->
 </div>
+<!-- Visualizador de Fotos em Tamanho Original -->
+<div class="img-viewer-overlay" id="imgViewer">
+    <div class="img-viewer-container">
+        <span class="img-viewer-close" id="closeViewer">&times;</span>
+        <img src="" alt="Foto em tamanho original" id="imgFull">
+    </div>
+</div>
+
 <!-- /.container -->
 
 <!-- Modal para alterar quantidade -->
@@ -366,4 +514,5 @@
 
 <?= $this->section('scripts') ?>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script type="module" src="<?= base_url('dist/js/general/expedition/details.js') ?>"></script>
 <?= $this->endSection() ?>

@@ -13,15 +13,28 @@ $(function () {
   const expedicaoId = $("#id").val();
   let codigoNotaFiscal = ""; // Variável para armazenar o código da nota (ID)
 
-  // Extrair o código da nota da URL
-  const pathParts = window.location.pathname.split("/");
-  const notaCodigo = pathParts[pathParts.length - 2]; // Pega o núltimo segmento da URL OBS: SE FOR LOCAL MUDAR PARA 2
+  // Extrair o código da nota da URL de forma robusta
+  const pathParts = window.location.pathname.split("/").filter((p) => p !== "");
+  // URL: /general/expedition/details/{id}/{numero_nf}
+  // pathParts: ["general", "expedition", "details", "{id}", "{numero_nf}"]
+  const notaCodigo = pathParts[pathParts.length - 1];
+
+  // Cache global para armazenar dados das fotos (nome -> base64) para a timeline
+  window.fotosCache = {};
+
+  // Variáveis para rastrear alterações pendentes (Lote)
+  window.p_volumes = {};        // { produto_id: quantidade_separada }
+  window.p_fotos_add = [];     // [ { dados_da_foto } ]
+  window.p_fotos_del = [];     // [ { codigo_da_foto, nome_arquivo } ]
+  window.p_historicos = [];    // [ "texto do historico" ]
 
   // Inicializar upload de fotos
   setupFotosUpload();
 
   // Carregar quantidades já separadas
   carregarQuantidadesSeparadas(expedicaoId);
+
+  // Carregar histórico inicial será chamado após carregar dados da nota
 
   // Buscar dados da expedição E da nota fiscal
   Promise.all([
@@ -34,6 +47,10 @@ $(function () {
 
       // Armazenar o código da nota
       codigoNotaFiscal = notaResponse.codigo || "";
+
+      // Agora que temos o numero_nf, carregar o histórico e fotos
+      carregarHistorico();
+      carregarFotosExistentes();
 
       // Buscar produtos da nota
       return Promise.all([
@@ -69,7 +86,7 @@ $(function () {
   // Função para buscar produtos da nota
   async function buscarProdutosNota(codigoNota) {
     try {
-      const response = await api_get_id(`/prod_notas/chave_mvto/${codigoNota}`);
+      const response = await api_get_id("/prod_notas/chave_mvto/", codigoNota);
       if (response && Array.isArray(response.data)) {
         return response.data;
       } else {
@@ -96,7 +113,7 @@ $(function () {
               volume.quantidade_separada;
           });
 
-          console.log("Volumes carregados:", window.volumesSeparados);
+          //console.log("Volumes carregados:", window.volumesSeparados);
         } else {
           window.volumesSeparados = {};
         }
@@ -107,151 +124,53 @@ $(function () {
       });
   }
 
-  // Função para salvar/atualizar volume
+  // Função para salvar/atualizar volume LOCALMENTE
   function salvarVolume() {
-    var quantidadeSepararAdicional = parseInt($("#quantidadeSeparar").val()); // QUANTIDADE ADICIONAL
+    var quantidadeSepararAdicional = parseInt($("#quantidadeSeparar").val());
     var index = $("#produtoIndex").val();
-    var maxQuantidade = parseInt($("#quantidadeMaxima").val()); // Total do produto
+    var maxQuantidade = parseInt($("#quantidadeMaxima").val());
     var produtoId = $("#produtoId").val();
     var expedicaoId = $("#expedicaoId").val();
     var produtoCodigo = $("#produtoCodigo").val();
     var quantidadeJaSeparada = parseInt($("#quantidadeJaSeparada").val()) || 0;
 
     if (isNaN(quantidadeSepararAdicional) || quantidadeSepararAdicional < 0) {
-      Swal.fire({
-        title: "Atenção!",
-        text: "Por favor, informe uma quantidade válida.",
-        icon: "warning",
-        confirmButtonColor: "#3085d6",
-      });
+      Swal.fire({ title: "Atenção!", text: "Informe uma quantidade válida.", icon: "warning" });
       return;
     }
 
-    // Calcular a quantidade total que será separada (já separada + adicional)
-    var quantidadeSeparadaTotal =
-      quantidadeJaSeparada + quantidadeSepararAdicional;
+    var quantidadeSeparadaTotal = quantidadeJaSeparada + quantidadeSepararAdicional;
 
-    // Verificar se a quantidade total não excede o máximo
     if (quantidadeSeparadaTotal > maxQuantidade) {
-      Swal.fire({
-        title: "Atenção!",
-        text: "A quantidade total não pode ser maior que " + maxQuantidade,
-        icon: "warning",
-        confirmButtonColor: "#3085d6",
-      });
+      Swal.fire({ title: "Atenção!", text: "A quantidade total não pode exceder " + maxQuantidade, icon: "warning" });
       return;
     }
 
-    // Verificar se a quantidade adicional é válida
-    var quantidadeDisponivel = maxQuantidade - quantidadeJaSeparada;
-    if (quantidadeSepararAdicional > quantidadeDisponivel) {
-      Swal.fire({
-        title: "Atenção!",
-        text:
-          "A quantidade adicional não pode ser maior que " +
-          quantidadeDisponivel,
-        icon: "warning",
-        confirmButtonColor: "#3085d6",
-      });
-      return;
-    }
-
-    var volumeData = {
-      expedicao_id: parseInt(expedicaoId),
-      produto_id: produtoId,
-      quantidade_separada: quantidadeSeparadaTotal,
-      volume: 0,
+    // Armazenar alteração pendente
+    window.p_volumes[produtoId] = {
+        expedicao_id: parseInt(expedicaoId),
+        produto_id: produtoId,
+        quantidade_separada: quantidadeSeparadaTotal,
+        volume: 0
     };
 
-    // Mostrar loading
+    // Atualizar interface localmente
+    atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
+
+    // Registrar no histórico pendente
+    var produtoDescStr = $("#produtoDescricao").val();
+    const textoHistorico = `Separou ${quantidadeSepararAdicional} unidades do produto ${produtoCodigo} / ${produtoDescStr}.<br>Total separado: ${quantidadeSeparadaTotal} de ${maxQuantidade}.`;
+    registrarHistorico(textoHistorico);
+
+    $("#modalQuantidade").modal("hide");
+    
     Swal.fire({
-      title: "Processando...",
-      text: "Salvando separação do produto",
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      },
+      title: "Alteração anotada!",
+      text: "A separação foi registrada localmente. Lembre-se de clicar em 'Salvar Alterações' ao final.",
+      icon: "info",
+      timer: 2000,
+      showConfirmButton: false
     });
-
-    // Primeiro verificar se já existe um registro
-    api_get(`/expedicao_volumes?expedicao_id=${expedicaoId}&produto_id=${produtoId}`,).then((response) => {
-
-        if (response && response.data && response.data.length > 0) {
-          
-          var volumeCodigo = response.data[0].id || response.data[0].codigo;
-          var body = JSON.stringify(volumeData);
-
-          return api_put('/expedicao_volumes/', volumeCodigo, body).then((updateResponse) => {
-            // Atualizar o objeto de volumes
-            if (!window.volumesSeparados) window.volumesSeparados = {};
-            window.volumesSeparados[produtoId] = quantidadeSeparadaTotal;
-
-            // Atualizar a interface com as novas quantidades
-            atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
-
-            Swal.fire({
-              title: "Sucesso!",
-              text: `Quantidade separada atualizada com sucesso. Foram adicionadas ${quantidadeSepararAdicional} unidades.`,
-              icon: "success",
-              confirmButtonColor: "#3085d6",
-            });
-
-            $("#modalQuantidade").modal("hide");
-          });
-        } else {
-          // Não existe - criar novo (POST)
-          return api_post("/expedicao_volumes/", JSON.stringify(volumeData),).then((createResponse) => {
-            // Atualizar o objeto de volumes
-            if (!window.volumesSeparados) window.volumesSeparados = {};
-            window.volumesSeparados[produtoId] = quantidadeSeparadaTotal;
-
-            // Atualizar a interface com as novas quantidades
-            atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
-
-            Swal.fire({
-              title: "Sucesso!",
-              text: `Quantidade separada registrada com sucesso. Foram separadas ${quantidadeSeparadaTotal} unidades.`,
-              icon: "success",
-              confirmButtonColor: "#3085d6",
-            });
-
-            $("#modalQuantidade").modal("hide");
-          });
-        }
-      })
-      .catch((error) => {
-        console.error("Erro ao verificar volume existente:", error);
-
-        // Se der erro na verificação, tenta criar diretamente
-        api_post("/expedicao_volumes/", JSON.stringify(volumeData))
-          .then((createResponse) => {
-            window.volumesSeparados = window.volumesSeparados || {};
-            window.volumesSeparados[produtoId] = quantidadeSeparadaTotal;
-
-            // Atualizar a interface com as novas quantidades
-            atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
-
-            Swal.fire({
-              title: "Sucesso!",
-              text: `Quantidade separada registrada com sucesso. Foram separadas ${quantidadeSeparadaTotal} unidades.`,
-              icon: "success",
-              confirmButtonColor: "#3085d6",
-            });
-
-            $("#modalQuantidade").modal("hide");
-          })
-          .catch((postError) => {
-            console.error("Erro na criação:", postError);
-            Swal.fire({
-              title: "Erro!",
-              text:
-                "Erro ao registrar quantidade separada: " +
-                (postError.message || "Erro desconhecido"),
-              icon: "error",
-              confirmButtonColor: "#d33",
-            });
-          });
-      });
   }
 
   // Função para atualizar as quantidades na interface
@@ -660,132 +579,51 @@ $(function () {
     return !regex.test(nome);
   }
 
-  // Função para enviar foto para a API fotos_exped
+  // Função para "enviar" foto (agora apenas LOCALMENTE)
   async function enviarFotoParaAPI(blob, fileName, previewCol) {
     try {
-      const progressText = previewCol.querySelector(".progress-text");
       const progressBar = previewCol.querySelector(".progress-bar");
+      const progressText = previewCol.querySelector(".progress-text");
 
-      // Atualizar status para "Convertendo imagem..."
-      progressText.textContent = "Convertendo imagem...";
-      progressBar.classList.remove("bg-warning", "bg-success");
-      progressBar.classList.add(
-        "bg-info",
-        "progress-bar-striped",
-        "progress-bar-animated",
-      );
-      progressBar.style.width = "30%";
-
-      // Verificar se o nome original tem caracteres especiais
-      let nomeArquivoFinal = fileName;
-      if (temCaracteresEspeciais(fileName)) {
-        // Se tiver caracteres especiais, gerar nome único seguro
-        nomeArquivoFinal = gerarNomeUnicoSeguro(fileName);
-      }
-
-      // Converter blob para base64
+      // Converter para base64 para armazenar localmente
       const base64String = await blobToBase64(blob);
 
-      progressText.textContent = "Preparando dados...";
-      progressBar.style.width = "60%";
+      // Armazenar no cache para a timeline
+      window.fotosCache[fileName] = base64String;
 
-      // Preparar dados para a API fotos_exped
-      const fotoData = {
+      // Adicionar à lista de fotos pendentes
+      window.p_fotos_add.push({
         expedicao_id: expedicaoId,
         numero_nf: codigoNotaFiscal,
-        nome_arquivo: nomeArquivoFinal,
+        nome_arquivo: fileName,
         imagem_base64: base64String,
         tipo_imagem: blob.type || "image/jpeg",
         tamanho_arquivo: blob.size,
-        nome_original: fileName,
-      };
-
-      // Converter para JSON
-      const jsonData = JSON.stringify(fotoData);
-
-      progressText.textContent = "Enviando para servidor...";
-      progressBar.style.width = "80%";
-
-      // Enviar para a API fotos_exped como JSON
-      const fotoResponse = await api_post("/fotos_exped/", jsonData);
-
-      if (!fotoResponse.success) {
-        throw new Error(
-          fotoResponse.message || "Erro ao salvar no banco de dados",
-        );
-      }
-
-      // Sucesso
-      progressBar.style.width = "100%";
-      progressBar.classList.remove(
-        "progress-bar-animated",
-        "progress-bar-striped",
-        "bg-info",
-      );
-      progressBar.classList.add("bg-success");
-      progressText.textContent = "Enviado com sucesso!";
-
-      // Atualizar o nome exibido no preview se foi alterado
-      if (fileName !== nomeArquivoFinal) {
-        const fileNameElement = previewCol.querySelector(".file-name");
-        fileNameElement.textContent = nomeArquivoFinal;
-        fileNameElement.title = `Original: ${fileName}`;
-      }
-
-      // Armazenar o código da foto no elemento para uso futuro
-      if (fotoResponse.data && fotoResponse.data.codigo) {
-        previewCol.setAttribute("data-foto-codigo", fotoResponse.data.codigo);
-      }
-    } catch (error) {
-      console.error("Erro ao enviar foto:", error);
-
-      const progressText = previewCol.querySelector(".progress-text");
-      const progressBar = previewCol.querySelector(".progress-bar");
-
-      progressBar.style.width = "100%";
-      progressBar.classList.remove(
-        "progress-bar-animated",
-        "progress-bar-striped",
-        "bg-info",
-        "bg-success",
-      );
-      progressBar.classList.add("bg-danger");
-      progressText.textContent = "Erro no envio: " + error.message;
-
-      // Adicionar botão para tentar novamente
-      const retryButton = document.createElement("button");
-      retryButton.type = "button";
-      retryButton.className = "btn btn-warning btn-sm mt-2";
-      retryButton.textContent = "Tentar Novamente";
-      retryButton.addEventListener("click", () => {
-        // Reenviar a foto
-        enviarFotoParaAPI(blob, fileName, previewCol);
+        nome_original: fileName
       });
 
-      const cardBody = previewCol.querySelector(".card-body");
-      cardBody.appendChild(retryButton);
+      // Sucesso visual
+      progressBar.style.width = "100%";
+      progressBar.classList.remove("progress-bar-animated", "progress-bar-striped", "bg-info");
+      progressBar.classList.add("bg-warning"); // Amarelo indica "pendente de salvar"
+      progressText.textContent = "Aguardando salvar...";
+
+      // Registrar no histórico pendente
+      registrarHistorico(`Adicionou a foto: ${fileName}`);
+    } catch (error) {
+      console.error("Erro no processamento da foto:", error);
     }
   }
 
-  // Função para remover foto via API DELETE
+  // Função para remover foto (agora apenas LOCALMENTE)
   async function removerFoto(col, removeButton) {
     const fotoCodigo = col.getAttribute("data-foto-codigo");
-
-    // Se não tem código (ainda não foi salva no banco), apenas remove do preview
-    if (!fotoCodigo) {
-      col.remove();
-      return;
-    }
-
-    // Desabilita o botão durante a exclusão
-    removeButton.disabled = true;
-    removeButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    const nomeArquivo = col.querySelector(".file-name")?.textContent || "arquivo";
 
     try {
-      // Confirmação antes de excluir com SweetAlert2
       const result = await Swal.fire({
         title: "Remover foto?",
-        text: "Esta ação não pode ser desfeita!",
+        text: "A remoção será efetivada apenas ao salvar as alterações.",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",
@@ -795,68 +633,24 @@ $(function () {
         reverseButtons: true,
       });
 
-      if (!result.isConfirmed) {
-        removeButton.disabled = false;
-        removeButton.innerHTML = '<i class="fas fa-times"></i>';
-        return;
-      }
+      if (!result.isConfirmed) return;
 
-      // Fazer requisição DELETE para a API
-      const response = await api_delete(`/fotos_exped/${fotoCodigo}`);
-
-      if (response && response.message) {
-        // Remove o elemento do DOM
-        col.remove();
-
-        // Mostrar mensagem de sucesso
-        await Swal.fire({
-          title: "Removido!",
-          text: "A foto foi removida com sucesso.",
-          icon: "success",
-          confirmButtonColor: "#3085d6",
-          confirmButtonText: "OK",
-        });
+      // Se a foto já existe no servidor, adicionar à lista de exclusão
+      if (fotoCodigo) {
+        window.p_fotos_del.push({ codigo: fotoCodigo, nome: nomeArquivo });
       } else {
-        throw new Error("Resposta inválida da API");
+        // Se era uma foto nova que ainda não foi salva, remover da lista de adição pendente
+        window.p_fotos_add = window.p_fotos_add.filter(f => f.nome_arquivo !== nomeArquivo);
       }
+
+      // Registrar no histórico a exclusão (NOVO REQUISITO)
+      registrarHistorico(`Removeu a foto: ${nomeArquivo}`);
+
+      // Remover o elemento do DOM (interface)
+      col.remove();
+      
     } catch (error) {
-      console.error("Erro ao remover foto:", error);
-
-      // Reabilita o botão
-      removeButton.disabled = false;
-      removeButton.innerHTML = '<i class="fas fa-times"></i>';
-
-      // Mostrar mensagem de erro com SweetAlert2
-      await Swal.fire({
-        title: "Erro!",
-        text: "Erro ao remover foto: " + error.message,
-        icon: "error",
-        confirmButtonColor: "#d33",
-        confirmButtonText: "OK",
-      });
-
-      // Se for erro de rede ou servidor, perguntar se quer remover apenas localmente
-      const resultLocal = await Swal.fire({
-        title: "Erro no servidor",
-        text: "Erro ao remover do servidor. Deseja remover apenas localmente?",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Sim, remover local",
-        cancelButtonText: "Manter foto",
-      });
-
-      if (resultLocal.isConfirmed) {
-        col.remove();
-        await Swal.fire({
-          title: "Removido localmente",
-          text: "A foto foi removida apenas localmente.",
-          icon: "info",
-          confirmButtonColor: "#3085d6",
-          confirmButtonText: "OK",
-        });
-      }
+      console.error("Erro ao marcar foto para remoção:", error);
     }
   }
 
@@ -977,6 +771,10 @@ $(function () {
 
       if (response.success && response.data && Array.isArray(response.data)) {
         response.data.forEach((foto) => {
+          // Alimentar o cache para a timeline
+          if (foto.nome_arquivo && foto.imagem_base64) {
+            window.fotosCache[foto.nome_arquivo] = foto.imagem_base64;
+          }
           adicionarFotoExistente(foto);
         });
       } else {
@@ -1321,6 +1119,336 @@ $(function () {
     }
   }
 
-  // Carregar fotos existentes
-  carregarFotosExistentes();
+  // Função para carregar fotos existentes da API
+  async function carregarFotosExistentes() {
+    try {
+      if (!notaCodigo) return;
+      
+      const response = await api_get(`/fotos_exped/expedicao/${expedicaoId}?numero_nf=${notaCodigo}`);
+      const previewContainer = $("#fotos-preview");
+      
+      if (response.success && response.data && Array.isArray(response.data)) {
+        previewContainer.empty(); // Evitar duplicidade
+        response.data.forEach((foto) => {
+          if (foto.nome_arquivo && foto.imagem_base64) {
+             window.fotosCache[foto.nome_arquivo] = foto.imagem_base64;
+          }
+          adicionarFotoExistente(foto);
+        });
+      }
+    } catch (error) {
+      console.error("Erro ao carregar fotos existentes:", error);
+    }
+  }
+
+  // Função para adicionar foto existente à interface
+  function adicionarFotoExistente(foto) {
+    const previewContainer = document.getElementById("fotos-preview");
+    if (!previewContainer) return;
+
+    const col = document.createElement("div");
+    col.className = "col-md-3 col-sm-4 col-6 mb-3";
+    col.setAttribute("data-foto-codigo", foto.codigo || foto.id);
+
+    const card = document.createElement("div");
+    card.className = "card foto-preview-card h-100";
+
+    const img = document.createElement("img");
+    img.src = foto.imagem_base64;
+    img.className = "card-img-top";
+    img.style.height = "150px";
+    img.style.objectFit = "contain";
+    img.style.backgroundColor = "#f8f9fa";
+    img.style.cursor = "pointer";
+
+    const cardBody = document.createElement("div");
+    cardBody.className = "card-body p-2";
+
+    const fileInfo = document.createElement("div");
+    fileInfo.className = "file-info";
+
+    const fileNameElement = document.createElement("small");
+    fileNameElement.className = "file-name text-muted d-block text-truncate";
+    fileNameElement.textContent = foto.nome_original || foto.nome_arquivo;
+    fileNameElement.title = foto.nome_original || foto.nome_arquivo;
+
+    fileInfo.appendChild(fileNameElement);
+    cardBody.appendChild(fileInfo);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "btn btn-danger btn-sm btn-remove";
+    removeButton.innerHTML = '<i class="fas fa-times"></i>';
+    removeButton.addEventListener("click", () => removerFoto(col, removeButton));
+
+    card.appendChild(img);
+    card.appendChild(cardBody);
+    card.appendChild(removeButton);
+    col.appendChild(card);
+    previewContainer.appendChild(col);
+  }
+
+  // Lógica para visualização de fotos em tamanho original
+  $(document).on('click', '#fotos-preview img', function() {
+    const src = $(this).attr('src');
+    $('#imgFull').attr('src', src);
+    $('#imgViewer').css('display', 'flex').hide().fadeIn(200);
+    $('body').css('overflow', 'hidden'); // Previne o scroll da página ao visualizar
+  });
+
+  $('#closeViewer, .img-viewer-overlay').on('click', function(e) {
+    // Se clicar no overlay ou no botão de fechar, encerra a visualização
+    if (e.target !== this && e.target.id !== 'closeViewer') {
+      return;
+    }
+    
+    $('#imgViewer').fadeOut(200, function() {
+      $(this).css('display', 'none');
+      $('body').css('overflow', 'auto'); // Restaura o scroll da página
+    });
+  });
+
+  // --- Funções de Histórico ---
+
+  // Função para carregar o histórico da expedição
+  async function carregarHistorico() {
+    const expedicaoId = $("#id").val();
+    const numeroNf = $("#numero_nf").val();
+    
+    //console.log("Tentando carregar histórico:", { expedicaoId, numeroNf });
+    
+    if (!expedicaoId || !numeroNf) {
+      console.warn("Historico não carregado: ID ou Numero NF ausentes.");
+      return;
+    }
+
+    try {
+      //console.log(`Buscando histórico: /expedicao_hist/${expedicaoId}/${numeroNf}/`);
+      // Requisição para a API conforme solicitado (com barra no final)
+      const response = await api_get(`/expedicao_hist/${expedicaoId}/${numeroNf}/`);
+      const timeline = $("#historico-timeline");
+      timeline.empty();
+
+      if (response && response.data && response.data.length > 0) {
+        // Ordenar do mais recente para o mais antigo
+        const historicoOrdenado = response.data.sort((a, b) => {
+          const dataA = new Date(`${a.data_cadastro}T${a.hora_cadastro}`);
+          const dataB = new Date(`${b.data_cadastro}T${b.hora_cadastro}`);
+          return dataB - dataA; // Mais recentes primeiro
+        });
+
+        historicoOrdenado.forEach(item => {
+          const usuarioInfo = item.usuario?.nome || item.usuario_id || "Sistema";
+          const dataBr = item.data_cadastro ? item.data_cadastro.split('-').reverse().join('/') : "N/A";
+          const horaCurta = item.hora_cadastro ? item.hora_cadastro.substring(0, 5) : "N/A";
+          
+          let historicoHTML = item.historico;
+          
+          // Verificar se é uma adição de foto para mostrar a miniatura
+          if (item.historico.includes("Adicionou a foto:")) {
+            const regex = /Adicionou a foto: (.*)/;
+            const match = item.historico.match(regex);
+            if (match && match[1]) {
+              const nomeFoto = match[1].trim();
+              const fotoBase64 = window.fotosCache[nomeFoto];
+              
+              if (fotoBase64) {
+                historicoHTML = `
+                  <div class="d-flex flex-column">
+                    <span>${item.historico}</span>
+                    <img src="${fotoBase64}" class="mt-2 img-thumbnail" style="max-width: 150px; cursor: pointer;" onclick="window.visualizarFotoTimeline('${fotoBase64}')">
+                  </div>
+                `;
+              }
+            }
+          }
+          
+          timeline.append(`
+            <div class="timeline-item">
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <strong>Ação feita por:</strong> ${usuarioInfo} / ${dataBr} / ${horaCurta}
+                </div>
+                <div class="timeline-body">
+                  <strong>Historico:</strong> ${historicoHTML}
+                </div>
+              </div>
+            </div>
+          `);
+        });
+      } else {
+        timeline.append('<div class="text-center p-3 text-muted">Nenhum histórico registrado.</div>');
+      }
+    } catch (error) {
+      console.error("Erro ao carregar histórico:", error);
+      $("#historico-timeline").html('<div class="text-center p-3 text-danger">Erro ao carregar histórico.</div>');
+    }
+  }
+
+  // Função para registrar uma nova ação no histórico (agora LOCALMENTE)
+  async function registrarHistorico(texto) {
+    const expedicaoId = $("#id").val();
+    const numeroNf = $("#numero_nf").val();
+    const usuarioId = $("#usuario_id_sessao").val();
+    
+    // Obter data e hora atuais
+    const agora = new Date();
+    const data = agora.toISOString().split('T')[0];
+    const hora = agora.toTimeString().split(' ')[0];
+
+    // Adicionar à lista de históricos pendentes para salvar depois
+    window.p_historicos.push({
+      expedicao_id: parseInt(expedicaoId),
+      numero_nf: numeroNf,
+      usuario_id: usuarioId,
+      historico: texto,
+      data_cadastro: data,
+      hora_cadastro: hora
+    });
+
+    // Atualizar a interface EM TEMPO REAL para o usuário ver o histórico pendente
+    const timeline = $("#historico-timeline");
+    
+    // Se for a primeira ação, limpar a mensagem de "carregando" ou "vazio"
+    if (timeline.find('.text-muted').length > 0) timeline.empty();
+
+    const dataBr = data.split('-').reverse().join('/');
+    const horaCurta = hora.substring(0, 5);
+    
+    let historicoHTML = texto;
+    if (texto.includes("Adicionou a foto:")) {
+      const match = texto.match(/Adicionou a foto: (.*)/);
+      if (match && match[1]) {
+        const nomeFoto = match[1].trim();
+        const fotoBase64 = window.fotosCache[nomeFoto];
+        if (fotoBase64) {
+          historicoHTML = `<div class="d-flex flex-column"><span>${texto}</span><img src="${fotoBase64}" class="mt-2 img-thumbnail" style="max-width: 150px; opacity: 0.7;"></div>`;
+        }
+      }
+    }
+
+    // Inserir no topo (pois a ordem agora é decrescente)
+    timeline.prepend(`
+      <div class="timeline-item border-warning" style="border-left: 3px solid #ffc107;">
+        <div class="timeline-content" style="background-color: #fffcf0;">
+          <div class="timeline-header">
+            <strong>Pendente - Ação feita por:</strong> Você / ${dataBr} / ${horaCurta}
+          </div>
+          <div class="timeline-body">
+            <strong>Historico:</strong> ${historicoHTML}
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
+  // FUNÇÃO PARA SALVAR TUDO EM LOTE (BATCH SAVE)
+  async function salvarAlteracoesEmLote() {
+    const totalAcoes = window.p_historicos.length;
+
+    if (totalAcoes === 0) {
+      Swal.fire({ title: "Sem alterações", text: "Não há alterações pendentes para salvar.", icon: "info" });
+      return;
+    }
+
+    // Gerar lista descritiva das ações para o modal
+    const listaAcoesHTML = window.p_historicos.map(h => {
+        // Limpar o <br> para exibição no alerta e simplificar o texto
+        let textoAcao = h.historico.replace('<br>', ' - ');
+        return `<li style="margin-bottom: 5px;">${textoAcao}</li>`;
+    }).join('');
+
+    const { isConfirmed } = await Swal.fire({
+      title: "Confirmar Alterações?",
+      html: `
+        <div class="text-left">
+            <p>Deseja salvar as <b>${totalAcoes}</b> ações realizadas?</p>
+            <div style="max-height: 250px; overflow-y: auto; background: #f8f9fa; padding: 10px; border-radius: 5px; border: 1px solid #dee2e6;">
+                <ul style="padding-left: 20px; margin-bottom: 0; font-size: 14px;">
+                    ${listaAcoesHTML}
+                </ul>
+            </div>
+        </div>
+      `,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Sim, salvar tudo",
+      cancelButtonText: "Continuar editando",
+      width: '500px'
+    });
+
+    if (!isConfirmed) return;
+
+    Swal.fire({
+      title: "Salvando alterações...",
+      html: "Por favor, aguarde enquanto processamos os dados.",
+      allowOutsideClick: false,
+      didOpen: () => { Swal.showLoading(); }
+    });
+
+    try {
+      // 1. Salvar Volumes (Separações)
+      for (const produtoId in window.p_volumes) {
+        const volumeData = window.p_volumes[produtoId];
+        
+        // Verificar se já existe registro via API
+        const check = await api_get(`/expedicao_volumes?expedicao_id=${volumeData.expedicao_id}&produto_id=${volumeData.produto_id}`);
+        if (check && check.data && check.data.length > 0) {
+          const idReg = check.data[0].id || check.data[0].codigo;
+          await api_put('/expedicao_volumes/', idReg, JSON.stringify(volumeData));
+        } else {
+          await api_post('/expedicao_volumes/', JSON.stringify(volumeData));
+        }
+      }
+
+      // 2. Adicionar Novas Fotos
+      for (const foto of window.p_fotos_add) {
+          await api_post("/fotos_exped/", JSON.stringify(foto));
+      }
+
+      // 3. Excluir Fotos Marcadas
+      for (const delObj of window.p_fotos_del) {
+          await api_delete(`/fotos_exped/${delObj.codigo}`);
+      }
+
+      // 4. Salvar Históricos
+      for (const hist of window.p_historicos) {
+          await api_post('/expedicao_hist/', JSON.stringify(hist));
+      }
+
+      await Swal.fire({ title: "Sucesso!", text: "Todas as alterações foram salvas com sucesso.", icon: "success" });
+      
+      // Limpar estados pendentes e recarregar
+      window.p_volumes = {};
+      window.p_fotos_add = [];
+      window.p_fotos_del = [];
+      window.p_historicos = [];
+      
+      window.location.reload();
+
+    } catch (error) {
+      console.error("Erro no salvamento em lote:", error);
+      Swal.fire({ title: "Erro ao salvar", text: "Ocorreu um erro ao processar uma ou mais ações. Algumas alterações podem não ter sido salvas.", icon: "error" });
+    }
+  }
+
+  // Vincular evento ao botão de salvar em lote
+  $(document).on("click", "#btn-salvar-batch", function() {
+      salvarAlteracoesEmLote();
+  });
+
+  // Função auxiliar para formatar data e hora para exibição
+  function formatarDataHora(data, hora) {
+    if (!data) return "N/A";
+    const [ano, mes, dia] = data.split('-');
+    const horaFormatada = hora ? hora.substring(0, 5) : ""; // HH:MM
+    return `${dia}/${mes}/${ano} ${horaFormatada}`;
+  }
+
+  // Função global para visualizar foto da timeline no visualizador existente
+  window.visualizarFotoTimeline = function(src) {
+    $('#imgFull').attr('src', src);
+    $('#imgViewer').css('display', 'flex').hide().fadeIn(200);
+    $('body').css('overflow', 'hidden');
+  };
 });
