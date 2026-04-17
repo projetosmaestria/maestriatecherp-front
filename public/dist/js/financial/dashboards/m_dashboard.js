@@ -1,5 +1,21 @@
 import { api_get } from "../../helpers/api/get.js";
 
+function showLoading() {
+  const loading = document.getElementById("loading");
+  if (loading) {
+    $(loading).fadeIn(200);
+  }
+  document.body.classList.add("loading");
+}
+
+function hideLoading() {
+  const loading = document.getElementById("loading");
+  if (loading) {
+    $(loading).fadeOut(200);
+  }
+  document.body.classList.remove("loading");
+}
+
 function GetEmpresa() {
   api_get("/empresa/", { situacao: "A" }).then((response) => {
     const filialSelect = document.getElementById("filial");
@@ -1868,6 +1884,7 @@ $("#filtrarPorDataInicial").change(function() {
 });
 
 $("#filial, #data-de, #data-ate, #projeto").change(function () {
+  showLoading();
   const filial = $("#filial").val();
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
@@ -1901,6 +1918,9 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
   loadCashFlowChart(filial, dataDe, dataAte);
   loadIncomeExpenseChart(filial, dataDe, dataAte);
   loadExpensePieChart(filial, dataDe, dataAte, projeto);
+
+  // Tempo para garantir que as requisições comecem
+  setTimeout(hideLoading, 800);
 });
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1994,4 +2014,15 @@ $(document).ready(function () {
 
   $("#data-de").val(firstDay);
   $("#data-ate").val(lastDay);
+
+  // Carregamento inicial com loading
+  showLoading();
+  Promise.all([
+    GetEmpresa(),
+    GetProjeto()
+  ]).finally(() => {
+    // Após carregar os selects, os dados são carregados via gatilhos ou chamadas diretas
+    // Como os dados são carregados em múltiplas funções, vamos garantir um tempo mínimo ou ocultar após o início
+    setTimeout(hideLoading, 1000); 
+  });
 });

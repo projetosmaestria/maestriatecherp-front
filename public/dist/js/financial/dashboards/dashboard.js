@@ -1,5 +1,21 @@
 import { api_get } from "../../helpers/api/get.js";
 
+function showLoading() {
+  const loading = document.getElementById("loading");
+  if (loading) {
+    $(loading).fadeIn(200);
+  }
+  document.body.classList.add("loading");
+}
+
+function hideLoading() {
+  const loading = document.getElementById("loading");
+  if (loading) {
+    $(loading).fadeOut(200);
+  }
+  document.body.classList.remove("loading");
+}
+
 function GetEmpresa() {
   api_get("/empresa/", { situacao: "A" }).then((response) => {
     const filialSelect = document.getElementById("filial");
@@ -1942,17 +1958,17 @@ $(document).ready(function () {
 });
 
 $("#filial, #data-de, #data-ate, #projeto").change(function () {
+  showLoading();
   const filial = $("#filial").val();
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
   const projeto = $("#projeto").val();
   const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
 
-  loadCardsData(filial, dataDe, dataAte); // Esta linha já existe
+  loadCardsData(filial, dataDe, dataAte);
   loadContasBancarias(filial, dataDe, dataAte, projeto);
   loadContasReceber(filial, dataDe, dataAte, projeto);
   
-  // Só passa dataDe se o checkbox estiver marcado
   loadContasPagar(
     filial, 
     filtrarPorData ? dataDe : "", 
@@ -1975,6 +1991,10 @@ $("#filial, #data-de, #data-ate, #projeto").change(function () {
   loadCashFlowChart(filial, dataDe, dataAte);
   loadIncomeExpenseChart(filial, dataDe, dataAte);
   loadExpensePieChart(filial, dataDe, dataAte, projeto);
+  
+  // Como são muitas chamadas assíncronas paralelas, damos um pequeno tempo para garantir que as tabelas comecem a carregar 
+  // ou usamos o timeout para esconder o overlay se não houver um Promise.all centralizado.
+  setTimeout(hideLoading, 800);
 });
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1997,8 +2017,10 @@ document.addEventListener('DOMContentLoaded', function() {
         loadIncomeExpenseChart(filial, dataDe, dataAte);
       }
       
+      showLoading();
       // Atualiza os cards quando mudar de aba também
       loadCardsData();
+      hideLoading();
     });
   });
 });
@@ -2069,6 +2091,17 @@ $(document).ready(function () {
 
   $("#data-de").val(firstDay);
   $("#data-ate").val(lastDay);
+
+  // Carregamento inicial com loading
+  showLoading();
+  Promise.all([
+    GetEmpresa(),
+    GetProjeto()
+  ]).finally(() => {
+    // Após carregar os selects, os dados são carregados via gatilhos ou chamadas diretas
+    // Como os dados são carregados em múltiplas funções, vamos garantir um tempo mínimo ou ocultar após o início
+    setTimeout(hideLoading, 1000); 
+  });
 });
 
 // Adiciona listener para o checkbox

@@ -481,10 +481,61 @@
     .ver-todos-btn.active {
         display: inline-block !important;
     }
+
+    /* Estilos para o Overlay de Carregamento Padronizado */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 99999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: auto;
+    }
+
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+
+    .spinner-white {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid #758DA6;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px auto;
+    }
+
+    .loading-text {
+        font-size: 1.2rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    body.loading {
+        overflow: hidden;
+    }
 </style>
 
 <!-- Main content -->
 <div class="content">
+    <div id="loading" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner-white"></div>
+            <div class="loading-text">Carregando Dados...</div>
+        </div>
+    </div>
     <div class="container-fluid">
         <!-- Filtros -->
         <div class="row mb-3">

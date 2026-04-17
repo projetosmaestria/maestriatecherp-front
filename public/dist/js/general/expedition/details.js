@@ -49,13 +49,12 @@ $(function () {
       codigoNotaFiscal = notaResponse.codigo || "";
 
       // Agora que temos o numero_nf, carregar o histórico e fotos
-      carregarHistorico();
-      carregarFotosExistentes();
-
-      // Buscar produtos da nota
+      // Buscamos produtos, histórico e fotos em paralelo
       return Promise.all([
         buscarProdutosNota(notaCodigo),
         Promise.resolve(notaResponse),
+        carregarHistorico(),
+        carregarFotosExistentes(),
       ]);
     })
     .then(([produtos, dadosNota]) => {
@@ -64,6 +63,10 @@ $(function () {
     })
     .catch((error) => {
       console.error("Erro ao carregar dados:", error);
+    })
+    .finally(() => {
+      // Esconde o overlay de carregamento padronizado
+      $("#loading").fadeOut(400);
     });
 
   // Função para buscar dados da nota fiscal
