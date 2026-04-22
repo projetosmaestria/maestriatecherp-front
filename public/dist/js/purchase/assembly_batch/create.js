@@ -641,7 +641,7 @@ function atualizarTabelaProdutos() {
         <td>${produto.num_original || "-"}</td>
         <td>${produto.num_fabricante || "-"}</td>
         <td>${produto.descricao}</td>
-        <td>${produto.quantidade}</td>
+        <td class="text-right">${produto.quantidade}</td>
         <td>
           <button type="button" class="btn btn-sm btn-warning btn-editar-produto" data-index="${index}">
             <i class="fas fa-edit"></i>
@@ -1332,7 +1332,9 @@ async function atualizarEstoquesComComposicaoEditada(setorId) {
           continue;
         }
 
-        const novoEstoque = estoqueAtual - quantidadeEditada;
+        // Multiplica a quantidade da composição pela quantidade do lote
+        const quantidadeParaSubtrair = quantidadeEditada * produtoPrincipal.quantidade;
+        const novoEstoque = estoqueAtual - quantidadeParaSubtrair;
 
         updates.push({
           codigo: registroEstoque.codigo,
@@ -1823,13 +1825,16 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
                                    itemEditado.nova_quantidade :
                                    itemEditado.quantidade;
 
+            // Multiplica pela quantidade do produto no lote
+            const qtdeTotal = quantidadeUsar * produto.quantidade;
+
             composicoesLote.push({
               lote: loteCodigo,
               item: itemIndex,
               seq: seqIndex,
               subproduto: itemEditado.subproduto,
-              quantidade: quantidadeUsar,
-              qtde_montada: isFinalizar ? quantidadeUsar : 0,
+              quantidade: qtdeTotal,
+              qtde_montada: isFinalizar ? qtdeTotal : 0,
             });
             seqIndex++;
           }
@@ -1844,13 +1849,16 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
         if (responseEngenharia.data && responseEngenharia.data.length > 0) {
           let seqIndex = 1;
           for (const itemEngenharia of responseEngenharia.data) {
+            // Multiplica pela quantidade do produto no lote
+            const qtdeTotal = itemEngenharia.quantidade * produto.quantidade;
+
             composicoesLote.push({
               lote: loteCodigo,
               item: itemIndex,
               seq: seqIndex,
               subproduto: itemEngenharia.subproduto,
-              quantidade: itemEngenharia.quantidade,
-              qtde_montada: isFinalizar ? itemEngenharia.quantidade : 0,
+              quantidade: qtdeTotal,
+              qtde_montada: isFinalizar ? qtdeTotal : 0,
             });
             seqIndex++;
           }
@@ -1905,9 +1913,9 @@ function atualizarTabelaComposicao() {
       <tr data-id="${item.subproduto}">
         <td>${item.subproduto}</td>
         <td>${item.produto_info?.descricao || "-"}</td>
-        <td>${item.quantidade}</td>
+        <td class="text-right">${item.quantidade}</td>
         <td>
-          <input type="number" class="form-control quantidade-composicao" 
+          <input type="number" class="form-control quantidade-composicao text-right" 
                  value="${item.nova_quantidade}" min="0" step="0.0001"
                  data-id="${item.subproduto}">
         </td>

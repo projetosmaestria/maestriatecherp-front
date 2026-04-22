@@ -328,9 +328,9 @@
                                                 <tr>
                                                     <th>Código</th>
                                                     <th>Descrição</th>
-                                                    <th class="text-right">Quantidade</th>
-                                                    <th class="text-right">Qtd. Separada</th>
-                                                    <th class="text-right">Qtd. Não Separada</th>
+                                                    <th class="text-center">Quantidade</th>
+                                                    <th class="text-center">Qtd. Separada</th>
+                                                    <th class="text-center">Qtd. Não Separada</th>
                                                     <th class="text-center">Ação</th>
                                                 </tr>
                                             </thead>
@@ -556,20 +556,20 @@
                     </div>
                     <div class="form-group">
                         <label for="quantidadeAtual">Quantidade Disponível:</label>
-                        <input type="text" class="form-control" id="quantidadeAtual" readonly>
+                        <input type="text" class="form-control text-right" id="quantidadeAtual" readonly>
                     </div>
                     <div class="form-group">
                         <label for="quantidadeJaSeparada">Quantidade Já Separada:</label>
-                        <input type="text" class="form-control" id="quantidadeJaSeparada" readonly>
+                        <input type="text" class="form-control text-right" id="quantidadeJaSeparada" readonly>
                     </div>
                     <div class="form-group">
                         <label for="quantidadeSeparar">Quantidade a Separar <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="quantidadeSeparar" name="quantidade_separar" min="0" required>
+                        <input type="number" class="form-control text-right" id="quantidadeSeparar" name="quantidade_separar" min="0" required>
                         <small class="form-text text-muted" id="quantidadeInfo">A quantidade a separar não pode ser maior que a quantidade disponível.</small>
                     </div>
                     <div class="form-group">
                         <label for="quantidadeRestante">Quantidade Restante:</label>
-                        <input type="text" class="form-control" id="quantidadeRestante" readonly>
+                        <input type="text" class="form-control text-right" id="quantidadeRestante" readonly>
                     </div>
                 </form>
             </div>

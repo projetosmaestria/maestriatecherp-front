@@ -272,7 +272,7 @@
                                             <th>Identificação 1</th>
                                             <th>Cód. Barras</th>
                                             <th>Descrição</th>
-                                            <th>Quantidade</th>
+                                            <th class="text-center">Quantidade</th>
                                             <th>Ações</th>
                                           </tr>
                                         </thead>
@@ -546,8 +546,8 @@
               <tr>
                 <th>Código</th>
                 <th>Descrição</th>
-                <th>Quantidade Original</th>
-                <th>Nova Quantidade</th>
+                <th class="text-center">Quantidade Original</th>
+                <th class="text-center">Nova Quantidade</th>
                 <th>Ações</th>
               </tr>
             </thead>

@@ -533,16 +533,16 @@ $(function () {
             produto.nome_produto ||
             "Produto não possui descrição"
           }</td>
-          <td>
+          <td class="text-right">
             <span class="quantidade-atual">${quantidadeDisponivel}</span>
             <input type="hidden" name="produtos[${index}][quantidade_original]" value="${quantidadeDisponivel}">
           </td>
-          <td>
+          <td class="text-right">
             <span class="quantidade-separada-display">${quantidadeLiberada}</span>
             <input type="hidden" class="quantidade-separada" value="${quantidadeLiberada}">
             ${quantidadeEmEspera > 0 ? `<br><small class="text-info">(${quantidadeEmEspera} em espera)</small>` : ''}
           </td>
-          <td>
+          <td class="text-right">
             <span class="quantidade-nao-separada-display">${quantidadeNaoSeparadaReal}</span>
             <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparadaReal}">
           </td>

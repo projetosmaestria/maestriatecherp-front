@@ -15,7 +15,7 @@ $(function () {
           <td>${produto.num_original || ''}</td>
           <td>${produto.num_fabricante || ''}</td>
           <td>${produto.descricao || ''}</td>
-          <td>${prod_lote.quantidade || 1}</td>
+          <td class="text-right">${prod_lote.qtde || 1}</td>
           <td>
             <button type="button" class="btn btn-danger btn-sm btn-remove-produto" data-id="${prod_lote.id}">
               <i class="fas fa-trash"></i>
