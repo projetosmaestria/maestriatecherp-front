@@ -333,15 +333,15 @@
                             <table class="table table-sm table-bordered table-striped" id="tabela-produtos">
                                 <thead>
                                     <tr>
-                                        <th width="5%">Código</th>
-                                        <th width="30%">Descrição</th>
-                                        <th width="8%">CFOP</th>
-                                        <th width="8%">Quantidade</th>
-                                        <th width="8%">Preço Unit.</th>
-                                        <th width="8%">% Desc.</th>
-                                        <th width="8%">Valor Desc.</th>
-                                        <th width="8%">Total</th>
-                                        <th width="7%">Ações</th>
+                                        <th width="5%" class="text-center">Código</th>
+                                        <th width="30%" class="text-center">Descrição</th>
+                                        <th width="8%" class="text-center">CFOP</th>
+                                        <th width="8%" class="text-center">Quantidade</th>
+                                        <th width="8%" class="text-center">Preço Unit.</th>
+                                        <th width="8%" class="text-center">% Desc.</th>
+                                        <th width="8%" class="text-center">Valor Desc.</th>
+                                        <th width="8%" class="text-center">Total</th>
+                                        <th width="7%" class="text-center">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="lista-produtos">

@@ -333,14 +333,15 @@
                             <table class="table table-sm table-bordered table-striped" id="tabela-produtos">
                                 <thead>
                                     <tr>
-                                        <th width="5%">Código</th>
-                                        <th width="35%">Descrição</th>
-                                        <th width="10%">Quantidade</th>
-                                        <th width="10%">Preço Unit.</th>
-                                        <th width="10%">% Desc.</th>
-                                        <th width="10%">Valor Desc.</th>
-                                        <th width="10%">Total</th>
-                                        <th width="10%">Ações</th>
+                                        <th width="5%" class="text-center">Código</th>
+                                        <th width="30%" class="text-center">Descrição</th>
+                                        <th width="10%" class="text-center">CFOP</th>
+                                        <th width="10%" class="text-center">Quantidade</th>
+                                        <th width="10%" class="text-center">Preço Unit.</th>
+                                        <th width="10%" class="text-center">% Desc.</th>
+                                        <th width="10%" class="text-center">Valor Desc.</th>
+                                        <th width="10%" class="text-center">Total</th>
+                                        <th width="10%" class="text-center">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="lista-produtos">
@@ -348,7 +349,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="6" class="text-right"><strong>Total R$:</strong></td>
+                                        <td colspan="7" class="text-right"><strong>Total R$:</strong></td>
                                         <td colspan="2"><input type="text" class="form-control" id="total_geral" value="0,00" readonly="" style="text-align: right;" inputmode="decimal"></td>
                                     </tr>
                                 </tfoot>

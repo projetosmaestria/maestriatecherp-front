@@ -13,7 +13,50 @@ import {
   CalculaValorParcelas,
   SetParcelas,
 } from "../../pages/sales_modules/helper_form_sale.js";
-import { GetTransacao, SetEmpresaDecimal } from "./entry_note_helper.js";
+import { GetTransacao, SetEmpresaDecimal, atualizarEstadoFornecedor } from "./entry_note_helper.js";
+
+function GetFornecedorId() {
+  const fornecedorId = $("#fornecedor_id").val();
+  if (!fornecedorId) return;
+
+  $("#fornecedor_spin").show();
+  api_get("/fornecedor/" + fornecedorId, { ativo: "S" }).then(
+    (response) => {
+      $("#fornecedor_spin").hide();
+
+      if (response != null) {
+        $("#fornecedor").text(response.codigo + " / " + (response.nome_fantasia || response.razao_social));
+        $("#fornecedor_p").text("");
+
+        // Atualiza o estado do fornecedor no helper para o cálculo de CFOP
+        if (response.estado) {
+          atualizarEstadoFornecedor(response.estado);
+        }
+
+        if (response.chave_pix) {
+          $("#chave_pix").val(response.chave_pix);
+          $("#chave_pix").attr("placeholder", "");
+        } else {
+          $("#chave_pix").val("");
+          $("#chave_pix").attr(
+            "placeholder",
+            "O Fornecedor não possui Chave Pix Cadastrada"
+          );
+        }
+      } else {
+        $("#fornecedor_id").val("");
+        $("#fornecedor").text("");
+        $("#fornecedor_p").text("Fornecedor não encontrado");
+        atualizarEstadoFornecedor(null);
+        $("#chave_pix").val("");
+        $("#chave_pix").attr(
+          "placeholder",
+          "O Fornecedor não possui Chave Pix Cadastrada"
+        );
+      }
+    }
+  );
+}
 
 async function GetEmpresaId() {
   let filial_id = $("#filial_id").val();
@@ -124,17 +167,6 @@ function ListaFornecedores() {
             }
             html += '    <b>Pessoa:</b> <span>' + ((r.fis_jur == "F") ? "Física" : "Jurídica") + '</span><br>'
             html += '</li>'
-
-            if (r.chave_pix) {
-              $("#chave_pix").val(r.chave_pix);
-              $("#chave_pix").attr("placeholder", "");
-            } else {
-              $("#chave_pix").val("");
-              $("#chave_pix").attr(
-                "placeholder",
-                "O Fornecedor não possui Chave Pix Cadastrada"
-              );
-            }
         })
         $('#lista-fornecedores').html(html)
     })
@@ -153,7 +185,8 @@ function GetFornecedorMobile() {
       let lista = GetListSpan(this.childNodes)
       
       $("#fornecedor_id").val(lista[0].innerText);
-      $("#fornecedor").text(lista[0].innerText + " / " + lista[1].innerText);
+      // $("#fornecedor").text(lista[0].innerText + " / " + lista[1].innerText); // Removido pois GetFornecedorId atualizará
+      GetFornecedorId();
       $( "#modal-fornecedor" ).modal( "hide" );
   });
 }
@@ -367,6 +400,10 @@ $(document).ready(() => {
   $("#atividade_btn").on("click", () => {
     GetAtividadeMobile();
   });
+
+  if ($("#fornecedor_id").val() != "") {
+    GetFornecedorId();
+  }
 
   document.querySelector('#modal-setEstoque .close').addEventListener('click', function() {
       $('#modal-setEstoque').modal('hide');

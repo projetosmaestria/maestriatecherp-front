@@ -426,22 +426,22 @@ $(document).ready(function () {
         cfopCell = "-";
       }
 
-      tr.append(`<td>${produto.codigo}</td>`);
+      tr.append(`<td class="text-center">${produto.codigo}</td>`);
       tr.append(`<td>${produto.descricao}</td>`);
-      tr.append(`<td>${cfopCell}</td>`);
+      tr.append(`<td class="text-center">${cfopCell}</td>`);
       tr.append(
-        `<td>${formatarNumero(produto.quantidade, 2)} ${produto.unidade}</td>`,
+        `<td class="text-right">${formatarNumero(produto.quantidade, 2)} ${produto.unidade}</td>`,
       );
-      tr.append(`<td>${formatarMoeda(produto.preco)}</td>`);
+      tr.append(`<td class="text-right">${formatarMoeda(produto.preco)}</td>`);
       tr.append(
-        `<td>${
+        `<td class="text-center">${
           produto.descontoTipo === "porcentagem"
             ? produto.descontoValor + "%"
             : "-"
         }</td>`,
       );
-      tr.append(`<td>${formatarMoeda(desconto)}</td>`);
-      tr.append(`<td>${formatarMoeda(total)}</td>`);
+      tr.append(`<td class="text-right">${formatarMoeda(desconto)}</td>`);
+      tr.append(`<td class="text-right">${formatarMoeda(total)}</td>`);
 
       const btnEditar = $("<button>")
         .addClass("btn btn-sm btn-primary mr-1")
