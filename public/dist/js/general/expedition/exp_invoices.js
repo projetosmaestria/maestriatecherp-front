@@ -7,9 +7,44 @@ $(function () {
   // Primeiro, buscar a expedição e suas notas
   api_get_id("/expedicao/", expedicaoId)
     .then(async (response) => {
-      // Para cada nota, buscar a contagem de fotos
-      const notasComFotos = await Promise.all(
+      // Buscar lista de espera da expedição para calcular quantidades pendentes de liberação
+      let waitList = [];
+      let volumesList = [];
+      try {
+        const [waitResp, volumesResp] = await Promise.all([
+          api_get(`/expedicao_separacao/wait-list?expedicao_id=${expedicaoId}`),
+          api_get(`/expedicao_volumes?expedicao_id=${expedicaoId}`)
+        ]);
+        waitList = Array.isArray(waitResp) ? waitResp : [];
+        volumesList = (volumesResp && Array.isArray(volumesResp.data)) ? volumesResp.data : [];
+      } catch (e) {
+        console.error("Erro ao buscar dados complementares:", e);
+      }
+
+      // Para cada nota, buscar a contagem de fotos e quantidades em espera/separadas
+      const notasComInfo = await Promise.all(
         (response.notas || []).map(async (nota) => {
+          // Calcular quantidade em espera para ESTA nota
+          const quantidadeEmEspera = waitList
+            .filter(item => String(item.numero_nf) === String(nota.codigo))
+            .reduce((sum, item) => sum + parseFloat(item.quantidade_separar), 0);
+
+          // Calcular quantidade JÁ SEPARADA (liberada) para ESTA nota
+          // Filtramos os volumes da expedição que correspondem aos produtos desta nota
+          let listaProdutosNota = [];
+          if (Array.isArray(nota.produtos)) {
+            listaProdutosNota = nota.produtos;
+          } else if (nota.produtos) {
+            listaProdutosNota = [nota.produtos];
+          }
+          
+          const quantidadeSeparada = volumesList
+            .filter(vol => listaProdutosNota.some(p => {
+              const pid = p.produto_id || p.PRODUTO || p.codigo;
+              return String(pid) === String(vol.produto_id);
+            }))
+            .reduce((sum, vol) => sum + parseFloat(vol.quantidade_separada), 0);
+
           try {
             // Buscar fotos da nota - filtrando por numero_nf E expedicao_id
             const fotosResponse = await api_get(`/fotos_exped?numero_nf=${nota.codigo}&expedicao_id=${expedicaoId}`);
@@ -26,19 +61,23 @@ $(function () {
             
             return {
               ...nota,
-              quantidade_fotos: quantidadeFotos
+              quantidade_fotos: quantidadeFotos,
+              quantidade_em_espera: quantidadeEmEspera,
+              quantidade_separada: quantidadeSeparada
             };
           } catch (error) {
             console.error(`Erro ao buscar fotos da nota ${nota.codigo}:`, error);
             return {
               ...nota,
-              quantidade_fotos: 0
+              quantidade_fotos: 0,
+              quantidade_em_espera: quantidadeEmEspera,
+              quantidade_separada: quantidadeSeparada
             };
           }
         })
       );
       
-      carregarNotasFiscais(notasComFotos);
+      carregarNotasFiscais(notasComInfo);
     })
     .catch((error) => {
       console.error("Erro ao carregar expedição:", error);
@@ -53,8 +92,8 @@ $(function () {
       );
       return;
     }
-    notas.forEach((nota) => {
-      const card = criarCardNota(nota);
+    notas.forEach((nota, index) => {
+      const card = criarCardNota(nota, index === 0);
       container.append(card);
     });
 
@@ -62,7 +101,7 @@ $(function () {
     adicionarEventoCliqueCards();
   }
 
-  function criarCardNota(nota) {
+  function criarCardNota(nota, isFirst = false) {
     // Função para formatar número da nota
     function formatarNumeroNF(numero) {
       if (!numero) return "N/A";
@@ -110,6 +149,20 @@ $(function () {
       return classes[situacao] || "secondary";
     }
 
+    // Função para traduzir o tipo de frete
+    function traduzirFrete(tipo) {
+      if (!tipo) return "Não informado";
+      const tipos = {
+        S: "Sem frete",
+        F: "Por conta do Destinatário (F.O.B.)",
+        C: "Por conta do Emitente (C.I.F.)",
+        T: "Por conta de Terceiros",
+        R: "Pelo Próprio Remetente",
+        D: "Pelo Próprio Destinatário",
+      };
+      return tipos[tipo.trim()] || tipo;
+    }
+
     // Formatar data
     const dataEmissao = nota.data_emissao
       ? new Date(nota.data_emissao).toLocaleDateString("pt-BR", {
@@ -147,12 +200,13 @@ $(function () {
 
     // Processar quantidade de produtos
     let quantidadeProdutos = "0";
-    if (nota.produtos) {
-      if (typeof nota.produtos === "object") {
-        quantidadeProdutos = formatarQuantidade(
-          nota.produtos.quantidade || nota.produtos.QTDE || 0,
-        );
-      }
+    if (Array.isArray(nota.produtos)) {
+      const total = nota.produtos.reduce((sum, p) => sum + parseFloat(p.quantidade || p.QTDE || 0), 0);
+      quantidadeProdutos = formatarQuantidade(total);
+    } else if (nota.produtos && typeof nota.produtos === "object") {
+      quantidadeProdutos = formatarQuantidade(
+        nota.produtos.quantidade || nota.produtos.QTDE || 0,
+      );
     }
 
     const numeroNF = formatarNumeroNF(nota.numero_nf);
@@ -167,8 +221,17 @@ $(function () {
       ? `<span class="badge badge-info ml-2"><i class="fas fa-camera mr-1"></i>${quantidadeFotos}</span>`
       : '<span class="badge badge-secondary ml-2"><i class="fas fa-camera mr-1"></i>0</span>';
 
+    // Quantidade em espera
+    const quantidadeEmEspera = nota.quantidade_em_espera || 0;
+    const esperaBadge = quantidadeEmEspera > 0
+      ? `<span class="badge badge-warning ml-2"><i class="fas fa-clock mr-1"></i>Aguardando Separação: ${formatarQuantidade(quantidadeEmEspera)}</span>`
+      : '';
+
+    const collapsedClass = isFirst ? "" : "collapsed-card";
+    const iconClass = isFirst ? "fa-minus" : "fa-plus";
+
     return `
-        <div class="card card-outline card-primary mb-3 card-nota" 
+        <div class="card card-outline card-primary mb-3 card-nota ${collapsedClass}" 
              data-nota-codigo="${nota.codigo}" 
              data-nota-id="${nota.id || ""}" 
              style="cursor: pointer;">
@@ -177,34 +240,45 @@ $(function () {
                     <i class="fas fa-file-invoice mr-1"></i>
                     Nota Fiscal: ${numeroNF}
                     ${fotosBadge}
+                    ${esperaBadge}
                 </h3>
                 <div class="card-tools">
                     <span class="badge badge-${situacaoClass} mr-2">${situacaoTexto}</span>
                     <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-minus"></i>
+                        <i class="fas ${iconClass}"></i>
                     </button>
                 </div>
             </div>
             <div class="card-body">
-                <!-- Linha com Cliente, Data e Total -->
+                <!-- Linha com Cliente e Data -->
                 <div class="row">
-                    <div class="col-md-5">
+                    <div class="col-md-8">
                         <p class="mb-1">
                             <strong><i class="fas fa-user mr-1"></i>Cliente/Fornecedor:</strong>
                         </p>
                         <p class="text-muted">${clienteInfo}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <p class="mb-1">
                             <strong><i class="fas fa-calendar mr-1"></i>Data Emissão:</strong>
                         </p>
                         <p class="text-muted">${dataEmissao}</p>
                     </div>
+                </div>
+
+                <!-- Linha com Transportadora e Frete -->
+                <div class="row mt-2">
+                    <div class="col-md-8">
+                        <p class="mb-1">
+                            <strong><i class="fas fa-truck mr-1"></i>Transportadora:</strong>
+                        </p>
+                        <p class="text-muted">${nota.transportadora ? (nota.transportadora.codigo + ' - ' + (nota.transportadora.nome_fantasia || nota.transportadora.nome || '')) : (nota.transportador_id || 'Não informada')}</p>
+                    </div>
                     <div class="col-md-4">
                         <p class="mb-1">
-                            <strong><i class="fas fa-dollar-sign mr-1"></i>Total NF:</strong>
+                            <strong><i class="fas fa-shipping-fast mr-1"></i>Tipo de Frete:</strong>
                         </p>
-                        <p class="text-success font-weight-bold h5">${totalNF}</p>
+                        <p class="text-muted">${traduzirFrete(nota.frete)}</p>
                     </div>
                 </div>
 
@@ -221,21 +295,35 @@ $(function () {
 
                 <!-- Quantidade de Produtos -->
                 <div class="row">
-                    <div class="col-12">
+                    <div class="col-md-6">
                         <p class="mb-0">
                             <strong><i class="fas fa-box mr-1"></i>Quantidade de Produtos:</strong>
                             <span class="text-muted ml-2">${quantidadeProdutos} itens</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-0">
+                            <strong><i class="fas fa-check-double mr-1"></i>Qtd. Prod. Separados:</strong>
+                            <span class="text-success font-weight-bold ml-2">${formatarQuantidade(nota.quantidade_separada || 0)} itens</span>
                         </p>
                     </div>
                 </div>
                 
                 <!-- Fotos da Nota -->
                 <div class="row mt-2">
-                    <div class="col-12">
+                    <div class="col-md-6">
                         <p class="mb-0">
                             <strong><i class="fas fa-camera mr-1"></i>Fotos:</strong>
                             <span class="text-muted ml-2">
                                 <i class="fas fa-images mr-1"></i>${quantidadeFotos} foto(s)
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-0">
+                            <strong><i class="fas fa-clock mr-1"></i>Separação em Espera:</strong>
+                            <span class="${quantidadeEmEspera > 0 ? 'text-warning font-weight-bold' : 'text-muted'} ml-2">
+                                <i class="fas fa-hourglass-half mr-1"></i>${formatarQuantidade(quantidadeEmEspera)} itens
                             </span>
                         </p>
                     </div>

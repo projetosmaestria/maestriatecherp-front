@@ -257,6 +257,12 @@
                         <input type="hidden" name="id" id="id" value="<?= $id ?>">
                     <?php endif ?>
 
+                    <!-- Aviso de Liberação Pendente -->
+                    <div id="aviso-liberacao" class="alert alert-warning d-none">
+                        <h5><i class="icon fas fa-exclamation-triangle"></i> Atenção!</h5>
+                        Existem <strong id="aviso-liberacao-qtd">0</strong> separação(ões) aguardando liberação nesta expedição.
+                    </div>
+
                     <!-- Card Dados Gerais -->
                     <div class="row">
                         <div class="col-12">
@@ -299,8 +305,8 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="observacoes">Observações</label>
-                                        <textarea class="form-control" id="observacoes" name="observacoes" rows="3" <?= ($method == "details") ? 'disabled' : '' ?>><?= isset($observacoes) ? $observacoes : '' ?></textarea>
+                                        <label for="observacoes">Observações do Cliente</label>
+                                        <textarea class="form-control" id="observacoes" name="observacoes" rows="3" <?= ($method == "details") ? 'disabled' : '' ?>><?= isset($cliente_observacoes) ? $cliente_observacoes : (isset($observacoes) ? $observacoes : '') ?></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -355,6 +361,14 @@
                                                                         data-produto-id="<?= $produto['produto_id'] ?? $produto['codigo'] ?>"
                                                                         data-index="<?= $index ?>">
                                                                         <i class="fas fa-edit"></i> Separar
+                                                                    </button>
+                                                                    <button type="button" class="btn btn-info btn-sm btn-liberar-separacao"
+                                                                        data-codigo="<?= $produto['codigo'] ?>"
+                                                                        data-descricao="<?= $produto['descricao'] ?>"
+                                                                        data-quantidade="<?= $produto['quantidade'] ?>"
+                                                                        data-produto-id="<?= $produto['produto_id'] ?? $produto['codigo'] ?>"
+                                                                        data-index="<?= $index ?>">
+                                                                        <i class="fas fa-check-circle"></i> Liberar
                                                                     </button>
                                                                 <?php endif ?>
                                                             </td>
@@ -414,6 +428,14 @@
                                                                         data-produto-id="<?= $produto['produto_id'] ?? $produto['codigo'] ?>"
                                                                         data-index="<?= $index ?>">
                                                                         <i class="fas fa-edit"></i> Separar
+                                                                    </button>
+                                                                    <button type="button" class="btn btn-info btn-sm btn-liberar-separacao mt-2 w-100"
+                                                                        data-codigo="<?= $produto['codigo'] ?>"
+                                                                        data-descricao="<?= $produto['descricao'] ?>"
+                                                                        data-quantidade="<?= $produto['quantidade'] ?>"
+                                                                        data-produto-id="<?= $produto['produto_id'] ?? $produto['codigo'] ?>"
+                                                                        data-index="<?= $index ?>">
+                                                                        <i class="fas fa-check-circle"></i> Liberar
                                                                     </button>
                                                                 <?php endif ?>
                                                             </div>

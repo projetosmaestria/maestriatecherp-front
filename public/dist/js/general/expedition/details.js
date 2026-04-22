@@ -27,19 +27,22 @@ $(function () {
   window.p_fotos_add = [];     // [ { dados_da_foto } ]
   window.p_fotos_del = [];     // [ { codigo_da_foto, nome_arquivo } ]
   window.p_historicos = [];    // [ "texto do historico" ]
+  window.p_wait_list = [];     // [ { dados_espera } ]
+  window.p_releases = [];      // [ id1, id2, ... ]
+  window.listaProdutos = [];   // Cache de produtos para atualização de UI
 
   // Inicializar upload de fotos
   setupFotosUpload();
 
-  // Carregar quantidades já separadas
-  carregarQuantidadesSeparadas(expedicaoId);
-
-  // Carregar histórico inicial será chamado após carregar dados da nota
-
-  // Buscar dados da expedição E da nota fiscal
+  // Iniciar carregamento de dados em paralelo
+  const expedicaoIdVal = $("#id").val();
+  
+  // Buscar dados iniciais
   Promise.all([
-    api_get_id("/expedicao/", expedicaoId),
+    api_get_id("/expedicao/", expedicaoIdVal),
     buscarDadosNotaFiscal(notaCodigo),
+    carregarQuantidadesSeparadas(expedicaoIdVal),
+    carregarQuantidadesEmEspera(expedicaoIdVal)
   ])
     .then(([expedicaoResponse, notaResponse]) => {
       // Preencher os dados da nota fiscal na interface
@@ -48,8 +51,7 @@ $(function () {
       // Armazenar o código da nota
       codigoNotaFiscal = notaResponse.codigo || "";
 
-      // Agora que temos o numero_nf, carregar o histórico e fotos
-      // Buscamos produtos, histórico e fotos em paralelo
+      // Agora buscamos produtos, histórico e fotos
       return Promise.all([
         buscarProdutosNota(notaCodigo),
         Promise.resolve(notaResponse),
@@ -59,6 +61,7 @@ $(function () {
     })
     .then(([produtos, dadosNota]) => {
       // Preencher produtos na interface
+      window.listaProdutos = produtos;
       preencherProdutos(produtos);
     })
     .catch((error) => {
@@ -102,78 +105,270 @@ $(function () {
     }
   }
 
-  // Função para carregar quantidades já separadas
+  // Função para carregar quantidades já separadas (LIBERADAS)
   function carregarQuantidadesSeparadas(expedicaoId) {
-    if (!expedicaoId) return;
+    if (!expedicaoId) return Promise.resolve({});
 
-    api_get(`/expedicao_volumes?expedicao_id=${expedicaoId}`)
+    return api_get(`/expedicao_volumes?expedicao_id=${expedicaoId}`)
       .then((response) => {
+        window.volumesSeparados = {};
         if (response && Array.isArray(response.data)) {
-          // Armazenar os volumes em um objeto para fácil acesso
-          window.volumesSeparados = {};
           response.data.forEach((volume) => {
-            window.volumesSeparados[volume.produto_id] =
-              volume.quantidade_separada;
+            window.volumesSeparados[volume.produto_id] = (window.volumesSeparados[volume.produto_id] || 0) + parseFloat(volume.quantidade_separada);
           });
-
-          //console.log("Volumes carregados:", window.volumesSeparados);
-        } else {
-          window.volumesSeparados = {};
         }
+        return window.volumesSeparados;
       })
       .catch((error) => {
         console.error("Erro ao carregar quantidades separadas:", error);
         window.volumesSeparados = {};
+        return {};
       });
   }
 
+  // Função para carregar quantidades EM ESPERA (PENDENTES DE LIBERAÇÃO)
+  function carregarQuantidadesEmEspera(expedicaoId) {
+    if (!expedicaoId) return Promise.resolve({});
+
+    return api_get(`/expedicao_separacao/wait-list?expedicao_id=${expedicaoId}`)
+      .then((response) => {
+        window.volumesEmEspera = {};
+        let totalItensEspera = 0;
+        if (response && Array.isArray(response)) {
+          totalItensEspera = response.length;
+          response.forEach((item) => {
+            window.volumesEmEspera[item.produto_id] = (window.volumesEmEspera[item.produto_id] || 0) + parseFloat(item.quantidade_separar);
+          });
+        }
+        atualizarBadgeLiberacao(totalItensEspera);
+        return window.volumesEmEspera;
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar quantidades em espera:", error);
+        window.volumesEmEspera = {};
+        return {};
+      });
+  }
+
+  // Função para atualizar o badge de liberação no cabeçalho
+  function atualizarBadgeLiberacao(total) {
+    const aviso = $("#aviso-liberacao");
+    const avisoQtd = $("#aviso-liberacao-qtd");
+    
+    if (total > 0) {
+      avisoQtd.text(total);
+      aviso.removeClass("d-none");
+    } else {
+      aviso.addClass("d-none");
+    }
+  }
+
   // Função para salvar/atualizar volume LOCALMENTE
-  function salvarVolume() {
+  async function salvarVolume() {
     var quantidadeSepararAdicional = parseInt($("#quantidadeSeparar").val());
     var index = $("#produtoIndex").val();
     var maxQuantidade = parseInt($("#quantidadeMaxima").val());
     var produtoId = $("#produtoId").val();
-    var expedicaoId = $("#expedicaoId").val();
+    var expedicaoId = $("#id").val();
     var produtoCodigo = $("#produtoCodigo").val();
     var quantidadeJaSeparada = parseInt($("#quantidadeJaSeparada").val()) || 0;
+    var numeroNF = $("#numero_nf").val();
+    var usuarioId = $("#usuario_id_sessao").val();
 
-    if (isNaN(quantidadeSepararAdicional) || quantidadeSepararAdicional < 0) {
-      Swal.fire({ title: "Atenção!", text: "Informe uma quantidade válida.", icon: "warning" });
+    if (isNaN(quantidadeSepararAdicional) || quantidadeSepararAdicional <= 0) {
+      Swal.fire({ title: "Atenção!", text: "Informe uma quantidade válida maior que zero.", icon: "warning" });
       return;
     }
 
-    var quantidadeSeparadaTotal = quantidadeJaSeparada + quantidadeSepararAdicional;
+    var quantidadeSeparadaTotal = quantidadeJaSeparada + (window.volumesEmEspera[produtoId] || 0) + quantidadeSepararAdicional;
 
     if (quantidadeSeparadaTotal > maxQuantidade) {
-      Swal.fire({ title: "Atenção!", text: "A quantidade total não pode exceder " + maxQuantidade, icon: "warning" });
+      Swal.fire({ title: "Atenção!", text: "A quantidade total (incluindo pendentes) não pode exceder " + maxQuantidade, icon: "warning" });
       return;
     }
 
-    // Armazenar alteração pendente
-    window.p_volumes[produtoId] = {
-        expedicao_id: parseInt(expedicaoId),
-        produto_id: produtoId,
-        quantidade_separada: quantidadeSeparadaTotal,
-        volume: 0
-    };
+    try {
+        // Armazenar para envio em LOTE
+        const tempId = "temp_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        window.p_wait_list.push({
+            id: tempId,
+            expedicao_id: parseInt(expedicaoId),
+            numero_nf: numeroNF,
+            produto_id: produtoId,
+            usuario_id: parseInt(usuarioId),
+            quantidade_separar: quantidadeSepararAdicional,
+            data_criacao: new Date().toISOString(),
+            usuario: { nome: "Você (Pendente)" }
+        });
+        
+        // Registrar no histórico LOCALMENTE
+        const infoProd = buscarInfoProduto(produtoId);
+        registrarHistorico(`Separou ${quantidadeSepararAdicional} unidades do produto ${infoProd} (Aguardando liberação).`);
 
-    // Atualizar interface localmente
-    atualizarQuantidadesProduto(produtoCodigo, quantidadeSeparadaTotal);
+        // Atualizar volumes locais para refletir na UI imediatamente
+        window.volumesEmEspera[produtoId] = (window.volumesEmEspera[produtoId] || 0) + quantidadeSepararAdicional;
+        
+        // Atualizar badge
+        const totalNoBanco = parseInt($("#aviso-liberacao-qtd").text()) || 0;
+        atualizarBadgeLiberacao(totalNoBanco + window.p_wait_list.length);
 
-    // Registrar no histórico pendente
-    var produtoDescStr = $("#produtoDescricao").val();
-    const textoHistorico = `Separou ${quantidadeSepararAdicional} unidades do produto ${produtoCodigo} / ${produtoDescStr}.<br>Total separado: ${quantidadeSeparadaTotal} de ${maxQuantidade}.`;
-    registrarHistorico(textoHistorico);
+        // Fechar modal
+        $("#modalQuantidade").modal("hide");
+        
+        // Feedback visual rápido
+        showAlert(`Separação de ${quantidadeSepararAdicional} un. adicionada à lista de alterações.`, "success");
 
-    $("#modalQuantidade").modal("hide");
-    
-    Swal.fire({
-      title: "Alteração anotada!",
-      text: "A separação foi registrada localmente. Lembre-se de clicar em 'Salvar Alterações' ao final.",
-      icon: "info",
-      timer: 2000,
-      showConfirmButton: false
-    });
+        // Atualizar a tabela/cards sem recarregar a página
+        preencherProdutos(window.listaProdutos);
+        
+    } catch (error) {
+        console.error("Erro ao registrar separação pendente:", error);
+        Swal.fire({ title: "Erro!", text: "Falha ao registrar alteração local.", icon: "error" });
+    }
+  }
+
+  // Lógica para o botão Liberar
+  $(document).on("click", ".btn-liberar-separacao", async function() {
+      const expedicaoId = $("#id").val();
+      const produtoId = $(this).data("produto-id");
+      const produtoCodigo = $(this).data("codigo");
+      const descricao = $(this).data("descricao");
+
+      try {
+          showLoading();
+          // Busca itens em espera para este produto nesta expedição (BANCO)
+          let resp = await api_get(`/expedicao_separacao/wait-list?expedicao_id=${expedicaoId}&produto_id=${produtoId}`);
+          if (!Array.isArray(resp)) resp = [];
+
+          // MESCLAR com itens pendentes da SESSÃO atual para este produto
+          const pendentes = window.p_wait_list.filter(p => p.produto_id == produtoId);
+          resp = [...resp, ...pendentes];
+
+          hideLoading();
+
+          if (!resp || resp.length === 0) {
+              Swal.fire({ title: "Info", text: "Não há separações pendentes para este produto.", icon: "info" });
+              return;
+          }
+
+          if (resp.length === 1) {
+              // Apenas uma separação: confirmação simples
+              const item = resp[0];
+              const nomeUsuario = item.usuario ? item.usuario.nome : "Desconhecido";
+              
+              const result = await Swal.fire({
+                  title: 'Confirmar Liberação',
+                  html: `Deseja liberar a separação de <b>${item.quantidade_separar}</b> unidades realizada por <b>${nomeUsuario}</b>?`,
+                  icon: 'question',
+                  showCancelButton: true,
+                  confirmButtonText: 'Sim, liberar!',
+                  cancelButtonText: 'Cancelar'
+              });
+
+              if (result.isConfirmed) {
+                  await liberarItens([item.id], resp);
+              }
+          } else {
+              // Múltiplas separações: mostrar modal de seleção
+              let html = '<div class="text-left"><p>Selecione as separações que deseja liberar:</p>';
+              resp.forEach(item => {
+                  const nomeUsuario = item.usuario ? item.usuario.nome : "Desconhecido";
+                  const dataFormatada = new Date(item.data_criacao).toLocaleString();
+                  html += `
+                    <div class="form-check mb-2">
+                        <input class="form-check-input check-liberar" type="checkbox" value="${item.id}" id="check_${item.id}" checked>
+                        <label class="form-check-input-label" for="check_${item.id}">
+                            <b>${item.quantidade_separar} un.</b> - ${nomeUsuario} (${dataFormatada})
+                        </label>
+                    </div>`;
+              });
+              html += '</div>';
+
+              const result = await Swal.fire({
+                  title: 'Liberar Separações',
+                  html: html,
+                  icon: 'info',
+                  showCancelButton: true,
+                  confirmButtonText: 'Liberar Selecionados',
+                  cancelButtonText: 'Fechar',
+                  preConfirm: () => {
+                      const selected = [];
+                      $('.check-liberar:checked').each(function() {
+                          const val = $(this).val();
+                          selected.push(val.startsWith("temp_") ? val : parseInt(val));
+                      });
+                      if (selected.length === 0) {
+                          Swal.showValidationMessage('Selecione ao menos um item para liberar');
+                      }
+                      return selected;
+                  }
+              });
+
+              if (result.isConfirmed && result.value) {
+                  await liberarItens(result.value, resp);
+              }
+          }
+      } catch (error) {
+          hideLoading();
+          console.error("Erro ao processar liberação:", error);
+          Swal.fire({ title: "Erro", text: "Não foi possível processar a liberação no momento.", icon: "error" });
+      }
+  });
+
+  async function liberarItens(ids, itensCompletos) {
+      const usuarioId = $("#usuario_id_sessao").val();
+      try {
+          // Processar cada item selecionado
+          itensCompletos.forEach(item => {
+              if (ids.includes(item.id)) {
+                  const produtoId = item.produto_id;
+                  const qtd = parseFloat(item.quantidade_separar);
+
+                  if (typeof item.id === 'string' && item.id.startsWith("temp_")) {
+                      // É um item PENDENTE da sessão: remover da p_wait_list e mover para p_volumes (separação direta)
+                      window.p_wait_list = window.p_wait_list.filter(p => p.id !== item.id);
+                      
+                      const expedicaoId = $("#id").val();
+                      const numeroNF = $("#numero_nf").val();
+                      
+                      // Adicionar à lista de volumes diretos para salvar depois
+                      window.p_volumes[produtoId] = {
+                          expedicao_id: parseInt(expedicaoId),
+                          numero_nf: numeroNF,
+                          produto_id: produtoId,
+                          quantidade_separada: (window.p_volumes[produtoId]?.quantidade_separada || (window.volumesSeparados[produtoId] || 0)) + qtd,
+                          volume: 0
+                      };
+                      
+                      const infoProd = buscarInfoProduto(produtoId);
+                      registrarHistorico(`Liberou separação pendente de ${qtd} un. do produto ${infoProd}.`);
+                  } else {
+                      // É um item já existente no BANCO: adicionar à p_releases
+                      window.p_releases.push(item.id);
+                      const infoProd = buscarInfoProduto(produtoId);
+                      registrarHistorico(`Liberou separação de ${qtd} un. do produto ${infoProd}.`);
+                  }
+
+                  // Em ambos os casos, atualizar o estado visual de volumes
+                  window.volumesEmEspera[produtoId] = Math.max(0, (window.volumesEmEspera[produtoId] || 0) - qtd);
+                  window.volumesSeparados[produtoId] = (window.volumesSeparados[produtoId] || 0) + qtd;
+              }
+          });
+
+          // Feedback visual
+          showAlert(`${ids.length} separação(ões) marcada(s) para liberação.`, "success");
+
+          // Atualizar badge
+          const totalAtual = parseInt($("#aviso-liberacao-qtd").text()) || 0;
+          atualizarBadgeLiberacao(Math.max(0, totalAtual - ids.length));
+
+          // Atualizar a interface
+          preencherProdutos(window.listaProdutos);
+
+      } catch (error) {
+          console.error("Erro ao registrar liberação pendente:", error);
+          Swal.fire({ title: "Erro", text: "Falha ao registrar liberação local.", icon: "error" });
+      }
   }
 
   // Função para atualizar as quantidades na interface
@@ -275,8 +470,8 @@ $(function () {
     $("#cidade").val(dadosNota.cidade_cli_for || "");
     $("#estado").val(dadosNota.estado_cli_for || "");
 
-    // Preencher observações
-    $("#observacoes").val(dadosNota.observacoes || "");
+    // Preencher observações do cliente
+    $("#observacoes").val(dadosNota.cliente?.observacoes || "");
 
     // Preencher código da NF no campo hidden
     if (dadosNota.codigo) {
@@ -309,20 +504,25 @@ $(function () {
     produtos.forEach((produto, index) => {
       const produtoId =
         produto.produto_id || produto.codigo_produto || produto.codigo || "N/A";
-      const quantidadeDisponivel = produto.quantidade || produto.qtde || 0;
-      const quantidadeSeparada =
-        (window.volumesSeparados && window.volumesSeparados[produtoId]) || 0;
-      const quantidadeNaoSeparada = quantidadeDisponivel - quantidadeSeparada;
+      const quantidadeDisponivel = parseFloat(produto.quantidade || produto.qtde || 0);
+      const quantidadeLiberada = parseFloat((window.volumesSeparados && window.volumesSeparados[produtoId]) || 0);
+      const quantidadeEmEspera = parseFloat((window.volumesEmEspera && window.volumesEmEspera[produtoId]) || 0);
+      
+      const totalSeparado = quantidadeLiberada + quantidadeEmEspera;
+      const quantidadeNaoSeparadaReal = Math.max(0, quantidadeDisponivel - totalSeparado);
 
-      // Determinar a classe da linha baseada na quantidade separada
+      // Determinar a classe da linha baseada na quantidade liberada
       let rowClass = "";
-      if (quantidadeSeparada === 0) {
-        rowClass = "table-warning"; // Nada separado
-      } else if (quantidadeSeparada < quantidadeDisponivel) {
-        rowClass = "table-info"; // Parcialmente separado
-      } else if (quantidadeSeparada === quantidadeDisponivel) {
-        rowClass = "table-success"; // Totalmente separado
+      if (quantidadeLiberada === 0) {
+        rowClass = "table-warning"; // Nada liberado
+      } else if (quantidadeLiberada < quantidadeDisponivel) {
+        rowClass = "table-info"; // Parcialmente liberado
+      } else if (quantidadeLiberada >= quantidadeDisponivel) {
+        rowClass = "table-success"; // Totalmente liberado
       }
+
+      // Se já separou tudo (liberado + espera), oculta o botão separar
+      const hideSeparar = totalSeparado >= quantidadeDisponivel ? 'd-none' : '';
 
       const row = `
         <tr class="${rowClass}">
@@ -338,15 +538,16 @@ $(function () {
             <input type="hidden" name="produtos[${index}][quantidade_original]" value="${quantidadeDisponivel}">
           </td>
           <td>
-            <span class="quantidade-separada-display">${quantidadeSeparada}</span>
-            <input type="hidden" class="quantidade-separada" value="${quantidadeSeparada}">
+            <span class="quantidade-separada-display">${quantidadeLiberada}</span>
+            <input type="hidden" class="quantidade-separada" value="${quantidadeLiberada}">
+            ${quantidadeEmEspera > 0 ? `<br><small class="text-info">(${quantidadeEmEspera} em espera)</small>` : ''}
           </td>
           <td>
-            <span class="quantidade-nao-separada-display">${quantidadeNaoSeparada}</span>
-            <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparada}">
+            <span class="quantidade-nao-separada-display">${quantidadeNaoSeparadaReal}</span>
+            <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparadaReal}">
           </td>
           <td>
-            <button type="button" class="btn btn-warning btn-sm btn-alterar-quantidade" 
+            <button type="button" class="btn btn-warning btn-sm btn-alterar-quantidade ${hideSeparar}" 
                     data-codigo="${produtoId}" 
                     data-descricao="${
                       produto.produto?.descricao ||
@@ -356,10 +557,23 @@ $(function () {
                     }" 
                     data-quantidade="${quantidadeDisponivel}" 
                     data-produto-id="${produtoId}"
-                    data-quantidade-separada="${quantidadeSeparada}"
-                    data-quantidade-nao-separada="${quantidadeNaoSeparada}"
+                    data-quantidade-separada="${quantidadeLiberada}"
+                    data-quantidade-em-espera="${quantidadeEmEspera}"
                     data-index="${index}">
               <i class="fas fa-edit"></i> Separar
+            </button>
+            <button type="button" class="btn btn-info btn-sm btn-liberar-separacao"
+                    data-codigo="${produtoId}"
+                    data-descricao="${
+                      produto.produto?.descricao ||
+                      produto.descricao ||
+                      produto.nome_produto ||
+                      "Produto sem descrição"
+                    }"
+                    data-quantidade="${quantidadeDisponivel}"
+                    data-produto-id="${produtoId}"
+                    data-index="${index}">
+              <i class="fas fa-check-circle"></i> Liberar
             </button>
           </td>
         </tr>
@@ -371,20 +585,25 @@ $(function () {
     produtos.forEach((produto, index) => {
       const produtoId =
         produto.produto_id || produto.codigo_produto || produto.codigo || "N/A";
-      const quantidadeDisponivel = produto.quantidade || produto.qtde || 0;
-      const quantidadeSeparada =
-        (window.volumesSeparados && window.volumesSeparados[produtoId]) || 0;
-      const quantidadeNaoSeparada = quantidadeDisponivel - quantidadeSeparada;
+      const quantidadeDisponivel = parseFloat(produto.quantidade || produto.qtde || 0);
+      const quantidadeLiberada = parseFloat((window.volumesSeparados && window.volumesSeparados[produtoId]) || 0);
+      const quantidadeEmEspera = parseFloat((window.volumesEmEspera && window.volumesEmEspera[produtoId]) || 0);
+      
+      const totalSeparado = quantidadeLiberada + quantidadeEmEspera;
+      const quantidadeNaoSeparadaReal = Math.max(0, quantidadeDisponivel - totalSeparado);
 
       // Determinar a classe do card baseada na quantidade separada
       let cardClass = "";
-      if (quantidadeSeparada === 0) {
+      if (quantidadeLiberada === 0) {
         cardClass = "border-warning"; // Nada separado
-      } else if (quantidadeSeparada < quantidadeDisponivel) {
+      } else if (quantidadeLiberada < quantidadeDisponivel) {
         cardClass = "border-info"; // Parcialmente separado
-      } else if (quantidadeSeparada === quantidadeDisponivel) {
+      } else if (quantidadeLiberada >= quantidadeDisponivel) {
         cardClass = "border-success"; // Totalmente separado
       }
+
+      // Se já separou tudo (liberado + espera), oculta o botão separar
+      const hideSeparar = totalSeparado >= quantidadeDisponivel ? 'd-none' : '';
 
       const card = `
         <div class="card mb-3 ${cardClass}">
@@ -414,16 +633,16 @@ $(function () {
             <div class="row">
               <div class="col-4">
                 <strong>Separada:</strong>
-                <p class="quantidade-separada-display">${quantidadeSeparada}</p>
-                <input type="hidden" class="quantidade-separada" value="${quantidadeSeparada}">
+                <p class="quantidade-separada-display">${quantidadeLiberada} ${quantidadeEmEspera > 0 ? `<br><small class="text-info">(${quantidadeEmEspera} esp.)</small>` : ''}</p>
+                <input type="hidden" class="quantidade-separada" value="${quantidadeLiberada}">
               </div>
               <div class="col-4">
                 <strong>Não Separada:</strong>
-                <p class="quantidade-nao-separada-display">${quantidadeNaoSeparada}</p>
-                <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparada}">
+                <p class="quantidade-nao-separada-display">${quantidadeNaoSeparadaReal}</p>
+                <input type="hidden" class="quantidade-nao-separada" value="${quantidadeNaoSeparadaReal}">
               </div>
               <div class="col-4">
-                <button type="button" class="btn btn-warning btn-sm btn-alterar-quantidade mt-2 w-100" 
+                <button type="button" class="btn btn-warning btn-sm btn-alterar-quantidade mt-2 w-100 ${hideSeparar}" 
                         data-codigo="${produtoId}" 
                         data-descricao="${
                           produto.produto?.descricao ||
@@ -433,10 +652,23 @@ $(function () {
                         }" 
                         data-quantidade="${quantidadeDisponivel}" 
                         data-produto-id="${produtoId}"
-                        data-quantidade-separada="${quantidadeSeparada}"
-                        data-quantidade-nao-separada="${quantidadeNaoSeparada}"
+                        data-quantidade-separada="${quantidadeLiberada}"
+                        data-quantidade-em-espera="${quantidadeEmEspera}"
                         data-index="${index}">
                   <i class="fas fa-edit"></i> Separar
+                </button>
+                <button type="button" class="btn btn-info btn-sm btn-liberar-separacao mt-2 w-100"
+                        data-codigo="${produtoId}"
+                        data-descricao="${
+                          produto.produto?.descricao ||
+                          produto.descricao ||
+                          produto.nome_produto ||
+                          "Produto sem descrição"
+                        }"
+                        data-quantidade="${quantidadeDisponivel}"
+                        data-produto-id="${produtoId}"
+                        data-index="${index}">
+                  <i class="fas fa-check-circle"></i> Liberar
                 </button>
               </div>
             </div>
@@ -452,38 +684,38 @@ $(function () {
       .on("click", function () {
         const codigo = $(this).data("codigo");
         const descricao = $(this).data("descricao");
-        const quantidade = $(this).data("quantidade");
+        const quantidade = parseFloat($(this).data("quantidade"));
         const index = $(this).data("index");
         const produtoId = $(this).data("produto-id");
-        const quantidadeSeparada = $(this).data("quantidade-separada") || 0;
-        const quantidadeNaoSeparada =
-          $(this).data("quantidade-nao-separada") || quantidade;
+        const quantidadeLiberada = parseFloat($(this).data("quantidade-separada") || 0);
+        const quantidadeEmEspera = parseFloat($(this).data("quantidade-em-espera") || 0);
 
         $("#produtoCodigo").val(codigo);
         $("#produtoDescricao").val(descricao);
         $("#quantidadeAtual").val(quantidade);
-        $("#quantidadeJaSeparada").val(quantidadeSeparada);
-        $("#quantidadeNaoSeparada").val(quantidadeNaoSeparada);
+        $("#quantidadeJaSeparada").val(quantidadeLiberada);
         $("#quantidadeMaxima").val(quantidade);
         $("#produtoIndex").val(index);
         $("#produtoId").val(produtoId);
 
-        // Calcular quantidade disponível para separar (o que ainda não foi separado)
-        const quantidadeDisponivelParaSeparar = quantidade - quantidadeSeparada;
+        // Calcular quantidade disponível REAL para separar (Total - Liberado - Em Espera)
+        const quantidadeDisponivelParaSeparar = Math.max(0, quantidade - (quantidadeLiberada + quantidadeEmEspera));
 
-        // Calcular quantidade restante (mesmo valor)
+        // Calcular quantidade restante exibida no modal
         $("#quantidadeRestante").val(quantidadeDisponivelParaSeparar);
 
-        // Iniciar o campo com 0 ou com a quantidade que falta?
-        // Melhor iniciar com 0 para o usuário digitar apenas o que quer separar agora
+        // Iniciar o campo com 0
         $("#quantidadeSeparar").val(0);
         $("#quantidadeSeparar").attr("max", quantidadeDisponivelParaSeparar);
         $("#quantidadeSeparar").attr("min", 0);
 
         // Atualizar o texto informativo
-        $("#quantidadeInfo").text(
-          `Quantidade disponível para separar: ${quantidadeDisponivelParaSeparar}. Digite apenas a quantidade adicional.`,
-        );
+        let infoText = `Quantidade disponível hoje: ${quantidadeDisponivelParaSeparar.toFixed(2)}.`;
+        if (quantidadeEmEspera > 0) {
+            infoText += ` (Já existem ${quantidadeEmEspera.toFixed(2)} un. aguardando liberação).`;
+        }
+        
+        $("#quantidadeInfo").text(infoText);
 
         $("#modalQuantidade").modal("show");
       });
@@ -659,33 +891,13 @@ $(function () {
 
   // Função auxiliar para mostrar alertas
   function showAlert(message, type = "info") {
-    // Remove alertas existentes
-    $(".custom-alert").remove();
-
-    const alertClass =
-      type === "success"
-        ? "alert-success"
-        : type === "error"
-          ? "alert-danger"
-          : type === "warning"
-            ? "alert-warning"
-            : "alert-info";
-
-    const alertHtml = `
-      <div class="custom-alert alert ${alertClass} alert-dismissible fade show" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
-        ${message}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-    `;
-
-    $("body").append(alertHtml);
-
-    // Auto-remove após 5 segundos
-    setTimeout(() => {
-      $(".custom-alert").alert("close");
-    }, 5000);
+    Swal.fire({
+      title: type === "success" ? "Sucesso!" : (type === "warning" ? "Atenção!" : "Info"),
+      text: message,
+      icon: type,
+      timer: 2000,
+      showConfirmButton: false
+    });
   }
 
   // Função para adicionar foto já existente no banco
@@ -1390,11 +1602,10 @@ $(function () {
     });
 
     try {
-      // 1. Salvar Volumes (Separações)
+      // 1. Salvar Volumes (Separações Diretas)
       for (const produtoId in window.p_volumes) {
         const volumeData = window.p_volumes[produtoId];
         
-        // Verificar se já existe registro via API
         const check = await api_get(`/expedicao_volumes?expedicao_id=${volumeData.expedicao_id}&produto_id=${volumeData.produto_id}`);
         if (check && check.data && check.data.length > 0) {
           const idReg = check.data[0].id || check.data[0].codigo;
@@ -1402,6 +1613,20 @@ $(function () {
         } else {
           await api_post('/expedicao_volumes/', JSON.stringify(volumeData));
         }
+      }
+
+      // 1.1 Salvar Itens em Espera (Wait List)
+      for (const waitItem of window.p_wait_list) {
+          await api_post('/expedicao_separacao/wait-list', JSON.stringify(waitItem));
+      }
+
+      // 1.2 Processar Liberações (Release)
+      if (window.p_releases.length > 0) {
+          const usuarioId = $("#usuario_id_sessao").val();
+          await api_post('/expedicao_separacao/release', JSON.stringify({ 
+              ids: window.p_releases,
+              usuario_id: parseInt(usuarioId)
+          }));
       }
 
       // 2. Adicionar Novas Fotos
@@ -1426,6 +1651,8 @@ $(function () {
       window.p_fotos_add = [];
       window.p_fotos_del = [];
       window.p_historicos = [];
+      window.p_wait_list = [];
+      window.p_releases = [];
       
       window.location.reload();
 
@@ -1439,6 +1666,19 @@ $(function () {
   $(document).on("click", "#btn-salvar-batch", function() {
       salvarAlteracoesEmLote();
   });
+
+  // Função auxiliar para buscar código/nome do produto para o histórico
+  function buscarInfoProduto(id) {
+    if (!window.listaProdutos) return id;
+    const produto = window.listaProdutos.find(p => 
+      (p.produto_id == id) || (p.codigo_produto == id) || (p.codigo == id)
+    );
+    if (produto) {
+      const desc = produto.produto?.descricao || produto.descricao || produto.nome_produto || "Sem descrição";
+      return `${id} / ${desc}`;
+    }
+    return id;
+  }
 
   // Função auxiliar para formatar data e hora para exibição
   function formatarDataHora(data, hora) {
@@ -1454,4 +1694,14 @@ $(function () {
     $('#imgViewer').css('display', 'flex').hide().fadeIn(200);
     $('body').css('overflow', 'hidden');
   };
+
+  function showLoading() {
+      $("#loading").fadeIn(200);
+      $("body").addClass("loading");
+  }
+
+  function hideLoading() {
+      $("#loading").fadeOut(200);
+      $("body").removeClass("loading");
+  }
 });
