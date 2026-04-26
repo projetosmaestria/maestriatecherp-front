@@ -346,11 +346,12 @@ $(function () {
         if (expedicaoId && notaCodigo) {
           try {
             // Redirecionar para a página de detalhes com os dados
-            window.location.href = `/general/expedition/details/${expedicaoId}/${notaCodigo}/`;
+            // Usando base_url que já vem do template e contém a subpasta
+            window.location.href = base_url + `/general/expedition/details/${expedicaoId}/${notaCodigo}/`;
           } catch (error) {
             console.error("Erro ao buscar dados da nota:", error);
             // Fallback: redirecionar mesmo sem os dados
-            window.location.href = `/general/expedition/details/${expedicaoId}/${notaCodigo}/`;
+            window.location.href = base_url + `/general/expedition/details/${expedicaoId}/${notaCodigo}/`;
           }
         }
       }

@@ -1,0 +1,42 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # =================================================================================
+    # CONFIGURAÇÃO DE SUBPASTA
+    # =================================================================================
+    # INSTRUÇÃO: Altere "/NOME_DA_PASTA/" abaixo para o nome da pasta no seu servidor.
+    # Exemplo: Se for https://erp.xkeysti.com.br/rjtubos/ coloque /rjtubos/
+    # =================================================================================
+    RewriteBase /NOME_DA_PASTA/
+
+    # 1. MÁGICA PARA O "PUBLIC": Se o link antigo ainda tiver "public/...", busca na raiz
+    RewriteRule ^public/(.*)$ $1 [L,NC]
+
+    # 2. PERMISSÃO AUTOMÁTICA: Permite qualquer arquivo ou pasta que exista fisicamente
+    # (imgs, icones, css, logos, etc.)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3. Remove a barra no final da URL (SEO)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # 4. Redireciona para o CodeIgniter apenas se o arquivo/pasta NÃO existir
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([\s\S]*)$ index.php?/$1 [L,NC,QSA]
+</IfModule>
+
+# Protege arquivos PHP de acesso direto, mas permite os essenciais
+<FilesMatch "\.(php|phtml)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# LIBERAÇÃO: Scripts que precisam ser acessados diretamente na raiz
+<FilesMatch "^(index\.php|filemanager\.php|Options\.php)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

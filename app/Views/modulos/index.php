@@ -414,6 +414,78 @@
                 transform: scale(1);
             }
         }
+
+        /* Grid de módulos estilo App para Mobile */
+        @media (max-width: 991.98px) {
+            #kt_wrapper {
+                padding: 10px 15px !important;
+                margin-top: 0 !important;
+            }
+            #kt_wrapper > a {
+                margin-top: 0 !important;
+                display: flex;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+            #kt_wrapper > a img {
+                max-height: 60px !important;
+            }
+            #kt_content .row {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                margin: 0 -5px !important;
+                flex-direction: row !important;
+            }
+            #kt_content .list-group {
+                display: contents !important; /* Permite que os itens ignorem o col-lg e fluam no row */
+            }
+            #kt_content .list-group-item {
+                flex: 0 0 calc(50% - 10px) !important;
+                margin: 5px !important;
+                aspect-ratio: 1 / 1;
+                min-height: 130px;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
+                text-align: center !important;
+                padding: 15px !important;
+                border-radius: 20px !important;
+                font-size: 0.85rem !important;
+                line-height: 1.2 !important;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            #kt_content .list-group-item img {
+                width: 45px !important;
+                max-width: 45px !important;
+                margin: 0 0 12px 0 !important;
+            }
+            /* Suaviza as animações no mobile para o novo layout */
+            .slide-left-to-right, .slide-top-to-bottom, .slide-right-to-left {
+                animation: fadeIn 0.8s ease-out forwards !important;
+                opacity: 1 !important;
+            }
+
+            /* Centraliza o botão de suporte e coloca abaixo dos ícones */
+            .suporte-float {
+                right: auto !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                bottom: 5px !important;
+                margin: 0 !important;
+            }
+            .suporte-float.show {
+                transform: translateX(-50%) !important;
+                opacity: 1 !important;
+            }
+
+            /* Sobe um pouco mais a barra de ícones para aumentar o espaço entre eles */
+            .footer-fixed {
+                bottom: 85px !important;
+            }
+        }
     </style>
 </head>
 <body id="kt_body" class="header-fixed header-mobile-fixed aside-enabled aside-fixed aside-minimize-hoverable page login-2">

@@ -20,7 +20,7 @@ async function Transmitir(nota_id) {
         $("#modal-transmitir").find('.overlay').addClass('d-none');
         $("#transmitirButton").attr('disabled', true);
         setTimeout(() => {
-            window.location.href = `/financial/billings`;
+            window.location.href = `${base_url}/financial/billings`;
         }, 2500);
   })
   .catch((error) => {

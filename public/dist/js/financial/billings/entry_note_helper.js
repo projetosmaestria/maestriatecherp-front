@@ -1217,7 +1217,7 @@ $("#transmitirButton").click(function () {
 
 $("#modal-transmitir").on("hidden.bs.modal", function (e) {
   setTimeout(() => {
-    window.location.href = `/financial/billings`;
+    window.location.href = `${base_url}/financial/billings`;
   }, 500);
 });
 

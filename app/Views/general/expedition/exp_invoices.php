@@ -52,5 +52,5 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/vendas/exp_invoices.js') ?>"></script>
+<script src="<?= base_url('assets/js/vendas/exp_invoices.js') ?>?v=1.0.1"></script>
 <?= $this->endSection() ?>

@@ -738,7 +738,7 @@ $(function () {
     .then(response => {
       toastr["success"]("Pagamento #"+$("#id").val()+" editado.", "Sucesso");
       setTimeout(() => {
-        window.location.href = '/financial/receipts/';
+        window.location.href = base_url + '/financial/receipts/';
       }, 1500);
     })
     .catch(error => {

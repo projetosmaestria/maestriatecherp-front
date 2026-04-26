@@ -653,7 +653,7 @@ function salvarPagamento(e) {
                 showConfirmButton: false,
                 timer: 1500
             }).then(() => {
-              window.location.href = '/financial/payments/';
+              window.location.href = base_url + '/financial/payments/';
             });
         })
         .catch((error) => {

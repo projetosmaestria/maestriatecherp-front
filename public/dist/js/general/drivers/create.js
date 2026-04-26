@@ -41,7 +41,7 @@ $(function () {
               "Sucesso"
             );
             form.reset();
-            window.location.href = '/general/drivers';
+            window.location.href = base_url + '/general/drivers';
           });
         } else {
           toastr.success(
@@ -49,7 +49,7 @@ $(function () {
             "Sucesso"
           );
           form.reset();
-          window.location.href = '/general/drivers';
+          window.location.href = base_url + '/general/drivers';
           return Promise.resolve();
         }
       })

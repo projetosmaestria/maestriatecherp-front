@@ -26,6 +26,7 @@ class Filters extends BaseConfig
         'auth'          => \App\Filters\AuthFilter::class,
         'logged'        => \App\Filters\LoggedFilter::class,
         'modulo'        => \App\Filters\ModuloFilter::class,
+        'autopath'      => \App\Filters\AutoPathFilter::class,
     ];
 
     /**
@@ -43,6 +44,7 @@ class Filters extends BaseConfig
             // 'invalidchars',
         ],
         'after' => [
+            'autopath',
             'toolbar',
             // 'honeypot',
             // 'secureheaders',

@@ -1022,7 +1022,7 @@ function salvarRecebimento(e) {
                 showConfirmButton: false,
                 timer: 1500
             }).then(() => {
-              window.location.href = '/financial/receipts/';
+              window.location.href = base_url + '/financial/receipts/';
             });
         })
         .catch((error) => {

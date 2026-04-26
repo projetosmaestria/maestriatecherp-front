@@ -1020,7 +1020,7 @@ $(function () {
     .then(response => {
       toastr["success"]("Recebimento #"+$("#id").val()+" editado.", "Sucesso");
       setTimeout(() => {
-        window.location.href = '/financial/payments/';
+        window.location.href = base_url + '/financial/payments/';
       }, 1500);
     })
     .catch(error => {
