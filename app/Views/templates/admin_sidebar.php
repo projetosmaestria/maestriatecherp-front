@@ -120,41 +120,43 @@
 
 			<!-- Clientes -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Clients",
-				"\App\Controllers\General\Group_mesh",
-				"\App\Controllers\General\Subregions"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('clientes') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-address-book"></i>
-					<p>
-						Clientes
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
-							<i class="fas fa-user-plus nav-icon"></i>
-							<p>Clientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
-							<i class="fas fa-network-wired nav-icon"></i>
-							<p>Rede e Grupos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/Subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
-							<i class="fas fa-map-marker-alt nav-icon"></i>
-							<p>Subregiões</p>
-						</a>
-					</li>
-				</ul>
-			</li>
+			if (has_permission('001.01')):
+				$menu_open = in_array($controller, [
+					"\App\Controllers\General\Clients",
+					"\App\Controllers\General\Group_mesh",
+					"\App\Controllers\General\Subregions"
+				]);
+				?>
+				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+					<a href="<?= base_url('clientes') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+						<i class="nav-icon fas fa-address-book"></i>
+						<p>
+							Clientes
+							<i class="right fas fa-angle-left"></i>
+						</p>
+					</a>
+					<ul class="nav nav-treeview">
+						<li class="nav-item">
+							<a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
+								<i class="fas fa-user-plus nav-icon"></i>
+								<p>Clientes</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
+								<i class="fas fa-network-wired nav-icon"></i>
+								<p>Rede e Grupos</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a href="<?= base_url('general/Subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
+								<i class="fas fa-map-marker-alt nav-icon"></i>
+								<p>Subregiões</p>
+							</a>
+						</li>
+					</ul>
+				</li>
+			<?php endif; ?>
 
 			<!-- Produtos -->
 			<?php
@@ -305,6 +307,24 @@
 						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
 							<i class="fas fa-warehouse nav-icon"></i>
 							<p>Setores de Estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('purchase/addressing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing") ? 'active' : '' ?>">
+							<i class="fas fa-map-marked-alt nav-icon"></i>
+							<p>Endereçamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('purchase/addressing_area') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_area") ? 'active' : '' ?>">
+							<i class="fas fa-map nav-icon"></i>
+							<p>Áreas de Endereçamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('purchase/addressing_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_sector") ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Setores de Endereçamento</p>
 						</a>
 					</li>
 				</ul>

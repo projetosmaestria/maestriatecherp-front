@@ -65,6 +65,14 @@ class Auth extends BaseController
                     return redirect()->to('/auth')->withInput();
                 }
 
+                // Busca as permissões do usuário após autenticação bem-sucedida
+                $res_perm = $client->request('GET', 'auth', [
+                    'headers' => [
+                        'x-access-token' => $body->token
+                    ]
+                ]);
+                $permissoes = json_decode($res_perm->getBody());
+
                 $session_user = [
                     'logged_in' => true,
                     'user_data' => [
@@ -72,7 +80,8 @@ class Auth extends BaseController
                         'nome' => $body->usuario->nome,
                         'tipo' => $body->usuario->tipo,
                         'cpf' => $body->usuario->cpf,
-                        'permissoes' => [],
+                        'supervisor' => $body->usuario->supervisor,
+                        'permissoes' => $permissoes,
                     ]
                 ];
 
