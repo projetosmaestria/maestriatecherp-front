@@ -32,7 +32,7 @@ class Dashboard extends BaseController
             'styles' => $this->styles,
             'scripts' => $this->scripts
         ];
-        helper(['url', 'Curl', 'Params']);
+        helper(['url', 'Curl', 'Params', 'Auth']);
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
