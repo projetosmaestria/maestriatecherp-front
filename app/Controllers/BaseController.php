@@ -35,7 +35,7 @@ class BaseController extends Controller
      *
      * @var array
      */
-    protected $helpers = ['Form', 'Curl', 'Auth'];
+    protected $helpers = ['Form', 'Curl'];
 
     /**
      * Constructor.

@@ -45,7 +45,7 @@ class Clients extends BaseController
             'scripts_m' => $this->scripts_m
         ];
 
-        helper(['Form', 'Auth']);
+        helper(['Form']);
     }
 
     public function index() {
