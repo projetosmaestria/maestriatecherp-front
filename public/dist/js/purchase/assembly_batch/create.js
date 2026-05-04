@@ -1303,10 +1303,17 @@ async function atualizarEstoquesComComposicaoEditada(setorId) {
 
     console.log('Itens ativos para atualização de estoque:', itensAtivos);
 
+    // Define o produto principal antes de usar no loop
+    const produtoPrincipal = produtosAdicionados.find(
+      (p) => p.id == produtoAtualComposicao
+    );
+
+    if (!produtoPrincipal) return false;
+
     // Processa apenas os subprodutos ativos (não removidos)
     for (const item of itensAtivos) {
       const subprodutoId = item.subproduto;
-      const quantidadeEditada = parseFloat(item.nova_quantidade);
+      const quantidadeEditada = parseFloat(item.nova_quantidade || item.quantidade);
 
       if (isNaN(quantidadeEditada)) continue;
 
@@ -1332,8 +1339,8 @@ async function atualizarEstoquesComComposicaoEditada(setorId) {
           continue;
         }
 
-        // Multiplica a quantidade da composição pela quantidade do lote
-        const quantidadeParaSubtrair = quantidadeEditada * produtoPrincipal.quantidade;
+        // Multiplica a quantidade da engenharia pela quantidade total do produto no lote
+        const quantidadeParaSubtrair = quantidadeEditada * parseFloat(produtoPrincipal.quantidade);
         const novoEstoque = estoqueAtual - quantidadeParaSubtrair;
 
         updates.push({
@@ -1347,9 +1354,6 @@ async function atualizarEstoquesComComposicaoEditada(setorId) {
     }
 
     // Atualiza o estoque do produto principal (adiciona a quantidade)
-    const produtoPrincipal = produtosAdicionados.find(
-      (p) => p.id == produtoAtualComposicao
-    );
     if (produtoPrincipal) {
       const estoqueProdutoPrincipalResponse = await api_get(
         `/prod_setor/find/${produtoAtualComposicao}/${setorId}`
@@ -1458,6 +1462,11 @@ async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
             `/produto/${itemEngenharia.subproduto}`
           );
 
+          // Pega a quantidade unitária da engenharia e a quantidade do produto no lote
+          const qEng = parseFloat(itemEngenharia.quantidade || 0);
+          const qLote = parseFloat(produto.quantidade || 0);
+          const qtdeTotalCalculada = qEng * qLote;
+
           const movimentacaoEngenharia = {
             // Campos originais
             CHAVE_MVTO: loteCodigo,
@@ -1469,7 +1478,7 @@ async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
             UNIDADE: subprodutoInfo.unid_prod?.sigla || "UN",
             FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
             FATOR_QTDE: subprodutoInfo.unid_prod?.fator_qtde || 1,
-            quantidade: itemEngenharia.quantidade * produto.quantidade,
+            quantidade: qtdeTotalCalculada,
             data_movimento: new Date().toISOString().split("T")[0],
             hora_movimento: new Date().toTimeString().split(" ")[0],
             usuario: $('input[name="usuario_id"]').val(),
@@ -1585,8 +1594,8 @@ async function enviarMovimentacoesProdNotasComComposicaoEditada(loteCodigo) {
         PRODUTO: item.subproduto,
         UNIDADE: subprodutoInfo.unid_prod?.sigla || "",
         FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
-        FATOR_QTDE: subprodutoInfo.unid_prod?.fator_qtde || 1,
-        quantidade: item.nova_quantidade * produtoPrincipal.quantidade,
+        // Multiplica a quantidade da engenharia (customizada ou original) pela quantidade do lote
+        quantidade: parseFloat(item.nova_quantidade || item.quantidade) * parseFloat(produtoPrincipal.quantidade),
         data_movimento: new Date().toISOString().split("T")[0],
         hora_movimento: new Date().toTimeString().split(" ")[0],
         usuario: $('input[name="usuario_id"]').val(),
@@ -1810,9 +1819,11 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
     let itemIndex = 1;
 
     // Processa cada produto principal do lote
-    for (const produto of produtosAdicionados) {
+    for (const pLote of produtosAdicionados) {
+      const qLote = parseFloat(pLote.quantidade || 0);
+
       // Verifica se estamos editando a composição deste produto específico
-      const estaEditandoProdutoAtual = composicaoEditada.length > 0 && produtoAtualComposicao == produto.id;
+      const estaEditandoProdutoAtual = composicaoEditada.length > 0 && produtoAtualComposicao == pLote.id;
 
       if (estaEditandoProdutoAtual) {
         // Se estamos editando este produto, usa apenas os itens ativos da composicaoEditada
@@ -1821,12 +1832,8 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
         if (itensAtivos.length > 0) {
           let seqIndex = 1;
           for (const itemEditado of itensAtivos) {
-            const quantidadeUsar = itemEditado.nova_quantidade !== undefined ?
-                                   itemEditado.nova_quantidade :
-                                   itemEditado.quantidade;
-
-            // Multiplica pela quantidade do produto no lote
-            const qtdeTotal = quantidadeUsar * produto.quantidade;
+            const qUnitario = parseFloat(itemEditado.nova_quantidade !== undefined ? itemEditado.nova_quantidade : itemEditado.quantidade);
+            const qtdeTotal = qUnitario * qLote;
 
             composicoesLote.push({
               lote: loteCodigo,
@@ -1842,15 +1849,15 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
       } else {
         // Se não estamos editando este produto, busca a engenharia original
         const responseEngenharia = await api_get("/prod_engenharia/", {
-          produto: produto.id,
+          produto: pLote.id,
           limit: 1000,
         });
 
         if (responseEngenharia.data && responseEngenharia.data.length > 0) {
           let seqIndex = 1;
           for (const itemEngenharia of responseEngenharia.data) {
-            // Multiplica pela quantidade do produto no lote
-            const qtdeTotal = itemEngenharia.quantidade * produto.quantidade;
+            const qEngenharia = parseFloat(itemEngenharia.quantidade || 0);
+            const qtdeTotal = qEngenharia * qLote;
 
             composicoesLote.push({
               lote: loteCodigo,
@@ -1872,6 +1879,9 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
       console.log('Nenhum item para enviar para comp_lote');
       return true;
     }
+
+    // Log para depuração - Verifique no console do navegador (F12)
+    console.log('Dados enviados para comp_lote:', composicoesLote);
 
     // Envia para a API
     const response = await api_post(
