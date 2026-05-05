@@ -550,6 +550,36 @@
     .total-row td {
         font-weight: 600;
     }
+
+    #btn-exportar-excel {
+        background-color: #1d6f42;
+        border-color: #1d6f42;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+
+    #btn-exportar-excel:hover {
+        background-color: #155d35;
+        border-color: #155d35;
+    }
+
+    @media (max-width: 768px) {
+        #btn-exportar-excel {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+
+        .contas-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .contas-header>div:last-child {
+            align-self: flex-end;
+            margin-top: -35px;
+        }
+    }
 </style>
 
 <div id="loading" class="loading-overlay" style="display: none;">
@@ -653,6 +683,9 @@
                         <div class="ano-header" id="ano-header">
                             Ano: <?= date('Y') ?>
                         </div>
+                        <button class="btn btn-success btn-sm" id="btn-exportar-excel" style="white-space: nowrap;">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
                     </div>
                     <div class="contas-body">
                         <div class="mobile-scroll-indicator">
@@ -676,6 +709,9 @@
         </div>
     </div>
 </div>
+
+<!-- Adicione esta linha antes do fechamento do body -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
     // Função para atualizar o header do ano

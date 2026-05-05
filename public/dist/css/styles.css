@@ -366,3 +366,82 @@ td:has(span#produtos_total) {
 .kanban-container .card .btn {
   margin-top: 10px;
 }
+
+/* Mobile Cards Styles */
+@media (max-width: 767px) {
+  /* Mobile Cards Styles (Billing Pattern) */
+  .datatable-container { display: none !important; }
+  .mobile-cards { display: block !important; }
+  
+  .card-item {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-left: 5px solid #516480;
+    overflow: hidden;
+  }
+
+  .card-item-header {
+    padding: 10px 15px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #333;
+  }
+
+  .card-item-body {
+    padding: 15px;
+  }
+
+  .card-item-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    border-bottom: 1px dotted #eee;
+    padding-bottom: 8px;
+    gap: 10px;
+  }
+
+  .card-item-label {
+    font-weight: bold;
+    color: #555;
+    font-size: 0.9em;
+    flex: 1;
+  }
+
+  .card-item-value {
+    color: #333;
+    text-align: right;
+    word-break: break-word;
+    flex: 2;
+  }
+
+  .card-item-actions {
+    padding: 10px 15px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    background-color: #fcfcfc;
+  }
+
+  .card-item-actions .btn {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .card-footer .btn {
+    width: 100% !important;
+    margin-bottom: 10px !important;
+    margin-left: 0 !important;
+  }
+}
+@media (min-width: 768px) {
+  .mobile-cards { display: none !important; }
+}

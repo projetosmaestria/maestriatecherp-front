@@ -25,7 +25,7 @@ function GetEmpresa() {
             filialSelect.appendChild(option);
           });
 
-          filialSelect.value = "1";
+          filialSelect.value = "";
         }
         resolve();
       })
@@ -387,7 +387,7 @@ function ConfigurarEventListeners() {
   
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
-      if (filialSelect) filialSelect.value = "1";
+      if (filialSelect) filialSelect.value = "";
       if (projetoSelect) projetoSelect.value = "";
       if (mesSelect) mesSelect.value = new Date().getMonth() + 1;
       if (anoSelect) anoSelect.value = new Date().getFullYear();

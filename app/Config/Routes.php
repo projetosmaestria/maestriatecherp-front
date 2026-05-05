@@ -153,6 +153,22 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('departaments/create', 'Departaments::create');
         $routes->get('departaments/edit/(:num)', 'Departaments::edit/$1');
         $routes->get('departaments/view/(:num)', 'Departaments::view/$1');
+
+        $routes->get('addressing', 'Addressing::index');
+        $routes->get('addressing/create', 'Addressing::create');
+        $routes->get('addressing/edit/(:num)', 'Addressing::edit/$1');
+        $routes->get('addressing/view/(:num)', 'Addressing::view/$1');
+        $routes->get('addressing/link_product', 'Addressing::linkProduct');
+
+        $routes->get('addressing_area', 'Addressing_area::index');
+        $routes->get('addressing_area/create', 'Addressing_area::create');
+        $routes->get('addressing_area/edit/(:num)', 'Addressing_area::edit/$1');
+        $routes->get('addressing_area/view/(:num)', 'Addressing_area::view/$1');
+
+        $routes->get('addressing_sector', 'Addressing_sector::index');
+        $routes->get('addressing_sector/create', 'Addressing_sector::create');
+        $routes->get('addressing_sector/edit/(:num)', 'Addressing_sector::edit/$1');
+        $routes->get('addressing_sector/view/(:num)', 'Addressing_sector::view/$1');
     });
 
     $routes->group('param', ["namespace" => "App\Controllers\Param"], function($routes) {

@@ -24,7 +24,7 @@ function GetEmpresa() {
             filialSelect.appendChild(option);
           });
 
-          filialSelect.value = "1";
+          filialSelect.value = "";
         }
         resolve();
       })
@@ -492,7 +492,7 @@ function ConfigurarEventListeners() {
 
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
-      if (filialSelect) filialSelect.value = "1";
+      if (filialSelect) filialSelect.value = "";
       if (projetoSelect) projetoSelect.value = "";
       if (anoSelect) anoSelect.value = new Date().getFullYear();
       if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
@@ -502,9 +502,155 @@ function ConfigurarEventListeners() {
       CarregarDadosAnuais();
     });
   }
+
+  // Configura exportação Excel
+  configurarExportacaoExcel();
+}
+
+// Função para exportar para Excel
+function exportarParaExcel() {
+    if (isLoading) {
+        alert('Aguarde o carregamento dos dados antes de exportar.');
+        return;
+    }
+
+    const filialSelect = document.getElementById("filial");
+    const projetoSelect = document.getElementById("projeto");
+    const anoSelect = document.getElementById("ano");
+    
+    const filialTexto = filialSelect.options[filialSelect.selectedIndex]?.text || 'Todas as filiais';
+    const projetoTexto = projetoSelect.options[projetoSelect.selectedIndex]?.text || 'Todos os projetos';
+    const anoTexto = anoSelect.value;
+
+    // Obtem dados da tabela
+    const tabela = document.getElementById('tabela-anual');
+    if (!tabela) {
+        alert('Nenhum dado disponível para exportar.');
+        return;
+    }
+
+    // Cria workbook
+    const wb = XLSX.utils.book_new();
+    
+    // Preparar dados para exportação
+    const dadosExportacao = prepararDadosParaExportacao(tabela, filialTexto, projetoTexto, anoTexto);
+    
+    // Cria worksheet
+    const ws = XLSX.utils.aoa_to_sheet(dadosExportacao);
+    
+    // Adiciona worksheet ao workbook
+    XLSX.utils.book_append_sheet(wb, ws, 'Competência Anual');
+
+    // Ajusta largura das colunas (autoSize)
+    const colWidths = dadosExportacao.reduce((widths, row) => {
+        row.forEach((cell, i) => {
+            const value = cell ? cell.toString() : '';
+            const length = typeof cell === 'number' ? value.length + 5 : value.length;
+            widths[i] = Math.max(widths[i] || 0, length);
+        });
+        return widths;
+    }, []);
+
+    ws['!cols'] = colWidths.map(w => ({ wch: Math.min(Math.max(w + 2, 12), 50) }));
+    
+    // Gera nome do arquivo
+    const fileName = `Relatorio_Competencia_Anual_${anoTexto}_${new Date().getTime()}.xlsx`;
+    
+    XLSX.writeFile(wb, fileName);
+}
+
+// Função para preparar dados para exportação
+function prepararDadosParaExportacao(tabela, filialTexto, projetoTexto, anoTexto) {
+    const dados = [];
+    
+    dados.push(['Relatório de Competência Anual']);
+    dados.push([]);
+    dados.push(['Filial:', filialTexto]);
+    dados.push(['Projeto:', projetoTexto]);
+    dados.push(['Ano:', anoTexto]);
+    dados.push(['Data de Exportação:', new Date().toLocaleString('pt-BR')]);
+    dados.push([]);
+    
+    // Obtem cabeçalhos da tabela
+    const thead = tabela.querySelector('thead tr');
+    const headers = ['Plano Financeiro'];
+    
+    if (thead) {
+        const ths = thead.querySelectorAll('th.mes-header');
+        ths.forEach(th => {
+            headers.push(th.textContent.trim());
+        });
+    }
+    
+    dados.push(headers);
+    
+    // Obtem TODOS os dados do corpo da tabela
+    const tbody = tabela.querySelector('tbody');
+    const todasLinhas = tbody.querySelectorAll('tr');
+    
+    const dadosHierarquicos = [];
+    
+    todasLinhas.forEach(linha => {
+        const linhaDados = {
+            codigo: linha.getAttribute('data-codigo'),
+            nivel: parseInt(linha.getAttribute('data-nivel') || '1'),
+            dados: []
+        };
+        
+        const contaNome = linha.querySelector('.conta-nome');
+        if (contaNome) {
+            const codigo = contaNome.querySelector('.conta-codigo')?.textContent || '';
+            const nome = contaNome.querySelector('.conta-texto')?.textContent || '';
+            linhaDados.dados.push(`${codigo} - ${nome}`.trim());
+        } else {
+            linhaDados.dados.push('');
+        }
+        
+        const valores = linha.querySelectorAll('.valor-mes');
+        valores.forEach(valor => {
+            const texto = valor.textContent.trim();
+            let valorNumerico = 0;
+            
+            if (texto) {
+                const textoLimpo = texto.replace('R$', '').replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+                valorNumerico = parseFloat(textoLimpo) || 0;
+                
+                if (texto.startsWith('-')) {
+                    valorNumerico = -Math.abs(valorNumerico);
+                }
+            }
+            
+            linhaDados.dados.push(valorNumerico);
+        });
+        
+        dadosHierarquicos.push(linhaDados);
+    });
+    
+    dadosHierarquicos.sort((a, b) => {
+        return a.codigo.localeCompare(b.codigo, undefined, { numeric: true });
+    });
+    
+    dadosHierarquicos.forEach(linha => {
+        dados.push(linha.dados);
+    });
+    
+    return dados;
+}
+
+// Adiciona evento de clique ao botão de exportação
+function configurarExportacaoExcel() {
+    const btnExportar = document.getElementById('btn-exportar-excel');
+    if (btnExportar) {
+        btnExportar.addEventListener('click', exportarParaExcel);
+    }
 }
 
 $(document).ready(function () {
+  // Verifica se a biblioteca XLSX está carregada
+  if (typeof XLSX === 'undefined') {
+      console.error('Biblioteca XLSX não carregada. A exportação Excel não funcionará.');
+  }
+
   Promise.all([GetEmpresa(), GetProjeto()])
     .then(() => {
       ConfigurarEventListeners();

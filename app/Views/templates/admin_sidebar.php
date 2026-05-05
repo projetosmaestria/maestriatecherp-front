@@ -286,6 +286,9 @@
 				"\App\Controllers\Purchases\Dashboard",
 				"\App\Controllers\Purchase\Departaments",
 				"\App\Controllers\Purchase\Sectors",
+				"\App\Controllers\Purchase\Addressing",
+				"\App\Controllers\Purchase\Addressing_area",
+				"\App\Controllers\Purchase\Addressing_sector",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">

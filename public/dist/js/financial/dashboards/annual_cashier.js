@@ -24,7 +24,7 @@ function GetEmpresa() {
             filialSelect.appendChild(option);
           });
 
-          filialSelect.value = "1";
+          filialSelect.value = "";
         }
         resolve();
       })
@@ -504,7 +504,7 @@ function ConfigurarEventListeners() {
 
     if (btnLimpar) {
         btnLimpar.addEventListener("click", () => {
-            if (filialSelect) filialSelect.value = "1";
+            if (filialSelect) filialSelect.value = "";
             if (projetoSelect) projetoSelect.value = "";
             if (anoSelect) anoSelect.value = new Date().getFullYear();
             if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
@@ -549,15 +549,21 @@ function exportarParaExcel() {
     // Cria worksheet
     const ws = XLSX.utils.aoa_to_sheet(dadosExportacao);
     
-    // Ajusta largura das colunas
-    const colWidths = [];
-    dadosExportacao[0].forEach((header, index) => {
-        colWidths.push({ wch: Math.max(header ? header.toString().length : 10, 12) });
-    });
-    ws['!cols'] = colWidths;
-    
     // Adiciona worksheet ao workbook
     XLSX.utils.book_append_sheet(wb, ws, 'Caixa Anual');
+    
+    // Ajusta largura das colunas (autoSize)
+    const colWidths = dadosExportacao.reduce((widths, row) => {
+        row.forEach((cell, i) => {
+            const value = cell ? cell.toString() : '';
+            // Para valores numéricos formatados como moeda, adicionamos um pouco mais de espaço
+            const length = typeof cell === 'number' ? value.length + 5 : value.length;
+            widths[i] = Math.max(widths[i] || 0, length);
+        });
+        return widths;
+    }, []);
+
+    ws['!cols'] = colWidths.map(w => ({ wch: Math.min(Math.max(w + 2, 12), 50) })); // Mínimo 12, máximo 50 caracteres
     
     // Gera nome do arquivo
     const fileName = `Relatorio_Caixa_Anual_${anoTexto}_${new Date().getTime()}.xlsx`;
