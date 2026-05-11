@@ -39,6 +39,13 @@
                   <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
                   <input type="text" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
+                <div class="form-group">
+                  <label for="exige_qtd_min_max">Informar quantidade mínima e máxima?</label>
+                  <select name="exige_qtd_min_max" id="exige_qtd_min_max" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
+                    <option value="S">Sim</option>
+                    <option value="N" selected>Não</option>
+                  </select>
+                </div>
               </div>
               <div class="card-footer">
                 <?php if($method == "create" || $method == "edit"): ?>

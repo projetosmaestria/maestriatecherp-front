@@ -67,11 +67,12 @@
                       <tr>
                         <th>Código</th>
                         <th>Descrição</th>
+                        <!-- Colunas Qtd Mínima e Máxima são injetadas via JS (link_product.js) se exige_qtd_min_max = 'S' -->
                         <th style="width: 100px;">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <!-- Produtos serão adicionados aqui via JS -->
+                      <!-- Produtos e inputs de quantidade (via Swal.fire) serão adicionados aqui via JS -->
                     </tbody>
                   </table>
                 </div>

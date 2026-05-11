@@ -170,6 +170,7 @@ $(function () {
       
       let btnSubmit = $(this).find('button[type="submit"]');
       let originalText = btnSubmit.html();
+      
       btnSubmit.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Salvando...');
 
       var body = JSON.stringify({

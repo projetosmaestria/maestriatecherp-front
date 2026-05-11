@@ -1616,11 +1616,30 @@ function SetParcelas() {
                 el.append('<b>Parcela:</b> ' + (i + 1) +
                     '<input type=hidden class="parcelas_seq" value="' + (i + 1) + '">' +
                     '<br>' +
-                    '<div class="input-group input-group-sm my-1">' +
-                    '<div class="input-group-prepend">' +
-                    '<span class="input-group-text">R$</span>' +
+                    '<div class="row">' +
+                    '  <div class="col-6">' +
+                    '    <label class="mb-0 small">Valor</label>' +
+                    '    <div class="input-group input-group-sm mb-2">' +
+                    '      <div class="input-group-prepend"><span class="input-group-text">R$</span></div>' +
+                    '      <input id="valor_parcela_' + i + '" class="form-control decimalUnitVendas parcelas_valor" value="' + valorParcela + '">' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <div class="col-6">' +
+                    '    <label class="mb-0 small">Vencimento</label>' +
+                    '    <input id="parcela_vencimento_' + i + '" type="date" class="form-control form-control-sm parcelas_vencimento" value="' + FormatarData(data) + '">' +
+                    '  </div>' +
                     '</div>' +
-                    '<input id="valor_parcela_' + i + '" class="form-control decimalUnitVendas parcelas_valor" value="' + valorParcela + '">' +
+                    '<div class="row mb-2">' +
+                    '  <div class="col-6">' +
+                    '    <small><b>Dia:</b> <span id="parcela_semana_' + i + '">' + semana[data.getDay()] + '</span></small>' +
+                    '  </div>' +
+                    '  <div class="col-6">' +
+                    '    <small><b>Prazo:</b> <span id="parcela_span_' + i + '">' + PrazoParcela(data) + '</span> dias</small>' +
+                    '  </div>' +
+                    '</div>' +
+                    '<div class="form-group mb-0">' +
+                    '  <label class="mb-0 small">Tipo de Recebimento</label>' +
+                    '  ' + select + 
                     '</div>');
             }
 

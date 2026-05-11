@@ -3,6 +3,7 @@ import { api_post } from "/dist/js/helpers/api/post.js";
 
 $(function () {
     let linkedProducts = [];
+    let currentEnderecamento = null;
 
     // Renderiza a tabela e os cards de produtos vinculados
     function renderTable() {
@@ -11,18 +12,35 @@ $(function () {
         tbody.empty();
         mobileContainer.empty();
         
-        if (linkedProducts.length === 0) {
-            tbody.append('<tr><td colspan="3" class="text-center">Nenhum produto vinculado.</td></tr>');
-            mobileContainer.append('<div class="text-center p-3">Nenhum produto vinculado.</div>');
-            return;
+        const area = currentEnderecamento ? (currentEnderecamento.id_area && typeof currentEnderecamento.id_area === 'object' ? currentEnderecamento.id_area : currentEnderecamento.area) : null;
+        const exigeQtd = area && area.exige_qtd_min_max && String(area.exige_qtd_min_max).toUpperCase() === 'S';
+        
+        // Atualiza cabeçalho da tabela se necessário
+        if (exigeQtd) {
+            if ($('#table-vinculos thead tr th').length === 3) {
+                $('#table-vinculos thead tr th:eq(1)').after('<th>Mínima</th><th>Máxima</th>');
+            }
+        } else {
+            if ($('#table-vinculos thead tr th').length === 5) {
+                $('#table-vinculos thead tr th:eq(2), #table-vinculos thead tr th:eq(3)').remove();
+            }
         }
 
         linkedProducts.forEach((prod, index) => {
+            let qtdCols = '';
+            if (exigeQtd) {
+                qtdCols = `
+                    <td>${prod.qtd_minima || 0}</td>
+                    <td>${prod.qtd_maxima || 0}</td>
+                `;
+            }
+
             // Desktop Row
             tbody.append(`
-                <tr data-id="${prod.codigo}">
+                <tr data-id="${prod.codigo}" style="${exigeQtd ? 'cursor:pointer' : ''}" class="${exigeQtd ? 'edit-qtd' : ''}" data-index="${index}">
                     <td>${prod.codigo}</td>
                     <td>${prod.descricao}</td>
+                    ${qtdCols}
                     <td class="text-center">
                         <button type="button" class="btn btn-danger btn-sm btn-remove" data-index="${index}">
                             <i class="fa fa-trash"></i> Remover
@@ -32,8 +50,18 @@ $(function () {
             `);
 
             // Mobile Card
+            let qtdInfo = '';
+            if (exigeQtd) {
+                qtdInfo = `
+                    <div class="card-item-row">
+                        <span class="card-item-label">Mín/Máx:</span>
+                        <span class="card-item-value">${prod.qtd_minima || 0} / ${prod.qtd_maxima || 0}</span>
+                    </div>
+                `;
+            }
+
             mobileContainer.append(`
-                <div class="card-item">
+                <div class="card-item ${exigeQtd ? 'edit-qtd' : ''}" data-index="${index}" style="${exigeQtd ? 'cursor:pointer' : ''}">
                     <div class="card-item-header">
                         <span>Produto: ${prod.codigo}</span>
                     </div>
@@ -42,6 +70,7 @@ $(function () {
                             <span class="card-item-label">Descrição:</span>
                             <span class="card-item-value">${prod.descricao}</span>
                         </div>
+                        ${qtdInfo}
                     </div>
                     <div class="card-item-actions">
                         <button type="button" class="btn btn-danger btn-sm btn-block btn-remove" data-index="${index}">
@@ -52,6 +81,64 @@ $(function () {
             `);
         });
     }
+
+    // Função para pedir quantidades
+    async function promptQuantities(productName, initialMin = 0, initialMax = 0) {
+        const { value: formValues } = await Swal.fire({
+            title: productName,
+            html: `
+                <p>Informe os limites de estoque para este endereço:</p>
+                <div class="form-group text-left">
+                    <label>Qtd Mínima Prod</label>
+                    <input id="swal-input-min" type="text" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="form-control" value="${initialMin}">
+                </div>
+                <div class="form-group text-left">
+                    <label>Qtd Máxima Prod</label>
+                    <input id="swal-input-max" type="text" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="form-control" value="${initialMax}">
+                </div>
+            `,
+            focusConfirm: false,
+            showCancelButton: true,
+            confirmButtonText: 'Confirmar',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                const min = parseInt(document.getElementById('swal-input-min').value) || 0;
+                const max = parseInt(document.getElementById('swal-input-max').value) || 0;
+                
+                if (max > 0 && min > max) {
+                    Swal.showValidationMessage('A quantidade mínima não pode ser maior que a quantidade máxima.');
+                    return false;
+                }
+                
+                return { min, max };
+            },
+            didOpen: () => {
+                const input = document.getElementById('swal-input-min');
+                if (input) input.focus();
+            }
+        });
+        return formValues;
+    }
+
+    // Proteção contra conflito de foco entre Bootstrap Modal e SweetAlert2
+    $(document).on('focusin', function(e) {
+        if ($(e.target).closest(".swal2-container").length) {
+            e.stopImmediatePropagation();
+        }
+    });
+
+    $(document).on('click', '.edit-qtd', async function(e) {
+        if ($(e.target).hasClass('btn-remove') || $(e.target).closest('.btn-remove').length) return;
+        
+        const index = $(this).data('index');
+        const prod = linkedProducts[index];
+        const res = await promptQuantities(prod.descricao, prod.qtd_minima, prod.qtd_maxima);
+        if (res) {
+            linkedProducts[index].qtd_minima = res.min;
+            linkedProducts[index].qtd_maxima = res.max;
+            renderTable();
+        }
+    });
 
     // Modal de Seleção de Endereçamento
     $('#enderecamento, #enderecamento_btn').on('click', function() {
@@ -110,7 +197,7 @@ $(function () {
                     { data: 'id_area.descricao', defaultContent: '' },
                     { data: 'id_setor.descricao', defaultContent: '' }
                 ],
-                language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" }
+                language: { url: "https://cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" }
             });
         }
     });
@@ -125,6 +212,7 @@ $(function () {
             $('#enderecamento_id').val(rowData.codigo);
             $('#enderecamento').text(`${rowData.codigo} - ${rowData.nome}`);
             $('#modal-enderecamento').modal('hide');
+            currentEnderecamento = rowData;
             loadLinkedProducts(rowData.codigo);
         }
     });
@@ -133,9 +221,11 @@ $(function () {
     $('#datatable-enderecamento tbody').on('click', 'tr', function() {
         const data = $('#datatable-enderecamento').DataTable().row(this).data();
         if (data) {
+            console.log('Endereçamento selecionado:', data);
             $('#enderecamento_id').val(data.codigo);
             $('#enderecamento').text(`${data.codigo} - ${data.nome}`);
             $('#modal-enderecamento').modal('hide');
+            currentEnderecamento = data;
             loadLinkedProducts(data.codigo);
         }
     });
@@ -146,7 +236,9 @@ $(function () {
             const response = await api_get('/vinculo_prod_enderecamento/', { enderecamento_id });
             linkedProducts = response.map(v => ({
                 codigo: v.produto.codigo,
-                descricao: v.produto.descricao
+                descricao: v.produto.descricao,
+                qtd_minima: v.qtd_minima || 0,
+                qtd_maxima: v.qtd_maxima || 0
             }));
             renderTable();
         } catch (error) {
@@ -214,29 +306,55 @@ $(function () {
                     { data: 'codigo' },
                     { data: 'descricao' }
                 ],
-                language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" }
+                language: { url: "https://cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" }
             });
         }
     });
 
     // Selecionar Produto pelo Card (Mobile)
-    $(document).on('click', '.select-produto-card', function() {
+    $(document).on('click', '.select-produto-card', async function() {
         const id = $(this).data('id');
         const datatable = $('#datatable-produto').DataTable();
         const data = datatable.rows().data().toArray().find(r => r.codigo == id);
         
         if (data) {
+            console.log('Adicionando produto via card:', data.codigo, 'Endereçamento atual:', currentEnderecamento);
             if (!linkedProducts.find(p => p.codigo === data.codigo)) {
-                linkedProducts.push({
-                    codigo: data.codigo,
-                    descricao: data.descricao
-                });
-                renderTable();
-                Swal.fire('Sucesso', 'Produto adicionado à tabela.', 'success');
+                const area = currentEnderecamento ? (currentEnderecamento.id_area && typeof currentEnderecamento.id_area === 'object' ? currentEnderecamento.id_area : currentEnderecamento.area) : null;
+                const exigeQtd = area && area.exige_qtd_min_max && String(area.exige_qtd_min_max).toUpperCase() === 'S';
+                
+                console.log('Área detectada:', area, 'Exige Qtd:', exigeQtd);
+                
+                if (exigeQtd) {
+                    $('#modal-produto').modal('hide');
+                    // Aguarda o modal fechar completamente para não ter conflito de transição/foco
+                    setTimeout(async () => {
+                        const res = await promptQuantities(data.descricao);
+                        if (!res) return;
+                        
+                        linkedProducts.push({
+                            codigo: data.codigo,
+                            descricao: data.descricao,
+                            qtd_minima: res.min,
+                            qtd_maxima: res.max
+                        });
+                        renderTable();
+                        Swal.fire('Sucesso', 'Produto adicionado à tabela.', 'success');
+                    }, 300);
+                } else {
+                    linkedProducts.push({
+                        codigo: data.codigo,
+                        descricao: data.descricao,
+                        qtd_minima: 0,
+                        qtd_maxima: 0
+                    });
+                    renderTable();
+                    Swal.fire('Sucesso', 'Produto adicionado à tabela.', 'success');
+                    $('#modal-produto').modal('hide');
+                }
             } else {
                 Swal.fire('Aviso', 'Este produto já foi adicionado.', 'warning');
             }
-            $('#modal-produto').modal('hide');
         }
     });
 
@@ -262,9 +380,20 @@ $(function () {
                     // Se o código digitado for exatamente o código do produto retornado (ou for o único resultado)
                     if (data.codigo == value || response.total == 1) {
                         if (!linkedProducts.find(p => p.codigo === data.codigo)) {
+                            const area = currentEnderecamento ? (currentEnderecamento.id_area && typeof currentEnderecamento.id_area === 'object' ? currentEnderecamento.id_area : currentEnderecamento.area) : null;
+                            const exigeQtd = area && area.exige_qtd_min_max && String(area.exige_qtd_min_max).toUpperCase() === 'S';
+                            console.log('Adicionando via Enter:', data.codigo, 'Área:', area, 'Exige Qtd:', exigeQtd);
+                            let res = { min: 0, max: 0 };
+                            if (exigeQtd) {
+                                res = await promptQuantities(data.descricao);
+                                if (!res) return;
+                            }
+
                             linkedProducts.push({
                                 codigo: data.codigo,
-                                descricao: data.descricao
+                                descricao: data.descricao,
+                                qtd_minima: res.min,
+                                qtd_maxima: res.max
                             });
                             renderTable();
                             $(this).val(''); // Limpa o campo
@@ -285,22 +414,46 @@ $(function () {
         }
     });
 
-    // Selecionar Produto da Tabela (Modal)
-    $('#datatable-produto tbody').on('click', 'tr', function() {
+    $('#datatable-produto tbody').on('click', 'tr', async function() {
         const data = $('#datatable-produto').DataTable().row(this).data();
         if (data) {
-            // Verifica se já está na lista
+            console.log('Adicionando produto via tabela:', data.codigo, 'Endereçamento atual:', currentEnderecamento);
             if (!linkedProducts.find(p => p.codigo === data.codigo)) {
-                linkedProducts.push({
-                    codigo: data.codigo,
-                    descricao: data.descricao
-                });
-                renderTable();
-                Swal.fire('Sucesso', 'Produto adicionado à tabela.', 'success');
+                const area = currentEnderecamento ? (currentEnderecamento.id_area && typeof currentEnderecamento.id_area === 'object' ? currentEnderecamento.id_area : currentEnderecamento.area) : null;
+                const exigeQtd = area && area.exige_qtd_min_max && String(area.exige_qtd_min_max).toUpperCase() === 'S';
+                
+                console.log('Área detectada:', area, 'Exige Qtd:', exigeQtd);
+                
+                if (exigeQtd) {
+                    $('#modal-produto').modal('hide');
+                    setTimeout(async () => {
+                        const res = await promptQuantities(data.descricao);
+                        if (!res) return;
+
+                        linkedProducts.push({
+                            codigo: data.codigo,
+                            descricao: data.descricao,
+                            qtd_minima: res.min,
+                            qtd_maxima: res.max
+                        });
+                        renderTable();
+                        Swal.fire('Sucesso', 'Produto adicionado à tabela.', 'success');
+                    }, 300);
+                } else {
+                    linkedProducts.push({
+                        codigo: data.codigo,
+                        descricao: data.descricao,
+                        qtd_minima: 0,
+                        qtd_maxima: 0
+                    });
+                    renderTable();
+                    Swal.fire('Sucesso', 'Produto adicionado à tabela.', 'success');
+                    $('#modal-produto').modal('hide');
+                }
             } else {
                 Swal.fire('Aviso', 'Este produto já foi adicionado.', 'warning');
+                $('#modal-produto').modal('hide');
             }
-            $('#modal-produto').modal('hide');
         }
     });
 
@@ -336,7 +489,11 @@ $(function () {
 
         const payload = {
             enderecamento_id: enderecamento_id,
-            produtos: linkedProducts.map(p => p.codigo)
+            produtos: linkedProducts.map(p => ({
+                produto_id: p.codigo,
+                qtd_minima: p.qtd_minima || 0,
+                qtd_maxima: p.qtd_maxima || 0
+            }))
         };
 
         Swal.fire({
@@ -355,11 +512,16 @@ $(function () {
                     if (response.success) {
                         Swal.fire('Sucesso', 'Vínculos atualizados com sucesso!', 'success');
                     } else {
-                        Swal.fire('Erro', 'Ocorreu um erro ao salvar os vínculos.', 'error');
+                        const msg = response.erro || 'Ocorreu um erro ao salvar os vínculos.';
+                        Swal.fire('Erro', msg, 'error');
                     }
                 } catch (error) {
                     console.error('Erro ao salvar:', error);
-                    Swal.fire('Erro', 'Erro de comunicação com o servidor.', 'error');
+                    let errorMsg = 'Erro de comunicação com o servidor.';
+                    if (error.responseJSON && error.responseJSON.erro) {
+                        errorMsg = error.responseJSON.erro;
+                    }
+                    Swal.fire('Erro', errorMsg, 'error');
                 }
             }
         });

@@ -13,13 +13,15 @@ $(function () {
       $('input[name="ativo"]').bootstrapSwitch('state', response.situacao == 'A' || response.situacao == 'S');
     }
     $("input[name=descricao]").val(response.descricao);
+    $("select[name=exige_qtd_min_max]").val(response.exige_qtd_min_max || 'N');
   })
 
   $('form').on('submit', function(e){
     e.preventDefault();
     var body = JSON.stringify({
       descricao: $('input[name="descricao"]').val(),
-      ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
+      ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
+      exige_qtd_min_max: $('select[name="exige_qtd_min_max"]').val()
     });
     api_put('/enderecamento_area/', $("#id").val(), body).then(response => {
       toastr["success"]("Área #"+$("#id").val()+" editada.", "Sucesso");

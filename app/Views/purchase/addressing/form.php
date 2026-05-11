@@ -106,7 +106,7 @@
                 <div class="col-md-4">
                   <div class="form-group">
                     <label for="seta">Seta <span class="text-danger font-weight-bold">*</span></label>
-                    <select class="form-control" name="seta" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                    <select class="form-control" name="seta" id="seta" required <?= ($method == "view") ? 'disabled' : '' ?>>
                       <option value="">Selecione...</option>
                       <option value="C">Cima</option>
                       <option value="B">Baixo</option>
@@ -119,6 +119,8 @@
                     </select>
                   </div>
                 </div>
+              </div>
+
               </div>
 
             </div>

@@ -192,6 +192,7 @@ $(function () {
       
       let btnSubmit = $(this).find('button[type="submit"]');
       let originalText = btnSubmit.html();
+      
       btnSubmit.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Salvando...');
 
       var body = JSON.stringify({
@@ -199,7 +200,7 @@ $(function () {
         nome: $('input[name="nome"]').val(),
         id_area: $('#area_id').val(),
         id_setor: $('#setor_id').val(),
-        seta: $('select[name="seta"]').val(),
+        seta: $("[name=seta]").val(),
         ativo: $('[name="ativo"]').is(":checked") ? 1 : 0
       });
 

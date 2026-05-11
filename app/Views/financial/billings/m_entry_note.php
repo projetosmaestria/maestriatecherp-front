@@ -450,22 +450,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th width="10%">Parc</th>
-                                        <th width="20%">Valor</th>
-                                        <th width="20%">Vencimento</th>
-                                        <th width="20%">Dia</th>
-                                        <th width="10%">Prazo</th>
-                                        <th width="20%">Tipo de recebimento</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tb_parcelas">
-                                    <!-- Parcels serão adicionadas aqui dinamicamente -->
-                                </tbody>
-                            </table>
+                        <div class="card card-outline card-primary">
+                            <div class="card-header">
+                                <h3 class="card-title">Parcelas</h3>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush" id="tb_parcelas">
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -29,6 +29,58 @@
     .btn-acoes {
         white-space: nowrap;
     }
+
+    /* Estilo para transformar tabela em cards no mobile */
+    @media (max-width: 768px) {
+        .table-responsive-cards table, 
+        .table-responsive-cards thead, 
+        .table-responsive-cards tbody, 
+        .table-responsive-cards th, 
+        .table-responsive-cards td, 
+        .table-responsive-cards tr { 
+            display: block !important; 
+        }
+        .table-responsive-cards thead tr { 
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+        }
+        .table-responsive-cards tr { 
+            border: 1px solid #dee2e6; 
+            margin-bottom: 10px; 
+            padding: 10px; 
+            border-radius: 8px; 
+            background: #fff; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+        }
+        .table-responsive-cards td { 
+            border: none !important;
+            border-bottom: 1px solid #eee !important; 
+            position: relative;
+            padding-left: 50% !important; 
+            text-align: left !important;
+            min-height: 35px;
+        }
+        .table-responsive-cards td:last-child {
+            border-bottom: 0 !important;
+        }
+        .table-responsive-cards td:before { 
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            width: 45%; 
+            padding-right: 10px; 
+            white-space: nowrap;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .table-responsive-cards #tb_parcelas td:nth-of-type(1):before { content: "Parc"; }
+        .table-responsive-cards #tb_parcelas td:nth-of-type(2):before { content: "Valor"; }
+        .table-responsive-cards #tb_parcelas td:nth-of-type(3):before { content: "Vencimento"; }
+        .table-responsive-cards #tb_parcelas td:nth-of-type(4):before { content: "Dia"; }
+        .table-responsive-cards #tb_parcelas td:nth-of-type(5):before { content: "Prazo"; }
+        .table-responsive-cards #tb_parcelas td:nth-of-type(6):before { content: "Tipo"; }
+    }
 </style>
 
 <div class="content-header">
@@ -451,7 +503,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="table-responsive">
+                        <div class="table-responsive table-responsive-cards">
                             <table class="table table-sm table-bordered table-striped">
                                 <thead>
                                     <tr>
