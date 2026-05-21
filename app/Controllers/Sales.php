@@ -143,6 +143,43 @@ class Sales extends BaseController
         }
     }
 
+    public function details_view($id)
+    {
+        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+        $this->scripts_m[] = '/dist/js/api_config.js';
+        $this->context['estados'] = get_uf();
+        if (session()->get('mobile') == 'mobile')
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
+        else
+            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+
+        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+
+        $can_view = false;
+        $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
+        $params = [];
+
+        $client = $this->curl;
+        $response = $client->request('GET', 'pedido/' . $id, ['form_params' => $params]);
+        $code = $response->getStatusCode(); // 200
+        $reason = $response->getReason(); // OK
+        $body = $response->getBody();
+
+        $body = json_decode($body);
+        $this->context['venda'] = $body;
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+
+        if (session()->get('mobile') == 'mobile') {
+            return view('sales/m_budget', $this->context); // mobile doesn't have details_view yet
+        } else {
+            return view('sales/details_view', $this->context);
+        }
+    }
+
     public function checklist($id)
     {
         $this->scripts[] = '/plugins/toastr/toastr.min.js';

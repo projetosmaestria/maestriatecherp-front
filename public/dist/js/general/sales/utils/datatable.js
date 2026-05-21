@@ -261,17 +261,22 @@ function get_params_list() {
                         let colorBox = '<div style="width: 100px; height: 20px; background-color: ' + hexColor + '; border: 1px solid #000;"></div>';
                         obj.push(colorBox);
 
+                        let pode_editar = response.pode_editar || false;
+                        let btnEditar = pode_editar ? '<a class="dropdown-item" href="'+base_url+'/sales/details/'+value.codigo+'">Editar</a>' : '';
+
                         let btn = '<div class="btn-group">'+
-                              '<a href="'+base_url+'/sales/details/'+value.codigo+'" class="btn btn-default">Ver</a>'+
+                              '<a href="'+base_url+'/sales/details_view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                               '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
                               '<span class="sr-only">Toggle Dropdown</span>'+
                               '</button>'+
                               '<div class="dropdown-menu" role="menu" style="">'+
+                              btnEditar +
                               '<a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'+
                               '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'+
                               '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>'+
                               '</div>';
                         obj.push(btn);
+                        obj.push(pode_editar ? 1 : 0);
                         objs.push(obj);
                         });
                         var json_data = {

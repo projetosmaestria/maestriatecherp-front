@@ -256,7 +256,7 @@ function renderCards(data, total, currentPage, pageLength) {
                     </div>
                     <div class="card-footer">
                             <div class="col-12 d-flex justify-content-between">
-                                <a href="${base_url}/sales/details/${item[1]}" class="btn btn-primary btn-sm">
+                                <a href="${base_url}/sales/details_view/${item[1]}" class="btn btn-primary btn-sm">
                                     <i class="fas fa-eye"></i> Ver
                                 </a>
                                 <div class="btn-group">
@@ -264,6 +264,7 @@ function renderCards(data, total, currentPage, pageLength) {
                                         <i class="fas fa-cog"></i> Opções
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-right">
+                                        ${item[13] == 1 ? `<a class="dropdown-item" href="${base_url}/sales/details/${item[1]}"><i class="fas fa-edit"></i> Editar</a>` : ''}
                                         <a class="dropdown-item" href="/sales/tag/${item[1]}" target="_blank">
                                             <i class="fas fa-tag"></i> Etiqueta
                                         </a>
