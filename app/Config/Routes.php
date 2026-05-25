@@ -159,6 +159,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('addressing/edit/(:num)', 'Addressing::edit/$1');
         $routes->get('addressing/view/(:num)', 'Addressing::view/$1');
         $routes->get('addressing/link_product', 'Addressing::linkProduct');
+        $routes->get('addressing/link_product_req', 'Addressing::link_product_req');
 
         $routes->get('addressing_area', 'Addressing_area::index');
         $routes->get('addressing_area/create', 'Addressing_area::create');

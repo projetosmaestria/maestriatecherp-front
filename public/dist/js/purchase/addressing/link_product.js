@@ -105,8 +105,8 @@ $(function () {
                 const min = parseInt(document.getElementById('swal-input-min').value) || 0;
                 const max = parseInt(document.getElementById('swal-input-max').value) || 0;
                 
-                if (max > 0 && min > max) {
-                    Swal.showValidationMessage('A quantidade mínima não pode ser maior que a quantidade máxima.');
+                if (max > 0 && max <= min) {
+                    Swal.showValidationMessage('A quantidade máxima deve ser maior que a quantidade mínima.');
                     return false;
                 }
                 
@@ -525,6 +525,122 @@ $(function () {
                 }
             }
         });
+    });
+
+    $('.btnRequisicao').on('click', function() {
+        const enderecamento_id = $('#enderecamento_id').val();
+        if (!enderecamento_id) {
+            Swal.fire('Aviso', 'Por favor, selecione um endereçamento primeiro.', 'warning');
+            return;
+        }
+
+        if (linkedProducts.length === 0) {
+            Swal.fire('Aviso', 'Adicione produtos vinculados antes de fazer uma requisição.', 'warning');
+            return;
+        }
+
+        renderReqProductList();
+        $('#req-produto-search').val('');
+        $('#modal-requisicao-produtos').modal('show');
+    });
+
+    function renderReqProductList(filter = '') {
+        const container = $('#req-produto-list');
+        container.empty();
+        filter = filter.toLowerCase();
+
+        let count = 0;
+        linkedProducts.forEach(p => {
+            const desc = (p.descricao || '').toLowerCase();
+            const code = String(p.codigo).toLowerCase();
+            
+            if (filter === '' || desc.includes(filter) || code.includes(filter)) {
+                count++;
+                container.append(`
+                    <label class="list-group-item list-group-item-action d-flex align-items-center" style="cursor:pointer">
+                        <input type="checkbox" class="req-prod-checkbox mr-3" value="${p.codigo}">
+                        <div>
+                            <strong>${p.descricao}</strong><br>
+                            <small class="text-muted">Código: ${p.codigo}</small>
+                        </div>
+                    </label>
+                `);
+            }
+        });
+        
+        if (count === 0) {
+            container.append('<div class="p-3 text-center text-muted">Nenhum produto encontrado.</div>');
+        }
+    }
+
+    $('#req-produto-search').on('input', function() {
+        renderReqProductList($(this).val());
+    });
+
+    $('#btn-confirmar-requisicao').on('click', async function() {
+        const enderecamento_id = $('#enderecamento_id').val();
+        const selected = $('.req-prod-checkbox:checked').map(function() {
+            return $(this).val();
+        }).get();
+
+        if (selected.length === 0) {
+            Swal.fire('Aviso', 'Selecione pelo menos um produto para requisitar.', 'warning');
+            return;
+        }
+
+        $('#modal-requisicao-produtos').modal('hide');
+
+        Swal.fire({
+            title: 'Processando...',
+            text: 'Enviando requisições',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        let successCount = 0;
+        let failCount = 0;
+        let errorMessages = [];
+
+        for (const product_id of selected) {
+            try {
+                const response = await api_post('/vinculo_prod_ender_requisicao', JSON.stringify({
+                    enderecamento_id: enderecamento_id,
+                    produto_id: product_id
+                }));
+
+                if (response && response.erro) {
+                    failCount++;
+                    errorMessages.push(`Produto ${product_id}: ${response.erro}`);
+                } else if (typeof response === 'string' && response.startsWith('HTTP error')) {
+                    failCount++;
+                    errorMessages.push(`Produto ${product_id}: Erro no servidor.`);
+                } else {
+                    successCount++;
+                }
+            } catch (error) {
+                failCount++;
+                errorMessages.push(`Produto ${product_id}: Erro de comunicação.`);
+            }
+        }
+
+        if (failCount === 0) {
+            Swal.fire('Sucesso', `Requisições criadas com sucesso (${successCount})!`, 'success');
+        } else {
+            let errorHtml = `Criadas: ${successCount}<br>Falhas: ${failCount}<br><br><ul style="text-align:left; font-size:14px; max-height:150px; overflow-y:auto;">`;
+            // Remove duplicação das msg iguais
+            [...new Set(errorMessages)].forEach(msg => {
+                errorHtml += `<li>${msg}</li>`;
+            });
+            errorHtml += '</ul>';
+            
+            Swal.fire({
+                title: 'Erro Parcial',
+                html: errorHtml,
+                icon: 'warning'
+            });
+        }
     });
 
     renderTable();

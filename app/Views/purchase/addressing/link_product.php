@@ -87,8 +87,18 @@
             </div>
           </div>
           <div class="card-footer">
-            <button type="button" class="btn btn-primary btnSave">Salvar</button>
-            <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+            <div class="d-none d-md-block">
+              <button type="button" class="btn btn-primary btnSave">Salvar</button>
+              <button type="button" class="btn btn-warning btnRequisicao ml-2">Fazer Requisição</button>
+              <a href="javascript:window.history.go(-1);" class="btn btn-default ml-2">Voltar</a>
+              <a href="/purchase/addressing/link_product_req" class="btn btn-info float-right">Listagem de Requisições</a>
+            </div>
+            <div class="d-md-none">
+              <button type="button" class="btn btn-primary btn-block btnSave mb-2">Salvar</button>
+              <button type="button" class="btn btn-warning btn-block btnRequisicao mb-2">Fazer Requisição</button>
+              <a href="javascript:window.history.go(-1);" class="btn btn-default btn-block mb-2">Voltar</a>
+              <a href="/purchase/addressing/link_product_req" class="btn btn-info btn-block">Listagem de Requisições</a>
+            </div>
           </div>
         </div>
       </div>
@@ -160,6 +170,38 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Requisição -->
+<div class="modal fade" id="modal-requisicao-produtos" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Fazer Requisição</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Selecione um ou mais produtos para requisitar:</p>
+        <div class="form-group">
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text"><i class="fa fa-search"></i></span>
+            </div>
+            <input type="text" id="req-produto-search" class="form-control" placeholder="Buscar por código ou nome...">
+          </div>
+        </div>
+        <div class="list-group" id="req-produto-list" style="max-height: 300px; overflow-y: auto;">
+            <!-- Itens injetados via JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirmar-requisicao">Requisitar</button>
       </div>
     </div>
   </div>

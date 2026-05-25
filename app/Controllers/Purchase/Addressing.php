@@ -99,4 +99,11 @@ class Addressing extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
         return view('purchase/addressing/link_product', $this->context);
     }
+
+    public function link_product_req() {
+        $this->scripts_m[] = '/dist/js/purchase/addressing/link_product_req.js';
+        $this->context['pagetitle'] = "Requisições Solicitadas";
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view('purchase/addressing/link_product_req', $this->context);
+    }
 }
