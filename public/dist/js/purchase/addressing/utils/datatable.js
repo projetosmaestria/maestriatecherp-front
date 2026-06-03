@@ -96,9 +96,14 @@ function get_params_list() {
                               obj.push(value.seta ? (legendasSeta[value.seta] || value.seta) : "");
                               obj.push((value.ativo == true || value.ativo == 'S') ? "Ativa" : "Inativa");
 
-                              const actions = '<div class="btn-group w-100">' +
-                              '    <a class="btn btn-default btn-sm" href="'+base_url+'/purchase/addressing/view/'+value.codigo+'">Ver</a>' +
-                              '    <a class="btn btn-default btn-sm" href="'+base_url+'/purchase/addressing/edit/'+value.codigo+'">Editar</a>' +
+                              const actions = '<div class="btn-group">' +
+                              '    <a href="'+base_url+'/purchase/addressing/view/'+value.codigo+'" class="btn btn-default">Ver</a>' +
+                              '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">' +
+                              '        <span class="sr-only">Toggle Dropdown</span>' +
+                              '    </button>' +
+                              '    <div class="dropdown-menu" role="menu" style="">' +
+                              '        <a class="dropdown-item" href="'+base_url+'/purchase/addressing/edit/'+value.codigo+'">Editar</a>' +
+                              '    </div>' +
                               '</div>';
 
                               obj.push(actions);

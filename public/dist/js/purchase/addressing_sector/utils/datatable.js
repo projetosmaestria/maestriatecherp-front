@@ -82,6 +82,8 @@ function get_params_list() {
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
                   { "responsivePriority": 4, "targets": 3 },
+                  { "responsivePriority": 5, "targets": 4 },
+                  { "responsivePriority": 6, "targets": 5 },
                   { 'orderable': false, 'targets': [ -1 ] }
             ],
             "select": {'style': 'multi'},
@@ -112,15 +114,18 @@ function get_params_list() {
                   var column_to_order = "";
                   if(data.order[0].column == 1)
                         column_to_order = "codigo";
-                  if(data.order[0].column == 2)
+                  if(data.order[0].column == 3)
                         column_to_order = "descricao";
+                  if(data.order[0].column == 4)
+                        column_to_order = "ativo";
                   
                   var params_get = { 
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(), 
-                        ativo : $("select[name=ativo]").val()=='A'?'S':$("select[name=ativo]").val()=='I'?'N':'', 
+                        // Passa o valor S/N diretamente conforme o select do filtro
+                        ativo : $("select[name=ativo]").val(), 
                   };
                   
                   api_get('/enderecamento_setor/', params_get).then(response => {
@@ -132,31 +137,50 @@ function get_params_list() {
                         mobileContainer.empty();
 
                         $.each(data_list, function (index, value) {
+                              let ativoStr = value.ativo === 'S' ? 'Ativo' : 'Inativo';
+                              let filialStr = (value.area && value.area.empresa)
+                                    ? (value.area.empresa.codigo + ' / ' + (value.area.empresa.nome_fantasia || value.area.empresa.razao_social))
+                                    : '-';
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.codigo);
+                              obj.push(filialStr);
                               obj.push(value.descricao);
+                              obj.push(ativoStr);
 
-                              const actions = '<div class="btn-group w-100">' +
-                              '    <a class="btn btn-default btn-sm" href="'+base_url+'/purchase/addressing_sector/view/'+value.codigo+'">Ver</a>' +
-                              '    <a class="btn btn-default btn-sm" href="'+base_url+'/purchase/addressing_sector/edit/'+value.codigo+'">Editar</a>' +
+                              const actions = '<div class="btn-group">' +
+                              '    <a href="'+base_url+'/purchase/addressing_sector/view/'+value.codigo+'" class="btn btn-default">Ver</a>' +
+                              '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">' +
+                              '        <span class="sr-only">Toggle Dropdown</span>' +
+                              '    </button>' +
+                              '    <div class="dropdown-menu" role="menu" style="">' +
+                              '        <a class="dropdown-item" href="'+base_url+'/purchase/addressing_sector/edit/'+value.codigo+'">Editar</a>' +
+                              '    </div>' +
                               '</div>';
 
                               obj.push(actions);
                               objs.push(obj);
 
-                              // Render Mobile Cards
+                              // Renderiza os cards mobile
                               mobileContainer.append(`
                                      <div class="card-item">
                                           <div class="card-item-header">
                                                 <span>Setor: ${value.codigo}</span>
                                           </div>
-                                          <div class="card-item-body">
-                                                <div class="card-item-row">
-                                                      <span class="card-item-label">Descrição:</span>
-                                                      <span class="card-item-value">${value.descricao}</span>
-                                                </div>
-                                          </div>
+                                           <div class="card-item-body">
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Descrição:</span>
+                                                       <span class="card-item-value">${value.descricao}</span>
+                                                 </div>
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Filial:</span>
+                                                       <span class="card-item-value">${filialStr}</span>
+                                                 </div>
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Ativo:</span>
+                                                       <span class="card-item-value">${ativoStr}</span>
+                                                 </div>
+                                           </div>
                                           <div class="card-item-actions">
                                                 ${actions}
                                           </div>
@@ -183,7 +207,9 @@ function get_html_list() {
                   '<tr>'+
                         '<th></th>'+
                         '<th>Cód.</th>'+
+                        '<th>Filial</th>'+
                         '<th>Descrição</th>'+
+                        '<th>Ativo</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+

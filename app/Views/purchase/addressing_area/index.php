@@ -92,11 +92,19 @@
           <label for="codigo" class="form-check-label">Código</label>
         </div>
         <div class="form-check">
-          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+          <input id="filial" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+          <label for="filial" class="form-check-label">Filial</label>
+        </div>
+        <div class="form-check">
+          <input id="setor" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <label for="setor" class="form-check-label">Setor</label>
+        </div>
+        <div class="form-check">
+          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
           <label for="descricao" class="form-check-label">Descrição</label>
         </div>
         <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
+          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
           <label for="ativo" class="form-check-label">Ativo</label>
         </div>
       </div>

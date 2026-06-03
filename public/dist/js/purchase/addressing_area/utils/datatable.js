@@ -1,6 +1,6 @@
 import { api_get } from "/dist/js/helpers/api/get.js";
 
-function get_params_modal(id) {
+function get_params_modal(id, filial_id) {
       var params = {
             "responsive": true, 
             "lengthChange": true, 
@@ -27,8 +27,10 @@ function get_params_modal(id) {
                   var column_to_order = "";
                   if(data.order[0].column == 0)
                         column_to_order = "codigo";
-                  if(data.order[0].column == 1)
+                  if(data.order[0].column == 3)
                         column_to_order = "descricao";
+                  if(data.order[0].column == 4)
+                        column_to_order = "ativo";
 
                   var params_get = { 
                         offset: data.start, 
@@ -37,6 +39,8 @@ function get_params_modal(id) {
                         texto: data.search.value,
                         situacao: 'A'
                   };
+                  // Filtra pelo filial_id quando informado
+                  if (filial_id) params_get.filial_id = filial_id;
                   
                   api_get('/enderecamento_area/', params_get).then(response => {
                         const objs = [];
@@ -44,9 +48,16 @@ function get_params_modal(id) {
                         let total_records = Array.isArray(response) ? response.length : (response.total || 0);
                         
                         $.each(data_list, function (index, value) {
+                              let filialStr = value.empresa ? (value.empresa.codigo + ' / ' + (value.empresa.nome_fantasia || value.empresa.razao_social)) : '-';
+                              let setorStr = value.setor ? (value.setor.codigo + ' / ' + value.setor.nome) : '-';
+                              let ativoStr = value.ativo === 'S' ? 'Ativo' : 'Inativo';
+
                               let obj = [];
                               obj.push(value.codigo);
+                              obj.push(filialStr);
+                              obj.push(setorStr);
                               obj.push(value.descricao);
+                              obj.push(ativoStr);
                               objs.push(obj);
                         });
                         var json_data = {
@@ -111,8 +122,10 @@ function get_params_list() {
                   var column_to_order = "";
                   if(data.order[0].column == 1)
                         column_to_order = "codigo";
-                  if(data.order[0].column == 2)
+                  if(data.order[0].column == 4)
                         column_to_order = "descricao";
+                  if(data.order[0].column == 5)
+                        column_to_order = "ativo";
                   
                   var params_get = { 
                         offset: data.start, 
@@ -131,14 +144,26 @@ function get_params_list() {
                         mobileContainer.empty();
 
                         $.each(data_list, function (index, value) {
+                              let filialStr = value.empresa ? (value.empresa.codigo + ' / ' + (value.empresa.nome_fantasia || value.empresa.razao_social)) : '-';
+                              let setorStr = value.setor ? (value.setor.codigo + ' / ' + value.setor.nome) : '-';
+                              let ativoStr = value.ativo === 'S' ? 'Ativo' : 'Inativo';
+
                               let obj = [];
                               obj.push(value.codigo);
                               obj.push(value.codigo);
+                              obj.push(filialStr);
+                              obj.push(setorStr);
                               obj.push(value.descricao);
+                              obj.push(ativoStr);
 
-                              const actions = '<div class="btn-group w-100">' +
-                              '    <a class="btn btn-default btn-sm" href="'+base_url+'/purchase/addressing_area/view/'+value.codigo+'">Ver</a>' +
-                              '    <a class="btn btn-default btn-sm" href="'+base_url+'/purchase/addressing_area/edit/'+value.codigo+'">Editar</a>' +
+                              const actions = '<div class="btn-group">' +
+                              '    <a href="'+base_url+'/purchase/addressing_area/view/'+value.codigo+'" class="btn btn-default">Ver</a>' +
+                              '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">' +
+                              '        <span class="sr-only">Toggle Dropdown</span>' +
+                              '    </button>' +
+                              '    <div class="dropdown-menu" role="menu" style="">' +
+                              '        <a class="dropdown-item" href="'+base_url+'/purchase/addressing_area/edit/'+value.codigo+'">Editar</a>' +
+                              '    </div>' +
                               '</div>';
 
                               obj.push(actions);
@@ -151,10 +176,22 @@ function get_params_list() {
                                                 <span>Área: ${value.codigo}</span>
                                           </div>
                                           <div class="card-item-body">
-                                                <div class="card-item-row">
-                                                      <span class="card-item-label">Descrição:</span>
-                                                      <span class="card-item-value">${value.descricao}</span>
-                                                </div>
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Descrição:</span>
+                                                       <span class="card-item-value">${value.descricao}</span>
+                                                 </div>
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Filial:</span>
+                                                       <span class="card-item-value">${filialStr}</span>
+                                                 </div>
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Setor:</span>
+                                                       <span class="card-item-value">${setorStr}</span>
+                                                 </div>
+                                                 <div class="card-item-row">
+                                                       <span class="card-item-label">Ativo:</span>
+                                                       <span class="card-item-value">${ativoStr}</span>
+                                                 </div>
                                           </div>
                                           <div class="card-item-actions">
                                                 ${actions}
@@ -182,7 +219,10 @@ function get_html_list() {
                   '<tr>'+
                         '<th></th>'+
                         '<th>Cód.</th>'+
+                        '<th>Filial</th>'+
+                        '<th>Setor</th>'+
                         '<th>Descrição</th>'+
+                        '<th>Ativo</th>'+
                         '<th>Ações</th>'+
                   '</tr>'+
             '</thead>'+
@@ -205,7 +245,10 @@ function get_html_modal() {
                 '<thead>'+
                   '<tr>'+
                         '<th>Cód</th>'+
+                        '<th>Filial</th>'+
+                        '<th>Setor</th>'+
                         '<th>Descrição</th>'+
+                        '<th>Ativo</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+
@@ -229,12 +272,12 @@ function datatable_html(is_modal = false) {
       return html;
 }
 
-function datatable(is_modal = false, id = "#datatable") {
+function datatable(is_modal = false, id = "#datatable", filial_id = null) {
       if(is_modal == false) {
             var params = get_params_list();
       } 
       else {
-            var params = get_params_modal(id);
+            var params = get_params_modal(id, filial_id);
       }
 
       return $(id).DataTable(params);
