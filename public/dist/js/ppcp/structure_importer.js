@@ -1,0 +1,1408 @@
+import { api_get } from "../helpers/api/get.js";
+import { api_post } from "../helpers/api/post.js";
+
+// Script de controle do Importador de Estruturas no módulo PPCP.
+$(document).ready(function() {
+    // --- ESTADO GLOBAL DA APLICACAO ---
+    let currentStep = 0; // 0: Select Order, 1: Select Product, 2: Upload File, 3: Preview Tree, 4: Success
+    let selectedOrder = null;
+    let selectedProduct = null;
+    let parsedTreeData = null;
+    let uploadedFileName = '';
+    let isAllExpanded = true;
+    let isAllOpsExpanded = true;
+
+    // Estado da paginacao de pedidos
+    let currentPage = 1;
+    let pageSize = 15;
+    let totalRecords = 0;
+
+    // Cores sofisticadas para diferenciação visual dos níveis hierárquicos
+    const LEVEL_COLORS = ['#1e3a8a', '#047857', '#b45309', '#6d28d9', '#0369a1', '#be185d', '#4b5563', '#374151', '#1f2937', '#111827'];
+
+    // --- REQUISICOES DE API ---
+    async function callApiGet(endpoint, params = {}) {
+        // Garante a barra final na rota de pedidos
+        let formattedEndpoint = endpoint;
+        if (endpoint === '/pedido') {
+            formattedEndpoint = '/pedido/';
+        }
+
+        // Atualiza dinamicamente o x-access-token do headers antes do envio
+        if (typeof headers !== 'undefined') {
+            headers['x-access-token'] = localStorage.getItem("x-access-token");
+        }
+
+        const res = await api_get(formattedEndpoint, params);
+        if (typeof res === 'string' && res.startsWith('HTTP error:')) {
+            throw new Error(res);
+        }
+        return res;
+    }
+
+    async function callApiPost(endpoint, body = {}) {
+        // Atualiza dinamicamente o x-access-token do headers antes do envio
+        if (typeof headers !== 'undefined') {
+            headers['x-access-token'] = localStorage.getItem("x-access-token");
+        }
+
+        const res = await api_post(endpoint, JSON.stringify(body));
+        if (typeof res === 'string' && res.startsWith('HTTP error:')) {
+            throw new Error(res);
+        }
+        return res;
+    }
+
+    // --- INICIALIZACAO ---
+    function init() {
+        renderOrders();
+        bindEvents();
+    }
+
+    // --- VINCULACAO DE EVENTOS ---
+    function bindEvents() {
+        // Evento de alteracao da quantidade de itens por pagina
+        $('#order-page-size').on('change', function() {
+            pageSize = parseInt($(this).val()) || 15;
+            currentPage = 1; // Reseta para a primeira pagina
+            renderOrders();
+        });
+
+        // Evento de pesquisa de pedidos por texto
+        let searchTimeout;
+        $('#order-search-input').on('input', function() {
+            const query = $(this).val();
+            
+            if (query.trim().length > 0) {
+                $('#btn-clear-search-wrap').show();
+            } else {
+                $('#btn-clear-search-wrap').hide();
+            }
+
+            // Debounce para evitar sobrecarga nas chamadas de API
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentPage = 1; // Reseta para a primeira pagina
+                renderOrders();
+            }, 300);
+        });
+
+        // Evento de alteração do filtro de situação
+        $('#order-status-filter').on('change', function() {
+            currentPage = 1; // Reseta para a primeira pagina
+            renderOrders();
+        });
+
+        // Botão para limpar o campo de busca
+        $('#btn-clear-search').on('click', function() {
+            $('#order-search-input').val('');
+            $('#btn-clear-search-wrap').hide();
+            currentPage = 1; // Reseta para a primeira pagina
+            renderOrders();
+            $('#order-search-input').focus();
+        });
+
+        // Botão de atualizar lista
+        $('#btn-refresh-orders').on('click', function() {
+            currentPage = 1; // Reseta para a primeira pagina
+            renderOrders();
+        });
+
+        // Botão voltar para listagem de pedidos
+        $('#btn-back-to-orders').on('click', function() {
+            selectedOrder = null;
+            selectedProduct = null;
+            updateStep(0);
+        });
+
+        // Botão voltar para seleção de produtos
+        $('#btn-back-to-products').on('click', function() {
+            selectedProduct = null;
+            updateStep(1);
+        });
+
+        // Botão voltar do Preview para Upload (exibe modal de confirmação)
+        $('#btn-back-to-upload').on('click', function() {
+            $('#modalConfirmReset').modal('show');
+        });
+
+        // Confirmar reinício do processo no modal
+        $('#btn-modal-reset-confirm').on('click', function() {
+            $('#modalConfirmReset').modal('hide');
+            resetFlow();
+        });
+
+        // Eventos de drag e drop do arquivo
+        const dropzone = $('#dropzone-file-container');
+        
+        dropzone.on('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).addClass('bg-light border-primary');
+        });
+
+        dropzone.on('dragleave', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass('bg-light border-primary');
+        });
+
+        dropzone.on('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass('bg-light border-primary');
+            
+            const files = e.originalEvent.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // Input tradicional de arquivo
+        $('#excel-file-input').on('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // Baixar planilha de exemplo
+        $('#btn-download-sample').on('click', function() {
+            downloadSampleFile();
+        });
+
+        // Toolbar da TreeTable de revisão (expandir/recolher dinâmicos)
+        $('#btn-toggle-expand').on('click', function() {
+            isAllExpanded = !isAllExpanded;
+            setAllExpanded(parsedTreeData.products, isAllExpanded);
+            updateToggleExpandButton();
+            renderTreeTable();
+        });
+
+        $('#btn-toggle-ops-visibility').on('click', function() {
+            isAllOpsExpanded = !isAllOpsExpanded;
+            setAllOpsExpanded(parsedTreeData.products, isAllOpsExpanded);
+            updateToggleOpsButton();
+            renderTreeTable();
+        });
+
+        // Abrir modal de confirmação
+        $('#btn-show-confirm-modal').on('click', function() {
+            const total = countAll(parsedTreeData.products);
+            const totalOps = countOperations(parsedTreeData.products);
+            const maxLvl = maxLevel(parsedTreeData.products);
+            const rootCount = parsedTreeData.products.length;
+
+            $('#confirm-total-products').text(total);
+            $('#confirm-root-products').text(rootCount);
+            $('#confirm-max-levels').text(maxLvl + 1);
+            
+            if (totalOps > 0) {
+                $('#confirm-total-operations').text(totalOps);
+                $('#confirm-row-ops').show();
+            } else {
+                $('#confirm-row-ops').hide();
+            }
+
+            $('#modalConfirmCadastro').modal('show');
+        });
+
+        // Confirmar Cadastro de Estrutura no modal
+        $('#btn-modal-confirm-submit').on('click', function() {
+            $('#modalConfirmCadastro').modal('hide');
+            
+            const flatList = [];
+            function flattenForPost(nodes) {
+                for (const node of nodes) {
+                    flatList.push({
+                        code: node.code,
+                        name: node.name,
+                        unit: node.unit,
+                        qty: node.qty,
+                        codigo_sax: node.codigo_sax,
+                        peso: node.peso,
+                        marca: node.marca,
+                        modelo: node.modelo
+                    });
+                    if (node.children && node.children.length > 0) {
+                        flattenForPost(node.children);
+                    }
+                }
+            }
+            flattenForPost(parsedTreeData.products);
+
+            Swal.fire({
+                title: 'Gravando Estrutura...',
+                html: 'Cadastrando produtos e vinculando engenharia de trás para frente...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const payload = {
+                produto_pai_id: selectedProduct.produto ? selectedProduct.produto.codigo : selectedProduct.codigo,
+                itens: flatList
+            };
+
+            callApiPost('/prod_engenharia/importar', payload).then(response => {
+                Swal.close();
+                if (response && response.success) {
+                    const total = countAll(parsedTreeData.products);
+                    $('#success-screen-text').text(`${total} componente${total !== 1 ? 's foram' : ' foi'} processado${total !== 1 ? 's' : ''} e cadastrado${total !== 1 ? 's' : ''} com sucesso no sistema.`);
+                    updateStep(4);
+                } else {
+                    Swal.fire('Erro', response.message || 'Erro ao processar importação.', 'error');
+                }
+            }).catch(err => {
+                Swal.close();
+                console.error(err);
+                Swal.fire('Erro', 'Ocorreu um erro de comunicação com o servidor.', 'error');
+            });
+        });
+
+        // Reiniciar fluxo do importador
+        $('#btn-reset-flow').on('click', function() {
+            resetFlow();
+        });
+    }
+
+    // --- CONTROLE DE FLUXO E PASSOS (STEPPER MODERNO) ---
+    function updateStep(step) {
+        currentStep = step;
+        
+        // Esconde todos os paineis
+        $('.flow-panel').hide();
+        
+        // Seletores de elementos do Stepper
+        const step0 = $('#step-0-indicator');
+        const step1 = $('#step-1-indicator');
+        const step2 = $('#step-2-indicator');
+        const line1 = $('#step-connector-1');
+        const line2 = $('#step-connector-2');
+
+        // Reseta estados do stepper
+        $('.step-circle').removeClass('active completed').html('');
+        $('.step-title').removeClass('font-weight-bold text-primary text-success').addClass('text-muted');
+        $('.step-line').removeClass('active');
+
+        // Restaura os números iniciais por padrão
+        step0.find('.step-circle').text('1');
+        step1.find('.step-circle').text('2');
+        step2.find('.step-circle').text('3');
+
+        if (step === 0) {
+            $('#panel-select-order').show();
+            step0.find('.step-circle').addClass('active');
+            step0.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
+        } else if (step === 1) {
+            $('#panel-select-product').show();
+            step0.find('.step-circle').addClass('active');
+            step0.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
+        } else if (step === 2) {
+            $('#panel-upload-file').show();
+            
+            // Passo 1 completo
+            step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line1.addClass('active');
+
+            // Passo 2 ativo
+            step1.find('.step-circle').addClass('active');
+            step1.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
+        } else if (step === 3) {
+            $('#panel-preview-tree').show();
+            
+            // Passos 1 e 2 completos
+            step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line1.addClass('active');
+
+            step1.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step1.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line2.addClass('active');
+
+            // Passo 3 ativo
+            step2.find('.step-circle').addClass('active');
+            step2.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
+        } else if (step === 4) {
+            $('#panel-success').show();
+            
+            // Todos completos
+            step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step1.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step2.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            step1.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            step2.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line1.addClass('active');
+            line2.addClass('active');
+        }
+    }
+
+    function resetFlow() {
+        selectedOrder = null;
+        selectedProduct = null;
+        parsedTreeData = null;
+        uploadedFileName = '';
+        $('#excel-file-input').val('');
+        $('#upload-error-alert').hide();
+        $('#order-search-input').val('');
+        
+        currentPage = 1;
+        pageSize = 15;
+        $('#order-page-size').val("15");
+
+        // Restaura selecoes padrao simples (apenas pedidos ativos)
+        $('#order-status-filter').val("").trigger('change');
+        $('#btn-clear-search-wrap').hide();
+        
+        renderOrders();
+        updateStep(0);
+    }
+
+    // Atualiza o estado visual do botão expandir/recolher tudo
+    function updateToggleExpandButton() {
+        const btn = $('#btn-toggle-expand');
+        if (isAllExpanded) {
+            btn.html('<i class="fas fa-angle-double-up mr-1"></i><span>Recolher Tudo</span>');
+            btn.removeClass('btn-primary').addClass('btn-light border');
+        } else {
+            btn.html('<i class="fas fa-angle-double-down mr-1"></i><span>Expandir Tudo</span>');
+            btn.removeClass('btn-light border').addClass('btn-primary');
+        }
+    }
+
+    // Atualiza o estado visual do botão mostrar/ocultar operações
+    function updateToggleOpsButton() {
+        const btn = $('#btn-toggle-ops-visibility');
+        if (isAllOpsExpanded) {
+            btn.html('<i class="fas fa-eye-slash mr-1"></i><span>Ocultar Operações</span>');
+            btn.removeClass('btn-success').addClass('btn-outline-secondary');
+        } else {
+            btn.html('<i class="fas fa-eye mr-1"></i><span>Mostrar Operações</span>');
+            btn.removeClass('btn-outline-secondary').addClass('btn-success');
+        }
+    }
+
+    // --- TRADUZIR SITUACAO E FORMATAR BADGES ---
+    function getStatusExtenso(situacao, tipo) {
+        switch(situacao) {
+            case 'AI': return { nome: 'Aprovado Integral', class: 'bg-success' };
+            case 'EA': 
+                if(tipo === "1") return { nome: 'Orçamento', class: 'bg-info' };
+                else if(tipo === "3") return { nome: 'Ordem de Serviço', class: 'bg-primary' };
+                return { nome: 'Em andamento', class: 'bg-primary' };
+            case 'RE': return { nome: 'Reprovado', class: 'bg-danger' };
+            case 'FI': return { nome: 'Faturado', class: 'bg-warning text-dark' };
+            case 'FP': return { nome: 'Faturado Parcial', class: 'bg-info' };
+            case 'BM': return { nome: 'Baixa Manual', class: 'bg-secondary' };
+            case 'CA': return { nome: 'Cancelado', class: 'bg-danger' };
+            default: return { nome: 'Status Desconhecido', class: 'bg-secondary' };
+        }
+    }
+
+    // --- PASSO 1: PESQUISAR E RENDERIZAR PEDIDOS (DA API NODE.JS) ---
+    function renderOrders() {
+        const tbody = $('#order-table-body');
+        const query = $('#order-search-input').val();
+        const situacao = $('#order-status-filter').val();
+        
+        // Exibe loading na tabela
+        tbody.html(`
+            <tr>
+                <td colspan="6" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
+                    <div>Carregando pedidos do sistema...</div>
+                </td>
+            </tr>
+        `);
+
+        // Parâmetros de pesquisa coerentes com general/sales (apenas pedidos)
+        const params = {
+            offset: (currentPage - 1) * pageSize,
+            limit: pageSize,
+            texto: query,
+            tipo: '1' // Apenas pedidos de venda
+        };
+        if (situacao) {
+            params.situacao = situacao;
+        } else {
+            // Caso "Todas as situações" esteja selecionada, envia apenas os status válidos
+            params.situacao = 'AI,AP,RE,FI,FP,BM,CA';
+        }
+
+        callApiGet('/pedido', params).then(response => {
+            tbody.empty();
+            
+            const pedidos = response.data || [];
+            totalRecords = typeof response.total !== 'undefined' ? parseInt(response.total) : pedidos.length;
+
+            if (pedidos.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
+                            <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
+                        </td>
+                    </tr>
+                `);
+                renderPagination();
+                return;
+            }
+
+            pedidos.forEach(order => {
+                const statusInfo = getStatusExtenso(order.situacao, order.tipo);
+                const dataCad = (moment(order.data_cadastro).isValid()) ? moment(order.data_cadastro).format('DD/MM/YYYY') : "—";
+                const clienteNome = order.cliente ? order.cliente.nome : "—";
+                const vendedorNome = order.vendedor ? order.vendedor.nome : "—";
+
+                const trHtml = `
+                    <tr>
+                        <td class="font-weight-bold text-primary">${order.codigo}</td>
+                        <td>${clienteNome}</td>
+                        <td>${vendedorNome}</td>
+                        <td class="text-center">${dataCad}</td>
+                        <td class="text-center">
+                            <span class="badge ${statusInfo.class} px-2 py-1">${statusInfo.nome}</span>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-xs btn-primary btn-select-order text-white" data-id="${order.codigo}">
+                                <i class="fas fa-chevron-right mr-1"></i> Selecionar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            });
+
+            // Seleção de pedido real
+            $('.btn-select-order').on('click', function() {
+                const id = $(this).data('id');
+                const order = pedidos.find(o => o.codigo === id);
+                if (order) {
+                    loadOrderDetails(order);
+                }
+            });
+
+            renderPagination();
+
+        }).catch(err => {
+            console.error("Erro ao carregar pedidos da API Node.js:", err);
+            
+            // Fallback resiliente para dados de mock local (facilita testes locais da interface)
+            tbody.empty();
+            
+            let mockFiltered = window.MOCK_ORDERS || [];
+            
+            // Aplica filtros nos mocks
+            if (query.trim().length > 0) {
+                mockFiltered = mockFiltered.filter(o => 
+                    o.id.toLowerCase().includes(query.toLowerCase().trim()) || 
+                    o.cliente.toLowerCase().includes(query.toLowerCase().trim())
+                );
+            }
+            if (situacao) {
+                mockFiltered = mockFiltered.filter(o => {
+                    const statusInfo = getStatusExtenso(situacao, "1");
+                    return o.status.toLowerCase() === statusInfo.nome.toLowerCase();
+                });
+            }
+
+            totalRecords = mockFiltered.length;
+
+            if (mockFiltered.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-exclamation-circle mb-2" style="font-size: 24px; opacity: 0.5;"></i>
+                            <div>Nenhum pedido encontrado.</div>
+                        </td>
+                    </tr>
+                `);
+                renderPagination();
+                return;
+            }
+
+            // Paginação nos dados mockados
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = startIdx + pageSize;
+            const paginatedMocks = mockFiltered.slice(startIdx, endIdx);
+
+            paginatedMocks.forEach(order => {
+                const trHtml = `
+                    <tr>
+                        <td class="font-weight-bold text-primary">${order.id}</td>
+                        <td>${order.cliente}</td>
+                        <td>Supervisor Geral (Mock)</td>
+                        <td class="text-center">${order.data}</td>
+                        <td class="text-center"><span class="badge bg-info px-2 py-1">${order.status}</span></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-xs btn-primary btn-select-order-mock text-white" data-id="${order.id}">
+                                <i class="fas fa-chevron-right mr-1"></i> Selecionar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            });
+
+            // Evento de seleção dos dados de mock
+            $('.btn-select-order-mock').on('click', function() {
+                const id = $(this).data('id');
+                const order = window.MOCK_ORDERS.find(o => o.id === id);
+                if (order) {
+                    selectedOrder = {
+                        codigo: order.id,
+                        cliente: { nome: order.cliente },
+                        status: { nome: order.status },
+                        produtos: order.produtos.map(p => ({
+                            codigo: p.codigo,
+                            produto: { codigo: p.codigo, descricao: p.nome },
+                            unidade: p.unidade,
+                            quantidade: 1,
+                            tree: p.tree,
+                            headers: p.headers
+                        }))
+                    };
+                    
+                    $('#selected-order-badge-id').html(`<i class="fas fa-hashtag text-muted mr-1"></i> ${selectedOrder.codigo}`);
+                    $('#selected-order-client-name').text(selectedOrder.cliente.nome);
+                    $('#selected-order-status').text(order.status).removeClass().addClass('badge bg-info ml-auto px-3 py-2');
+
+                    renderProductsMock();
+                    updateStep(1);
+                }
+            });
+
+            renderPagination();
+        });
+    }
+
+    // --- GERAR PAGINACAO DINAMICA DE PEDIDOS ---
+    function renderPagination() {
+        const totalPages = Math.ceil(totalRecords / pageSize) || 1;
+        
+        // Ajusta se a página atual extrapolar o limite
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const start = totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+        const end = Math.min(currentPage * pageSize, totalRecords);
+        $('#pagination-info').text(`Mostrando ${start}-${end} de ${totalRecords} pedidos`);
+
+        const paginationList = $('#orders-pagination-list');
+        paginationList.empty();
+
+        // Botão Anterior
+        const prevDisabled = currentPage === 1 ? 'disabled' : '';
+        paginationList.append(`
+            <li class="page-item ${prevDisabled}">
+                <a class="page-link" href="#" data-page="${currentPage - 1}" aria-label="Anterior">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+        `);
+
+        // Determinar intervalo de páginas para exibir (máximo 5 páginas visíveis por vez)
+        let startPage = Math.max(1, currentPage - 2);
+        let endPage = Math.min(totalPages, currentPage + 2);
+
+        if (startPage > 1) {
+            paginationList.append(`
+                <li class="page-item">
+                    <a class="page-link" href="#" data-page="1">1</a>
+                </li>
+            `);
+            if (startPage > 2) {
+                paginationList.append(`
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                `);
+            }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const activeClass = i === currentPage ? 'active' : '';
+            paginationList.append(`
+                <li class="page-item ${activeClass}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                </li>
+            `);
+        }
+
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                paginationList.append(`
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                `);
+            }
+            paginationList.append(`
+                <li class="page-item">
+                    <a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a>
+                </li>
+            `);
+        }
+
+        // Botão Próximo
+        const nextDisabled = currentPage === totalPages || totalRecords === 0 ? 'disabled' : '';
+        paginationList.append(`
+            <li class="page-item ${nextDisabled}">
+                <a class="page-link" href="#" data-page="${currentPage + 1}" aria-label="Próximo">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        `);
+
+        // Ações de clique nas páginas
+        paginationList.find('.page-link').off('click').on('click', function(e) {
+            e.preventDefault();
+            const parent = $(this).parent();
+            if (parent.hasClass('disabled') || parent.hasClass('active')) {
+                return;
+            }
+            const page = parseInt($(this).data('page'));
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderOrders();
+            }
+        });
+    }
+
+    // --- CARREGAR PRODUTOS DE UM PEDIDO REAL ---
+    function loadOrderDetails(order) {
+        selectedOrder = order;
+        
+        $('#selected-order-badge-id').html(`<i class="fas fa-hashtag text-muted mr-1"></i> ${order.codigo}`);
+        $('#selected-order-client-name').text(order.cliente ? order.cliente.nome : "—");
+        
+        const statusInfo = getStatusExtenso(order.situacao, order.tipo);
+        $('#selected-order-status').text(statusInfo.nome).removeClass().addClass(`badge ml-auto px-3 py-2 text-white ${statusInfo.class}`);
+
+        const tbody = $('#product-table-body');
+        tbody.html(`
+            <tr>
+                <td colspan="5" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary mr-2" role="status"></div>
+                    Buscando itens do pedido...
+                </td>
+            </tr>
+        `);
+
+        updateStep(1);
+
+        // Faz chamada GET /pedido/:id na API para carregar a lista detalhada com produtos
+        callApiGet(`/pedido/${order.codigo}`).then(response => {
+            tbody.empty();
+            
+            selectedOrder.produtos = response.produtos || [];
+            
+            if (selectedOrder.produtos.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            Este pedido não possui produtos cadastrados para importar.
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            selectedOrder.produtos.forEach(item => {
+                const prodCode = item.produto ? item.produto.codigo : (item.produto_id || '—');
+                const prodDesc = item.produto ? item.produto.descricao : 'Item sem descrição';
+                const qtyVal = item.quantidade || 0;
+                const unitVal = item.unidade || 'un';
+
+                const trHtml = `
+                    <tr>
+                        <td class="font-weight-bold text-dark">${prodCode}</td>
+                        <td>${prodDesc}</td>
+                        <td class="text-right font-weight-bold text-secondary">${qtyVal}</td>
+                        <td class="text-center"><span class="badge badge-light border">${unitVal}</span></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-xs btn-primary btn-select-product text-white" data-code="${prodCode}">
+                                <i class="fas fa-file-import mr-1"></i> Importar Estrutura
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            });
+
+            // Clique do botão de importar estrutura para o produto base
+            $('.btn-select-product').on('click', function() {
+                const code = $(this).data('code');
+                const product = selectedOrder.produtos.find(p => (p.produto ? p.produto.codigo : p.produto_id) === code);
+                if (product) {
+                    selectedProduct = product;
+                    
+                    const prodName = product.produto ? product.produto.descricao : 'Item';
+                    const prodCode = product.produto ? product.produto.codigo : code;
+
+                    // Exibe o contexto do upload
+                    $('#upload-context-order').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${selectedOrder.codigo}</strong>`);
+                    $('#upload-context-product').html(`<i class="fas fa-cube text-muted mr-1"></i> <strong>${prodCode}</strong> · ${prodName}`);
+
+                    updateStep(2);
+                }
+            });
+
+        }).catch(err => {
+            console.error("Erro ao carregar detalhes do pedido:", err);
+            tbody.html(`
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-danger">
+                        <i class="fas fa-exclamation-triangle mr-2"></i> Erro ao carregar itens do pedido.
+                    </td>
+                </tr>
+            `);
+        });
+    }
+
+    // --- PASSO 1.5: RENDERIZAR PRODUTOS (MOCK DE BACKUP) ---
+    function renderProductsMock() {
+        const tbody = $('#product-table-body');
+        tbody.empty();
+
+        if (!selectedOrder || !selectedOrder.produtos) return;
+
+        selectedOrder.produtos.forEach(product => {
+            const prodCode = product.produto ? product.produto.codigo : product.codigo;
+            const prodName = product.produto ? product.produto.descricao : product.nome;
+
+            const trHtml = `
+                <tr>
+                    <td class="font-weight-bold text-dark">${prodCode}</td>
+                    <td>${prodName}</td>
+                    <td class="text-right font-weight-bold text-secondary">1</td>
+                    <td class="text-center"><span class="badge badge-light border">${product.unidade || 'un'}</span></td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-xs btn-primary btn-select-product text-white" data-code="${prodCode}">
+                            <i class="fas fa-file-import mr-1"></i> Importar Estrutura
+                        </button>
+                    </td>
+                </tr>
+            `;
+            tbody.append(trHtml);
+        });
+
+        // Clique no produto mockado
+        $('.btn-select-product').on('click', function() {
+            const code = $(this).data('code');
+            const product = selectedOrder.produtos.find(p => (p.produto ? p.produto.codigo : p.codigo) === code);
+            if (product) {
+                selectedProduct = product;
+                
+                // Atribui os dados mockados de árvore vinculados a este produto
+                if (product.tree) {
+                    parsedTreeData = {
+                        products: product.tree,
+                        headers: product.headers || { code: 'Código', name: 'Nome', unit: 'Unidade', qty: 'Quantidade', description: 'Descrição' },
+                        totalRows: countAll(product.tree)
+                    };
+                }
+
+                const prodName = product.produto ? product.produto.descricao : product.nome;
+                const prodCode = product.produto ? product.produto.codigo : code;
+
+                $('#upload-context-order').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${selectedOrder.codigo}</strong>`);
+                $('#upload-context-product').html(`<i class="fas fa-cube text-muted mr-1"></i> <strong>${prodCode}</strong> · ${prodName}`);
+
+                updateStep(2);
+            }
+        });
+    }
+
+    // --- PASSO 2: UPLOAD E PROCESSAMENTO DO ARQUIVO ---
+    function handleFile(file) {
+        if (!file) return;
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!['xlsx', 'xls', 'ods', 'csv'].includes(ext)) {
+            showUploadError('Formato inválido. Use arquivos nos formatos .xlsx, .xls, .ods ou .csv.');
+            return;
+        }
+
+        $('#upload-error-alert').hide();
+        $('#dropzone-text-default').hide();
+        $('#dropzone-text-loading').show();
+        
+        uploadedFileName = file.name;
+
+        // Leitura assíncrona do Excel via FileReader e SheetJS
+        parseExcelFile(file).then(result => {
+            parsedTreeData = result;
+            
+            const prodName = selectedProduct.produto ? selectedProduct.produto.descricao : (selectedProduct.nome || 'Item');
+            const prodCode = selectedProduct.produto ? selectedProduct.produto.codigo : (selectedProduct.codigo || '—');
+
+            // Prepara cabeçalho do Preview com pedido, cliente e produto base unificados
+            const clienteNome = selectedOrder.cliente?.nome || selectedOrder.cliente || '—';
+            $('#preview-order-product-info').html(`<i class="fas fa-clipboard-check text-success mr-2"></i>${selectedOrder.codigo} - ${clienteNome} &gt; ${prodCode} - ${prodName}`);
+
+            // Inicializa toggles de exibição como abertos por padrão
+            isAllExpanded = true;
+            isAllOpsExpanded = true;
+            updateToggleExpandButton();
+            updateToggleOpsButton();
+
+            renderTreeTable();
+            updateStep(3);
+        }).catch(err => {
+            showUploadError(err.message);
+        }).finally(() => {
+            $('#dropzone-text-default').show();
+            $('#dropzone-text-loading').hide();
+        });
+    }
+
+    function showUploadError(message) {
+        $('#upload-error-text').text(message);
+        $('#upload-error-alert').show();
+        $('#excel-file-input').val('');
+    }
+
+    // --- PARSE DE PLANILHA COM SHEETJS ---
+    function parseExcelFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    // --- ABA 1: PRODUTOS ---
+                    const sheet1 = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet1, { header: 1, defval: '' });
+
+                    const products = [];
+                    let headerRow = null;
+
+                    for (let i = 0; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.every(cell => cell === '')) continue;
+
+                        const firstCell = String(row[0] ?? '').trim();
+                        if (!firstCell) continue;
+
+                        // Identifica linha de cabeçalho
+                        if (i === 0 && !isValidCode(firstCell)) {
+                            headerRow = row;
+                            continue;
+                        }
+
+                        if (!isValidCode(firstCell)) continue;
+
+                        products.push({
+                            code: firstCell,
+                            level: getLevel(firstCell),
+                            name: String(row[1] ?? '').trim(),
+                            unit: String(row[2] ?? '').trim(),
+                            qty: String(row[3] ?? '').trim(),
+                            description: String(row[4] ?? '').trim(),
+                            codigo_sax: String(row[5] ?? '').trim(),
+                            peso: String(row[6] ?? '').trim(),
+                            tipo: String(row[7] ?? '').trim(),
+                            desc_comercial: String(row[8] ?? '').trim(),
+                            cod_barras: String(row[9] ?? '').trim(),
+                            identificacao_1: String(row[10] ?? '').trim(),
+                            grupo: String(row[11] ?? '').trim(),
+                            marca: String(row[12] ?? '').trim(),
+                            subgrupo: String(row[13] ?? '').trim(),
+                            categoria: String(row[14] ?? '').trim(),
+                            modelo: String(row[15] ?? '').trim(),
+                            etapas_adicionais: [
+                                String(row[16] ?? '').trim(),
+                                String(row[17] ?? '').trim(),
+                                String(row[18] ?? '').trim(),
+                                String(row[19] ?? '').trim(),
+                                String(row[20] ?? '').trim(),
+                                String(row[21] ?? '').trim(),
+                                String(row[22] ?? '').trim(),
+                                String(row[23] ?? '').trim(),
+                                String(row[24] ?? '').trim(),
+                                String(row[25] ?? '').trim(),
+                                String(row[26] ?? '').trim(),
+                                String(row[27] ?? '').trim()
+                            ].filter(etapa => etapa !== '')
+                        });
+                    }
+
+                    if (products.length === 0) {
+                        reject(new Error('Nenhum componente foi encontrado. Verifique se o formato e estrutura da planilha estão corretos.'));
+                        return;
+                    }
+
+                    // --- ABA 2: OPERACOES (ROTEIRO OPCIONAL) ---
+                    const opsMap = {};
+                    if (workbook.SheetNames.length > 1) {
+                        const sheet2 = workbook.Sheets[workbook.SheetNames[1]];
+                        const opRows = XLSX.utils.sheet_to_json(sheet2, { header: 1, defval: '' });
+
+                        for (let i = 0; i < opRows.length; i++) {
+                            const row = opRows[i];
+                            if (!row || row.every(c => c === '')) continue;
+
+                            const code = String(row[0] ?? '').trim();
+                            if (!code || !isValidCode(code)) continue;
+
+                            if (!opsMap[code]) opsMap[code] = [];
+                            opsMap[code].push({
+                                seq: String(row[1] ?? '').trim(),
+                                name: String(row[2] ?? '').trim(),
+                                time: String(row[3] ?? '').trim(),
+                                resource: String(row[4] ?? '').trim(),
+                            });
+                        }
+                    }
+
+                    const headers = headerRow
+                        ? {
+                            code: String(headerRow[0] ?? 'Código'),
+                            name: String(headerRow[1] ?? 'Nome'),
+                            unit: String(headerRow[2] ?? 'Unidade'),
+                            qty: String(headerRow[3] ?? 'Quantidade'),
+                            description: String(headerRow[4] ?? 'Descrição'),
+                          }
+                        : { code: 'Código', name: 'Nome', unit: 'Unidade', qty: 'Quantidade', description: 'Descrição' };
+
+                    resolve({
+                        products: buildTree(products, opsMap),
+                        headers,
+                        totalRows: products.length,
+                    });
+                } catch (err) {
+                    reject(new Error('Erro ao processar o arquivo: ' + err.message));
+                }
+            };
+
+            reader.onerror = () => reject(new Error('Falha na leitura física do arquivo.'));
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    // Valida código hierárquico (ex: 1, 1.1, 1.1.2)
+    function isValidCode(value) {
+        return /^\d+(\.\d+)*$/.test(value);
+    }
+
+    // Retorna o nível de profundidade hierárquica baseada nos separadores de ponto
+    function getLevel(code) {
+        return code.split('.').length - 1;
+    }
+
+    // Estrutura a lista plana como uma árvore
+    function buildTree(flatList, opsMap = {}) {
+        const roots = [];
+        const map = {};
+
+        for (const item of flatList) {
+            let itemOps = opsMap[item.code] ?? [];
+            if (itemOps.length === 0 && item.etapas_adicionais && item.etapas_adicionais.length > 0) {
+                itemOps = item.etapas_adicionais.map((etapa, idx) => ({
+                    seq: String((idx + 1) * 10),
+                    name: etapa,
+                    time: '',
+                    resource: ''
+                }));
+            }
+            const node = {
+                ...item,
+                operations: itemOps,
+                children: [],
+                expanded: true,
+                opsExpanded: true,
+            };
+            map[item.code] = node;
+
+            const parts = item.code.split('.');
+            if (parts.length === 1) {
+                roots.push(node);
+            } else {
+                const parentCode = parts.slice(0, -1).join('.');
+                const parent = map[parentCode];
+                if (parent) parent.children.push(node);
+                else roots.push(node); // Fallback caso o nível pai não exista na lista
+            }
+        }
+
+        return roots;
+    }
+
+    // Achata a árvore de forma linear para renderização nas linhas da tabela
+    function flattenTree(nodes, result = []) {
+        for (const node of nodes) {
+            result.push(node);
+            
+            // Adiciona as etapas de operações se visíveis
+            if (node.opsExpanded && node.operations.length > 0) {
+                for (const op of node.operations) {
+                    result.push({
+                        _rowType: 'operation',
+                        _productCode: node.code,
+                        _productLevel: node.level,
+                        ...op,
+                    });
+                }
+            }
+            
+            // Adiciona recursivamente as ramificações filhas se expandidas
+            if (node.expanded && node.children.length > 0) {
+                flattenTree(node.children, result);
+            }
+        }
+        return result;
+    }
+
+    // --- CONTAGEM E METRICAS ---
+    function countAll(nodes) {
+        let n = 0;
+        for (const node of nodes) {
+            n++;
+            n += countAll(node.children);
+        }
+        return n;
+    }
+
+    function countOperations(nodes) {
+        let n = 0;
+        function walk(list) {
+            for (const node of list) {
+                n += node.operations?.length ?? 0;
+                walk(node.children);
+            }
+        }
+        walk(nodes);
+        return n;
+    }
+
+    function maxLevel(nodes) {
+        let max = 0;
+        function walk(list) {
+            for (const n of list) {
+                if (n.level > max) max = n.level;
+                walk(n.children);
+            }
+        }
+        walk(nodes);
+        return max;
+    }
+
+    function getByLevelCounts(nodes) {
+        const counts = {};
+        function walk(list) {
+            for (const n of list) {
+                counts[n.level] = (counts[n.level] || 0) + 1;
+                walk(n.children);
+            }
+        }
+        walk(nodes);
+        return counts;
+    }
+
+    // --- RECURSAO PARA ALTERACAO DE ESTADOS DE EXPANDIDO/RECOLHIDO ---
+    function findAndToggleNode(nodes, code, property) {
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].code === code) {
+                nodes[i][property] = !nodes[i][property];
+                return true;
+            }
+            if (nodes[i].children.length > 0) {
+                if (findAndToggleNode(nodes[i].children, code, property)) return true;
+            }
+        }
+        return false;
+    }
+
+    function setAllExpanded(nodes, expanded) {
+        for (let i = 0; i < nodes.length; i++) {
+            nodes[i].expanded = expanded;
+            if (nodes[i].children.length > 0) {
+                setAllExpanded(nodes[i].children, expanded);
+            }
+        }
+    }
+
+    // Modifica a exibição do roteiro de operações
+    function setAllOpsExpanded(nodes, expanded) {
+        for (let i = 0; i < nodes.length; i++) {
+            nodes[i].opsExpanded = expanded;
+            if (nodes[i].children.length > 0) {
+                setAllOpsExpanded(nodes[i].children, expanded);
+            }
+        }
+    }
+
+    // --- PASSO 3: RENDERIZAR A TREETABLE COM OS DETALHES ---
+    function renderTreeTable() {
+        if (!parsedTreeData) return;
+
+        const headers = parsedTreeData.headers;
+        const tree = parsedTreeData.products;
+
+        // 1. Atualizar cabeçalhos da tabela
+        $('#th-code').text(headers.code || 'Código Hierárquico');
+        $('#th-name').text(headers.name || 'Descrição do Componente');
+        $('#th-unit').text(headers.unit || 'Unidade');
+        $('#th-qty').text(headers.qty || 'Quantidade');
+        $('#th-desc').text(headers.description || 'Observação / Nota');
+
+        // Exibe ou oculta colunas opcionais baseando-se no arquivo fornecido
+        if (!headers.unit) $('#th-unit').hide(); else $('#th-unit').show();
+        if (!headers.description) $('#th-desc').hide(); else $('#th-desc').show();
+
+        // 2. Atualizar contadores
+        const totalProducts = countAll(tree);
+        const totalOps = countOperations(tree);
+        const maxLvl = maxLevel(tree);
+        const rootCount = tree.length;
+
+        $('#stat-total-products').text(totalProducts);
+        $('#stat-total-operations').text(totalOps);
+        $('#stat-root-products').text(rootCount);
+        $('#stat-max-level').text(maxLvl + 1);
+
+        // 3. Atualizar legenda de níveis
+        const countsByLevel = getByLevelCounts(tree);
+        const legendContainer = $('#legend-badge-container');
+        legendContainer.empty();
+
+        Object.entries(countsByLevel).forEach(([level, count]) => {
+            const lvlNum = Number(level);
+            const badgeClass = lvlNum <= 5 ? `badge-code-${lvlNum}` : 'badge-code-other';
+            const badgeHtml = `
+                <div class="d-flex align-items-center">
+                    <span class="badge ${badgeClass} mr-2" style="font-size: 11px;">N${lvlNum + 1}</span>
+                    <span class="small text-dark">Nível ${lvlNum + 1} · <strong>${count}</strong> item${count > 1 ? 's' : ''}</span>
+                </div>
+            `;
+            legendContainer.append(badgeHtml);
+        });
+
+        if (totalOps > 0) {
+            const opLegendHtml = `
+                <div class="d-flex align-items-center mr-3">
+                    <span class="badge mr-2" style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 11px;">
+                        <i class="fas fa-cog"></i> OP
+                    </span>
+                    <span class="small text-muted">Etapa do roteiro de produção</span>
+                </div>
+            `;
+            legendContainer.append(opLegendHtml);
+        }
+
+        // 4. Achatar e renderizar
+        const visibleRows = flattenTree(tree);
+        const tbody = $('#tree-table-body');
+        tbody.empty();
+
+        const colsSpan = 2 + (headers.unit ? 1 : 0) + 1 + (headers.description ? 1 : 0);
+
+        const productRowsCount = visibleRows.filter(r => r._rowType !== 'operation').length;
+        const opRowsCount = visibleRows.filter(r => r._rowType === 'operation').length;
+        let summaryText = `${productRowsCount} componente${productRowsCount !== 1 ? 's' : ''} visível${productRowsCount !== 1 ? 's' : ''}`;
+        if (opRowsCount > 0) {
+            summaryText += ` · ${opRowsCount} etapa${opRowsCount !== 1 ? 's' : ''} de roteiro`;
+        }
+        $('#toolbar-summary-text').text(summaryText);
+
+        if (visibleRows.length === 0) {
+            tbody.html(`<tr><td colspan="${colsSpan}" class="text-center py-5 text-muted">A estrutura está vazia.</td></tr>`);
+            return;
+        }
+
+        visibleRows.forEach((row, idx) => {
+            if (row._rowType === 'operation') {
+                // Desenha linha de etapa de operação (roteiro de produção)
+                const indent = (row._productLevel + 1) * 20;
+                const timeHtml = row.time ? `<div class="op-meta"><i class="far fa-clock"></i> ${row.time}h</div>` : '';
+                const resourceHtml = row.resource ? `<div class="op-meta"><i class="fas fa-tools"></i> ${row.resource}</div>` : '';
+                
+                const trHtml = `
+                    <tr class="op-row">
+                        <td colspan="${colsSpan}">
+                            <div class="op-row-content" style="padding-left: ${indent + 12}px;">
+                                <div class="op-seq-badge"><i class="fas fa-cog"></i> OP ${row.seq}</div>
+                                <span class="op-name text-dark">${row.name || '<em class="text-muted">Sem descrição</em>'}</span>
+                                ${timeHtml}
+                                ${resourceHtml}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            } else {
+                // Desenha linha do componente/produto da árvore
+                const hasChildren = row.children && row.children.length > 0;
+                const hasOps = row.operations && row.operations.length > 0;
+                const indent = row.level * 20;
+                const isRoot = row.level === 0;
+
+                // Desenha guias pontilhadas estruturais baseadas no nível
+                let guidesHtml = '';
+                for (let l = 0; l < row.level; l++) {
+                    guidesHtml += `<span class="tree-guide-line"></span>`;
+                }
+
+                // Botão de recolher/expandir
+                let toggleBtnHtml = '';
+                if (hasChildren) {
+                    const iconClass = row.expanded ? 'fa-chevron-up' : 'fa-chevron-down';
+                    toggleBtnHtml = `
+                        <button type="button" class="toggle-tree-btn btn-toggle-node" data-code="${row.code}" title="${row.expanded ? 'Recolher' : 'Expandir'}">
+                            <i class="fas ${iconClass}" style="font-size: 10px;"></i>
+                        </button>
+                    `;
+                } else {
+                    toggleBtnHtml = `
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 22px; height: 22px; margin-right: 8px;">
+                            <div style="width: 6px; height: 6px; border-radius: 50%; background: #ccc; opacity: 0.6;"></div>
+                        </div>
+                    `;
+                }
+
+                // Badge indicadora de operações
+                let opsBadgeHtml = '';
+                if (hasOps) {
+                    const activeClass = row.opsExpanded ? 'active' : '';
+                    opsBadgeHtml = `
+                        <button type="button" class="ops-toggle-badge-btn btn-toggle-ops ml-2 ${activeClass}" data-code="${row.code}" title="Mostrar/Ocultar Roteiro">
+                            <i class="fas fa-cog"></i> ${row.operations.length}
+                        </button>
+                    `;
+                }
+
+                // Colunas de unidade e quantidade
+                const unitHtml = headers.unit ? `<td class="text-center"><span class="badge badge-light border px-2 py-1">${row.unit || ''}</span></td>` : '';
+                const qtyVal = !isRoot && row.qty ? `<span class="badge badge-pill badge-primary px-3 py-1 text-white">${row.qty} ${row.unit || ''}</span>` : (isRoot ? '<span class="text-muted">—</span>' : '');
+                const qtyHtml = `
+                    <td class="text-right font-weight-bold">
+                        ${qtyVal}
+                    </td>
+                `;
+
+                const descHtml = headers.description ? `<td class="text-muted small">${row.description || ''}</td>` : '';
+
+                const fontSize = isRoot ? '14.5px' : (row.level === 1 ? '13.5px' : '13px');
+                const fontWeight = isRoot ? 'bold' : (row.level === 1 ? '600' : 'normal');
+
+                const trHtml = `
+                    <tr class="product-row">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div style="display: inline-flex; align-items: center; flex-shrink: 0;">
+                                    ${guidesHtml}
+                                </div>
+                                ${toggleBtnHtml}
+                                <span class="badge badge-code badge-code-${Math.min(row.level, 5)} ml-1">${row.code}</span>
+                                ${opsBadgeHtml}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                                <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
+                                    ${row.name || '<em class="text-muted">Sem descrição</em>'}
+                                </span>
+                                ${row.codigo_sax ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>` : ''}
+                                ${row.peso ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Peso"><i class="fas fa-weight-hanging mr-1"></i>${row.peso} kg</span>` : ''}
+                                ${row.marca ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca}</span>` : ''}
+                                ${row.modelo ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Modelo"><i class="fas fa-info-circle mr-1"></i>Mod: ${row.modelo}</span>` : ''}
+                            </div>
+                        </td>
+                        ${unitHtml}
+                        ${qtyHtml}
+                        ${descHtml}
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            }
+        });
+
+        // Eventos dos botões da TreeTable
+        $('.btn-toggle-node').off('click').on('click', function() {
+            const code = $(this).data('code');
+            findAndToggleNode(tree, String(code), 'expanded');
+            renderTreeTable();
+        });
+
+        $('.btn-toggle-ops').off('click').on('click', function() {
+            const code = $(this).data('code');
+            findAndToggleNode(tree, String(code), 'opsExpanded');
+            renderTreeTable();
+        });
+    }
+
+    // --- GERACAO DA PLANILHA DE EXEMPLO COM SHEETJS ---
+    function downloadSampleFile() {
+        const products = [
+            ["Código","Nome","Unidade","Quantidade","Descrição","Codigo do SAX","Peso","Tipo","Descrição Comercial","Cod_Barras","Identificação 1","Grupo","Marca","Subgrupo","Categoria","Modelo","Etapa 1","Etapa 2","Etapa 3","Etapa 4","Etapa 5","Etapa 6","Etapa 7","Etapa 8","Etapa 9","Etapa 10","Etapa 11","Etapa 12"],
+            ["1.1","Perfis e Estruturas Metálicas","un","1","Estrutura de suporte principal","","150","","","","","","","","","","Corte e preparação","Soldagem estrutural","Pintura de proteção"],
+            ["1.1.1","Conjunto de Perfis IPE","un","1","Subconjunto de perfis IPE"],
+            ["1.1.1.1","Perfil IPE 200 Gerdau","un","4","Perfil I laminado 200mm","","80"],
+            ["1.1.1.2","Perfil IPE 150 Gerdau","un","2","Perfil I laminado 150mm","","50"],
+            ["1.1.1.3","Parafuso de Fixação M16","un","12","Parafuso classe 8.8","","0.1"],
+            ["1.1.2","Conjunto de Perfis HEA","un","1","Subconjunto de perfis HEA"],
+            ["1.1.2.1","Perfil HEA 160 Gerdau","un","2","Perfil H laminado 160mm","","40"],
+            ["1.1.2.2","Perfil HEA 120 Gerdau","un","1","Perfil H laminado 120mm","","30"],
+            ["1.1.3","Elementos de Contravento","un","1","Esforços de contraventamento lateral"],
+            ["1.1.3.1","Cantoneira de Aço 50x50x5","m","6","Cantoneira laminada","","15"],
+            ["1.1.3.2","Chapa de Ligação Metal","un","4","Chapa de ligação 1/4 pol","","5"],
+            ["1.2","Chapas e Revestimentos","un","1","Sistema de revestimento e fechamento","","90"],
+            ["1.2.1","Painel de Revestimento Frontal","un","1","Painéis de fechamento frontal"],
+            ["1.2.1.1","Chapa de Aço Carbono 1/4","m²","8","Chapa grossa ASTM A36","","20"],
+            ["1.2.1.2","Chapa de Aço Carbono 3/8","m²","4","Chapa grossa ASTM A36","","15"],
+            ["1.2.2","Painel de Revestimento Traseiro","un","1","Painéis de fechamento traseiro"],
+            ["1.2.2.1","Chapa de Aço Galvanizada","m²","6","Chapa galvanizada fina","","12"],
+            ["1.2.2.2","Rebite de Fixação Alumínio","un","50","Rebite pop","","0.01"],
+            ["1.3","Sistemas de Cobertura e Drenagem","un","1","Cobertura superior e calhas","","60"],
+            ["1.3.1","Conjunto de Telhas Trapezoidais","un","1","Subconjunto de telhas superiores"],
+            ["1.3.1.1","Telha Trapezoidal TR40","m²","200","Telha trapezoidal 0,5mm","","8"],
+            ["1.3.1.2","Parafuso Auto brocante","un","100","Parafuso auto brocante metal","","0.02"],
+            ["1.3.2","Sistema de Calhas Pluviais","un","1","Sistema de captação de água pluvial"],
+            ["1.3.2.1","Calha Meia Cana Galvanizada","m","10","Calha galvanizada 200mm","","3"],
+            ["1.3.2.2","Rufo Metálico Dobrado","m","8","Rufo galvanizado dobrado","","2"]
+        ];
+
+        const operations = [
+            ["Código do Produto","Sequência","Operação","Tempo (h)","Recurso / Máquina"],
+            ["1.1","10","Corte de perfis estruturais","2.0","Serra Fita CNC"],
+            ["1.1","20","Soldagem de conjuntos","4.0","Máquina de Solda MIG"],
+            ["1.1","30","Pintura de proteção epóxi","1.5","Cabine de Pintura"],
+            ["1.1.1","10","Medição e furação","1.0","Furadeira de Coluna"],
+            ["1.1.2","10","Corte de perfis HEA","1.5","Serra Fita"],
+            ["1.2","10","Corte de chapas no plasma","3.0","Mesa Plasma CNC"],
+            ["1.2","20","Dobra de painéis","2.0","Dobradeira Hidráulica"],
+            ["1.3","10","Perfilamento de telhas","2.5","Perfiladeira de Calha"],
+            ["1.3.2","10","Dobra e conformação de rufos","1.5","Viradeira Manual"]
+        ];
+
+        const wb = XLSX.utils.book_new();
+
+        const wsProd = XLSX.utils.aoa_to_sheet(products);
+        wsProd['!cols'] = [
+            { wch: 12 }, { wch: 32 }, { wch: 10 }, { wch: 12 }, { wch: 42 },
+            { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 30 }, { wch: 15 },
+            { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+            { wch: 15 },
+            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 },
+            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 },
+            { wch: 20 }, { wch: 20 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsProd, 'Produtos');
+
+        const wsOps = XLSX.utils.aoa_to_sheet(operations);
+        wsOps['!cols'] = [{ wch: 18 }, { wch: 12 }, { wch: 32 }, { wch: 12 }, { wch: 24 }];
+        XLSX.utils.book_append_sheet(wb, wsOps, 'Operações');
+
+        XLSX.writeFile(wb, 'Modelo de Planilha para Produção.xlsx');
+    }
+
+    // Inicialização
+    init();
+});

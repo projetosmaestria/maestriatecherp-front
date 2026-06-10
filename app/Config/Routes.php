@@ -179,6 +179,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('companies/view/(:num)', 'Companies::view/$1');
     });
 
+    $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
+        $routes->get('dashboard', 'Dashboard::index');
+        $routes->group('cadastros', function($routes) {
+            $routes->get('structure_importer', 'StructureImporter::index');
+        });
+    });
+
+
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
         $routes->post('request', 'API::request');

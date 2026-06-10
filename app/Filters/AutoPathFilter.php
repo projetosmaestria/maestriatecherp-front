@@ -20,32 +20,61 @@ class AutoPathFilter implements FilterInterface
             return;
         }
 
-        $baseUrl = config('App')->baseURL;
-        $subfolder = parse_url($baseUrl, PHP_URL_PATH);
+        // Detecta a subpasta dinamicamente a partir da execução do servidor
+        $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+        $detectedSubfolder = str_replace('\\', '/', dirname($scriptName));
         
-        if ($subfolder && $subfolder !== '/') {
-            $subfolder = rtrim($subfolder, '/') . '/';
-            
-            // Lista de pastas e rotas conhecidas do projeto
-            $folders = ['css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 'fullcalendar', 'modulos', 'auth', 'assets', 'uploads', 'general', 'admin', 'api', 'financial', 'purchase', 'products', 'costs_center', 'users'];
-            
-            // 1. Injeta BASE_URL no head para uso em scripts JS externos
-            $jsBase = "<script>var BASE_URL = '" . rtrim($baseUrl, '/') . "'; var SUBFOLDER = '" . rtrim($subfolder, '/') . "';</script>";
-            $body = str_ireplace('</head>', $jsBase . '</head>', $body);
-
-            // 2. Substitui caminhos que começam com / e uma das pastas ou rotas (ex: "/general/...")
-            // Captura se for seguido por barra, aspas ou ? (query string)
-            $pattern = '/(["\'])\/(' . implode('|', $folders) . ')([\/"\'\?])/i';
-            $body = preg_replace($pattern, '$1' . $subfolder . '$2$3', $body);
-            
-            // 4. Limpeza de caminhos relativos legados (../../ ou ../)
-            $body = preg_replace('/(["\'])\.\.\/\.\.\/(' . implode('|', $folders) . ')\//i', '$1' . $subfolder . '$2/', $body);
-            $body = preg_replace('/(["\'])\.\.\/(' . implode('|', $folders) . ')\//i', '$1' . $subfolder . '$2/', $body);
-
-            // 5. Limpeza de "public/" caso tenha sobrado
-            $body = str_replace($subfolder . 'public/', $subfolder, $body);
-            
-            $response->setBody($body);
+        // Remove /public se houver no final (comum no CodeIgniter)
+        if (preg_match('/(.*)\/public$/i', $detectedSubfolder, $matches)) {
+            $detectedSubfolder = $matches[1];
         }
+        
+        if ($detectedSubfolder === '/' || $detectedSubfolder === '\\' || $detectedSubfolder === '.') {
+            $detectedSubfolder = ''; // Está na raiz do domínio
+        }
+        
+        $subfolder = $detectedSubfolder; // Ex: /rjtubos ou vazio
+        
+        // Define o protocolo forçado: em produção, forçaremos HTTPS para evitar mixed content
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $protocol = 'https';
+        if ($host === 'localhost' || strpos($host, '127.0.0.1') !== false) {
+            $protocol = 'http';
+        }
+        
+        $correctBaseUrl = $protocol . "://" . $host . $subfolder;
+
+        // Injeta e corrige as variáveis JS de base
+        $jsBase = "<script>var BASE_URL = '" . $correctBaseUrl . "'; var SUBFOLDER = '" . $subfolder . "';</script>";
+        $body = str_ireplace('</head>', $jsBase . '</head>', $body);
+        
+        // Sobrescreve var base_url se ele foi gerado pelo template para garantir a versão HTTPS
+        $body = preg_replace('/var base_url = \'(.*?)\';/i', "var base_url = '" . $correctBaseUrl . "';", $body);
+
+        // Define a base com barra para a substituição de URLs no HTML
+        $subfolderComBarra = $subfolder !== '' ? $subfolder . '/' : '/';
+        
+        // Lista de pastas e rotas conhecidas do projeto
+        $folders = ['css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 'fullcalendar', 'modulos', 'auth', 'assets', 'uploads', 'general', 'admin', 'api', 'financial', 'purchase', 'products', 'costs_center', 'users'];
+        
+        // Substitui URLs absolutas ou relativas pelas URLs corretas com a subpasta
+        // Isso remove o HTTP/HTTPS gerado pelo CodeIgniter e transforma num caminho relativo do tipo "/rjtubos/plugins/..."
+        // O navegador automaticamente assume o protocolo seguro ao carregar os recursos.
+        $hostEscaped = preg_quote($host, '/');
+        $pattern = '/(["\'])(?:https?:\/\/' . $hostEscaped . '(?::\d+)?)?\/(' . implode('|', $folders) . ')([\/"\'\?])/i';
+        $body = preg_replace($pattern, '$1' . $subfolderComBarra . '$2$3', $body);
+        
+        // Limpeza de caminhos relativos legados (../../ ou ../)
+        $body = preg_replace('/(["\'])\.\.\/\.\.\/(' . implode('|', $folders) . ')\//i', '$1' . $subfolderComBarra . '$2/', $body);
+        $body = preg_replace('/(["\'])\.\.\/(' . implode('|', $folders) . ')\//i', '$1' . $subfolderComBarra . '$2/', $body);
+
+        // Limpeza de "public/" caso tenha sobrado
+        if ($subfolder !== '') {
+            $body = str_replace($subfolderComBarra . 'public/', $subfolderComBarra, $body);
+        } else {
+            $body = str_replace('/public/', '/', $body);
+        }
+        
+        $response->setBody($body);
     }
 }

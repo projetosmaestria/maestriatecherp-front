@@ -21,6 +21,10 @@ class Modulos extends BaseController
             elseif($id == 3) {
                 return redirect()->to('/financial/dashboard');
             }
+            //PPCP
+            elseif($id == 9) {
+                return redirect()->to('/ppcp/dashboard');
+            }
             //PARAMETROS
             elseif($id == 11) {
                 return redirect()->to('/param/companies');
