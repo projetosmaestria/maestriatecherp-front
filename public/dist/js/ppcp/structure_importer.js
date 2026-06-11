@@ -222,7 +222,8 @@ $(document).ready(function() {
                         codigo_sax: node.codigo_sax,
                         peso: node.peso,
                         marca: node.marca,
-                        modelo: node.modelo
+                        modelo: node.modelo,
+                        etapas_adicionais: node.etapas_adicionais || []
                     });
                     if (node.children && node.children.length > 0) {
                         flattenForPost(node.children);
@@ -233,7 +234,7 @@ $(document).ready(function() {
 
             Swal.fire({
                 title: 'Gravando Estrutura...',
-                html: 'Cadastrando produtos e vinculando engenharia de trás para frente...',
+                html: 'Cadastrando produtos, vinculando engenharia e gerando roteiros...',
                 allowOutsideClick: false,
                 didOpen: () => {
                     Swal.showLoading();
@@ -252,11 +253,12 @@ $(document).ready(function() {
                     $('#success-screen-text').text(`${total} componente${total !== 1 ? 's foram' : ' foi'} processado${total !== 1 ? 's' : ''} e cadastrado${total !== 1 ? 's' : ''} com sucesso no sistema.`);
                     updateStep(4);
                 } else {
+                    console.error("[IMPORTADOR FRONT] Erro retornado pela API:", response.message);
                     Swal.fire('Erro', response.message || 'Erro ao processar importação.', 'error');
                 }
             }).catch(err => {
                 Swal.close();
-                console.error(err);
+                console.error("[IMPORTADOR FRONT] Erro de comunicação com o servidor:", err);
                 Swal.fire('Erro', 'Ocorreu um erro de comunicação com o servidor.', 'error');
             });
         });
@@ -490,90 +492,20 @@ $(document).ready(function() {
         }).catch(err => {
             console.error("Erro ao carregar pedidos da API Node.js:", err);
             
-            // Fallback resiliente para dados de mock local (facilita testes locais da interface)
+            // Limpa o corpo da tabela e zera o controle de registros
             tbody.empty();
-            
-            let mockFiltered = window.MOCK_ORDERS || [];
-            
-            // Aplica filtros nos mocks
-            if (query.trim().length > 0) {
-                mockFiltered = mockFiltered.filter(o => 
-                    o.id.toLowerCase().includes(query.toLowerCase().trim()) || 
-                    o.cliente.toLowerCase().includes(query.toLowerCase().trim())
-                );
-            }
-            if (situacao) {
-                mockFiltered = mockFiltered.filter(o => {
-                    const statusInfo = getStatusExtenso(situacao, "1");
-                    return o.status.toLowerCase() === statusInfo.nome.toLowerCase();
-                });
-            }
+            totalRecords = 0;
 
-            totalRecords = mockFiltered.length;
-
-            if (mockFiltered.length === 0) {
-                tbody.html(`
-                    <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
-                            <i class="fas fa-exclamation-circle mb-2" style="font-size: 24px; opacity: 0.5;"></i>
-                            <div>Nenhum pedido encontrado.</div>
-                        </td>
-                    </tr>
-                `);
-                renderPagination();
-                return;
-            }
-
-            // Paginação nos dados mockados
-            const startIdx = (currentPage - 1) * pageSize;
-            const endIdx = startIdx + pageSize;
-            const paginatedMocks = mockFiltered.slice(startIdx, endIdx);
-
-            paginatedMocks.forEach(order => {
-                const trHtml = `
-                    <tr>
-                        <td class="font-weight-bold text-primary">${order.id}</td>
-                        <td>${order.cliente}</td>
-                        <td>Supervisor Geral (Mock)</td>
-                        <td class="text-center">${order.data}</td>
-                        <td class="text-center"><span class="badge bg-info px-2 py-1">${order.status}</span></td>
-                        <td class="text-center">
-                            <button type="button" class="btn btn-xs btn-primary btn-select-order-mock text-white" data-id="${order.id}">
-                                <i class="fas fa-chevron-right mr-1"></i> Selecionar
-                            </button>
-                        </td>
-                    </tr>
-                `;
-                tbody.append(trHtml);
-            });
-
-            // Evento de seleção dos dados de mock
-            $('.btn-select-order-mock').on('click', function() {
-                const id = $(this).data('id');
-                const order = window.MOCK_ORDERS.find(o => o.id === id);
-                if (order) {
-                    selectedOrder = {
-                        codigo: order.id,
-                        cliente: { nome: order.cliente },
-                        status: { nome: order.status },
-                        produtos: order.produtos.map(p => ({
-                            codigo: p.codigo,
-                            produto: { codigo: p.codigo, descricao: p.nome },
-                            unidade: p.unidade,
-                            quantidade: 1,
-                            tree: p.tree,
-                            headers: p.headers
-                        }))
-                    };
-                    
-                    $('#selected-order-badge-id').html(`<i class="fas fa-hashtag text-muted mr-1"></i> ${selectedOrder.codigo}`);
-                    $('#selected-order-client-name').text(selectedOrder.cliente.nome);
-                    $('#selected-order-status').text(order.status).removeClass().addClass('badge bg-info ml-auto px-3 py-2');
-
-                    renderProductsMock();
-                    updateStep(1);
-                }
-            });
+            // Renderiza mensagem indicando que nenhum pedido foi encontrado e o erro correspondente
+            tbody.html(`
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-danger">
+                        <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
+                        <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
+                        <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
+                    </td>
+                </tr>
+            `);
 
             renderPagination();
         });
@@ -764,59 +696,6 @@ $(document).ready(function() {
         });
     }
 
-    // --- PASSO 1.5: RENDERIZAR PRODUTOS (MOCK DE BACKUP) ---
-    function renderProductsMock() {
-        const tbody = $('#product-table-body');
-        tbody.empty();
-
-        if (!selectedOrder || !selectedOrder.produtos) return;
-
-        selectedOrder.produtos.forEach(product => {
-            const prodCode = product.produto ? product.produto.codigo : product.codigo;
-            const prodName = product.produto ? product.produto.descricao : product.nome;
-
-            const trHtml = `
-                <tr>
-                    <td class="font-weight-bold text-dark">${prodCode}</td>
-                    <td>${prodName}</td>
-                    <td class="text-right font-weight-bold text-secondary">1</td>
-                    <td class="text-center"><span class="badge badge-light border">${product.unidade || 'un'}</span></td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-xs btn-primary btn-select-product text-white" data-code="${prodCode}">
-                            <i class="fas fa-file-import mr-1"></i> Importar Estrutura
-                        </button>
-                    </td>
-                </tr>
-            `;
-            tbody.append(trHtml);
-        });
-
-        // Clique no produto mockado
-        $('.btn-select-product').on('click', function() {
-            const code = $(this).data('code');
-            const product = selectedOrder.produtos.find(p => (p.produto ? p.produto.codigo : p.codigo) === code);
-            if (product) {
-                selectedProduct = product;
-                
-                // Atribui os dados mockados de árvore vinculados a este produto
-                if (product.tree) {
-                    parsedTreeData = {
-                        products: product.tree,
-                        headers: product.headers || { code: 'Código', name: 'Nome', unit: 'Unidade', qty: 'Quantidade', description: 'Descrição' },
-                        totalRows: countAll(product.tree)
-                    };
-                }
-
-                const prodName = product.produto ? product.produto.descricao : product.nome;
-                const prodCode = product.produto ? product.produto.codigo : code;
-
-                $('#upload-context-order').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${selectedOrder.codigo}</strong>`);
-                $('#upload-context-product').html(`<i class="fas fa-cube text-muted mr-1"></i> <strong>${prodCode}</strong> · ${prodName}`);
-
-                updateStep(2);
-            }
-        });
-    }
 
     // --- PASSO 2: UPLOAD E PROCESSAMENTO DO ARQUIVO ---
     function handleFile(file) {
