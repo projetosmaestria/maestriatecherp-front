@@ -30,7 +30,7 @@ class App extends BaseConfig
         parent::__construct();
 
         // Define a URL base dinamicamente se nao estiver em modo CLI
-        if (($this->baseURL === 'http://localhost:8080/' || empty($this->baseURL)) && php_sapi_name() !== 'cli') {
+        if (php_sapi_name() !== 'cli') {
             $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' || 
                          (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https://' : 'http://';
             $host = $_SERVER['HTTP_HOST'] ?? 'localhost';

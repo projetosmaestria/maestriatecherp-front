@@ -37,7 +37,7 @@ class Auth extends BaseController
         ]);
 
         if (!$validation) {
-            return redirect()->to('/auth')->with('validation', $this->validator);
+            return redirect()->to(base_url('auth'))->with('validation', $this->validator);
         } else {
             try {
                 $client = $this->curl;
@@ -62,7 +62,7 @@ class Auth extends BaseController
 
                 if ($body->auth == false) {
                     session()->setFlashdata('error', $body->mensagem);
-                    return redirect()->to('/auth')->withInput();
+                    return redirect()->to(base_url('auth'))->withInput();
                 }
 
                 // Busca as permissões do usuário após autenticação bem-sucedida
@@ -89,7 +89,7 @@ class Auth extends BaseController
                 session()->set('token', $body->token);
                 session()->set('mobile', $this->request->getPost('mobile'));
 
-                return redirect()->to('/modulos');
+                return redirect()->to(base_url('modulos'));
 
             } catch (HTTPException $e) {
                 // Log do erro para depuração
@@ -101,19 +101,19 @@ class Auth extends BaseController
                     strpos($e->getMessage(), 'timed out') !== false) {
 
                     session()->setFlashdata('error', 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.');
-                    return redirect()->to('/auth')->withInput();
+                    return redirect()->to(base_url('auth'))->withInput();
                 }
 
                 // Para outros erros HTTP
                 session()->setFlashdata('error', 'Ocorreu um erro no sistema. Por favor, tente novamente ou entre em contato com o suporte.');
-                return redirect()->to('/auth')->withInput();
+                return redirect()->to(base_url('auth'))->withInput();
 
             } catch (\Exception $e) {
                 // Captura qualquer outra exceção
                 log_message('error', 'Erro inesperado no login: ' . $e->getMessage());
 
                 session()->setFlashdata('error', 'Ocorreu um erro inesperado. Por favor, entre em contato com o suporte técnico.');
-                return redirect()->to('/auth')->withInput();
+                return redirect()->to(base_url('auth'))->withInput();
             }
         }
     }
@@ -123,8 +123,8 @@ class Auth extends BaseController
         if (session()->has('logged_in')) {
             $array_items = ['logged_in', 'user_data'];
             session()->remove($array_items);
-            return redirect()->to('/auth?access=out')->with('error', 'Você foi deslogado.');
+            return redirect()->to(base_url('auth?access=out'))->with('error', 'Você foi deslogado.');
         }
-        return redirect()->to('/auth');
+        return redirect()->to(base_url('auth'));
     }
 }

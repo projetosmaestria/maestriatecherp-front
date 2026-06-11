@@ -12,7 +12,7 @@ class AuthFilter implements FilterInterface
     {
         //exit("<pre>".print_r(session()->get('user_data'),true)."</pre>");
         if(!session()->has('logged_in')) {
-            return redirect()->to('/auth');
+            return redirect()->to(base_url('auth'));
         }
     }
 
