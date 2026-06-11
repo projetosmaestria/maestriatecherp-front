@@ -25,6 +25,28 @@ class App extends BaseConfig
      */
     public $baseURL = 'http://localhost:8080/';
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Define a URL base dinamicamente se nao estiver em modo CLI
+        if (($this->baseURL === 'http://localhost:8080/' || empty($this->baseURL)) && php_sapi_name() !== 'cli') {
+            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' || 
+                         (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https://' : 'http://';
+            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+            $dir = str_replace('\\', '/', dirname($scriptName));
+            
+            // Remove o diretorio public da URL se presente
+            if (substr($dir, -7) === '/public') {
+                $dir = substr($dir, 0, -7);
+            }
+            
+            $dir = rtrim($dir, '/');
+            $this->baseURL = $protocol . $host . $dir . '/';
+        }
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Index File
