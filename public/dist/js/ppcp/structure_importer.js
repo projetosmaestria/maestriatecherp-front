@@ -244,6 +244,7 @@ $(document).ready(function() {
             });
 
             const payload = {
+                pedido_id: selectedOrder.codigo,
                 produto_pai_id: selectedProduct.produto ? selectedProduct.produto.codigo : selectedProduct.codigo,
                 itens: flatList
             };
@@ -254,13 +255,8 @@ $(document).ready(function() {
                     const total = countAll(parsedTreeData.products);
                     $('#success-screen-text').text(`${total} componente${total !== 1 ? 's foram' : ' foi'} processado${total !== 1 ? 's' : ''} e cadastrado${total !== 1 ? 's' : ''} com sucesso no sistema.`);
                     
-                    // Preenche a tabela de seleção de OPs. Se não houver itens com engenharia, vai direto para o sucesso (passo 5).
-                    const temOP = exibirOpcoesOP(response.mapaCodigos || {});
-                    if (temOP) {
-                        updateStep(4);
-                    } else {
-                        updateStep(5);
-                    }
+                    // Vai direto para o sucesso (passo 4)
+                    updateStep(4);
                 } else {
                     console.error("[IMPORTADOR FRONT] Erro retornado pela API:", response.message);
                     Swal.fire('Erro', response.message || 'Erro ao processar importação.', 'error');
@@ -272,89 +268,7 @@ $(document).ready(function() {
             });
         });
 
-        // Marcar/Desmarcar todos na tabela de OP
-        $('#chk-select-all-ops').on('change', function() {
-            const checked = $(this).is(':checked');
-            $('.chk-select-op').prop('checked', checked);
-        });
 
-        // Botões para gerar ordens de produção
-        $('.btn-generate-production-orders-action').on('click', function() {
-            const produtosSelecionados = [];
-            $('.chk-select-op:checked').each(function() {
-                const row = $(this).closest('tr');
-                const prodId = $(this).data('prodid');
-                const qty = parseFloat(row.find('.txt-op-qty').val()) || 1;
-                produtosSelecionados.push({
-                    produtoId: prodId,
-                    quantidade: qty
-                });
-            });
-
-            if (produtosSelecionados.length === 0) {
-                Swal.fire('Atenção', 'Selecione pelo menos um produto para gerar a ordem de produção.', 'warning');
-                return;
-            }
-
-            Swal.fire({
-                title: 'Gerar Ordens de Produção?',
-                text: `Isso gerará ${produtosSelecionados.length} ordens de produção principais no sistema, além de OPs recursivas para os subprodutos que possuírem engenharia cadastrada.`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#28a745',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sim, Gerar OPs',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Gerando Ordens de Produção...',
-                        html: 'Criando ordens de produção, roteiros e vinculando ao pedido de venda...',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
-
-                    const opPayload = {
-                        pedidoId: selectedOrder ? selectedOrder.codigo : null,
-                        produtos: produtosSelecionados
-                    };
-
-                    callApiPost('/prod_engenharia/gerar_op', opPayload).then(response => {
-                        Swal.close();
-                        if (response && response.success) {
-                            let listHtml = '<ul class="text-left font-weight-bold" style="max-height: 200px; overflow-y: auto;">';
-                            response.data.forEach(op => {
-                                listHtml += `<li>OP ${op.codProducao}: ${op.descricao} (${parseFloat(op.quantidade)} itens)</li>`;
-                            });
-                            listHtml += '</ul>';
-
-                            Swal.fire({
-                                title: 'Sucesso!',
-                                html: `Ordens de produção criadas com sucesso!<br><br>${listHtml}`,
-                                icon: 'success'
-                            }).then(() => {
-                                // Avança para o Passo 5 (Sucesso)
-                                updateStep(5);
-                            });
-                        } else {
-                            console.error("[IMPORTADOR FRONT] Erro retornado pela API de OPs:", response.message);
-                            Swal.fire('Erro', response.message || 'Erro ao gerar ordens de produção.', 'error');
-                        }
-                    }).catch(err => {
-                        Swal.close();
-                        console.error("[IMPORTADOR FRONT] Erro de comunicação ao gerar OPs:", err);
-                        Swal.fire('Erro', 'Ocorreu um erro de comunicação com o servidor.', 'error');
-                    });
-                }
-            });
-        });
-
-        // Botão para pular a etapa de OP e ir direto para o sucesso
-        $('#btn-skip-op').on('click', function() {
-            updateStep(5);
-        });
 
         // Reiniciar fluxo do importador
         $('#btn-reset-flow').on('click', function() {
@@ -372,10 +286,8 @@ $(document).ready(function() {
         const step0 = $('#step-0-indicator');
         const step1 = $('#step-1-indicator');
         const step2 = $('#step-2-indicator');
-        const step3 = $('#step-3-indicator');
         const line1 = $('#step-connector-1');
         const line2 = $('#step-connector-2');
-        const line3 = $('#step-connector-3');
 
         // Reseta estados do stepper
         $('.step-circle').removeClass('active completed').html('');
@@ -386,7 +298,6 @@ $(document).ready(function() {
         step0.find('.step-circle').text('1');
         step1.find('.step-circle').text('2');
         step2.find('.step-circle').text('3');
-        step3.find('.step-circle').text('4');
 
         if (step === 0) {
             $('#panel-select-order').show();
@@ -423,41 +334,19 @@ $(document).ready(function() {
             step2.find('.step-circle').addClass('active');
             step2.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
         } else if (step === 4) {
-            $('#panel-generate-op').show();
-            
-            // Passos 1, 2 e 3 completos
-            step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
-            step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
-            line1.addClass('active');
-
-            step1.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
-            step1.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
-            line2.addClass('active');
-
-            step2.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
-            step2.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
-            line3.addClass('active');
-
-            // Passo 4 ativo
-            step3.find('.step-circle').addClass('active');
-            step3.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
-        } else if (step === 5) {
             $('#panel-success').show();
             
             // Todos completos
             step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
             step1.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
             step2.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
-            step3.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
             
             step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
             step1.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
             step2.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
-            step3.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
             
             line1.addClass('active');
             line2.addClass('active');
-            line3.addClass('active');
         }
     }
 
@@ -1455,69 +1344,7 @@ $(document).ready(function() {
         XLSX.writeFile(wb, 'TESTE_PRODUTO.xlsx');
     }
 
-    // Filtra e exibe os produtos com engenharia cadastrada para geração de OP
-    function exibirOpcoesOP(mapaCodigos) {
-        const tbody = $('#op-products-body');
-        tbody.empty();
 
-        const elegiveis = [];
-        
-        function extrairElegiveis(nodes) {
-            for (const node of nodes) {
-                // Se possui filhos, significa que tem engenharia cadastrada
-                if (node.children && node.children.length > 0) {
-                    const prodId = mapaCodigos[node.code];
-                    if (prodId) {
-                        let codExibir = node.codigo_sax || node.codigo || node.code;
-                        // Exibe o código de registro do produto principal do pedido em vez do código hierárquico 1
-                        if (node.code === "1" && selectedProduct) {
-                            codExibir = selectedProduct.produto ? selectedProduct.produto.codigo : (selectedProduct.produto_id || selectedProduct.codigo);
-                        }
-                        elegiveis.push({
-                            code: node.code,
-                            codigo_sax: codExibir,
-                            name: node.name,
-                            qty: node.qty || 1,
-                            unit: node.unit || 'UN',
-                            prodId: prodId
-                        });
-                    }
-                }
-                if (node.children && node.children.length > 0) {
-                    extrairElegiveis(node.children);
-                }
-            }
-        }
-
-        extrairElegiveis(parsedTreeData.products);
-
-        if (elegiveis.length === 0) {
-            return false;
-        }
-
-        // Ordena os elegíveis para exibir na ordem hierárquica original
-        elegiveis.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }));
-
-        elegiveis.forEach(item => {
-            const trHtml = `
-                <tr>
-                    <td class="text-center">
-                        <input type="checkbox" class="chk-select-op" data-prodid="${item.prodId}" checked>
-                    </td>
-                    <td class="font-weight-bold text-primary">${item.codigo_sax}</td>
-                    <td>${item.name}</td>
-                    <td class="text-right font-weight-bold text-muted">${item.qty} ${item.unit}</td>
-                    <td class="text-center">
-                        <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" style="width: 100px;" value="${item.qty}" min="0.0001" step="any">
-                    </td>
-                </tr>
-            `;
-            tbody.append(trHtml);
-        });
-
-        $('#chk-select-all-ops').prop('checked', true);
-        return true;
-    }
 
     // Inicialização
     init();

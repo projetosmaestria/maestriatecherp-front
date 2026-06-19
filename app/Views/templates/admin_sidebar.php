@@ -546,6 +546,7 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Ppcp\StructureImporter",
+				"\App\Controllers\Ppcp\OpGenerator",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -561,6 +562,12 @@
 						<a href="<?= base_url('ppcp/cadastros/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
 							<i class="fas fa-file-import nav-icon"></i>
 							<p>Importador de Estruturas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('ppcp/cadastros/op_generator') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OpGenerator") ? 'active' : '' ?>">
+							<i class="fas fa-industry nav-icon"></i>
+							<p>Gerador de OPs</p>
 						</a>
 					</li>
 				</ul>
