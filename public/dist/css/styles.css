@@ -445,3 +445,19 @@ td:has(span#produtos_total) {
 @media (min-width: 768px) {
   .mobile-cards { display: none !important; }
 }
+
+/* Remove a rolagem horizontal do menu lateral e garante que ele se estenda até o chão, sobrepondo o rodapé */
+.main-sidebar, .sidebar {
+  overflow-x: hidden !important;
+}
+.main-sidebar {
+  position: fixed !important;
+  height: 100vh !important;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1040 !important;
+}
+.main-footer {
+  z-index: 1010 !important;
+}

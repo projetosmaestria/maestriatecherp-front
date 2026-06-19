@@ -223,6 +223,8 @@ $(document).ready(function() {
                         peso: node.peso,
                         marca: node.marca,
                         modelo: node.modelo,
+                        codigo: node.codigo,
+                        material: node.material,
                         etapas_adicionais: node.etapas_adicionais || []
                     });
                     if (node.children && node.children.length > 0) {
@@ -251,7 +253,14 @@ $(document).ready(function() {
                 if (response && response.success) {
                     const total = countAll(parsedTreeData.products);
                     $('#success-screen-text').text(`${total} componente${total !== 1 ? 's foram' : ' foi'} processado${total !== 1 ? 's' : ''} e cadastrado${total !== 1 ? 's' : ''} com sucesso no sistema.`);
-                    updateStep(4);
+                    
+                    // Preenche a tabela de seleção de OPs. Se não houver itens com engenharia, vai direto para o sucesso (passo 5).
+                    const temOP = exibirOpcoesOP(response.mapaCodigos || {});
+                    if (temOP) {
+                        updateStep(4);
+                    } else {
+                        updateStep(5);
+                    }
                 } else {
                     console.error("[IMPORTADOR FRONT] Erro retornado pela API:", response.message);
                     Swal.fire('Erro', response.message || 'Erro ao processar importação.', 'error');
@@ -263,13 +272,96 @@ $(document).ready(function() {
             });
         });
 
+        // Marcar/Desmarcar todos na tabela de OP
+        $('#chk-select-all-ops').on('change', function() {
+            const checked = $(this).is(':checked');
+            $('.chk-select-op').prop('checked', checked);
+        });
+
+        // Botões para gerar ordens de produção
+        $('.btn-generate-production-orders-action').on('click', function() {
+            const produtosSelecionados = [];
+            $('.chk-select-op:checked').each(function() {
+                const row = $(this).closest('tr');
+                const prodId = $(this).data('prodid');
+                const qty = parseFloat(row.find('.txt-op-qty').val()) || 1;
+                produtosSelecionados.push({
+                    produtoId: prodId,
+                    quantidade: qty
+                });
+            });
+
+            if (produtosSelecionados.length === 0) {
+                Swal.fire('Atenção', 'Selecione pelo menos um produto para gerar a ordem de produção.', 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Gerar Ordens de Produção?',
+                text: `Isso gerará ${produtosSelecionados.length} ordens de produção principais no sistema, além de OPs recursivas para os subprodutos que possuírem engenharia cadastrada.`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sim, Gerar OPs',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Gerando Ordens de Produção...',
+                        html: 'Criando ordens de produção, roteiros e vinculando ao pedido de venda...',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    const opPayload = {
+                        pedidoId: selectedOrder ? selectedOrder.codigo : null,
+                        produtos: produtosSelecionados
+                    };
+
+                    callApiPost('/prod_engenharia/gerar_op', opPayload).then(response => {
+                        Swal.close();
+                        if (response && response.success) {
+                            let listHtml = '<ul class="text-left font-weight-bold" style="max-height: 200px; overflow-y: auto;">';
+                            response.data.forEach(op => {
+                                listHtml += `<li>OP ${op.codProducao}: ${op.descricao} (${parseFloat(op.quantidade)} itens)</li>`;
+                            });
+                            listHtml += '</ul>';
+
+                            Swal.fire({
+                                title: 'Sucesso!',
+                                html: `Ordens de produção criadas com sucesso!<br><br>${listHtml}`,
+                                icon: 'success'
+                            }).then(() => {
+                                // Avança para o Passo 5 (Sucesso)
+                                updateStep(5);
+                            });
+                        } else {
+                            console.error("[IMPORTADOR FRONT] Erro retornado pela API de OPs:", response.message);
+                            Swal.fire('Erro', response.message || 'Erro ao gerar ordens de produção.', 'error');
+                        }
+                    }).catch(err => {
+                        Swal.close();
+                        console.error("[IMPORTADOR FRONT] Erro de comunicação ao gerar OPs:", err);
+                        Swal.fire('Erro', 'Ocorreu um erro de comunicação com o servidor.', 'error');
+                    });
+                }
+            });
+        });
+
+        // Botão para pular a etapa de OP e ir direto para o sucesso
+        $('#btn-skip-op').on('click', function() {
+            updateStep(5);
+        });
+
         // Reiniciar fluxo do importador
         $('#btn-reset-flow').on('click', function() {
             resetFlow();
         });
     }
 
-    // --- CONTROLE DE FLUXO E PASSOS (STEPPER MODERNO) ---
     function updateStep(step) {
         currentStep = step;
         
@@ -280,8 +372,10 @@ $(document).ready(function() {
         const step0 = $('#step-0-indicator');
         const step1 = $('#step-1-indicator');
         const step2 = $('#step-2-indicator');
+        const step3 = $('#step-3-indicator');
         const line1 = $('#step-connector-1');
         const line2 = $('#step-connector-2');
+        const line3 = $('#step-connector-3');
 
         // Reseta estados do stepper
         $('.step-circle').removeClass('active completed').html('');
@@ -292,6 +386,7 @@ $(document).ready(function() {
         step0.find('.step-circle').text('1');
         step1.find('.step-circle').text('2');
         step2.find('.step-circle').text('3');
+        step3.find('.step-circle').text('4');
 
         if (step === 0) {
             $('#panel-select-order').show();
@@ -328,17 +423,41 @@ $(document).ready(function() {
             step2.find('.step-circle').addClass('active');
             step2.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
         } else if (step === 4) {
+            $('#panel-generate-op').show();
+            
+            // Passos 1, 2 e 3 completos
+            step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line1.addClass('active');
+
+            step1.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step1.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line2.addClass('active');
+
+            step2.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step2.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            line3.addClass('active');
+
+            // Passo 4 ativo
+            step3.find('.step-circle').addClass('active');
+            step3.find('.step-title').addClass('font-weight-bold text-primary').removeClass('text-muted');
+        } else if (step === 5) {
             $('#panel-success').show();
             
             // Todos completos
             step0.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
             step1.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
             step2.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            step3.find('.step-circle').addClass('completed').html('<i class="fas fa-check"></i>');
+            
             step0.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
             step1.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
             step2.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            step3.find('.step-title').addClass('font-weight-bold text-success').removeClass('text-muted');
+            
             line1.addClass('active');
             line2.addClass('active');
+            line3.addClass('active');
         }
     }
 
@@ -763,6 +882,16 @@ $(document).ready(function() {
                     const products = [];
                     let headerRow = null;
 
+                    // Mapeamento dinâmico dos índices de colunas
+                    let idxPos = -1;
+                    let idxQtd = -1;
+                    let idxBlanque = -1;
+                    let idxMaterial = -1;
+                    let idxDescricao = -1;
+                    let idxCodigo = -1;
+                    let idxPeso = -1;
+                    let idxEtapas = []; // [{ name, idx }]
+
                     for (let i = 0; i < rows.length; i++) {
                         const row = rows[i];
                         if (!row || row.every(cell => cell === '')) continue;
@@ -773,43 +902,95 @@ $(document).ready(function() {
                         // Identifica linha de cabeçalho
                         if (i === 0 && !isValidCode(firstCell)) {
                             headerRow = row;
+                            row.forEach((cell, idx) => {
+                                const cellStr = String(cell || '').trim().toUpperCase();
+                                if (cellStr === 'POS.') idxPos = idx;
+                                else if (cellStr === 'QTD.' || cellStr === 'QUANTIDADE') idxQtd = idx;
+                                else if (cellStr === 'BLANQUE') idxBlanque = idx;
+                                else if (cellStr === 'MATERIAL') idxMaterial = idx;
+                                else if (cellStr === 'DESCRICAO' || cellStr === 'DESCRIÇÃO') idxDescricao = idx;
+                                else if (cellStr === 'CODIGO' || cellStr === 'CÓDIGO') idxCodigo = idx;
+                                else if (cellStr.startsWith('PESO')) idxPeso = idx;
+                                else if (cellStr.startsWith('ETAPA')) {
+                                    idxEtapas.push({ name: String(cell || '').trim(), idx });
+                                }
+                            });
                             continue;
                         }
 
                         if (!isValidCode(firstCell)) continue;
 
+                        // Se não mapeou, assume fallbacks padrão baseados no layout novo
+                        const currentIdxPos = idxPos !== -1 ? idxPos : 0;
+                        const currentIdxQtd = idxQtd !== -1 ? idxQtd : 1;
+                        const currentIdxBlanque = idxBlanque !== -1 ? idxBlanque : 2;
+                        const currentIdxMaterial = idxMaterial !== -1 ? idxMaterial : 6;
+                        const currentIdxDescricao = idxDescricao !== -1 ? idxDescricao : 7;
+                        const currentIdxCodigo = idxCodigo !== -1 ? idxCodigo : 8;
+                        const currentIdxPeso = idxPeso !== -1 ? idxPeso : 21;
+
+                        const codeVal = String(row[currentIdxPos] ?? '').trim();
+                        const qtyVal = String(row[currentIdxQtd] ?? '').trim();
+                        const blanqueVal = String(row[currentIdxBlanque] ?? '').trim();
+                        const materialVal = String(row[currentIdxMaterial] ?? '').trim();
+                        const descVal = String(row[currentIdxDescricao] ?? '').trim();
+                        const codVal = String(row[currentIdxCodigo] ?? '').trim();
+                        const pesoVal = String(row[currentIdxPeso] ?? '').trim();
+
+                        // Condição de unidade: MATERIAL não nulo e BLANQUE nulo -> MM. Senão -> UN.
+                        let unitVal = 'UN';
+                        if (materialVal !== '' && blanqueVal === '') {
+                            unitVal = 'MM';
+                        } else {
+                            unitVal = 'UN';
+                        }
+
+                        // Extrai etapas de produção informadas nas colunas correspondentes
+                        const etapas = [];
+                        if (idxEtapas.length > 0) {
+                            idxEtapas.forEach(itemEtapa => {
+                                const valEtapa = String(row[itemEtapa.idx] ?? '').trim();
+                                if (valEtapa !== '') {
+                                    etapas.push(valEtapa);
+                                }
+                            });
+                        } else {
+                            // Fallback caso não mapeado dinamicamente
+                            for (let colIdx = 9; colIdx <= 20; colIdx++) {
+                                const valEtapa = String(row[colIdx] ?? '').trim();
+                                if (valEtapa !== '') {
+                                    etapas.push(valEtapa);
+                                }
+                            }
+                        }
+
+                        // Extrai o código do Sax e descrição a partir da coluna material usando regex
+                        let codigoSax = '';
+                        let descFallback = '';
+                        if (materialVal !== '') {
+                            const matchMat = materialVal.match(/^([0-9a-zA-Z]+)\s*-\s*(.*)$/);
+                            if (matchMat) {
+                                codigoSax = matchMat[1].trim();
+                                descFallback = matchMat[2].trim();
+                            } else {
+                                codigoSax = '';
+                                descFallback = materialVal;
+                            }
+                        }
+
                         products.push({
-                            code: firstCell,
-                            level: getLevel(firstCell),
-                            name: String(row[1] ?? '').trim(),
-                            unit: String(row[2] ?? '').trim(),
-                            qty: String(row[3] ?? '').trim(),
-                            description: String(row[4] ?? '').trim(),
-                            codigo_sax: String(row[5] ?? '').trim(),
-                            peso: String(row[6] ?? '').trim(),
-                            tipo: String(row[7] ?? '').trim(),
-                            desc_comercial: String(row[8] ?? '').trim(),
-                            cod_barras: String(row[9] ?? '').trim(),
-                            identificacao_1: String(row[10] ?? '').trim(),
-                            grupo: String(row[11] ?? '').trim(),
-                            marca: String(row[12] ?? '').trim(),
-                            subgrupo: String(row[13] ?? '').trim(),
-                            categoria: String(row[14] ?? '').trim(),
-                            modelo: String(row[15] ?? '').trim(),
-                            etapas_adicionais: [
-                                String(row[16] ?? '').trim(),
-                                String(row[17] ?? '').trim(),
-                                String(row[18] ?? '').trim(),
-                                String(row[19] ?? '').trim(),
-                                String(row[20] ?? '').trim(),
-                                String(row[21] ?? '').trim(),
-                                String(row[22] ?? '').trim(),
-                                String(row[23] ?? '').trim(),
-                                String(row[24] ?? '').trim(),
-                                String(row[25] ?? '').trim(),
-                                String(row[26] ?? '').trim(),
-                                String(row[27] ?? '').trim()
-                            ].filter(etapa => etapa !== '')
+                            code: codeVal,
+                            level: getLevel(codeVal),
+                            name: descVal !== '' ? descVal : (descFallback !== '' ? descFallback : 'Componente'),
+                            unit: unitVal,
+                            qty: qtyVal,
+                            description: materialVal,
+                            codigo_sax: codigoSax,
+                            peso: pesoVal,
+                            codigo: codVal,
+                            material: materialVal,
+                            blanque: blanqueVal,
+                            etapas_adicionais: etapas
                         });
                     }
 
@@ -841,15 +1022,13 @@ $(document).ready(function() {
                         }
                     }
 
-                    const headers = headerRow
-                        ? {
-                            code: String(headerRow[0] ?? 'Código'),
-                            name: String(headerRow[1] ?? 'Nome'),
-                            unit: String(headerRow[2] ?? 'Unidade'),
-                            qty: String(headerRow[3] ?? 'Quantidade'),
-                            description: String(headerRow[4] ?? 'Descrição'),
-                          }
-                        : { code: 'Código', name: 'Nome', unit: 'Unidade', qty: 'Quantidade', description: 'Descrição' };
+                    const headers = {
+                        code: 'POS.',
+                        name: 'Descrição',
+                        unit: 'Unidade',
+                        qty: 'Quantidade',
+                        description: 'Material'
+                    };
 
                     resolve({
                         products: buildTree(products, opsMap),
@@ -1219,67 +1398,125 @@ $(document).ready(function() {
 
     // --- GERACAO DA PLANILHA DE EXEMPLO COM SHEETJS ---
     function downloadSampleFile() {
+        const headers = [
+            "POS.",
+            "QTD.",
+            "BLANQUE",
+            "PERIMETRO DE CORTE-EXTERNO",
+            "PERIMETRO DE CORTE-INTERNO",
+            "PERIMETRO DE CORTE-TOTAL",
+            "MATERIAL",
+            "DESCRICAO",
+            "CODIGO",
+            "ETAPA 1",
+            "ETAPA 2",
+            "ETAPA 3",
+            "ETAPA 4",
+            "ETAPA 5",
+            "ETAPA 6",
+            "ETAPA 7",
+            "ETAPA 8",
+            "ETAPA 9",
+            "ETAPA 10",
+            "ETAPA 11",
+            "ETAPA 12",
+            "PESO"
+        ];
+
         const products = [
-            ["Código","Nome","Unidade","Quantidade","Descrição","Codigo do SAX","Peso","Tipo","Descrição Comercial","Cod_Barras","Identificação 1","Grupo","Marca","Subgrupo","Categoria","Modelo","Etapa 1","Etapa 2","Etapa 3","Etapa 4","Etapa 5","Etapa 6","Etapa 7","Etapa 8","Etapa 9","Etapa 10","Etapa 11","Etapa 12"],
-            ["1.1","Perfis e Estruturas Metálicas","un","1","Estrutura de suporte principal","","150","","","","","","","","","","Corte e preparação","Soldagem estrutural","Pintura de proteção"],
-            ["1.1.1","Conjunto de Perfis IPE","un","1","Subconjunto de perfis IPE"],
-            ["1.1.1.1","Perfil IPE 200 Gerdau","un","4","Perfil I laminado 200mm","","80"],
-            ["1.1.1.2","Perfil IPE 150 Gerdau","un","2","Perfil I laminado 150mm","","50"],
-            ["1.1.1.3","Parafuso de Fixação M16","un","12","Parafuso classe 8.8","","0.1"],
-            ["1.1.2","Conjunto de Perfis HEA","un","1","Subconjunto de perfis HEA"],
-            ["1.1.2.1","Perfil HEA 160 Gerdau","un","2","Perfil H laminado 160mm","","40"],
-            ["1.1.2.2","Perfil HEA 120 Gerdau","un","1","Perfil H laminado 120mm","","30"],
-            ["1.1.3","Elementos de Contravento","un","1","Esforços de contraventamento lateral"],
-            ["1.1.3.1","Cantoneira de Aço 50x50x5","m","6","Cantoneira laminada","","15"],
-            ["1.1.3.2","Chapa de Ligação Metal","un","4","Chapa de ligação 1/4 pol","","5"],
-            ["1.2","Chapas e Revestimentos","un","1","Sistema de revestimento e fechamento","","90"],
-            ["1.2.1","Painel de Revestimento Frontal","un","1","Painéis de fechamento frontal"],
-            ["1.2.1.1","Chapa de Aço Carbono 1/4","m²","8","Chapa grossa ASTM A36","","20"],
-            ["1.2.1.2","Chapa de Aço Carbono 3/8","m²","4","Chapa grossa ASTM A36","","15"],
-            ["1.2.2","Painel de Revestimento Traseiro","un","1","Painéis de fechamento traseiro"],
-            ["1.2.2.1","Chapa de Aço Galvanizada","m²","6","Chapa galvanizada fina","","12"],
-            ["1.2.2.2","Rebite de Fixação Alumínio","un","50","Rebite pop","","0.01"],
-            ["1.3","Sistemas de Cobertura e Drenagem","un","1","Cobertura superior e calhas","","60"],
-            ["1.3.1","Conjunto de Telhas Trapezoidais","un","1","Subconjunto de telhas superiores"],
-            ["1.3.1.1","Telha Trapezoidal TR40","m²","200","Telha trapezoidal 0,5mm","","8"],
-            ["1.3.1.2","Parafuso Auto brocante","un","100","Parafuso auto brocante metal","","0.02"],
-            ["1.3.2","Sistema de Calhas Pluviais","un","1","Sistema de captação de água pluvial"],
-            ["1.3.2.1","Calha Meia Cana Galvanizada","m","10","Calha galvanizada 200mm","","3"],
-            ["1.3.2.2","Rufo Metálico Dobrado","m","8","Rufo galvanizado dobrado","","2"]
+            headers,
+            ["1", 1, "", "", "", "", "", "MTG TOTEM 12000MM", "017.001.0004.000", "MONTAGEM FINAL", "", "", "", "", "", "", "", "", "", "", "", 1727.94],
+            ["1.1", 1, "", "", "", "", "", "MTG ESTRUTURA PESADA", "017.001.0004.002", "SOLDA", "", "", "", "", "", "", "", "", "", "", "", 1167.85],
+            ["1.1.1", 2, "", "", "", "", "", "CH BASE", "017.001.0004.301", "CORTE", "", "", "", "", "", "", "", "", "", "", "", 68.26],
+            ["1.1.1.1", 1, 340179.84, 2361.41, 2661.16, 5022.57, "000001 - CH ACO CARB #1\" (25,4MM)", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+            ["1.1.2", 2, "", "", "", "", "", "CH COL 1", "017.001.0004.302", "CORTE", "DOBRA", "", "", "", "", "", "", "", "", "", "", 77.67],
+            ["1.1.2.1", 1, 1549881.95, 7055.2, 109.96, 7165.16, "000761 - CH ACO 3000X1200 #6,30MM (1/4)", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+            ["1.1.3", 2, "", "", "", "", "", "CH1 COL2", "017.001.0004.303", "CORTE", "DOBRA", "", "", "", "", "", "", "", "", "", "", 77.61],
+            ["1.1.3.1", 1, 1548672.07, 7055.2, 282.46, 7337.66, "000761 - CH ACO 3000X1200 #6,30MM (1/4)", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
         ];
 
-        const operations = [
-            ["Código do Produto","Sequência","Operação","Tempo (h)","Recurso / Máquina"],
-            ["1.1","10","Corte de perfis estruturais","2.0","Serra Fita CNC"],
-            ["1.1","20","Soldagem de conjuntos","4.0","Máquina de Solda MIG"],
-            ["1.1","30","Pintura de proteção epóxi","1.5","Cabine de Pintura"],
-            ["1.1.1","10","Medição e furação","1.0","Furadeira de Coluna"],
-            ["1.1.2","10","Corte de perfis HEA","1.5","Serra Fita"],
-            ["1.2","10","Corte de chapas no plasma","3.0","Mesa Plasma CNC"],
-            ["1.2","20","Dobra de painéis","2.0","Dobradeira Hidráulica"],
-            ["1.3","10","Perfilamento de telhas","2.5","Perfiladeira de Calha"],
-            ["1.3.2","10","Dobra e conformação de rufos","1.5","Viradeira Manual"]
-        ];
-
-        const wb = XLSX.utils.book_new();
+        const wb = XLSX.book_new();
 
         const wsProd = XLSX.utils.aoa_to_sheet(products);
         wsProd['!cols'] = [
-            { wch: 12 }, { wch: 32 }, { wch: 10 }, { wch: 12 }, { wch: 42 },
-            { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 30 }, { wch: 15 },
-            { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
-            { wch: 15 },
-            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 },
-            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 },
-            { wch: 20 }, { wch: 20 }
+            { wch: 10 }, { wch: 8 }, { wch: 12 }, { wch: 25 }, { wch: 25 }, 
+            { wch: 25 }, { wch: 45 }, { wch: 30 }, { wch: 18 }, { wch: 20 },
+            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, 
+            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, 
+            { wch: 20 }, { wch: 12 }
         ];
-        XLSX.utils.book_append_sheet(wb, wsProd, 'Produtos');
+        XLSX.book_append_sheet(wb, wsProd, 'IMPORTAÇÃO');
 
-        const wsOps = XLSX.utils.aoa_to_sheet(operations);
-        wsOps['!cols'] = [{ wch: 18 }, { wch: 12 }, { wch: 32 }, { wch: 12 }, { wch: 24 }];
-        XLSX.utils.book_append_sheet(wb, wsOps, 'Operações');
+        // Cria também a aba CONDICIONAIS com a mesma estrutura
+        const wsCond = XLSX.utils.aoa_to_sheet(products);
+        wsCond['!cols'] = wsProd['!cols'];
+        XLSX.book_append_sheet(wb, wsCond, 'CONDICIONAIS');
 
-        XLSX.writeFile(wb, 'Modelo de Planilha para Produção.xlsx');
+        XLSX.writeFile(wb, 'TESTE_PRODUTO.xlsx');
+    }
+
+    // Filtra e exibe os produtos com engenharia cadastrada para geração de OP
+    function exibirOpcoesOP(mapaCodigos) {
+        const tbody = $('#op-products-body');
+        tbody.empty();
+
+        const elegiveis = [];
+        
+        function extrairElegiveis(nodes) {
+            for (const node of nodes) {
+                // Se possui filhos, significa que tem engenharia cadastrada
+                if (node.children && node.children.length > 0) {
+                    const prodId = mapaCodigos[node.code];
+                    if (prodId) {
+                        let codExibir = node.codigo_sax || node.codigo || node.code;
+                        // Exibe o código de registro do produto principal do pedido em vez do código hierárquico 1
+                        if (node.code === "1" && selectedProduct) {
+                            codExibir = selectedProduct.produto ? selectedProduct.produto.codigo : (selectedProduct.produto_id || selectedProduct.codigo);
+                        }
+                        elegiveis.push({
+                            code: node.code,
+                            codigo_sax: codExibir,
+                            name: node.name,
+                            qty: node.qty || 1,
+                            unit: node.unit || 'UN',
+                            prodId: prodId
+                        });
+                    }
+                }
+                if (node.children && node.children.length > 0) {
+                    extrairElegiveis(node.children);
+                }
+            }
+        }
+
+        extrairElegiveis(parsedTreeData.products);
+
+        if (elegiveis.length === 0) {
+            return false;
+        }
+
+        // Ordena os elegíveis para exibir na ordem hierárquica original
+        elegiveis.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }));
+
+        elegiveis.forEach(item => {
+            const trHtml = `
+                <tr>
+                    <td class="text-center">
+                        <input type="checkbox" class="chk-select-op" data-prodid="${item.prodId}" checked>
+                    </td>
+                    <td class="font-weight-bold text-primary">${item.codigo_sax}</td>
+                    <td>${item.name}</td>
+                    <td class="text-right font-weight-bold text-muted">${item.qty} ${item.unit}</td>
+                    <td class="text-center">
+                        <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" style="width: 100px;" value="${item.qty}" min="0.0001" step="any">
+                    </td>
+                </tr>
+            `;
+            tbody.append(trHtml);
+        });
+
+        $('#chk-select-all-ops').prop('checked', true);
+        return true;
     }
 
     // Inicialização

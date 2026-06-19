@@ -26,7 +26,7 @@
         <!-- Indicador de Passos Moderno (Stepper) -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body py-4 bg-white rounded">
-                <div class="stepper-wrapper d-flex align-items-center justify-content-between mx-auto" style="max-width: 800px;">
+                <div class="stepper-wrapper d-flex align-items-center justify-content-between mx-auto" style="max-width: 900px;">
                     <!-- Passo 1 -->
                     <div class="stepper-item text-center flex-fill position-relative" id="step-0-indicator">
                         <div class="step-circle mx-auto active d-flex align-items-center justify-content-center">1</div>
@@ -45,6 +45,13 @@
                     <div class="stepper-item text-center flex-fill position-relative" id="step-2-indicator">
                         <div class="step-circle mx-auto d-flex align-items-center justify-content-center">3</div>
                         <div class="step-title mt-2 text-muted">Revisão e Cadastro</div>
+                    </div>
+                    <div class="step-line flex-fill" id="step-connector-3"></div>
+
+                    <!-- Passo 4 -->
+                    <div class="stepper-item text-center flex-fill position-relative" id="step-3-indicator">
+                        <div class="step-circle mx-auto d-flex align-items-center justify-content-center">4</div>
+                        <div class="step-title mt-2 text-muted">Gerar O.P.</div>
                     </div>
                 </div>
             </div>
@@ -389,7 +396,55 @@
                 </div>
             </div>
 
-            <!-- Passo 4: Sucesso -->
+            <!-- Passo 4: Gerar O.P. -->
+            <div id="panel-generate-op" class="flow-panel" style="display: none;">
+                <div class="row justify-content-center">
+                    <div class="col-lg-9 col-md-11 col-12">
+                        <div class="card shadow-sm border-0 p-5 bg-white rounded">
+                            <h4 class="font-weight-bold text-dark mb-2"><i class="fas fa-industry text-primary mr-2"></i>Gerar Ordens de Produção (OP)</h4>
+                            <p class="text-muted mb-4" style="font-size: 13.5px;">Selecione os produtos da estrutura que deseja fabricar. A seleção de um produto gerará ordens de produção automáticas para ele e seus subprodutos que também possuam engenharia.</p>
+                            
+                            <!-- Botão de Ação Rápida no Topo -->
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                                <span class="text-muted font-weight-bold small text-uppercase">Itens Elegíveis para Produção</span>
+                                <button type="button" class="btn btn-success btn-sm btn-generate-production-orders-action px-3 py-2" id="btn-generate-production-orders-top">
+                                    <i class="fas fa-industry mr-2"></i> Gerar Ordens de Produção
+                                </button>
+                            </div>
+
+                            <div class="table-responsive rounded border mb-4">
+                                <table class="table table-hover align-middle m-0" id="table-op-products">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th style="width: 60px; text-align: center;">
+                                                <input type="checkbox" id="chk-select-all-ops" checked>
+                                            </th>
+                                            <th style="width: 150px;">Cód. Produto</th>
+                                            <th>Descrição do Produto</th>
+                                            <th style="width: 140px; text-align: right;">Qtd. Padrão</th>
+                                            <th style="width: 140px; text-align: center;">Qtd. Produzir</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="op-products-body">
+                                        <!-- Gerado dinamicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button class="btn btn-light border" id="btn-skip-op">
+                                    <i class="fas fa-arrow-right mr-1"></i> Pular esta etapa
+                                </button>
+                                <button class="btn btn-success px-4 py-2 btn-generate-production-orders-action" id="btn-generate-production-orders">
+                                    <i class="fas fa-industry mr-2"></i> Gerar Ordens de Produção
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passo 5: Sucesso -->
             <div id="panel-success" class="flow-panel" style="display: none;">
                 <div class="row justify-content-center">
                     <div class="col-md-7 col-12">
@@ -404,6 +459,9 @@
                                 <i class="fas fa-sync-alt mr-2"></i> Importar Nova Estrutura
                             </button>
                         </div>
+                    </div>
+                </div>
+            </div>
                     </div>
                 </div>
             </div>
