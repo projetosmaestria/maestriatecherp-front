@@ -129,6 +129,11 @@ $(document).ready(function () {
       $("#modal-quantidade-preco").modal("hide");
     });
 
+    // Limpa o índice de edição ao fechar o modal sem confirmar
+    $("#modal-quantidade-preco").on("hidden.bs.modal", function () {
+      $("#btn-confirmar-produto").removeData("editando-index");
+    });
+
     $(".modal").on("show.bs.modal", function () {
       $(".modal").not($(this)).modal("hide");
     });
@@ -340,6 +345,7 @@ $(document).ready(function () {
     const cfopComPrefixo = getCfopComPrefixo(cfopBase);
 
     const produto = {
+      uniqueKey: Date.now() + '_' + Math.random(), // Chave única para cada linha
       id: $("#produto-id").val(),
       codigo: $("#produto-codigo").val(),
       descricao: $("#produto-descricao").val(),
@@ -370,13 +376,16 @@ $(document).ready(function () {
       cfop: cfopComPrefixo, // CFOP completo com prefixo (ex: "1.101")
     };
 
-    const index = window.produtosSelecionados.findIndex(
-      (p) => p.id === produto.id,
-    );
-
-    if (index >= 0) {
-      window.produtosSelecionados[index] = produto;
+    // Sempre adiciona como nova linha, permitindo o mesmo produto com qtde/preço diferentes
+    // A validação de duplicidade (ver_repetido) é feita pela API ao salvar
+    const indexEdicao = $("#btn-confirmar-produto").data("editando-index");
+    if (typeof indexEdicao !== 'undefined' && indexEdicao !== null && indexEdicao !== '') {
+      // Modo edição: substitui o item pelo índice
+      produto.uniqueKey = window.produtosSelecionados[indexEdicao].uniqueKey;
+      window.produtosSelecionados[indexEdicao] = produto;
+      $("#btn-confirmar-produto").removeData("editando-index");
     } else {
+      // Modo adição: sempre insere como nova linha
       window.produtosSelecionados.push(produto);
     }
 
@@ -482,6 +491,9 @@ $(document).ready(function () {
     $("#produto-preco").val(formatarMoeda(produto.preco));
     $("#produto-desconto-tipo").val(produto.descontoTipo);
     $("#produto-desconto-valor").val(produto.descontoValor);
+
+    // Armazena o índice de edição para que adicionarProduto saiba que é uma edição
+    $("#btn-confirmar-produto").data("editando-index", index);
 
     calcularTotalProduto();
     $("#modal-quantidade-preco").modal("show");
@@ -1199,9 +1211,10 @@ function SalvarEntryNote() {
     })
     .catch((error) => {
       console.error("Erro ao salvar nota de entrada:", error);
-      toastr.error(
-        "Erro ao salvar nota de entrada. Por favor, tente novamente.",
-      );
+      const mensagem = (error && error.message && !error.message.startsWith('HTTP error'))
+        ? error.message
+        : "Erro ao salvar nota de entrada. Por favor, tente novamente.";
+      toastr.error(mensagem, "Erro");
     })
     .finally(() => {
       $("#salvar_nota").attr("disabled", false);

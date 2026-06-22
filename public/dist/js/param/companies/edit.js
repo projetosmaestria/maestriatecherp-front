@@ -25,6 +25,8 @@ $(function () {
     $('input[name="pais"]').val(response.pais);
     $('input[name="telefone"]').val(response.telefone);
     $('input[name="email"]').val(response.email);
+    // Seleciona o valor de ver_repetido no select
+    $('#ver_repetido').val(response.ver_repetido || 'N');
   })
   $('form').on('submit', function(e){
     e.preventDefault();
@@ -42,7 +44,8 @@ $(function () {
         bairrocep:$('input[name="nome"]').val(),
         cidadeestado:$('input[name="nome"]').val(),
         paistelefone:$('input[name="nome"]').val(),
-        email:$('input[name="nome"]').val(),
+        email:$('input[name="email"]').val(),
+        ver_repetido: $('#ver_repetido').val(),
         ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_put('/empresa/', $("#id").val(), body).then(response => {

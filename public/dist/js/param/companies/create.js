@@ -21,7 +21,8 @@ $(function () {
         bairrocep:$('input[name="nome"]').val(),
         cidadeestado:$('input[name="nome"]').val(),
         paistelefone:$('input[name="nome"]').val(),
-        email:$('input[name="nome"]').val(),
+        email:$('input[name="email"]').val(),
+        ver_repetido: $('#ver_repetido').val(),
         ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
     });
     api_post('/empresa/', body).then(response => {
