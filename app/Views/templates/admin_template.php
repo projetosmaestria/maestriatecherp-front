@@ -720,7 +720,7 @@
 
         function Logout() {
             localStorage.removeItem('x-access-token')
-            location.href = base_url + '/auth/logout'
+            location.href = '<?= base_url('auth/logout') ?>'
         }
     </script>
 
