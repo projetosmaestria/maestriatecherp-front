@@ -43,6 +43,17 @@ class App extends BaseConfig
             }
             
             $dir = rtrim($dir, '/');
+            
+            // Remove pastas consecutivas duplicadas geradas por reescrita do servidor (ex: /amplisign/amplisign -> /amplisign)
+            $parts = explode('/', $dir);
+            $cleanParts = [];
+            foreach ($parts as $part) {
+                if (empty($cleanParts) || end($cleanParts) !== $part || $part === '') {
+                    $cleanParts[] = $part;
+                }
+            }
+            $dir = implode('/', $cleanParts);
+            
             $this->baseURL = $protocol . $host . $dir . '/';
         }
     }
