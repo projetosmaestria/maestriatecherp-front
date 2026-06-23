@@ -559,13 +559,13 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('ppcp/cadastros/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
+						<a href="<?= base_url('ppcp/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
 							<i class="fas fa-file-import nav-icon"></i>
 							<p>Importador de Estruturas</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('ppcp/cadastros/op_generator') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OpGenerator") ? 'active' : '' ?>">
+						<a href="<?= base_url('ppcp/op_generator') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OpGenerator") ? 'active' : '' ?>">
 							<i class="fas fa-industry nav-icon"></i>
 							<p>Gerador de OPs</p>
 						</a>

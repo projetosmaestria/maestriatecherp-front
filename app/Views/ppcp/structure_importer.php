@@ -12,7 +12,6 @@
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
                     <li class="breadcrumb-item"><a href="<?= base_url('ppcp/dashboard') ?>">PPCP</a></li>
-                    <li class="breadcrumb-item">Cadastros</li>
                     <li class="breadcrumb-item active">Importador de Estruturas</li>
                 </ol>
             </div>

@@ -28,6 +28,6 @@ class StructureImporter extends BaseController
         ];
 
         // Carrega a view correspondente
-        return view('ppcp/cadastros/structure_importer', $data);
+        return view('ppcp/structure_importer', $data);
     }
 }

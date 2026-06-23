@@ -225,7 +225,7 @@ $(document).ready(function() {
                         modelo: node.modelo,
                         codigo: node.codigo,
                         material: node.material,
-                        etapas_adicionais: node.etapas_adicionais || []
+                        etapas_adicionais: (node.etapas_adicionais || []).map(e => typeof e === 'object' ? e.name : e)
                     });
                     if (node.children && node.children.length > 0) {
                         flattenForPost(node.children);
@@ -770,6 +770,7 @@ $(document).ready(function() {
 
                     const products = [];
                     let headerRow = null;
+                    let headerRowIndex = -1;
 
                     // Mapeamento dinâmico dos índices de colunas
                     let idxPos = -1;
@@ -781,16 +782,22 @@ $(document).ready(function() {
                     let idxPeso = -1;
                     let idxEtapas = []; // [{ name, idx }]
 
-                    for (let i = 0; i < rows.length; i++) {
+                    // Varre as primeiras 15 linhas para encontrar o cabeçalho real
+                    for (let i = 0; i < Math.min(rows.length, 15); i++) {
                         const row = rows[i];
-                        if (!row || row.every(cell => cell === '')) continue;
+                        if (!row) continue;
 
-                        const firstCell = String(row[0] ?? '').trim();
-                        if (!firstCell) continue;
+                        let hasKeywords = false;
+                        row.forEach(cell => {
+                            const cellStr = String(cell || '').trim().toUpperCase();
+                            if (cellStr === 'POS.' || cellStr === 'MATERIAL' || cellStr === 'DESCRIÇÃO' || cellStr === 'DESCRICAO') {
+                                hasKeywords = true;
+                            }
+                        });
 
-                        // Identifica linha de cabeçalho
-                        if (i === 0 && !isValidCode(firstCell)) {
+                        if (hasKeywords) {
                             headerRow = row;
+                            headerRowIndex = i;
                             row.forEach((cell, idx) => {
                                 const cellStr = String(cell || '').trim().toUpperCase();
                                 if (cellStr === 'POS.') idxPos = idx;
@@ -800,17 +807,26 @@ $(document).ready(function() {
                                 else if (cellStr === 'DESCRICAO' || cellStr === 'DESCRIÇÃO') idxDescricao = idx;
                                 else if (cellStr === 'CODIGO' || cellStr === 'CÓDIGO') idxCodigo = idx;
                                 else if (cellStr.startsWith('PESO')) idxPeso = idx;
-                                else if (cellStr.startsWith('ETAPA')) {
+                                else if (cellStr.startsWith('ETAPA') || cellStr.includes('ETAPA')) {
                                     idxEtapas.push({ name: String(cell || '').trim(), idx });
                                 }
                             });
-                            continue;
+                            break;
                         }
+                    }
 
-                        if (!isValidCode(firstCell)) continue;
+                    const startIndex = headerRowIndex !== -1 ? headerRowIndex + 1 : 0;
+
+                    for (let i = startIndex; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.every(cell => cell === '')) continue;
+
+                        const currentIdxPos = idxPos !== -1 ? idxPos : 0;
+                        const codeVal = String(row[currentIdxPos] ?? '').trim();
+
+                        if (!codeVal || !isValidCode(codeVal)) continue;
 
                         // Se não mapeou, assume fallbacks padrão baseados no layout novo
-                        const currentIdxPos = idxPos !== -1 ? idxPos : 0;
                         const currentIdxQtd = idxQtd !== -1 ? idxQtd : 1;
                         const currentIdxBlanque = idxBlanque !== -1 ? idxBlanque : 2;
                         const currentIdxMaterial = idxMaterial !== -1 ? idxMaterial : 6;
@@ -818,7 +834,6 @@ $(document).ready(function() {
                         const currentIdxCodigo = idxCodigo !== -1 ? idxCodigo : 8;
                         const currentIdxPeso = idxPeso !== -1 ? idxPeso : 21;
 
-                        const codeVal = String(row[currentIdxPos] ?? '').trim();
                         const qtyVal = String(row[currentIdxQtd] ?? '').trim();
                         const blanqueVal = String(row[currentIdxBlanque] ?? '').trim();
                         const materialVal = String(row[currentIdxMaterial] ?? '').trim();
@@ -826,10 +841,18 @@ $(document).ready(function() {
                         const codVal = String(row[currentIdxCodigo] ?? '').trim();
                         const pesoVal = String(row[currentIdxPeso] ?? '').trim();
 
-                        // Condição de unidade: MATERIAL não nulo e BLANQUE nulo -> MM. Senão -> UN.
+                        // Determina a unidade:
+                        // 1. MATERIAL preenchido e BLANQUE maior que 0 -> M2
+                        // 2. MATERIAL preenchido e BLANQUE vazio/zero -> MM
+                        // 3. MATERIAL vazio -> UN
                         let unitVal = 'UN';
-                        if (materialVal !== '' && blanqueVal === '') {
-                            unitVal = 'MM';
+                        if (materialVal !== '') {
+                            const numericBlanque = parseFloat(blanqueVal);
+                            if (!isNaN(numericBlanque) && numericBlanque > 0) {
+                                unitVal = 'M2';
+                            } else {
+                                unitVal = 'MM';
+                            }
                         } else {
                             unitVal = 'UN';
                         }
@@ -840,7 +863,13 @@ $(document).ready(function() {
                             idxEtapas.forEach(itemEtapa => {
                                 const valEtapa = String(row[itemEtapa.idx] ?? '').trim();
                                 if (valEtapa !== '') {
-                                    etapas.push(valEtapa);
+                                    // Extrai o número da etapa (ex: "ETAPA 1" -> "1")
+                                    const matchNum = itemEtapa.name.toUpperCase().match(/ETAPA\s*(\d+)/);
+                                    const seqNum = matchNum ? matchNum[1] : String(etapas.length + 1);
+                                    etapas.push({
+                                        seq: seqNum,
+                                        name: valEtapa
+                                    });
                                 }
                             });
                         } else {
@@ -848,7 +877,10 @@ $(document).ready(function() {
                             for (let colIdx = 9; colIdx <= 20; colIdx++) {
                                 const valEtapa = String(row[colIdx] ?? '').trim();
                                 if (valEtapa !== '') {
-                                    etapas.push(valEtapa);
+                                    etapas.push({
+                                        seq: String(colIdx - 8),
+                                        name: valEtapa
+                                    });
                                 }
                             }
                         }
@@ -950,14 +982,17 @@ $(document).ready(function() {
         const map = {};
 
         for (const item of flatList) {
-            let itemOps = opsMap[item.code] ?? [];
-            if (itemOps.length === 0 && item.etapas_adicionais && item.etapas_adicionais.length > 0) {
-                itemOps = item.etapas_adicionais.map((etapa, idx) => ({
-                    seq: String((idx + 1) * 10),
-                    name: etapa,
+            let itemOps = [];
+            // Prioriza etapas adicionais (aba 1) se houverem, senão tenta do roteiro de operações (aba 2)
+            if (item.etapas_adicionais && item.etapas_adicionais.length > 0) {
+                itemOps = item.etapas_adicionais.map(etapa => ({
+                    seq: etapa.seq,
+                    name: etapa.name,
                     time: '',
                     resource: ''
                 }));
+            } else {
+                itemOps = opsMap[item.code] ?? [];
             }
             const node = {
                 ...item,

@@ -147,7 +147,8 @@ $(document).ready(function() {
             // Função auxiliar para coletar os itens selecionados (checked) de forma recursiva
             function coletarMarcados(nodes) {
                 for (const node of nodes) {
-                    if (node.checked) {
+                    const temFilhos = node.children && node.children.length > 0;
+                    if (node.checked && temFilhos) {
                         produtosSelecionados.push({
                             produtoId: node.prodId,
                             quantidade: node.qty
@@ -570,69 +571,54 @@ $(document).ready(function() {
                 return;
             }
 
-            // 1.2. Busca as importações de estrutura realizadas para este pedido
-            let importacoes = [];
-            try {
-                const importacoesRes = await callApiGet('/prod_engenharia/importacoes', { pedido_id: order.codigo });
-                importacoes = importacoesRes.data || [];
-                console.log(`[ÁRVORE ENGENHARIA] Importações encontradas para o pedido:`, importacoes);
-            } catch (impErr) {
-                console.error(`[ÁRVORE ENGENHARIA] Erro ao carregar importações de estruturas do pedido:`, impErr);
-            }
-
             parsedTreeProducts = [];
             let indexHierarquia = 1;
+            let semEngenharia = [];
 
-            // 2. Para cada produto do pedido, verifica se possui engenharia cadastrada e importada na tabela import_estrutura
+            // 2. Para cada produto do pedido, verifica se possui engenharia cadastrada
             for (const item of produtosPedido) {
                 const prodCode = item.produto ? item.produto.codigo : item.produto_id;
                 const prodDesc = item.produto ? item.produto.descricao : 'Item sem descrição';
                 const qtyVal = parseFloat(item.quantidade || 1);
                 const unitVal = item.unidade || 'UN';
 
-                console.log(`[ÁRVORE ENGENHARIA] Verificando se o produto ${prodCode} possui estrutura importada para este pedido`);
+                const prefix = String(indexHierarquia);
+                
+                // Cria o nó raiz (produto principal do pedido)
+                const rootNode = {
+                    code: prefix,
+                    level: 0,
+                    prodId: prodCode,
+                    name: prodDesc,
+                    unit: unitVal,
+                    qty: qtyVal,
+                    qty_unitaria: 1,
+                    codigo_sax: prodCode,
+                    children: [],
+                    expanded: false,
+                    checked: true
+                };
 
-                const foiImportado = importacoes.some(imp => imp.produto_id === prodCode);
-
-                if (foiImportado) {
-                    const prefix = String(indexHierarquia);
-                    
-                    // Cria o nó raiz (produto principal do pedido)
-                    const rootNode = {
-                        code: prefix,
-                        level: 0,
-                        prodId: prodCode,
-                        name: prodDesc,
-                        unit: unitVal,
-                        qty: qtyVal,
-                        qty_unitaria: 1,
-                        codigo_sax: prodCode,
-                        children: [],
-                        expanded: false,
-                        checked: true
-                    };
-
-                    console.log(`[ÁRVORE ENGENHARIA] Carregando filhos recursivamente para o nó raiz: ${prodCode}`);
-                    try {
-                        rootNode.children = await carregarEstruturaProduto(prodCode, 0, prefix, qtyVal);
-                    } catch (structErr) {
-                        console.error(`[ÁRVORE ENGENHARIA] Erro ao carregar árvore recursiva do produto ${prodCode}:`, structErr);
+                console.log(`[ÁRVORE ENGENHARIA] Carregando filhos recursivamente para o nó raiz: ${prodCode}`);
+                try {
+                    const filhos = await carregarEstruturaProduto(prodCode, 0, prefix, qtyVal);
+                    if (filhos && filhos.length > 0) {
+                        rootNode.children = filhos;
                     }
-                    
-                    parsedTreeProducts.push(rootNode);
-                    indexHierarquia++;
-                } else {
-                    console.log(`[ÁRVORE ENGENHARIA] Produto ${prodCode} não possui registro de importação de estrutura para este pedido.`);
+                } catch (structErr) {
+                    console.error(`[ÁRVORE ENGENHARIA] Erro ao carregar árvore recursiva do produto ${prodCode}:`, structErr);
                 }
+                parsedTreeProducts.push(rootNode);
+                indexHierarquia++;
             }
 
             Swal.close();
 
             if (parsedTreeProducts.length === 0) {
-                console.warn(`[ÁRVORE ENGENHARIA] Nenhum produto do pedido ${order.codigo} possui engenharia cadastrada.`);
+                console.warn(`[ÁRVORE ENGENHARIA] Nenhum produto do pedido ${order.codigo} possui dados para gerar OPs.`);
                 Swal.fire({
-                    title: 'Sem Engenharia Importada',
-                    text: 'Nenhum dos produtos deste pedido possui estrutura de engenharia cadastrada no sistema. Não é possível gerar OPs.',
+                    title: 'Atenção',
+                    text: 'Não há produtos válidos neste pedido para gerar OPs.',
                     icon: 'warning'
                 });
                 return;
@@ -838,7 +824,7 @@ $(document).ready(function() {
                     </td>
                     <td>
                         <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
-                            <input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''}>
+                            ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
                             <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
                                 ${row.name}
                             </span>
@@ -852,7 +838,7 @@ $(document).ready(function() {
                         ${row.qty.toFixed(4)} ${row.unit}
                     </td>
                     <td class="text-center">
-                        <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked ? '' : 'disabled'}>
+                        <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
                     </td>
                 </tr>
             `;

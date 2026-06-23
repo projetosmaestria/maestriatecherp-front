@@ -26,6 +26,6 @@ class OpGenerator extends BaseController
         ];
 
         // Carrega a view correspondente
-        return view('ppcp/cadastros/op_generator', $data);
+        return view('ppcp/op_generator', $data);
     }
 }
