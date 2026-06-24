@@ -131,11 +131,11 @@ function GetEmpresaMobile() {
     $( "#modal-empresa" ).modal( "show" );
 
     ListaEmpresas();
-    $('#m_busca-empresas').on('keyup', ()=>{
+    $('#m_busca-empresas').off('keyup').on('keyup', ()=>{
         ListaEmpresas();
     });
 
-    $('#lista-empresas').on('click', 'li', function () {
+    $('#lista-empresas').off('click').on('click', 'li', function () {
         let lista = GetListSpan(this.childNodes)
         
         $("#filial_id").val(lista[0].innerText);
@@ -177,11 +177,11 @@ function GetFornecedorMobile() {
   $("#modal-fornecedor").modal("show");
 
   ListaFornecedores();
-  $('#m_busca-fornecedores').on('keyup', ()=>{
+  $('#m_busca-fornecedores').off('keyup').on('keyup', ()=>{
       ListaFornecedores();
   });
 
-  $('#lista-fornecedores').on('click', 'li', function () {
+  $('#lista-fornecedores').off('click').on('click', 'li', function () {
       let lista = GetListSpan(this.childNodes)
       
       $("#fornecedor_id").val(lista[0].innerText);
@@ -219,11 +219,11 @@ function GetPlanoFinanceiroMobile() {
   $("#modal-plano_financeiro").modal("show");
 
   ListaPlanoFinanceiro();
-  $('#m_busca-plano_financeiro').on('keyup', ()=>{
+  $('#m_busca-plano_financeiro').off('keyup').on('keyup', ()=>{
       ListaPlanoFinanceiro();
   });
 
-  $('#lista-plano_financeiro').on('click', 'li', function () {
+  $('#lista-plano_financeiro').off('click').on('click', 'li', function () {
       let lista = GetListSpan(this.childNodes)
       
       $("#plano_financeiro_id").val(lista[0].innerText);
@@ -259,11 +259,11 @@ function GetFormaPagamentoMobile() {
   $("#modal-forma_pagamento").modal("show");
 
   ListaFormaPagamento();
-  $('#m_busca-forma_pagamento').on('keyup', ()=>{
+  $('#m_busca-forma_pagamento').off('keyup').on('keyup', ()=>{
       ListaFormaPagamento();
   });
 
-  $('#lista-forma_pagamento').on('click', 'li', function () {
+  $('#lista-forma_pagamento').off('click').on('click', 'li', function () {
       let lista = GetListSpan(this.childNodes)
       
       $("#forma_pagamento_id").val(lista[0].innerText);
@@ -302,11 +302,11 @@ function GetProjetoMobile() {
   $("#modal-projeto").modal("show");
 
   ListaProjeto();
-  $('#m_busca-projeto').on('keyup', ()=>{
+  $('#m_busca-projeto').off('keyup').on('keyup', ()=>{
       ListaProjeto();
   });
 
-  $('#lista-projeto').on('click', 'li', function () {
+  $('#lista-projeto').off('click').on('click', 'li', function () {
       let lista = GetListSpan(this.childNodes)
       
       $("#projeto_id").val(lista[0].innerText);
@@ -347,11 +347,11 @@ function GetAtividadeMobile() {
   $("#modal-atividade").modal("show");
 
   ListaAtividade();
-  $('#m_busca-atividade').on('keyup', ()=>{
+  $('#m_busca-atividade').off('keyup').on('keyup', ()=>{
       ListaAtividade();
   });
 
-  $('#lista-atividade').on('click', 'li', function () {
+  $('#lista-atividade').off('click').on('click', 'li', function () {
       let lista = GetListSpan(this.childNodes)
       
       $("#atividade_id").val(lista[0].innerText);
