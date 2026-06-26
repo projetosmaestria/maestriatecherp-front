@@ -361,6 +361,39 @@ function toggleContasRecursivamente(codigoPai, esconder) {
 
 window.toggleContas = toggleContas;
 
+function toggleTodasContas() {
+  const btn = document.getElementById("btnExpandirRecolher");
+  if (!btn) return;
+
+  const isExpandindo = btn.textContent.trim() === "Expandir Todos";
+  const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
+
+  todasLinhas.forEach((tr) => {
+    const nivel = parseInt(tr.getAttribute("data-nivel"));
+    const toggleBtn = tr.querySelector(".toggle-btn");
+
+    if (isExpandindo) {
+      tr.style.display = "";
+      if (toggleBtn && toggleBtn.style.visibility !== "hidden") {
+        toggleBtn.textContent = "-";
+      }
+    } else {
+      if (nivel > 2) {
+        tr.style.display = "none";
+      } else {
+        tr.style.display = "";
+      }
+      if (toggleBtn && toggleBtn.style.visibility !== "hidden") {
+        toggleBtn.textContent = "+";
+      }
+    }
+  });
+
+  btn.textContent = isExpandindo ? "Recolher Todos" : "Expandir Todos";
+}
+
+window.toggleTodasContas = toggleTodasContas;
+
 function ConfigurarEventListeners() {
   const filialSelect = document.getElementById("filial");
   const projetoSelect = document.getElementById("projeto");
@@ -369,6 +402,7 @@ function ConfigurarEventListeners() {
   const todosPlanosCheckbox = document.getElementById("todos_planos");
   const competenciaPagamentoCheckbox = document.getElementById("competencia_pagamento"); // NOVO
   const btnLimpar = document.getElementById("btn-limpar");
+  const btnExpandirRecolher = document.getElementById("btnExpandirRecolher");
 
   let timeoutId;
   function debouncedCarregarDados() {
@@ -385,6 +419,10 @@ function ConfigurarEventListeners() {
   if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados);
   if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.addEventListener("change", debouncedCarregarDados); // NOVO
   
+  if (btnExpandirRecolher) {
+    btnExpandirRecolher.addEventListener("click", toggleTodasContas);
+  }
+
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
       if (filialSelect) filialSelect.value = "";

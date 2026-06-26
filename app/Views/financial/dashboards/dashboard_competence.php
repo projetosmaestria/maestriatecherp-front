@@ -907,7 +907,10 @@
             <div class="col-12">
                 <div class="contas-card">
                     <div class="contas-header">
-                        Planos Financeiros
+                        <div class="d-flex align-items-center">
+                            <span class="mr-3">Planos Financeiros</span>
+                            <button type="button" id="btnExpandirRecolher" class="btn btn-sm btn-outline-primary">Expandir Todos</button>
+                        </div>
                     </div>
                     <div class="contas-body">
                         <div class="mobile-scroll-indicator">
