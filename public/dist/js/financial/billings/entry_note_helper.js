@@ -377,15 +377,33 @@ $(document).ready(function () {
     };
 
     // Sempre adiciona como nova linha, permitindo o mesmo produto com qtde/preço diferentes
-    // A validação de duplicidade (ver_repetido) é feita pela API ao salvar
+    // A validação de duplicidade (ver_repetido) é feita pela API ao salvar e também aqui na interface
     const indexEdicao = $("#btn-confirmar-produto").data("editando-index");
     if (typeof indexEdicao !== 'undefined' && indexEdicao !== null && indexEdicao !== '') {
       // Modo edição: substitui o item pelo índice
+      
+      // Validação: ao editar, não pode escolher um produto que já exista em OUTRA linha
+      if (window.empresaVerRepetido === 'S') {
+        const indexExistente = window.produtosSelecionados.findIndex(p => p.id == produto.id);
+        if (indexExistente !== -1 && indexExistente !== indexEdicao) {
+          Swal.fire("Produto Duplicado", "Este produto já foi adicionado na nota e não é permitido repeti-lo.", "error");
+          return;
+        }
+      }
+
       produto.uniqueKey = window.produtosSelecionados[indexEdicao].uniqueKey;
       window.produtosSelecionados[indexEdicao] = produto;
       $("#btn-confirmar-produto").removeData("editando-index");
     } else {
-      // Modo adição: sempre insere como nova linha
+      // Modo adição: verifica duplicidade
+      if (window.empresaVerRepetido === 'S') {
+        const produtoExistente = window.produtosSelecionados.find(p => p.id == produto.id);
+        if (produtoExistente) {
+          Swal.fire("Produto Duplicado", "Este produto já foi adicionado na nota e não é permitido repeti-lo.", "error");
+          return;
+        }
+      }
+
       window.produtosSelecionados.push(produto);
     }
 
@@ -517,6 +535,25 @@ $(document).ready(function () {
         .replace(/(\d)(?=(\d{3})+\,)/g, "$1.")
     );
   }
+
+  window.verificarProdutosDuplicadosPorEmpresa = function() {
+    if (window.empresaVerRepetido === 'S' && window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+      let unicos = [];
+      let temDuplicado = false;
+      window.produtosSelecionados.forEach(p => {
+         if (!unicos.find(u => u.id == p.id)) {
+            unicos.push(p);
+         } else {
+            temDuplicado = true;
+         }
+      });
+      if (temDuplicado) {
+         window.produtosSelecionados = unicos;
+         Swal.fire("Produtos Duplicados Removidos", "A nova empresa selecionada não permite itens repetidos. Os produtos duplicados foram removidos da nota.", "warning");
+         atualizarTabelaProdutos();
+      }
+    }
+  };
 
   init();
 });
@@ -1118,7 +1155,10 @@ function SalvarEntryNote() {
           return response;
         }
 
-        const produtosPromises = window.produtosSelecionados.map(
+        let produtosPromiseChain = Promise.resolve();
+        const resultadosProdutos = [];
+
+        window.produtosSelecionados.forEach(
           (produto, index) => {
             const desconto =
               produto.descontoTipo === "porcentagem"
@@ -1145,8 +1185,11 @@ function SalvarEntryNote() {
               cfop: produto.cfop, // Agora salva o CFOP completo com prefixo (ex: "1.101")
             };
 
-            return api_post("/prod_notas/", JSON.stringify(produtoData));
-          },
+            produtosPromiseChain = produtosPromiseChain.then(() => {
+              return api_post("/prod_notas/", JSON.stringify(produtoData))
+                .then(res => resultadosProdutos.push(res));
+            });
+          }
         );
 
         let tributosData = {
@@ -1192,7 +1235,7 @@ function SalvarEntryNote() {
         );
 
         return Promise.all([
-          Promise.all(produtosPromises),
+          produtosPromiseChain,
           tributosPromises,
         ]).then(() => {
           return response;

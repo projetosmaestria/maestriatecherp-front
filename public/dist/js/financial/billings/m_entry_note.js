@@ -82,6 +82,11 @@ function GetEmpresaIdData(response) {
     );
     $("#empresa_p").text("");
 
+    window.empresaVerRepetido = response.ver_repetido;
+    if (typeof window.verificarProdutosDuplicadosPorEmpresa === 'function') {
+      window.verificarProdutosDuplicadosPorEmpresa();
+    }
+
     // $(".parametro_campo").hide();
     // response.parametro_campos.map((r) => {
     //   if (r.ativo == "S") {
@@ -142,8 +147,7 @@ function GetEmpresaMobile() {
         $("#filial").text(lista[0].innerText + " / " + lista[1].innerText);
         $( "#modal-empresa" ).modal( "hide" );
         
-        SetEmpresaDecimal(lista[0].innerText);
-        GetTransacao();
+        GetEmpresaId();
     });
 }
 

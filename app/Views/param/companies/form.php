@@ -96,7 +96,7 @@
                     <div class="col-sm-2">
                       <div class="form-group">
                         <label for="complemento">Complemento <span class="text-danger font-weight-bold"></span></label>
-                        <input type="text" class="form-control" id="complemento" name="complemento" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <input type="text" class="form-control" id="complemento" name="complemento" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                       </div>
                     </div>
                   </div>
@@ -123,8 +123,8 @@
                   <div class="row">
                     <div class="col-sm-6">
                       <div class="form-group">
-                        <label for="">Endereço eletrônico(website) <span class="text-danger font-weight-bold"></span></label>
-                        <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <label for="website">Endereço eletrônico(website)</label>
+                        <input type="text" class="form-control" id="website" name="website" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                       </div>
                     </div>
                     <div class="col-sm-6">
@@ -138,7 +138,7 @@
                     <div class="col-sm-2">
                       <div class="form-group">
                         <label for="cod_cidade_ibge">Código Cidade IBGE <span class="text-danger font-weight-bold"></span></label>
-                        <input type="text" class="form-control" id="cod_cidade_ibge" name="cod_cidade_ibge" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <input type="text" class="form-control" id="cod_cidade_ibge" name="cod_cidade_ibge" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                       </div>
                     </div>
                   </div>

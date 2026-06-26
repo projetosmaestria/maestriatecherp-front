@@ -32,6 +32,7 @@ $(function () {
     e.preventDefault();
     var form = $(this)[0];
     var body = JSON.stringify({
+        codigo: $("#id").val(),
         razao_social: $('input[name="razao_social"]').val(),
         nome_fantasia:$('input[name="nome_fantasia"]').val(),
         cnpj:$('input[name="cnpj"]').val(),
@@ -41,9 +42,12 @@ $(function () {
         endereco:$('input[name="endereco"]').val(),
         numero:$('input[name="numero"]').val(),
         complemento:$('input[name="complemento"]').val(),
-        bairrocep:$('input[name="nome"]').val(),
-        cidadeestado:$('input[name="nome"]').val(),
-        paistelefone:$('input[name="nome"]').val(),
+        bairro:$('input[name="bairro"]').val(),
+        cep:$('input[name="cep"]').val(),
+        cidade:$('input[name="cidade"]').val(),
+        estado:$('input[name="estado"]').val(),
+        pais:$('input[name="pais"]').val(),
+        telefone:$('input[name="telefone"]').val(),
         email:$('input[name="email"]').val(),
         ver_repetido: $('#ver_repetido').val(),
         ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
