@@ -1058,7 +1058,11 @@ $(document).ready(function() {
 
                     const facesNum = parseFloat(node.faces) || 0;
                     const asM2Num = parseFloat(node.as_m2) || 0;
-                    const qtdCor = facesNum * asM2Num;
+                    let qtdCor = facesNum * asM2Num;
+
+                    if (qtdCor <= 0) {
+                        qtdCor = 1; // Se não houver faces/m2, insere com quantidade 1
+                    }
 
                     if (qtdCor > 0) {
                         const proximoIndex = node.children.length + 1;
@@ -1400,63 +1404,14 @@ $(document).ready(function() {
         });
     }
 
-    // --- GERACAO DA PLANILHA DE EXEMPLO COM SHEETJS ---
+    // --- DOWNLOAD DA PLANILHA DE EXEMPLO ---
     function downloadSampleFile() {
-        const headers = [
-            "POS.",
-            "QTD.",
-            "BLANQUE",
-            "PERIMETRO DE CORTE-EXTERNO",
-            "PERIMETRO DE CORTE-INTERNO",
-            "PERIMETRO DE CORTE-TOTAL",
-            "MATERIAL",
-            "DESCRICAO",
-            "CODIGO",
-            "ETAPA 1",
-            "ETAPA 2",
-            "ETAPA 3",
-            "ETAPA 4",
-            "ETAPA 5",
-            "ETAPA 6",
-            "ETAPA 7",
-            "ETAPA 8",
-            "ETAPA 9",
-            "ETAPA 10",
-            "ETAPA 11",
-            "ETAPA 12",
-            "PESO"
-        ];
-
-        const products = [
-            headers,
-            ["1", 1, "", "", "", "", "", "MTG TOTEM 12000MM", "017.001.0004.000", "MONTAGEM FINAL", "", "", "", "", "", "", "", "", "", "", "", 1727.94],
-            ["1.1", 1, "", "", "", "", "", "MTG ESTRUTURA PESADA", "017.001.0004.002", "SOLDA", "", "", "", "", "", "", "", "", "", "", "", 1167.85],
-            ["1.1.1", 2, "", "", "", "", "", "CH BASE", "017.001.0004.301", "CORTE", "", "", "", "", "", "", "", "", "", "", "", 68.26],
-            ["1.1.1.1", 1, 340179.84, 2361.41, 2661.16, 5022.57, "000001 - CH ACO CARB #1\" (25,4MM)", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-            ["1.1.2", 2, "", "", "", "", "", "CH COL 1", "017.001.0004.302", "CORTE", "DOBRA", "", "", "", "", "", "", "", "", "", "", 77.67],
-            ["1.1.2.1", 1, 1549881.95, 7055.2, 109.96, 7165.16, "000761 - CH ACO 3000X1200 #6,30MM (1/4)", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-            ["1.1.3", 2, "", "", "", "", "", "CH1 COL2", "017.001.0004.303", "CORTE", "DOBRA", "", "", "", "", "", "", "", "", "", "", 77.61],
-            ["1.1.3.1", 1, 1548672.07, 7055.2, 282.46, 7337.66, "000761 - CH ACO 3000X1200 #6,30MM (1/4)", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
-        ];
-
-        const wb = XLSX.book_new();
-
-        const wsProd = XLSX.utils.aoa_to_sheet(products);
-        wsProd['!cols'] = [
-            { wch: 10 }, { wch: 8 }, { wch: 12 }, { wch: 25 }, { wch: 25 }, 
-            { wch: 25 }, { wch: 45 }, { wch: 30 }, { wch: 18 }, { wch: 20 },
-            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, 
-            { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, 
-            { wch: 20 }, { wch: 12 }
-        ];
-        XLSX.book_append_sheet(wb, wsProd, 'IMPORTAÇÃO');
-
-        // Cria também a aba CONDICIONAIS com a mesma estrutura
-        const wsCond = XLSX.utils.aoa_to_sheet(products);
-        wsCond['!cols'] = wsProd['!cols'];
-        XLSX.book_append_sheet(wb, wsCond, 'CONDICIONAIS');
-
-        XLSX.writeFile(wb, 'TESTE_PRODUTO.xlsx');
+        const a = document.createElement('a');
+        a.href = '/planilhas/modelo_estrutura.xlsx';
+        a.download = 'modelo_estrutura.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
     }
 
 
