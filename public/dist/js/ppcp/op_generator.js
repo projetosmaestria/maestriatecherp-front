@@ -8,6 +8,7 @@ $(document).ready(function() {
     let selectedOrder = null;
     let parsedTreeProducts = []; // Contém os produtos do pedido estruturados em árvore
     let isAllExpanded = false;
+    let isAllOpsExpanded = true;
 
     // Estado da paginacao de pedidos
     let currentPage = 1;
@@ -42,6 +43,43 @@ $(document).ready(function() {
             throw new Error(res);
         }
         return res;
+    }
+
+    // --- UTILITARIOS DATAS E TEMPO ---
+    function getCurrentDateTimeLocal() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        return now.toISOString().slice(0, 16);
+    }
+    
+    function parseTimeToMinutes(timeStr) {
+        if (!timeStr) return 0;
+        const parts = String(timeStr).split(':');
+        if (parts.length === 3) {
+            return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10) + parseInt(parts[2], 10) / 60;
+        } else if (parts.length === 2) {
+            return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        }
+        return parseFloat(timeStr) || 0;
+    }
+
+    function getTotalOperationMinutes(node) {
+        let total = 0;
+        if (node.operations && node.operations.length > 0) {
+            for (const op of node.operations) {
+                total += parseTimeToMinutes(op.time);
+            }
+        }
+        return total * (node.qty || 1);
+    }
+
+    function calculateEndDate(startDateTimeStr, totalMinutes) {
+        if (!startDateTimeStr || totalMinutes === 0) return '';
+        const d = new Date(startDateTimeStr);
+        if (isNaN(d.getTime())) return '';
+        d.setMinutes(d.getMinutes() + totalMinutes);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
     }
 
     // --- INICIALIZACAO ---
@@ -107,6 +145,14 @@ $(document).ready(function() {
             renderTreeTable();
         });
 
+        // Botão para mostrar/ocultar operações na TreeTable
+        $('#btn-toggle-ops-visibility').on('click', function() {
+            isAllOpsExpanded = !isAllOpsExpanded;
+            setAllOpsExpanded(parsedTreeProducts, isAllOpsExpanded);
+            updateToggleOpsButton();
+            renderTreeTable();
+        });
+
         // Checkbox principal no cabeçalho para marcar/desmarcar todos na árvore
         $('#chk-select-all-ops').on('change', function() {
             const checked = $(this).is(':checked');
@@ -132,12 +178,44 @@ $(document).ready(function() {
             renderTreeTable();
         });
 
+        // 2.5. Mostrar/ocultar operações do nó
+        tbody.on('click', '.btn-toggle-ops', function() {
+            const code = $(this).data('code');
+            findAndToggleNode(parsedTreeProducts, String(code), 'opsExpanded');
+            renderTreeTable();
+        });
+
         // 3. Atualizar quantidade e recalcular recursivamente nos filhos
         tbody.on('input', '.txt-op-qty', function() {
             const code = $(this).data('code');
             const newQty = parseFloat($(this).val()) || 0;
             findAndUpdateNodeQty(parsedTreeProducts, String(code), newQty);
             renderTreeTable();
+        });
+
+        // 4. Atualizar data de início
+        tbody.on('change', '.input-start-date', function() {
+            const code = $(this).data('code');
+            const newDate = $(this).val();
+            const nodeInfo = findNode(parsedTreeProducts, String(code));
+            
+            if (nodeInfo && nodeInfo.level === 0) {
+                Swal.fire({
+                    title: 'Atualizar árvore?',
+                    text: 'Deseja aplicar esta data de início a todos os componentes deste produto?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sim',
+                    cancelButtonText: 'Não',
+                    confirmButtonColor: '#28a745'
+                }).then((result) => {
+                    findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, result.isConfirmed);
+                    renderTreeTable();
+                });
+            } else {
+                findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, false);
+                renderTreeTable();
+            }
         });
 
         // Botões para gerar ordens de produção
@@ -151,7 +229,9 @@ $(document).ready(function() {
                     if (node.checked && temFilhos) {
                         produtosSelecionados.push({
                             produtoId: node.prodId,
-                            quantidade: node.qty
+                            quantidade: node.qty,
+                            data_inicio: node.startDate,
+                            data_fim: calculateEndDate(node.startDate, getTotalOperationMinutes(node))
                         });
                     }
                     if (node.children && node.children.length > 0) {
@@ -276,6 +356,9 @@ $(document).ready(function() {
         $('#order-page-size').val("15");
         $('#order-status-filter').val("").trigger('change');
         $('#btn-clear-search-wrap').hide();
+        
+        isAllOpsExpanded = true;
+        updateToggleOpsButton();
         
         renderOrders();
         updateStep(0);
@@ -502,15 +585,18 @@ $(document).ready(function() {
     // --- MONTAGEM DA ARVORE RECURSIVA ---
     // Busca a estrutura de engenharia cadastrada no banco para um produto e seus filhos recursivamente
     // Preenche recursivamente as propriedades code e level da hierarquia para exibição na TreeTable
-    function preencherMetadadosArvore(nodes, level = 0, prefix = '1') {
+    function preencherMetadadosArvore(nodes, level = 0, prefix = '1', parentStartDate = null) {
+        const defaultDate = parentStartDate || getCurrentDateTimeLocal();
         for (let i = 0; i < nodes.length; i++) {
             const node = nodes[i];
             node.level = level + 1;
             node.code = `${prefix}.${i + 1}`;
             node.expanded = false;
             node.checked = true;
+            node.opsExpanded = true;
+            node.startDate = defaultDate;
             if (node.children && node.children.length > 0) {
-                preencherMetadadosArvore(node.children, level + 1, node.code);
+                preencherMetadadosArvore(node.children, level + 1, node.code, defaultDate);
             }
         }
     }
@@ -533,9 +619,11 @@ $(document).ready(function() {
                 }
             }
             ajustarQuantidadesProporcionais(nodes, parentQty);
-            preencherMetadadosArvore(nodes, level, prefix);
-            
-            return nodes;
+            // Default date set handled later or when appending children
+            return {
+                nodes: nodes,
+                operations: res.operations || []
+            };
         } catch (err) {
             console.error(`[ÁRVORE ENGENHARIA] Falha ao obter a árvore unificada de ${produtoId}:`, err);
             throw err;
@@ -596,15 +684,20 @@ $(document).ready(function() {
                     codigo_sax: prodCode,
                     children: [],
                     expanded: false,
-                    checked: true
+                    checked: true,
+                    opsExpanded: true,
+                    startDate: getCurrentDateTimeLocal(),
+                    operations: []
                 };
 
                 console.log(`[ÁRVORE ENGENHARIA] Carregando filhos recursivamente para o nó raiz: ${prodCode}`);
                 try {
-                    const filhos = await carregarEstruturaProduto(prodCode, 0, prefix, qtyVal);
-                    if (filhos && filhos.length > 0) {
-                        rootNode.children = filhos;
+                    const result = await carregarEstruturaProduto(prodCode, 0, prefix, qtyVal);
+                    if (result.nodes && result.nodes.length > 0) {
+                        preencherMetadadosArvore(result.nodes, 0, prefix, rootNode.startDate);
+                        rootNode.children = result.nodes;
                     }
+                    rootNode.operations = result.operations || [];
                 } catch (structErr) {
                     console.error(`[ÁRVORE ENGENHARIA] Erro ao carregar árvore recursiva do produto ${prodCode}:`, structErr);
                 }
@@ -741,6 +834,41 @@ $(document).ready(function() {
         }
     }
 
+    function findNode(nodes, code) {
+        if (!nodes) return null;
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].code === code) return nodes[i];
+            if (nodes[i].children && nodes[i].children.length > 0) {
+                const found = findNode(nodes[i].children, code);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    function findAndUpdateNodeStartDate(nodes, code, dateStr, propagate) {
+        if (!nodes) return false;
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].code === code) {
+                nodes[i].startDate = dateStr;
+                if (propagate) propagateStartDate(nodes[i].children, dateStr);
+                return true;
+            }
+            if (nodes[i].children && nodes[i].children.length > 0) {
+                if (findAndUpdateNodeStartDate(nodes[i].children, code, dateStr, propagate)) return true;
+            }
+        }
+        return false;
+    }
+
+    function propagateStartDate(nodes, dateStr) {
+        if (!nodes) return;
+        for (let i = 0; i < nodes.length; i++) {
+            nodes[i].startDate = dateStr;
+            propagateStartDate(nodes[i].children, dateStr);
+        }
+    }
+
     // Conta total de nós na árvore
     function countAll(nodes) {
         let n = 0;
@@ -757,11 +885,61 @@ $(document).ready(function() {
     function flattenTree(nodes, result = []) {
         for (const node of nodes) {
             result.push(node);
+            
+            // Adiciona as etapas de operações se visíveis
+            if (node.opsExpanded && node.operations && node.operations.length > 0) {
+                for (const op of node.operations) {
+                    result.push({
+                        _rowType: 'operation',
+                        _productCode: node.code,
+                        _productLevel: node.level,
+                        ...op,
+                    });
+                }
+            }
+
             if (node.expanded && node.children && node.children.length > 0) {
                 flattenTree(node.children, result);
             }
         }
         return result;
+    }
+
+    // Conta total de etapas de operações na árvore
+    function countOperations(nodes) {
+        let n = 0;
+        function walk(list) {
+            for (const node of list) {
+                n += node.operations?.length ?? 0;
+                if (node.children && node.children.length > 0) {
+                    walk(node.children);
+                }
+            }
+        }
+        walk(nodes);
+        return n;
+    }
+
+    // Controla a visibilidade das operações recursivamente
+    function setAllOpsExpanded(nodes, expanded) {
+        for (let i = 0; i < nodes.length; i++) {
+            nodes[i].opsExpanded = expanded;
+            if (nodes[i].children && nodes[i].children.length > 0) {
+                setAllOpsExpanded(nodes[i].children, expanded);
+            }
+        }
+    }
+
+    // Atualiza o estado do botão global de operações
+    function updateToggleOpsButton() {
+        const btn = $('#btn-toggle-ops-visibility');
+        if (isAllOpsExpanded) {
+            btn.html('<i class="fas fa-eye-slash mr-1"></i><span>Ocultar Operações</span>');
+            btn.removeClass('btn-success').addClass('btn-outline-secondary');
+        } else {
+            btn.html('<i class="fas fa-eye mr-1"></i><span>Mostrar Operações</span>');
+            btn.removeClass('btn-outline-secondary').addClass('btn-success');
+        }
     }
 
     // --- RENDERIZAR TREETABLE DE OPS ---
@@ -770,7 +948,12 @@ $(document).ready(function() {
         tbody.empty();
 
         const totalItems = countAll(parsedTreeProducts);
-        $('#toolbar-summary-text').text(`${totalItems} componente${totalItems !== 1 ? 's' : ''} na estrutura da engenharia`);
+        const totalOps = countOperations(parsedTreeProducts);
+        let summaryText = `${totalItems} componente${totalItems !== 1 ? 's' : ''} na estrutura`;
+        if (totalOps > 0) {
+            summaryText += ` · ${totalOps} etapa${totalOps !== 1 ? 's' : ''} de roteiro`;
+        }
+        $('#toolbar-summary-text').text(summaryText);
 
         if (parsedTreeProducts.length === 0) {
             tbody.html(`<tr><td colspan="5" class="text-center py-5 text-muted">A estrutura está vazia.</td></tr>`);
@@ -780,69 +963,119 @@ $(document).ready(function() {
         const visibleRows = flattenTree(parsedTreeProducts);
 
         visibleRows.forEach(row => {
-            const hasChildren = row.children && row.children.length > 0;
-            const isRoot = row.level === 0;
-
-            // Desenha guias pontilhadas estruturais baseadas no nível
-            let guidesHtml = '';
-            for (let l = 0; l < row.level; l++) {
-                guidesHtml += `<span class="tree-guide-line"></span>`;
-            }
-
-            // Botão de expandir/recolher
-            let toggleBtnHtml = '';
-            if (hasChildren) {
-                const iconClass = row.expanded ? 'fa-chevron-up' : 'fa-chevron-down';
-                toggleBtnHtml = `
-                    <button type="button" class="toggle-tree-btn btn-toggle-node" data-code="${row.code}" title="${row.expanded ? 'Recolher' : 'Expandir'}">
-                        <i class="fas ${iconClass}" style="font-size: 10px;"></i>
-                    </button>
-                `;
-            } else {
-                toggleBtnHtml = `
-                    <div class="d-inline-flex align-items-center justify-content-center" style="width: 22px; height: 22px; margin-right: 8px;">
-                        <div style="width: 6px; height: 6px; border-radius: 50%; background: #ccc; opacity: 0.6;"></div>
-                    </div>
-                `;
-            }
-
-            // Estilos de tipografia por nível
-            const fontSize = isRoot ? '14.5px' : (row.level === 1 ? '13.5px' : '13px');
-            const fontWeight = isRoot ? 'bold' : (row.level === 1 ? '600' : 'normal');
-
-            // Renderiza linha do componente
-            const trHtml = `
-                <tr class="product-row">
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div style="display: inline-flex; align-items: center; flex-shrink: 0;">
-                                ${guidesHtml}
+            if (row._rowType === 'operation') {
+                // Desenha linha de etapa de operação (roteiro de produção)
+                const indent = (row._productLevel + 1) * 20;
+                const timeHtml = row.time ? `<div class="op-meta"><i class="far fa-clock"></i> ${row.time}</div>` : '';
+                const resourceHtml = row.resource ? `<div class="op-meta"><i class="fas fa-tools"></i> Recurso ${row.resource}</div>` : '';
+                
+                const trHtml = `
+                    <tr class="op-row">
+                        <td colspan="7">
+                            <div class="op-row-content" style="padding-left: ${indent + 12}px;">
+                                <div class="op-seq-badge"><i class="fas fa-cog"></i> OP ${row.seq}</div>
+                                <span class="op-name text-dark">${row.name || '<em class="text-muted">Sem descrição</em>'}</span>
+                                ${timeHtml}
+                                ${resourceHtml}
                             </div>
-                            ${toggleBtnHtml}
-                            <span class="badge badge-code badge-code-${Math.min(row.level, 5)} ml-1">${row.code}</span>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            } else {
+                const hasChildren = row.children && row.children.length > 0;
+                const hasOps = row.operations && row.operations.length > 0;
+                const isRoot = row.level === 0;
+
+                // Desenha guias pontilhadas estruturais baseadas no nível
+                let guidesHtml = '';
+                for (let l = 0; l < row.level; l++) {
+                    guidesHtml += `<span class="tree-guide-line"></span>`;
+                }
+
+                // Botão de expandir/recolher
+                let toggleBtnHtml = '';
+                if (hasChildren) {
+                    const iconClass = row.expanded ? 'fa-chevron-up' : 'fa-chevron-down';
+                    toggleBtnHtml = `
+                        <button type="button" class="toggle-tree-btn btn-toggle-node" data-code="${row.code}" title="${row.expanded ? 'Recolher' : 'Expandir'}">
+                            <i class="fas ${iconClass}" style="font-size: 10px;"></i>
+                        </button>
+                    `;
+                } else {
+                    toggleBtnHtml = `
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 22px; height: 22px; margin-right: 8px;">
+                            <div style="width: 6px; height: 6px; border-radius: 50%; background: #ccc; opacity: 0.6;"></div>
                         </div>
-                    </td>
-                    <td>
-                        <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
-                            ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
-                            <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
-                                ${row.name}
-                            </span>
-                            <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>
-                        </div>
-                    </td>
-                    <td class="text-center">
-                        <span class="badge badge-light border px-2 py-1">${row.unit}</span>
-                    </td>
-                    <td class="text-right font-weight-bold text-muted">
-                        ${row.qty.toFixed(4)} ${row.unit}
-                    </td>
-                    <td class="text-center">
-                        <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
-                    </td>
-                </tr>
-            `;
-            tbody.append(trHtml);
+                    `;
+                }
+
+                // Badge indicadora de operações
+                let opsBadgeHtml = '';
+                if (hasOps) {
+                    const activeClass = row.opsExpanded ? 'active' : '';
+                    opsBadgeHtml = `
+                        <button type="button" class="ops-toggle-badge-btn btn-toggle-ops ml-2 ${activeClass}" data-code="${row.code}" title="Mostrar/Ocultar Roteiro">
+                            <i class="fas fa-cog"></i> ${row.operations.length}
+                        </button>
+                    `;
+                }
+
+                // Estilos de tipografia por nível
+                const fontSize = isRoot ? '14.5px' : (row.level === 1 ? '13.5px' : '13px');
+                const fontWeight = isRoot ? 'bold' : (row.level === 1 ? '600' : 'normal');
+
+                // Calculate end date
+                let endDateHtml = '-';
+                let opMinutes = getTotalOperationMinutes(row);
+                if (opMinutes > 0 && row.startDate) {
+                    const end = calculateEndDate(row.startDate, opMinutes);
+                    if (end) {
+                        endDateHtml = moment(end).format('DD/MM/YYYY HH:mm');
+                    }
+                }
+
+                // Renderiza linha do componente
+                const trHtml = `
+                    <tr class="product-row">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div style="display: inline-flex; align-items: center; flex-shrink: 0;">
+                                    ${guidesHtml}
+                                </div>
+                                ${toggleBtnHtml}
+                                <span class="badge badge-code badge-code-${Math.min(row.level, 5)} ml-1">${row.code}</span>
+                                ${opsBadgeHtml}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                                ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
+                                <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
+                                    ${row.name}
+                                </span>
+                                <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-light border px-2 py-1">${row.unit}</span>
+                        </td>
+                        <td class="text-right font-weight-bold text-muted">
+                            ${row.qty.toFixed(4)} ${row.unit}
+                        </td>
+                        <td class="text-center">
+                            <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
+                        </td>
+                        <td class="text-center">
+                            <input type="datetime-local" class="form-control form-control-sm mx-auto input-start-date" data-code="${row.code}" style="width: 150px; font-size: 12.5px;" value="${row.startDate || ''}">
+                        </td>
+                        <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
+                            ${endDateHtml}
+                        </td>
+                    </tr>
+                `;
+                tbody.append(trHtml);
+            }
         });
     }
 

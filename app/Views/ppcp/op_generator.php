@@ -161,6 +161,9 @@
                                         <button class="btn btn-sm btn-light border mr-2" id="btn-toggle-expand">
                                             <i class="fas fa-angle-double-up mr-1"></i><span>Recolher Tudo</span>
                                         </button>
+                                        <button class="btn btn-sm btn-outline-secondary mr-2" id="btn-toggle-ops-visibility">
+                                            <i class="fas fa-eye-slash mr-1"></i><span>Ocultar Operações</span>
+                                        </button>
                                         <button type="button" class="btn btn-sm btn-success btn-generate-production-orders-action" id="btn-generate-production-orders-top">
                                             <i class="fas fa-industry mr-2"></i> Gerar Ordens de Produção
                                         </button>
@@ -178,6 +181,8 @@
                                             <th style="width: 100px; text-align: center;">Unidade</th>
                                             <th style="width: 140px; text-align: right;">Qtd. Padrão</th>
                                             <th style="width: 150px; text-align: center;">Qtd. Produzir</th>
+                                            <th style="width: 160px; text-align: center;">Início (Previsão)</th>
+                                            <th style="width: 160px; text-align: center;">Fim (Previsão)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="op-products-body">
@@ -370,6 +375,76 @@
         border-color: var(--primary);
         color: var(--primary);
         background: #f4f6f9;
+    }
+
+    /* Linhas de Operações (Roteiro) */
+    .op-row {
+        background-color: #fafbfc;
+    }
+    
+    .op-row td {
+        padding: 6px 12px 6px 45px !important;
+        border-bottom: 1px dashed #e9ecef;
+    }
+
+    .op-row-content {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .op-seq-badge {
+        display: inline-flex;
+        align-items: center;
+        background: #f5f3ff;
+        color: #6d28d9;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid #ddd6fe;
+        gap: 4px;
+    }
+
+    .op-name {
+        font-size: 13px;
+        color: #4b5563;
+        font-weight: 500;
+    }
+
+    .op-meta {
+        font-size: 11.5px;
+        color: #6b7280;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #f3f4f6;
+        padding: 1px 6px;
+        border-radius: 4px;
+    }
+
+    /* Botão Mostrar Operações */
+    .ops-toggle-badge-btn {
+        display: inline-flex;
+        align-items: center;
+        background: #f3f4f6;
+        color: #4b5563;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        cursor: pointer;
+        gap: 4px;
+        transition: all 0.15s ease;
+        outline: none;
+    }
+
+    .ops-toggle-badge-btn:hover, .ops-toggle-badge-btn.active {
+        background: #ede9fe;
+        color: #6d28d9;
+        border-color: #ddd6fe;
     }
 
     /* Guia visual da árvore */

@@ -225,7 +225,13 @@ $(document).ready(function() {
                         modelo: node.modelo,
                         codigo: node.codigo,
                         material: node.material,
-                        etapas_adicionais: (node.etapas_adicionais || []).map(e => typeof e === 'object' ? e.name : e)
+                        etapas_adicionais: (node.etapas_adicionais || []).map(e => typeof e === 'object' ? e.name : e),
+                        cor: node.cor,
+                        faces: node.faces,
+                        as_m2: node.as_m2,
+                        is_cor: node.is_cor,
+                        codigo_cor_original: node.codigo_cor_original,
+                        descricao_cor_original: node.descricao_cor_original
                     });
                     if (node.children && node.children.length > 0) {
                         flattenForPost(node.children);
@@ -780,6 +786,9 @@ $(document).ready(function() {
                     let idxDescricao = -1;
                     let idxCodigo = -1;
                     let idxPeso = -1;
+                    let idxCor = -1;
+                    let idxFaces = -1;
+                    let idxAsM2 = -1;
                     let idxEtapas = []; // [{ name, idx }]
 
                     // Varre as primeiras 15 linhas para encontrar o cabeçalho real
@@ -807,6 +816,9 @@ $(document).ready(function() {
                                 else if (cellStr === 'DESCRICAO' || cellStr === 'DESCRIÇÃO') idxDescricao = idx;
                                 else if (cellStr === 'CODIGO' || cellStr === 'CÓDIGO') idxCodigo = idx;
                                 else if (cellStr.startsWith('PESO')) idxPeso = idx;
+                                else if (cellStr === 'COR') idxCor = idx;
+                                else if (cellStr === 'FACES') idxFaces = idx;
+                                else if (cellStr === 'AS(M²)' || cellStr === 'AS(M2)' || cellStr === 'AS (M²)' || cellStr === 'AS (M2)') idxAsM2 = idx;
                                 else if (cellStr.startsWith('ETAPA') || cellStr.includes('ETAPA')) {
                                     idxEtapas.push({ name: String(cell || '').trim(), idx });
                                 }
@@ -840,6 +852,10 @@ $(document).ready(function() {
                         const descVal = String(row[currentIdxDescricao] ?? '').trim();
                         const codVal = String(row[currentIdxCodigo] ?? '').trim();
                         const pesoVal = String(row[currentIdxPeso] ?? '').trim();
+                        
+                        const corVal = idxCor !== -1 ? String(row[idxCor] ?? '').trim() : '';
+                        const facesVal = idxFaces !== -1 ? String(row[idxFaces] ?? '').trim() : '';
+                        const asM2Val = idxAsM2 !== -1 ? String(row[idxAsM2] ?? '').trim() : '';
 
                         // Determina a unidade:
                         // 1. MATERIAL preenchido e BLANQUE maior que 0 -> M2
@@ -911,7 +927,10 @@ $(document).ready(function() {
                             codigo: codVal,
                             material: materialVal,
                             blanque: blanqueVal,
-                            etapas_adicionais: etapas
+                            etapas_adicionais: etapas,
+                            cor: corVal,
+                            faces: facesVal,
+                            as_m2: asM2Val
                         });
                     }
 
@@ -976,7 +995,7 @@ $(document).ready(function() {
         return code.split('.').length - 1;
     }
 
-    // Estrutura a lista plana como uma árvore
+    // Estrutura a lista plana como uma árvore e insere a cor dinamicamente como subproduto
     function buildTree(flatList, opsMap = {}) {
         const roots = [];
         const map = {};
@@ -1013,6 +1032,67 @@ $(document).ready(function() {
                 else roots.push(node); // Fallback caso o nível pai não exista na lista
             }
         }
+
+        // Insere as cores dinamicamente como subprodutos (filhos)
+        function adicionarCores(nodes) {
+            for (const node of nodes) {
+                if (node.children && node.children.length > 0) {
+                    adicionarCores(node.children);
+                }
+
+                if (node.cor && node.cor.trim() !== '') {
+                    const corOriginal = node.cor.trim();
+                    let descCor = corOriginal;
+                    let codCor = '';
+                    const matchCor = corOriginal.match(/^([0-9a-zA-Z]+)\s*-\s*(.*)$/);
+                    if (matchCor) {
+                        codCor = matchCor[1].trim();
+                        descCor = matchCor[2].trim();
+                    } else {
+                        const partes = corOriginal.split('-');
+                        if (partes.length > 1) {
+                            codCor = partes[0].trim();
+                            descCor = partes.slice(1).join('-').trim();
+                        }
+                    }
+
+                    const facesNum = parseFloat(node.faces) || 0;
+                    const asM2Num = parseFloat(node.as_m2) || 0;
+                    const qtdCor = facesNum * asM2Num;
+
+                    if (qtdCor > 0) {
+                        const proximoIndex = node.children.length + 1;
+                        const corCode = `${node.code}.${proximoIndex}`;
+                        
+                        const corNode = {
+                            code: corCode,
+                            level: node.level + 1,
+                            name: descCor,
+                            unit: 'UN',
+                            qty: String(qtdCor),
+                            description: `Cor vinculada ao produto: ${node.name}`,
+                            codigo_sax: '',
+                            peso: '0',
+                            codigo: '',
+                            material: corOriginal,
+                            blanque: '',
+                            etapas_adicionais: [],
+                            is_cor: true,
+                            codigo_cor_original: codCor,
+                            descricao_cor_original: descCor,
+                            children: [],
+                            operations: [],
+                            expanded: true,
+                            opsExpanded: true
+                        };
+                        
+                        node.children.push(corNode);
+                    }
+                }
+            }
+        }
+
+        adicionarCores(roots);
 
         return roots;
     }
