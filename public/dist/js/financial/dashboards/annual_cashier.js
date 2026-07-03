@@ -124,7 +124,7 @@ function CarregarDadosAnuais() {
   const filial = document.getElementById("filial").value;
   const projeto = document.getElementById("projeto").value;
   const ano = document.getElementById("ano").value;
-  const todosPlanos = document.getElementById("todos_planos").checked; // NOVO PARÂMETRO
+  const todosPlanos = document.getElementById("todos_planos").checked;
 
   // Atualizar header do ano
   atualizarHeaderAno(ano);
@@ -136,8 +136,6 @@ function CarregarDadosAnuais() {
 
   // Gerar intervalos de datas para cada mês do ano
   const mesesParaBuscar = gerarIntervalosMensais(ano);
-  
-  // console.log(`Buscando dados para ${mesesParaBuscar.length} meses:`, mesesParaBuscar);
 
   // Array para armazenar todas as promessas
   const promises = mesesParaBuscar.map((mes, index) => {
@@ -146,9 +144,8 @@ function CarregarDadosAnuais() {
       projeto,
       data_inicial: mes.data_inicial,
       data_final: mes.data_final,
-      todos_planos: todosPlanos ? "S" : "N" // NOVO PARÂMETRO
+      todos_planos: todosPlanos ? "S" : "N" 
     }).then(response => {
-      // console.log(`Dados recebidos para ${mes.nome}/${ano}:`, response.data?.planos?.length || 0, 'planos');
       return response;
     }).catch(error => {
       console.error(`Erro ao buscar dados para ${mes.nome}/${ano}:`, error);
@@ -167,8 +164,6 @@ function CarregarDadosAnuais() {
       if (requestId !== currentRequestId) {
         return;
       }
-
-      // console.log('Todas as respostas recebidas:', responses.length);
 
       // Processar todas as respostas
       const dadosAnuais = processarDadosAnuais(responses, mesesParaBuscar, ano);
@@ -196,7 +191,6 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
     const mes = mesesConfig[index];
     
     if (response.success && response.data && response.data.planos) {
-      // console.log(`Processando ${response.data.planos.length} planos para ${mes.nome}`);
       
       response.data.planos.forEach(plano => {
         const codigo = plano.COD_CONTABIL;
@@ -229,8 +223,6 @@ function processarDadosAnuais(responses, mesesConfig, ano) {
   });
 
   const planosArray = Object.values(planosAgrupados);
-  
-  // console.log(`Total de planos agrupados: ${planosArray.length}`);
 
   return {
     ano: ano,

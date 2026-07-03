@@ -9,6 +9,7 @@ $(document).ready(function() {
     let parsedTreeProducts = []; // Contém os produtos do pedido estruturados em árvore
     let isAllExpanded = false;
     let isAllOpsExpanded = true;
+    let celulasTrab = []; // Lista de células de trabalho carregada da API
 
     // Estado da paginacao de pedidos
     let currentPage = 1;
@@ -84,8 +85,26 @@ $(document).ready(function() {
 
     // --- INICIALIZACAO ---
     function init() {
+        carregarCelulasTrab();
         renderOrders();
         bindEvents();
+    }
+
+    // Carrega a lista de células de trabalho disponíveis da API
+    async function carregarCelulasTrab() {
+        try {
+            console.log('[CÉLULAS] Tentando carregar células da API via GET /prod_engenharia/celulas...');
+            const res = await callApiGet('/prod_engenharia/celulas');
+            console.log('[CÉLULAS] Resposta da API:', res);
+            if (res && res.success && Array.isArray(res.data)) {
+                celulasTrab = res.data;
+                console.log(`[CÉLULAS] Foram carregadas ${celulasTrab.length} células com sucesso.`);
+            } else {
+                console.warn('[CÉLULAS] A resposta da API não contém sucesso ou array de dados válido.', res);
+            }
+        } catch (err) {
+            console.warn('[CÉLULAS] Falha ao carregar células de trabalho:', err);
+        }
     }
 
     // --- VINCULACAO DE EVENTOS ---
@@ -193,28 +212,77 @@ $(document).ready(function() {
             renderTreeTable();
         });
 
-        // 4. Atualizar data de início
+        // Formata progressivamente como HH:MM:SS enquanto o usuário digita
+        // O campo é livre: os dois-pontos são inseridos automaticamente conforme os dígitos aparecem
+        tbody.on('input', '.input-op-time', function() {
+            const input = this;
+            // Extrai somente os dígitos digitados (ignora os dois-pontos auto-inseridos)
+            const digits = input.value.replace(/\D/g, '').slice(0, 6);
+
+            // Monta o valor formatado progressivamente conforme o total de dígitos
+            let formatted;
+            if (digits.length <= 2) {
+                formatted = digits;
+            } else if (digits.length <= 4) {
+                formatted = digits.slice(0, 2) + ':' + digits.slice(2);
+            } else {
+                formatted = digits.slice(0, 2) + ':' + digits.slice(2, 4) + ':' + digits.slice(4);
+            }
+
+            input.value = formatted;
+            // Mantém o cursor sempre no final para não confundir o fluxo de digitação
+            input.setSelectionRange(formatted.length, formatted.length);
+
+            // Atualiza o estado em memória e recalcula a cascata de datas sem re-renderizar a tabela
+            // (evita que o campo perca o foco durante a digitação)
+            const code = $(input).data('code');
+            const seq  = $(input).data('seq');
+            const calcDigits = digits.padEnd(6, '0');
+            const calcTime = `${calcDigits.slice(0,2)}:${calcDigits.slice(2,4)}:${calcDigits.slice(4,6)}`;
+            findAndUpdateOperationTime(parsedTreeProducts, String(code), seq, calcTime);
+            recalcularTodasAsDatas();
+            atualizarColunasDatas();
+        });
+
+        // Ao sair do campo, completa automaticamente com zeros para o formato HH:MM:SS completo
+        // e confirma a alteração no estado da árvore
+        tbody.on('change', '.input-op-time', function() {
+            const digits = $(this).val().replace(/\D/g, '').padEnd(6, '0').slice(0, 6);
+            const finalTime = `${digits.slice(0,2)}:${digits.slice(2,4)}:${digits.slice(4,6)}`;
+            $(this).val(finalTime);
+
+            const code = $(this).data('code');
+            const seq  = $(this).data('seq');
+            findAndUpdateOperationTime(parsedTreeProducts, String(code), seq, finalTime);
+            renderTreeTable();
+        });
+
+        // 4. Atualizar data de início dos nós folha (a cascata recalcula os pais automaticamente)
         tbody.on('change', '.input-start-date', function() {
             const code = $(this).data('code');
             const newDate = $(this).val();
-            const nodeInfo = findNode(parsedTreeProducts, String(code));
-            
-            if (nodeInfo && nodeInfo.level === 0) {
-                Swal.fire({
-                    title: 'Atualizar árvore?',
-                    text: 'Deseja aplicar esta data de início a todos os componentes deste produto?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sim',
-                    cancelButtonText: 'Não',
-                    confirmButtonColor: '#28a745'
-                }).then((result) => {
-                    findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, result.isConfirmed);
-                    renderTreeTable();
+            findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, false);
+            renderTreeTable();
+        });
+
+        // Troca de célula de trabalho de uma etapa de operação
+        tbody.on('change', '.select-celula-op', async function() {
+            const itemoperacaoId = $(this).data('itemoperacao-id');
+            const newCelula = parseInt($(this).val(), 10);
+            const code = $(this).data('code');
+            const seq  = $(this).data('seq');
+
+            // Atualiza o estado local para manter consistência visual
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'cod_celula_ter', newCelula);
+
+            try {
+                await callApiPost('/prod_engenharia/celula_item', {
+                    itemoperacaoId: itemoperacaoId,
+                    cod_celula_ter: newCelula
                 });
-            } else {
-                findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, false);
-                renderTreeTable();
+            } catch (err) {
+                console.error('[CÉLULA] Erro ao salvar célula de trabalho:', err);
+                Swal.fire('Erro', 'Não foi possível salvar a célula de trabalho.', 'error');
             }
         });
 
@@ -231,7 +299,12 @@ $(document).ready(function() {
                             produtoId: node.prodId,
                             quantidade: node.qty,
                             data_inicio: node.startDate,
-                            data_fim: calculateEndDate(node.startDate, getTotalOperationMinutes(node))
+                            data_fim: node._endDate || calculateEndDate(node.startDate, getTotalOperationMinutes(node)),
+                            // Envia as operações com os tempos editados pelo usuário
+                            operacoes: (node.operations || []).map(op => ({
+                                seq: op.seq,
+                                time: op.time || '00:00:00'
+                            }))
                         });
                     }
                     if (node.children && node.children.length > 0) {
@@ -846,6 +919,42 @@ $(document).ready(function() {
         return null;
     }
 
+    // Localiza a operação pelo código do produto pai e pelo seq e atualiza o time
+    function findAndUpdateOperationTime(nodes, code, seq, newTime) {
+        if (!nodes) return false;
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].code === code) {
+                if (nodes[i].operations && nodes[i].operations.length > 0) {
+                    const op = nodes[i].operations.find(o => String(o.seq) === String(seq));
+                    if (op) op.time = newTime;
+                }
+                return true;
+            }
+            if (nodes[i].children && nodes[i].children.length > 0) {
+                if (findAndUpdateOperationTime(nodes[i].children, code, seq, newTime)) return true;
+            }
+        }
+        return false;
+    }
+
+    // Atualiza qualquer campo de uma operação na árvore pelo código do produto e seq
+    function findAndUpdateOperationField(nodes, code, seq, field, value) {
+        if (!nodes) return false;
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].code === code) {
+                if (nodes[i].operations && nodes[i].operations.length > 0) {
+                    const op = nodes[i].operations.find(o => String(o.seq) === String(seq));
+                    if (op) op[field] = value;
+                }
+                return true;
+            }
+            if (nodes[i].children && nodes[i].children.length > 0) {
+                if (findAndUpdateOperationField(nodes[i].children, code, seq, field, value)) return true;
+            }
+        }
+        return false;
+    }
+
     function findAndUpdateNodeStartDate(nodes, code, dateStr, propagate) {
         if (!nodes) return false;
         for (let i = 0; i < nodes.length; i++) {
@@ -866,6 +975,55 @@ $(document).ready(function() {
         for (let i = 0; i < nodes.length; i++) {
             nodes[i].startDate = dateStr;
             propagateStartDate(nodes[i].children, dateStr);
+        }
+    }
+
+    // Propaga datas de baixo para cima em cascata na árvore de engenharia.
+    // Nós folha usam o startDate definido pelo usuário.
+    // Nós pai recebem o startDate = data de fim do filho mais tardio.
+    // Retorna a data de fim calculada para este nó.
+    function propagarDatasCascata(node) {
+        const totalMin = getTotalOperationMinutes(node);
+
+        if (!node.children || node.children.length === 0) {
+            // Nó folha: calcula apenas a data de fim com base no startDate do usuário
+            node._endDate = (totalMin > 0 && node.startDate)
+                ? calculateEndDate(node.startDate, totalMin)
+                : (node.startDate || '');
+            return node._endDate;
+        }
+
+        // Processa filhos recursivamente e coleta a maior data de fim entre eles
+        let maxEndDateMs = null;
+        let maxEndDate = null;
+        for (const child of node.children) {
+            const childEnd = propagarDatasCascata(child);
+            if (childEnd) {
+                const ms = new Date(childEnd).getTime();
+                if (!isNaN(ms) && (maxEndDateMs === null || ms > maxEndDateMs)) {
+                    maxEndDateMs = ms;
+                    maxEndDate = childEnd;
+                }
+            }
+        }
+
+        // O nó pai começa quando o último filho terminar
+        if (maxEndDate) {
+            node.startDate = maxEndDate;
+        }
+
+        // Calcula a data de fim do nó pai
+        node._endDate = (totalMin > 0 && node.startDate)
+            ? calculateEndDate(node.startDate, totalMin)
+            : (node.startDate || '');
+
+        return node._endDate;
+    }
+
+    // Dispara o recálculo de datas em cascata para toda a árvore
+    function recalcularTodasAsDatas() {
+        for (const root of parsedTreeProducts) {
+            propagarDatasCascata(root);
         }
     }
 
@@ -942,8 +1100,37 @@ $(document).ready(function() {
         }
     }
 
+    // Atualiza somente as células de data (início e fim) no DOM, sem re-renderizar a tabela.
+    // Usado durante a digitação do tempo de operação para manter o foco no campo.
+    function atualizarColunasDatas() {
+        function percorrer(nodes) {
+            for (const node of nodes) {
+                const tr = $(`#op-products-body tr.product-row[data-node-code="${node.code}"]`);
+                if (tr.length) {
+                    // Atualiza o campo de data de início (readonly para nós com filhos)
+                    tr.find('.input-start-date').val(node.startDate || '');
+
+                    // Atualiza a célula de data de fim
+                    let endText = '-';
+                    if (node._endDate) {
+                        const m = moment(node._endDate);
+                        if (m.isValid()) endText = m.format('DD/MM/YYYY HH:mm');
+                    }
+                    tr.find('.end-date-cell').text(endText);
+                }
+                if (node.children && node.children.length > 0) {
+                    percorrer(node.children);
+                }
+            }
+        }
+        percorrer(parsedTreeProducts);
+    }
+
     // --- RENDERIZAR TREETABLE DE OPS ---
     function renderTreeTable() {
+        // Recalcula todas as datas em cascata antes de renderizar
+        recalcularTodasAsDatas();
+
         const tbody = $('#op-products-body');
         tbody.empty();
 
@@ -966,8 +1153,27 @@ $(document).ready(function() {
             if (row._rowType === 'operation') {
                 // Desenha linha de etapa de operação (roteiro de produção)
                 const indent = (row._productLevel + 1) * 20;
-                const timeHtml = row.time ? `<div class="op-meta"><i class="far fa-clock"></i> ${row.time}</div>` : '';
+                const timeValue = row.time || '00:00:00';
                 const resourceHtml = row.resource ? `<div class="op-meta"><i class="fas fa-tools"></i> Recurso ${row.resource}</div>` : '';
+
+                // Monta o select de célula de trabalho com o valor atual pré-selecionado
+                const celulaAtual = row.cod_celula_ter || '';
+                const celulaOptions = celulasTrab.map(c => {
+                    const selected = String(c.CODIGO) === String(celulaAtual) ? 'selected' : '';
+                    return `<option value="${c.CODIGO}" ${selected}>${c.CODIGO} - ${c.NOME}</option>`;
+                }).join('');
+                const celulaSelectHtml = `
+                    <div class="op-meta op-celula-wrap" title="Célula de trabalho">
+                        <i class="fas fa-industry" style="color:#6b7280;font-size:10px;"></i>
+                        <select class="select-celula-op"
+                            data-code="${row._productCode}"
+                            data-seq="${row.seq}"
+                            data-itemoperacao-id="${row.itemoperacaoId || ''}"
+                        >
+                            <option value="">-- Célula --</option>
+                            ${celulaOptions}
+                        </select>
+                    </div>`;
                 
                 const trHtml = `
                     <tr class="op-row">
@@ -975,7 +1181,19 @@ $(document).ready(function() {
                             <div class="op-row-content" style="padding-left: ${indent + 12}px;">
                                 <div class="op-seq-badge"><i class="fas fa-cog"></i> OP ${row.seq}</div>
                                 <span class="op-name text-dark">${row.name || '<em class="text-muted">Sem descrição</em>'}</span>
-                                ${timeHtml}
+                                <div class="op-meta op-time-wrap" title="Duração da operação (HH:MM:SS)">
+                                    <i class="far fa-clock"></i>
+                                    <input type="text"
+                                        class="input-op-time"
+                                        data-code="${row._productCode}"
+                                        data-seq="${row.seq}"
+                                        value="${timeValue}"
+                                        placeholder="HH:MM:SS"
+                                        maxlength="8"
+                                        style="width:80px;border:1px solid #ced4da;border-radius:4px;background:#fff;font-size:11.5px;color:#333;padding:2px 5px;font-weight:600;"
+                                    >
+                                </div>
+                                ${celulaSelectHtml}
                                 ${resourceHtml}
                             </div>
                         </td>
@@ -1025,19 +1243,18 @@ $(document).ready(function() {
                 const fontSize = isRoot ? '14.5px' : (row.level === 1 ? '13.5px' : '13px');
                 const fontWeight = isRoot ? 'bold' : (row.level === 1 ? '600' : 'normal');
 
-                // Calculate end date
+                // Usa a data de fim calculada pela cascata
                 let endDateHtml = '-';
-                let opMinutes = getTotalOperationMinutes(row);
-                if (opMinutes > 0 && row.startDate) {
-                    const end = calculateEndDate(row.startDate, opMinutes);
-                    if (end) {
-                        endDateHtml = moment(end).format('DD/MM/YYYY HH:mm');
+                if (row._endDate) {
+                    const parsedEnd = moment(row._endDate);
+                    if (parsedEnd.isValid()) {
+                        endDateHtml = parsedEnd.format('DD/MM/YYYY HH:mm');
                     }
                 }
 
                 // Renderiza linha do componente
                 const trHtml = `
-                    <tr class="product-row">
+                    <tr class="product-row" data-node-code="${row.code}">
                         <td>
                             <div class="d-flex align-items-center">
                                 <div style="display: inline-flex; align-items: center; flex-shrink: 0;">
@@ -1067,9 +1284,15 @@ $(document).ready(function() {
                             <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
                         </td>
                         <td class="text-center">
-                            <input type="datetime-local" class="form-control form-control-sm mx-auto input-start-date" data-code="${row.code}" style="width: 150px; font-size: 12.5px;" value="${row.startDate || ''}">
+                            <input type="datetime-local"
+                                class="form-control form-control-sm mx-auto input-start-date ${hasChildren ? 'input-start-date-auto' : ''}"
+                                data-code="${row.code}"
+                                style="width: 150px; font-size: 12.5px;"
+                                value="${row.startDate || ''}"
+                                ${hasChildren ? 'readonly title="Calculado automaticamente pela cascata dos filhos"' : 'title="Defina o início deste componente"'}
+                            >
                         </td>
-                        <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
+                        <td class="text-center font-weight-bold text-muted end-date-cell" style="font-size: 13px; vertical-align: middle;">
                             ${endDateHtml}
                         </td>
                     </tr>
@@ -1077,6 +1300,14 @@ $(document).ready(function() {
                 tbody.append(trHtml);
             }
         });
+
+        // Inicializa o Select2 nos campos de célula de trabalho para permitir busca por texto
+        if ($.fn.select2) {
+            $('.select-celula-op').select2({
+                width: '180px',
+                placeholder: '-- Célula --'
+            });
+        }
     }
 
     init();

@@ -455,5 +455,106 @@
         margin-right: 6px;
         vertical-align: middle;
     }
+
+    /* Input editável de tempo na linha de operação */
+    .op-time-wrap {
+        cursor: text;
+        transition: background 0.15s, border-color 0.15s;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .input-op-time {
+        display: inline-block;
+        width: 80px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #4b5563;
+        background: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        padding: 2px 5px;
+        cursor: text;
+        transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+        font-family: 'Courier New', monospace;
+    }
+
+    .input-op-time:focus {
+        background: #ede9fe !important;
+        color: #5b21b6 !important;
+        border-color: #a78bfa !important;
+        box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.18);
+        outline: none;
+    }
+
+    .op-time-wrap:has(.input-op-time:focus) {
+        background: #ede9fe;
+        color: #5b21b6;
+        border-color: #ddd6fe;
+    }
+
+    /* Campo de data de início calculado automaticamente pela cascata */
+    .input-start-date[readonly] {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        cursor: default;
+        border-color: #e9ecef;
+        font-style: italic;
+    }
+
+    /* Select de célula de trabalho inline na linha de operação */
+    .op-celula-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 4px;
+        padding: 2px 6px;
+        margin-left: 4px;
+    }
+
+    .select-celula-op {
+        border: none;
+        background: transparent;
+        font-size: 11px;
+        color: #166534;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        max-width: 180px;
+        padding: 0;
+    }
+
+    .select-celula-op:focus {
+        outline: 2px solid #86efac;
+        border-radius: 3px;
+    }
+
+    /* Ajustes para o Select2 dentro da célula de trabalho */
+    .op-celula-wrap .select2-container .select2-selection--single {
+        background-color: transparent;
+        border: none;
+        height: auto;
+        padding: 0;
+    }
+    
+    .op-celula-wrap .select2-container .select2-selection--single .select2-selection__rendered {
+        color: #166534;
+        font-weight: 600;
+        font-size: 11px;
+        line-height: normal;
+        padding-left: 2px;
+    }
+    
+    .op-celula-wrap .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100%;
+        right: 0;
+    }
+
+    .op-celula-wrap .select2-container--default.select2-container--focus .select2-selection--single {
+        border: none;
+        outline: none;
+    }
 </style>
 <?= $this->endSection() ?>
