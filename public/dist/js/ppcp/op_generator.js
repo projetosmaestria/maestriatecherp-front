@@ -10,6 +10,8 @@ $(document).ready(function() {
     let isAllExpanded = false;
     let isAllOpsExpanded = true;
     let celulasTrab = []; // Lista de células de trabalho carregada da API
+    let maquinasList = []; // Lista de maquinas carregada da API
+    let recursosList = []; // Lista de recursos carregada da API
 
     // Estado da paginacao de pedidos
     let currentPage = 1;
@@ -85,25 +87,28 @@ $(document).ready(function() {
 
     // --- INICIALIZACAO ---
     function init() {
-        carregarCelulasTrab();
+        carregarAuxiliares();
         renderOrders();
         bindEvents();
     }
 
-    // Carrega a lista de células de trabalho disponíveis da API
-    async function carregarCelulasTrab() {
+    // Carrega a lista de células de trabalho, máquinas e recursos disponíveis
+    async function carregarAuxiliares() {
         try {
-            console.log('[CÉLULAS] Tentando carregar células da API via GET /prod_engenharia/celulas...');
-            const res = await callApiGet('/prod_engenharia/celulas');
-            console.log('[CÉLULAS] Resposta da API:', res);
-            if (res && res.success && Array.isArray(res.data)) {
-                celulasTrab = res.data;
-                console.log(`[CÉLULAS] Foram carregadas ${celulasTrab.length} células com sucesso.`);
-            } else {
-                console.warn('[CÉLULAS] A resposta da API não contém sucesso ou array de dados válido.', res);
+            const resCelulas = await callApiGet('/prod_engenharia/celulas');
+            if (resCelulas && resCelulas.success && Array.isArray(resCelulas.data)) {
+                celulasTrab = resCelulas.data;
+            }
+            const resMaquinas = await callApiGet('/prod_engenharia/maquinas');
+            if (resMaquinas && resMaquinas.success && Array.isArray(resMaquinas.data)) {
+                maquinasList = resMaquinas.data;
+            }
+            const resRecursos = await callApiGet('/prod_engenharia/recursos');
+            if (resRecursos && resRecursos.success && Array.isArray(resRecursos.data)) {
+                recursosList = resRecursos.data;
             }
         } catch (err) {
-            console.warn('[CÉLULAS] Falha ao carregar células de trabalho:', err);
+            console.warn('[AUX] Falha ao carregar auxiliares:', err);
         }
     }
 
@@ -265,25 +270,105 @@ $(document).ready(function() {
             renderTreeTable();
         });
 
+        // Atualiza as opções do select de Máquina
+        function atualizarOpcoesMaquina(selectEl, idCelula) {
+            const filtradas = maquinasList.filter(m => String(m.CELULA_TRAB) === String(idCelula));
+            let html = '';
+            if (filtradas.length === 0) {
+                html = '<option value="">-- Nenhuma vinculada --</option>';
+            } else {
+                html = '<option value="">-- Máquina --</option>' + filtradas.map(m => `<option value="${m.CODIGO}" data-celula="${m.CELULA_TRAB}">${m.CODIGO} - ${m.DESCRICAO}</option>`).join('');
+            }
+            const hadSelect2 = selectEl.hasClass("select2-hidden-accessible");
+            if (hadSelect2) selectEl.select2('destroy');
+            selectEl.html(html);
+            if (hadSelect2) selectEl.select2({width: '150px', dropdownAutoWidth: true});
+            return filtradas.length > 0 ? filtradas[0].CODIGO : '';
+        }
+
+        // Atualiza as opções do select de Recurso
+        function atualizarOpcoesRecurso(selectEl, idMaquina) {
+            const filtradas = recursosList.filter(r => String(r.COD_TIPO) === String(idMaquina));
+            let html = '';
+            if (filtradas.length === 0) {
+                html = '<option value="">-- Nenhum vinculado --</option>';
+            } else {
+                html = '<option value="">-- Recurso --</option>' + filtradas.map(r => `<option value="${r.CODIGO}" data-maquina="${r.COD_TIPO}">${r.CODIGO} - ${r.NOME}</option>`).join('');
+            }
+            const hadSelect2 = selectEl.hasClass("select2-hidden-accessible");
+            if (hadSelect2) selectEl.select2('destroy');
+            selectEl.html(html);
+            if (hadSelect2) selectEl.select2({width: '150px', dropdownAutoWidth: true});
+            return filtradas.length > 0 ? filtradas[0].CODIGO : '';
+        }
+
         // Troca de célula de trabalho de uma etapa de operação
         tbody.on('change', '.select-celula-op', async function() {
             const itemoperacaoId = $(this).data('itemoperacao-id');
-            const newCelula = parseInt($(this).val(), 10);
+            const newCelula = parseInt($(this).val(), 10) || null;
             const code = $(this).data('code');
             const seq  = $(this).data('seq');
 
             // Atualiza o estado local para manter consistência visual
             findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'cod_celula_ter', newCelula);
 
+            // Refaz as opções da máquina e auto seleciona a primeira vinculada, se houver
+            const maquinaSelect = $(this).closest('.op-row-content').find('.select-maquina-op');
+            if (maquinaSelect.length && newCelula) {
+                const primeiraMaquinaCod = atualizarOpcoesMaquina(maquinaSelect, newCelula);
+                if (primeiraMaquinaCod) {
+                    maquinaSelect.val(primeiraMaquinaCod).trigger('change');
+                } else {
+                    maquinaSelect.val('').trigger('change');
+                }
+            } else if (maquinaSelect.length && !newCelula) {
+                atualizarOpcoesMaquina(maquinaSelect, null);
+                maquinaSelect.val('').trigger('change');
+            }
+
             try {
-                await callApiPost('/prod_engenharia/celula_item', {
-                    itemoperacaoId: itemoperacaoId,
-                    cod_celula_ter: newCelula
-                });
+                if (itemoperacaoId) {
+                    await callApiPost('/prod_engenharia/celula_item', {
+                        itemoperacaoId: itemoperacaoId,
+                        cod_celula_ter: newCelula
+                    });
+                }
             } catch (err) {
                 console.error('[CÉLULA] Erro ao salvar célula de trabalho:', err);
                 Swal.fire('Erro', 'Não foi possível salvar a célula de trabalho.', 'error');
             }
+        });
+
+        // Troca de Máquina
+        tbody.on('change', '.select-maquina-op', function() {
+            const newMaquina = parseInt($(this).val(), 10) || null;
+            const code = $(this).data('code');
+            const seq  = $(this).data('seq');
+
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'cod_maquina', newMaquina);
+
+            // Refaz as opções do recurso e auto seleciona o primeiro vinculado, se houver
+            const recursoSelect = $(this).closest('.op-row-content').find('.select-recurso-op');
+            if (recursoSelect.length && newMaquina) {
+                const primeiroRecursoCod = atualizarOpcoesRecurso(recursoSelect, newMaquina);
+                if (primeiroRecursoCod) {
+                    recursoSelect.val(primeiroRecursoCod).trigger('change');
+                } else {
+                    recursoSelect.val('').trigger('change');
+                }
+            } else if (recursoSelect.length && !newMaquina) {
+                atualizarOpcoesRecurso(recursoSelect, null);
+                recursoSelect.val('').trigger('change');
+            }
+        });
+
+        // Troca de Recurso
+        tbody.on('change', '.select-recurso-op', function() {
+            const newRecurso = parseInt($(this).val(), 10) || null;
+            const code = $(this).data('code');
+            const seq  = $(this).data('seq');
+
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'resource', newRecurso);
         });
 
         // Botões para gerar ordens de produção
@@ -300,10 +385,13 @@ $(document).ready(function() {
                             quantidade: node.qty,
                             data_inicio: node.startDate,
                             data_fim: node._endDate || calculateEndDate(node.startDate, getTotalOperationMinutes(node)),
-                            // Envia as operações com os tempos editados pelo usuário
+                            // Envia as operações com os tempos e vínculos editados pelo usuário
                             operacoes: (node.operations || []).map(op => ({
                                 seq: op.seq,
-                                time: op.time || '00:00:00'
+                                time: op.time || '00:00:00',
+                                celula: op.cod_celula_ter || null,
+                                maquina: op.cod_maquina || null,
+                                recurso: op.resource || null
                             }))
                         });
                     }
@@ -960,6 +1048,7 @@ $(document).ready(function() {
         for (let i = 0; i < nodes.length; i++) {
             if (nodes[i].code === code) {
                 nodes[i].startDate = dateStr;
+                nodes[i].manualStartDate = true;
                 if (propagate) propagateStartDate(nodes[i].children, dateStr);
                 return true;
             }
@@ -986,11 +1075,10 @@ $(document).ready(function() {
         const totalMin = getTotalOperationMinutes(node);
 
         if (!node.children || node.children.length === 0) {
-            // Nó folha: calcula apenas a data de fim com base no startDate do usuário
-            node._endDate = (totalMin > 0 && node.startDate)
-                ? calculateEndDate(node.startDate, totalMin)
-                : (node.startDate || '');
-            return node._endDate;
+            // Nó folha (materia prima/insumo): não tem data de início e fim
+            node.startDate = '';
+            node._endDate = '';
+            return '';
         }
 
         // Processa filhos recursivamente e coleta a maior data de fim entre eles
@@ -1007,8 +1095,8 @@ $(document).ready(function() {
             }
         }
 
-        // O nó pai começa quando o último filho terminar
-        if (maxEndDate) {
+        // O nó pai começa quando o último filho terminar (a menos que o usuário tenha alterado manualmente)
+        if (maxEndDate && !node.manualStartDate) {
             node.startDate = maxEndDate;
         }
 
@@ -1154,9 +1242,7 @@ $(document).ready(function() {
                 // Desenha linha de etapa de operação (roteiro de produção)
                 const indent = (row._productLevel + 1) * 20;
                 const timeValue = row.time || '00:00:00';
-                const resourceHtml = row.resource ? `<div class="op-meta"><i class="fas fa-tools"></i> Recurso ${row.resource}</div>` : '';
-
-                // Monta o select de célula de trabalho com o valor atual pré-selecionado
+                // Monta o select de célula de trabalho
                 const celulaAtual = row.cod_celula_ter || '';
                 const celulaOptions = celulasTrab.map(c => {
                     const selected = String(c.CODIGO) === String(celulaAtual) ? 'selected' : '';
@@ -1172,6 +1258,54 @@ $(document).ready(function() {
                         >
                             <option value="">-- Célula --</option>
                             ${celulaOptions}
+                        </select>
+                    </div>`;
+
+                // Monta o select de máquina
+                const maquinaAtual = row.cod_maquina || '';
+                const maquinasFiltradas = maquinasList.filter(m => String(m.CELULA_TRAB) === String(celulaAtual));
+                let maquinaOptions = '';
+                if (maquinasFiltradas.length === 0) {
+                    maquinaOptions = '<option value="">-- Nenhuma vinculada --</option>';
+                } else {
+                    maquinaOptions = '<option value="">-- Máquina --</option>' + maquinasFiltradas.map(m => {
+                        const selected = String(m.CODIGO) === String(maquinaAtual) ? 'selected' : '';
+                        return `<option value="${m.CODIGO}" data-celula="${m.CELULA_TRAB}" ${selected}>${m.CODIGO} - ${m.DESCRICAO}</option>`;
+                    }).join('');
+                }
+                const maquinaSelectHtml = `
+                    <div class="op-meta op-maquina-wrap" title="Máquina">
+                        <i class="fas fa-cogs" style="color:#6b7280;font-size:10px;"></i>
+                        <select class="select-maquina-op"
+                            data-code="${row._productCode}"
+                            data-seq="${row.seq}"
+                            data-itemoperacao-id="${row.itemoperacaoId || ''}"
+                        >
+                            ${maquinaOptions}
+                        </select>
+                    </div>`;
+
+                // Monta o select de recurso
+                const recursoAtual = row.resource || '';
+                const recursosFiltrados = recursosList.filter(r => String(r.COD_TIPO) === String(maquinaAtual));
+                let recursoOptions = '';
+                if (recursosFiltrados.length === 0) {
+                    recursoOptions = '<option value="">-- Nenhum vinculado --</option>';
+                } else {
+                    recursoOptions = '<option value="">-- Recurso --</option>' + recursosFiltrados.map(r => {
+                        const selected = String(r.CODIGO) === String(recursoAtual) ? 'selected' : '';
+                        return `<option value="${r.CODIGO}" data-maquina="${r.COD_TIPO}" ${selected}>${r.CODIGO} - ${r.NOME}</option>`;
+                    }).join('');
+                }
+                const recursoSelectHtml = `
+                    <div class="op-meta op-recurso-wrap" title="Recurso">
+                        <i class="fas fa-tools" style="color:#6b7280;font-size:10px;"></i>
+                        <select class="select-recurso-op"
+                            data-code="${row._productCode}"
+                            data-seq="${row.seq}"
+                            data-itemoperacao-id="${row.itemoperacaoId || ''}"
+                        >
+                            ${recursoOptions}
                         </select>
                     </div>`;
                 
@@ -1194,7 +1328,8 @@ $(document).ready(function() {
                                     >
                                 </div>
                                 ${celulaSelectHtml}
-                                ${resourceHtml}
+                                ${maquinaSelectHtml}
+                                ${recursoSelectHtml}
                             </div>
                         </td>
                     </tr>
@@ -1284,16 +1419,19 @@ $(document).ready(function() {
                             <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
                         </td>
                         <td class="text-center">
-                            <input type="datetime-local"
-                                class="form-control form-control-sm mx-auto input-start-date ${hasChildren ? 'input-start-date-auto' : ''}"
-                                data-code="${row.code}"
-                                style="width: 150px; font-size: 12.5px;"
-                                value="${row.startDate || ''}"
-                                ${hasChildren ? 'readonly title="Calculado automaticamente pela cascata dos filhos"' : 'title="Defina o início deste componente"'}
-                            >
+                            ${!hasChildren ? 
+                                `<span class="text-muted font-italic" style="font-size: 11px;" title="Matéria-prima/Insumo">Não aplicável</span>` :
+                                `<input type="datetime-local"
+                                    class="form-control form-control-sm mx-auto input-start-date"
+                                    data-code="${row.code}"
+                                    style="width: 150px; font-size: 12.5px;"
+                                    value="${row.startDate || ''}"
+                                    title="Defina o início de produção deste componente (se alterado manualmente, não será recalculado pelos filhos)"
+                                >`
+                            }
                         </td>
                         <td class="text-center font-weight-bold text-muted end-date-cell" style="font-size: 13px; vertical-align: middle;">
-                            ${endDateHtml}
+                            ${!hasChildren ? `<span class="text-muted font-italic" style="font-size: 11px;">-</span>` : endDateHtml}
                         </td>
                     </tr>
                 `;
@@ -1301,11 +1439,22 @@ $(document).ready(function() {
             }
         });
 
-        // Inicializa o Select2 nos campos de célula de trabalho para permitir busca por texto
+        // Inicializa o Select2 nos campos de célula, máquina e recurso para permitir busca por texto
         if ($.fn.select2) {
             $('.select-celula-op').select2({
-                width: '180px',
+                width: '150px',
+                dropdownAutoWidth: true,
                 placeholder: '-- Célula --'
+            });
+            $('.select-maquina-op').select2({
+                width: '150px',
+                dropdownAutoWidth: true,
+                placeholder: '-- Máquina --'
+            });
+            $('.select-recurso-op').select2({
+                width: '150px',
+                dropdownAutoWidth: true,
+                placeholder: '-- Recurso --'
             });
         }
     }

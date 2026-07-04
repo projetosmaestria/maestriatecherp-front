@@ -506,11 +506,11 @@
     .op-celula-wrap {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
+        gap: 5px;
         background: #f0fdf4;
         border: 1px solid #bbf7d0;
         border-radius: 4px;
-        padding: 2px 6px;
+        padding: 5px 6px;
         margin-left: 4px;
     }
 
@@ -522,7 +522,50 @@
         font-weight: 600;
         cursor: pointer;
         outline: none;
-        max-width: 180px;
+        padding: 0;
+    }
+
+    .op-maquina-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 4px;
+        padding: 5px 6px;
+        margin-left: 4px;
+    }
+
+    .select-maquina-op {
+        border: none;
+        background: transparent;
+        font-size: 11px;
+        color: #1d4ed8;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        padding: 0;
+    }
+
+    .op-recurso-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #fdf4ff;
+        border: 1px solid #fbcfe8;
+        border-radius: 4px;
+        padding: 5px 6px;
+        margin-left: 4px;
+    }
+
+    .select-recurso-op {
+        border: none;
+        background: transparent;
+        font-size: 11px;
+        color: #be185d;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
         padding: 0;
     }
 
@@ -553,6 +596,58 @@
     }
 
     .op-celula-wrap .select2-container--default.select2-container--focus .select2-selection--single {
+        border: none;
+        outline: none;
+    }
+
+    /* Ajustes para o Select2 dentro da máquina */
+    .op-maquina-wrap .select2-container .select2-selection--single {
+        background-color: transparent;
+        border: none;
+        height: auto;
+        padding: 0;
+    }
+    
+    .op-maquina-wrap .select2-container .select2-selection--single .select2-selection__rendered {
+        color: #1d4ed8;
+        font-weight: 600;
+        font-size: 11px;
+        line-height: normal;
+        padding-left: 2px;
+    }
+    
+    .op-maquina-wrap .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100%;
+        right: 0;
+    }
+
+    .op-maquina-wrap .select2-container--default.select2-container--focus .select2-selection--single {
+        border: none;
+        outline: none;
+    }
+
+    /* Ajustes para o Select2 dentro de recurso */
+    .op-recurso-wrap .select2-container .select2-selection--single {
+        background-color: transparent;
+        border: none;
+        height: auto;
+        padding: 0;
+    }
+    
+    .op-recurso-wrap .select2-container .select2-selection--single .select2-selection__rendered {
+        color: #be185d;
+        font-weight: 600;
+        font-size: 11px;
+        line-height: normal;
+        padding-left: 2px;
+    }
+    
+    .op-recurso-wrap .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100%;
+        right: 0;
+    }
+
+    .op-recurso-wrap .select2-container--default.select2-container--focus .select2-selection--single {
         border: none;
         outline: none;
     }
