@@ -262,11 +262,23 @@ $(document).ready(function() {
             renderTreeTable();
         });
 
-        // 4. Atualizar data de início dos nós folha (a cascata recalcula os pais automaticamente)
-        tbody.on('change', '.input-start-date', function() {
+        // 4. Atualizar data de início da operação manualmente
+        tbody.on('change', '.input-op-start-date', function() {
             const code = $(this).data('code');
+            const seq  = $(this).data('seq');
             const newDate = $(this).val();
-            findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, false);
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'data_inicio', newDate);
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'manualStartDate', true);
+            renderTreeTable();
+        });
+
+        // 4.5. Atualizar data de término da operação manualmente
+        tbody.on('change', '.input-op-end-date', function() {
+            const code = $(this).data('code');
+            const seq  = $(this).data('seq');
+            const newDate = $(this).val();
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'data_fim', newDate);
+            findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'manualEndDate', true);
             renderTreeTable();
         });
 
@@ -1095,15 +1107,56 @@ $(document).ready(function() {
             }
         }
 
-        // O nó pai começa quando o último filho terminar (a menos que o usuário tenha alterado manualmente)
+        // Se a primeira operação tem data definida pelo usuário, ela define o início do produto
+        if (node.operations && node.operations.length > 0) {
+            const primeiraOp = node.operations[0];
+            if (primeiraOp && primeiraOp.manualStartDate && primeiraOp.data_inicio) {
+                node.startDate = primeiraOp.data_inicio;
+                node.manualStartDate = true;
+            }
+        }
+
+        // O nó pai começa quando o último filho terminar (a menos que o início do produto ou da primeira operação seja manual)
         if (maxEndDate && !node.manualStartDate) {
             node.startDate = maxEndDate;
         }
 
-        // Calcula a data de fim do nó pai
-        node._endDate = (totalMin > 0 && node.startDate)
-            ? calculateEndDate(node.startDate, totalMin)
-            : (node.startDate || '');
+        // Calcula as datas de início e fim das operações deste nó
+        if (node.operations && node.operations.length > 0 && node.startDate) {
+            let correnteInicioOp = node.startDate;
+            for (const op of node.operations) {
+                const duracaoOpMinutos = parseTimeToMinutes(op.time) * (node.qty || 1);
+                
+                if (op.manualStartDate && op.data_inicio) {
+                    correnteInicioOp = op.data_inicio;
+                } else {
+                    op.data_inicio = correnteInicioOp;
+                }
+                
+                if (op.manualEndDate && op.data_fim) {
+                    correnteInicioOp = op.data_fim;
+                } else {
+                    op.data_fim = (duracaoOpMinutos > 0)
+                        ? calculateEndDate(op.data_inicio, duracaoOpMinutos)
+                        : op.data_inicio;
+                    correnteInicioOp = op.data_fim;
+                }
+            }
+        }
+
+        // A data de término do produto é a data de término da última operação
+        if (node.operations && node.operations.length > 0) {
+            const ultimaOp = node.operations[node.operations.length - 1];
+            if (ultimaOp && ultimaOp.data_fim) {
+                node._endDate = ultimaOp.data_fim;
+            } else {
+                node._endDate = node.startDate || '';
+            }
+        } else {
+            node._endDate = (totalMin > 0 && node.startDate)
+                ? calculateEndDate(node.startDate, totalMin)
+                : (node.startDate || '');
+        }
 
         return node._endDate;
     }
@@ -1193,18 +1246,18 @@ $(document).ready(function() {
     function atualizarColunasDatas() {
         function percorrer(nodes) {
             for (const node of nodes) {
-                const tr = $(`#op-products-body tr.product-row[data-node-code="${node.code}"]`);
-                if (tr.length) {
-                    // Atualiza o campo de data de início (readonly para nós com filhos)
-                    tr.find('.input-start-date').val(node.startDate || '');
-
-                    // Atualiza a célula de data de fim
-                    let endText = '-';
-                    if (node._endDate) {
-                        const m = moment(node._endDate);
-                        if (m.isValid()) endText = m.format('DD/MM/YYYY HH:mm');
-                    }
-                    tr.find('.end-date-cell').text(endText);
+                // Atualiza os inputs das operações do nó
+                if (node.operations && node.operations.length > 0) {
+                    node.operations.forEach(op => {
+                        const row = $(`#op-products-body tr.op-row`).find(`.input-op-start-date[data-code="${node.code}"][data-seq="${op.seq}"]`);
+                        if (row.length) {
+                            row.val(op.data_inicio || '');
+                        }
+                        const rowEnd = $(`#op-products-body tr.op-row`).find(`.input-op-end-date[data-code="${node.code}"][data-seq="${op.seq}"]`);
+                        if (rowEnd.length) {
+                            rowEnd.val(op.data_fim || '');
+                        }
+                    });
                 }
                 if (node.children && node.children.length > 0) {
                     percorrer(node.children);
@@ -1309,9 +1362,12 @@ $(document).ready(function() {
                         </select>
                     </div>`;
                 
+                const dataInicioOpValue = row.data_inicio || '';
+                const dataFimOpValue = row.data_fim || '';
+                
                 const trHtml = `
                     <tr class="op-row">
-                        <td colspan="7">
+                        <td colspan="5">
                             <div class="op-row-content" style="padding-left: ${indent + 12}px;">
                                 <div class="op-seq-badge"><i class="fas fa-cog"></i> OP ${row.seq}</div>
                                 <span class="op-name text-dark">${row.name || '<em class="text-muted">Sem descrição</em>'}</span>
@@ -1330,6 +1386,30 @@ $(document).ready(function() {
                                 ${celulaSelectHtml}
                                 ${maquinaSelectHtml}
                                 ${recursoSelectHtml}
+                            </div>
+                        </td>
+                        <td class="text-center" style="vertical-align: middle;">
+                            <div class="op-meta op-start-date-wrap" title="Data/Hora Início da Operação" style="display: inline-flex; align-items: center; gap: 5px; background: #fffdf5; border: 1px solid #fef3c7; border-radius: 4px; padding: 4px 6px; margin: 0 auto;">
+                                <i class="far fa-calendar-alt" style="color:#d97706;font-size:10px;"></i>
+                                <input type="datetime-local"
+                                    class="input-op-start-date"
+                                    data-code="${row._productCode}"
+                                    data-seq="${row.seq}"
+                                    value="${dataInicioOpValue}"
+                                    style="border: none; background: transparent; font-size: 11px; color: #b45309; font-weight: 600; outline: none; padding: 0; width: 130px;"
+                                >
+                            </div>
+                        </td>
+                        <td class="text-center" style="vertical-align: middle;">
+                            <div class="op-meta op-end-date-wrap" title="Data/Hora Fim da Operação" style="display: inline-flex; align-items: center; gap: 5px; background: #fdf5f5; border: 1px solid #fecaca; border-radius: 4px; padding: 4px 6px; margin: 0 auto;">
+                                <i class="far fa-calendar-check" style="color:#dc2626;font-size:10px;"></i>
+                                <input type="datetime-local"
+                                    class="input-op-end-date"
+                                    data-code="${row._productCode}"
+                                    data-seq="${row.seq}"
+                                    value="${dataFimOpValue}"
+                                    style="border: none; background: transparent; font-size: 11px; color: #b91c1c; font-weight: 600; outline: none; padding: 0; width: 130px;"
+                                >
                             </div>
                         </td>
                     </tr>
@@ -1401,7 +1481,7 @@ $(document).ready(function() {
                             </div>
                         </td>
                         <td>
-                            <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                            <div class="d-flex align-items-start" style="gap: 6px;">
                                 ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
                                 <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
                                     ${row.name}
@@ -1418,20 +1498,11 @@ $(document).ready(function() {
                         <td class="text-center">
                             <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
                         </td>
-                        <td class="text-center">
-                            ${!hasChildren ? 
-                                `<span class="text-muted font-italic" style="font-size: 11px;" title="Matéria-prima/Insumo">Não aplicável</span>` :
-                                `<input type="datetime-local"
-                                    class="form-control form-control-sm mx-auto input-start-date"
-                                    data-code="${row.code}"
-                                    style="width: 150px; font-size: 12.5px;"
-                                    value="${row.startDate || ''}"
-                                    title="Defina o início de produção deste componente (se alterado manualmente, não será recalculado pelos filhos)"
-                                >`
-                            }
+                        <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
+                            -
                         </td>
-                        <td class="text-center font-weight-bold text-muted end-date-cell" style="font-size: 13px; vertical-align: middle;">
-                            ${!hasChildren ? `<span class="text-muted font-italic" style="font-size: 11px;">-</span>` : endDateHtml}
+                        <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
+                            -
                         </td>
                     </tr>
                 `;

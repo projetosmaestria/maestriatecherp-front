@@ -651,5 +651,35 @@
         border: none;
         outline: none;
     }
+
+    /* Reduz tamanho de fonte na TreeTable em telas menores para evitar quebra de linha entre checkbox e descrição */
+    @media (max-width: 900px) {
+        .product-name {
+            font-size: 10.5px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 220px !important;
+            display: inline-block !important;
+            vertical-align: middle !important;
+        }
+
+        .badge-code {
+            font-size: 9.5px !important;
+            padding: 2px 4px !important;
+        }
+
+        #tree-table-main .badge.badge-light.border {
+            display: none !important;
+        }
+
+        #tree-table-main .table thead th {
+            font-size: 10px !important;
+        }
+
+        #tree-table-main .table td {
+            font-size: 10.5px !important;
+        }
+    }
 </style>
 <?= $this->endSection() ?>
