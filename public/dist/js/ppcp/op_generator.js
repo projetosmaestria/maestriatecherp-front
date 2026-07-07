@@ -574,7 +574,7 @@ $(document).ready(function() {
         
         tbody.html(`
             <tr>
-                <td colspan="6" class="text-center py-5 text-muted">
+                <td colspan="7" class="text-center py-5 text-muted">
                     <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                     <div>Carregando pedidos do sistema...</div>
                 </td>
@@ -602,7 +602,7 @@ $(document).ready(function() {
             if (pedidos.length === 0) {
                 tbody.html(`
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
                             <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
                         </td>
@@ -621,6 +621,7 @@ $(document).ready(function() {
                 const trHtml = `
                     <tr>
                         <td class="font-weight-bold text-primary">${order.codigo}</td>
+                        <td class="text-dark font-weight-bold">${order.id_interna || '—'}</td>
                         <td>${clienteNome}</td>
                         <td>${vendedorNome}</td>
                         <td class="text-center">${dataCad}</td>
@@ -654,7 +655,7 @@ $(document).ready(function() {
 
             tbody.html(`
                 <tr>
-                    <td colspan="6" class="text-center py-5 text-danger">
+                    <td colspan="7" class="text-center py-5 text-danger">
                         <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
                         <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
                         <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
@@ -807,7 +808,7 @@ $(document).ready(function() {
     async function loadOrderDetails(order) {
         selectedOrder = order;
         
-        $('#selected-order-info').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${order.codigo}</strong> · Cliente: <strong>${order.cliente ? order.cliente.nome : '—'}</strong>`);
+        $('#selected-order-info').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${order.codigo}</strong> · Cód. Interno: <strong>${order.id_interna || '—'}</strong> · Cliente: <strong>${order.cliente ? order.cliente.nome : '—'}</strong>`);
 
         Swal.fire({
             title: 'Carregando...',
@@ -855,6 +856,7 @@ $(document).ready(function() {
                     qty: qtyVal,
                     qty_unitaria: 1,
                     codigo_sax: prodCode,
+                    num_original: item.produto ? item.produto.num_original : '',
                     children: [],
                     expanded: false,
                     checked: true,
@@ -1486,7 +1488,8 @@ $(document).ready(function() {
                                 <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
                                     ${row.name}
                                 </span>
-                                <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>
+                                <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Sax: ${row.codigo_sax}</span>
+                                <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Identificação 1"><i class="fas fa-tag mr-1"></i>Identificação 1: ${row.num_original || '—'}</span>
                             </div>
                         </td>
                         <td class="text-center">

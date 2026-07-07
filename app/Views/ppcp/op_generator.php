@@ -63,7 +63,7 @@
                                             <i class="fas fa-search text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="text" id="order-search-input" class="form-control border-left-0" placeholder="Buscar por código ou cliente..." autofocus>
+                                    <input type="text" id="order-search-input" class="form-control border-left-0" placeholder="Buscar por código, cód. interno ou cliente..." autofocus>
                                     <div class="input-group-append" style="display:none;" id="btn-clear-search-wrap">
                                         <button class="btn btn-outline-secondary border-left-0" type="button" id="btn-clear-search">
                                             <i class="fas fa-times"></i>
@@ -97,6 +97,7 @@
                                 <thead class="thead-light">
                                     <tr>
                                         <th style="width: 120px;">Código</th>
+                                        <th style="width: 120px;">Cód. Interno</th>
                                         <th>Cliente</th>
                                         <th style="width: 200px;">Vendedor</th>
                                         <th style="width: 140px; text-align: center;">Data Cadastro</th>
@@ -106,7 +107,7 @@
                                 </thead>
                                 <tbody id="order-table-body">
                                     <tr>
-                                        <td colspan="6" class="text-center py-5 text-muted">
+                                        <td colspan="7" class="text-center py-5 text-muted">
                                             <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                                             <div>Carregando pedidos do sistema...</div>
                                         </td>

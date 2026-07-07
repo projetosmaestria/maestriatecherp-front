@@ -225,7 +225,7 @@ $(document).ready(function() {
                         modelo: node.modelo,
                         codigo: node.codigo,
                         material: node.material,
-                        etapas_adicionais: (node.etapas_adicionais || []).map(e => typeof e === 'object' ? e.name : e),
+                        etapas_adicionais: (node.etapas_adicionais || []).map(e => typeof e === 'object' ? { name: e.name, cod_celula_ter: e.cod_celula_ter } : e),
                         cor: node.cor,
                         faces: node.faces,
                         as_m2: node.as_m2,
@@ -789,6 +789,7 @@ $(document).ready(function() {
                     let idxCor = -1;
                     let idxFaces = -1;
                     let idxAsM2 = -1;
+                    let idxMarca = -1;
                     let idxEtapas = []; // [{ name, idx }]
 
                     // Varre as primeiras 15 linhas para encontrar o cabeçalho real
@@ -819,6 +820,7 @@ $(document).ready(function() {
                                 else if (cellStr === 'COR') idxCor = idx;
                                 else if (cellStr === 'FACES') idxFaces = idx;
                                 else if (cellStr === 'AS(M²)' || cellStr === 'AS(M2)' || cellStr === 'AS (M²)' || cellStr === 'AS (M2)') idxAsM2 = idx;
+                                else if (cellStr === 'MARCA') idxMarca = idx;
                                 else if (cellStr.startsWith('ETAPA') || cellStr.includes('ETAPA')) {
                                     idxEtapas.push({ name: String(cell || '').trim(), idx });
                                 }
@@ -856,6 +858,7 @@ $(document).ready(function() {
                         const corVal = idxCor !== -1 ? String(row[idxCor] ?? '').trim() : '';
                         const facesVal = idxFaces !== -1 ? String(row[idxFaces] ?? '').trim() : '';
                         const asM2Val = idxAsM2 !== -1 ? String(row[idxAsM2] ?? '').trim() : '';
+                        const marcaVal = idxMarca !== -1 ? String(row[idxMarca] ?? '').trim() : '';
 
                         // Determina a unidade:
                         // 1. MATERIAL preenchido e BLANQUE maior que 0 -> M2
@@ -882,9 +885,20 @@ $(document).ready(function() {
                                     // Extrai o número da etapa (ex: "ETAPA 1" -> "1")
                                     const matchNum = itemEtapa.name.toUpperCase().match(/ETAPA\s*(\d+)/);
                                     const seqNum = matchNum ? matchNum[1] : String(etapas.length + 1);
+                                    
+                                    // Extrai código da célula e a descrição correspondente
+                                    let nameLimpo = valEtapa;
+                                    let codCelula = 1;
+                                    const match = valEtapa.match(/^([0-9]+)\s*-\s*(.*)$/);
+                                    if (match) {
+                                        codCelula = parseInt(match[1].trim(), 10) || 1;
+                                        nameLimpo = match[2].trim();
+                                    }
+                                    
                                     etapas.push({
                                         seq: seqNum,
-                                        name: valEtapa
+                                        name: nameLimpo,
+                                        cod_celula_ter: codCelula
                                     });
                                 }
                             });
@@ -893,9 +907,19 @@ $(document).ready(function() {
                             for (let colIdx = 9; colIdx <= 20; colIdx++) {
                                 const valEtapa = String(row[colIdx] ?? '').trim();
                                 if (valEtapa !== '') {
+                                    // Extrai código da célula e a descrição correspondente
+                                    let nameLimpo = valEtapa;
+                                    let codCelula = 1;
+                                    const match = valEtapa.match(/^([0-9]+)\s*-\s*(.*)$/);
+                                    if (match) {
+                                        codCelula = parseInt(match[1].trim(), 10) || 1;
+                                        nameLimpo = match[2].trim();
+                                    }
+                                    
                                     etapas.push({
                                         seq: String(colIdx - 8),
-                                        name: valEtapa
+                                        name: nameLimpo,
+                                        cod_celula_ter: codCelula
                                     });
                                 }
                             }
@@ -930,7 +954,8 @@ $(document).ready(function() {
                             etapas_adicionais: etapas,
                             cor: corVal,
                             faces: facesVal,
-                            as_m2: asM2Val
+                            as_m2: asM2Val,
+                            marca: marcaVal
                         });
                     }
 
@@ -1008,7 +1033,8 @@ $(document).ready(function() {
                     seq: etapa.seq,
                     name: etapa.name,
                     time: '',
-                    resource: ''
+                    resource: '',
+                    cod_celula_ter: etapa.cod_celula_ter
                 }));
             } else {
                 itemOps = opsMap[item.code] ?? [];
@@ -1087,7 +1113,8 @@ $(document).ready(function() {
                             children: [],
                             operations: [],
                             expanded: true,
-                            opsExpanded: true
+                            opsExpanded: true,
+                            marca: node.marca
                         };
                         
                         node.children.push(corNode);
