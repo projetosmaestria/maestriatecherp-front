@@ -102,12 +102,14 @@
                                         <th style="width: 200px;">Vendedor</th>
                                         <th style="width: 140px; text-align: center;">Data Cadastro</th>
                                         <th style="width: 160px; text-align: center;">Situação</th>
+                                        <th style="width: 130px; text-align: center;">O.P. Geradas</th>
+                                        <th style="width: 150px; text-align: center;">Status O.P.</th>
                                         <th style="width: 120px; text-align: center;">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="order-table-body">
                                     <tr>
-                                        <td colspan="7" class="text-center py-5 text-muted">
+                                        <td colspan="9" class="text-center py-5 text-muted">
                                             <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                                             <div>Carregando pedidos do sistema...</div>
                                         </td>
@@ -651,6 +653,12 @@
     .op-recurso-wrap .select2-container--default.select2-container--focus .select2-selection--single {
         border: none;
         outline: none;
+    }
+
+    /* Mantém o cursor de texto/padrão nos cabeçalhos para indicar que não são ordenáveis */
+    #tree-table-main thead th {
+        cursor: default !important;
+        user-select: none;
     }
 
     /* Reduz tamanho de fonte na TreeTable em telas menores para evitar quebra de linha entre checkbox e descrição */
