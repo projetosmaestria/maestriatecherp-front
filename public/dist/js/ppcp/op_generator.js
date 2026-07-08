@@ -394,6 +394,8 @@ $(document).ready(function() {
                     if (node.checked && temFilhos) {
                         produtosSelecionados.push({
                             produtoId: node.prodId,
+                            itemId: node.itemId || null,
+                            sequencia: node.sequencia || null,
                             quantidade: node.qty,
                             data_inicio: node.startDate,
                             data_fim: node._endDate || calculateEndDate(node.startDate, getTotalOperationMinutes(node)),
@@ -476,6 +478,15 @@ $(document).ready(function() {
         $('#btn-reset-flow').on('click', function() {
             resetFlow();
         });
+
+        // Evita a ordenação automática ao clicar nas colunas da TreeTable
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('#tree-table-main thead th')) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+            }
+        }, true);
     }
 
     function updateStep(step) {
@@ -574,7 +585,7 @@ $(document).ready(function() {
         
         tbody.html(`
             <tr>
-                <td colspan="7" class="text-center py-5 text-muted">
+                <td colspan="9" class="text-center py-5 text-muted">
                     <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                     <div>Carregando pedidos do sistema...</div>
                 </td>
@@ -602,7 +613,7 @@ $(document).ready(function() {
             if (pedidos.length === 0) {
                 tbody.html(`
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
+                        <td colspan="9" class="text-center py-5 text-muted">
                             <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
                             <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
                         </td>
@@ -618,6 +629,22 @@ $(document).ready(function() {
                 const clienteNome = order.cliente ? order.cliente.nome : "—";
                 const vendedorNome = order.vendedor ? order.vendedor.nome : "—";
 
+                const totalProds = parseInt(order.total_produtos) || 0;
+                const totalOps = parseInt(order.total_op_geradas) || 0;
+                
+                let opStatusText = "Pendente";
+                let opStatusClass = "bg-secondary";
+                
+                if (totalOps > 0) {
+                    if (totalOps >= totalProds) {
+                        opStatusText = "Gerado Integral";
+                        opStatusClass = "bg-success";
+                    } else {
+                        opStatusText = "Gerado Parcial";
+                        opStatusClass = "bg-warning text-dark";
+                    }
+                }
+
                 const trHtml = `
                     <tr>
                         <td class="font-weight-bold text-primary">${order.codigo}</td>
@@ -627,6 +654,10 @@ $(document).ready(function() {
                         <td class="text-center">${dataCad}</td>
                         <td class="text-center">
                             <span class="badge ${statusInfo.class} px-2 py-1">${statusInfo.nome}</span>
+                        </td>
+                        <td class="text-center font-weight-bold text-dark">${totalOps}/${totalProds}</td>
+                        <td class="text-center">
+                            <span class="badge ${opStatusClass} px-2 py-1">${opStatusText}</span>
                         </td>
                         <td class="text-center">
                             <button type="button" class="btn btn-xs btn-primary btn-select-order text-white" data-id="${order.codigo}">
@@ -642,6 +673,16 @@ $(document).ready(function() {
                 const id = $(this).data('id');
                 const order = pedidos.find(o => o.codigo === id);
                 if (order) {
+                    const totalProds = parseInt(order.total_produtos) || 0;
+                    const totalOps = parseInt(order.total_op_geradas) || 0;
+                    if (totalProds > 0 && totalOps >= totalProds) {
+                        Swal.fire({
+                            title: 'Atenção',
+                            text: 'Pedido gerado integralmente, não é possível gerar novas ordens de produção para esse pedido',
+                            icon: 'warning'
+                        });
+                        return;
+                    }
                     loadOrderDetails(order);
                 }
             });
@@ -655,7 +696,7 @@ $(document).ready(function() {
 
             tbody.html(`
                 <tr>
-                    <td colspan="7" class="text-center py-5 text-danger">
+                    <td colspan="9" class="text-center py-5 text-danger">
                         <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
                         <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
                         <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
@@ -759,18 +800,21 @@ $(document).ready(function() {
     // --- MONTAGEM DA ARVORE RECURSIVA ---
     // Busca a estrutura de engenharia cadastrada no banco para um produto e seus filhos recursivamente
     // Preenche recursivamente as propriedades code e level da hierarquia para exibição na TreeTable
-    function preencherMetadadosArvore(nodes, level = 0, prefix = '1', parentStartDate = null) {
+    function preencherMetadadosArvore(nodes, level = 0, prefix = '1', parentStartDate = null, parentDisabled = false, itemId = null, sequencia = null) {
         const defaultDate = parentStartDate || getCurrentDateTimeLocal();
         for (let i = 0; i < nodes.length; i++) {
             const node = nodes[i];
             node.level = level + 1;
             node.code = `${prefix}.${i + 1}`;
             node.expanded = false;
-            node.checked = true;
+            node.checked = parentDisabled ? false : true;
+            node.disabled = parentDisabled;
+            node.itemId = itemId;
+            node.sequencia = sequencia;
             node.opsExpanded = true;
             node.startDate = defaultDate;
             if (node.children && node.children.length > 0) {
-                preencherMetadadosArvore(node.children, level + 1, node.code, defaultDate);
+                preencherMetadadosArvore(node.children, level + 1, node.code, defaultDate, parentDisabled, itemId, sequencia);
             }
         }
     }
@@ -843,6 +887,7 @@ $(document).ready(function() {
                 const prodDesc = item.produto ? item.produto.descricao : 'Item sem descrição';
                 const qtyVal = parseFloat(item.quantidade || 1);
                 const unitVal = item.unidade || 'UN';
+                const temOp = item.tem_op || false;
 
                 const prefix = String(indexHierarquia);
                 
@@ -851,7 +896,10 @@ $(document).ready(function() {
                     code: prefix,
                     level: 0,
                     prodId: prodCode,
+                    itemId: item.codigo,
+                    sequencia: item.sequencia,
                     name: prodDesc,
+                    marca_nome: item.produto ? (item.produto.marca_nome || '') : '',
                     unit: unitVal,
                     qty: qtyVal,
                     qty_unitaria: 1,
@@ -859,7 +907,8 @@ $(document).ready(function() {
                     num_original: item.produto ? item.produto.num_original : '',
                     children: [],
                     expanded: false,
-                    checked: true,
+                    checked: temOp ? false : true,
+                    disabled: temOp ? true : false,
                     opsExpanded: true,
                     startDate: getCurrentDateTimeLocal(),
                     operations: []
@@ -869,7 +918,7 @@ $(document).ready(function() {
                 try {
                     const result = await carregarEstruturaProduto(prodCode, 0, prefix, qtyVal);
                     if (result.nodes && result.nodes.length > 0) {
-                        preencherMetadadosArvore(result.nodes, 0, prefix, rootNode.startDate);
+                        preencherMetadadosArvore(result.nodes, 0, prefix, rootNode.startDate, rootNode.disabled, rootNode.itemId, rootNode.sequencia);
                         rootNode.children = result.nodes;
                     }
                     rootNode.operations = result.operations || [];
@@ -1310,6 +1359,7 @@ $(document).ready(function() {
                             data-code="${row._productCode}"
                             data-seq="${row.seq}"
                             data-itemoperacao-id="${row.itemoperacaoId || ''}"
+                            ${row.disabled ? 'disabled' : ''}
                         >
                             <option value="">-- Célula --</option>
                             ${celulaOptions}
@@ -1335,6 +1385,7 @@ $(document).ready(function() {
                             data-code="${row._productCode}"
                             data-seq="${row.seq}"
                             data-itemoperacao-id="${row.itemoperacaoId || ''}"
+                            ${row.disabled ? 'disabled' : ''}
                         >
                             ${maquinaOptions}
                         </select>
@@ -1359,6 +1410,7 @@ $(document).ready(function() {
                             data-code="${row._productCode}"
                             data-seq="${row.seq}"
                             data-itemoperacao-id="${row.itemoperacaoId || ''}"
+                            ${row.disabled ? 'disabled' : ''}
                         >
                             ${recursoOptions}
                         </select>
@@ -1383,6 +1435,7 @@ $(document).ready(function() {
                                         placeholder="HH:MM:SS"
                                         maxlength="8"
                                         style="width:80px;border:1px solid #ced4da;border-radius:4px;background:#fff;font-size:11.5px;color:#333;padding:2px 5px;font-weight:600;"
+                                        ${row.disabled ? 'disabled' : ''}
                                     >
                                 </div>
                                 ${celulaSelectHtml}
@@ -1399,6 +1452,7 @@ $(document).ready(function() {
                                     data-seq="${row.seq}"
                                     value="${dataInicioOpValue}"
                                     style="border: none; background: transparent; font-size: 11px; color: #b45309; font-weight: 600; outline: none; padding: 0; width: 130px;"
+                                    ${row.disabled ? 'disabled' : ''}
                                 >
                             </div>
                         </td>
@@ -1411,6 +1465,7 @@ $(document).ready(function() {
                                     data-seq="${row.seq}"
                                     value="${dataFimOpValue}"
                                     style="border: none; background: transparent; font-size: 11px; color: #b91c1c; font-weight: 600; outline: none; padding: 0; width: 130px;"
+                                    ${row.disabled ? 'disabled' : ''}
                                 >
                             </div>
                         </td>
@@ -1484,12 +1539,14 @@ $(document).ready(function() {
                         </td>
                         <td>
                             <div class="d-flex align-items-start" style="gap: 6px;">
-                                ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
+                                ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''} ${row.disabled ? 'disabled' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
                                 <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
                                     ${row.name}
                                 </span>
+                                ${row.marca_nome ? `<span class="badge badge-light border text-primary ml-2" style="font-size: 11px; font-weight: 600;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca_nome}</span>` : ''}
                                 <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Sax: ${row.codigo_sax}</span>
                                 <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Identificação 1"><i class="fas fa-tag mr-1"></i>Identificação 1: ${row.num_original || '—'}</span>
+                                ${row.disabled ? `<span class="badge badge-danger ml-2" style="font-size: 11px;"><i class="fas fa-info-circle mr-1"></i>OP já gerada</span>` : ''}
                             </div>
                         </td>
                         <td class="text-center">
@@ -1499,7 +1556,7 @@ $(document).ready(function() {
                             ${row.qty.toFixed(4)} ${row.unit}
                         </td>
                         <td class="text-center">
-                            <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren ? '' : 'disabled'}>
+                            <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren && !row.disabled ? '' : 'disabled'}>
                         </td>
                         <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
                             -
