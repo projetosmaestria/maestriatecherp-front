@@ -1,13 +1,17 @@
 import { api_get } from "../js/helpers/api/get.js";
 
-// Variáveis de paginação para as abas financeiras
+// Variáveis de paginação para as abas financeiras e de pedidos
 let revCurrentPage = 1;
 let revPageSize = 15;
 let expCurrentPage = 1;
 let expPageSize = 15;
+let ordCurrentPage = 1;
+let ordPageSize = 15;
 
 let lastFilteredExpenses = [];
 let lastFilteredRevenues = [];
+let lastFilteredOrders = [];
+let rawOrders = [];
 
 const fmt = v => v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
 const fmtDate = s => {
@@ -24,6 +28,14 @@ const STATUS_CLASS = {
   entregue:'badge-concluido', pausado:'badge-pausado', cancelado:'badge-danger',
   producao:'badge-andamento', convertido:'badge-concluido', pago:'badge-concluido',
   aprovado:'badge-andamento', pendente:'badge-pausado',
+  EA: 'badge-light text-secondary border',
+  AI: 'badge-concluido',
+  AP: 'badge-andamento',
+  RE: 'badge-danger',
+  FI: 'badge-concluido',
+  FP: 'badge-andamento',
+  BM: 'badge-light text-muted border',
+  CA: 'badge-danger'
 };
 
 const STATUS_LABEL = {
@@ -31,6 +43,14 @@ const STATUS_LABEL = {
   entregue:'Entregue', pausado:'Pausado', cancelado:'Cancelado',
   producao:'Em Produção', convertido:'Convertido', pago:'Pago',
   aprovado:'Aprovado', pendente:'Pendente',
+  EA: 'Orçamento',
+  AI: 'Aprovado Integral',
+  AP: 'Aprovado Parcial',
+  RE: 'Reprovado',
+  FI: 'Faturado Integral',
+  FP: 'Faturado parcial',
+  BM: 'Baixa manual',
+  CA: 'Cancelado'
 };
 
 const CAT_CLASS = { material:'chip-material', servico:'chip-servico', logistica:'chip-logistica', overhead:'chip-overhead', maoobra:'chip-maoobra' };
@@ -439,6 +459,39 @@ function filtrarReceitasEspecificas(revenues) {
   return filtered;
 }
 
+// Filtra orçamentos e pedidos com base nos critérios locais
+function filtrarOrdersEspecificas(ordersList) {
+  const statusFilter = $('#orderStatusFilter').val() || 'ativos';
+  
+  if (statusFilter === 'todos') {
+    return ordersList;
+  }
+  
+  if (statusFilter === 'ativos') {
+    // Esconde FI (Faturado Integral), BM (Baixa Manual) e CA (Cancelado)
+    return ordersList.filter(o => o.status !== 'FI' && o.status !== 'BM' && o.status !== 'CA');
+  }
+  
+  return ordersList.filter(o => o.status === statusFilter);
+}
+
+// Atualiza a interface da aba de orçamentos e pedidos com filtros locais
+function atualizarInterfaceOrders() {
+  const filteredOrders = filtrarOrdersEspecificas(rawOrders);
+  renderOrders(filteredOrders);
+  
+  const ordCountBadge = document.getElementById('ordCount');
+  if (ordCountBadge) {
+    ordCountBadge.textContent = filteredOrders.length;
+  }
+
+  const ordTotalChip = document.getElementById('ordTotalChip');
+  if (ordTotalChip) {
+    const totalOrdGlob = rawOrders.filter(o => o.status === 'AI').reduce((a,o) => a + o.totalGeral, 0);
+    ordTotalChip.textContent = fmt(totalOrdGlob);
+  }
+}
+
 // Filtra ordens de produção por período
 function filtrarProdOrdersPorPeriodo(orders, de, ate) {
   function filtrarNo(node) {
@@ -480,6 +533,7 @@ async function loadProject(id) {
   // Reseta páginas de controle
   revCurrentPage = 1;
   expCurrentPage = 1;
+  ordCurrentPage = 1;
   showLoading();
   try {
     const filialSelect = document.getElementById('filialSelect');
@@ -514,8 +568,6 @@ async function loadProject(id) {
     try {
       const response = await api_get("/contas_pagar/", params);
       if (response && response.data) {
-        // Log para depuração solicitado pelo usuário
-        console.log("Dados de despesas recebidos da API (/contas_pagar/):", response.data);
 
         expenses = response.data.map(item => {
           // Converte o histórico BLOB para string amigável
@@ -615,6 +667,27 @@ async function loadProject(id) {
       console.error("Erro ao carregar receitas reais:", err);
     }
 
+    // Carrega os orçamentos e pedidos vinculados de forma assíncrona
+    let totalOrd = 0;
+    let countConfirmados = 0;
+    try {
+      const paramsKpi = {
+        limit: id ? -1 : 100,
+        situacao: 'AI'
+      };
+      if (id) paramsKpi.projeto = id;
+      if (filialIdSelected) paramsKpi.filial = filialIdSelected;
+      
+      const resKpi = await api_get("/pedido/", paramsKpi);
+      if (resKpi && resKpi.data) {
+        totalOrd = resKpi.data.reduce((a, o) => a + (parseFloat(o.total_geral) || 0), 0);
+        countConfirmados = resKpi.data.length;
+      }
+    } catch(err) {
+      console.error("Erro ao carregar KPI de pedidos:", err);
+    }
+
+
     // Filtra despesas e receitas por período localmente (redundância/garantia)
     if (de) {
       expenses = expenses.filter(e => e.date >= de);
@@ -696,7 +769,6 @@ async function loadProject(id) {
     // Calcula valores agregados para KPIs
     const totalExp = expenses.reduce((a,e) => a + e.value, 0);
     const totalRev = revenues.reduce((a,r) => a + r.value, 0);
-    const totalOrd = orders.filter(o => o.type === 'pedido').reduce((a,o) => a + o.total, 0);
     const totalProd = countNodes(prodOrders);
     const ordConcluidas = countStatus(prodOrders, 'concluido') + countStatus(prodOrders, 'entregue');
     
@@ -736,7 +808,7 @@ async function loadProject(id) {
               <div class="card-body">
                   <div class="kpi-title text-uppercase font-weight-bold">Valor em Pedidos</div>
                   <div class="kpi-value font-weight-bold">${fmt(totalOrd)}</div>
-                  <div class="kpi-text small text-white-50">0 confirmados</div>
+                  <div class="kpi-text small text-white-50">${countConfirmados} confirmado${countConfirmados !== 1 ? 's' : ''}</div>
                   <div class="kpi-icon">
                       <i class="fas fa-file-invoice-dollar"></i>
                   </div>
@@ -807,12 +879,11 @@ async function loadProject(id) {
     rawExpenses = expenses;
     rawRevenues = revenues;
 
-    // Renderiza as outras abas sem filtros locais
-    renderOrders(orders);
+    // Renderiza as outras abas
+    carregarPedidosDashboard(id, filialIdSelected);
     renderProduction(prodOrders);
 
     // Define contagens das outras abas
-    document.getElementById('ordCount').textContent = orders.length;
     document.getElementById('prodCount').textContent = totalProd;
 
     // Atualiza a visualização das abas financeiras locais
@@ -1020,70 +1091,135 @@ function renderRevenues(revenues) {
   document.getElementById('revTotalChip').textContent = fmt(total);
 }
 
+window.changeOrdPage = function(page) {
+  ordCurrentPage = page;
+  renderOrders(lastFilteredOrders);
+};
+
+// Carrega os orçamentos e pedidos vinculados da aba de forma assíncrona
+async function carregarPedidosDashboard(id, filialIdSelected) {
+  const body = document.getElementById('ordersBody');
+  if (!body) return;
+
+  body.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="sr-only">Carregando...</span></div></div>`;
+
+  const statusFilterVal = $('#orderStatusFilter').val() || 'ativos';
+  let apiSituacao = 'AI,AP,EA,RE,FI,FP,BM,CA'; // caso 'todos'
+  if (statusFilterVal === 'ativos') {
+    apiSituacao = 'AI,AP,EA,RE,FP';
+  } else if (statusFilterVal !== 'todos') {
+    apiSituacao = statusFilterVal;
+  }
+
+  try {
+    const paramsPedido = {
+      limit: id ? -1 : 100, // Se for projeto específico, traz todos. Se consolidado, limita a 100 mais recentes para alta performance.
+      situacao: apiSituacao
+    };
+    if (id) paramsPedido.projeto = id;
+    if (filialIdSelected) paramsPedido.filial = filialIdSelected;
+
+    const resPedido = await api_get("/pedido/", paramsPedido);
+    let orders = [];
+    if (resPedido && resPedido.data) {
+      orders = resPedido.data.map(rawOrder => {
+        const isOrc = rawOrder.situacao === 'EA';
+        return {
+          id: rawOrder.codigo,
+          id_interna: rawOrder.id_interna || '—',
+          type: isOrc ? 'orcamento' : 'pedido',
+          status: rawOrder.situacao,
+          date: rawOrder.data_cadastro ? rawOrder.data_cadastro.split('T')[0] : '—',
+          cliente: rawOrder.cliente ? rawOrder.cliente.nome : '—',
+          vendedor: rawOrder.vendedor ? rawOrder.vendedor.nome : '—',
+          totalProdutos: parseFloat(rawOrder.total_produtos) || 0,
+          totalServicos: parseFloat(rawOrder.total_servico) || 0,
+          descontos: parseFloat(rawOrder.desconto_produto) || 0,
+          totalGeral: parseFloat(rawOrder.total_geral) || 0
+        };
+      });
+    }
+
+    rawOrders = orders;
+    atualizarInterfaceOrders();
+  } catch (err) {
+    console.error("Erro ao carregar orçamentos e pedidos da aba:", err);
+    body.innerHTML = `<div class="text-center py-5 text-danger"><i class="fas fa-exclamation-triangle d-block mb-2" style="font-size: 32px;"></i>Erro ao carregar orçamentos e pedidos.</div>`;
+  }
+}
+
 // Renderiza a aba Orçamentos e Pedidos
 function renderOrders(orders) {
   const body = document.getElementById('ordersBody');
+  if (!body) return;
+
+  lastFilteredOrders = orders;
+
   if (!orders.length) {
     body.innerHTML = `<div class="text-center py-5 text-muted"><i class="far fa-file-alt d-block mb-2" style="font-size: 32px;"></i>Nenhum orçamento ou pedido vinculado.</div>`;
     return;
   }
 
-  body.innerHTML = orders.map(ord => {
-    const isOrc = ord.type === 'orcamento';
-    const dateLabel = isOrc ? `Válido até: ${fmtDate(ord.validUntil)}` : `Entrega prevista: ${fmtDate(ord.deliveryDate)}`;
-    
-    const products = ord.products.map(p => {
-      const subtotal = p.qty * p.unitPrice;
-      return `
-        <tr>
-          <td class="pl-3"><span class="text-muted small font-weight-bold" style="font-size: 11px;">${p.id}</span></td>
-          <td class="font-weight-bold text-dark">${p.name}</td>
-          <td class="text-center">${p.qty}</td>
-          <td class="text-center text-muted">${p.unit}</td>
-          <td class="text-right">${fmt(p.unitPrice)}</td>
-          <td class="text-right font-weight-bold text-dark">${fmt(subtotal)}</td>
-        </tr>
-      `;
-    }).join('');
+  const totalFiltrado = orders.reduce((a, o) => a + o.totalGeral, 0);
 
-    return `
-      <div class="order-block card shadow-none border rounded mb-4">
-        <div class="order-block-header p-3 bg-light d-flex align-items-center justify-content-between flex-wrap" style="gap: 12px;">
-          <div class="order-block-title text-dark">
-            <span style="font-size: 14px;" class="mr-2 ${isOrc ? 'text-secondary' : 'text-success'}"><i class="${isOrc ? 'far fa-file-alt' : 'fas fa-shopping-cart'}"></i></span>
-            <span class="font-weight-bold">${ord.id}</span>
-            <span class="ml-2">${pill(ord.status)}</span>
-          </div>
-          <div class="order-meta text-muted">
-            <span class="mr-3"><i class="far fa-calendar-alt mr-1"></i>Emissão: ${fmtDate(ord.date)}</span>
-            <span class="mr-3"><i class="far fa-clock mr-1"></i>${dateLabel}</span>
-            <span style="font-weight: 700; color: #1a73e8;"><i class="fas fa-wallet mr-1"></i>Total: ${fmt(ord.total)}</span>
-          </div>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle m-0" style="font-size:13px;">
-            <thead class="thead-light">
+  // Lógica de paginação local
+  const totalPages = Math.ceil(orders.length / ordPageSize) || 1;
+  if (ordCurrentPage > totalPages) ordCurrentPage = totalPages;
+  if (ordCurrentPage < 1) ordCurrentPage = 1;
+
+  const paginated = orders.slice((ordCurrentPage - 1) * ordPageSize, ordCurrentPage * ordPageSize);
+
+  body.innerHTML = `
+    <div class="table-responsive rounded border bg-white">
+      <table class="table table-hover table-striped align-middle m-0" style="font-size:13.5px;">
+        <thead class="thead-light">
+          <tr>
+            <th style="width: 100px;">Cód.</th>
+            <th style="width: 130px;">Cód. Interno</th>
+            <th style="width: 110px;">Data</th>
+            <th>Cliente</th>
+            <th>Vendedor</th>
+            <th class="text-right" style="width: 120px;">Produtos</th>
+            <th class="text-right" style="width: 120px;">Serviços</th>
+            <th class="text-right" style="width: 110px;">Descontos</th>
+            <th class="text-right" style="width: 130px;">Total Geral</th>
+            <th class="text-center" style="width: 140px;">Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${paginated.map(ord => {
+            return `
               <tr>
-                <th style="width: 100px;" class="pl-3">Ref.</th>
-                <th>Produto / Serviço</th>
-                <th class="text-center" style="width: 80px;">Qtd</th>
-                <th class="text-center" style="width: 70px;">Unid.</th>
-                <th class="text-right" style="width: 130px;">Preço Unit.</th>
-                <th class="text-right" style="width: 140px;">Subtotal</th>
+                <td class="font-weight-bold text-primary">${ord.id}</td>
+                <td class="font-weight-bold text-dark">${ord.id_interna}</td>
+                <td class="text-muted">${fmtDate(ord.date)}</td>
+                <td class="text-muted font-weight-bold">${ord.cliente}</td>
+                <td class="text-muted">${ord.vendedor}</td>
+                <td class="text-right text-muted">${fmt(ord.totalProdutos)}</td>
+                <td class="text-right text-muted">${fmt(ord.totalServicos)}</td>
+                <td class="text-right text-danger">${fmt(ord.descontos)}</td>
+                <td class="text-right font-weight-bold text-dark">${fmt(ord.totalGeral)}</td>
+                <td class="text-center">${pill(ord.status)}</td>
               </tr>
-            </thead>
-            <tbody>${products}</tbody>
-            <tfoot>
-              <tr class="bg-light font-weight-bold" style="border-top: 1px solid #dee2e6;">
-                <td colspan="5" class="text-right py-2 text-uppercase small text-muted">TOTAL ${isOrc ? 'ORÇAMENTO' : 'PEDIDO'}:</td>
-                <td class="text-right py-2 font-weight-bold" style="color: #1a73e8; font-size: 14px;">${fmt(ord.total)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-    `;
-  }).join('');
+            `;
+          }).join('')}
+        </tbody>
+        <tfoot>
+          <tr class="bg-light font-weight-bold" style="border-top: 2px solid #dee2e6;">
+            <td colspan="8" class="text-right py-3 text-uppercase small text-muted">TOTAL EXIBIDO:</td>
+            <td class="text-right text-primary py-3 font-weight-bold" style="font-size: 16px;">${fmt(totalFiltrado)}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+
+  // Gera e atualiza a paginação no DOM
+  const paginationEl = document.getElementById('ordPagination');
+  if (paginationEl) {
+    paginationEl.innerHTML = buildPaginationHTML(ordCurrentPage, totalPages, 'changeOrdPage');
+  }
 }
 
 // Renderiza a aba Ordens de Produção
@@ -1288,5 +1424,22 @@ $(document).ready(function() {
         expPageSize = parseInt($(this).val()) || 15;
         expCurrentPage = 1;
         renderExpenses(lastFilteredExpenses);
+    });
+
+    // Escuta alteração no filtro de situação dos orçamentos/pedidos
+    $('#orderStatusFilter').on('change', function() {
+        ordCurrentPage = 1;
+        const projectSelect = document.getElementById('projectSelect');
+        const projectId = projectSelect ? projectSelect.value : "";
+        const filialSelect = document.getElementById('filialSelect');
+        const filialIdSelected = filialSelect ? filialSelect.value : "";
+        carregarPedidosDashboard(projectId, filialIdSelected);
+    });
+
+    // Escuta alteração da quantidade de registros por página de pedidos
+    $('#ordPageSizeSelect').on('change', function() {
+        ordPageSize = parseInt($(this).val()) || 15;
+        ordCurrentPage = 1;
+        renderOrders(lastFilteredOrders);
     });
 });

@@ -122,7 +122,7 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link py-3 font-weight-bold" id="orders-tab" data-toggle="pill" href="#tab-orders" role="tab" aria-controls="tab-orders" aria-selected="false">
-                            <i class="fas fa-file-invoice-dollar text-primary mr-1"></i> Orçamentos & Pedidos
+                            <i class="fas fa-file-invoice-dollar text-primary mr-1"></i> Orçamentos & Pedidos <span class="badge badge-pill badge-primary ml-1" id="ordCount">0</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -253,12 +253,46 @@
 
                     <!-- TAB: ORÇAMENTOS & PEDIDOS -->
                     <div class="tab-pane fade" id="tab-orders" role="tabpanel" aria-labelledby="orders-tab">
-                        <div class="card-header bg-white py-3 border-0">
-                            <h3 class="card-title font-weight-bold text-dark mb-0">
-                                Orçamentos & Pedidos Vinculados <span class="badge badge-pill badge-primary ml-2" id="ordCount">0</span>
-                            </h3>
+                        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-end flex-wrap" style="gap: 15px;">
+                            <div class="d-flex align-items-end flex-wrap" style="gap: 15px; flex-grow: 1;">
+                                <div class="form-group mb-0" style="min-width: 300px; max-width: 400px;">
+                                    <label class="font-weight-bold text-muted small mb-1" for="orderStatusFilter">SITUAÇÃO</label>
+                                    <select class="form-control" id="orderStatusFilter">
+                                        <option value="ativos" selected>Todos menos Finalizados/Cancelados</option>
+                                        <option value="todos">Todos</option>
+                                        <option value="EA">Orçamento</option>
+                                        <option value="AI">Aprovado Integral</option>
+                                        <option value="AP">Aprovado Parcial</option>
+                                        <option value="RE">Reprovado</option>
+                                        <option value="FI">Faturado Integral</option>
+                                        <option value="FP">Faturado Parcial</option>
+                                        <option value="BM">Baixa Manual</option>
+                                        <option value="CA">Cancelado</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
+                                <div>
+                                    <span class="text-muted small mr-1 font-weight-bold">TOTAL APROVADOS:</span>
+                                    <span id="ordTotalChip" class="font-weight-bold text-primary" style="font-size:18px;">—</span>
+                                </div>
+                            </div>
                         </div>
                         <div class="card-body pt-0" id="ordersBody"></div>
+                        <div class="d-flex justify-content-between align-items-center p-3 border-top bg-light flex-wrap" style="gap: 15px;">
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                <span class="text-muted small font-weight-bold text-uppercase">Registros por página:</span>
+                                <select class="form-control form-control-sm" id="ordPageSizeSelect" style="width: 75px; height: 31px;">
+                                    <option value="15" selected>15</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm m-0" id="ordPagination"></ul>
+                            </nav>
+                        </div>
                     </div>
 
                     <!-- TAB: ORDENS DE PRODUÇÃO -->
