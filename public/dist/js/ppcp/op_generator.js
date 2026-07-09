@@ -676,10 +676,20 @@ $(document).ready(function() {
                     const totalProds = parseInt(order.total_produtos) || 0;
                     const totalOps = parseInt(order.total_op_geradas) || 0;
                     if (totalProds > 0 && totalOps >= totalProds) {
+                        // Pergunta ao usuário se ele deseja gerar ordens de produção novamente
                         Swal.fire({
-                            title: 'Atenção',
-                            text: 'Pedido gerado integralmente, não é possível gerar novas ordens de produção para esse pedido',
-                            icon: 'warning'
+                            title: 'Pedido já gerado integralmente',
+                            text: 'Todos os produtos deste pedido já possuem Ordens de Produção geradas. Deseja gerar novamente?',
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#28a745',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Sim, prosseguir',
+                            cancelButtonText: 'Não'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                loadOrderDetails(order);
+                            }
                         });
                         return;
                     }
@@ -800,21 +810,23 @@ $(document).ready(function() {
     // --- MONTAGEM DA ARVORE RECURSIVA ---
     // Busca a estrutura de engenharia cadastrada no banco para um produto e seus filhos recursivamente
     // Preenche recursivamente as propriedades code e level da hierarquia para exibição na TreeTable
-    function preencherMetadadosArvore(nodes, level = 0, prefix = '1', parentStartDate = null, parentDisabled = false, itemId = null, sequencia = null) {
+    // Preenche recursivamente as propriedades code e level da hierarquia para exibição na TreeTable
+    function preencherMetadadosArvore(nodes, level = 0, prefix = '1', parentStartDate = null, parentDisabled = false, itemId = null, sequencia = null, parentTemOp = false) {
         const defaultDate = parentStartDate || getCurrentDateTimeLocal();
         for (let i = 0; i < nodes.length; i++) {
             const node = nodes[i];
             node.level = level + 1;
             node.code = `${prefix}.${i + 1}`;
             node.expanded = false;
-            node.checked = parentDisabled ? false : true;
-            node.disabled = parentDisabled;
+            node.checked = parentTemOp ? false : true;
+            node.disabled = false;
+            node.temOp = parentTemOp;
             node.itemId = itemId;
             node.sequencia = sequencia;
             node.opsExpanded = true;
             node.startDate = defaultDate;
             if (node.children && node.children.length > 0) {
-                preencherMetadadosArvore(node.children, level + 1, node.code, defaultDate, parentDisabled, itemId, sequencia);
+                preencherMetadadosArvore(node.children, level + 1, node.code, defaultDate, false, itemId, sequencia, parentTemOp);
             }
         }
     }
@@ -891,7 +903,7 @@ $(document).ready(function() {
 
                 const prefix = String(indexHierarquia);
                 
-                // Cria o nó raiz (produto principal do pedido)
+                // Cria o nó raiz (produto principal do pedido) mantendo habilitado mesmo se já possuir OP
                 const rootNode = {
                     code: prefix,
                     level: 0,
@@ -908,7 +920,8 @@ $(document).ready(function() {
                     children: [],
                     expanded: false,
                     checked: temOp ? false : true,
-                    disabled: temOp ? true : false,
+                    disabled: false,
+                    temOp: temOp,
                     opsExpanded: true,
                     startDate: getCurrentDateTimeLocal(),
                     operations: []
@@ -918,7 +931,8 @@ $(document).ready(function() {
                 try {
                     const result = await carregarEstruturaProduto(prodCode, 0, prefix, qtyVal);
                     if (result.nodes && result.nodes.length > 0) {
-                        preencherMetadadosArvore(result.nodes, 0, prefix, rootNode.startDate, rootNode.disabled, rootNode.itemId, rootNode.sequencia);
+                        // Passa o status de OP existente do nó pai para preenchimento dos nós filhos
+                        preencherMetadadosArvore(result.nodes, 0, prefix, rootNode.startDate, false, rootNode.itemId, rootNode.sequencia, rootNode.temOp);
                         rootNode.children = result.nodes;
                     }
                     rootNode.operations = result.operations || [];
@@ -1538,15 +1552,21 @@ $(document).ready(function() {
                             </div>
                         </td>
                         <td>
-                            <div class="d-flex align-items-start" style="gap: 6px;">
-                                ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''} ${row.disabled ? 'disabled' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
-                                <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
-                                    ${row.name}
-                                </span>
-                                ${row.marca_nome ? `<span class="badge badge-light border text-primary ml-2" style="font-size: 11px; font-weight: 600;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca_nome}</span>` : ''}
-                                <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Sax: ${row.codigo_sax}</span>
-                                <span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Identificação 1"><i class="fas fa-tag mr-1"></i>Identificação 1: ${row.num_original || '—'}</span>
-                                ${row.disabled ? `<span class="badge badge-danger ml-2" style="font-size: 11px;"><i class="fas fa-info-circle mr-1"></i>OP já gerada</span>` : ''}
+                            <div class="d-flex flex-column" style="gap: 6px;">
+                                <!-- Nome e Checkbox do Produto -->
+                                <div class="d-flex align-items-center">
+                                    ${hasChildren ? `<input type="checkbox" class="chk-select-op mr-2" data-code="${row.code}" ${row.checked ? 'checked' : ''} ${row.disabled ? 'disabled' : ''}>` : `<div class="mr-2 d-inline-block" style="width: 13px; height: 13px;"></div>`}
+                                    <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
+                                        ${row.name}
+                                    </span>
+                                </div>
+                                <!-- Informações Complementares (Badges) -->
+                                <div class="d-flex align-items-center flex-wrap" style="gap: 6px; padding-left: 21px;">
+                                    ${row.marca_nome ? `<span class="badge badge-light border text-primary" style="font-size: 11px; font-weight: 600;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca_nome}</span>` : ''}
+                                    <span class="badge badge-light border text-muted" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Sax: ${row.codigo_sax}</span>
+                                    <span class="badge badge-light border text-muted" style="font-size: 11px;" title="Identificação 1"><i class="fas fa-tag mr-1"></i>Identificação 1: ${row.num_original || '—'}</span>
+                                    ${row.temOp ? `<span class="badge badge-danger" style="font-size: 11px;"><i class="fas fa-info-circle mr-1"></i>OP já gerada</span>` : ''}
+                                </div>
                             </div>
                         </td>
                         <td class="text-center">
