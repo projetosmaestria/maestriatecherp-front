@@ -534,12 +534,35 @@
 
 		<?php elseif (session()->get('modulo') == 9): // PPCP 
 		?>
-			<!-- Dashboard -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('ppcp/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
+			<!-- Dashboards -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Ppcp\Dashboard",
+				"\App\Controllers\Ppcp\ProjectDashboard"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>Dashboard</p>
+					<p>
+						Dashboards
+						<i class="right fas fa-angle-left"></i>
+					</p>
 				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('ppcp/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Dashboard Geral</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('ppcp/project_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\ProjectDashboard") ? 'active' : '' ?>">
+							<i class="fas fa-project-diagram nav-icon"></i>
+							<p>Dashboard de Projetos</p>
+						</a>
+					</li>
+				</ul>
 			</li>
 
 			<!-- Cadastros -->
