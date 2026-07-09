@@ -142,6 +142,8 @@ function carregarFiliaisBanco() {
   api_get("/empresa/", { situacao: "A" }).then(response => {
     const filialSelect = document.getElementById("filialSelect");
     if (filialSelect && response && response.data) {
+      const valorAnterior = filialSelect.value || "";
+
       filiaisCarregadas = response.data.sort((a, b) => a.codigo - b.codigo);
       
       filialSelect.innerHTML = '<option value="">Todas as filiais</option>';
@@ -152,6 +154,8 @@ function carregarFiliaisBanco() {
         filialSelect.appendChild(option);
       });
       
+      filialSelect.value = valorAnterior;
+
       if ($.fn.select2) {
         if ($(filialSelect).data('select2')) {
           $(filialSelect).select2('destroy');
@@ -159,14 +163,14 @@ function carregarFiliaisBanco() {
         $(filialSelect).select2({
           theme: 'bootstrap4',
           width: '100%',
-          placeholder: 'Todas as filiais',
           minimumResultsForSearch: Infinity
-        }).trigger('change');
+        });
+        $(filialSelect).val(filialSelect.value).trigger('change.select2');
       }
     }
     
-    // Busca os projetos ativos de forma inicial sem filial selecionada
-    carregarProjetosBanco("");
+    // Busca os projetos ativos filtrando pelo valor inicial do select
+    carregarProjetosBanco(filialSelect ? filialSelect.value : "");
   }).catch(error => {
     console.error("Erro ao carregar empresas/filiais:", error);
     carregarProjetosBanco("");
@@ -667,7 +671,7 @@ async function loadProject(id) {
       console.error("Erro ao carregar receitas reais:", err);
     }
 
-    // Carrega os orçamentos e pedidos vinculados de forma assíncrona
+    // Busca dados de pedidos aprovados para o KPI do topo (AI) de forma assíncrona
     let totalOrd = 0;
     let countConfirmados = 0;
     try {
@@ -677,6 +681,9 @@ async function loadProject(id) {
       };
       if (id) paramsKpi.projeto = id;
       if (filialIdSelected) paramsKpi.filial = filialIdSelected;
+      if (activityIdSelected) paramsKpi.id_atividade = activityIdSelected;
+      if (de) paramsKpi.data_inicial = de;
+      if (ate) paramsKpi.data_final = ate;
       
       const resKpi = await api_get("/pedido/", paramsKpi);
       if (resKpi && resKpi.data) {
@@ -1111,6 +1118,10 @@ async function carregarPedidosDashboard(id, filialIdSelected) {
     apiSituacao = statusFilterVal;
   }
 
+  const de = document.getElementById('periodoDe').value;
+  const ate = document.getElementById('periodoAte').value;
+  const activityIdSelected = $('#activitySelect').val();
+
   try {
     const paramsPedido = {
       limit: id ? -1 : 100, // Se for projeto específico, traz todos. Se consolidado, limita a 100 mais recentes para alta performance.
@@ -1118,6 +1129,9 @@ async function carregarPedidosDashboard(id, filialIdSelected) {
     };
     if (id) paramsPedido.projeto = id;
     if (filialIdSelected) paramsPedido.filial = filialIdSelected;
+    if (activityIdSelected) paramsPedido.id_atividade = activityIdSelected;
+    if (de) paramsPedido.data_inicial = de;
+    if (ate) paramsPedido.data_final = ate;
 
     const resPedido = await api_get("/pedido/", paramsPedido);
     let orders = [];
@@ -1393,7 +1407,19 @@ $(document).ready(function() {
     carregarCentrosCustoBanco();
     carregarPlanosFinanceirosBanco();
 
-    $('#periodoDe, #periodoAte, #activitySelect').on('change', function() {
+    let dateFilterTimeout;
+    function aplicarFiltroComDebounce() {
+        clearTimeout(dateFilterTimeout);
+        dateFilterTimeout = setTimeout(function() {
+            const projectSelect = document.getElementById('projectSelect');
+            const projectId = projectSelect ? projectSelect.value : "";
+            loadProject(projectId);
+        }, 1000);
+    }
+
+    $('#periodoDe, #periodoAte').on('input change', aplicarFiltroComDebounce);
+
+    $('#activitySelect').on('change', function() {
         const projectSelect = document.getElementById('projectSelect');
         const projectId = projectSelect ? projectSelect.value : "";
         loadProject(projectId);
