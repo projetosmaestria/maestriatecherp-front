@@ -99,6 +99,7 @@
                                         <th style="width: 120px;">Código</th>
                                         <th style="width: 120px;">Cód. Interno</th>
                                         <th>Cliente</th>
+                                        <th style="width: 150px;">Marca</th>
                                         <th style="width: 200px;">Vendedor</th>
                                         <th style="width: 140px; text-align: center;">Data Cadastro</th>
                                         <th style="width: 160px; text-align: center;">Situação</th>
@@ -109,7 +110,7 @@
                                 </thead>
                                 <tbody id="order-table-body">
                                     <tr>
-                                        <td colspan="9" class="text-center py-5 text-muted">
+                                        <td colspan="10" class="text-center py-5 text-muted">
                                             <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                                             <div>Carregando pedidos do sistema...</div>
                                         </td>
