@@ -387,6 +387,20 @@ $(document).ready(function() {
         $('.btn-generate-production-orders-action').on('click', function() {
             const produtosSelecionados = [];
             
+            // Função auxiliar para coletar os componentes de forma recursiva (mesmo insumos)
+            function coletarComponentesCustom(nodes, list = []) {
+                for (const node of nodes) {
+                    list.push({
+                        subprodutoId: node.prodId,
+                        quantidade: node.qty
+                    });
+                    if (node.children && node.children.length > 0) {
+                        coletarComponentesCustom(node.children, list);
+                    }
+                }
+                return list;
+            }
+
             // Função auxiliar para coletar os itens selecionados (checked) de forma recursiva
             function coletarMarcados(nodes) {
                 for (const node of nodes) {
@@ -406,7 +420,8 @@ $(document).ready(function() {
                                 celula: op.cod_celula_ter || null,
                                 maquina: op.cod_maquina || null,
                                 recurso: op.resource || null
-                            }))
+                            })),
+                            componentesCustom: coletarComponentesCustom(node.children)
                         });
                     }
                     if (node.children && node.children.length > 0) {
@@ -585,7 +600,7 @@ $(document).ready(function() {
         
         tbody.html(`
             <tr>
-                <td colspan="9" class="text-center py-5 text-muted">
+                <td colspan="10" class="text-center py-5 text-muted">
                     <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                     <div>Carregando pedidos do sistema...</div>
                 </td>
@@ -613,7 +628,7 @@ $(document).ready(function() {
             if (pedidos.length === 0) {
                 tbody.html(`
                     <tr>
-                        <td colspan="9" class="text-center py-5 text-muted">
+                        <td colspan="10" class="text-center py-5 text-muted">
                             <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
                             <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
                         </td>
@@ -636,7 +651,7 @@ $(document).ready(function() {
                 let opStatusClass = "bg-secondary";
                 
                 if (totalOps > 0) {
-                    if (totalOps >= totalProds) {
+                     if (totalOps >= totalProds) {
                         opStatusText = "Gerado Integral";
                         opStatusClass = "bg-success";
                     } else {
@@ -650,6 +665,7 @@ $(document).ready(function() {
                         <td class="font-weight-bold text-primary">${order.codigo}</td>
                         <td class="text-dark font-weight-bold">${order.id_interna || '—'}</td>
                         <td>${clienteNome}</td>
+                        <td>${order.marcas || '—'}</td>
                         <td>${vendedorNome}</td>
                         <td class="text-center">${dataCad}</td>
                         <td class="text-center">
@@ -706,7 +722,7 @@ $(document).ready(function() {
 
             tbody.html(`
                 <tr>
-                    <td colspan="9" class="text-center py-5 text-danger">
+                    <td colspan="10" class="text-center py-5 text-danger">
                         <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
                         <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
                         <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
@@ -864,7 +880,7 @@ $(document).ready(function() {
     async function loadOrderDetails(order) {
         selectedOrder = order;
         
-        $('#selected-order-info').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${order.codigo}</strong> · Cód. Interno: <strong>${order.id_interna || '—'}</strong> · Cliente: <strong>${order.cliente ? order.cliente.nome : '—'}</strong>`);
+        $('#selected-order-info').html(`<i class="fas fa-clipboard-list text-muted mr-1"></i> Pedido <strong>${order.codigo}</strong> · Cód. Interno: <strong>${order.id_interna || '—'}</strong> · Cliente: <strong>${order.cliente ? order.cliente.nome : '—'}</strong> · Marca: <strong>${order.marcas || '—'}</strong>`);
 
         Swal.fire({
             title: 'Carregando...',
@@ -1576,7 +1592,7 @@ $(document).ready(function() {
                             ${row.qty.toFixed(4)} ${row.unit}
                         </td>
                         <td class="text-center">
-                            <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && hasChildren && !row.disabled ? '' : 'disabled'}>
+                            <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && !row.disabled ? '' : 'disabled'}>
                         </td>
                         <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
                             -
