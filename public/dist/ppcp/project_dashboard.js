@@ -155,18 +155,6 @@ function carregarFiliaisBanco() {
       });
       
       filialSelect.value = valorAnterior;
-
-      if ($.fn.select2) {
-        if ($(filialSelect).data('select2')) {
-          $(filialSelect).select2('destroy');
-        }
-        $(filialSelect).select2({
-          theme: 'bootstrap4',
-          width: '100%',
-          minimumResultsForSearch: Infinity
-        });
-        $(filialSelect).val(filialSelect.value).trigger('change.select2');
-      }
     }
     
     // Busca os projetos ativos filtrando pelo valor inicial do select
@@ -547,6 +535,9 @@ async function loadProject(id) {
     const ate = document.getElementById('periodoAte').value;
     const activityIdSelected = $('#activitySelect').val();
     
+    const expDateType = document.getElementById('expDateTypeSelect')?.value || 'vencimento';
+    const revDateType = document.getElementById('revDateTypeSelect')?.value || 'vencimento';
+    
     let expenses = [];
     let orders = [];
     let prodOrders = [];
@@ -559,8 +550,8 @@ async function loadProject(id) {
 
     // Parâmetros comuns para as requisições
     const params = { 
-      situacao: "todos", 
-      limit: -1 
+      limit: -1,
+      incluir_transferencias: "S"
     };
     if (de) params.data_inicial = de;
     if (ate) params.data_final = ate;
@@ -570,10 +561,14 @@ async function loadProject(id) {
 
     // Carrega as despesas (Contas a Pagar) do banco de dados de forma assíncrona
     try {
-      const response = await api_get("/contas_pagar/", params);
+      const expStatus = document.getElementById('expStatusSelect')?.value || 'todos';
+      const response = await api_get("/contas_pagar/", { ...params, situacao: expStatus, tipo_data: expDateType });
       if (response && response.data) {
-
         expenses = response.data.map(item => {
+          let itemDate = item.vencimento;
+          if (expDateType === 'lancamento') itemDate = item.data_lancamento;
+          else if (expDateType === 'pagamento') itemDate = item.data_pagamento;
+
           // Converte o histórico BLOB para string amigável
           let desc = "—";
           if (item.historico) {
@@ -626,7 +621,7 @@ async function loadProject(id) {
           return {
             id: `CP-${item.codigo}`,
             documento: item.documento || '—',
-            date: item.vencimento ? item.vencimento.split('T')[0] : '—',
+            date: itemDate ? itemDate.split('T')[0] : '—',
             description: desc,
             category: isMaterial ? 'material' : 'servico',
             cc: item.centro_custo_rel?.nome || item.centro_custo || 'Geral',
@@ -647,13 +642,18 @@ async function loadProject(id) {
     let revenues = [];
     // Carrega as receitas (Contas a Receber) do banco de dados de forma assíncrona
     try {
-      const response = await api_get("/contas_receber/", params);
+      const revStatus = document.getElementById('revStatusSelect')?.value || 'todos';
+      const response = await api_get("/contas_receber/", { ...params, situacao: revStatus, tipo_data: revDateType });
       if (response && response.data) {
         revenues = response.data.map(item => {
+          let itemDate = item.vencimento;
+          if (revDateType === 'lancamento') itemDate = item.data_lancamento;
+          else if (revDateType === 'recebido') itemDate = item.data_pagamento;
+
           return {
             id: `CR-${item.codigo}`,
             documento: item.documento || '—',
-            date: item.vencimento ? item.vencimento.split('T')[0] : '—',
+            date: itemDate ? itemDate.split('T')[0] : '—',
             description: item.documento || 'Receita de Projeto',
             category: 'servico',
             cc: item.centro_custo || 'Geral',
@@ -1430,6 +1430,13 @@ $(document).ready(function() {
         revCurrentPage = 1;
         expCurrentPage = 1;
         atualizarInterfaceFinanceira();
+    });
+
+    // Escuta alteração na situação ou tipo de data que exige nova busca na API
+    $('#revStatusSelect, #expStatusSelect, #revDateTypeSelect, #expDateTypeSelect').on('change', function() {
+        const projectSelect = document.getElementById('projectSelect');
+        const projectId = projectSelect ? projectSelect.value : "";
+        loadProject(projectId);
     });
 
     // Escuta a busca de texto rápida local para cada aba

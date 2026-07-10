@@ -40,7 +40,7 @@
                     <div class="col-md-2 col-sm-6 mb-3 mb-md-0">
                         <div class="form-group mb-0">
                             <label class="font-weight-bold text-muted small" for="filialSelect">FILIAL</label>
-                            <select class="form-control select2" id="filialSelect" onchange="onFilialChange(this.value)" data-minimum-results-for-search="Infinity">
+                            <select class="form-control" id="filialSelect" onchange="onFilialChange(this.value)">
                                 <option value="">Todas as filiais</option>
                             </select>
                         </div>
@@ -139,17 +139,35 @@
                     <div class="tab-pane fade show active" id="tab-revenues" role="tabpanel" aria-labelledby="revenues-tab">
                         <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-end flex-wrap" style="gap: 15px;">
                             <div class="d-flex align-items-end flex-wrap" style="gap: 15px; flex-grow: 1; max-width: 90%;">
-                                <div class="form-group mb-0" style="min-width: 350px; max-width: 500px;">
+                                <div class="form-group mb-0" style="min-width: 250px; max-width: 400px;">
                                     <label class="font-weight-bold text-muted small mb-1" for="revTextSearch">BUSCA POR TEXTO</label>
                                     <input type="text" class="form-control" id="revTextSearch" placeholder="Buscar nas receitas...">
                                 </div>
-                                <div class="form-group mb-0" style="min-width: 350px; max-width: 500px;">
+                                <div class="form-group mb-0" style="min-width: 250px; max-width: 400px;">
                                     <label class="font-weight-bold text-muted small mb-1" for="revCcSelect">CENTRO DE CUSTO</label>
                                     <select class="form-control select2" id="revCcSelect" multiple="multiple" data-placeholder="Todos os centros de custo"></select>
                                 </div>
-                                <div class="form-group mb-0" style="min-width: 350px; max-width: 500px;">
+                                <div class="form-group mb-0" style="min-width: 250px; max-width: 400px;">
                                     <label class="font-weight-bold text-muted small mb-1" for="revPlanoSelect">PLANO FINANCEIRO</label>
                                     <select class="form-control select2" id="revPlanoSelect" multiple="multiple" data-placeholder="Todos os planos financeiros"></select>
+                                </div>
+                                <div class="form-group mb-0" style="min-width: 200px; max-width: 300px;">
+                                    <label class="font-weight-bold text-muted small mb-1" for="revStatusSelect">SITUAÇÃO</label>
+                                    <select class="form-control" id="revStatusSelect">
+                                        <option value="todos" selected>Todos</option>
+                                        <option value="pendentes">Pendentes</option>
+                                        <option value="recebidos">Recebidos</option>
+                                        <option value="caucao">Caução</option>
+                                        <option value="cartorio">Cartório</option>
+                                    </select>
+                                </div>
+                                <div class="form-group mb-0" style="min-width: 200px; max-width: 300px;">
+                                    <label class="font-weight-bold text-muted small mb-1" for="revDateTypeSelect">FILTRAR DATA POR</label>
+                                    <select class="form-control" id="revDateTypeSelect">
+                                        <option value="vencimento" selected>Vencimento</option>
+                                        <option value="lancamento">Lançamento</option>
+                                        <option value="recebido">Recebido</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
@@ -197,17 +215,33 @@
                     <div class="tab-pane fade" id="tab-expenses" role="tabpanel" aria-labelledby="expenses-tab">
                         <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-end flex-wrap" style="gap: 15px;">
                             <div class="d-flex align-items-end flex-wrap" style="gap: 15px; flex-grow: 1; max-width: 90%;">
-                                <div class="form-group mb-0" style="min-width: 350px; max-width: 500px;">
+                                <div class="form-group mb-0" style="min-width: 250px; max-width: 400px;">
                                     <label class="font-weight-bold text-muted small mb-1" for="expTextSearch">BUSCA POR TEXTO</label>
                                     <input type="text" class="form-control" id="expTextSearch" placeholder="Buscar nas despesas...">
                                 </div>
-                                <div class="form-group mb-0" style="min-width: 350px; max-width: 500px;">
+                                <div class="form-group mb-0" style="min-width: 250px; max-width: 400px;">
                                     <label class="font-weight-bold text-muted small mb-1" for="expCcSelect">CENTRO DE CUSTO</label>
                                     <select class="form-control select2" id="expCcSelect" multiple="multiple" data-placeholder="Todos os centros de custo"></select>
                                 </div>
-                                <div class="form-group mb-0" style="min-width: 350px; max-width: 500px;">
+                                <div class="form-group mb-0" style="min-width: 250px; max-width: 400px;">
                                     <label class="font-weight-bold text-muted small mb-1" for="expPlanoSelect">PLANO FINANCEIRO</label>
                                     <select class="form-control select2" id="expPlanoSelect" multiple="multiple" data-placeholder="Todos os planos financeiros"></select>
+                                </div>
+                                <div class="form-group mb-0" style="min-width: 200px; max-width: 300px;">
+                                    <label class="font-weight-bold text-muted small mb-1" for="expStatusSelect">SITUAÇÃO</label>
+                                    <select class="form-control" id="expStatusSelect">
+                                        <option value="todos" selected>Todos</option>
+                                        <option value="pendentes">Pendentes</option>
+                                        <option value="recebidos">Pagos</option>
+                                    </select>
+                                </div>
+                                <div class="form-group mb-0" style="min-width: 200px; max-width: 300px;">
+                                    <label class="font-weight-bold text-muted small mb-1" for="expDateTypeSelect">FILTRAR DATA POR</label>
+                                    <select class="form-control" id="expDateTypeSelect">
+                                        <option value="vencimento" selected>Vencimento</option>
+                                        <option value="lancamento">Lançamento</option>
+                                        <option value="pagamento">Pagamento</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
