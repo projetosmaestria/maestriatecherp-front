@@ -532,13 +532,38 @@
 				</ul>
 			</li>
 
+		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
+		?>
+			<!-- Dashboards -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Project\ProjectDashboard"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tachometer-alt"></i>
+					<p>
+						Dashboards
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('project/project_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Project\ProjectDashboard") ? 'active' : '' ?>">
+							<i class="fas fa-project-diagram nav-icon"></i>
+							<p>Dashboard de Projetos</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 9): // PPCP 
 		?>
 			<!-- Dashboards -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\Ppcp\Dashboard",
-				"\App\Controllers\Ppcp\ProjectDashboard"
+				"\App\Controllers\Ppcp\Dashboard"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -554,12 +579,6 @@
 						<a href="<?= base_url('ppcp/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Dashboard Geral</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('ppcp/project_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\ProjectDashboard") ? 'active' : '' ?>">
-							<i class="fas fa-project-diagram nav-icon"></i>
-							<p>Dashboard de Projetos</p>
 						</a>
 					</li>
 				</ul>

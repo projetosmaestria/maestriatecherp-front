@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Controllers\Ppcp;
+namespace App\Controllers\Project;
 
 use App\Controllers\BaseController;
 
 /**
- * Controlador responsável pelo Dashboard de Projetos do módulo PPCP.
+ * Controlador responsável pelo Dashboard de Projetos do módulo de Projetos.
  */
 class ProjectDashboard extends BaseController
 {
@@ -17,7 +17,7 @@ class ProjectDashboard extends BaseController
         // Define metadados e ativação do menu lateral com carregamento do Select2
         $data = [
             'pagetitle' => 'Dashboard de Projetos',
-            'controller' => '\App\Controllers\Ppcp\ProjectDashboard',
+            'controller' => '\App\Controllers\Project\ProjectDashboard',
             'method' => 'index',
             'styles' => [
                 '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css'
@@ -28,6 +28,6 @@ class ProjectDashboard extends BaseController
         ];
 
         // Renderiza a view correspondente
-        return view('ppcp/dashboard/project_dashboard', $data);
+        return view('project/project_dashboard', $data);
     }
 }

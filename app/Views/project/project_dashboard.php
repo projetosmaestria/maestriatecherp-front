@@ -19,7 +19,6 @@
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
-                    <li class="breadcrumb-item"><a href="<?= base_url('ppcp/dashboard') ?>">PPCP</a></li>
                     <li class="breadcrumb-item active">Dashboard de Projetos</li>
                 </ol>
             </div>
@@ -169,6 +168,12 @@
                                         <option value="recebido">Recebido</option>
                                     </select>
                                 </div>
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-bold text-muted small mb-1">&nbsp;</label>
+                                    <button class="btn btn-outline-success d-flex align-items-center" id="btnExportRevenues" style="height: 38px;">
+                                        <i class="fas fa-file-excel mr-2"></i>Exportar Excel
+                                    </button>
+                                </div>
                             </div>
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
                                 <div>
@@ -242,6 +247,12 @@
                                         <option value="lancamento">Lançamento</option>
                                         <option value="pagamento">Pagamento</option>
                                     </select>
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-bold text-muted small mb-1">&nbsp;</label>
+                                    <button class="btn btn-outline-success d-flex align-items-center" id="btnExportExpenses" style="height: 38px;">
+                                        <i class="fas fa-file-excel mr-2"></i>Exportar Excel
+                                    </button>
                                 </div>
                             </div>
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
@@ -798,5 +809,6 @@
 </style>
 
 <!-- Controle do Dashboard e Dados -->
-<script type="module" src="<?= base_url('dist/ppcp/project_dashboard.js') ?>"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module" src="<?= base_url('dist/project/project_dashboard.js') ?>"></script>
 <?= $this->endSection() ?>

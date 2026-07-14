@@ -181,9 +181,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
         $routes->get('dashboard', 'Dashboard::index');
-        $routes->get('project_dashboard', 'ProjectDashboard::index');
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
+    });
+
+    $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
+        $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
 
 

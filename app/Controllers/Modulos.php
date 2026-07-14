@@ -29,6 +29,10 @@ class Modulos extends BaseController
             elseif($id == 11) {
                 return redirect()->to('/param/companies');
             }
+            //GERENCIAMENTO DE PROJETOS
+            elseif($id == 7) {
+                return redirect()->to('/project/project_dashboard');
+            }
             return redirect()->to('/modulos');
         } else {
             session()->remove('modulo');

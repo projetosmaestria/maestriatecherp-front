@@ -1475,4 +1475,120 @@ $(document).ready(function() {
         ordCurrentPage = 1;
         renderOrders(lastFilteredOrders);
     });
+
+    // Escuta cliques nos botões de exportação para Excel
+    $('#btnExportRevenues').on('click', function() {
+        exportToExcel('revenues');
+    });
+
+    $('#btnExportExpenses').on('click', function() {
+        exportToExcel('expenses');
+    });
 });
+
+// Exporta os dados filtrados das abas financeiras para o formato Excel
+function exportToExcel(type) {
+  if (typeof XLSX === 'undefined') {
+    alert('Biblioteca de exportação XLSX não carregada.');
+    return;
+  }
+
+  let dataToExport = [];
+  let filename = '';
+  let sheetName = '';
+
+  const projectSelect = document.getElementById('projectSelect');
+  const projectText = projectSelect?.options[projectSelect.selectedIndex]?.text || '';
+  const filialSelect = document.getElementById('filialSelect');
+  const filialText = filialSelect?.options[filialSelect.selectedIndex]?.text || 'Todas as filiais';
+  const de = document.getElementById('periodoDe')?.value || '';
+  const ate = document.getElementById('periodoAte')?.value || '';
+
+  // Metadados comuns para o cabeçalho do arquivo Excel
+  const metadata = [
+    ['Relatório de Projetos - SaxWeb'],
+    ['Filial:', filialText],
+    ['Projeto:', projectText || 'Todos os projetos'],
+    ['Período:', `${de ? fmtDate(de) : 'Início'} até ${ate ? fmtDate(ate) : 'Fim'}`],
+    ['Exportado em:', new Date().toLocaleString('pt-BR')],
+    []
+  ];
+
+  if (type === 'revenues') {
+    filename = `Receitas_Projeto_${new Date().getTime()}.xlsx`;
+    sheetName = 'Receitas';
+
+    metadata.forEach(row => dataToExport.push(row));
+
+    // Cabeçalho da tabela de receitas
+    dataToExport.push(['Documento', 'Cliente', 'Centro de Custo', 'Vencimento', 'Valor', 'Valor Pago', 'Status']);
+
+    if (lastFilteredRevenues && lastFilteredRevenues.length > 0) {
+      lastFilteredRevenues.forEach(r => {
+        const descCC = obterDescricaoCC(r.ccId);
+        const ccLabel = descCC ? `${r.ccId} - ${descCC}` : (r.ccId || 'Geral');
+        const statusLabel = STATUS_LABEL[r.status] || r.status;
+        const dataFmt = r.date ? fmtDate(r.date) : '—';
+        
+        dataToExport.push([
+          r.documento || '—',
+          r.customer || '—',
+          ccLabel,
+          dataFmt,
+          r.value,
+          r.status === 'pago' ? (r.valorPago || r.value) : 0,
+          statusLabel
+        ]);
+      });
+    } else {
+      dataToExport.push(['Nenhum registro encontrado']);
+    }
+  } else if (type === 'expenses') {
+    filename = `Despesas_Projeto_${new Date().getTime()}.xlsx`;
+    sheetName = 'Despesas';
+
+    metadata.forEach(row => dataToExport.push(row));
+
+    // Cabeçalho da tabela de despesas
+    dataToExport.push(['Documento', 'Fornecedor', 'Centro de Custo', 'Vencimento', 'Valor', 'Valor Pago', 'Status']);
+
+    if (lastFilteredExpenses && lastFilteredExpenses.length > 0) {
+      lastFilteredExpenses.forEach(e => {
+        const descCC = obterDescricaoCC(e.ccId);
+        const ccLabel = descCC ? `${e.ccId} - ${descCC}` : (e.ccId || 'Geral');
+        const statusLabel = STATUS_LABEL[e.status] || e.status;
+        const dataFmt = e.date ? fmtDate(e.date) : '—';
+        
+        dataToExport.push([
+          e.documento || '—',
+          e.supplier || '—',
+          ccLabel,
+          dataFmt,
+          e.value,
+          e.status === 'pago' ? (e.valorPago || e.value) : 0,
+          statusLabel
+        ]);
+      });
+    } else {
+      dataToExport.push(['Nenhum registro encontrado']);
+    }
+  }
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(dataToExport);
+
+  // Calcula a largura adequada para cada coluna baseado no conteúdo
+  const colWidths = dataToExport.reduce((widths, row) => {
+    row.forEach((cell, i) => {
+      const value = cell ? cell.toString() : '';
+      const length = typeof cell === 'number' ? value.length + 5 : value.length;
+      widths[i] = Math.max(widths[i] || 0, length);
+    });
+    return widths;
+  }, []);
+
+  ws['!cols'] = colWidths.map(w => ({ wch: Math.min(Math.max(w + 2, 10), 50) }));
+
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, filename);
+}
