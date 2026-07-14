@@ -477,10 +477,26 @@ function atualizarInterfaceOrders() {
     ordCountBadge.textContent = filteredOrders.length;
   }
 
+  // Calcula o total e quantidade de pedidos atualmente exibidos/filtrados na tabela
+  const totalOrdExibido = filteredOrders.reduce((a,o) => a + o.totalGeral, 0);
+  const countPedidos = filteredOrders.length;
+
+  // O chip lateral da aba de pedidos continua exibindo apenas os aprovados (AI)
+  const totalAprovados = rawOrders.filter(o => o.status === 'AI').reduce((a,o) => a + o.totalGeral, 0);
   const ordTotalChip = document.getElementById('ordTotalChip');
   if (ordTotalChip) {
-    const totalOrdGlob = rawOrders.filter(o => o.status === 'AI').reduce((a,o) => a + o.totalGeral, 0);
-    ordTotalChip.textContent = fmt(totalOrdGlob);
+    ordTotalChip.textContent = fmt(totalAprovados);
+  }
+
+  // Atualiza dinamicamente o card de KPI do topo (Valor em Pedidos) com o total exibido
+  const pedKpiValue = document.querySelector('.kpi-pedidos-valor');
+  if (pedKpiValue) {
+    pedKpiValue.textContent = fmt(totalOrdExibido);
+  }
+
+  const pedKpiText = document.querySelector('.kpi-pedidos-count');
+  if (pedKpiText) {
+    pedKpiText.textContent = `${countPedidos} pedido${countPedidos !== 1 ? 's' : ''}`;
   }
 }
 
@@ -671,28 +687,9 @@ async function loadProject(id) {
       console.error("Erro ao carregar receitas reais:", err);
     }
 
-    // Busca dados de pedidos aprovados para o KPI do topo (AI) de forma assíncrona
+    // Inicializa variáveis do KPI de pedidos
     let totalOrd = 0;
     let countConfirmados = 0;
-    try {
-      const paramsKpi = {
-        limit: id ? -1 : 100,
-        situacao: 'AI'
-      };
-      if (id) paramsKpi.projeto = id;
-      if (filialIdSelected) paramsKpi.filial = filialIdSelected;
-      if (activityIdSelected) paramsKpi.id_atividade = activityIdSelected;
-      if (de) paramsKpi.data_inicial = de;
-      if (ate) paramsKpi.data_final = ate;
-      
-      const resKpi = await api_get("/pedido/", paramsKpi);
-      if (resKpi && resKpi.data) {
-        totalOrd = resKpi.data.reduce((a, o) => a + (parseFloat(o.total_geral) || 0), 0);
-        countConfirmados = resKpi.data.length;
-      }
-    } catch(err) {
-      console.error("Erro ao carregar KPI de pedidos:", err);
-    }
 
 
     // Filtra despesas e receitas por período localmente (redundância/garantia)
@@ -814,8 +811,8 @@ async function loadProject(id) {
           <div class="card total-card info-cards shadow-sm border-0 h-100 rounded">
               <div class="card-body">
                   <div class="kpi-title text-uppercase font-weight-bold">Valor em Pedidos</div>
-                  <div class="kpi-value font-weight-bold">${fmt(totalOrd)}</div>
-                  <div class="kpi-text small text-white-50">${countConfirmados} confirmado${countConfirmados !== 1 ? 's' : ''}</div>
+                  <div class="kpi-value font-weight-bold kpi-pedidos-valor">${fmt(totalOrd)}</div>
+                  <div class="kpi-text small text-white-50 kpi-pedidos-count">${countConfirmados} confirmado${countConfirmados !== 1 ? 's' : ''}</div>
                   <div class="kpi-icon">
                       <i class="fas fa-file-invoice-dollar"></i>
                   </div>
