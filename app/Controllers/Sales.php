@@ -217,7 +217,21 @@ class Sales extends BaseController
             $reason = $response->getReason();
             $body = $response->getBody();
 
-            $body = json_decode($body);
+            // A API retorna res.json(data) onde data é uma string HTML — chega como JSON string
+            $decoded = json_decode($body);
+
+            // Se o json_decode resultou em uma string, usa diretamente
+            // Se resultou em objeto/array (edge case), tenta extrair campo html ou serializa
+            // Se retornou null (não era JSON), usa o body bruto como string
+            if (is_string($decoded)) {
+                $body = $decoded;
+            } elseif (is_object($decoded) && isset($decoded->html)) {
+                $body = $decoded->html;
+            } elseif ($decoded === null) {
+                $body = (string) $body;
+            } else {
+                $body = (string) $body;
+            }
 
             $pattern = '/<img\s+([^>]*)src=("|\')([^"\']+)("|\')([^>]*)>/i';
             $replacement = '<img height="100" ${1}src="' . base_url('dist/img/logo.jpg') . '"${5}>';
