@@ -220,16 +220,24 @@ class Sales extends BaseController
             // A API retorna res.json(data) onde data é uma string HTML — chega como JSON string
             $decoded = json_decode($body);
 
-            // Se o json_decode resultou em uma string, usa diretamente
-            // Se resultou em objeto/array (edge case), tenta extrair campo html ou serializa
-            // Se retornou null (não era JSON), usa o body bruto como string
+            // Verifica se o retorno é um erro do SAX (objeto com campo "erro" ou "mensagem")
+            if (is_object($decoded) && (isset($decoded->erro) || isset($decoded->mensagem))) {
+                $mensagem = isset($decoded->mensagem) ? $decoded->mensagem : 'Erro ao gerar impressão no sistema SAX.';
+                return '<div class="alert alert-danger m-3">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Erro ao gerar impressão</h4>
+                    <p><strong>Detalhe:</strong> ' . htmlspecialchars($mensagem) . '</p>
+                    <p>Verifique as configurações de impressão ou entre em contato com o suporte.</p>
+                    <button onclick="window.history.back()" class="btn btn-primary">Voltar</button>
+                </div>';
+            }
+
+            // Se o json_decode retornou uma string, é o HTML da impressão
             if (is_string($decoded)) {
                 $body = $decoded;
             } elseif (is_object($decoded) && isset($decoded->html)) {
                 $body = $decoded->html;
-            } elseif ($decoded === null) {
-                $body = (string) $body;
             } else {
+                // Fallback: usa o body bruto como string (caso não seja JSON)
                 $body = (string) $body;
             }
 
