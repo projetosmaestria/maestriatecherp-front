@@ -113,9 +113,9 @@ function getEmpresa() {
       this.childNodes[0].innerText + " / " + this.childNodes[1].innerText
     );
     $("#modal-empresa").modal("hide");
-    GetSerie();
-    SetEmpresaDecimal(this.childNodes[0].innerText);
-    Impostos();
+    
+    // Recarrega todas as configurações, decimais, séries e atualiza a visibilidade dos campos parametrizados da tela de orçamento
+    GetEmpresaId();
   });
 }
 

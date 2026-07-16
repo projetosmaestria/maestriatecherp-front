@@ -149,10 +149,8 @@ function GetEmpresaMobile() {
         $("#filial").text(lista[0].innerText + " / " + lista[1].innerText);
         $( "#modal-empresa" ).modal( "hide" );
         
-        SetEmpresaDecimal(lista[0].innerText)
-        
-        // Carregar séries da empresa selecionada
-        GetSerie();
+        // Recarrega todas as configurações, decimais, séries e atualiza a visibilidade dos campos parametrizados no mobile
+        GetEmpresaId();
     });
 }
 

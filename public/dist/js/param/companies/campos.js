@@ -1,13 +1,62 @@
 import { api_get } from "../../helpers/api/get.js"
 import { api_put } from "../../helpers/api/put.js"
 
+// Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema
+const descricoesCampos = {
+    'bloco_produtos': {
+        nome: 'Bloco de Produtos',
+        marcado: 'Habilita a inclusão e listagem de produtos nos pedidos e orçamentos.',
+        desmarcado: 'Desabilita a inclusão e listagem de produtos nos pedidos e orçamentos.'
+    },
+    'bloco_servicos': {
+        nome: 'Bloco de serviços',
+        marcado: 'Habilita a inclusão e listagem de serviços nos pedidos e orçamentos.',
+        desmarcado: 'Desabilita a inclusão e listagem de serviços nos pedidos e orçamentos.'
+    },
+    'centro_custo': {
+        nome: 'Centro de custo',
+        marcado: 'Exibe o campo de seleção de Centro de Custo nas vendas.',
+        desmarcado: 'Oculta o campo de seleção de Centro de Custo nas vendas.'
+    },
+    'complemento': {
+        nome: 'Dados Complementares',
+        marcado: 'Exibe o campo de dados complementares nos pedidos.',
+        desmarcado: 'Oculta o campo de dados complementares nos pedidos.'
+    },
+    'intermediador_marketplace': {
+        nome: 'Marketplace Intermediador',
+        marcado: 'Exibe o campo para intermediador de marketplace.',
+        desmarcado: 'Oculta o campo para intermediador de marketplace.'
+    },
+    'intermediador_pagamento': {
+        nome: 'Intermediador de pagamentos',
+        marcado: 'Exibe o campo para intermediador de pagamentos.',
+        desmarcado: 'Oculta o campo para intermediador de pagamentos.'
+    },
+    'serie': {
+        nome: 'Séries',
+        marcado: 'Permite selecionar a série de faturamento na venda.',
+        desmarcado: 'Oculta a seleção de série de faturamento na venda.'
+    },
+    'tipo_pedido': {
+        nome: 'Tipo de pedido',
+        marcado: 'Exibe o campo para seleção do tipo de pedido.',
+        desmarcado: 'Oculta o campo para seleção do tipo de pedido.'
+    }
+};
+
 $(function () {
+    let camposOriginais = [];
+
+    // Busca as parametrizações de campos da empresa selecionada
     api_get('/empresa/'+$('#id_empresa').val(), {ativo:'S'}).then(result=>{
         $('#titulo_empresa').html("<h2>"+result.razao_social+"</h2>")
         
         let modulo = null
         let div = $('<div>')
         let div_row = $('<div class="row">')
+        camposOriginais = result.parametro_campos;
+
         for(let i = 0; i < result.parametro_campos.length; i++){
             let r = result.parametro_campos[i]
 
@@ -26,7 +75,7 @@ $(function () {
             let html = '<div class="col-sm-4">'
             +   '<div class="form-check my-2">'
             +       '<label class="form-check-label">'
-            +            '<input type="checkbox" class="form-check-input" value="' + r.id + '" ' + (r.ativo=='S'?'checked':'') + '>' + r.descricao
+            +            '<input type="checkbox" class="form-check-input campo-checkbox" data-campo-nome="' + r.campo + '" value="' + r.id + '" ' + (r.ativo=='S'?'checked':'') + '>' + r.descricao
             +        '</label>'
             +   '</div>'
             +'</div>'
@@ -36,15 +85,64 @@ $(function () {
         div.append(div_row)
         $('#campos').html(div)
         
-        // salvar
-        $('input[type="checkbox"]').change(e=>{
-            console.log(e.currentTarget.value, e.currentTarget.checked)
+        // Trata o evento de clique do botão salvar
+        $('#btnSalvarCampos').click(async () => {
+            const promessas = [];
+            const alteracoes = [];
+            const novosCampos = [];
 
-            let param = {
-                id: e.currentTarget.value,
-                ativo: e.currentTarget.checked?'S':'N'
+            $('.campo-checkbox').each(function() {
+                const id = $(this).val();
+                const campoNome = $(this).data('campo-nome');
+                const isChecked = $(this).is(':checked');
+                const original = camposOriginais.find(c => String(c.id) === String(id));
+                const ativoOriginal = original ? original.ativo : 'N';
+                const ativoNovo = isChecked ? 'S' : 'N';
+
+                novosCampos.push({ ...original, ativo: ativoNovo });
+
+                if (ativoOriginal !== ativoNovo) {
+                    const desc = descricoesCampos[campoNome] || { nome: campoNome, marcado: 'Habilitado.', desmarcado: 'Desabilitado.' };
+                    const explicacao = ativoNovo === 'S' ? desc.marcado : desc.desmarcado;
+                    alteracoes.push(`<li><b>${desc.nome}</b>: ${explicacao}</li>`);
+
+                    promessas.push(api_put('/campos/', '', JSON.stringify({ id, ativo: ativoNovo })));
+                }
+            });
+
+            if (promessas.length === 0) {
+                Swal.fire({
+                    title: 'Nenhuma alteração',
+                    text: 'Nenhum campo foi modificado.',
+                    icon: 'info'
+                });
+                return;
             }
-            api_put('/campos/', '', JSON.stringify(param))
-        })
+
+            try {
+                // Envia as atualizações ao banco de dados
+                await Promise.all(promessas);
+                camposOriginais = novosCampos;
+
+                let htmlTexto = '<div style="text-align: left;"><p>As seguintes alterações foram salvas com sucesso:</p><ul>';
+                htmlTexto += alteracoes.join('');
+                htmlTexto += '</ul></div>';
+
+                Swal.fire({
+                    title: 'Configurações Salvas!',
+                    html: htmlTexto,
+                    icon: 'success'
+                }).then(() => {
+                    window.location.href = '/param/companies';
+                });
+            } catch (err) {
+                console.error(err);
+                Swal.fire({
+                    title: 'Erro ao Salvar',
+                    text: 'Não foi possível registrar as alterações.',
+                    icon: 'error'
+                });
+            }
+        });
     })
 });

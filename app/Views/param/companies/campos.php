@@ -33,6 +33,7 @@
                     <div id="campos"><div class="spinner-border spinner-border-sm"></div></div>
                 </div>
                 <div class="card-footer">
+                    <button type="button" id="btnSalvarCampos" class="btn btn-primary mr-2">Salvar</button>
                     <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
                 </div>
           </div>

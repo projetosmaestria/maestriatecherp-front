@@ -35,7 +35,13 @@ const STATUS_CLASS = {
   FI: 'badge-concluido',
   FP: 'badge-andamento',
   BM: 'badge-light text-muted border',
-  CA: 'badge-danger'
+  CA: 'badge-danger',
+  'NÃO INICIADA': 'badge-light text-muted border',
+  'EM ANDAMENTO': 'badge-warning',
+  'FINALIZADA': 'badge-concluido',
+  'FINALIZADO': 'badge-concluido',
+  'CONCLUÍDA': 'badge-concluido',
+  'CONCLUIDA': 'badge-concluido'
 };
 
 const STATUS_LABEL = {
@@ -50,7 +56,13 @@ const STATUS_LABEL = {
   FI: 'Faturado Integral',
   FP: 'Faturado parcial',
   BM: 'Baixa manual',
-  CA: 'Cancelado'
+  CA: 'Cancelado',
+  'NÃO INICIADA': 'Não Iniciada',
+  'EM ANDAMENTO': 'Em Andamento',
+  'FINALIZADA': 'Finalizada',
+  'FINALIZADO': 'Finalizada',
+  'CONCLUÍDA': 'Concluída',
+  'CONCLUIDA': 'Concluída'
 };
 
 const CAT_CLASS = { material:'chip-material', servico:'chip-servico', logistica:'chip-logistica', overhead:'chip-overhead', maoobra:'chip-maoobra' };
@@ -687,6 +699,48 @@ async function loadProject(id) {
       console.error("Erro ao carregar receitas reais:", err);
     }
 
+    // Carrega as ordens de produção
+    try {
+      const response = await api_get("/ordens_producao/", params);
+      if (response && response.data) {
+        prodOrders = response.data.map(item => {
+          // Mapeia as operações vinculadas como nós filhos da OP
+          const operationsMapped = (item.operacoes || []).map(op => {
+            return {
+              id: op.id,
+              code: op.cod_barras || `Seq: ${op.sequencia}`,
+              productCode: '',
+              productName: op.descricao,
+              qty: undefined,
+              unit: '',
+              startDate: null,
+              endDate: null,
+              status: op.situacao || 'NÃO INICIADA',
+              cost: 0,
+              children: []
+            };
+          });
+
+          return {
+            id: item.codigo,
+            code: item.cod_producao || String(item.codigo_original),
+            productCode: item.produto,
+            productName: item.produto_descricao,
+            qty: parseFloat(item.quantidade) || 0,
+            unit: 'UN',
+            startDate: item.inicio ? item.inicio.split('T')[0] : null,
+            endDate: item.previsao ? item.previsao.split('T')[0] : null,
+            status: item.situacao === 'E' ? 'concluido' : (item.progresso > 0 ? 'andamento' : 'planejado'),
+            progress: item.progresso || 0,
+            cost: 0,
+            children: operationsMapped
+          };
+        });
+      }
+    } catch (err) {
+      console.error("Erro ao carregar ordens de produção:", err);
+    }
+
     // Inicializa variáveis do KPI de pedidos
     let totalOrd = 0;
     let countConfirmados = 0;
@@ -773,8 +827,9 @@ async function loadProject(id) {
     // Calcula valores agregados para KPIs
     const totalExp = expenses.reduce((a,e) => a + e.value, 0);
     const totalRev = revenues.reduce((a,r) => a + r.value, 0);
-    const totalProd = countNodes(prodOrders);
-    const ordConcluidas = countStatus(prodOrders, 'concluido') + countStatus(prodOrders, 'entregue');
+    // Conta apenas ordens de produção principais
+    const totalProd = prodOrders.length;
+    const ordConcluidas = prodOrders.filter(o => o.status === 'concluido' || o.status === 'entregue').length;
     
     // Preenche Grid de KPIs com layout auto-ajustado em telas XL
     document.getElementById('kpiGrid').innerHTML = `
@@ -826,7 +881,7 @@ async function loadProject(id) {
               <div class="card-body">
                   <div class="kpi-title text-uppercase font-weight-bold">Ordens de Produção</div>
                   <div class="kpi-value font-weight-bold">${totalProd}</div>
-                  <div class="kpi-text small text-white-50">0 principais</div>
+                  <div class="kpi-text small text-white-50">${totalProd} principais</div>
                   <div class="kpi-icon">
                       <i class="fas fa-industry"></i>
                   </div>
@@ -840,7 +895,7 @@ async function loadProject(id) {
               <div class="card-body">
                   <div class="kpi-title text-uppercase font-weight-bold">OPs Concluídas</div>
                   <div class="kpi-value font-weight-bold">${ordConcluidas}</div>
-                  <div class="kpi-text small text-white-50">de 0 totais</div>
+                  <div class="kpi-text small text-white-50">de ${totalProd} totais</div>
                   <div class="kpi-icon">
                       <i class="fas fa-check-circle"></i>
                   </div>
@@ -1250,8 +1305,27 @@ const PROG_CLASS = { concluido:'prog-success', entregue:'prog-success', andament
 function renderNodeFlat(node, depth, parentId = null) {
   const hasChildren = node.children && node.children.length > 0;
   const trId = 'tr_' + node.id;
-  const prog = STATUS_PROGRESS[node.status] || 0;
-  const progCls = PROG_CLASS[node.status] || 'prog-info';
+  
+  // Resolve o progresso e a classe da barra
+  let prog = 0;
+  let progCls = 'prog-info';
+  if (depth === 0) {
+    prog = node.progress !== undefined ? node.progress : (STATUS_PROGRESS[node.status] || 0);
+    progCls = PROG_CLASS[node.status] || 'prog-info';
+  } else {
+    // Para operações internas
+    const sit = String(node.status).toUpperCase().trim();
+    if (sit === 'FINALIZADA' || sit === 'FINALIZADO' || sit === 'CONCLUÍDA' || sit === 'CONCLUIDA' || sit === 'CONCLUIDO') {
+      prog = 100;
+      progCls = 'prog-success';
+    } else if (sit === 'EM ANDAMENTO' || sit === 'INICIADA' || sit === 'APONTADA') {
+      prog = 50;
+      progCls = 'prog-warning';
+    } else {
+      prog = 0;
+      progCls = 'prog-info';
+    }
+  }
 
   let rowClasses = [];
   if (depth > 0) {
@@ -1270,17 +1344,26 @@ function renderNodeFlat(node, depth, parentId = null) {
     ? `<span class="toggle-btn" onclick="toggleTreeNode('${node.id}', this)">+</span>`
     : `<span style="display: inline-block; width: 20px;"></span>`;
 
-  return `
+  let currentTr = `
     <tr id="${trId}" class="${classStr}" data-depth="${depth}" data-node-id="${node.id}">
       <td>
         <div style="padding-left: ${paddingLeft}px; display: flex; align-items: center;">
           ${toggleHtml}
-          <span class="conta-codigo">${node.code}</span>
-          <span class="conta-texto text-dark" style="${depth === 0 ? 'font-weight: 700; color:#1a73e8 !important;' : ''}">${node.product}</span>
+          ${depth === 0 
+            ? `<i class="fas fa-industry text-primary mr-2" style="font-size: 13px;"></i>` 
+            : `<i class="fas fa-cog text-secondary mr-2" style="font-size: 11px;"></i>`
+          }
+          <span class="conta-codigo font-weight-bold ${depth === 0 ? 'text-primary' : 'text-secondary'}">${node.code}</span>
         </div>
       </td>
-      <td>${node.qty} ${node.unit}</td>
-      <td class="text-center">${fmtDate(node.startDate)} <i class="fas fa-long-arrow-alt-right mx-1 text-muted"></i> ${fmtDate(node.endDate)}</td>
+      <td>
+        ${depth === 0 
+          ? `<span class="font-weight-bold text-dark">${node.productCode}</span> - <span class="text-muted">${node.productName}</span>` 
+          : `<span class="text-muted font-weight-bold">${node.productName}</span>`
+        }
+      </td>
+      <td>${node.qty !== undefined ? node.qty + ' ' + node.unit : '—'}</td>
+      <td class="text-center">${node.startDate ? fmtDate(node.startDate) + ' <i class="fas fa-long-arrow-alt-right mx-1 text-muted"></i> ' + fmtDate(node.endDate) : '—'}</td>
       <td>
         <div class="d-flex align-items-center justify-content-center" style="gap: 8px;">
           <div class="tree-progress-bar" style="width: 60px; height: 6px; background: #e9ecef; border-radius: 10px; overflow: hidden;">
@@ -1289,11 +1372,18 @@ function renderNodeFlat(node, depth, parentId = null) {
           <span class="progress-label font-weight-bold" style="font-size: 11px;">${prog}%</span>
         </div>
       </td>
-      <td class="text-right font-weight-bold text-success">${fmt(node.cost)}</td>
+      <td class="text-right font-weight-bold text-success">${depth === 0 ? fmt(node.cost) : '—'}</td>
       <td class="text-center">${pill(node.status)}</td>
       <td class="text-center">—</td>
     </tr>
   `;
+
+  let childrenTrs = '';
+  if (hasChildren) {
+    childrenTrs = node.children.map(child => renderNodeFlat(child, depth + 1, node.id)).join('');
+  }
+
+  return currentTr + childrenTrs;
 }
 
 function toggleTreeNode(nodeId, btn) {

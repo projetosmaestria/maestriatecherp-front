@@ -126,7 +126,7 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link py-3 font-weight-bold" id="production-tab" data-toggle="pill" href="#tab-production" role="tab" aria-controls="tab-production" aria-selected="false">
-                            <i class="fas fa-industry text-info mr-1"></i> Ordens de Produção
+                            <i class="fas fa-industry text-info mr-1"></i> Ordens de Produção <span class="badge badge-pill badge-info ml-1" id="prodCount">0</span>
                         </a>
                     </li>
                 </ul>
@@ -343,9 +343,6 @@
                     <!-- TAB: ORDENS DE PRODUÇÃO -->
                     <div class="tab-pane fade" id="tab-production" role="tabpanel" aria-labelledby="production-tab">
                         <div class="card-header bg-white py-3 border-0 d-flex align-items-center flex-wrap" style="gap: 15px;">
-                            <h3 class="card-title font-weight-bold text-dark mb-0 mr-2">
-                                Ordens de Produção <span class="badge badge-pill badge-info ml-2" id="prodCount">0</span>
-                            </h3>
                             <button onclick="toggleAllNodes()" id="expandBtn" class="btn btn-sm btn-outline-secondary">
                                 <i class="fas fa-angle-double-down mr-1"></i>Expandir Tudo
                             </button>
@@ -355,7 +352,8 @@
                                 <table class="table-contas">
                                     <thead>
                                         <tr>
-                                            <th style="width: 45%;">Ordem de Produção / Produto</th>
+                                            <th style="width: 15%;">O.P.</th>
+                                            <th style="width: 30%;">Produto</th>
                                             <th style="width: 10%;">Qtd</th>
                                             <th style="width: 15%; text-align: center;">Período</th>
                                             <th style="width: 10%; text-align: center;">Progresso</th>
