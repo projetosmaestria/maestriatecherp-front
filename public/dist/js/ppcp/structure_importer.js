@@ -427,7 +427,7 @@ $(document).ready(function() {
         // Exibe loading na tabela
         tbody.html(`
             <tr>
-                <td colspan="6" class="text-center py-5 text-muted">
+                <td colspan="8" class="text-center py-5 text-muted">
                     <div class="spinner-border spinner-border text-primary mb-3" role="status"></div>
                     <div>Carregando pedidos do sistema...</div>
                 </td>
@@ -457,7 +457,7 @@ $(document).ready(function() {
             if (pedidos.length === 0) {
                 tbody.html(`
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
+                        <td colspan="8" class="text-center py-5 text-muted">
                             <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
                             <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
                         </td>
@@ -476,7 +476,9 @@ $(document).ready(function() {
                 const trHtml = `
                     <tr>
                         <td class="font-weight-bold text-primary">${order.codigo}</td>
+                        <td class="text-dark font-weight-bold">${order.id_interna || '—'}</td>
                         <td>${clienteNome}</td>
+                        <td>${order.marcas || '—'}</td>
                         <td>${vendedorNome}</td>
                         <td class="text-center">${dataCad}</td>
                         <td class="text-center">
@@ -513,7 +515,7 @@ $(document).ready(function() {
             // Renderiza mensagem indicando que nenhum pedido foi encontrado e o erro correspondente
             tbody.html(`
                 <tr>
-                    <td colspan="6" class="text-center py-5 text-danger">
+                    <td colspan="8" class="text-center py-5 text-danger">
                         <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
                         <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
                         <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
@@ -747,7 +749,21 @@ $(document).ready(function() {
             renderTreeTable();
             updateStep(3);
         }).catch(err => {
-            showUploadError(err.message);
+            if (err.message && err.message.startsWith('INVALID_UNIT_UN_MM')) {
+                const parts = err.message.split('|');
+                const prodInfo = parts.length > 1 ? `<br><b>(${parts[1]})</b><br>` : ' ';
+                
+                Swal.fire({
+                    title: 'Atenção',
+                    html: `O cadastro de unidade de medida do produto${prodInfo}é inválido e precisa ser ajustado.`,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    resetFlow();
+                });
+            } else {
+                showUploadError(err.message);
+            }
         }).finally(() => {
             $('#dropzone-text-default').show();
             $('#dropzone-text-loading').hide();
@@ -765,7 +781,7 @@ $(document).ready(function() {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
 
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
@@ -848,7 +864,7 @@ $(document).ready(function() {
                         const currentIdxCodigo = idxCodigo !== -1 ? idxCodigo : 8;
                         const currentIdxPeso = idxPeso !== -1 ? idxPeso : 21;
 
-                        const qtyVal = String(row[currentIdxQtd] ?? '').trim();
+                        let qtyVal = String(row[currentIdxQtd] ?? '').trim();
                         const blanqueVal = String(row[currentIdxBlanque] ?? '').trim();
                         const materialVal = String(row[currentIdxMaterial] ?? '').trim();
                         const descVal = String(row[currentIdxDescricao] ?? '').trim();
@@ -869,6 +885,7 @@ $(document).ready(function() {
                             const numericBlanque = parseFloat(blanqueVal);
                             if (!isNaN(numericBlanque) && numericBlanque > 0) {
                                 unitVal = 'M2';
+                                qtyVal = parseFloat((numericBlanque / 1000000).toFixed(6)).toString();
                             } else {
                                 unitVal = 'MM';
                             }
@@ -961,6 +978,118 @@ $(document).ready(function() {
 
                     if (products.length === 0) {
                         reject(new Error('Nenhum componente foi encontrado. Verifique se o formato e estrutura da planilha estão corretos.'));
+                        return;
+                    }
+
+                    // --- VALIDAÇÃO/CONVERSÃO DE UNIDADE DOS COMPONENTES ---
+                    try {
+                        const mmProducts = products.filter(p => p.unit === 'MM' && p.codigo_sax);
+                        const m2Products = products.filter(p => p.unit === 'M2' && p.codigo_sax);
+                        
+                        const corItems = [];
+                        for (let p of products) {
+                            if (p.cor && p.cor.trim() !== '') {
+                                const corOriginal = p.cor.trim();
+                                let codCor = '';
+                                const matchCor = corOriginal.match(/^([0-9a-zA-Z]+)\s*-\s*(.*)$/);
+                                if (matchCor) {
+                                    codCor = matchCor[1].trim();
+                                } else {
+                                    const partes = corOriginal.split('-');
+                                    if (partes.length > 1) {
+                                        codCor = partes[0].trim();
+                                    } else if (/^\d+$/.test(corOriginal)) {
+                                        codCor = corOriginal;
+                                    }
+                                }
+                                if (codCor && /^\d+$/.test(codCor)) {
+                                    codCor = parseInt(codCor, 10).toString();
+                                }
+                                if (codCor) corItems.push({ codCor, p });
+                            }
+                        }
+
+                        const uniqueCodes = [...new Set([
+                            ...mmProducts.map(p => p.codigo_sax),
+                            ...m2Products.map(p => p.codigo_sax),
+                            ...corItems.map(c => c.codCor)
+                        ])];
+                        
+                        if (uniqueCodes.length > 0) {
+                            const componentDetails = {};
+                            await Promise.all(uniqueCodes.map(async (codigo) => {
+                                try {
+                                    const resp = await callApiGet(`/produto/${codigo}`);
+                                    if (resp && !resp.error) componentDetails[codigo] = resp;
+                                } catch(e) {
+                                    console.error("Falha ao buscar detalhes do produto", codigo, e);
+                                }
+                            }));
+                            
+                            // Validação MM
+                            for (let p of mmProducts) {
+                                if (componentDetails[p.codigo_sax]) {
+                                    const detalhes = componentDetails[p.codigo_sax];
+                                    const padrao = (detalhes.unidades || []).find(u => u.padr_sai === 'S');
+                                    let isUnitValid = false;
+                                    if (padrao) {
+                                        const desc = String(padrao.descricao || '').toUpperCase();
+                                        if (desc === 'M' || desc === 'METROS' || desc === 'MT' || desc === 'METRO') {
+                                            let parsedQty = parseFloat(String(p.qty).replace(',', '.')) || 0;
+                                            p.qty = (parsedQty / 1000).toString();
+                                            p.unit = 'M';
+                                            isUnitValid = true;
+                                        } else if (desc === 'MM' || desc === 'MILIMETROS' || desc === 'MILÍMETROS') {
+                                            isUnitValid = true;
+                                        }
+                                    }
+                                    if (!isUnitValid) {
+                                        reject(new Error('INVALID_UNIT_UN_MM|' + p.codigo_sax + ' - ' + p.name));
+                                        return;
+                                    }
+                                }
+                            }
+
+                            // Validação M2
+                            for (let p of m2Products) {
+                                if (componentDetails[p.codigo_sax]) {
+                                    const detalhes = componentDetails[p.codigo_sax];
+                                    const padrao = (detalhes.unidades || []).find(u => u.padr_sai === 'S');
+                                    let isUnitValid = false;
+                                    if (padrao) {
+                                        const desc = String(padrao.descricao || '').toUpperCase();
+                                        if (desc === 'M2' || desc === 'M²' || desc === 'METRO QUADRADO' || desc === 'METROS QUADRADOS') {
+                                            isUnitValid = true;
+                                        }
+                                    }
+                                    if (!isUnitValid) {
+                                        reject(new Error('INVALID_UNIT_UN_MM|' + p.codigo_sax + ' - ' + p.name));
+                                        return;
+                                    }
+                                }
+                            }
+
+                            // Validação Tintas (Cores)
+                            for (let c of corItems) {
+                                if (componentDetails[c.codCor]) {
+                                    const detalhes = componentDetails[c.codCor];
+                                    const padrao = (detalhes.unidades || []).find(u => u.padr_sai === 'S');
+                                    let isUnitValid = false;
+                                    if (padrao) {
+                                        const desc = String(padrao.descricao || '').toUpperCase();
+                                        if (desc === 'M2' || desc === 'M²' || desc === 'METRO QUADRADO' || desc === 'METROS QUADRADOS') {
+                                            isUnitValid = true;
+                                        }
+                                    }
+                                    if (!isUnitValid) {
+                                        reject(new Error('INVALID_UNIT_UN_MM|' + c.codCor + ' - Cor/Tinta vinculada ao componente ' + c.p.codigo_sax));
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        reject(e);
                         return;
                     }
 
@@ -1079,7 +1208,15 @@ $(document).ready(function() {
                         if (partes.length > 1) {
                             codCor = partes[0].trim();
                             descCor = partes.slice(1).join('-').trim();
+                        } else if (/^\d+$/.test(corOriginal)) {
+                            codCor = corOriginal;
+                            descCor = 'Cor ' + parseInt(corOriginal, 10).toString();
                         }
+                    }
+
+                    // Converte para numérico se for apenas número (remove zeros à esquerda)
+                    if (codCor && /^\d+$/.test(codCor)) {
+                        codCor = parseInt(codCor, 10).toString();
                     }
 
                     const facesNum = parseFloat(node.faces) || 0;
@@ -1098,12 +1235,12 @@ $(document).ready(function() {
                             code: corCode,
                             level: node.level + 1,
                             name: descCor,
-                            unit: 'UN',
+                            unit: 'M2',
                             qty: String(qtdCor),
                             description: `Cor vinculada ao produto: ${node.name}`,
-                            codigo_sax: '',
+                            codigo_sax: codCor,
                             peso: '0',
-                            codigo: '',
+                            codigo: codCor,
                             material: corOriginal,
                             blanque: '',
                             etapas_adicionais: [],
