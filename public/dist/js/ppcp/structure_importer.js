@@ -1409,7 +1409,7 @@ $(document).ready(function() {
             const badgeHtml = `
                 <div class="d-flex align-items-center">
                     <span class="badge ${badgeClass} mr-2" style="font-size: 11px;">N${lvlNum + 1}</span>
-                    <span class="small text-dark">Nível ${lvlNum + 1} · <strong>${count}</strong> item${count > 1 ? 's' : ''}</span>
+                    <span class="small text-dark">Nível ${lvlNum + 1} · <strong>${count}</strong> ${count === 1 ? 'item' : 'itens'}</span>
                 </div>
             `;
             legendContainer.append(badgeHtml);
