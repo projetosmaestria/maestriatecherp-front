@@ -1,0 +1,267 @@
+<?= $this->extend('templates/admin_template') ?>
+
+<?= $this->section('content') ?>
+<style>
+    :root {
+        --primary-color: #516480;
+        --secondary-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --dark-color: #34495e;
+        --light-color: #ecf0f1;
+        --info-color: #1abc9c;
+        --purple-color: #9b59b6;
+    }
+
+    .filter-bar {
+        background-color: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        border: none;
+    }
+
+    .card-header {
+        background-color: white;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        font-weight: 600;
+        padding: 15px 20px;
+        border-radius: 10px 10px 0 0 !important;
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        z-index: 99999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+
+    .spinner-white {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid #758DA6;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px auto;
+    }
+
+    .loading-text {
+        font-size: 1.2rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    body.loading {
+        overflow: hidden;
+    }
+</style>
+
+<!-- Overlay de Carregamento -->
+<div id="loading" class="loading-overlay" style="display: none;">
+    <div class="loading-content">
+        <div class="spinner-white"></div>
+        <div class="loading-text">Carregando dados...</div>
+    </div>
+</div>
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Dashboard Vendedores</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item"><a href="#">Financeiro</a></li>
+                    <li class="breadcrumb-item active">Dashboard Vendedores</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Conteúdo Principal -->
+<div class="content">
+    <div class="container-fluid">
+        <!-- Filtros -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <!-- Barra de Filtros -->
+                <div class="filter-bar">
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group mb-0">
+                                <label for="filial">Filial</label>
+                                <select class="form-control select2" id="filial" name="filiais">
+                                    <option value="">Todas as filiais</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group mb-0">
+                                <label for="departamento">Departamento</label>
+                                <select class="form-control select2" id="departamento" name="departamento">
+                                    <option value="">Todos os departamentos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group mb-0">
+                                <label for="vendedor">Vendedor</label>
+                                <select class="form-control select2" id="vendedor" name="vendedor">
+                                    <option value="">Todos os vendedores</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group has-error mb-0">
+                                <label for="mes-ano">Período</label>
+                                <div class="input-group">
+                                    <select class="form-control" id="mes" style="width: 50%;">
+                                        <?php
+                                        $meses = [
+                                            '01' => 'Janeiro',
+                                            '02' => 'Fevereiro',
+                                            '03' => 'Março',
+                                            '04' => 'Abril',
+                                            '05' => 'Maio',
+                                            '06' => 'Junho',
+                                            '07' => 'Julho',
+                                            '08' => 'Agosto',
+                                            '09' => 'Setembro',
+                                            '10' => 'Outubro',
+                                            '11' => 'Novembro',
+                                            '12' => 'Dezembro'
+                                        ];
+                                        $mesAtual = date('m');
+                                        foreach ($meses as $numero => $nome) {
+                                            $selected = $numero == $mesAtual ? 'selected' : '';
+                                            echo "<option value='$numero' $selected>$nome</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                    <select class="form-control" id="ano" style="width: 50%;">
+                                        <?php
+                                        $anoAtual = date('Y');
+                                        for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) {
+                                            $selected = $i == $anoAtual ? 'selected' : '';
+                                            echo "<option value='$i' $selected>$i</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto align-self-end">
+                            <div class="form-group mb-0">
+                                <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
+                                <button class="btn btn-primary" id="btn-limpar" style="height: calc(2.25rem + 2px);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
+                                    </svg>
+                                    Limpar Filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Termômetro de Faturamento e Meta -->
+        <div class="row mb-4">
+            <div class="col-lg-5 col-md-7 col-12">
+                <div class="card shadow-sm border-0" style="border-radius: 12px; background: #ffffff; overflow: hidden;">
+                    <div class="card-body p-4">
+                        <h5 class="text-muted font-weight-bold mb-3" style="color: #7f8c8d;">Faturamento</h5>
+                        
+                        <div class="row align-items-center">
+                            <!-- Esquerda: Faturamento Realizado, Meta e Comparativo -->
+                            <div class="col-7 pr-0">
+                                <h2 id="card-faturamento-total" class="font-weight-bold text-dark mb-3" style="font-size: 2.1rem; color: #1a252f;">
+                                    R$ 0,00
+                                </h2>
+                                
+                                <div class="mb-2">
+                                    <span class="text-muted font-weight-bold small">META: </span>
+                                    <span id="card-meta-valor" class="font-weight-bold text-dark small">R$ 0,00</span>
+                                </div>
+                                
+                                <div class="small">
+                                    <span id="card-meta-vs-ano" class="text-success font-weight-bold">0.00%</span> 
+                                    <span class="text-muted font-weight-bold">Vs. ano anterior</span>
+                                </div>
+                            </div>
+
+                            <!-- Direita: Medidor Termômetro de Meta (Gauge Chart) -->
+                            <div class="col-5 text-center position-relative pl-0">
+                                <div style="position: relative; width: 135px; height: 100px; margin: 0 auto;">
+                                    <canvas id="chartGaugeMeta" width="135" height="100"></canvas>
+                                    <div style="position: absolute; bottom: 8px; left: 0; right: 0; text-align: center;">
+                                        <span id="card-meta-percent" class="font-weight-bold" style="font-size: 1.3rem; color: #00c853;">0.00%</span>
+                                    </div>
+                                    <span style="position: absolute; top: 10px; right: 2px; font-size: 0.7rem; font-weight: 600; color: #495057;">100%</span>
+                                </div>
+                                <div class="mt-1" style="font-size: 0.68rem; font-weight: 700; color: #7f8c8d; letter-spacing: 0.4px; white-space: nowrap;">
+                                    % ATINGIMENTO META
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico de Tendência (Sparkline) no rodapé do card -->
+                        <div class="mt-3 pt-2 mx-auto" style="position: relative; width: 85%; height: 150px; margin: 0 auto;">
+                            <canvas id="chartSparklineTrend" style="width: 100%; height: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico Mês a Mês: Faturamento vs. Meta (Realizado, Teto da Meta e Faltante) -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white font-weight-bold d-flex justify-content-between align-items-center">
+                        <span class="text-dark font-weight-bold">
+                            <i class="fas fa-chart-bar text-success mr-2"></i> Evolução Mensal: Faturamento Realizado vs. Teto da Meta
+                        </span>
+                        <span class="badge badge-secondary p-2 font-weight-bold" id="label-ano-grafico">Ano 2026</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div style="position: relative; height: 360px; width: 100%;">
+                            <canvas id="chartEvolucaoMensal"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<?= $this->endSection() ?>

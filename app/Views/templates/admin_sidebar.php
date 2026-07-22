@@ -374,6 +374,7 @@
 				"\App\Controllers\Financial\Annual_competent",
 				"\App\Controllers\Financial\Dashboard_cashier",
 				"\App\Controllers\Financial\Annual_cashier",
+				"\App\Controllers\Financial\Dashboard_sellers",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -389,6 +390,12 @@
 						<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Dahsboard Financeiro</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dashboard_sellers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_sellers") ? 'active' : '' ?>">
+							<i class="fas fa-users nav-icon"></i>
+							<p>Dashboard Vendedores</p>
 						</a>
 					</li>
 					<li class="nav-item">
