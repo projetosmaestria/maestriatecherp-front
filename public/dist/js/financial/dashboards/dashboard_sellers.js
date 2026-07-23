@@ -333,8 +333,8 @@ function carregarDashboard() {
     const ultimoDiaAnoAnterior = new Date(anoAnterior, parseInt(mes, 10), 0).getDate();
     const dataFinalAnoAnterior = `${anoAnterior}-${mesFormatado}-${String(ultimoDiaAnoAnterior).padStart(2, '0')}`;
 
-    // Parâmetros otimizados para requisições em lote à API (dashboard: 'S' ignora joins pesados no backend)
-    const paramsYearFaturamento = { limit: -1, data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, gerar_bi: 'S', dashboard: 'S' };
+    // Parâmetros otimizados utilizando agregação direta no banco de dados
+    const paramsYearFaturamento = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, gerar_bi: 'S', resumo_mensal: 'S' };
     if (filial) paramsYearFaturamento.filial = filial;
     if (vendedor) { paramsYearFaturamento.vend1 = vendedor; paramsYearFaturamento.vendedor = vendedor; }
 
@@ -342,11 +342,11 @@ function carregarDashboard() {
     if (filial) paramsYearMeta.filial = filial;
     if (vendedor) paramsYearMeta.vendedor = vendedor;
 
-    const paramsPrevYear = { limit: -1, data_inicial: dataInicialAnoAnterior, data_final: dataFinalAnoAnterior, gerar_bi: 'S', dashboard: 'S' };
+    const paramsPrevYear = { data_inicial: dataInicialAnoAnterior, data_final: dataFinalAnoAnterior, gerar_bi: 'S', resumo_mensal: 'S' };
     if (filial) paramsPrevYear.filial = filial;
     if (vendedor) { paramsPrevYear.vend1 = vendedor; paramsPrevYear.vendedor = vendedor; }
 
-    // Executa apenas 3 chamadas otimizadas em paralelo
+    // Executa as chamadas otimizadas em paralelo
     Promise.all([
         api_get('/faturamentos/', paramsYearFaturamento).catch(() => ({ data: [] })),
         api_get('/metas/', paramsYearMeta).catch(() => ({ data: [], total_meta: 0 })),
@@ -356,18 +356,13 @@ function carregarDashboard() {
         let metasYear = Array.isArray(resYearMeta) ? resYearMeta : (resYearMeta.data || []);
         let faturamentosPrevYear = Array.isArray(resPrevYear) ? resPrevYear : (resPrevYear.data || []);
 
-        // 1. Processamento do Mês Atual
+        // 1. Processamento do Mês Atual obtido da busca sumarizada
         let somaTotalNfActual = 0;
-        faturamentosYear.forEach((item) => {
-            const rawDate = item.DATA_SAIDA_ENTRADA || item.dt_saida_entrada || item.data_saida_entrada || item.data_entrada_saida || item.data_cadastro;
-            if (rawDate) {
-                const itemDateStr = String(rawDate).substring(0, 10);
-                if (itemDateStr < dataInicial || itemDateStr > dataFinal) return;
-            }
-            if (filial && String(item.filial ?? item.FILIAL ?? '') !== String(filial)) return;
-            if (vendedor && String(item.vendedor_id ?? item.vend1 ?? item.VEND1 ?? item.vendedor ?? '') !== String(vendedor)) return;
-            somaTotalNfActual += parseFloat(item.total_nf ?? item.TOTAL_NF ?? 0) || 0;
-        });
+        const mesChaveAtual = `${ano}-${mesFormatado}`;
+        const itemMesAtual = faturamentosYear.find(item => item.mes === mesChaveAtual);
+        if (itemMesAtual) {
+            somaTotalNfActual = parseFloat(itemMesAtual.total_nf || 0) || 0;
+        }
 
         // Calcula a Meta Total do Mês Selecionado (soma todos os vendedores se nenhum for selecionado, ou filtra pelo vendedor escolhido)
         let valorMeta = 0;
@@ -386,14 +381,7 @@ function carregarDashboard() {
         // 2. Processamento do Ano Anterior
         let somaTotalNfPrevYear = 0;
         faturamentosPrevYear.forEach((item) => {
-            const rawDate = item.DATA_SAIDA_ENTRADA || item.dt_saida_entrada || item.data_saida_entrada || item.data_entrada_saida || item.data_cadastro;
-            if (rawDate) {
-                const itemDateStr = String(rawDate).substring(0, 10);
-                if (itemDateStr < dataInicialAnoAnterior || itemDateStr > dataFinalAnoAnterior) return;
-            }
-            if (filial && String(item.filial ?? item.FILIAL ?? '') !== String(filial)) return;
-            if (vendedor && String(item.vendedor_id ?? item.vend1 ?? item.VEND1 ?? item.vendedor ?? '') !== String(vendedor)) return;
-            somaTotalNfPrevYear += parseFloat(item.total_nf ?? item.TOTAL_NF ?? 0) || 0;
+            somaTotalNfPrevYear += parseFloat(item.total_nf || 0) || 0;
         });
 
         // Atualiza textos do card principal
@@ -429,16 +417,13 @@ function carregarDashboard() {
         let monthlyMeta = Array(12).fill(0);
         let monthlyFaltante = Array(12).fill(0);
 
-        // Agrupa faturamento por mês sem distorção de fuso horário
+        // Agrupa faturamento por mês diretamente dos dados sumarizados pela API
         faturamentosYear.forEach((item) => {
-            const rawDate = item.DATA_SAIDA_ENTRADA || item.dt_saida_entrada || item.data_saida_entrada || item.data_entrada_saida || item.data_cadastro;
-            if (!rawDate) return;
-            const dateStr = String(rawDate).substring(0, 10);
-            const m = parseInt(dateStr.substring(5, 7), 10) - 1;
-            if (m >= 0 && m < 12) {
-                if (filial && String(item.filial ?? item.FILIAL ?? '') !== String(filial)) return;
-                if (vendedor && String(item.vendedor_id ?? item.vend1 ?? item.VEND1 ?? item.vendedor ?? '') !== String(vendedor)) return;
-                monthlyFat[m] += parseFloat(item.total_nf ?? item.TOTAL_NF ?? 0) || 0;
+            if (item.mes) {
+                const m = parseInt(item.mes.substring(5, 7), 10) - 1;
+                if (m >= 0 && m < 12) {
+                    monthlyFat[m] = parseFloat(item.total_nf || 0) || 0;
+                }
             }
         });
 
