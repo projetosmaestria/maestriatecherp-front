@@ -196,8 +196,8 @@
 
         <!-- Card Termômetro de Faturamento e Meta -->
         <div class="row mb-4">
-            <div class="col-lg-5 col-md-7 col-12">
-                <div class="card shadow-sm border-0" style="border-radius: 12px; background: #ffffff; overflow: hidden;">
+            <div class="col-lg-5 col-md-7 col-12 d-flex">
+                <div class="card shadow-sm border-0 w-100" style="border-radius: 12px; background: #ffffff; overflow: hidden;">
                     <div class="card-body p-4">
                         <h5 class="text-muted font-weight-bold mb-3" style="color: #7f8c8d;">Faturamento</h5>
                         
@@ -241,6 +241,68 @@
                     </div>
                 </div>
             </div>
+            
+            <!-- Cards Adicionais (3 em cima, 2 em baixo) -->
+            <div class="col-lg-7 col-md-5 col-12 d-flex flex-column">
+                <div class="row flex-grow-1 mb-3">
+                    <div class="col-4 d-flex">
+                        <div class="card shadow-sm border-0 w-100" style="border-radius: 12px; background: #ffffff;"></div>
+                    </div>
+                    <div class="col-4 d-flex">
+                        <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
+                            <div>
+                                <h6 class="text-muted font-weight-bold mb-1" style="color: #7f8c8d; font-size: 0.82rem;">Clientes Atendidos</h6>
+                                <h3 id="card-clientes-total" class="font-weight-bold text-dark mb-2" style="font-size: 1.8rem; color: #1a252f;">
+                                    0
+                                </h3>
+                            </div>
+                            <div class="small mt-auto">
+                                <div class="mb-1" style="font-size: 0.75rem;">
+                                    <span id="card-clientes-vs-mes" class="font-weight-bold text-success">0.00%</span> 
+                                    <span class="text-muted">Vs. mês anterior</span>
+                                </div>
+                                <div style="font-size: 0.75rem;">
+                                    <span id="card-clientes-vs-ano" class="font-weight-bold text-success">0.00%</span> 
+                                    <span class="text-muted">Vs. ano anterior</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4 d-flex">
+                        <div class="card shadow-sm border-0 w-100" style="border-radius: 12px; background: #ffffff;"></div>
+                    </div>
+                </div>
+                <div class="row flex-grow-1">
+                    <div class="col-6 d-flex">
+                        <div class="card shadow-sm border-0 w-100 p-3" style="border-radius: 12px; background: #ffffff;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">
+                                    <i class="fas fa-building text-primary mr-1"></i> Faturamento por Departamento
+                                </span>
+                            </div>
+                            <div style="position: relative; height: 230px; width: 100%; overflow-x: auto; overflow-y: hidden;">
+                                <div id="wrapperFatDepartamento" style="height: 100%; min-width: 100%;">
+                                    <canvas id="chartFatDepartamento"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 d-flex">
+                        <div class="card shadow-sm border-0 w-100 p-3" style="border-radius: 12px; background: #ffffff;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">
+                                    <i class="fas fa-user-tie text-success mr-1"></i> Faturamento por Vendedor
+                                </span>
+                            </div>
+                            <div style="position: relative; height: 230px; width: 100%; overflow-x: auto; overflow-y: hidden;">
+                                <div id="wrapperFatVendedor" style="height: 100%; min-width: 100%;">
+                                    <canvas id="chartFatVendedor"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Gráfico Mês a Mês: Faturamento vs. Meta (Realizado, Teto da Meta e Faltante) -->
@@ -251,11 +313,71 @@
                         <span class="text-dark font-weight-bold">
                             <i class="fas fa-chart-bar text-success mr-2"></i> Evolução Mensal: Faturamento Realizado vs. Teto da Meta
                         </span>
-                        <span class="badge badge-secondary p-2 font-weight-bold" id="label-ano-grafico">Ano 2026</span>
                     </div>
                     <div class="card-body p-3">
                         <div style="position: relative; height: 360px; width: 100%;">
                             <canvas id="chartEvolucaoMensal"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Curva ABC de Faturamento por Cliente -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0" style="border-radius: 12px; background: #ffffff;">
+                    <div class="card-header bg-white font-weight-bold py-3">
+                        <span class="text-dark font-weight-bold" style="font-size: 1.1rem;">
+                            <i class="fas fa-list-ol text-primary mr-2"></i> Curva ABC de Faturamento por Cliente
+                        </span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="table-responsive">
+                            <table id="table-curva-abc" class="table table-hover table-striped border-0 w-100">
+                                <thead>
+                                    <tr class="bg-light">
+                                        <th class="text-center" style="width: 70px;">Rank</th>
+                                        <th style="width: 100px;">Código</th>
+                                        <th>Cliente</th>
+                                        <th class="text-right" style="width: 180px;">Faturamento</th>
+                                        <th class="text-right" style="width: 110px;">%</th>
+                                        <th class="text-center" style="width: 90px;">ABC</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Preenchido dinamicamente via JavaScript -->
+                                </tbody>
+                                <tfoot>
+                                    <tr class="bg-light font-weight-bold" style="border-top: 2px solid #dee2e6;">
+                                        <td colspan="3" class="text-right text-dark font-weight-bold">Total:</td>
+                                        <td class="text-right text-dark font-weight-bold" id="total-abc-faturamento">R$ 0,00</td>
+                                        <td class="text-right text-dark font-weight-bold" id="total-abc-porcentagem">0,00%</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 px-2 flex-wrap">
+                            <div class="small text-muted mb-2 mb-md-0" id="info-paginacao-abc">
+                                Mostrando 0 a 0 de 0 registros
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap">
+                                <div class="d-flex align-items-center mr-3 mb-2 mb-md-0">
+                                    <label for="select-abc-limit" class="mb-0 mr-2 small text-muted font-weight-bold">Exibir por página:</label>
+                                    <select id="select-abc-limit" class="custom-select custom-select-sm" style="width: auto;">
+                                        <option value="15" selected>15</option>
+                                        <option value="20">20</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+                                <nav aria-label="Navegação da Curva ABC" class="mb-2 mb-md-0">
+                                    <ul class="pagination pagination-sm mb-0" id="paginacao-abc">
+                                        <!-- Links de paginação via JavaScript -->
+                                    </ul>
+                                </nav>
+                            </div>
                         </div>
                     </div>
                 </div>

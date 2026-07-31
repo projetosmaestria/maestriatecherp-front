@@ -16,6 +16,8 @@ class Dashboard_sellers extends BaseController
             '/plugins/daterangepicker/daterangepicker.css',
             '/plugins/select2/css/select2.min.css',
             '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
+            '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
+            '/plugins/datatables-responsive/css/responsive.bootstrap4.min.css',
         ];
         $this->scripts = [
         '/plugins/jquery/jquery.min.js',
