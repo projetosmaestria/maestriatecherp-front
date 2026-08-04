@@ -330,14 +330,19 @@ function renderChartFatDepartamento(labels, dataValues) {
     });
 }
 
-// Renderiza o grafico de barras verticais para faturamento por vendedor sem legenda de nomes
-function renderChartFatVendedor(labels, dataValues) {
+// Renderiza o gráfico de barras verticais para faturamento por vendedor
+function renderChartFatVendedor(labels, dataValues, isVendorSelected = false) {
     const ctx = document.getElementById('chartFatVendedor');
     if (!ctx) return;
 
     const wrapper = document.getElementById('wrapperFatVendedor');
     if (wrapper) {
-        wrapper.style.width = '100%';
+        // Define a largura mínima do container para rolagem horizontal caso existam múltiplos vendedores
+        if (!isVendorSelected && labels.length > 5) {
+            wrapper.style.width = (labels.length * 40) + 'px';
+        } else {
+            wrapper.style.width = '100%';
+        }
     }
 
     if (chartFatVendedorInstance) {
@@ -378,7 +383,7 @@ function renderChartFatVendedor(labels, dataValues) {
                 x: {
                     grid: { display: false },
                     ticks: {
-                        display: true,
+                        display: isVendorSelected,
                         font: { size: 10, weight: '600' },
                         maxRotation: 45,
                         minRotation: 0
@@ -415,7 +420,7 @@ function GetEmpresa() {
     }).catch(err => console.error("Erro ao buscar empresas:", err));
 }
 
-// Carrega os departamentos no filtro
+// Carrega os departamentos no filtro em ordem alfabética
 function GetDepartamento() {
     api_get("/geral/departamento/").then((response) => {
         const departamentoSelect = document.getElementById("departamento");
@@ -423,7 +428,11 @@ function GetDepartamento() {
             departamentoSelect._defaultHTML = '<option value="">Todos os departamentos</option>';
             departamentoSelect.innerHTML = departamentoSelect._defaultHTML;
 
-            response.data.forEach((depto) => {
+            const deptosOrdenados = [...response.data].sort((a, b) =>
+                (a.descricao || '').localeCompare(b.descricao || '', 'pt-BR', { sensitivity: 'base' })
+            );
+
+            deptosOrdenados.forEach((depto) => {
                 const id = depto.id || depto.codigo;
                 const option = new Option(depto.descricao, id, false, false);
                 $(departamentoSelect).append(option);
@@ -433,7 +442,7 @@ function GetDepartamento() {
     }).catch(err => console.error("Erro ao buscar departamentos:", err));
 }
 
-// Carrega os vendedores no filtro filtrando por departamento
+// Carrega os vendedores no filtro filtrando por departamento e ordenados alfabeticamente
 function GetVendedor(departamentoId = "") {
     const params = { limit: -1, ativo: "S" };
     if (departamentoId) {
@@ -447,8 +456,14 @@ function GetVendedor(departamentoId = "") {
             vendedorSelect._defaultHTML = '<option value="">Todos os vendedores</option>';
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
 
+            const vendedoresOrdenados = [...response.data].sort((a, b) => {
+                const nomeA = a.nome || a.razao_social || '';
+                const nomeB = b.nome || b.razao_social || '';
+                return nomeA.localeCompare(nomeB, 'pt-BR', { sensitivity: 'base' });
+            });
+
             let vendedorAindaExiste = false;
-            response.data.forEach((vend) => {
+            vendedoresOrdenados.forEach((vend) => {
                 const id = vend.id || vend.codigo;
                 const option = new Option(vend.nome || vend.razao_social, id, false, false);
                 $(vendedorSelect).append(option);
@@ -784,7 +799,7 @@ function carregarDashboard() {
                 labelsVend.push(colabNomeMap[vId] || `Vend ${vId}`);
                 valuesVend.push(fatByVend[vId]);
             });
-            renderChartFatVendedor(labelsVend, valuesVend);
+            renderChartFatVendedor(labelsVend, valuesVend, !!vendedor);
 
             // Renderiza a Tabela de Curva ABC por Cliente
             renderTabelaCurvaABC(clientFatList);
