@@ -444,6 +444,11 @@ function GetDepartamento() {
 
 // Carrega os vendedores no filtro filtrando por departamento e ordenados alfabeticamente
 function GetVendedor(departamentoId = "") {
+    const user = window.currentUser || {};
+    const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
+    const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+    const currentUserId = user.id ? String(user.id) : null;
+
     const params = { limit: -1, ativo: "S" };
     if (departamentoId) {
         params.departamento_id = departamentoId;
@@ -451,7 +456,25 @@ function GetVendedor(departamentoId = "") {
 
     api_get("/colaborador/", params).then((response) => {
         const vendedorSelect = document.getElementById("vendedor");
-        if (vendedorSelect && response && Array.isArray(response.data)) {
+        if (!vendedorSelect) return;
+
+        // Se for vendedor comum sem permissão de supervisor ou ver outros vendedores, restringe o filtro apenas a ele
+        if (!canViewOther && currentUserId) {
+            vendedorSelect.innerHTML = '';
+            let vNome = "Meu Faturamento";
+            if (response && Array.isArray(response.data)) {
+                const me = response.data.find(v => String(v.id || v.codigo) === currentUserId);
+                if (me) vNome = me.nome || me.razao_social || vNome;
+            }
+            const option = new Option(vNome, currentUserId, true, true);
+            $(vendedorSelect).append(option);
+            $(vendedorSelect).prop("disabled", true);
+            $(vendedorSelect).trigger('change.select2');
+            return;
+        }
+
+        // Se for supervisor = S ou tiver permissão completa, libera todos os vendedores no filtro
+        if (response && Array.isArray(response.data)) {
             const valorAtual = $(vendedorSelect).val();
             vendedorSelect._defaultHTML = '<option value="">Todos os vendedores</option>';
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
@@ -462,20 +485,12 @@ function GetVendedor(departamentoId = "") {
                 return nomeA.localeCompare(nomeB, 'pt-BR', { sensitivity: 'base' });
             });
 
-            let vendedorAindaExiste = false;
             vendedoresOrdenados.forEach((vend) => {
                 const id = vend.id || vend.codigo;
                 const option = new Option(vend.nome || vend.razao_social, id, false, false);
                 $(vendedorSelect).append(option);
-                if (String(id) === String(valorAtual)) {
-                    vendedorAindaExiste = true;
-                }
             });
-            if (vendedorAindaExiste && valorAtual) {
-                $(vendedorSelect).val(valorAtual);
-            } else {
-                $(vendedorSelect).val("");
-            }
+            $(vendedorSelect).val(valorAtual || "");
             $(vendedorSelect).trigger('change.select2');
         }
     }).catch(err => console.error("Erro ao buscar vendedores:", err));
@@ -485,9 +500,20 @@ function GetVendedor(departamentoId = "") {
 function carregarDashboard() {
     showLoading();
 
+    const user = window.currentUser || {};
+    const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
+    const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+    const currentUserId = user.id ? String(user.id) : null;
+
     const filial = $("#filial").val();
     const departamento = $("#departamento").val();
-    const vendedor = $("#vendedor").val();
+    let vendedor = $("#vendedor").val();
+
+    // Se o usuário for vendedor e NÃO for supervisor nem tiver permissão, força os dados ao seu ID
+    if (!canViewOther && currentUserId) {
+        vendedor = currentUserId;
+    }
+
     const mes = $("#mes").val() || String(new Date().getMonth() + 1).padStart(2, '0');
     const ano = $("#ano").val() || String(new Date().getFullYear());
 
@@ -505,7 +531,9 @@ function carregarDashboard() {
 
     // Obtem a lista de IDs dos vendedores a considerar no filtro
     let getVendedoresPromise;
-    if (vendedor) {
+    if (!canViewOther && currentUserId) {
+        getVendedoresPromise = Promise.resolve([currentUserId]);
+    } else if (vendedor) {
         getVendedoresPromise = Promise.resolve([String(vendedor)]);
     } else if (departamento) {
         getVendedoresPromise = api_get("/colaborador/", { departamento_id: departamento, ativo: "S", limit: -1 })
@@ -515,7 +543,7 @@ function carregarDashboard() {
         getVendedoresPromise = Promise.resolve(null);
     }
 
-    getVendedoresPromise.then((vendedoresIds) => {
+    return getVendedoresPromise.then((vendedoresIds) => {
         // Parâmetros otimizados utilizando agregação direta no banco de dados
         const paramsYearFaturamento = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C' };
         if (filial) paramsYearFaturamento.filial = filial;
@@ -565,244 +593,242 @@ function carregarDashboard() {
             api_get('/faturamentos/', paramsMonthVendFat).catch(() => ({ data: [] })),
             api_get('/faturamentos/', paramsMonthClientFat).catch(() => ({ data: [] }))
         ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat]) => {
-            const getDataArray = (res) => (res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []));
+            try {
+                const getDataArray = (res) => (res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []));
 
-            const faturamentosYear = getDataArray(resYearFat);
-            const metasYear = getDataArray(resYearMeta);
-            const faturamentosPrevYear = getDataArray(resPrevYear);
-            const deptosList = getDataArray(resDeptos);
-            const colabsList = getDataArray(resColabs);
-            const vendFatList = getDataArray(resMonthVendFat);
-            const clientFatList = getDataArray(resMonthClientFat);
+                const faturamentosYear = getDataArray(resYearFat);
+                const metasYear = getDataArray(resYearMeta);
+                const faturamentosPrevYear = getDataArray(resPrevYear);
+                const deptosList = getDataArray(resDeptos);
+                const colabsList = getDataArray(resColabs);
+                const vendFatList = getDataArray(resMonthVendFat);
+                const clientFatList = getDataArray(resMonthClientFat);
 
-            // 1. Processamento do Mês Atual obtido da busca sumarizada
-            let somaTotalNfActual = 0;
-            const mesChaveAtual = `${ano}-${mesFormatado}`;
-            const itemMesAtual = faturamentosYear.find(item => item.mes === mesChaveAtual);
-            if (itemMesAtual) {
-                somaTotalNfActual = parseFloat(itemMesAtual.total_nf || 0) || 0;
-            }
-
-            // Calcula a Meta Total do Mês Selecionado (soma os vendedores filtrados ou todos caso nenhum seja filtrado)
-            let valorMeta = 0;
-            metasYear.forEach((meta) => {
-                if (meta.data_inicial <= dataFinal && meta.data_final >= dataInicial) {
-                    if (meta.vendedores && meta.vendedores.length > 0) {
-                        meta.vendedores.forEach(v => {
-                            if (vendedoresIds === null || vendedoresIds.includes(String(v.lig_id_vendedor))) {
-                                valorMeta += parseFloat(v.valor_meta || 0);
-                            }
-                        });
-                    }
+                // 1. Processamento do Mês Atual obtido da busca sumarizada
+                let somaTotalNfActual = 0;
+                const mesChaveAtual = `${ano}-${mesFormatado}`;
+                const itemMesAtual = faturamentosYear.find(item => item.mes === mesChaveAtual);
+                if (itemMesAtual) {
+                    somaTotalNfActual = parseFloat(itemMesAtual.total_nf || 0) || 0;
                 }
-            });
 
-            // 2. Processamento do Ano Anterior para o mesmo mês selecionado
-            let somaTotalNfPrevYear = 0;
-            const mesChavePrevYear = `${anoAnterior}-${mesFormatado}`;
-            const itemMesPrevYear = faturamentosPrevYear.find(item => item.mes === mesChavePrevYear);
-            if (itemMesPrevYear) {
-                somaTotalNfPrevYear = parseFloat(itemMesPrevYear.total_nf || 0) || 0;
-            }
-
-            // Atualiza textos do card principal
-            const formatBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            $("#card-faturamento-total").text(formatBRL(somaTotalNfActual));
-            $("#card-meta-valor").text(formatBRL(valorMeta));
-
-            const percentMeta = valorMeta > 0 ? (somaTotalNfActual / valorMeta) * 100 : 0;
-            $("#card-meta-percent").text(`${percentMeta.toFixed(2)}%`);
-
-            let percentVsPrev = 0;
-            if (somaTotalNfPrevYear > 0) {
-                percentVsPrev = ((somaTotalNfActual - somaTotalNfPrevYear) / somaTotalNfPrevYear) * 100;
-            } else if (somaTotalNfActual > 0) {
-                percentVsPrev = 100;
-            }
-            
-            const textVsPrev = `${percentVsPrev >= 0 ? '+' : ''}${percentVsPrev.toFixed(2)}%`;
-            $("#card-meta-vs-ano")
-                .text(textVsPrev)
-                .removeClass("text-success text-danger")
-                .addClass(percentVsPrev >= 0 ? "text-success" : "text-danger");
-
-            // 3. Processamento do Card Clientes Atendidos (Contagem única de clientes)
-            let countClientesAtual = itemMesAtual ? (parseInt(itemMesAtual.total_clientes || itemMesAtual.TOTAL_CLIENTES || 0, 10) || 0) : 0;
-            if (countClientesAtual === 0 && clientFatList.length > 0) {
-                countClientesAtual = clientFatList.length;
-            }
-            $("#card-clientes-total").text(countClientesAtual.toLocaleString('pt-BR'));
-
-            // Comparativo de Clientes vs. Mês Anterior
-            const mesInt = parseInt(mes, 10);
-            let itemMesAnterior = null;
-            if (mesInt > 1) {
-                const mesAntNum = String(mesInt - 1).padStart(2, '0');
-                itemMesAnterior = faturamentosYear.find(item => item.mes === `${ano}-${mesAntNum}`);
-            } else {
-                itemMesAnterior = faturamentosPrevYear.find(item => item.mes === `${anoAnterior}-12`);
-            }
-            const countClientesMesAnterior = itemMesAnterior ? (parseInt(itemMesAnterior.total_clientes || itemMesAnterior.TOTAL_CLIENTES || 0, 10) || 0) : 0;
-
-            let percentClientesVsMes = 0;
-            if (countClientesMesAnterior > 0) {
-                percentClientesVsMes = ((countClientesAtual - countClientesMesAnterior) / countClientesMesAnterior) * 100;
-            } else if (countClientesAtual > 0) {
-                percentClientesVsMes = 100;
-            }
-            $("#card-clientes-vs-mes")
-                .text(`${percentClientesVsMes >= 0 ? '+' : ''}${percentClientesVsMes.toFixed(2)}%`)
-                .removeClass("text-success text-danger")
-                .addClass(percentClientesVsMes >= 0 ? "text-success" : "text-danger");
-
-            // Comparativo de Clientes vs. Ano Anterior (Mesmo Mês)
-            const countClientesAnoAnterior = itemMesPrevYear ? (parseInt(itemMesPrevYear.total_clientes || itemMesPrevYear.TOTAL_CLIENTES || 0, 10) || 0) : 0;
-            let percentClientesVsAno = 0;
-            if (countClientesAnoAnterior > 0) {
-                percentClientesVsAno = ((countClientesAtual - countClientesAnoAnterior) / countClientesAnoAnterior) * 100;
-            } else if (countClientesAtual > 0) {
-                percentClientesVsAno = 100;
-            }
-            $("#card-clientes-vs-ano")
-                .text(`${percentClientesVsAno >= 0 ? '+' : ''}${percentClientesVsAno.toFixed(2)}%`)
-                .removeClass("text-success text-danger")
-                .addClass(percentClientesVsAno >= 0 ? "text-success" : "text-danger");
-
-            renderGaugeMeta(percentMeta);
-
-            // 4. Processamento dos meses do Ano para o Gráfico Mês a Mês
-            const allNomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-            let monthlyFat = Array(12).fill(0);
-            let monthlyMeta = Array(12).fill(0);
-            let monthlyFaltante = Array(12).fill(0);
-
-            // Agrupa faturamento por mês diretamente dos dados sumarizados pela API
-            faturamentosYear.forEach((item) => {
-                if (item.mes) {
-                    const m = parseInt(item.mes.substring(5, 7), 10) - 1;
-                    if (m >= 0 && m < 12) {
-                        monthlyFat[m] = parseFloat(item.total_nf || 0) || 0;
-                    }
-                }
-            });
-
-            // Agrupa metas por mês somando todas as metas dos vendedores filtrados
-            metasYear.forEach((meta) => {
-                if (meta.vendedores && meta.vendedores.length > 0) {
-                    const monthStr = String(meta.data_inicial).substring(5, 7);
-                    const m = parseInt(monthStr, 10) - 1;
-                    if (m >= 0 && m < 12) {
-                        meta.vendedores.forEach(v => {
-                            if (vendedoresIds === null || vendedoresIds.includes(String(v.lig_id_vendedor))) {
-                                monthlyMeta[m] += parseFloat(v.valor_meta || 0);
-                            }
-                        });
-                    }
-                }
-            });
-
-            // Calcula a barra do faltante para o teto da meta
-            for (let i = 0; i < 12; i++) {
-                if (monthlyMeta[i] > monthlyFat[i]) {
-                    monthlyFaltante[i] = monthlyMeta[i] - monthlyFat[i];
-                } else {
-                    monthlyFaltante[i] = 0;
-                }
-            }
-
-            // Limita os meses exibidos até o mês atual caso o ano selecionado seja o ano vigente
-            const now = new Date();
-            const currentYear = now.getFullYear();
-            const currentMonthIndex = now.getMonth();
-
-            let maxMonthIndex = 11;
-            if (parseInt(ano, 10) === currentYear) {
-                maxMonthIndex = currentMonthIndex;
-            } else if (parseInt(ano, 10) > currentYear) {
-                maxMonthIndex = 0;
-            }
-
-            const labelsExibidos = allNomesMeses.slice(0, maxMonthIndex + 1);
-            const fatExibidos = monthlyFat.slice(0, maxMonthIndex + 1);
-            const metaExibidos = monthlyMeta.slice(0, maxMonthIndex + 1);
-            const faltantesExibidos = monthlyFaltante.slice(0, maxMonthIndex + 1);
-
-            // Renderiza a sparkline do card (Linha Verde = Meta, Linha Azul/Escura = Faturamento Realizado de Janeiro até o mês atual)
-            renderSparklineTrend(labelsExibidos, metaExibidos, fatExibidos);
-
-            // Renderiza o gráfico principal de evolução mensal
-            renderChartEvolucaoMensal(labelsExibidos, fatExibidos, metaExibidos, faltantesExibidos);
-
-            // 5. Processamento de Faturamento por Departamento e por Vendedor
-
-            const colabDeptMap = {};
-            const colabNomeMap = {};
-            if (Array.isArray(colabsList)) {
-                colabsList.forEach(c => {
-                    const id = String(c.id || c.codigo || '');
-                    if (id) {
-                        const dept = c.departamento_id || c.depart || c.centro_custo || c.setor;
-                        colabDeptMap[id] = (dept && String(dept) !== '0') ? String(dept) : null;
-                        colabNomeMap[id] = c.nome || c.apelido || c.razao_social || `Vendedor ${id}`;
-                    }
-                });
-            }
-
-            const deptNomeMap = {};
-            if (Array.isArray(deptosList)) {
-                deptosList.forEach(d => {
-                    const id = String(d.id || d.codigo || '');
-                    if (id) {
-                        deptNomeMap[id] = d.descricao;
-                    }
-                });
-            }
-
-            const fatByDept = {};
-            const fatByVend = {};
-
-            if (Array.isArray(vendFatList)) {
-                vendFatList.forEach(item => {
-                    const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || item.VENDEDOR || '');
-                    const total = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
-                    if (vendId && vendId !== '0' && total > 0) {
-                        fatByVend[vendId] = (fatByVend[vendId] || 0) + total;
-                        const deptId = colabDeptMap[vendId];
-                        if (deptId) {
-                            fatByDept[deptId] = (fatByDept[deptId] || 0) + total;
+                // Calcula a Meta Total do Mês Selecionado (soma os vendedores filtrados ou todos caso nenhum seja filtrado)
+                let valorMeta = 0;
+                metasYear.forEach((meta) => {
+                    if (meta.data_inicial <= dataFinal && meta.data_final >= dataInicial) {
+                        if (meta.vendedores && meta.vendedores.length > 0) {
+                            meta.vendedores.forEach(v => {
+                                if (vendedoresIds === null || vendedoresIds.includes(String(v.lig_id_vendedor))) {
+                                    valorMeta += parseFloat(v.valor_meta || 0);
+                                }
+                            });
                         }
                     }
                 });
-            }
 
-            let labelsDept = [];
-            let valuesDept = [];
+                // 2. Processamento do Ano Anterior para o mesmo mês selecionado
+                let somaTotalNfPrevYear = 0;
+                const mesChavePrevYear = `${anoAnterior}-${mesFormatado}`;
+                const itemMesPrevYear = faturamentosPrevYear.find(item => item.mes === mesChavePrevYear);
+                if (itemMesPrevYear) {
+                    somaTotalNfPrevYear = parseFloat(itemMesPrevYear.total_nf || 0) || 0;
+                }
 
-            if (departamento && deptNomeMap[String(departamento)]) {
-                // Se um departamento especifico estiver selecionado, mostra apenas a barra daquele departamento
-                const deptIdStr = String(departamento);
-                labelsDept.push(deptNomeMap[deptIdStr]);
-                valuesDept.push(fatByDept[deptIdStr] || 0);
-            } else {
-                // Se "Todos os departamentos" estiver selecionado, mostra uma barra para cada departamento com seu faturamento total
-                deptosList.forEach(d => {
-                    const deptIdStr = String(d.id || d.codigo || '');
-                    labelsDept.push(d.descricao);
-                    valuesDept.push(fatByDept[deptIdStr] || 0);
+                // Atualiza textos do card principal
+                const formatBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                $("#card-faturamento-total").text(formatBRL(somaTotalNfActual));
+                $("#card-meta-valor").text(formatBRL(valorMeta));
+
+                const percentMeta = valorMeta > 0 ? (somaTotalNfActual / valorMeta) * 100 : 0;
+                $("#card-meta-percent").text(`${percentMeta.toFixed(2)}%`);
+
+                let percentVsPrev = 0;
+                if (somaTotalNfPrevYear > 0) {
+                    percentVsPrev = ((somaTotalNfActual - somaTotalNfPrevYear) / somaTotalNfPrevYear) * 100;
+                } else if (somaTotalNfActual > 0) {
+                    percentVsPrev = 100;
+                }
+                
+                const textVsPrev = `${percentVsPrev >= 0 ? '+' : ''}${percentVsPrev.toFixed(2)}%`;
+                $("#card-meta-vs-ano")
+                    .text(textVsPrev)
+                    .removeClass("text-success text-danger")
+                    .addClass(percentVsPrev >= 0 ? "text-success" : "text-danger");
+
+                // 3. Processamento do Card Clientes Atendidos (Contagem única de clientes)
+                let countClientesAtual = itemMesAtual ? (parseInt(itemMesAtual.total_clientes || itemMesAtual.TOTAL_CLIENTES || 0, 10) || 0) : 0;
+                if (countClientesAtual === 0 && clientFatList.length > 0) {
+                    countClientesAtual = clientFatList.length;
+                }
+                $("#card-clientes-total").text(countClientesAtual.toLocaleString('pt-BR'));
+
+                // Comparativo de Clientes vs. Mês Anterior
+                const mesInt = parseInt(mes, 10);
+                let itemMesAnterior = null;
+                if (mesInt > 1) {
+                    const mesAntNum = String(mesInt - 1).padStart(2, '0');
+                    itemMesAnterior = faturamentosYear.find(item => item.mes === `${ano}-${mesAntNum}`);
+                } else {
+                    itemMesAnterior = faturamentosPrevYear.find(item => item.mes === `${anoAnterior}-12`);
+                }
+                const countClientesMesAnterior = itemMesAnterior ? (parseInt(itemMesAnterior.total_clientes || itemMesAnterior.TOTAL_CLIENTES || 0, 10) || 0) : 0;
+
+                let percentClientesVsMes = 0;
+                if (countClientesMesAnterior > 0) {
+                    percentClientesVsMes = ((countClientesAtual - countClientesMesAnterior) / countClientesMesAnterior) * 100;
+                } else if (countClientesAtual > 0) {
+                    percentClientesVsMes = 100;
+                }
+                $("#card-clientes-vs-mes")
+                    .text(`${percentClientesVsMes >= 0 ? '+' : ''}${percentClientesVsMes.toFixed(2)}%`)
+                    .removeClass("text-success text-danger")
+                    .addClass(percentClientesVsMes >= 0 ? "text-success" : "text-danger");
+
+                // Comparativo de Clientes vs. Ano Anterior (Mesmo Mês)
+                const countClientesAnoAnterior = itemMesPrevYear ? (parseInt(itemMesPrevYear.total_clientes || itemMesPrevYear.TOTAL_CLIENTES || 0, 10) || 0) : 0;
+                let percentClientesVsAno = 0;
+                if (countClientesAnoAnterior > 0) {
+                    percentClientesVsAno = ((countClientesAtual - countClientesAnoAnterior) / countClientesAnoAnterior) * 100;
+                } else if (countClientesAtual > 0) {
+                    percentClientesVsAno = 100;
+                }
+                $("#card-clientes-vs-ano")
+                    .text(`${percentClientesVsAno >= 0 ? '+' : ''}${percentClientesVsAno.toFixed(2)}%`)
+                    .removeClass("text-success text-danger")
+                    .addClass(percentClientesVsAno >= 0 ? "text-success" : "text-danger");
+
+                renderGaugeMeta(percentMeta);
+
+                // 4. Processamento dos meses do Ano para o Gráfico Mês a Mês
+                const allNomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                let monthlyFat = Array(12).fill(0);
+                let monthlyMeta = Array(12).fill(0);
+                let monthlyFaltante = Array(12).fill(0);
+
+                // Agrupa faturamento por mês diretamente dos dados sumarizados pela API
+                faturamentosYear.forEach((item) => {
+                    if (item.mes) {
+                        const m = parseInt(item.mes.substring(5, 7), 10) - 1;
+                        if (m >= 0 && m < 12) {
+                            monthlyFat[m] = parseFloat(item.total_nf || 0) || 0;
+                        }
+                    }
                 });
+
+                // Agrupa metas por mês somando todas as metas dos vendedores filtrados
+                metasYear.forEach((meta) => {
+                    if (meta.vendedores && meta.vendedores.length > 0) {
+                        const monthStr = String(meta.data_inicial).substring(5, 7);
+                        const m = parseInt(monthStr, 10) - 1;
+                        if (m >= 0 && m < 12) {
+                            meta.vendedores.forEach(v => {
+                                if (vendedoresIds === null || vendedoresIds.includes(String(v.lig_id_vendedor))) {
+                                    monthlyMeta[m] += parseFloat(v.valor_meta || 0);
+                                }
+                            });
+                        }
+                    }
+                });
+
+                // Calcula a barra do faltante para o teto da meta
+                for (let i = 0; i < 12; i++) {
+                    if (monthlyMeta[i] > monthlyFat[i]) {
+                        monthlyFaltante[i] = monthlyMeta[i] - monthlyFat[i];
+                    } else {
+                        monthlyFaltante[i] = 0;
+                    }
+                }
+
+                // Limita os meses exibidos até o mês atual caso o ano selecionado seja o ano vigente
+                const now = new Date();
+                const currentYear = now.getFullYear();
+                const currentMonthIndex = now.getMonth();
+
+                let maxMonthIndex = 11;
+                if (parseInt(ano, 10) === currentYear) {
+                    maxMonthIndex = currentMonthIndex;
+                } else if (parseInt(ano, 10) > currentYear) {
+                    maxMonthIndex = 0;
+                }
+
+                const labelsExibidos = allNomesMeses.slice(0, maxMonthIndex + 1);
+                const fatExibidos = monthlyFat.slice(0, maxMonthIndex + 1);
+                const metaExibidos = monthlyMeta.slice(0, maxMonthIndex + 1);
+                const faltantesExibidos = monthlyFaltante.slice(0, maxMonthIndex + 1);
+
+                renderSparklineTrend(labelsExibidos, metaExibidos, fatExibidos);
+                renderChartEvolucaoMensal(labelsExibidos, fatExibidos, metaExibidos, faltantesExibidos);
+
+                // 5. Processamento de Faturamento por Departamento e por Vendedor
+                const colabDeptMap = {};
+                const colabNomeMap = {};
+                if (Array.isArray(colabsList)) {
+                    colabsList.forEach(c => {
+                        const id = String(c.id || c.codigo || '');
+                        if (id) {
+                            const dept = c.departamento_id || c.depart || c.centro_custo || c.setor;
+                            colabDeptMap[id] = (dept && String(dept) !== '0') ? String(dept) : null;
+                            colabNomeMap[id] = c.nome || c.apelido || c.razao_social || `Vendedor ${id}`;
+                        }
+                    });
+                }
+
+                const deptNomeMap = {};
+                if (Array.isArray(deptosList)) {
+                    deptosList.forEach(d => {
+                        const id = String(d.id || d.codigo || '');
+                        if (id) {
+                            deptNomeMap[id] = d.descricao;
+                        }
+                    });
+                }
+
+                const fatByDept = {};
+                const fatByVend = {};
+
+                if (Array.isArray(vendFatList)) {
+                    vendFatList.forEach(item => {
+                        const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || item.VENDEDOR || '');
+                        const total = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
+                        if (vendId && vendId !== '0' && total > 0) {
+                            fatByVend[vendId] = (fatByVend[vendId] || 0) + total;
+                            const deptId = colabDeptMap[vendId];
+                            if (deptId) {
+                                fatByDept[deptId] = (fatByDept[deptId] || 0) + total;
+                            }
+                        }
+                    });
+                }
+
+                let labelsDept = [];
+                let valuesDept = [];
+
+                if (departamento && deptNomeMap[String(departamento)]) {
+                    const deptIdStr = String(departamento);
+                    labelsDept.push(deptNomeMap[deptIdStr]);
+                    valuesDept.push(fatByDept[deptIdStr] || 0);
+                } else {
+                    deptosList.forEach(d => {
+                        const deptIdStr = String(d.id || d.codigo || '');
+                        labelsDept.push(d.descricao);
+                        valuesDept.push(fatByDept[deptIdStr] || 0);
+                    });
+                }
+                renderChartFatDepartamento(labelsDept, valuesDept);
+
+                let labelsVend = [];
+                let valuesVend = [];
+                Object.keys(fatByVend).forEach(vId => {
+                    labelsVend.push(colabNomeMap[vId] || `Vend ${vId}`);
+                    valuesVend.push(fatByVend[vId]);
+                });
+                renderChartFatVendedor(labelsVend, valuesVend, !!vendedor);
+
+                // Renderiza a Tabela de Curva ABC por Cliente
+                renderTabelaCurvaABC(clientFatList);
+            } catch (renderErr) {
+                console.error("Erro durante a renderização do dashboard:", renderErr);
             }
-            renderChartFatDepartamento(labelsDept, valuesDept);
-
-            let labelsVend = [];
-            let valuesVend = [];
-            Object.keys(fatByVend).forEach(vId => {
-                labelsVend.push(colabNomeMap[vId] || `Vend ${vId}`);
-                valuesVend.push(fatByVend[vId]);
-            });
-            renderChartFatVendedor(labelsVend, valuesVend, !!vendedor);
-
-            // Renderiza a Tabela de Curva ABC por Cliente
-            renderTabelaCurvaABC(clientFatList);
         });
     }).catch((err) => {
         console.error("Erro ao carregar dashboard de vendedores:", err);
@@ -1011,10 +1037,20 @@ function initDashboard() {
     });
 
     $("#btn-limpar").on("click", function () {
+        const user = window.currentUser || {};
+        const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
+        const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+        const currentUserId = user.id ? String(user.id) : null;
+
         $("#filial").val("").trigger('change.select2');
         $("#departamento").val("").trigger('change.select2');
-        GetVendedor("");
-        $("#vendedor").val("").trigger('change.select2');
+        
+        if (canViewOther) {
+            GetVendedor("");
+            $("#vendedor").val("").trigger('change.select2');
+        } else if (currentUserId) {
+            $("#vendedor").val(currentUserId).trigger('change.select2');
+        }
         
         const now = new Date();
         const mesAtual = String(now.getMonth() + 1).padStart(2, '0');

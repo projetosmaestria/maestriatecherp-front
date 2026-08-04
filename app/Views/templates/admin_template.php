@@ -631,23 +631,31 @@
     `;
             document.head.appendChild(style);
 
-            // Controlar a animação da seta
-            dropdownToggle.addEventListener('click', function() {
-                const isShowing = dropdownMenu.classList.contains('show');
+            // Controlar a abertura/fechamento do menu dropdown de usuário
+            if (dropdownToggle && dropdownMenu) {
+                dropdownToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const isShowing = dropdownMenu.classList.contains('show');
 
-                if (isShowing) {
-                    // Dropdown está abrindo - rotacionar para cima
-                    dropdownArrow.style.transform = 'rotate(180deg)';
-                } else {
-                    // Dropdown está fechando - rotacionar para baixo
-                    dropdownArrow.style.transform = 'rotate(0deg)';
-                }
-            });
+                    if (isShowing) {
+                        dropdownMenu.classList.remove('show');
+                        if (userDropdown) userDropdown.classList.remove('show');
+                        if (dropdownArrow) dropdownArrow.style.transform = 'rotate(0deg)';
+                    } else {
+                        dropdownMenu.classList.add('show');
+                        if (userDropdown) userDropdown.classList.add('show');
+                        if (dropdownArrow) dropdownArrow.style.transform = 'rotate(180deg)';
+                    }
+                });
+            }
 
             // Fechar dropdown ao clicar fora
             document.addEventListener('click', function(event) {
-                if (!userDropdown.contains(event.target)) {
-                    dropdownArrow.style.transform = 'rotate(0deg)';
+                if (userDropdown && !userDropdown.contains(event.target)) {
+                    if (dropdownMenu) dropdownMenu.classList.remove('show');
+                    userDropdown.classList.remove('show');
+                    if (dropdownArrow) dropdownArrow.style.transform = 'rotate(0deg)';
                 }
             });
 

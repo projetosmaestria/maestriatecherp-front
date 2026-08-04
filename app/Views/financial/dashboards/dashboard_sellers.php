@@ -1,6 +1,34 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<?php
+// Obtém os dados do usuário autenticado na sessão
+$userData = session()->get('user_data') ?? [];
+$userId = $userData['id'] ?? null;
+$userTipo = $userData['tipo'] ?? '';
+$userSupervisor = $userData['supervisor'] ?? 'N';
+
+// Se o usuário possui supervisor == 'S', obrigatoriamente pode ver o dashboard completo
+$supervisorStr = strtoupper(trim((string)$userSupervisor));
+$isSupervisor = ($supervisorStr === 'S' || $userSupervisor === 1 || $userSupervisor === true);
+
+// Validação de permissões para vendedores sem perfil de supervisor
+$isVendedor = strtoupper(trim((string)$userTipo)) === 'V';
+$hasPermissaoVerOutros = has_permission('017.13') || has_permission('001.18');
+
+// canViewOtherSellers: verdadeiro se for supervisor = S, se não for vendedor ou se possuir a permissão
+$canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
+?>
+<script>
+    // Define o contexto de permissões do usuário no frontend
+    window.currentUser = {
+        id: <?= json_encode($userId) ?>,
+        tipo: <?= json_encode($userTipo) ?>,
+        supervisor: <?= json_encode($userSupervisor) ?>,
+        isSupervisor: <?= json_encode($isSupervisor) ?>,
+        canViewOtherSellers: <?= json_encode($canViewOtherSellers) ?>
+    };
+</script>
 <style>
     :root {
         --primary-color: #516480;
