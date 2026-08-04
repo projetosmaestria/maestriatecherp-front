@@ -337,14 +337,7 @@ function renderChartFatVendedor(labels, dataValues) {
 
     const wrapper = document.getElementById('wrapperFatVendedor');
     if (wrapper) {
-        const minBarWidth = 35;
-        const totalWidth = labels.length * minBarWidth;
-        const parentWidth = wrapper.parentElement ? wrapper.parentElement.clientWidth : 0;
-        if (parentWidth > 0 && totalWidth > parentWidth) {
-            wrapper.style.width = `${totalWidth}px`;
-        } else {
-            wrapper.style.width = '100%';
-        }
+        wrapper.style.width = '100%';
     }
 
     if (chartFatVendedorInstance) {
@@ -384,7 +377,12 @@ function renderChartFatVendedor(labels, dataValues) {
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { display: false }
+                    ticks: {
+                        display: true,
+                        font: { size: 10, weight: '600' },
+                        maxRotation: 45,
+                        minRotation: 0
+                    }
                 },
                 y: {
                     grid: { color: 'rgba(0, 0, 0, 0.05)' },
@@ -403,38 +401,36 @@ function renderChartFatVendedor(labels, dataValues) {
 function GetEmpresa() {
     api_get("/empresa/", { situacao: "A" }).then((response) => {
         const filialSelect = document.getElementById("filial");
-        if (filialSelect) {
+        if (filialSelect && response && Array.isArray(response.data)) {
             filialSelect._defaultHTML = '<option value="">Todas as filiais</option>';
             filialSelect.innerHTML = filialSelect._defaultHTML;
 
-            const empresasOrdenadas = response.data.sort((a, b) => a.codigo - b.codigo);
+            const empresasOrdenadas = [...response.data].sort((a, b) => (a.codigo || 0) - (b.codigo || 0));
             empresasOrdenadas.forEach((empresa) => {
                 const option = new Option(empresa.nome_fantasia || empresa.razao_social, empresa.codigo, false, false);
                 $(filialSelect).append(option);
             });
             $(filialSelect).trigger('change.select2');
         }
-    });
+    }).catch(err => console.error("Erro ao buscar empresas:", err));
 }
 
 // Carrega os departamentos no filtro
 function GetDepartamento() {
     api_get("/geral/departamento/").then((response) => {
         const departamentoSelect = document.getElementById("departamento");
-        if (departamentoSelect) {
+        if (departamentoSelect && response && Array.isArray(response.data)) {
             departamentoSelect._defaultHTML = '<option value="">Todos os departamentos</option>';
             departamentoSelect.innerHTML = departamentoSelect._defaultHTML;
 
-            if (response.data) {
-                response.data.forEach((depto) => {
-                    const id = depto.id || depto.codigo;
-                    const option = new Option(depto.descricao, id, false, false);
-                    $(departamentoSelect).append(option);
-                });
-                $(departamentoSelect).trigger('change.select2');
-            }
+            response.data.forEach((depto) => {
+                const id = depto.id || depto.codigo;
+                const option = new Option(depto.descricao, id, false, false);
+                $(departamentoSelect).append(option);
+            });
+            $(departamentoSelect).trigger('change.select2');
         }
-    });
+    }).catch(err => console.error("Erro ao buscar departamentos:", err));
 }
 
 // Carrega os vendedores no filtro filtrando por departamento
@@ -446,30 +442,28 @@ function GetVendedor(departamentoId = "") {
 
     api_get("/colaborador/", params).then((response) => {
         const vendedorSelect = document.getElementById("vendedor");
-        if (vendedorSelect) {
+        if (vendedorSelect && response && Array.isArray(response.data)) {
             const valorAtual = $(vendedorSelect).val();
             vendedorSelect._defaultHTML = '<option value="">Todos os vendedores</option>';
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
 
-            if (response.data) {
-                let vendedorAindaExiste = false;
-                response.data.forEach((vend) => {
-                    const id = vend.id || vend.codigo;
-                    const option = new Option(vend.nome || vend.razao_social, id, false, false);
-                    $(vendedorSelect).append(option);
-                    if (String(id) === String(valorAtual)) {
-                        vendedorAindaExiste = true;
-                    }
-                });
-                if (vendedorAindaExiste && valorAtual) {
-                    $(vendedorSelect).val(valorAtual);
-                } else {
-                    $(vendedorSelect).val("");
+            let vendedorAindaExiste = false;
+            response.data.forEach((vend) => {
+                const id = vend.id || vend.codigo;
+                const option = new Option(vend.nome || vend.razao_social, id, false, false);
+                $(vendedorSelect).append(option);
+                if (String(id) === String(valorAtual)) {
+                    vendedorAindaExiste = true;
                 }
-                $(vendedorSelect).trigger('change.select2');
+            });
+            if (vendedorAindaExiste && valorAtual) {
+                $(vendedorSelect).val(valorAtual);
+            } else {
+                $(vendedorSelect).val("");
             }
+            $(vendedorSelect).trigger('change.select2');
         }
-    });
+    }).catch(err => console.error("Erro ao buscar vendedores:", err));
 }
 
 // Busca os faturamentos e metas e atualiza os cards e graficos do dashboard
@@ -500,7 +494,7 @@ function carregarDashboard() {
         getVendedoresPromise = Promise.resolve([String(vendedor)]);
     } else if (departamento) {
         getVendedoresPromise = api_get("/colaborador/", { departamento_id: departamento, ativo: "S", limit: -1 })
-            .then(res => (res.data || []).map(v => String(v.id || v.codigo)))
+            .then(res => (res && Array.isArray(res.data) ? res.data : []).map(v => String(v.id || v.codigo)))
             .catch(() => []);
     } else {
         getVendedoresPromise = Promise.resolve(null);
@@ -556,9 +550,15 @@ function carregarDashboard() {
             api_get('/faturamentos/', paramsMonthVendFat).catch(() => ({ data: [] })),
             api_get('/faturamentos/', paramsMonthClientFat).catch(() => ({ data: [] }))
         ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat]) => {
-            let faturamentosYear = Array.isArray(resYearFat) ? resYearFat : (resYearFat.data || []);
-            let metasYear = Array.isArray(resYearMeta) ? resYearMeta : (resYearMeta.data || []);
-            let faturamentosPrevYear = Array.isArray(resPrevYear) ? resPrevYear : (resPrevYear.data || []);
+            const getDataArray = (res) => (res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []));
+
+            const faturamentosYear = getDataArray(resYearFat);
+            const metasYear = getDataArray(resYearMeta);
+            const faturamentosPrevYear = getDataArray(resPrevYear);
+            const deptosList = getDataArray(resDeptos);
+            const colabsList = getDataArray(resColabs);
+            const vendFatList = getDataArray(resMonthVendFat);
+            const clientFatList = getDataArray(resMonthClientFat);
 
             // 1. Processamento do Mês Atual obtido da busca sumarizada
             let somaTotalNfActual = 0;
@@ -612,7 +612,10 @@ function carregarDashboard() {
                 .addClass(percentVsPrev >= 0 ? "text-success" : "text-danger");
 
             // 3. Processamento do Card Clientes Atendidos (Contagem única de clientes)
-            const countClientesAtual = itemMesAtual ? (parseInt(itemMesAtual.total_clientes || 0, 10) || 0) : 0;
+            let countClientesAtual = itemMesAtual ? (parseInt(itemMesAtual.total_clientes || itemMesAtual.TOTAL_CLIENTES || 0, 10) || 0) : 0;
+            if (countClientesAtual === 0 && clientFatList.length > 0) {
+                countClientesAtual = clientFatList.length;
+            }
             $("#card-clientes-total").text(countClientesAtual.toLocaleString('pt-BR'));
 
             // Comparativo de Clientes vs. Mês Anterior
@@ -624,7 +627,7 @@ function carregarDashboard() {
             } else {
                 itemMesAnterior = faturamentosPrevYear.find(item => item.mes === `${anoAnterior}-12`);
             }
-            const countClientesMesAnterior = itemMesAnterior ? (parseInt(itemMesAnterior.total_clientes || 0, 10) || 0) : 0;
+            const countClientesMesAnterior = itemMesAnterior ? (parseInt(itemMesAnterior.total_clientes || itemMesAnterior.TOTAL_CLIENTES || 0, 10) || 0) : 0;
 
             let percentClientesVsMes = 0;
             if (countClientesMesAnterior > 0) {
@@ -638,7 +641,7 @@ function carregarDashboard() {
                 .addClass(percentClientesVsMes >= 0 ? "text-success" : "text-danger");
 
             // Comparativo de Clientes vs. Ano Anterior (Mesmo Mês)
-            const countClientesAnoAnterior = itemMesPrevYear ? (parseInt(itemMesPrevYear.total_clientes || 0, 10) || 0) : 0;
+            const countClientesAnoAnterior = itemMesPrevYear ? (parseInt(itemMesPrevYear.total_clientes || itemMesPrevYear.TOTAL_CLIENTES || 0, 10) || 0) : 0;
             let percentClientesVsAno = 0;
             if (countClientesAnoAnterior > 0) {
                 percentClientesVsAno = ((countClientesAtual - countClientesAnoAnterior) / countClientesAnoAnterior) * 100;
@@ -651,10 +654,6 @@ function carregarDashboard() {
                 .addClass(percentClientesVsAno >= 0 ? "text-success" : "text-danger");
 
             renderGaugeMeta(percentMeta);
-
-            const sparkActual = [somaTotalNfActual * 0.2, somaTotalNfActual * 0.45, somaTotalNfActual * 0.75, somaTotalNfActual];
-            const sparkPrev = [somaTotalNfPrevYear * 0.2, somaTotalNfPrevYear * 0.4, somaTotalNfPrevYear * 0.7, somaTotalNfPrevYear];
-            renderSparklineTrend(sparkActual, sparkPrev);
 
             // 4. Processamento dos meses do Ano para o Gráfico Mês a Mês
             const allNomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -720,10 +719,6 @@ function carregarDashboard() {
             renderChartEvolucaoMensal(labelsExibidos, fatExibidos, metaExibidos, faltantesExibidos);
 
             // 5. Processamento de Faturamento por Departamento e por Vendedor
-            const deptosList = resDeptos.data || (Array.isArray(resDeptos) ? resDeptos : []);
-            const colabsList = resColabs.data || (Array.isArray(resColabs) ? resColabs : []);
-            const vendFatList = resMonthVendFat.data || (Array.isArray(resMonthVendFat) ? resMonthVendFat : []);
-            const clientFatList = resMonthClientFat.data || (Array.isArray(resMonthClientFat) ? resMonthClientFat : []);
 
             const colabDeptMap = {};
             const colabNomeMap = {};
@@ -731,7 +726,8 @@ function carregarDashboard() {
                 colabsList.forEach(c => {
                     const id = String(c.id || c.codigo || '');
                     if (id) {
-                        colabDeptMap[id] = c.departamento_id ? String(c.departamento_id) : null;
+                        const dept = c.departamento_id || c.depart || c.centro_custo || c.setor;
+                        colabDeptMap[id] = (dept && String(dept) !== '0') ? String(dept) : null;
                         colabNomeMap[id] = c.nome || c.apelido || c.razao_social || `Vendedor ${id}`;
                     }
                 });
@@ -752,9 +748,9 @@ function carregarDashboard() {
 
             if (Array.isArray(vendFatList)) {
                 vendFatList.forEach(item => {
-                    const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || '');
+                    const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || item.VENDEDOR || '');
                     const total = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
-                    if (vendId && total > 0) {
+                    if (vendId && vendId !== '0' && total > 0) {
                         fatByVend[vendId] = (fatByVend[vendId] || 0) + total;
                         const deptId = colabDeptMap[vendId];
                         if (deptId) {
@@ -908,10 +904,10 @@ function renderTabelaCurvaABC(clientesData) {
     }
 
     // Ordena do maior faturamento para o menor
-    const ordenados = [...clientesData].sort((a, b) => (parseFloat(b.total_nf || 0) - parseFloat(a.total_nf || 0)));
+    const ordenados = [...clientesData].sort((a, b) => (parseFloat(b.total_nf || b.TOTAL_NF || 0) - parseFloat(a.total_nf || a.TOTAL_NF || 0)));
 
     // Calcula o faturamento total acumulado para definir as faixas ABC
-    const totalFaturamento = ordenados.reduce((acc, curr) => acc + (parseFloat(curr.total_nf || 0) || 0), 0);
+    const totalFaturamento = ordenados.reduce((acc, curr) => acc + (parseFloat(curr.total_nf || curr.TOTAL_NF || 0) || 0), 0);
     const fatTotalFormatado = totalFaturamento.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     
     $("#total-abc-faturamento").text(fatTotalFormatado);
@@ -920,7 +916,7 @@ function renderTabelaCurvaABC(clientesData) {
     let acumulado = 0;
     abcClientesProcessados = ordenados.map((item, index) => {
         const rank = index + 1;
-        const totalNf = parseFloat(item.total_nf || 0) || 0;
+        const totalNf = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
         const percentual = totalFaturamento > 0 ? (totalNf / totalFaturamento) * 100 : 0;
         
         acumulado += percentual;
@@ -940,8 +936,8 @@ function renderTabelaCurvaABC(clientesData) {
             badgeClass = 'badge-secondary';
         }
 
-        const codigo = item.codigo_cliente || item.CODIGO_CLI_FOR || '-';
-        const nome = item.nome_cliente || `Cliente ${codigo}`;
+        const codigo = item.codigo_cliente || item.CODIGO_CLI_FOR || item.codigo || '-';
+        const nome = item.nome_cliente || item.NOME_CLIENTE || item.NOME || item.nome || `Cliente ${codigo}`;
         const fatFormatado = totalNf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const pctFormatado = percentual.toFixed(2) + '%';
 
