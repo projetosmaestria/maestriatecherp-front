@@ -1,0 +1,9 @@
+.git
+.env
+vendor
+tests
+build
+writable/cache/*
+writable/logs/*
+writable/session/*
+writable/uploads/*

@@ -173,6 +173,23 @@
         flex: 1;
     }
 
+    .filtro-situacao.active {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: #fff;
+    }
+
+    #badgeFiltrosAtivos {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+    }
+
+    /* Botões de exportação do DataTables movidos para o dropdown "Outras Opções" */
+    .dataTables_wrapper .dt-buttons {
+        display: none !important;
+    }
+
     /* Responsividade */
     @media (max-width: 768px) {
         .datatable-container table {
@@ -205,7 +222,7 @@
                         <div class="mb-7">
                             <div class="d-flex align-items-center justify-content-between flex-wrap">
                                 <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <a href="<?= base_url('financial/receipt_type/create') ?>" class="btn btn-default mr-2">
+                                    <a href="<?= base_url('financial/receipts/create') ?>" class="btn btn-default mr-2">
                                         <i class="fas fa-plus"></i> Novo
                                     </a>
                                     <div class="btn-group">
@@ -213,14 +230,20 @@
                                         <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
                                             <span class="sr-only">Toggle Dropdown</span>
                                         </button>
-                                        <div class="dropdown-menu" role="menu" style="">
+                                        <div class="dropdown-menu" id="menuOutrasOpcoes" role="menu" style="">
                                             <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
+                                            <div class="dropdown-divider"></div>
+                                            <div id="exportButtonsContainer"></div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex align-items-center buttons-grade">
-                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
+                                <div class="d-flex align-items-center flex-wrap buttons-grade">
+                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao active" data-situacao="pendentes" id="btnFiltroRapidoPendentes">Pendentes</button>
+                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao" data-situacao="recebidos" id="btnFiltroRapidoRecebidos">Recebidos</button>
+                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao" data-situacao="todos" id="btnFiltroRapidoTodos">Todos</button>
+                                    <button type="button" class="btn btn-default mr-2 mb-1 position-relative" data-toggle="modal" data-target="#modalFiltroList">
                                         <i class="fas fa-filter"></i> Filtro (F8)
+                                        <span id="badgeFiltrosAtivos" class="badge badge-primary" style="display:none;">0</span>
                                     </button>
                                 </div>
                             </div>
@@ -413,7 +436,7 @@
                                     <div class="form-group validated col-sm-12 col-lg-12">
                                         <label class="col-form-label">Buscar</label>
                                         <div class="">
-                                            <input type="text" class="form-control" name="qtxt" value="">
+                                            <input type="text" class="form-control" name="qtxt" value="" placeholder="Cliente, documento ou nº do bloqueto">
                                         </div>
                                     </div>
                                 </div>

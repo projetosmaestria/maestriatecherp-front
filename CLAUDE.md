@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+Este arquivo fornece orientações ao Claude Code (claude.ai/code) ao trabalhar com o código deste repositório.
+
+## O que é este projeto
+
+Uma aplicação CodeIgniter 4 (PHP) que funciona como **frontend web / BFF (backend-for-frontend)** do "Sax" — um sistema estilo ERP em português (vendas, compras, financeiro, PPCP/planejamento de produção, produtos, gerenciamento de projetos). Ela praticamente não tem banco de dados próprio; quase todos os dados de negócio vivem por trás de uma API REST externa, e esta aplicação atua como proxy para ela.
+
+## Comandos
+
+- Instalar dependências PHP: `composer install`
+- Rodar testes: `composer test` (chama o `phpunit`); para rodar um único teste: `vendor/bin/phpunit --filter testMethodName tests/path/to/FileTest.php`
+- Servidor de desenvolvimento local: `php spark serve` (CLI nativo do CodeIgniter, ver `spark` na raiz do repositório)
+- Não há build de JS / package.json — o JS de frontend em `public/dist/js` é escrito à mão como módulos ES, carregado diretamente via `<script type="module">`, sem bundler/transpiler neste repositório.
+
+## Configuração de ambiente
+
+Copie `.env-example` para `.env`. Configurações principais:
+- `API_URL` — URL base da API REST externa para a qual esta aplicação faz proxy de quase tudo (ex.: `http://localhost:3000`).
+- `API_TOKEN` — valor estático do header `token-api-sax` enviado em toda requisição repassada (além do token de sessão de cada usuário).
+
+## Arquitetura
+
+### Esta aplicação é um proxy fino sobre uma API externa
+
+Existem apenas dois Models de CI (`app/Models/Modulo.php`, `app/Models/UploadModel.php`) — não é uma aplicação CI4 CRUD típica apoiada em banco de dados local. Em vez disso:
+
+1. **Login** (`app/Controllers/Auth.php::check`) faz POST das credenciais para o endpoint `auth` da API externa, recebe um `token` e o armazena na sessão do CI (`session()->set('token', ...)`) junto com `user_data` (permissões, `marcas` e `fornecedores` aos quais o usuário tem acesso).
+2. **Toda chamada de dados subsequente** passa por `app/Controllers/API.php::request`, um proxy genérico: o JS do frontend faz POST de `{ method, url, params }` em JSON para `/api/request`, o controller repassa para `API_URL` + esse caminho usando o cliente CURLRequest do CodeIgniter, injetando os headers `token-api-sax` e `x-access-token` (token do usuário) via `curl_opts()` em `app/Helpers/Curl_helper.php`, e retorna o corpo JSON tal como recebido.
+3. Os controllers de página (ex.: `app/Controllers/General/Clients.php`) basicamente montam o `$context` (título da página, listas de CSS/JS) e renderizam uma View; raramente lidam com dados diretamente. A busca/mutação real de dados acontece no client-side via `public/dist/js/**` chamando o proxy genérico da API.
+
+### Convenção de chamadas do JS de frontend
+
+`public/dist/js/helpers/api/{get,get_id,post,put,delete}.js` são os wrappers canônicos em torno do proxy `/api/request` (em alguns pontos chamando endpoints do `api.php` diretamente via `fetch`). A lógica específica de cada página fica em `public/dist/js/<módulo>/<entidade>/{index,create,edit,view}.js`, espelhando a estrutura de `app/Views/<módulo>/<entidade>/` e das rotas. Ao adicionar uma nova página de entidade, siga a pasta irmã existente como modelo (controller + view + arquivo JS correspondente) em vez de inventar um padrão novo.
+
+### Helpers de construção de parâmetros
+
+`app/Helpers/Params_helper.php` contém funções `gen_*_params_api()` (ex.: `gen_products_params_api`, `gen_sales_params_api`, `gen_dashboard_params_api`) que traduzem `$_POST` (filtros estilo DataTables, intervalos de data) mais `marcas`/`fornecedores` escopados por sessão para o formato de query params da API externa (nomes de campo em português como `data_cadastro_inicio`, `situacao`, `marca_id`). Use/estenda essas funções em vez de montar arrays de parâmetros ad hoc ao adicionar endpoints de listagem com filtros.
+
+### Rotas
+
+`app/Config/Routes.php` é a fonte da verdade — o auto-routing está habilitado, mas a maioria das rotas é explícita. Dois grupos de rotas controlam acesso via filtros:
+- `filter => 'auth'` — exige `session()->has('logged_in')` (`app/Filters/AuthFilter.php`); envolve quase toda a aplicação.
+- `filter => ['auth','modulo']` — exige adicionalmente um `modulo` selecionado na sessão (`app/Filters/ModuloFilter.php`); é o grupo onde vive a maioria das rotas de funcionalidades.
+- `filter => 'logged'` em `/auth` redireciona usuários já logados para fora da página de login.
+
+Os módulos mapeiam para IDs numéricos tratados em `app/Controllers/Modulos.php` (1=Vendas, 2=Compras, 3=Financeiro, 9=PPCP, 11=Parâmetros, 7=Gerenciamento de Projetos), cada um redirecionando para o dashboard daquele módulo. Os controllers em `app/Controllers/{Financial,General,Ppcp,Project,Purchase,Sales,Param}/` são namespaced conforme a opção `namespace` do respectivo grupo de rotas em `Routes.php` — note que as rotas referenciam `App\Controllers\Sales\Dashboard` etc., então um novo controller precisa ficar na subpasta/namespace correspondente.
+
+### Permissões
+
+`app/Helpers/Permission_helper.php::has_permission($code)` verifica o array `user_data.permissoes` do usuário logado na sessão (totalmente ignorado se `user_data.supervisor === 'S'`). Os códigos de permissão têm formato tipo `'001.01'`. Use essa função em controllers/views para controlar a UI, alinhado ao que a API externa já garante no lado do servidor.
+
+### `AutoPathFilter` (pós-processamento de resposta)
+
+`app/Filters/AutoPathFilter.php` roda no `after` de toda resposta HTML/JSON e reescreve URLs de assets/base no corpo da resposta para lidar com o deploy da aplicação em uma subpasta arbitrária (hospedagem multi-tenant por subpasta, ex.: `/rjtubos/`) e para forçar HTTPS em produção permitindo HTTP em localhost. Se URLs de assets parecerem "duplicadas" ou quebrarem em um deploy com subpasta, esse filtro — e sua allowlist fixa `$folders` — é o lugar a verificar.
+
+### Upload de arquivos e planilhas
+
+- `app/Controllers/Upload.php` + `app/Models/UploadModel.php` cuidam de upload de arquivos.
+- `phpoffice/phpspreadsheet` é usado para importação/exportação de Excel (ex.: upload/download em massa de produtos via `/products/download_planilha` e `/products/upload_planilha`); `app/Helpers/Excel_helper.php` dá suporte a isso. `modelo_planilha_emplacamento.XLSX` na raiz do repositório é uma planilha modelo.
+- `dompdf/dompdf` está disponível para geração de PDF.
+
+### Views
+
+Views PHP renderizadas no servidor em `app/Views/`, organizadas por módulo (`financial/`, `general/`, `purchase/`, `sales/`, `ppcp/`, `param/`, `project/`). `app/Views/templates/`, `header.php`, `footer.php` fornecem o layout compartilhado; `app/Views/includes/modals/` contém partials de modal reutilizáveis. Formulários multi-etapa (ex.: criação/edição de produtos, ordens de serviço de vendas) usam um padrão de subpasta `steps/` com `contents/` e `labels/` separados por variante simples vs. configurável — veja `app/Views/products/steps/` e `app/Views/general/products/tabs/` como modelo a seguir ao construir UI multi-etapa semelhante.
+
+### Idioma
+
+Os textos de UI e a maioria dos nomes de campo de domínio estão em português (`pt-br`); `app/Language/en` e `app/Language/pt-br` existem para o i18n do CI4, mas a maior parte dos textos de negócio está fixa em português nas views/JS. Mantenha novos textos voltados ao usuário e nomes de parâmetros de API consistentes com a nomenclatura em português já existente (ex.: `situacao`, `data_cadastro`, `fornecedor`, `marca`).

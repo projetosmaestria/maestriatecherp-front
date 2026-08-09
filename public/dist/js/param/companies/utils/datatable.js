@@ -237,8 +237,6 @@ function get_html_modal() {
                         '<th>Razão Social</th>'+
                         '<th>Nome Fantasia</th>'+
                         '<th>CNPJ</th>'+
-                        '<th>Situação</th>'+
-                        '<th>Data de Cadastro</th>'+
                   '</tr>'+
                 '</thead>'+
                 '<tbody></tbody>'+
