@@ -9,6 +9,7 @@ let totalRecords = 0;
 let totalPages = 0;
 let currentData = [];
 let totalValorPaginaAtual = 0;
+let valoresPorCodigo = {};
 
 // Função para detectar se é mobile
 function detectMobile() {
@@ -274,12 +275,13 @@ async function carregarDados(params_get, isForCards = false) {
                     </div>`
                 ];
             }),
+            data: response.data,
             total: response.total,
             totalValorPagina
         };
     } catch (error) {
         console.error('Erro ao carregar dados:', error);
-        return isForCards ? { data: [], total: 0, totalValorPagina: 0 } : { objs: [], total: 0, totalValorPagina: 0 };
+        return isForCards ? { data: [], total: 0, totalValorPagina: 0 } : { objs: [], data: [], total: 0, totalValorPagina: 0 };
     }
 }
 
@@ -326,6 +328,16 @@ function sincronizarPillsSituacao() {
     const situacao = $("#situacao").val() || 'pendentes';
     $('.filtro-situacao').removeClass('active');
     $('.filtro-situacao[data-situacao="' + situacao + '"]').addClass('active');
+}
+
+// Recalcula e exibe o total dos registros marcados (checkbox) na página atual
+function atualizarTotalSelecionados() {
+    let totalSelecionado = 0;
+    $('#datatable tbody input.dt-checkboxes:checked').each(function() {
+        const codigo = $(this).closest('tr').find('td:nth-child(2)').text().trim();
+        totalSelecionado += valoresPorCodigo[codigo] || 0;
+    });
+    $("#total-selecionados-valor").text(formatarValor(totalSelecionado));
 }
 
 // Move os botões de exportação gerados pelo DataTables Buttons para o dropdown "Outras Opções"
@@ -541,6 +553,12 @@ function get_params_list() {
       totalValorPaginaAtual = resultado.totalValorPagina;
       $("#total-pagina-valor").text(formatarValor(totalValorPaginaAtual));
 
+      valoresPorCodigo = {};
+      (resultado.data || []).forEach(value => {
+        valoresPorCodigo[value.codigo] = parseFloat(value.valor) || 0;
+      });
+      $("#total-selecionados-valor").text(formatarValor(0));
+
       callback({
         draw: data.draw,
         recordsTotal: resultado.total,
@@ -550,7 +568,12 @@ function get_params_list() {
     },
     initComplete: function(settings, json) {
       currentDataTable = this.api();
-      
+
+      // Recalcula o total dos registros selecionados a cada (des)marcação do checkbox
+      $('#datatable').off('change.totalSelecionados').on('change.totalSelecionados', 'input.dt-checkboxes', function() {
+        atualizarTotalSelecionados();
+      });
+
       // Verificar se é mobile inicialmente
       const isMobile = detectMobile();
       
@@ -716,6 +739,11 @@ function get_html_list() {
     '<th id="total-pagina-valor" class="text-right"></th>' +
     "<th></th><th></th><th></th><th></th><th></th>" +
     "</tr>" +
+    "<tr>" +
+    '<th colspan="6" class="text-right">Total selecionados:</th>' +
+    '<th id="total-selecionados-valor" class="text-right">R$ 0,00</th>' +
+    "<th></th><th></th><th></th><th></th><th></th>" +
+    "</tr>" +
     "</tfoot>" +
     "</table>"
   );
@@ -783,4 +811,4 @@ function datatable(is_modal = false) {
   return $("#datatable").DataTable(params);
 }
 
-export { datatable_html, datatable, recarregarCards };
+export { datatable_html, datatable, recarregarCards, formatarData, formatarValor, determinarSituacao, montarAcoes };
