@@ -587,9 +587,15 @@ $(document).ready(function () {
       applyFilters();
     });
 
+    $("#btn-filtrar").on("click", applyFilters);
     $("#filter-date, #filter-projeto, #filter-pedido, #filter-op").on(
-      "input change",
-      applyFilters
+      "keydown",
+      function (e) {
+        if (e.key === "Enter" || e.keyCode === 13) {
+          e.preventDefault();
+          applyFilters();
+        }
+      }
     );
     $("#btn-clear-filters").on("click", clearFilters);
 

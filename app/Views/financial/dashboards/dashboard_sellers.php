@@ -206,15 +206,23 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
                             </div>
                         </div>
                         <div class="col-auto align-self-end">
-                            <div class="form-group mb-0">
-                                <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
-                                <button class="btn btn-primary" id="btn-limpar" style="height: calc(2.25rem + 2px);">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
-                                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
-                                    </svg>
-                                    Limpar Filtros
-                                </button>
+                            <div class="form-group mb-0 d-flex" style="gap: 5px;">
+                                <div>
+                                    <label for="btn-filtrar" class="d-none d-md-block">&nbsp;</label>
+                                    <button class="btn btn-primary" id="btn-filtrar" style="height: calc(2.25rem + 2px);">
+                                        <i class="fas fa-filter mr-1"></i> Filtrar
+                                    </button>
+                                </div>
+                                <div>
+                                    <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
+                                    <button class="btn btn-secondary" id="btn-limpar" style="height: calc(2.25rem + 2px);">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
+                                        </svg>
+                                        Limpar Filtros
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

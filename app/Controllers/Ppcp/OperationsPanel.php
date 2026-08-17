@@ -20,6 +20,10 @@ class OperationsPanel extends BaseController
             'pagetitle' => 'Painel de Operações',
             'controller' => '\App\Controllers\Ppcp\OperationsPanel',
             'method' => 'index',
+            'styles' => [
+                base_url('plugins/select2/css/select2.min.css'),
+                base_url('plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css')
+            ],
             'scripts' => [
                 base_url('plugins/moment/moment.min.js'),
                 base_url('plugins/select2/js/select2.full.min.js')

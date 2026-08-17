@@ -14,6 +14,8 @@ class Dashboard extends BaseController
     public function __construct() {
         $this->styles = [
             '/plugins/daterangepicker/daterangepicker.css',
+            '/plugins/select2/css/select2.min.css',
+            '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
         ];
         $this->scripts = [
         '/plugins/jquery/jquery.min.js',

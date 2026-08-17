@@ -14,9 +14,12 @@ class Dashboard_cashier extends BaseController
     public function __construct() {
         $this->styles = [
             '/plugins/daterangepicker/daterangepicker.css',
+            '/plugins/select2/css/select2.min.css',
+            '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
             '/plugins/toastr/toastr.min.css'
         ];
         $this->scripts = [
+            '/plugins/select2/js/select2.full.min.js',
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',

@@ -167,6 +167,18 @@ function carregarFiliaisBanco() {
       });
       
       filialSelect.value = valorAnterior;
+
+      if ($.fn.select2) {
+        if ($(filialSelect).data('select2')) {
+          $(filialSelect).select2('destroy');
+        }
+        $(filialSelect).select2({
+          theme: 'bootstrap4',
+          width: '100%'
+        }).off('change.onFilialChange').on('change.onFilialChange', function() {
+          onFilialChange($(this).val());
+        });
+      }
     }
     
     // Busca os projetos ativos filtrando pelo valor inicial do select

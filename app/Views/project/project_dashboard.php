@@ -39,7 +39,7 @@
                     <div class="col-md-2 col-sm-6 mb-3 mb-md-0">
                         <div class="form-group mb-0">
                             <label class="font-weight-bold text-muted small" for="filialSelect">FILIAL</label>
-                            <select class="form-control" id="filialSelect" onchange="onFilialChange(this.value)">
+                            <select class="form-control select2" id="filialSelect" onchange="onFilialChange(this.value)">
                                 <option value="">Todas as filiais</option>
                             </select>
                         </div>

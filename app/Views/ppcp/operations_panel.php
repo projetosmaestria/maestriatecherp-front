@@ -127,6 +127,20 @@
     box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
   }
 
+  .btn-apply-filters {
+    background: #007bff;
+    border: 1px solid #007bff;
+    color: #ffffff;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-apply-filters:hover { background: #0069d9; border-color: #0062cc; color: #ffffff; }
+
   .btn-clear-filters {
     background: #ffffff;
     border: 1px solid #ced4da;
@@ -137,6 +151,7 @@
     cursor: pointer;
     font-weight: 600;
     transition: all 0.2s;
+    white-space: nowrap;
   }
   .btn-clear-filters:hover { background: #e9ecef; color: #343a40; }
 
@@ -709,7 +724,10 @@
                 <span>Ordem de Produção</span>
                 <input type="text" id="filter-op" placeholder="OP...">
             </div>
-            <button class="btn-clear-filters" id="btn-clear-filters"><i class="fas fa-times mr-1"></i> Limpar filtros</button>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <button class="btn-apply-filters" id="btn-filtrar"><i class="fas fa-filter mr-1"></i> Filtrar</button>
+                <button class="btn-clear-filters" id="btn-clear-filters"><i class="fas fa-times mr-1"></i> Limpar filtros</button>
+            </div>
         </div>
     </div>
 

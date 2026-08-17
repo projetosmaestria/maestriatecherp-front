@@ -16,7 +16,21 @@ async function api_post(endpoint, body, is_blob = false) {
             let json = await response.json();
             return json;
         } else {
-            return `HTTP error: ${response.status}`;
+            // Tenta extrair a mensagem de erro do corpo da resposta da API
+            let errorMessage = `HTTP error: ${response.status}`;
+            try {
+                const errorBody = await response.json();
+                if (errorBody && errorBody.message) {
+                    errorMessage = errorBody.message;
+                } else if (errorBody && errorBody.error) {
+                    errorMessage = errorBody.error;
+                }
+            } catch (e) {
+                // Mantém a mensagem padrão se não conseguir parsear o JSON
+            }
+            const err = new Error(errorMessage);
+            err.status = response.status;
+            throw err;
         }
     } catch (err) {
         console.log(err)

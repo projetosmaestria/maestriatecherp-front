@@ -17,48 +17,46 @@ function hideLoading() {
 }
 
 function GetEmpresa() {
-  api_get("/empresa/", { situacao: "A" }).then((response) => {
+  return api_get("/empresa/", { situacao: "A" }).then((response) => {
     const filialSelect = document.getElementById("filial");
 
-    if (filialSelect) {
+    if (filialSelect && response && Array.isArray(response.data)) {
       filialSelect._defaultHTML = '<option value="">Todas as filiais</option>';
       filialSelect.innerHTML = filialSelect._defaultHTML;
 
-      const empresasOrdenadas = response.data.sort(
-        (a, b) => a.codigo - b.codigo
+      const empresasOrdenadas = [...response.data].sort(
+        (a, b) => (a.codigo || 0) - (b.codigo || 0)
       );
 
       empresasOrdenadas.forEach((empresa) => {
-        const option = document.createElement("option");
-        option.value = empresa.codigo;
-        option.textContent = empresa.nome_reduz || empresa.razao_social;
-        filialSelect.appendChild(option);
+        const option = new Option(empresa.nome_reduz || empresa.nome_fantasia || empresa.razao_social, empresa.codigo, false, false);
+        $(filialSelect).append(option);
       });
+      $(filialSelect).trigger('change.select2');
     }
-  });
+  }).catch(err => console.error("Erro ao buscar empresas:", err));
 }
 
 function GetProjeto() {
-  api_get("/projeto/", { ativo: "S" }).then((response) => {
+  return api_get("/projeto/", { ativo: "S" }).then((response) => {
     const projetoSelect = document.getElementById("projeto");
 
-    if (projetoSelect) {
+    if (projetoSelect && response && Array.isArray(response.data)) {
       projetoSelect._defaultHTML =
         '<option value="">Todos os Projetos</option>';
       projetoSelect.innerHTML = projetoSelect._defaultHTML;
 
-      const projetoOrdenados = response.data.sort(
-        (a, b) => a.id_projeto - b.id_projeto
+      const projetoOrdenados = [...response.data].sort(
+        (a, b) => (a.id_projeto || 0) - (b.id_projeto || 0)
       );
 
       projetoOrdenados.forEach((projeto) => {
-        const option = document.createElement("option");
-        option.value = projeto.id_projeto;
-        option.textContent = projeto.descricao;
-        projetoSelect.appendChild(option);
+        const option = new Option(projeto.descricao, projeto.id_projeto, false, false);
+        $(projetoSelect).append(option);
       });
+      $(projetoSelect).trigger('change.select2');
     }
-  });
+  }).catch(err => console.error("Erro ao buscar projetos:", err));
 }
 
 function formatarValor(valor) {
@@ -1770,9 +1768,6 @@ function updateDatesFromMonthYear() {
     if (currentDataDe !== firstDay || currentDataAte !== lastDayFormatted) {
       $("#data-de").val(firstDay);
       $("#data-ate").val(lastDayFormatted);
-
-      // Dispara o evento de change para atualizar os dados
-      $("#data-de, #data-ate").trigger("change");
     }
   }
 }
@@ -1825,106 +1820,48 @@ function loadInitialData() {
   });
 }
 
-$(document).ready(function () {
-  const today = new Date();
-  const firstDay = formatDate(
-    new Date(today.getFullYear(), today.getMonth(), 1)
-  );
-  const lastDay = formatDate(
-    new Date(today.getFullYear(), today.getMonth() + 1, 0)
-  );
-
-  $("#data-de").val(firstDay);
-  $("#data-ate").val(lastDay);
-
-  updateDatesFromMonthYear();
-
-  loadInitialData();
-
-  GetEmpresa();
-  GetProjeto();
-});
-
-$("#incluir-transferencias-receber").change(function() {
-    const filial = $("#filial").val();
-    const dataDe = $("#data-de").val();
-    const dataAte = $("#data-ate").val();
-    const projeto = $("#projeto").val();
-    loadContasReceber(filial, dataDe, dataAte, projeto);
-});
-
-$("#incluir-transferencias-pagar").change(function() {
-    const filial = $("#filial").val();
-    const dataDe = $("#data-de").val();
-    const dataAte = $("#data-ate").val();
-    const projeto = $("#projeto").val();
-    loadContasPagar(filial, dataDe, dataAte, projeto);
-});
-
-$("#todas-contas").change(function() {
-  const filial = $("#filial").val();
-  const dataDe = $("#data-de").val();
-  const dataAte = $("#data-ate").val();
-  
-  loadContasConciliadas(filial, dataDe, dataAte);
-  loadCardsData();
-  loadIncomeExpenseChart(filial, dataDe, dataAte);
-});
-
-// Adiciona listener para o checkbox de filtro por data inicial
-$("#filtrarPorDataInicial").change(function() {
-  const filial = $("#filial").val();
-  const dataDe = $("#data-de").val();
-  const dataAte = $("#data-ate").val();
-  const projeto = $("#projeto").val();
-  
-  // Recarrega apenas as tabelas que são afetadas pelo checkbox
-  loadContasPagar(filial, dataDe, dataAte, projeto);
-  loadChequePagar(filial, dataDe, dataAte, projeto);
-});
-
-$("#filial, #data-de, #data-ate, #projeto").change(function () {
+// Executa a busca e atualização dos dados do dashboard mobile com base nos filtros
+function aplicarFiltros() {
   showLoading();
   const filial = $("#filial").val();
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
   const projeto = $("#projeto").val();
   const filtrarPorData = $("#filtrarPorDataInicial").is(":checked");
-  
+
   loadCardsData(filial, dataDe, dataAte);
   loadContasConciliadas(filial, dataDe, dataAte);
   loadContasReceber(filial, dataDe, dataAte, projeto);
-  
+
   // Só passa dataDe se o checkbox estiver marcado
   loadContasPagar(
-    filial, 
-    filtrarPorData ? dataDe : "", 
-    dataAte, 
+    filial,
+    filtrarPorData ? dataDe : "",
+    dataAte,
     projeto
   );
-  
+
   if ($("#chequesPagarTab").hasClass("active")) {
     loadChequePagar(
-      filial, 
-      filtrarPorData ? dataDe : "", 
-      dataAte, 
+      filial,
+      filtrarPorData ? dataDe : "",
+      dataAte,
       projeto
     );
   } else {
     loadChequeReceber(filial, dataDe, dataAte, projeto);
   }
-  
+
   loadCartaoReceber(filial, dataDe, dataAte, projeto);
   loadCashFlowChart(filial, dataDe, dataAte);
   loadIncomeExpenseChart(filial, dataDe, dataAte);
   loadExpensePieChart(filial, dataDe, dataAte, projeto);
 
-  // Tempo para garantir que as requisições comecem
   setTimeout(hideLoading, 800);
-});
+}
 
 document.addEventListener('DOMContentLoaded', function() {
-   var tabElms = [].slice.call(document.querySelectorAll('a[data-bs-toggle="tab"]'));
+  var tabElms = [].slice.call(document.querySelectorAll('a[data-bs-toggle="tab"]'));
   tabElms.forEach(function(tabElm) {
     tabElm.addEventListener('shown.bs.tab', function(e) {
       const target = e.target.getAttribute('href');
@@ -1983,27 +1920,45 @@ $("#data-de, #data-ate").change(function () {
   }
 });
 
+// Botão Filtrar
+$("#btn-filtrar").click(function () {
+  aplicarFiltros();
+});
+
+// Permite filtrar ao pressionar Enter em qualquer campo de filtro
+$("#filial, #projeto, #data-de, #data-ate, #mes, #ano, #todas-contas, #filtrarPorDataInicial").on("keydown", function (e) {
+  if (e.key === "Enter" || e.keyCode === 13) {
+    e.preventDefault();
+    aplicarFiltros();
+  }
+});
+
 // Botão limpar filtros
 $("#btn-limpar").click(function () {
   const today = new Date();
   const firstDay = formatDate(
     new Date(today.getFullYear(), today.getMonth(), 1)
   );
-  const lastDay = formatDate(new Date(today.getMonth() + 1, 0));
+  const lastDay = formatDate(new Date(today.getFullYear(), today.getMonth() + 1, 0));
 
   $("#data-de").val(firstDay);
   $("#data-ate").val(lastDay);
   $("#mes").val(("0" + (today.getMonth() + 1)).slice(-2));
   $("#ano").val(today.getFullYear());
-  $("#projeto").val("");
-  $("#filial").val("");
+  $("#projeto").val("").trigger('change.select2');
+  $("#filial").val("").trigger('change.select2');
   $("#filtrarPorDataInicial").prop("checked", false);
-  $("#todas-contas").prop("checked", false); // Desmarca o checkbox de todas as contas
+  $("#todas-contas").prop("checked", false);
 
-  $("#data-de, #data-ate").trigger("change");
+  aplicarFiltros();
 });
 
 $(document).ready(function () {
+  $('.select2').select2({
+    theme: 'bootstrap4',
+    width: '100%'
+  });
+
   const today = new Date();
   const firstDay = formatDate(
     new Date(today.getFullYear(), today.getMonth(), 1)
@@ -2015,14 +1970,16 @@ $(document).ready(function () {
   $("#data-de").val(firstDay);
   $("#data-ate").val(lastDay);
 
+  updateDatesFromMonthYear();
+
+  loadInitialData();
+
   // Carregamento inicial com loading
   showLoading();
   Promise.all([
     GetEmpresa(),
     GetProjeto()
   ]).finally(() => {
-    // Após carregar os selects, os dados são carregados via gatilhos ou chamadas diretas
-    // Como os dados são carregados em múltiplas funções, vamos garantir um tempo mínimo ou ocultar após o início
-    setTimeout(hideLoading, 1000); 
+    setTimeout(hideLoading, 1000);
   });
 });

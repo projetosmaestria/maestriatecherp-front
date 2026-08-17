@@ -1008,16 +1008,23 @@ function initDashboard() {
     GetDepartamento();
     GetVendedor();
     
-    // Listener para o filtro de departamento para atualizar a lista de vendedores
+    // Listener para o filtro de departamento para atualizar a lista de vendedores (sem recarga automática)
     $("#departamento").on("change", function () {
         const departamentoId = $(this).val();
         GetVendedor(departamentoId);
+    });
+
+    // Botão Filtrar
+    $("#btn-filtrar").on("click", function () {
         carregarDashboard();
     });
 
-    // Listeners para os demais filtros
-    $("#filial, #vendedor, #mes, #ano").on("change", function () {
-        carregarDashboard();
+    // Permite filtrar ao pressionar Enter nos filtros
+    $("#filial, #departamento, #vendedor, #mes, #ano").on("keydown", function (e) {
+        if (e.key === "Enter" || e.keyCode === 13) {
+            e.preventDefault();
+            carregarDashboard();
+        }
     });
 
     // Listeners para alteração da quantidade por página e cliques da paginação da Curva ABC

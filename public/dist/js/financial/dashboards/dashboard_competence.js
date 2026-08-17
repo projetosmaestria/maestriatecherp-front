@@ -9,23 +9,21 @@ function GetEmpresa() {
       .then((response) => {
         const filialSelect = document.getElementById("filial");
 
-        if (filialSelect) {
+        if (filialSelect && response && Array.isArray(response.data)) {
           filialSelect._defaultHTML =
             '<option value="">Todas as filiais</option>';
           filialSelect.innerHTML = filialSelect._defaultHTML;
 
-          const empresasOrdenadas = response.data.sort(
-            (a, b) => a.codigo - b.codigo
+          const empresasOrdenadas = [...response.data].sort(
+            (a, b) => (a.codigo || 0) - (b.codigo || 0)
           );
 
           empresasOrdenadas.forEach((empresa) => {
-            const option = document.createElement("option");
-            option.value = empresa.codigo;
-            option.textContent = empresa.nome_fantasia || empresa.razao_social;
-            filialSelect.appendChild(option);
+            const option = new Option(empresa.nome_fantasia || empresa.razao_social, empresa.codigo, false, false);
+            $(filialSelect).append(option);
           });
 
-          filialSelect.value = "";
+          $(filialSelect).trigger('change.select2');
         }
         resolve();
       })
@@ -42,21 +40,21 @@ function GetProjeto() {
       .then((response) => {
         const projetoSelect = document.getElementById("projeto");
 
-        if (projetoSelect) {
+        if (projetoSelect && response && Array.isArray(response.data)) {
           projetoSelect._defaultHTML =
             '<option value="">Todos os Projetos</option>';
           projetoSelect.innerHTML = projetoSelect._defaultHTML;
 
-          const projetoOrdenados = response.data.sort(
-            (a, b) => a.id_projeto - b.id_projeto
+          const projetoOrdenados = [...response.data].sort(
+            (a, b) => (a.id_projeto || 0) - (b.id_projeto || 0)
           );
 
           projetoOrdenados.forEach((projeto) => {
-            const option = document.createElement("option");
-            option.value = projeto.id_projeto;
-            option.textContent = projeto.descricao;
-            projetoSelect.appendChild(option);
+            const option = new Option(projeto.descricao, projeto.id_projeto, false, false);
+            $(projetoSelect).append(option);
           });
+
+          $(projetoSelect).trigger('change.select2');
         }
         resolve();
       })
@@ -400,37 +398,40 @@ function ConfigurarEventListeners() {
   const mesSelect = document.getElementById("mes");
   const anoSelect = document.getElementById("ano");
   const todosPlanosCheckbox = document.getElementById("todos_planos");
-  const competenciaPagamentoCheckbox = document.getElementById("competencia_pagamento"); // NOVO
+  const competenciaPagamentoCheckbox = document.getElementById("competencia_pagamento");
+  const btnFiltrar = document.getElementById("btn-filtrar");
   const btnLimpar = document.getElementById("btn-limpar");
   const btnExpandirRecolher = document.getElementById("btnExpandirRecolher");
 
-  let timeoutId;
-  function debouncedCarregarDados() {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(CarregarDadosDashboard, 300);
+  if (btnFiltrar) {
+    btnFiltrar.addEventListener("click", CarregarDadosDashboard);
   }
 
-  if (filialSelect)
-    filialSelect.addEventListener("change", debouncedCarregarDados);
-  if (projetoSelect)
-    projetoSelect.addEventListener("change", debouncedCarregarDados);
-  if (mesSelect) mesSelect.addEventListener("change", debouncedCarregarDados);
-  if (anoSelect) anoSelect.addEventListener("change", debouncedCarregarDados);
-  if (todosPlanosCheckbox) todosPlanosCheckbox.addEventListener("change", debouncedCarregarDados);
-  if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.addEventListener("change", debouncedCarregarDados); // NOVO
-  
+  // Permite filtrar ao pressionar Enter nos filtros
+  const filterElements = [filialSelect, projetoSelect, mesSelect, anoSelect, todosPlanosCheckbox, competenciaPagamentoCheckbox];
+  filterElements.forEach((el) => {
+    if (el) {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.keyCode === 13) {
+          e.preventDefault();
+          CarregarDadosDashboard();
+        }
+      });
+    }
+  });
+
   if (btnExpandirRecolher) {
     btnExpandirRecolher.addEventListener("click", toggleTodasContas);
   }
 
   if (btnLimpar) {
     btnLimpar.addEventListener("click", () => {
-      if (filialSelect) filialSelect.value = "";
-      if (projetoSelect) projetoSelect.value = "";
+      if (filialSelect) $(filialSelect).val("").trigger('change.select2');
+      if (projetoSelect) $(projetoSelect).val("").trigger('change.select2');
       if (mesSelect) mesSelect.value = new Date().getMonth() + 1;
       if (anoSelect) anoSelect.value = new Date().getFullYear();
       if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
-      if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.checked = false; // NOVO
+      if (competenciaPagamentoCheckbox) competenciaPagamentoCheckbox.checked = false;
 
       CarregarDadosDashboard();
     });
@@ -440,16 +441,17 @@ function ConfigurarEventListeners() {
 window.toggleContas = toggleContas;
 
 $(document).ready(function () {
-  //console.log('Documento pronto, inicializando dashboard...');
+  $('.select2').select2({
+    theme: 'bootstrap4',
+    width: '100%'
+  });
 
   Promise.all([GetEmpresa(), GetProjeto()])
     .then(() => {
-      //console.log('Selects carregados, configurando eventos...');
       ConfigurarEventListeners();
       CarregarDadosDashboard();
     })
     .catch((error) => {
-      //console.error('Erro ao inicializar dashboard:', error);
       hideLoading();
     });
 });
