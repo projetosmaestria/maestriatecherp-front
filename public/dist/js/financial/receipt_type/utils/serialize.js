@@ -10,6 +10,9 @@ function serializeForm(form) {
       data[name] = el.val();
     }
   });
+  if (data["filial_id"]) {
+    data["filial"] = data["filial_id"];
+  }
   return data;
 }
 
