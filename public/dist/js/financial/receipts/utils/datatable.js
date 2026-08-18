@@ -8,6 +8,8 @@ let pageSize = 10;
 let totalRecords = 0;
 let totalPages = 0;
 let currentData = [];
+let totalValorPaginaAtual = 0;
+let valoresPorCodigo = {};
 
 // Função para detectar se é mobile
 function detectMobile() {
@@ -80,6 +82,21 @@ function determinarSituacao(vencimento, dataPagamento) {
     }
 }
 
+// Função auxiliar para montar as ações disponíveis conforme a situação do título
+function montarAcoes(codigo, dataPagamento) {
+    const pago = dataPagamento && dataPagamento !== '0000-00-00' && dataPagamento !== '' &&
+        dataPagamento !== null && dataPagamento !== '1899-12-30';
+
+    const itens = [];
+    if (!pago) {
+        itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/baixar/${codigo}">Baixar</a>`);
+    } else {
+        itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/estornar/${codigo}">Estornar</a>`);
+    }
+    itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/boleto/${codigo}">Boleto</a>`);
+    return itens;
+}
+
 // Função para criar cards
 function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros) {
     const container = document.getElementById('receipts-cards');
@@ -87,7 +104,14 @@ function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros)
     
     // Limpar container principal
     container.innerHTML = '';
-    
+
+    // Total da página atual
+    const totalValorPagina = (data || []).reduce((soma, item) => soma + (parseFloat(item.valor) || 0), 0);
+    const totalDiv = document.createElement('div');
+    totalDiv.className = 'text-right font-weight-bold py-2';
+    totalDiv.textContent = `Total desta página: ${formatarValor(totalValorPagina)}`;
+    container.appendChild(totalDiv);
+
     // Criar div principal para os cards
     const cardsContainer = document.createElement('div');
     cardsContainer.id = 'cards-content';
@@ -150,8 +174,7 @@ function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros)
                     </div>
                     <div class="receipt-card-actions">
                         <a href="${base_url}/financial/receipts/edit/${item.codigo}" class="btn btn-sm btn-default">Editar</a>
-                        <a href="${base_url}/financial/receipt/baixar/${item.codigo}" class="btn btn-sm btn-default">Baixar</a>
-                        <a href="${base_url}/financial/receipt/boleto/${item.codigo}" class="btn btn-sm btn-default">Boleto</a>
+                        ${montarAcoes(item.codigo, item.data_pagamento).map(a => a.replace('dropdown-item', 'btn btn-sm btn-default')).join('')}
                     </div>
                 </div>
             `;
@@ -213,20 +236,22 @@ function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros)
 async function carregarDados(params_get, isForCards = false) {
     try {
         const response = await api_get("/contas_receber/", params_get);
-        
+        const totalValorPagina = (response.data || []).reduce((soma, value) => soma + (parseFloat(value.valor) || 0), 0);
+
         if (isForCards) {
             return {
                 data: response.data,
-                total: response.total
+                total: response.total,
+                totalValorPagina
             };
         }
-        
+
         return {
             objs: response.data.map(value => {
                 const situacao = determinarSituacao(value.vencimento, value.data_pagamento);
                 const clienteTexto = value.cliente ? `${value.cliente.codigo || ''} ${value.cliente.nome ? '/ ' + value.cliente.nome : ''}`.trim() : '-';
                 const filialTexto = value.filial ? `${value.filial.codigo || ''} ${value.filial.nome_reduz ? '/ ' + value.filial.nome_reduz : ''}`.trim() : '-';
-                
+
                 return [
                     value.codigo,
                     value.codigo,
@@ -245,18 +270,18 @@ async function carregarDados(params_get, isForCards = false) {
                             <span class="sr-only">Toggle Dropdown</span>
                         </button>
                         <div class="dropdown-menu">
-                            <a class="dropdown-item" href="${base_url}/financial/receipt/baixar/${value.codigo}">Baixar</a>
-                            <a class="dropdown-item" href="${base_url}/financial/receipt/estornar/${value.codigo}">Estornar</a>
-                            <a class="dropdown-item" href="${base_url}/financial/receipt/boleto/${value.codigo}">Boleto</a>
+                            ${montarAcoes(value.codigo, value.data_pagamento).join('')}
                         </div>
                     </div>`
                 ];
             }),
-            total: response.total
+            data: response.data,
+            total: response.total,
+            totalValorPagina
         };
     } catch (error) {
         console.error('Erro ao carregar dados:', error);
-        return isForCards ? { data: [], total: 0 } : { objs: [], total: 0 };
+        return isForCards ? { data: [], total: 0, totalValorPagina: 0 } : { objs: [], data: [], total: 0, totalValorPagina: 0 };
     }
 }
 
@@ -275,6 +300,55 @@ function obterParametrosFiltro() {
         filtrar_vencimento_inicial: !!data_inicial,
         filtrar_vencimento_final: !!data_final
     };
+}
+
+// Atualiza o badge com a quantidade de filtros ativos além do padrão (situação = pendentes)
+function atualizarBadgeFiltrosAtivos() {
+    const situacao = $("#situacao").val();
+    const dataInicial = $("#data_inicial").val();
+    const dataFinal = $("#data_final").val();
+    const texto = $("input[name=qtxt]").val();
+
+    let ativos = 0;
+    if (situacao && situacao !== 'pendentes') ativos++;
+    if (dataInicial) ativos++;
+    if (dataFinal) ativos++;
+    if (texto) ativos++;
+
+    const $badge = $("#badgeFiltrosAtivos");
+    if (ativos > 0) {
+        $badge.text(ativos).show();
+    } else {
+        $badge.hide();
+    }
+}
+
+// Marca como ativa a pill de situação correspondente ao valor selecionado no filtro
+function sincronizarPillsSituacao() {
+    const situacao = $("#situacao").val() || 'pendentes';
+    $('.filtro-situacao').removeClass('active');
+    $('.filtro-situacao[data-situacao="' + situacao + '"]').addClass('active');
+}
+
+// Recalcula e exibe o total dos registros marcados (checkbox) na página atual
+function atualizarTotalSelecionados() {
+    let totalSelecionado = 0;
+    $('#datatable tbody input.dt-checkboxes:checked').each(function() {
+        const codigo = $(this).closest('tr').find('td:nth-child(2)').text().trim();
+        totalSelecionado += valoresPorCodigo[codigo] || 0;
+    });
+    $("#total-selecionados-valor").text(formatarValor(totalSelecionado));
+}
+
+// Move os botões de exportação gerados pelo DataTables Buttons para o dropdown "Outras Opções"
+function moverBotoesExportacaoParaDropdown() {
+    if (!currentDataTable || !currentDataTable.buttons) return;
+    const $container = $('#exportButtonsContainer');
+    $container.empty();
+    currentDataTable.buttons().nodes().each(function() {
+        $(this).addClass('dropdown-item');
+        $container.append(this);
+    });
 }
 
 // Função para recarregar cards
@@ -418,7 +492,28 @@ function get_params_list() {
       [10, 25, 50, -1],
       [10, 25, 50, "Todos"],
     ],
-    aaSorting: [[1, "desc"]],
+    sDom: "Brtipl",
+    buttons: [
+      {
+        extend: "excelHtml5",
+        exportOptions: {
+          columns: [":visible:not(:eq(0), :eq(-1))"],
+        },
+      },
+      {
+        extend: "csvHtml5",
+        exportOptions: {
+          columns: [":visible:not(:eq(0), :eq(-1))"],
+        },
+      },
+      {
+        extend: "pdfHtml5",
+        exportOptions: {
+          columns: [":visible:not(:eq(0), :eq(-1))"],
+        },
+      },
+    ],
+    aaSorting: [[7, "asc"]],
     ajax: async (data, callback) => {
       var column_to_order = "";
       if (data.order[0].column == 0) column_to_order = "codigo";
@@ -455,7 +550,15 @@ function get_params_list() {
       };
 
       const resultado = await carregarDados(params_get, false);
-      
+      totalValorPaginaAtual = resultado.totalValorPagina;
+      $("#total-pagina-valor").text(formatarValor(totalValorPaginaAtual));
+
+      valoresPorCodigo = {};
+      (resultado.data || []).forEach(value => {
+        valoresPorCodigo[value.codigo] = parseFloat(value.valor) || 0;
+      });
+      $("#total-selecionados-valor").text(formatarValor(0));
+
       callback({
         draw: data.draw,
         recordsTotal: resultado.total,
@@ -465,7 +568,12 @@ function get_params_list() {
     },
     initComplete: function(settings, json) {
       currentDataTable = this.api();
-      
+
+      // Recalcula o total dos registros selecionados a cada (des)marcação do checkbox
+      $('#datatable').off('change.totalSelecionados').on('change.totalSelecionados', 'input.dt-checkboxes', function() {
+        atualizarTotalSelecionados();
+      });
+
       // Verificar se é mobile inicialmente
       const isMobile = detectMobile();
       
@@ -485,66 +593,54 @@ function get_params_list() {
         currentPage = 1;
         recarregarCards();
       } else {
-        // Adicionar configurações para desktop
-        baseParams.sDom = "Brtipl";
-        baseParams.buttons = [
-          {
-            extend: "excelHtml5",
-            exportOptions: {
-              columns: [":visible:not(:eq(0), :eq(-1))"],
-            },
-          },
-          {
-            extend: "csvHtml5",
-            exportOptions: {
-              columns: [":visible:not(:eq(0), :eq(-1))"],
-            },
-          },
-          {
-            extend: "pdfHtml5",
-            exportOptions: {
-              columns: [":visible:not(:eq(0), :eq(-1))"],
-            },
-          },
-        ];
-        
         // Mostrar elementos de paginação do DataTables
         $('.dataTables_length').show();
         $('.dataTables_info').show();
         $('.dataTables_paginate').show();
-        
+
+        moverBotoesExportacaoParaDropdown();
+
         isMobileMode = false;
       }
       
-      // Adicionar evento ao botão Buscar
-      $('#btnBuscar').on('click', function() {
+      // Recarrega a listagem (tabela ou cards) e atualiza indicadores de filtro
+      function recarregarListagem() {
         currentPage = 1; // Resetar para primeira página
-        
+
         if (detectMobile()) {
-          // Recarregar cards para mobile
           recarregarCards();
         } else {
-          // Recarregar tabela para desktop
           currentDataTable.ajax.reload();
         }
+
+        atualizarBadgeFiltrosAtivos();
+        sincronizarPillsSituacao();
+      }
+
+      // Adicionar evento ao botão Buscar
+      $('#btnBuscar').on('click', function() {
+        recarregarListagem();
       });
-      
+
       // Adicionar evento ao botão Limpar
       $('#btnLimparBusca').on('click', function() {
-        currentPage = 1; // Resetar para primeira página
-        
         $("input[name=qtxt]").val('');
         $("#data_inicial").val('');
         $("#data_final").val('');
         $("#situacao").val('pendentes');
-        
-        if (detectMobile()) {
-          recarregarCards();
-        } else {
-          currentDataTable.ajax.reload();
-        }
+
+        recarregarListagem();
       });
-      
+
+      // Pills de filtro rápido por situação
+      $('.filtro-situacao').on('click', function() {
+        $("#situacao").val($(this).data('situacao'));
+        recarregarListagem();
+      });
+
+      atualizarBadgeFiltrosAtivos();
+      sincronizarPillsSituacao();
+
       // Detectar redimensionamento da tela
       let resizeTimer;
       $(window).on('resize', function() {
@@ -580,31 +676,9 @@ function get_params_list() {
             
             // Recarregar tabela com configurações completas
             currentDataTable.destroy();
-            
-            // Recriar DataTable com configurações completas
+
+            // Recriar DataTable com configurações completas (já inclui botões de exportação)
             const newParams = get_params_list();
-            newParams.sDom = "Brtipl";
-            newParams.buttons = [
-              {
-                extend: "excelHtml5",
-                exportOptions: {
-                  columns: [":visible:not(:eq(0), :eq(-1))"],
-                },
-              },
-              {
-                extend: "csvHtml5",
-                exportOptions: {
-                  columns: [":visible:not(:eq(0), :eq(-1))"],
-                },
-              },
-              {
-                extend: "pdfHtml5",
-                exportOptions: {
-                  columns: [":visible:not(:eq(0), :eq(-1))"],
-                },
-              },
-            ];
-            
             currentDataTable = $("#datatable").DataTable(newParams);
             currentDataTable.ajax.reload();
           }
@@ -659,6 +733,18 @@ function get_html_list() {
     "</tr>" +
     "</thead>" +
     "<tbody></tbody>" +
+    "<tfoot>" +
+    "<tr>" +
+    '<th colspan="6" class="text-right">Total desta página:</th>' +
+    '<th id="total-pagina-valor" class="text-right"></th>' +
+    "<th></th><th></th><th></th><th></th><th></th>" +
+    "</tr>" +
+    "<tr>" +
+    '<th colspan="6" class="text-right">Total selecionados:</th>' +
+    '<th id="total-selecionados-valor" class="text-right">R$ 0,00</th>' +
+    "<th></th><th></th><th></th><th></th><th></th>" +
+    "</tr>" +
+    "</tfoot>" +
     "</table>"
   );
 }
@@ -725,4 +811,4 @@ function datatable(is_modal = false) {
   return $("#datatable").DataTable(params);
 }
 
-export { datatable_html, datatable, recarregarCards };
+export { datatable_html, datatable, recarregarCards, formatarData, formatarValor, determinarSituacao, montarAcoes };

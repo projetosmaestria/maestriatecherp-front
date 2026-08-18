@@ -173,6 +173,134 @@
         flex: 1;
     }
 
+    .filtro-situacao.active {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: #fff;
+    }
+
+    #badgeFiltrosAtivos {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+    }
+
+    /* Botões de exportação do DataTables movidos para o dropdown "Outras Opções" */
+    .dataTables_wrapper .dt-buttons {
+        display: none !important;
+    }
+
+    /* Linha da tabela com o detalhe aberto */
+    .datatable-container table tbody tr.linha-selecionada {
+        background-color: #e3f2fd !important;
+    }
+
+    /* Indica que a linha é clicável (abre o detalhe) */
+    .datatable-container table tbody tr td:not(:first-child):not(:last-child) {
+        cursor: pointer;
+    }
+
+    /* Redução geral do tamanho de fonte da listagem e do painel de detalhe */
+    .datatable-container table {
+        font-size: 0.85rem;
+    }
+
+    .receipt-card-label,
+    .receipt-card-value {
+        font-size: 0.8rem;
+    }
+
+    #detalhe-conteudo {
+        font-size: 0.85rem;
+    }
+
+    .modal-detalhe .modal-title {
+        font-size: 1.1rem;
+    }
+
+    #detalhe-valor-destaque {
+        font-size: 1.3rem !important;
+    }
+
+    /* Painel de detalhe do recebimento: modal deslizando pela direita */
+    .modal-detalhe .modal-dialog {
+        position: fixed;
+        margin: 0;
+        top: 0;
+        right: 0;
+        height: 100%;
+        max-width: 460px;
+        width: 100%;
+    }
+
+    .modal-detalhe.fade .modal-dialog {
+        transition: transform 0.25s ease-out;
+        transform: translateX(100%);
+    }
+
+    .modal-detalhe.show .modal-dialog {
+        transform: translateX(0);
+    }
+
+    .modal-detalhe .modal-content {
+        height: 100%;
+        border-radius: 0;
+        border: 0;
+    }
+
+    .modal-detalhe .modal-body {
+        overflow-y: auto;
+        position: relative;
+    }
+
+    .detalhe-secao-titulo {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #6c757d;
+        font-weight: 700;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+    }
+
+    .detalhe-label {
+        font-size: 0.68rem;
+        color: #868e96;
+        margin-bottom: 2px;
+        display: block;
+    }
+
+    .detalhe-timeline {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .detalhe-timeline-item {
+        flex: 1 1 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 0.85rem;
+        min-width: 110px;
+    }
+
+    .detalhe-timeline-item i {
+        color: #adb5bd;
+        margin-top: 3px;
+    }
+
+    .detalhe-timeline-item.concluido i {
+        color: #28a745;
+    }
+
+    #detalhe-acoes .btn {
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+
     /* Responsividade */
     @media (max-width: 768px) {
         .datatable-container table {
@@ -192,6 +320,10 @@
             min-width: auto;
             margin-bottom: 3px;
         }
+
+        .modal-detalhe .modal-dialog {
+            max-width: 100%;
+        }
     }
 </style>
 
@@ -205,7 +337,7 @@
                         <div class="mb-7">
                             <div class="d-flex align-items-center justify-content-between flex-wrap">
                                 <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <a href="<?= base_url('financial/receipt_type/create') ?>" class="btn btn-default mr-2">
+                                    <a href="<?= base_url('financial/receipts/create') ?>" class="btn btn-default mr-2">
                                         <i class="fas fa-plus"></i> Novo
                                     </a>
                                     <div class="btn-group">
@@ -213,14 +345,20 @@
                                         <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
                                             <span class="sr-only">Toggle Dropdown</span>
                                         </button>
-                                        <div class="dropdown-menu" role="menu" style="">
+                                        <div class="dropdown-menu" id="menuOutrasOpcoes" role="menu" style="">
                                             <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
+                                            <div class="dropdown-divider"></div>
+                                            <div id="exportButtonsContainer"></div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex align-items-center buttons-grade">
-                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
+                                <div class="d-flex align-items-center flex-wrap buttons-grade">
+                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao active" data-situacao="pendentes" id="btnFiltroRapidoPendentes">Pendentes</button>
+                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao" data-situacao="recebidos" id="btnFiltroRapidoRecebidos">Recebidos</button>
+                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao" data-situacao="todos" id="btnFiltroRapidoTodos">Todos</button>
+                                    <button type="button" class="btn btn-default mr-2 mb-1 position-relative" data-toggle="modal" data-target="#modalFiltroList">
                                         <i class="fas fa-filter"></i> Filtro (F8)
+                                        <span id="badgeFiltrosAtivos" class="badge badge-primary" style="display:none;">0</span>
                                     </button>
                                 </div>
                             </div>
@@ -234,155 +372,6 @@
                 </div>
                 <!-- /.card -->
 
-                <div class="button-open"><i class="fa fa-chevron-up"></i></div>
-
-                <div class="box">
-                    <div class="button-close"><i class="fa fa-chevron-down"></i></div>
-
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="card card-primary card-outline card-outline-tabs">
-                                <div class="card-header p-0 border-bottom-0">
-                                    <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
-                                        <li class="nav-item">
-                                            <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#custom-tabs-four-home" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Dados</a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#custom-tabs-four-profile" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Dados Financeiros</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div class="card-body">
-                                    <div class="tab-content" id="custom-tabs-four-tabContent">
-                                        <!-- Dados -->
-                                        <div class="tab-pane fade show active" id="custom-tabs-four-home" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
-                                            <div class="overlay-wrapper">
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <label>Código: </label>
-                                                        <span id="box_codigo"></span>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <label>Empresa: </label>
-                                                        <span id="box_filial"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <label>Documento: </label>
-                                                        <span id="box_documento"></span>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <label>Número Bloqueto: </label>
-                                                        <span id="box_num_bloqueto"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <label>Cliente: </label>
-                                                        <span id="box_cliente"></span>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <label>Vendedor: </label>
-                                                        <span id="box_vendedor"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <label>Data de Vencimento: </label>
-                                                        <span id="box_vencimento"></span>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <label>Data de Lançamento: </label>
-                                                        <span id="box_lancamento"></span>
-                                                    </div>
-                                                    <div class="col-sm-4">
-                                                        <label>Data de Pagamento: </label>
-                                                        <span id="box_pagamento"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <label>Competência: </label>
-                                                        <span id="box_competencia"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <label>Valor: R$</label>
-                                                        <span id="box_valor"></span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- Dados Financeiros -->
-                                        <div class="tab-pane fade" id="custom-tabs-four-profile" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                            <div class="row">
-                                                <div class="col-sm-2">
-                                                    <label>Série: </label>
-                                                    <span id="box_serie"></span>
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <label>Tipo de Recebimento: </label>
-                                                    <span id="box_tipo_recebimento"></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-sm-4">
-                                                    <label>Acréscimo: </label>
-                                                    <span id="box_acrescimo"></span>
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <label>Juros: </label>
-                                                    <span id="box_juros"></span>
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <label>Desconto: </label>
-                                                    <span id="box_desconto"></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-sm-4">
-                                                    <label>Valor + Acréscimo: R$</label>
-                                                    <span id="box_valor_acrescimo"></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    <label>Plano Financeiro: </label>
-                                                    <span id="box_plano_financeiro"></span>
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <label>Centro de Custo: </label>
-                                                    <span id="box_centro_custo"></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    <label>Projeto: </label>
-                                                    <span id="box_projeto"></span>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <label>Atividade: </label>
-                                                    <span id="box_atividade"></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-sm-12">
-                                                    <label>Histórico: </label>
-                                                    <span id="box_historico"></span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- /.card -->
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
             </div>
             <!-- /.col -->
         </div>
@@ -391,6 +380,174 @@
     <!-- /.container-fluid -->
 </div>
 <!-- /.container -->
+
+<!-- Modal de detalhe do recebimento (painel lateral) -->
+<div class="modal fade modal-detalhe" id="modalDetalheRecebimento" tabindex="-1" role="dialog" aria-labelledby="modalDetalheRecebimentoLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column align-items-stretch border-bottom-0 pb-0">
+                <div class="d-flex justify-content-between align-items-start w-100">
+                    <div>
+                        <h5 class="modal-title mb-1" id="modalDetalheRecebimentoLabel">Recebimento <span id="detalhe-codigo"></span></h5>
+                        <span id="detalhe-situacao"></span>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="detalhe-valor-destaque mt-2">
+                    <small class="text-muted d-block">Valor</small>
+                    <span id="detalhe-valor-destaque" class="h3 mb-0 font-weight-bold"></span>
+                </div>
+                <div class="detalhe-acoes mt-2 mb-2" id="detalhe-acoes"></div>
+            </div>
+            <div class="modal-body overlay-wrapper p-0">
+                <div class="overlay" id="detalhe-loading" style="display:none;">
+                    <i class="fas fa-3x fa-sync fa-spin"></i>
+                </div>
+                <div id="detalhe-erro" class="alert alert-danger m-3" style="display:none;"></div>
+
+                <div id="detalhe-conteudo" class="p-3">
+                    <div class="detalhe-secao mb-4">
+                        <h6 class="detalhe-secao-titulo"><i class="fas fa-id-card mr-2"></i>Identificação</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Documento</label>
+                                <div id="box_documento"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Núm. Bloqueto</label>
+                                <div id="box_num_bloqueto"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Filial</label>
+                                <div id="box_filial"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Série</label>
+                                <div id="box_serie"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-secao mb-4">
+                        <h6 class="detalhe-secao-titulo"><i class="fas fa-users mr-2"></i>Partes</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Cliente</label>
+                                <div id="box_cliente"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Vendedor</label>
+                                <div id="box_vendedor"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-secao mb-4">
+                        <h6 class="detalhe-secao-titulo"><i class="fas fa-calendar-alt mr-2"></i>Datas</h6>
+                        <div class="detalhe-timeline">
+                            <div class="detalhe-timeline-item">
+                                <i class="fas fa-hourglass-half"></i>
+                                <div>
+                                    <label class="detalhe-label">Vencimento</label>
+                                    <div id="box_vencimento"></div>
+                                </div>
+                            </div>
+                            <div class="detalhe-timeline-item">
+                                <i class="fas fa-file-invoice"></i>
+                                <div>
+                                    <label class="detalhe-label">Lançamento</label>
+                                    <div id="box_lancamento"></div>
+                                </div>
+                            </div>
+                            <div class="detalhe-timeline-item" id="detalhe-linha-pagamento">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <label class="detalhe-label">Pagamento</label>
+                                    <div id="box_pagamento"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <label class="detalhe-label">Competência</label>
+                                <div id="box_competencia"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-secao mb-4">
+                        <h6 class="detalhe-secao-titulo"><i class="fas fa-dollar-sign mr-2"></i>Valores</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Valor</label>
+                                <div id="box_valor"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Acréscimo</label>
+                                <div id="box_acrescimo"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Juros</label>
+                                <div id="box_juros"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Desconto</label>
+                                <div id="box_desconto"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <label class="detalhe-label">Valor + Acréscimo</label>
+                                <div id="box_valor_acrescimo" class="font-weight-bold"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-secao mb-4">
+                        <h6 class="detalhe-secao-titulo"><i class="fas fa-tags mr-2"></i>Classificação Financeira</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Tipo de Recebimento</label>
+                                <div id="box_tipo_recebimento"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Plano Financeiro</label>
+                                <div id="box_plano_financeiro"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Centro de Custo</label>
+                                <div id="box_centro_custo"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="detalhe-label">Projeto</label>
+                                <div id="box_projeto"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="detalhe-label">Atividade</label>
+                                <div id="box_atividade"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detalhe-secao">
+                        <h6 class="detalhe-secao-titulo"><i class="fas fa-align-left mr-2"></i>Histórico</h6>
+                        <div id="box_historico"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Modal Filtro-->
 <div class="modal fade" id="modalFiltroList" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
@@ -413,7 +570,7 @@
                                     <div class="form-group validated col-sm-12 col-lg-12">
                                         <label class="col-form-label">Buscar</label>
                                         <div class="">
-                                            <input type="text" class="form-control" name="qtxt" value="">
+                                            <input type="text" class="form-control" name="qtxt" value="" placeholder="Cliente, documento ou nº do bloqueto">
                                         </div>
                                     </div>
                                 </div>

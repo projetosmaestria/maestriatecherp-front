@@ -35,12 +35,13 @@ class AutoPathFilter implements FilterInterface
         
         $subfolder = $detectedSubfolder; // Ex: /rjtubos ou vazio
         
-        // Define o protocolo forçado: em produção, forçaremos HTTPS para evitar mixed content
+        // Define o protocolo: usa o esquema real da requisição (respeita HTTPS local via TLS ou proxy),
+        // e só cai para HTTP quando for localhost/127.0.0.1 servido sem TLS.
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $protocol = 'https';
-        if ($host === 'localhost' || strpos($host, '127.0.0.1') !== false) {
-            $protocol = 'http';
-        }
+        $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+        $isLocal = $host === 'localhost' || strpos($host, '127.0.0.1') !== false;
+        $protocol = ($isHttps || !$isLocal) ? 'https' : 'http';
         
         $correctBaseUrl = $protocol . "://" . $host . $subfolder;
 
