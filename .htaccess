@@ -1,0 +1,35 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /homamplisign/
+
+    # 1. MÁGICA PARA O "PUBLIC": Se o link antigo ainda tiver "public/...", ele busca na raiz
+    RewriteRule ^public/(.*)$ $1 [L,NC]
+
+    # 2. PERMISSÃO AUTOMÁTICA: Em vez de listar pastas, esta regra permite 
+    # AUTOMATICAMENTE qualquer arquivo ou pasta que exista (imgs, icones, css, logos, etc.)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3. Remove a barra no final da URL (SEO)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # 4. Redireciona para o CodeIgniter apenas se o arquivo/pasta NÃO existir
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([\s\S]*)$ index.php?/$1 [L,NC,QSA]
+</IfModule>
+
+# Protege arquivos PHP de acesso direto, mas permite os essenciais
+<FilesMatch "\.(php|phtml)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# LIBERAÇÃO: Permite acesso direto aos scripts que ficam na raiz
+<FilesMatch "^(index\.php|filemanager\.php|Options\.php)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
