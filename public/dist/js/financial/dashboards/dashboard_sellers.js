@@ -425,7 +425,15 @@ function GetDepartamento() {
     api_get("/geral/departamento/").then((response) => {
         const departamentoSelect = document.getElementById("departamento");
         if (departamentoSelect && response && Array.isArray(response.data)) {
-            departamentoSelect._defaultHTML = '<option value="">Todos os departamentos</option>';
+            const user = window.currentUser || {};
+            const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
+            const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+
+            if (!canViewOther) {
+                departamentoSelect._defaultHTML = '';
+            } else {
+                departamentoSelect._defaultHTML = '<option value="">Todos os departamentos</option>';
+            }
             departamentoSelect.innerHTML = departamentoSelect._defaultHTML;
 
             const deptosOrdenados = [...response.data].sort((a, b) =>
@@ -437,6 +445,12 @@ function GetDepartamento() {
                 const option = new Option(depto.descricao, id, false, false);
                 $(departamentoSelect).append(option);
             });
+            
+            if (window._meuDeptoTravado) {
+                $(departamentoSelect).val(window._meuDeptoTravado);
+                $(departamentoSelect).prop("disabled", true);
+            }
+            
             $(departamentoSelect).trigger('change.select2');
         }
     }).catch(err => console.error("Erro ao buscar departamentos:", err));
@@ -462,14 +476,31 @@ function GetVendedor(departamentoId = "") {
         if (!canViewOther && currentUserId) {
             vendedorSelect.innerHTML = '';
             let vNome = "Meu Faturamento";
+            let meuDepto = null;
             if (response && Array.isArray(response.data)) {
                 const me = response.data.find(v => String(v.id || v.codigo) === currentUserId);
-                if (me) vNome = me.nome || me.razao_social || vNome;
+                if (me) {
+                    vNome = me.nome || me.razao_social || vNome;
+                    meuDepto = me.departamento_id || me.depart || me.centro_custo || me.setor;
+                }
             }
             const option = new Option(vNome, currentUserId, true, true);
             $(vendedorSelect).append(option);
             $(vendedorSelect).prop("disabled", true);
             $(vendedorSelect).trigger('change.select2');
+            
+            if (meuDepto) {
+                window._meuDeptoTravado = meuDepto;
+                const depSelect = document.getElementById("departamento");
+                if (depSelect) {
+                    const currentVal = $(depSelect).val();
+                    if (currentVal != meuDepto) {
+                        $(depSelect).val(meuDepto).trigger('change.select2');
+                    }
+                    $(depSelect).prop("disabled", true);
+                }
+            }
+            
             return;
         }
 
@@ -803,8 +834,16 @@ function carregarDashboard() {
                 let labelsDept = [];
                 let valuesDept = [];
 
-                if (departamento && deptNomeMap[String(departamento)]) {
-                    const deptIdStr = String(departamento);
+                let deptoFiltro = departamento;
+                if (!canViewOther && currentUserId) {
+                    const userDept = colabDeptMap[currentUserId];
+                    if (userDept) {
+                        deptoFiltro = userDept;
+                    }
+                }
+
+                if (deptoFiltro && deptNomeMap[String(deptoFiltro)]) {
+                    const deptIdStr = String(deptoFiltro);
                     labelsDept.push(deptNomeMap[deptIdStr]);
                     valuesDept.push(fatByDept[deptIdStr] || 0);
                 } else {
