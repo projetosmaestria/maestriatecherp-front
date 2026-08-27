@@ -113,6 +113,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('collaborators/create', 'Collaborators::create');
         $routes->get('collaborators/edit/(:num)', 'Collaborators::edit/$1');
         $routes->get('collaborators/view/(:num)', 'Collaborators::view/$1');
+        $routes->get('collaborators/permissions/(:num)', 'Collaborators::permissions/$1');
 
         $routes->get('group_mesh', 'Group_mesh::index');
         $routes->get('group_mesh/create', 'Group_mesh::create');

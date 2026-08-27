@@ -201,6 +201,7 @@ function get_params_list() {
                                   '</button>'+
                                   '<div class="dropdown-menu" role="menu" style="">'+
                                     '<a class="dropdown-item" href="'+base_url+'/general/collaborators/edit/'+value.codigo+'">Editar</a>'+
+                                    '<a class="dropdown-item" href="'+base_url+'/general/collaborators/permissions/'+value.codigo+'">Configurar Permissões</a>'+
                                   '</div>'+
                                 '</div>');
                               objs.push(obj);
