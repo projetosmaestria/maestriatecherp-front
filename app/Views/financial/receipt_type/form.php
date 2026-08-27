@@ -42,13 +42,10 @@
 
                 <!-- Identificação -->
                 <div class="form-group">
-                  <label class="switch-chip">
-                    <input type="checkbox" id="ativo" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                    <span>Ativo</span>
-                  </label>
+                  <input type="checkbox" id="ativo" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                 </div>
                 <div class="row">
-                  <div class="col-sm-3">
+                  <div class="col-sm-5">
                     <div class="form-group">
                       <label for="filial">Filial <span class="text-danger font-weight-bold">*</span></label>
                       <div class="input-group">
@@ -74,7 +71,7 @@
                       </select>
                     </div>
                   </div>
-                  <div class="col-sm-6">
+                  <div class="col-sm-4">
                     <div class="form-group">
                       <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
                       <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
@@ -172,26 +169,20 @@
                             <div class="row">
                               <div class="col-sm-3">
                                 <div class="form-group">
-                                  <label class="switch-chip">
-                                    <input id="recebimento_antecipado" type="checkbox" name="recebimento_antecipado" value="S" data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    <span>Usa Recebimento Antecipado</span>
-                                  </label>
+                                  <label for="recebimento_antecipado" class="d-block">Usa Recebimento Antecipado</label>
+                                  <input id="recebimento_antecipado" type="checkbox" name="recebimento_antecipado" value="S" data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 </div>
                               </div>
                               <div class="col-sm-3">
                                 <div class="form-group">
-                                  <label class="switch-chip">
-                                    <input id="movimenta_conta" type="checkbox" name="movimenta_conta" value="S" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    <span>Movimenta Conta?</span>
-                                  </label>
+                                  <label for="movimenta_conta" class="d-block">Movimenta Conta?</label>
+                                  <input id="movimenta_conta" type="checkbox" name="movimenta_conta" value="S" checked data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 </div>
                               </div>
                               <div class="col-sm-4">
                                 <div class="form-group">
-                                  <label class="switch-chip">
-                                    <input id="apenas_dias_uteis" type="checkbox" name="apenas_dias_uteis" value="S" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    <span>Considerar Apenas Dias Úteis</span>
-                                  </label>
+                                  <label for="apenas_dias_uteis" class="d-block">Considerar Apenas Dias Úteis</label>
+                                  <input id="apenas_dias_uteis" type="checkbox" name="apenas_dias_uteis" value="S" checked data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 </div>
                               </div>
                             </div>
@@ -622,10 +613,8 @@
                             <div class="row">
                               <div class="col-sm-12">
                                 <div class="form-group">
-                                  <label class="switch-chip">
-                                    <input id="informar_sacador_avalista_pj" type="checkbox" name="informar_sacador_avalista_pj" value="S" data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    <span>Informar Sacador/Avalista Quando Cedente é Pessoa Jurídica</span>
-                                  </label>
+                                  <label for="informar_sacador_avalista_pj" class="d-block">Informar Sacador/Avalista Quando Cedente é Pessoa Jurídica</label>
+                                  <input id="informar_sacador_avalista_pj" type="checkbox" name="informar_sacador_avalista_pj" value="S" data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 </div>
                               </div>
                             </div>
@@ -636,10 +625,8 @@
                                 <div class="card">
                                   <div class="card-body">
                                     <div class="form-group">
-                                      <label class="switch-chip">
-                                        <input type="checkbox" id="negativacao_automatica" name="negativacao_automatica" data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        <span>Ativar negativação automática</span>
-                                      </label>
+                                      <label for="negativacao_automatica" class="d-block">Ativar negativação automática</label>
+                                      <input type="checkbox" id="negativacao_automatica" name="negativacao_automatica" data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                     <div class="form-group mb-0">
                                       <label for="dias_negativacao">Dias para Negativação</label>
