@@ -86,4 +86,12 @@ class Collaborators extends BaseController
         return view('general/collaborators/form', $this->context);
     }
 
+    public function permissions($id) {
+        $this->scripts_m[] = '/dist/js/general/collaborators/permissions.js';
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['id'] = $id;
+        return view('general/collaborators/permissions', $this->context);
+    }
+
 }
