@@ -480,7 +480,7 @@ function GetVendedor(departamentoId = "") {
             if (response && Array.isArray(response.data)) {
                 const me = response.data.find(v => String(v.id || v.codigo) === currentUserId);
                 if (me) {
-                    vNome = me.nome || me.razao_social || vNome;
+                    vNome = me.apelido || me.nome || me.razao_social || vNome;
                     meuDepto = me.departamento_id || me.depart || me.centro_custo || me.setor;
                 }
             }
@@ -511,14 +511,14 @@ function GetVendedor(departamentoId = "") {
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
 
             const vendedoresOrdenados = [...response.data].sort((a, b) => {
-                const nomeA = a.nome || a.razao_social || '';
-                const nomeB = b.nome || b.razao_social || '';
+                const nomeA = a.apelido || a.nome || a.razao_social || '';
+                const nomeB = b.apelido || b.nome || b.razao_social || '';
                 return nomeA.localeCompare(nomeB, 'pt-BR', { sensitivity: 'base' });
             });
 
             vendedoresOrdenados.forEach((vend) => {
                 const id = vend.id || vend.codigo;
-                const option = new Option(vend.nome || vend.razao_social, id, false, false);
+                const option = new Option(vend.apelido || vend.nome || vend.razao_social, id, false, false);
                 $(vendedorSelect).append(option);
             });
             $(vendedorSelect).val(valorAtual || "");
