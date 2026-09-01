@@ -4,6 +4,40 @@ import { api_get } from "../../helpers/api/get.js";
 
 var dataTable;
 
+window.verificarAcesso = function(acao, url) {
+    Swal.fire({
+        title: 'Verificando...',
+        text: 'Aguarde enquanto verificamos sua permissão.',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    fetch(api_url + '/contas_receber/permissao/' + acao, {
+        method: 'GET',
+        headers: headers
+    })
+    .then(async (response) => {
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.message || 'Sem permissão');
+        }
+        return response.json();
+    })
+    .then(() => {
+        Swal.close();
+        location.href = url;
+    })
+    .catch((error) => {
+        Swal.fire({
+            icon: 'error',
+            title: 'Acesso Negado',
+            html: error.message
+        });
+    });
+};
+
 // Monta "código / nome" (ou variação) a partir de um objeto relacionado, tolerando valores nulos
 function formatarRelacionado(obj, campoCodigo = "codigo", campoNome = "nome") {
   if (!obj) return "-";
@@ -37,7 +71,7 @@ function Box(id, $linha) {
       $("#detalhe-valor-destaque").text(valorDestaque || "-");
 
       const acoesHtml =
-        `<a href="${base_url}/financial/receipts/edit/${id}" class="btn btn-sm btn-outline-secondary">Editar</a>` +
+        `<button type="button" onclick="verificarAcesso('editar', '${base_url}/financial/receipts/edit/${id}')" class="btn btn-sm btn-outline-secondary">Editar</button>` +
         montarAcoes(id, response.data_pagamento)
           .map((a) => a.replace("dropdown-item", "btn btn-sm btn-outline-secondary"))
           .join("");

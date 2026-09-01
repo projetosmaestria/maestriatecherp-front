@@ -89,7 +89,7 @@ function montarAcoes(codigo, dataPagamento) {
 
     const itens = [];
     if (!pago) {
-        itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/baixar/${codigo}">Baixar</a>`);
+        itens.push(`<button type="button" class="dropdown-item" onclick="verificarAcesso('baixar', '${base_url}/financial/receipt/baixar/${codigo}')">Baixar</button>`);
     } else {
         itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/estornar/${codigo}">Estornar</a>`);
     }
@@ -173,7 +173,7 @@ function criarCardsRecebimentos(data, paginaAtual, totalPaginas, totalRegistros)
                         <div class="receipt-card-value">${formatarData(item.data_pagamento)}</div>
                     </div>
                     <div class="receipt-card-actions">
-                        <a href="${base_url}/financial/receipts/edit/${item.codigo}" class="btn btn-sm btn-default">Editar</a>
+                        <button type="button" onclick="verificarAcesso('editar', '${base_url}/financial/receipts/edit/${item.codigo}')" class="btn btn-sm btn-default">Editar</button>
                         ${montarAcoes(item.codigo, item.data_pagamento).map(a => a.replace('dropdown-item', 'btn btn-sm btn-default')).join('')}
                     </div>
                 </div>
@@ -265,11 +265,11 @@ async function carregarDados(params_get, isForCards = false) {
                     formatarData(value.data_pagamento),
                     situacao.html,
                     `<div class="btn-group">
-                        <a href="${base_url}/financial/receipts/edit/${value.codigo}" class="btn btn-default">Editar</a>
-                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                        <button type="button" onclick="verificarAcesso('editar', '${base_url}/financial/receipts/edit/${value.codigo}')" class="btn btn-sm btn-default">Editar</button>
+                        <button type="button" class="btn btn-default btn-sm dropdown-toggle dropdown-icon" data-toggle="dropdown">
                             <span class="sr-only">Toggle Dropdown</span>
                         </button>
-                        <div class="dropdown-menu">
+                        <div class="dropdown-menu" role="menu">
                             ${montarAcoes(value.codigo, value.data_pagamento).join('')}
                         </div>
                     </div>`
@@ -530,6 +530,7 @@ function get_params_list() {
 
       // Obter valores dos filtros
       var situacao = $("#situacao").val();
+      var agrupamento = $("#agrupamento").val();
       var data_inicial = $("#data_inicial").val();
       var data_final = $("#data_final").val();
       var filtrar_pendentes = !situacao || situacao === "pendentes";
@@ -542,6 +543,7 @@ function get_params_list() {
         ]),
         texto: $("input[name=qtxt]").val(),
         situacao: situacao,
+        agrupamento: agrupamento,
         data_inicial: data_inicial,
         data_final: data_final,
         filtrar_pendentes: filtrar_pendentes,
@@ -628,6 +630,10 @@ function get_params_list() {
         $("#data_inicial").val('');
         $("#data_final").val('');
         $("#situacao").val('pendentes');
+
+        if ($("#agrupamento").val() === "originadores") {
+            $("#agrupamento").val("gerado");
+        }
 
         recarregarListagem();
       });

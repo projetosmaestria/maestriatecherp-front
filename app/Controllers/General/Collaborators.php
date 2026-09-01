@@ -86,8 +86,11 @@ class Collaborators extends BaseController
         return view('general/collaborators/form', $this->context);
     }
 
-    public function permissions($id) {
+    public function permissions($id = null) {
+        $this->styles[] = '/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css';
+        $this->scripts[] = '/plugins/sweetalert2/sweetalert2.all.min.js';
         $this->scripts_m[] = '/dist/js/general/collaborators/permissions.js';
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;

@@ -25,7 +25,7 @@ function filters(dataTable, endpoint) {
 
   $("#btnLimparBusca").click(function () {
     $("#modalFiltroList")
-      .find("input:text, input:password, input:file, select, textarea")
+      .find("input:text:not(.no-clear), input:password:not(.no-clear), input:file:not(.no-clear), select:not(.no-clear), textarea:not(.no-clear)")
       .each(function () {
         $(this).val("");
       });

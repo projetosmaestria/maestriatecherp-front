@@ -16,6 +16,15 @@ function hideLoading() {
   document.body.classList.remove("loading");
 }
 
+function getFiliaisSelecionadas(filialVal) {
+  if (filialVal && filialVal !== "") return filialVal;
+  
+  // Se for vazio ("Todas as filiais"), pega todos os options do select que possuem valor
+  const options = $("#filial option").map(function() { return $(this).val(); }).get();
+  const filiais = options.filter(val => val !== "");
+  return filiais.length > 0 ? filiais : "";
+}
+
 function GetEmpresa() {
   return api_get("/empresa/", { situacao: "A" }).then((response) => {
     const filialSelect = document.getElementById("filial");
@@ -345,7 +354,7 @@ function loadContasNormais(filial = "", dataDe = "", dataAte = "") {
 
       if (response.data && response.data.length > 0) {
         const contasFiltradas = filial
-          ? response.data.filter((conta) => conta.filial == filial)
+          ? response.data.filter((conta) => Array.isArray(filial) ? filial.includes(String(conta.filial)) : conta.filial == filial)
           : response.data;
 
         const contasOrdenadas = contasFiltradas.sort((a, b) => {
@@ -466,7 +475,7 @@ function loadContasConciliadas(filial = "", dataDe = "", dataAte = "") {
 
       if (response.data && response.data.length > 0) {
         const contasFiltradas = filial
-          ? response.data.filter((conta) => conta.filial == filial)
+          ? response.data.filter((conta) => Array.isArray(filial) ? filial.includes(String(conta.filial)) : conta.filial == filial)
           : response.data;
 
         const contasOrdenadas = contasFiltradas.sort((a, b) => {
@@ -1854,7 +1863,7 @@ function updateDatesFromMonthYear() {
 }
 
 function loadInitialData() {
-  const initialFilial = $("#filial").val();
+  const initialFilial = getFiliaisSelecionadas($("#filial").val());
   const initialDataDe = $("#data-de").val();
   const initialDataAte = $("#data-ate").val();
   const initialProjeto = $("#projeto").val();
@@ -1904,7 +1913,7 @@ function loadInitialData() {
 // Executa a busca e atualização dos dados do dashboard com base nos filtros
 function aplicarFiltros() {
   showLoading();
-  const filial = $("#filial").val();
+  const filial = getFiliaisSelecionadas($("#filial").val());
   const dataDe = $("#data-de").val();
   const dataAte = $("#data-ate").val();
   const projeto = $("#projeto").val();

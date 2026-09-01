@@ -337,9 +337,9 @@
                         <div class="mb-7">
                             <div class="d-flex align-items-center justify-content-between flex-wrap">
                                 <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <a href="<?= base_url('financial/receipts/create') ?>" class="btn btn-default mr-2">
+                                    <button type="button" onclick="verificarAcesso('novo', '<?= base_url('financial/receipts/create') ?>')" class="btn btn-default mr-2">
                                         <i class="fas fa-plus"></i> Novo
-                                    </a>
+                                    </button>
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-default">Outras Opções</button>
                                         <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
@@ -597,15 +597,24 @@
                                 </div>
 
                                 <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
+                                    <div class="form-group validated col-sm-12 col-lg-6">
                                         <label class="col-form-label">Situação</label>
                                         <div class="">
-                                            <select id="situacao" name="situacao" class="form-control">
+                                            <select id="situacao" name="situacao" class="form-control no-clear">
                                                 <option value="todos">Todos</option>
                                                 <option value="pendentes" selected>Pendentes</option>
                                                 <option value="recebidos">Recebidos</option>
                                                 <option value="caucao">Caução</option>
                                                 <option value="cartorio">Cartório</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label">Agrupamento</label>
+                                        <div class="">
+                                            <select id="agrupamento" name="agrupamento" class="form-control no-clear">
+                                                <option value="gerado" selected>Gerados</option>
+                                                <option value="originadores">Originadores</option>
                                             </select>
                                         </div>
                                     </div>
