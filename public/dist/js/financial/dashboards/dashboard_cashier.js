@@ -456,13 +456,35 @@ $(document).ready(function () {
     width: '100%'
   });
 
-  Promise.all([GetEmpresa(), GetProjeto()])
-    .then(() => {
-      ConfigurarEventListeners();
-      CarregarDadosDashboard();
-    })
-    .catch((error) => {
-      console.error('Erro ao inicializar dashboard:', error);
-      hideLoading();
-    });
+  Swal.fire({
+      title: 'Verificando...',
+      text: 'Aguarde enquanto verificamos sua permissão.',
+      allowOutsideClick: false,
+      didOpen: () => { Swal.showLoading(); }
+  });
+
+  fetch(api_url + '/dashboard_permissoes/caixa', { method: 'GET', headers: headers })
+  .then(async (response) => {
+      if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.message || 'Sem permissão');
+      }
+      return response.json();
+  })
+  .then(() => {
+      Swal.close();
+      Promise.all([GetEmpresa(), GetProjeto()])
+        .then(() => {
+          ConfigurarEventListeners();
+          CarregarDadosDashboard();
+        })
+        .catch((error) => {
+          console.error('Erro ao inicializar dashboard:', error);
+          hideLoading();
+        });
+  })
+  .catch((error) => {
+      Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
+      .then(() => { location.href = base_url + 'financial/dashboard'; });
+  });
 });

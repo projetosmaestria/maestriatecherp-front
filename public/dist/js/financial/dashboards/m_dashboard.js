@@ -1959,27 +1959,49 @@ $(document).ready(function () {
     width: '100%'
   });
 
-  const today = new Date();
-  const firstDay = formatDate(
-    new Date(today.getFullYear(), today.getMonth(), 1)
-  );
-  const lastDay = formatDate(
-    new Date(today.getFullYear(), today.getMonth() + 1, 0)
-  );
+  Swal.fire({
+      title: 'Verificando...',
+      text: 'Aguarde enquanto verificamos sua permissão.',
+      allowOutsideClick: false,
+      didOpen: () => { Swal.showLoading(); }
+  });
 
-  $("#data-de").val(firstDay);
-  $("#data-ate").val(lastDay);
+  fetch(api_url + '/dashboard_permissoes/financeiro', { method: 'GET', headers: headers })
+  .then(async (response) => {
+      if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.message || 'Sem permissão');
+      }
+      return response.json();
+  })
+  .then(() => {
+      Swal.close();
+      const today = new Date();
+      const firstDay = formatDate(
+        new Date(today.getFullYear(), today.getMonth(), 1)
+      );
+      const lastDay = formatDate(
+        new Date(today.getFullYear(), today.getMonth() + 1, 0)
+      );
 
-  updateDatesFromMonthYear();
+      $("#data-de").val(firstDay);
+      $("#data-ate").val(lastDay);
 
-  loadInitialData();
+      updateDatesFromMonthYear();
 
-  // Carregamento inicial com loading
-  showLoading();
-  Promise.all([
-    GetEmpresa(),
-    GetProjeto()
-  ]).finally(() => {
-    setTimeout(hideLoading, 1000);
+      loadInitialData();
+
+      // Carregamento inicial com loading
+      showLoading();
+      Promise.all([
+        GetEmpresa(),
+        GetProjeto()
+      ]).finally(() => {
+        setTimeout(hideLoading, 1000);
+      });
+  })
+  .catch((error) => {
+      Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
+      .then(() => { location.href = base_url + 'financial/dashboard'; });
   });
 });

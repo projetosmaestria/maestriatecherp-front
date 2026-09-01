@@ -366,10 +366,18 @@
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>	
+			<!-- Dashboard -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tachometer-alt"></i>
+					<p>Dashboard</p>
+				</a>
+			</li>
+
 			<!-- Dashboards -->
 			<?php 
 			$menu_open = in_array($controller, [
-				"\App\Controllers\Financial\Dashboard",
+				"\App\Controllers\Financial\Dashboard_financial",
 				"\App\Controllers\Financial\Dashboard_competence",
 				"\App\Controllers\Financial\Annual_competent",
 				"\App\Controllers\Financial\Dashboard_cashier",
@@ -387,38 +395,38 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_financial') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_financial") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Dahsboard Financeiro</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_sellers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_sellers") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_sellers') ?>" data-perm="vendedores" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_sellers") ? 'active' : '' ?>">
 							<i class="fas fa-users nav-icon"></i>
 							<p>Dashboard Vendedores</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_competence') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_competence') ?>" data-perm="competencia" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
 							<p>Dahsboard Competência</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/annual_competent') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/annual_competent') ?>" data-perm="competencia_anual" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-check nav-icon"></i>
 							<p>Competências Anuais</p>
 						</a>
 					</li>
 					<!-- Dashboard por Caixa (mês a mês) -->
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_cashier') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_cashier') ?>" data-perm="caixa" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-chart-bar nav-icon"></i>
 							<p>Dahsboard Caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/annual_cashier') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/annual_cashier') ?>" data-perm="caixa_anual" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-cash-register nav-icon"></i>
 							<p>Caixas Anuais</p>
 						</a>
@@ -681,3 +689,53 @@
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var checkPermLinks = document.querySelectorAll('.check-dashboard-perm');
+    checkPermLinks.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var targetHref = this.href;
+            var perm = this.getAttribute('data-perm');
+            
+            var fetchApiUrl = '';
+            try { fetchApiUrl = api_url; } catch(e) {}
+            var fetchHeaders = {};
+            try { fetchHeaders = headers; } catch(e) {}
+            
+            if(!fetchApiUrl) {
+                fetchApiUrl = location.origin + '/api';
+            }
+
+            Swal.fire({
+                title: 'Verificando...',
+                text: 'Aguarde enquanto verificamos sua permissão.',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            fetch(fetchApiUrl + '/dashboard_permissoes/' + perm, { method: 'GET', headers: fetchHeaders })
+            .then(async (response) => {
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.message || 'Sem permissão');
+                }
+                return response.json();
+            })
+            .then(() => {
+                location.href = targetHref;
+            })
+            .catch((error) => {
+                Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
+                .then(() => {
+                    var dashUrl = typeof base_url !== 'undefined' ? base_url + 'financial/dashboard' : '/financial/dashboard';
+                    if (location.href.indexOf('financial/dashboard') === -1) {
+                        location.href = dashUrl;
+                    }
+                });
+            });
+        });
+    });
+});
+</script>
+

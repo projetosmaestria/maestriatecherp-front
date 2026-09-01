@@ -677,20 +677,43 @@ $(document).ready(function () {
         width: '100%'
     });
 
-    // Verifica se a biblioteca XLSX está carregada
-    if (typeof XLSX === 'undefined') {
-        console.error('Biblioteca XLSX não carregada. A exportação Excel não funcionará.');
-    }
+    Swal.fire({
+        title: 'Verificando...',
+        text: 'Aguarde enquanto verificamos sua permissão.',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
 
-    Promise.all([GetEmpresa(), GetProjeto()])
-        .then(() => {
-            ConfigurarEventListeners();
-            CarregarDadosAnuais();
-        })
-        .catch((error) => {
-            console.error('Erro ao inicializar dashboard anual:', error);
-            hideLoading();
-        });
+    fetch(api_url + '/dashboard_permissoes/caixa_anual', { method: 'GET', headers: headers })
+    .then(async (response) => {
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.message || 'Sem permissão');
+        }
+        return response.json();
+    })
+    .then(() => {
+        Swal.close();
+        
+        // Verifica se a biblioteca XLSX está carregada
+        if (typeof XLSX === 'undefined') {
+            console.error('Biblioteca XLSX não carregada. A exportação Excel não funcionará.');
+        }
+
+        Promise.all([GetEmpresa(), GetProjeto()])
+            .then(() => {
+                ConfigurarEventListeners();
+                CarregarDadosAnuais();
+            })
+            .catch((error) => {
+                console.error('Erro ao inicializar dashboard anual:', error);
+                hideLoading();
+            });
+    })
+    .catch((error) => {
+        Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
+        .then(() => { location.href = base_url + 'financial/dashboard'; });
+    });
 });
 
 // Função global para o toggle

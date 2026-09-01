@@ -34,7 +34,6 @@
                   <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">E-mail</a></li>
                   <li class="nav-item"><a class="nav-link" href="#tab_6" data-toggle="tab">Integração</a></li>
                   <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Conta Corrente</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_8" data-toggle="tab">Permissões</a></li>
                 </ul>
             </div>
             <?php if($method == "create" || $method == "edit"): ?>
@@ -46,32 +45,19 @@
               <div class="card-body">
                 <div class="tab-content">
                   <div class="tab-pane active" id="tab_1">
-                    <div class="form-group">
-                      <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <div class="form-group">
-                          <div class="form-check">
-                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <label class="form-check-label" for="acesso">Sistema</label>
-                          </div>
+                    <div class="row mb-3">
+                      <div class="col-sm-12 d-flex align-items-center" style="gap: 15px; flex-wrap: wrap;">
+                        <div class="form-group mb-0">
+                          <input type="checkbox" name="ativo" value="S" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
-                      </div>
-                      <div class="col-sm-4">
-                        <div class="form-group">
-                          <div class="form-check">
-                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <label class="form-check-label" for="acesso">Supervisor</label>
-                          </div>
+                        <div class="form-group mb-0">
+                          <input type="checkbox" name="sistema" value="S" checked data-bootstrap-switch data-on-text="Sistema" data-off-text="S/ Sistema" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
-                      </div>
-                      <div class="col-sm-4">
-                        <div class="form-group">
-                          <div class="form-check">
-                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <label class="form-check-label" for="acesso">Comissionado</label>
-                          </div>
+                        <div class="form-group mb-0">
+                          <input type="checkbox" name="supervisor" value="S" checked data-bootstrap-switch data-on-text="Supervisor" data-off-text="S/ Superv." <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                        <div class="form-group mb-0">
+                          <input type="checkbox" name="comissionado" value="S" checked data-bootstrap-switch data-on-text="Comissionado" data-off-text="S/ Comiss." <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
@@ -927,12 +913,6 @@
                         </div>
                       </div>
                     </div>   
-                  </div>
-
-                  <div class="tab-pane" id="tab_8">
-
-                    <ul id="modulo" class="list-group"></ul> 
-
                   </div>
               </div>
             </div>
