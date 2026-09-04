@@ -109,6 +109,13 @@
   .elegant-card:hover .fa-chevron-right {
     transform: translateX(3px);
   }
+
+  @media (min-width: 992px) {
+    .col-lg-2-4 {
+      flex: 0 0 20%;
+      max-width: 20%;
+    }
+  }
 </style>
 
 <!-- Content Header (Page header) -->
@@ -137,7 +144,7 @@
           <div class="row">
             
             <!-- Dashboard Financeiro -->
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("financial/dashboard_financial") ?>" class="card-link check-dashboard-perm" data-perm="financeiro">
                 <div class="elegant-card bg-info-custom">
                   <div class="card-content">
@@ -154,26 +161,9 @@
               </a>
             </div>
 
-            <!-- Dashboard Vendedores -->
-            <div class="col-lg-4 col-md-6 mb-4">
-              <a href="<?= base_url("financial/dashboard_sellers") ?>" class="card-link check-dashboard-perm" data-perm="vendedores">
-                <div class="elegant-card bg-list">
-                  <div class="card-content">
-                    <div class="inner">
-                      <h5><i class="fas fa-users mr-2"></i>Dashboard Vendedores</h5>
-                      <p class="description">Visão geral do desempenho de vendas</p>
-                    </div>
-                    <div class="card-footer">
-                      Acessar <i class="fas fa-chevron-right ml-1"></i>
-                    </div>
-                  </div>
-                  <div class="hover-effect"></div>
-                </div>
-              </a>
-            </div>
 
             <!-- Dashboard Competência -->
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("financial/dashboard_competence") ?>" class="card-link check-dashboard-perm" data-perm="competencia">
                 <div class="elegant-card" style="background: linear-gradient(135deg, #6f42c1 0%, #4e2e87 100%);">
                   <div class="card-content">
@@ -191,7 +181,7 @@
             </div>
             
             <!-- Competências Anuais -->
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("financial/annual_competent") ?>" class="card-link check-dashboard-perm" data-perm="competencia_anual">
                 <div class="elegant-card" style="background: linear-gradient(135deg, #8862cf 0%, #684a9e 100%);">
                   <div class="card-content">
@@ -209,7 +199,7 @@
             </div>
 
             <!-- Dashboard Caixa -->
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("financial/dashboard_cashier") ?>" class="card-link check-dashboard-perm" data-perm="caixa">
                 <div class="elegant-card bg-create">
                   <div class="card-content">
@@ -227,7 +217,7 @@
             </div>
             
             <!-- Caixas Anuais -->
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("financial/annual_cashier") ?>" class="card-link check-dashboard-perm" data-perm="caixa_anual">
                 <div class="elegant-card" style="background: linear-gradient(135deg, #34ce57 0%, #23943d 100%);">
                   <div class="card-content">

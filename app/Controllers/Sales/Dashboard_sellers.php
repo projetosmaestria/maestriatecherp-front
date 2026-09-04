@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers\Financial;
+namespace App\Controllers\Sales;
 use App\Controllers\BaseController;
 
 class Dashboard_sellers extends BaseController
@@ -51,9 +51,9 @@ class Dashboard_sellers extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
 
         if (session()->get('mobile')) {
-            return view('financial/dashboards/m_dashboard_sellers', $this->context);
+            return view('sales/dashboards/m_dashboard_sellers', $this->context);
         }
-        return view('financial/dashboards/dashboard_sellers', $this->context);
+        return view('sales/dashboards/dashboard_sellers', $this->context);
     }
 
 }

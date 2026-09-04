@@ -101,6 +101,10 @@
     background: linear-gradient(135deg, #516480 0%, #375265 100%);
   }
 
+  .bg-purple {
+    background: linear-gradient(135deg, #6f42c1 0%, #4e2e87 100%);
+  }
+
   /* Ícones */
   .elegant-card .fa-chevron-right {
     transition: transform 0.3s ease;
@@ -108,6 +112,13 @@
 
   .elegant-card:hover .fa-chevron-right {
     transform: translateX(3px);
+  }
+
+  @media (min-width: 992px) {
+    .col-lg-2-4 {
+      flex: 0 0 20%;
+      max-width: 20%;
+    }
   }
 </style>
 
@@ -138,7 +149,7 @@
       <div class="row justify-content-center">
         <div class="col-lg-12">
           <div class="row">
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("sales/budget") ?>" class="card-link">
                 <div class="elegant-card bg-success">
                   <div class="card-content">
@@ -155,7 +166,25 @@
               </a>
             </div>
 
-            <div class="col-lg-4 col-md-6 mb-4">
+            <!-- Dashboard Vendedores -->
+            <div class="col-lg-2-4 col-md-6 mb-4">
+              <a href="<?= base_url("sales/dashboard_sellers") ?>" class="card-link check-dashboard-perm" data-perm="vendedores">
+                <div class="elegant-card bg-purple">
+                  <div class="card-content">
+                    <div class="inner">
+                      <h5><i class="fas fa-users mr-2"></i>Dashboard Vendedores</h5>
+                      <p class="description">Visão geral do desempenho de vendas</p>
+                    </div>
+                    <div class="card-footer">
+                      Acessar <i class="fas fa-chevron-right ml-1"></i>
+                    </div>
+                  </div>
+                  <div class="hover-effect"></div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("general/sales/work_order") ?>" class="card-link">
                 <div class="elegant-card bg-info">
                   <div class="card-content">
@@ -172,7 +201,7 @@
               </a>
             </div>
 
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-2-4 col-md-6 mb-4">
               <a href="<?= base_url("financial/billings/entry_note") ?>" class="card-link">
                 <div class="elegant-card bg-primary">
                   <div class="card-content">

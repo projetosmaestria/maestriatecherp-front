@@ -19,6 +19,30 @@
 				</a>
 			</li>
 
+			<!-- Dashboards Vendas -->
+			<?php 
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Sales\Dashboard_sellers",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('dashboard') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tachometer-alt"></i>
+					<p>
+						Dashboards
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('sales/dashboard_sellers') ?>" data-perm="vendedores" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Sales\Dashboard_sellers") ? 'active' : '' ?>">
+							<i class="fas fa-users nav-icon"></i>
+							<p>Dashboard Vendedores</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
@@ -382,7 +406,6 @@
 				"\App\Controllers\Financial\Annual_competent",
 				"\App\Controllers\Financial\Dashboard_cashier",
 				"\App\Controllers\Financial\Annual_cashier",
-				"\App\Controllers\Financial\Dashboard_sellers",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -395,15 +418,9 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_financial') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_financial") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_financial') ?>" data-perm="financeiro" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_financial") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Dahsboard Financeiro</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_sellers') ?>" data-perm="vendedores" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_sellers") ? 'active' : '' ?>">
-							<i class="fas fa-users nav-icon"></i>
-							<p>Dashboard Vendedores</p>
+							<p>Dashboard Financeiro</p>
 						</a>
 					</li>
 					<li class="nav-item">
