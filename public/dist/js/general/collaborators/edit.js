@@ -6,7 +6,7 @@ import { get_collaborators_edit } from "./utils/list.js";
 
 $(function () {
   api_get('/pag_ini_usuario/').then(response_pag => {
-    let options = '<option value="">Selecione</option>';
+    let options = '<option value="0">Nenhum</option>';
     if (response_pag.data) {
       response_pag.data.forEach(item => {
         options += `<option value="${item.codigo}">${item.descricao}</option>`;
@@ -25,7 +25,7 @@ $(function () {
       } else {
         $('[name="pag_unica"]').bootstrapSwitch('state', false);
       }
-      $('select[name="pag_inicial"]').val(response.pag_inicial);
+      $('select[name="pag_inicial"]').val(response.pag_inicial !== null && response.pag_inicial !== undefined ? response.pag_inicial : 0);
       $("input[name=nome]").val(response.nome);
       $("input[name=apelido]").val(response.apelido);
       $("select[name=tipo]").val(response.tipo);
@@ -67,7 +67,7 @@ $(function () {
       rg: $('input[name="rg"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
       pag_unica: $('[name="pag_unica"]').is(":checked") ? 1 : 0,
-      pag_inicial: $('select[name="pag_inicial"]').val() || null,
+      pag_inicial: $('select[name="pag_inicial"]').val() !== '' ? $('select[name="pag_inicial"]').val() : 0,
       telefone: $('input[name="telefone"]').val(),
       cep: $('input[name="cep"]').val(),
       endereco: $('input[name="logradouro"]').val(),

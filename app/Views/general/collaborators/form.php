@@ -120,7 +120,7 @@
                         <div class="form-group">
                           <label for="pag_inicial">Página Inicial do Usuário</label>
                           <select id="pag_inicial" name="pag_inicial" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <option value="">Selecione</option>
+                            <option value="0">Nenhum</option>
                           </select>
                         </div>
                       </div>

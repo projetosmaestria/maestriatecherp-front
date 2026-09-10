@@ -92,8 +92,8 @@ class Auth extends BaseController
                 session()->set('token', $body->token);
                 session()->set('mobile', $this->request->getPost('mobile'));
 
-                $pag_inicial = $body->usuario->pag_inicial ?? null;
-                $pag_unica = $body->usuario->pag_unica ?? false;
+                $pag_inicial = (!empty($body->usuario->pag_inicial) && $body->usuario->pag_inicial != 0) ? $body->usuario->pag_inicial : null;
+                $pag_unica = (!empty($pag_inicial)) ? ($body->usuario->pag_unica ?? false) : false;
                 $url_inicial = $body->usuario->url_inicial ?? null;
                 $permissao_inicial = $body->usuario->permissao_inicial ?? null;
                 $descricao_inicial = $body->usuario->descricao_inicial ?? null;

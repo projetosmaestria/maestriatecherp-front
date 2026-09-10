@@ -15,7 +15,7 @@ $(function () {
   get_collaborators_edit()
 
   api_get('/pag_ini_usuario/').then(response => {
-    let options = '<option value="">Selecione</option>';
+    let options = '<option value="0">Nenhum</option>';
     if (response.data) {
       response.data.forEach(item => {
         options += `<option value="${item.codigo}">${item.descricao}</option>`;
@@ -44,7 +44,7 @@ $(function () {
       apelido: $('input[name="apelido"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
       pag_unica: $('[name="pag_unica"]').is(":checked") ? 1 : 0,
-      pag_inicial: $('select[name="pag_inicial"]').val() || null,
+      pag_inicial: $('select[name="pag_inicial"]').val() !== '' ? $('select[name="pag_inicial"]').val() : 0,
       telefone: $('input[name="telefone"]').val(),
       celular: $('input[name="celular"]').val(),
       cep: $('input[name="cep"]').val(),
