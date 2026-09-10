@@ -116,6 +116,21 @@
                       </div>
                     </div>
                     <div class="row">
+                      <div class="col-sm-4">
+                        <div class="form-group">
+                          <label for="pag_inicial">Página Inicial do Usuário</label>
+                          <select id="pag_inicial" name="pag_inicial" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <option value="">Selecione</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="col-sm-4">
+                        <div class="form-group" style="padding-top: 32px;">
+                          <input type="checkbox" name="pag_unica" id="pag_unica" value="true" data-bootstrap-switch data-on-text="Única" data-off-text="Todas" <?= ($method == "view") ? 'disabled' : '' ?>>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
                       <div class="col-sm-2">
                         <div class="form-group">
                           <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
@@ -218,7 +233,7 @@
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="centrocusto_id" value="">
-                            <input type="search" class="form-control" id="centrocusto" name="centrocusto" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="search" class="form-control" id="centrocusto" name="centrocusto" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                             <div class="input-group-append">
                               <button type="button" class="btn btn-default" onclick="getCentroCusto()">
                                 <i class="fa fa-search"></i>
@@ -235,7 +250,7 @@
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setestoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setorestoque" name="setorestoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                              <input type="search" class="form-control" id="setorestoque" name="setorestoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                               <div class="input-group-append">
                                 <button type="button" class="btn btn-default" onclick="getSetEstoque()">
                                   <i class="fa fa-search"></i>
@@ -252,7 +267,7 @@
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                               <div class="input-group-append">
                                 <button type="button" class="btn btn-default" onclick="getEstoque()">
                                   <i class="fa fa-search"></i>
@@ -269,7 +284,7 @@
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                               <div class="input-group-append">
                                 <button type="button" class="btn btn-default" onclick="getEstoque()">
                                   <i class="fa fa-search"></i>
@@ -286,7 +301,7 @@
                           </label>
                           <div class="input-group">
                             <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                               <div class="input-group-append">
                                 <button type="button" class="btn btn-default" onclick="getEstoque()">
                                   <i class="fa fa-search"></i>
@@ -301,7 +316,7 @@
                       <div class="col-sm-12">
                         <div class="form-group">
                           <label for="">Observação <span class="text-danger font-weight-bold">*</span> <small>(Mínimo de 200 caracteres)</small></label>
-                          <textarea id="" name="" class="form-control" rows="4" placeholder="" minlength="200" required <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
+                          <textarea id="" name="" class="form-control" rows="4" placeholder="" minlength="200" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
                           <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>  
@@ -314,7 +329,7 @@
                             </label>
                             <div class="input-group">
                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 <div class="input-group-append">
                                   <button type="button" class="btn btn-default" onclick="getEstoque()">
                                     <i class="fa fa-search"></i>
@@ -331,18 +346,18 @@
                    <div class="row">
                       <div class="col-sm-4">
                         <label for="email">Função <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         <label for="">C.T.P.S. <span class="text-danger font-weight-bold">*</span></label>
                         <div class="card">
                           <div class="card-body">
                             <div class="row">
                               <div class="col-sm-8">
                                 <label for="email">Número <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                               <div class="col-sm-4">
                                 <label for="email">Série <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                             </div>
                           </div>
@@ -355,21 +370,21 @@
                             <div class="row">
                               <div class="col-sm-4">
                                 <label for="email">Banco <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                               <div class="col-sm-4">
                                 <label for="email">Agência <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                               <div class="col-sm-4">
                                 <label for="email">Conta Corrente <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                             </div>
                             <div class="row">
                               <div class="col-sm-12">
                                 <label for="email">Titular <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                             </div>
                           </div>
@@ -379,15 +394,15 @@
                     <div class="row">
                       <div class="col-sm-4">
                         <label for="email">Nº do Registro <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         <div class="row">
                           <div class="col-sm-6">
                             <label for="email">Remuneração(1) (R$) <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                           </div>
                           <div class="col-sm-6">
                             <label for="email">Remuneração(2) (R$) <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                           </div>
                         </div>
                         <div class="col-sm-12">&nbsp;</div>
@@ -396,11 +411,11 @@
                         <div class="row">
                           <div class="col-sm-6">
                             <label for="email">Data de Contratação <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="date" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="date" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                           </div>
                           <div class="col-sm-6">
                             <label for="email">Data de Demissão <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="date" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input type="date" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                           </div>
                         </div>  
                       </div>
@@ -411,11 +426,11 @@
                             <div class="row">
                               <div class="col-sm-6">
                                 <label for="email">Valor (R$) <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                               <div class="col-sm-6">
                                 <label for="email">Data <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="date" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="date" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                               </div>
                             </div>
                           </div>
@@ -428,11 +443,11 @@
                                 <div class="row">
                                   <div class="col-sm-6">
                                     <label for="">Inicio <span class="text-danger font-weight-bold">*</span></label>
-                                    <input type="date" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <input type="date" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                   </div>
                                   <div class="col-sm-6">
                                     <label for="">Fim <span class="text-danger font-weight-bold">*</span></label>
-                                    <input type="date" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <input type="date" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                   </div>
                                 </div>
                               </div>
@@ -445,7 +460,7 @@
                       <div class="col-sm-12">
                         <div class="form-group">
                           <label for="descricao">Observações de Contratação <span class="text-danger font-weight-bold">*</span> <small>(Mínimo de 200 caracteres)</small></label>
-                          <textarea id="descricao" name="descricao" class="form-control" rows="4" placeholder="" minlength="200" required <?= ($method == "view") ? 'disabled' : '' ?>><?= (isset($produto)) ? $produto->descricao_ecommerce : '' ?></textarea>
+                          <textarea id="descricao" name="descricao" class="form-control" rows="4" placeholder="" minlength="200" <?= ($method == "view") ? 'disabled' : '' ?>><?= (isset($produto)) ? $produto->descricao_ecommerce : '' ?></textarea>
                           <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>  
@@ -456,7 +471,7 @@
                           <label for="setEstoque">Supervisor <span class="text-danger font-weight-bold">*</span></label>
                             <div class="input-group">
                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 <div class="input-group-append">
                                   <button type="button" class="btn btn-default" onclick="getEstoque()">
                                     <i class="fa fa-search"></i>
@@ -470,7 +485,7 @@
                     <div class="row">
                       <div class="col-sm-4">
                         <div class="form-check">
-                          <input class="form-check-input" id="comissionado" type="checkbox" name="tipo" value="S" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input class="form-check-input" id="comissionado" type="checkbox" name="tipo" value="S" <?= ($method == "view") ? 'disabled' : '' ?>>
                           <label class="form-check-label" for="comissionado">Supervisor/Gestor de Equipe</label>
                         </div>
                       </div>
@@ -519,14 +534,14 @@
                     <div class="row">
                       <div class="col-sm-1">
                         <label for="email">Item <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                       </div>
                       <div class="col-sm-2">
                         <div class="form-group has-error">
                           <label for="setEstoque">Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
                             <div class="input-group">
                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                 <div class="input-group-append">
                                   <button type="button" class="btn btn-default" onclick="getEstoque()">
                                     <i class="fa fa-search"></i>
@@ -544,13 +559,13 @@
                       <div class="col-sm-6">
                         <div class="form-group">
                           <label for="email">Endereço eletrônico (e-mail) <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-6">
                         <div class="form-group">
                           <label for="">Nome para Exibição <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
@@ -558,14 +573,14 @@
                       <div class="col-sm-12">
                         <div class="form-group">
                           <label for="">Assinatura <span class="text-danger font-weight-bold"></span> <small></small></label>
-                          <textarea id="" name="" class="form-control" rows="4" placeholder="" minlength="200" required <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
+                          <textarea id="" name="" class="form-control" rows="4" placeholder="" minlength="200" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
                           <div class="invalid-feedback">Por favor preencha o campo!</div>
                         </div>
                       </div>
                       <div class="col-sm-12">
                         <div class="form-group">
                           <div class="form-check">
-                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                             <label class="form-check-label" for="acesso">Requer Autenticação</label>
                           </div>
                         </div>
@@ -575,25 +590,25 @@
                       <div class="col-sm-7">
                         <div class="form-group">
                           <label for="">Endereço do Servidor de Saída(SMTP) <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-1">
                         <div class="form-group">
                           <label for="">Porta <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-2">
                         <div class="form-group">
                           <label for="">Usuário <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                       <div class="col-sm-2">
                         <div class="form-group">
                           <label for="">Senha <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
@@ -606,7 +621,7 @@
                               <div class="col-sm-6">
                                 <div class="form-group">
                                   <div class="form-check">
-                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     <label class="form-check-label" for="acesso">HTML</label>
                                   </div>
                                 </div>
@@ -614,7 +629,7 @@
                               <div class="col-sm-6">
                                 <div class="form-group">
                                   <div class="form-check">
-                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     <label class="form-check-label" for="acesso">Matricial</label>
                                   </div>
                                 </div>
@@ -670,7 +685,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código Precode <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -680,7 +695,7 @@
                                       <label for="setEstoque">Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
                                       <div class="input-group">
                                         <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                         <div class="input-group-append">
                                           <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                         </div>
@@ -699,7 +714,7 @@
                                             <div class="form-group has-error">
                                               <div class="input-group">
                                                 <input type="hidden" name="filial_id" value="">
-                                                <input type="search" class="form-control" id="filial" name="filial" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                <input type="search" class="form-control" id="filial" name="filial" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <div class="input-group-append">
                                                   <button type="button" class="btn btn-default" onclick="getFilial()">
                                                     <i class="fa fa-search"></i>
@@ -714,7 +729,7 @@
                                           <div class="col-sm-6">
                                             <div class="form-group">
                                               <div class="form-check">
-                                                <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                                 <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
                                               </div>
                                             </div>
@@ -730,7 +745,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código Mercos <span class="text-danger font-weight-bold"></span></label>
-                                    <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -758,7 +773,7 @@
                                     <div class="col-sm-1">
                                       <div class="form-group">
                                         <label for="">Item <span class="text-danger font-weight-bold"></span></label>
-                                        <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                       </div>
                                     </div>
                                     <div class="col-sm-5">
@@ -766,7 +781,7 @@
                                           <label for="setEstoque">Setor de Estoque <span class="text-danger font-weight-bold">*</span></label>
                                             <div class="input-group">
                                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                               <div class="input-group-append">
                                               <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                               </div>
@@ -779,7 +794,7 @@
                                           <label for="setEstoque">Tipo de Pedido <span class="text-danger font-weight-bold">*</span></label>
                                             <div class="input-group">
                                               <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                               <div class="input-group-append">
                                               <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                               </div>
@@ -794,7 +809,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código VirtueMart <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -804,7 +819,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código WapStore <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -814,7 +829,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código Skyhub <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -824,7 +839,7 @@
                                       <label for="setEstoque">Tipo de Recebimento/Pagamento <span class="text-danger font-weight-bold">*</span></label>
                                       <div class="input-group">
                                         <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
                                         <div class="input-group-append">
                                           <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
                                         </div>
@@ -837,7 +852,7 @@
                                   <div class="col-sm-6">
                                     <div class="form-group">
                                       <div class="form-check">
-                                        <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                         <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
                                       </div>
                                     </div>
@@ -849,7 +864,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código Integra Commerce <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -859,7 +874,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código Tray <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -869,7 +884,7 @@
                                   <div class="col-sm-2">
                                     <div class="form-group">
                                       <label for="">Código TrayCorp <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                     </div>
                                   </div>
                                 </div>
@@ -879,7 +894,7 @@
                                   <div class="col-sm-6">
                                     <div class="form-group">
                                       <div class="form-check">
-                                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
                                         <label class="form-check-label" for="acesso">Considerar Pedidos de Venda</label>
                                       </div>
                                     </div>
@@ -901,7 +916,7 @@
                       <div class="col-sm-4">
                         <div class="form-group">
                           <label for="">Limite de Saldo Negativo <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>
@@ -909,7 +924,7 @@
                       <div class="col-sm-4">
                         <div class="form-group">
                           <label for="">Saldo Atual <span class="text-danger font-weight-bold"></span></label>
-                          <input type="decimal" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                          <input type="decimal" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
                         </div>
                       </div>
                     </div>   

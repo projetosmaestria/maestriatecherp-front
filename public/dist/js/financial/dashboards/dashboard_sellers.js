@@ -1,5 +1,14 @@
 import { api_get } from "../../helpers/api/get.js";
 
+document.addEventListener("DOMContentLoaded", function () {
+    if (!sessionStorage.getItem('dashboard_recarregado')) {
+        sessionStorage.setItem('dashboard_recarregado', 'true');
+        window.location.reload();
+    } else {
+        sessionStorage.removeItem('dashboard_recarregado');
+    }
+});
+
 let chartGaugeInstance = null;
 let chartSparklineInstance = null;
 let chartEvolucaoMensalInstance = null;
@@ -1133,6 +1142,6 @@ document.addEventListener("DOMContentLoaded", function () {
     })
     .catch((error) => {
         Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
-        .then(() => { location.href = base_url + 'financial/dashboard'; });
+        .then(() => { location.href = base_url + 'sales/dashboard'; });
     });
 });

@@ -1,6 +1,7 @@
 import { datatable_html, datatable } from "../../financial/costs_center/utils/datatable.js";
 import { datatable_html_sector, datatable_sector } from "../../purchase/sectors/utils/datatable.js";
 import { api_post } from "../../helpers/api/post.js";
+import { api_get } from "../../helpers/api/get.js";
 import { get_collaborators_edit } from "./utils/list.js";
 
 $(function () {
@@ -12,6 +13,16 @@ $(function () {
   $(".content-wrapper").append(datatable_html_sector(true));
   
   get_collaborators_edit()
+
+  api_get('/pag_ini_usuario/').then(response => {
+    let options = '<option value="">Selecione</option>';
+    if (response.data) {
+      response.data.forEach(item => {
+        options += `<option value="${item.codigo}">${item.descricao}</option>`;
+      });
+    }
+    $('select[name="pag_inicial"]').html(options);
+  });
 
   $('form').on('submit', function(e){
     e.preventDefault();
@@ -32,6 +43,8 @@ $(function () {
       rg: $('input[name="rg"]').val(),
       apelido: $('input[name="apelido"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
+      pag_unica: $('[name="pag_unica"]').is(":checked") ? 1 : 0,
+      pag_inicial: $('select[name="pag_inicial"]').val() || null,
       telefone: $('input[name="telefone"]').val(),
       celular: $('input[name="celular"]').val(),
       cep: $('input[name="cep"]').val(),
@@ -43,7 +56,6 @@ $(function () {
       email: $('input[name="email"]').val(),
       complemento: $('input[name="complemento"]').val(),
       data_ativacao: $('input[name="data_ativacao"]').val(),
-      data_nasc: $('input[name="data_nasc"]').val(),
       pais: '1058'
     });
     

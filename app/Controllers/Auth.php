@@ -73,6 +73,8 @@ class Auth extends BaseController
                 ]);
                 $permissoes = json_decode($res_perm->getBody());
 
+                log_message('debug', 'PERMISSOES LOGIN: ' . print_r($permissoes, true));
+
                 $session_user = [
                     'logged_in' => true,
                     'user_data' => [
@@ -81,6 +83,7 @@ class Auth extends BaseController
                         'tipo' => $body->usuario->tipo,
                         'cpf' => $body->usuario->cpf,
                         'supervisor' => $body->usuario->supervisor,
+                        'pag_unica' => $body->usuario->pag_unica ?? false,
                         'permissoes' => $permissoes,
                     ]
                 ];
@@ -88,6 +91,114 @@ class Auth extends BaseController
                 session()->set($session_user);
                 session()->set('token', $body->token);
                 session()->set('mobile', $this->request->getPost('mobile'));
+
+                $pag_inicial = $body->usuario->pag_inicial ?? null;
+                $pag_unica = $body->usuario->pag_unica ?? false;
+                $url_inicial = $body->usuario->url_inicial ?? null;
+                $permissao_inicial = $body->usuario->permissao_inicial ?? null;
+                $descricao_inicial = $body->usuario->descricao_inicial ?? null;
+
+                if ($pag_inicial && $url_inicial) {
+                    $has_permission = true;
+                    $error_message = null;
+
+                    if ($body->usuario->supervisor !== 'S') {
+                        // Mapeamento de dashboards para validação na API de dashboard_permissoes
+                        $dashboard_perm_map = [
+                            '720.01' => 'financeiro',
+                            '721.01' => 'vendedores',
+                            '722.01' => 'competencia',
+                            '723.01' => 'competencia_anual',
+                            '724.01' => 'caixa',
+                            '725.01' => 'caixa_anual',
+                        ];
+
+                        $url_clean = trim($url_inicial, '/');
+                        $tipo_dashboard = null;
+
+                        if (!empty($permissao_inicial) && isset($dashboard_perm_map[$permissao_inicial])) {
+                            $tipo_dashboard = $dashboard_perm_map[$permissao_inicial];
+                        } else {
+                            if (strpos($url_clean, 'sales/dashboard_sellers') === 0 || strpos($url_clean, 'financial/dashboard_sellers') === 0) {
+                                $tipo_dashboard = 'vendedores';
+                            } elseif (strpos($url_clean, 'financial/dashboard_financial') === 0 || strpos($url_clean, 'financial/dashboard') === 0) {
+                                $tipo_dashboard = 'financeiro';
+                            } elseif (strpos($url_clean, 'financial/dashboard_competence') === 0) {
+                                $tipo_dashboard = 'competencia';
+                            } elseif (strpos($url_clean, 'financial/annual_competent') === 0) {
+                                $tipo_dashboard = 'competencia_anual';
+                            } elseif (strpos($url_clean, 'financial/dashboard_cashier') === 0) {
+                                $tipo_dashboard = 'caixa';
+                            } elseif (strpos($url_clean, 'financial/annual_cashier') === 0) {
+                                $tipo_dashboard = 'caixa_anual';
+                            }
+                        }
+
+                        if ($tipo_dashboard) {
+                            try {
+                                $res_dash = $client->request('GET', 'dashboard_permissoes/' . $tipo_dashboard, [
+                                    'headers' => [
+                                        'x-access-token' => $body->token
+                                    ],
+                                    'http_errors' => false
+                                ]);
+
+                                if ($res_dash->getStatusCode() === 403) {
+                                    $has_permission = false;
+                                    $dash_err = json_decode($res_dash->getBody());
+                                    $error_message = $dash_err->message ?? 'Você não tem permissão para acessar este dashboard.';
+                                } elseif ($res_dash->getStatusCode() !== 200) {
+                                    $has_permission = false;
+                                    $error_message = 'Você não tem permissão para acessar este dashboard.';
+                                }
+                            } catch (\Exception $e) {
+                                log_message('error', 'Erro ao verificar permissão do dashboard na API: ' . $e->getMessage());
+                                if (!empty($permissao_inicial)) {
+                                    $has_permission = in_array($permissao_inicial, $permissoes, true);
+                                    if (!$has_permission) {
+                                        $error_message = 'Você não tem permissão para acessar a sua tela principal configurada.';
+                                    }
+                                }
+                            }
+                        } elseif (!empty($permissao_inicial)) {
+                            $has_permission = in_array($permissao_inicial, $permissoes, true);
+                            if (!$has_permission) {
+                                $tela = !empty($descricao_inicial) ? $descricao_inicial : $permissao_inicial;
+                                $error_message = 'Você não tem permissão para acessar esta tela.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . esc($tela) . '</small>';
+                            }
+                        }
+                    }
+
+                    if (!$has_permission) {
+                        $msg = $error_message ?: 'Você não tem permissão para acessar a sua tela principal configurada.';
+                        session()->setFlashdata('error_permissao', $msg);
+                        session()->setFlashdata('error', $msg);
+                        return redirect()->to(base_url('modulos'));
+                    }
+
+                    // Identifica o módulo pela URL para a sidebar carregar as opções corretas
+                    $url_ltrim = ltrim($url_inicial, '/');
+                    if (strpos($url_ltrim, 'sales') === 0) {
+                        session()->set('modulo', 1);
+                    } elseif (strpos($url_ltrim, 'purchase') === 0) {
+                        session()->set('modulo', 2);
+                    } elseif (strpos($url_ltrim, 'financial') === 0) {
+                        session()->set('modulo', 3);
+                    } elseif (strpos($url_ltrim, 'ppcp') === 0) {
+                        session()->set('modulo', 9);
+                    } elseif (strpos($url_ltrim, 'param') === 0) {
+                        session()->set('modulo', 11);
+                    } elseif (strpos($url_ltrim, 'project') === 0) {
+                        session()->set('modulo', 7);
+                    } else {
+                        session()->set('modulo', 'AUTO');
+                    }
+
+                    return redirect()->to(base_url($url_ltrim));
+                } elseif ($pag_inicial && !$url_inicial) {
+                    session()->setFlashdata('error_permissao', 'A página inicial configurada não foi encontrada.');
+                    return redirect()->to(base_url('modulos'));
+                }
 
                 return redirect()->to(base_url('modulos'));
 

@@ -1,4 +1,4 @@
-const api_url = "http://localhost:3001";
+const api_url = "http://localhost:3000";
 //const api_url = 'https://tubos.ngrok.dev';
 
 const key_maps = "AIzaSyD_BJ_pQVjqKYfYTv2DOoI88dnwyau6qWs";

@@ -1,31 +1,48 @@
 import { datatable_html, datatable } from "../../financial/costs_center/utils/datatable.js";
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { api_put } from "../../helpers/api/put.js";
+import { api_get } from "../../helpers/api/get.js";
 import { get_collaborators_edit } from "./utils/list.js";
 
 $(function () {
-  api_get_id('/colaborador/', $("#id").val()).then(response => {
-    if(response.ativo == 'S') {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
-    } else {
-      $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+  api_get('/pag_ini_usuario/').then(response_pag => {
+    let options = '<option value="">Selecione</option>';
+    if (response_pag.data) {
+      response_pag.data.forEach(item => {
+        options += `<option value="${item.codigo}">${item.descricao}</option>`;
+      });
     }
-    $("input[name=nome]").val(response.nome);
-    $("input[name=apelido]").val(response.apelido);
-    $("select[name=tipo]").val(response.tipo);
-    $("input[name=cpf]").val(response.cpf);
-    $("input[name=rg]").val(response.rg);
-    $('input[name="telefone"]').val(response.telefone);
-    $('input[name="cep"]').val(response.cep);
-    $('input[name="endereco"]').val(response.endereco);
-    $('input[name="numero"]').val(response.numero);
-    $('input[name="bairro"]').val(response.bairro);
-    $('input[name="complemento"]').val(response.complemento);
-    $('input[name="cidade"]').val(response.cidade);
-    $('select[name="estado"]').val(response.estado);
-    $('input[name="data_ativacao"]').val(response.data_ativacao);
-    $('input[name="data_nasc"]').val(response.data_nasc);
-  })
+    $('select[name="pag_inicial"]').html(options);
+
+    api_get_id('/colaborador/', $("#id").val()).then(response => {
+      if(response.ativo == 'S') {
+        $("input[data-bootstrap-switch]").bootstrapSwitch('state', true);
+      } else {
+        $("input[data-bootstrap-switch]").bootstrapSwitch('state', false);
+      }
+      if(response.pag_unica) {
+        $('[name="pag_unica"]').bootstrapSwitch('state', true);
+      } else {
+        $('[name="pag_unica"]').bootstrapSwitch('state', false);
+      }
+      $('select[name="pag_inicial"]').val(response.pag_inicial);
+      $("input[name=nome]").val(response.nome);
+      $("input[name=apelido]").val(response.apelido);
+      $("select[name=tipo]").val(response.tipo);
+      $("input[name=cpf]").val(response.cpf);
+      $("input[name=rg]").val(response.rg);
+      $('input[name="telefone"]').val(response.telefone);
+      $('input[name="cep"]').val(response.cep);
+      $('input[name="endereco"]').val(response.endereco);
+      $('input[name="numero"]').val(response.numero);
+      $('input[name="bairro"]').val(response.bairro);
+      $('input[name="complemento"]').val(response.complemento);
+      $('input[name="cidade"]').val(response.cidade);
+      $('select[name="estado"]').val(response.estado);
+      $('input[name="data_ativacao"]').val(response.data_ativacao);
+      $('input[name="data_nasc"]').val(response.data_nasc);
+    });
+  });
 
   get_collaborators_edit()
 
@@ -49,6 +66,8 @@ $(function () {
       cpf: $('input[name="cpf"]').val(),
       rg: $('input[name="rg"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
+      pag_unica: $('[name="pag_unica"]').is(":checked") ? 1 : 0,
+      pag_inicial: $('select[name="pag_inicial"]').val() || null,
       telefone: $('input[name="telefone"]').val(),
       cep: $('input[name="cep"]').val(),
       endereco: $('input[name="logradouro"]').val(),

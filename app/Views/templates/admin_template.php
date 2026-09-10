@@ -346,12 +346,14 @@
     * sidebar-mini
 -->
 
-<body class="hold-transition sidebar-mini sidebar-collapse layout-fixed">
+<?php $is_pag_unica = session()->get('user_data')['pag_unica'] ?? false; ?>
+<body class="hold-transition <?= $is_pag_unica ? 'layout-top-nav' : 'sidebar-mini sidebar-collapse layout-fixed' ?>">
     <div class="wrapper">
         <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
             <!-- Left navbar links -->
             <ul class="navbar-nav">
+                <?php if(!$is_pag_unica): ?>
                 <li class="nav-item">
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button" id="hamburgerButton">
                         <div class="hamburger-menu">
@@ -361,9 +363,12 @@
                         </div>
                     </a>
                 </li>
+                <?php endif; ?>
+                <?php /*
                 <li class="nav-item">
                     <a class="nav-link" href="https://app.powerbi.com/reportEmbed?reportId=49a2f6eb-ed24-4f2d-b74d-819f6105d087&appId=921620f6-bae1-463e-a108-9485179c113f&autoAuth=true&ctid=659894bd-dc39-4e5a-b7c1-7ab8ed5d16f2&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly93YWJpLWJyYXppbC1zb3V0aC1iLXByaW1hcnktcmVkaXJlY3QuYW5hbHlzaXMud2luZG93cy5uZXQvIn0%3D" target="_blank" role="button"><i class="fab fa-windows"></i> Power BI</a>
                 </li>
+                */ ?>
             </ul>
 
             <!-- Right navbar links -->
@@ -417,6 +422,7 @@
         </nav>
         <!-- /.navbar -->
 
+        <?php if(!$is_pag_unica): ?>
         <!-- Main Sidebar Container -->
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
             <!-- Brand Logo -->
@@ -431,6 +437,7 @@
             </div>
             <!-- /.sidebar -->
         </aside>
+        <?php endif; ?>
 
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
@@ -929,6 +936,43 @@
         }
     }
     ?>
+    <?php if (session()->getFlashdata('error_permissao')): ?>
+    <style>
+        .swal2-popup {
+            width: auto !important;
+            min-width: 420px !important;
+            max-width: 540px !important;
+            border-radius: 12px !important;
+            padding: 2rem !important;
+        }
+        .swal2-popup .swal2-icon,
+        .swal2-icon {
+            margin: 1rem auto 1rem auto !important;
+            display: flex !important;
+            justify-content: center !important;
+        }
+        .swal2-container .swal2-html-container,
+        .swal2-html-container {
+            max-height: none !important;
+            overflow: visible !important;
+            overflow-y: visible !important;
+            padding: 0 1rem !important;
+            line-height: 1.6 !important;
+        }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Acesso Negado',
+                html: <?= json_encode(session()->getFlashdata('error_permissao')) ?>,
+                allowOutsideClick: false,
+                confirmButtonColor: '#758da6',
+                confirmButtonText: 'Entendi'
+            });
+        });
+    </script>
+    <?php endif; ?>
 </body>
 
 </html>

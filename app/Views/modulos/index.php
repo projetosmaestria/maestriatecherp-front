@@ -206,14 +206,49 @@
         .btn-send:hover {
             background-color: #5a6b7f;
         }
+        .swal2-popup {
+            width: auto !important;
+            min-width: 420px !important;
+            max-width: 540px !important;
+            border-radius: 12px !important;
+            padding: 2rem !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+        }
+        .swal2-popup .swal2-icon,
+        .swal2-icon,
         .my-sw-icon {
-            margin: 0 auto !important;
+            margin: 1rem auto 1rem auto !important;
             display: flex !important;
             justify-content: center !important;
+        }
+        .swal2-title {
+            font-size: 1.5rem !important;
+            font-weight: 600 !important;
+            color: #2b3a4a !important;
+            margin: 0.5rem 0 1rem 0 !important;
+            padding: 0 !important;
+            text-align: center !important;
+        }
+        .swal2-container .swal2-html-container,
+        .swal2-html-container {
+            max-height: none !important;
+            overflow: visible !important;
+            overflow-y: visible !important;
+            padding: 0 1rem !important;
+            line-height: 1.6 !important;
+            font-size: 1rem !important;
+            color: #4a5568 !important;
+            text-align: center !important;
         }
         .swal2-confirm {
             background-color: #758da6 !important;
             border: 2px solid #758da6 !important;
+            border-radius: 6px !important;
+            padding: 8px 24px !important;
+            font-weight: 500 !important;
+            font-size: 1rem !important;
+            color: #FFF !important;
+            transition: all 0.2s ease !important;
         }
         .swal2-confirm:hover {
             transform: translateY(-2px);
@@ -760,5 +795,22 @@
             });
         });
     </script>
+    <?php if (session()->getFlashdata('error_permissao')): ?>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Acesso Negado',
+                html: <?= json_encode(session()->getFlashdata('error_permissao')) ?>,
+                allowOutsideClick: false,
+                confirmButtonColor: '#758da6',
+                confirmButtonText: 'Entendi',
+                customClass: {
+                    icon: 'my-sw-icon'
+                }
+            });
+        });
+    </script>
+    <?php endif; ?>
 </body>
 </html>
