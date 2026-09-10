@@ -1822,10 +1822,9 @@
                         <img id="produto_img" src="" width="100%">
                     </div>
                     <div class="col-sm-10">
-                        <p id="produto_ref">
-                        <p>
-                        <p id="preco_ref">
-                        <p>
+                        <p id="produto_ref"></p>
+                        <p id="preco_ref"></p>
+                        <p id="estoque_real_ref"></p>
                     </div>
                 </div>
             </div>

@@ -170,6 +170,7 @@ function modalProduto(id = null){
     }else{
         $('#produto_ref').text('')
         $('#preco_ref').text('')
+        $('#estoque_real_ref').text('')
         $('#produto_id').val('')
         //$('#m_quantidade').val(parseFloat(1).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
         $('#m_quantidade').val(1)
@@ -195,6 +196,8 @@ function modalProduto(id = null){
 function GetProdutoId(override = true){
     let params = {
         tabela: $('#tabela_id').val(),
+        setor: $('#setor_id').val(),
+        empresa: $('#filial_id').val(),
         ativo: 'S'
     }
     
@@ -210,6 +213,8 @@ function GetProdutoId(override = true){
         }else{
             $('#produto_id').val('')
             $('#produto_ref').text('')
+            $('#preco_ref').text('')
+            $('#estoque_real_ref').text('')
             $('#m_preco').val('')
             $('#m_per_desc').val('')
             $('#m_desconto').val('')
@@ -407,6 +412,11 @@ function SetProduto(produto, override = true){
             if(override){
                 $('#preco_ref').text(preco);
             }
+            if(produto.estoque_real !== undefined && produto.estoque_real !== null && produto.estoque_real !== ''){
+                $('#estoque_real_ref').html('Estoque real: ' + produto.estoque_real);
+            } else {
+                $('#estoque_real_ref').text('');
+            }
         }
     }
 }
@@ -488,6 +498,7 @@ function getProdutos() {
         let produto = {
             codigo: this.childNodes[0].innerText,
             descricao: this.childNodes[1].innerText,
+            estoque_real: this.childNodes[2].innerText,
             fracionavel: this.childNodes[4].innerText,
             tabela: {
                 produto: {
