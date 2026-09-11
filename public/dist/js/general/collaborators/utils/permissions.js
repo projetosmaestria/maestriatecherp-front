@@ -30,6 +30,7 @@ async function render_permissoes(permissoesAtuais) {
     const modulosOrdenados = (arvore.data || []).sort((a, b) => a.id - b.id);
 
     renderizarAbas(modulosOrdenados);
+    initBusca();
   } catch (erro) {
     $("#perm-loading").html(
       '<i class="fas fa-exclamation-triangle text-danger" style="font-size:36px"></i>' +
@@ -328,6 +329,73 @@ function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
+}
+
+// Inicializa a lógica de busca/filtro das permissões e abas
+function initBusca() {
+  $("#input-busca-permissoes").off("input").on("input", function () {
+    const termo = $(this).val().toLowerCase().trim();
+
+    if (termo === "") {
+      $(".nav-item, .perm-tree-item").show();
+      // Recolhe todos os menus e submenus novamente
+      $(".perm-tree-toggle").addClass("collapsed");
+      $(".perm-tree-children").removeClass("show");
+      return;
+    }
+
+    $("#modulos-tabs .nav-item").each(function () {
+      const $aba = $(this);
+      const $link = $aba.find(".nav-link");
+      const targetId = $link.attr("href");
+      const $conteudo = $(targetId);
+
+      let encontrouNoModulo = false;
+
+      // Esconde todos os itens da árvore primeiro
+      $conteudo.find(".perm-tree-item").hide();
+
+      // Itera sobre todas as funções e menus/submenus
+      $conteudo.find(".perm-funcao-toggle, .perm-tree-toggle").each(function () {
+        const texto = $(this).find(".perm-label").text().toLowerCase();
+
+        if (texto.includes(termo)) {
+          encontrouNoModulo = true;
+
+          // Mostra o item que deu match
+          const $item = $(this).closest(".perm-tree-item");
+          $item.show();
+
+          // Mostra os ancestrais e expande-os para facilitar a navegação
+          $item.parents(".perm-tree-item").show().each(function () {
+            $(this).find("> .perm-tree-toggle").removeClass("collapsed");
+            $(this).find("> .perm-tree-children").addClass("show");
+          });
+
+          // Se a busca bateu com o nome de um menu, exibe todos os seus descendentes
+          if ($(this).hasClass("perm-tree-toggle")) {
+            $item.find(".perm-tree-item").show();
+          }
+        }
+      });
+
+      // Verifica se encontrou dentro do módulo ou se o nome do próprio módulo bate com a busca
+      if (encontrouNoModulo || $link.text().toLowerCase().includes(termo)) {
+        $aba.show();
+        // Se a busca bateu com o nome do módulo inteiro, mostra tudo dele
+        if ($link.text().toLowerCase().includes(termo)) {
+          $conteudo.find(".perm-tree-item").show();
+        }
+      } else {
+        $aba.hide();
+      }
+    });
+
+    // Ativa automaticamente a primeira aba visível se a aba atual foi escondida
+    if (!$("#modulos-tabs .nav-item:visible .nav-link.active").length) {
+      $("#modulos-tabs .nav-item:visible").first().find(".nav-link").tab("show");
+    }
+  });
 }
 
 export {

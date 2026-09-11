@@ -110,6 +110,20 @@
             <!-- Container da árvore (escondido até carregar) -->
             <div id="perm-container" style="display:none;">
 
+              <!-- Campo de Busca -->
+              <div class="px-3 pt-3">
+                <div class="row">
+                  <div class="col-md-6 col-lg-4">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                      </div>
+                      <input type="text" id="input-busca-permissoes" class="form-control" placeholder="Buscar por permissões ou módulos...">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <!-- Abas dos módulos -->
               <ul class="nav nav-pills nav-modulos px-3 pt-3" id="modulos-tabs" role="tablist"></ul>
 
