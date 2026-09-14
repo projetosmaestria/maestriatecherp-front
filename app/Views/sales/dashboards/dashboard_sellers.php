@@ -106,6 +106,35 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
     body.loading {
         overflow: hidden;
     }
+
+    .badge-fat-vendedor {
+        background-color: #455a64;
+        color: #ffffff;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .badge-meta-vendedor {
+        background-color: #00c853;
+        color: #ffffff;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .badge-nome-vendedor {
+        background-color: #fff9db;
+        color: #212529;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 4px;
+        display: inline-block;
+    }
 </style>
 
 <!-- Overlay de Carregamento -->
@@ -271,7 +300,7 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
                         </div>
 
                         <!-- Gráfico de Tendência (Sparkline) no rodapé do card -->
-                        <div class="mt-3 pt-2 mx-auto" style="position: relative; width: 85%; height: 150px; margin: 0 auto;">
+                        <div class="mt-3 pt-2" style="position: relative; width: 100%; height: 250px">
                             <canvas id="chartSparklineTrend" style="width: 100%; height: 100%;"></canvas>
                         </div>
                     </div>
@@ -282,7 +311,24 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
             <div class="col-lg-7 col-md-5 col-12 d-flex flex-column">
                 <div class="row flex-grow-1 mb-3">
                     <div class="col-4 d-flex">
-                        <div class="card shadow-sm border-0 w-100" style="border-radius: 12px; background: #ffffff;"></div>
+                        <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
+                            <div>
+                                <h6 class="text-muted font-weight-bold mb-1" style="color: #7f8c8d; font-size: 0.82rem;">Saldo em Conta</h6>
+                                <h3 id="card-saldo-total" class="font-weight-bold text-dark mb-2" style="font-size: 1.8rem; color: #1a252f;">
+                                    R$ 0,00
+                                </h3>
+                            </div>
+                            <div class="small mt-auto">
+                                <div class="mb-1" style="font-size: 0.75rem;">
+                                    <span id="card-saldo-vs-mes" class="font-weight-bold text-success">0.00%</span> 
+                                    <span class="text-muted">Vs. mês anterior</span>
+                                </div>
+                                <div style="font-size: 0.75rem;">
+                                    <span id="card-saldo-vs-ano" class="font-weight-bold text-success">0.00%</span> 
+                                    <span class="text-muted">Vs. ano anterior</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-4 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
@@ -305,7 +351,24 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
                         </div>
                     </div>
                     <div class="col-4 d-flex">
-                        <div class="card shadow-sm border-0 w-100" style="border-radius: 12px; background: #ffffff;"></div>
+                        <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
+                            <div>
+                                <h6 class="text-muted font-weight-bold mb-1" style="color: #7f8c8d; font-size: 0.82rem;">% Carteira</h6>
+                                <h3 id="card-carteira-total" class="font-weight-bold text-dark mb-2" style="font-size: 1.8rem; color: #1a252f;">
+                                    0.00%
+                                </h3>
+                            </div>
+                            <div class="small mt-auto">
+                                <div class="mb-1" style="font-size: 0.75rem;">
+                                    <span id="card-carteira-vs-mes" class="font-weight-bold text-success">0.00%</span> 
+                                    <span class="text-muted">Vs. mês anterior</span>
+                                </div>
+                                <div style="font-size: 0.75rem;">
+                                    <span id="card-carteira-vs-ano" class="font-weight-bold text-success">0.00%</span> 
+                                    <span class="text-muted">Vs. ano anterior</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="row flex-grow-1">
@@ -337,6 +400,78 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+        <!-- Cards de Indicadores Secundários -->
+        <div class="row mb-3">
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias do Mês</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-mes">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias Trabalhados</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-trabalhados">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias Úteis</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-uteis">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias Restantes</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-restantes">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Média por Dia</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-media-dia">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Valor Estimado</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-valor-estimado">-</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Pedidos</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-pedidos">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Total de Pedidos</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-total-pedidos">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Ticket Médio</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-ticket-medio">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Produtos Vendidos</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-produtos-vendidos">-</h4>
+                </div>
+            </div>
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Positivação</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-positivacao">-</h4>
                 </div>
             </div>
         </div>
@@ -410,6 +545,68 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
                                 </div>
                                 <nav aria-label="Navegação da Curva ABC" class="mb-2 mb-md-0">
                                     <ul class="pagination pagination-sm mb-0" id="paginacao-abc">
+                                        <!-- Links de paginação via JavaScript -->
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Desempenho dos Vendedores (Exibido apenas quando Todos os Vendedores estiver selecionado) -->
+        <div class="row mb-4" id="row-tabela-vendedores" style="display: none;">
+            <div class="col-12">
+                <div class="card shadow-sm border-0" style="border-radius: 12px; background: #ffffff;">
+                    <div class="card-header bg-white font-weight-bold py-3">
+                        <span class="text-dark font-weight-bold" style="font-size: 1.1rem;">
+                            <i class="fas fa-users text-primary mr-2"></i> Desempenho por Vendedor
+                        </span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="table-responsive">
+                            <table id="table-desempenho-vendedores" class="table table-hover border-0 w-100 mb-0">
+                                <thead>
+                                    <tr class="bg-light">
+                                        <th style="min-width: 160px;">Vendedor</th>
+                                        <th class="text-right" style="min-width: 140px;">Faturamento</th>
+                                        <th class="text-right" style="min-width: 140px;">Meta</th>
+                                        <th class="text-center" style="min-width: 140px;">▲ % Real vs Meta</th>
+                                        <th class="text-right" style="min-width: 130px;">Saldo Vendedor</th>
+                                        <th class="text-center" style="min-width: 90px;">Vendas</th>
+                                        <th class="text-right" style="min-width: 130px;">Ticket Médio</th>
+                                        <th class="text-center" style="min-width: 90px;">Clientes</th>
+                                        <th class="text-center" style="min-width: 110px;">Prod. Vendidos</th>
+                                        <th class="text-center" style="min-width: 100px;">Positivação</th>
+                                        <th class="text-right" style="min-width: 130px;">Média por dia</th>
+                                        <th class="text-right" style="min-width: 140px;">Valor Estimado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Preenchido dinamicamente via JavaScript -->
+                                </tbody>
+                                <tfoot>
+                                    <!-- Linha do Total Geral preenchida via JavaScript -->
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 px-2 flex-wrap">
+                            <div class="small text-muted mb-2 mb-md-0" id="info-paginacao-vendedores">
+                                Mostrando 0 a 0 de 0 registros
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap">
+                                <div class="d-flex align-items-center mr-3 mb-2 mb-md-0">
+                                    <label for="select-vendedores-limit" class="mb-0 mr-2 small text-muted font-weight-bold">Exibir por página:</label>
+                                    <select id="select-vendedores-limit" class="custom-select custom-select-sm" style="width: auto;">
+                                        <option value="15" selected>15</option>
+                                        <option value="20">20</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+                                <nav aria-label="Navegação da Tabela de Vendedores" class="mb-2 mb-md-0">
+                                    <ul class="pagination pagination-sm mb-0" id="paginacao-vendedores">
                                         <!-- Links de paginação via JavaScript -->
                                     </ul>
                                 </nav>

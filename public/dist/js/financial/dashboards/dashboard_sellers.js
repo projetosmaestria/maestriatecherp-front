@@ -69,8 +69,8 @@ function renderGaugeMeta(percent) {
     });
 }
 
-// Renderiza o grafico sparkline continuo no rodape do card identico a imagem de referencia
-function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
+// Renderiza o gráfico de tendência do mês selecionado (reta de 0 à meta e evolução do faturamento)
+function renderSparklineTrend(labels, dataMeta, dataFaturamento, valorMetaMax, nomeMes) {
     const ctx = document.getElementById('chartSparklineTrend');
     if (!ctx) return;
 
@@ -78,7 +78,8 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
         chartSparklineInstance.destroy();
     }
 
-    const mesesExtenso = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const maxFatVal = Math.max(...dataFaturamento.filter(v => v !== null), 0);
+    const maxEscala = Math.max(valorMetaMax || 0, maxFatVal, 100);
 
     chartSparklineInstance = new Chart(ctx, {
         type: 'line',
@@ -88,20 +89,20 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
                 {
                     label: 'Meta',
                     data: dataMeta,
-                    borderColor: '#00d27a', // Linha Verde viva continua = Meta
+                    borderColor: '#00d27a', // Linha Verde viva = Linha direta da Meta
                     borderWidth: 2.5,
                     pointRadius: 0,
                     pointHoverRadius: 5,
                     pointHoverBackgroundColor: '#00d27a',
                     pointHoverBorderColor: '#ffffff',
                     pointHoverBorderWidth: 2,
-                    tension: 0.15,
+                    tension: 0, // Reta direta que sobe de 0 à meta
                     fill: false
                 },
                 {
                     label: 'Faturamento',
                     data: dataFaturamento,
-                    borderColor: '#2c3e50', // Linha Azul/Cinza Escura continua = Faturamento Realizado
+                    borderColor: '#2c3e50', // Linha Azul/Cinza Escura = Faturamento acumulado
                     borderWidth: 2.5,
                     pointRadius: 0,
                     pointHoverRadius: 5,
@@ -118,10 +119,10 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
             maintainAspectRatio: false,
             layout: {
                 padding: {
-                    left: 14,
-                    right: 14,
-                    top: 10,
-                    bottom: 10
+                    left: 4,
+                    right: 8,
+                    top: 6,
+                    bottom: 2
                 }
             },
             interaction: {
@@ -129,7 +130,20 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
                 intersect: false
             },
             plugins: {
-                legend: { display: false },
+                legend: {
+                    display: true,
+                    position: 'top',
+                    align: 'end',
+                    labels: {
+                        boxWidth: 8,
+                        boxHeight: 8,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        font: { size: 10 },
+                        color: '#7f8c8d',
+                        padding: 6
+                    }
+                },
                 tooltip: {
                     enabled: true,
                     mode: 'index',
@@ -139,20 +153,22 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
                     bodyColor: '#333333',
                     borderColor: '#e2e8f0',
                     borderWidth: 1,
-                    padding: 12,
-                    boxPadding: 6,
+                    padding: 10,
+                    boxPadding: 4,
                     usePointStyle: true,
-                    titleFont: { weight: 'bold', size: 13 },
-                    bodyFont: { size: 12 },
+                    titleFont: { weight: 'bold', size: 12 },
+                    bodyFont: { size: 11 },
                     callbacks: {
                         title: function(context) {
                             if (!context || !context.length) return '';
-                            const idx = context[0].dataIndex;
-                            return mesesExtenso[idx] || context[0].label;
+                            const label = context[0].label;
+                            if (label === '0' || label === 'Início') return 'Início do Mês';
+                            return `Dia ${label}${nomeMes ? ' de ' + nomeMes : ''}`;
                         },
                         label: function(context) {
                             let label = context.dataset.label || '';
-                            const val = context.parsed.y || 0;
+                            const val = context.parsed.y;
+                            if (val === null || val === undefined) return '';
                             const valStr = val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
                             return ` ${label}:  ${valStr}`;
                         }
@@ -161,12 +177,36 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento) {
             },
             scales: {
                 x: {
-                    display: false,
-                    grid: { display: false, drawBorder: false }
+                    display: true,
+                    grid: { display: false, drawBorder: false },
+                    ticks: {
+                        font: { size: 9 },
+                        color: '#95a5a6',
+                        maxTicksLimit: 8,
+                        callback: function(val, index) {
+                            const lbl = this.getLabelForValue(val);
+                            return lbl === '0' ? '' : lbl;
+                        }
+                    }
                 },
                 y: {
-                    display: false,
-                    grid: { display: false, drawBorder: false }
+                    display: true,
+                    min: 0,
+                    max: Math.ceil(maxEscala * 1.05),
+                    grid: {
+                        color: '#f8fafc',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: { size: 9 },
+                        color: '#95a5a6',
+                        maxTicksLimit: 5,
+                        callback: function(val) {
+                            if (val >= 1000000) return 'R$ ' + (val / 1000000).toFixed(1).replace('.0', '') + 'M';
+                            if (val >= 1000) return 'R$ ' + (val / 1000).toFixed(0) + 'k';
+                            return 'R$ ' + val;
+                        }
+                    }
                 }
             }
         }
@@ -431,7 +471,7 @@ function GetEmpresa() {
 
 // Carrega os departamentos no filtro em ordem alfabética
 function GetDepartamento() {
-    api_get("/geral/departamento/").then((response) => {
+    api_get("/geral/departamento/", { ativo: "-1" }).then((response) => {
         const departamentoSelect = document.getElementById("departamento");
         if (departamentoSelect && response && Array.isArray(response.data)) {
             const user = window.currentUser || {};
@@ -445,7 +485,9 @@ function GetDepartamento() {
             }
             departamentoSelect.innerHTML = departamentoSelect._defaultHTML;
 
-            const deptosOrdenados = [...response.data].sort((a, b) =>
+            const deptosFiltrados = response.data.filter(depto => String(depto.ativo) === '-1');
+
+            const deptosOrdenados = [...deptosFiltrados].sort((a, b) =>
                 (a.descricao || '').localeCompare(b.descricao || '', 'pt-BR', { sensitivity: 'base' })
             );
 
@@ -472,7 +514,7 @@ function GetVendedor(departamentoId = "") {
     const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
     const currentUserId = user.id ? String(user.id) : null;
 
-    const params = { limit: -1, ativo: "S" };
+    const params = { limit: -1, ativo: "S", tipo: "V" };
     if (departamentoId) {
         params.departamento_id = departamentoId;
     }
@@ -486,14 +528,17 @@ function GetVendedor(departamentoId = "") {
             vendedorSelect.innerHTML = '';
             let vNome = "Meu Faturamento";
             let meuDepto = null;
+            let vCodigo = currentUserId;
             if (response && Array.isArray(response.data)) {
                 const me = response.data.find(v => String(v.id || v.codigo) === currentUserId);
                 if (me) {
                     vNome = me.apelido || me.nome || me.razao_social || vNome;
+                    vCodigo = me.codigo || me.id || currentUserId;
                     meuDepto = me.departamento_id || me.depart || me.centro_custo || me.setor;
                 }
             }
-            const option = new Option(vNome, currentUserId, true, true);
+            const labelMeuFaturamento = (vCodigo && vNome) ? `${vCodigo} / ${vNome}` : (vNome || String(vCodigo));
+            const option = new Option(labelMeuFaturamento, currentUserId, true, true);
             $(vendedorSelect).append(option);
             $(vendedorSelect).prop("disabled", true);
             $(vendedorSelect).trigger('change.select2');
@@ -519,7 +564,12 @@ function GetVendedor(departamentoId = "") {
             vendedorSelect._defaultHTML = '<option value="">Todos os vendedores</option>';
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
 
-            const vendedoresOrdenados = [...response.data].sort((a, b) => {
+            const vendedoresFiltrados = response.data.filter(vend => 
+                String(vend.tipo || '').toUpperCase() === 'V' && 
+                String(vend.ativo || '').toUpperCase() === 'S'
+            );
+
+            const vendedoresOrdenados = [...vendedoresFiltrados].sort((a, b) => {
                 const nomeA = a.apelido || a.nome || a.razao_social || '';
                 const nomeB = b.apelido || b.nome || b.razao_social || '';
                 return nomeA.localeCompare(nomeB, 'pt-BR', { sensitivity: 'base' });
@@ -527,7 +577,10 @@ function GetVendedor(departamentoId = "") {
 
             vendedoresOrdenados.forEach((vend) => {
                 const id = vend.id || vend.codigo;
-                const option = new Option(vend.apelido || vend.nome || vend.razao_social, id, false, false);
+                const codigo = vend.codigo || vend.id || '';
+                const nome = vend.apelido || vend.nome || vend.razao_social || '';
+                const label = (codigo && nome) ? `${codigo} / ${nome}` : (nome || String(codigo));
+                const option = new Option(label, id, false, false);
                 $(vendedorSelect).append(option);
             });
             $(vendedorSelect).val(valorAtual || "");
@@ -623,6 +676,59 @@ function carregarDashboard() {
             paramsMonthClientFat.vendedor = vendVal;
         }
 
+        const paramsMonthDailyFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_diario: 'S', cli_for: 'C' };
+        if (filial) paramsMonthDailyFat.filial = filial;
+        if (vendedoresIds !== null) {
+            const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+            paramsMonthDailyFat.vend1 = vendVal;
+            paramsMonthDailyFat.vendedor = vendVal;
+        }
+
+        const paramsSaldoAtual = { };
+        if (filial) paramsSaldoAtual.filial = filial;
+        if (vendedoresIds !== null) paramsSaldoAtual.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+
+        const mesInt = parseInt(mes, 10);
+        let anoPrevMes = ano;
+        let prevMes = mesInt - 1;
+        if (prevMes === 0) {
+            prevMes = 12;
+            anoPrevMes = anoAnterior;
+        }
+        const ultimoDiaPrevMes = new Date(anoPrevMes, prevMes, 0).getDate();
+        const dataFinalPrevMes = `${anoPrevMes}-${String(prevMes).padStart(2, '0')}-${String(ultimoDiaPrevMes).padStart(2, '0')}`;
+        
+        const paramsSaldoPrevMes = { data_final: dataFinalPrevMes };
+        if (filial) paramsSaldoPrevMes.filial = filial;
+        if (vendedoresIds !== null) paramsSaldoPrevMes.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+
+        const paramsSaldoPrevAno = { data_final: dataFinalAnoAnterior };
+        if (filial) paramsSaldoPrevAno.filial = filial;
+        if (vendedoresIds !== null) paramsSaldoPrevAno.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+
+        const paramsCarteira = { limit: 1 };
+        if (vendedoresIds !== null) {
+            paramsCarteira.vendedores = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+        }
+
+        const anoInt = parseInt(ano, 10);
+        let proxMesNum = mesInt + 1;
+        let proxAnoNum = anoInt;
+        if (proxMesNum > 12) {
+            proxMesNum = 1;
+            proxAnoNum += 1;
+        }
+        const dataProxMes = `${proxAnoNum}-${String(proxMesNum).padStart(2, '0')}-01`;
+
+        const paramsPedidos = { 
+            data_inicial: dataInicial, 
+            data_final: dataProxMes,
+            mes: mesFormatado,
+            ano: ano
+        };
+        if (filial) paramsPedidos.filial = filial;
+        if (vendedoresIds !== null) paramsPedidos.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+
         // Executa as chamadas otimizadas em paralelo
         return Promise.all([
             api_get('/faturamentos/', paramsYearFaturamento).catch(() => ({ data: [] })),
@@ -631,8 +737,14 @@ function carregarDashboard() {
             api_get('/geral/departamento/').catch(() => ({ data: [] })),
             api_get('/colaborador/', { limit: -1, ativo: 'S' }).catch(() => ({ data: [] })),
             api_get('/faturamentos/', paramsMonthVendFat).catch(() => ({ data: [] })),
-            api_get('/faturamentos/', paramsMonthClientFat).catch(() => ({ data: [] }))
-        ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat]) => {
+            api_get('/faturamentos/', paramsMonthClientFat).catch(() => ({ data: [] })),
+            api_get('/faturamentos/', paramsMonthDailyFat).catch(() => ({ data: [] })),
+            api_get('/lancamento_conta_corrente/saldo', paramsSaldoAtual).catch(() => ({ saldo: 0 })),
+            api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevMes).catch(() => ({ saldo: 0 })),
+            api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevAno).catch(() => ({ saldo: 0 })),
+            api_get('/cliente/', paramsCarteira).catch(() => ({ total: 0 })),
+            api_get('/pedido/dashboard', paramsPedidos).catch(() => ({ total_pedidos: 0, total_geral: 0, valor_total: 0, produtos_vendidos: 0, positivacao: 0 }))
+        ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat, resMonthDailyFat, resSaldoAtual, resSaldoPrevMes, resSaldoPrevAno, resCarteira, resPedidos]) => {
             try {
                 const getDataArray = (res) => (res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []));
 
@@ -643,6 +755,7 @@ function carregarDashboard() {
                 const colabsList = getDataArray(resColabs);
                 const vendFatList = getDataArray(resMonthVendFat);
                 const clientFatList = getDataArray(resMonthClientFat);
+                const dailyFatList = getDataArray(resMonthDailyFat);
 
                 // 1. Processamento do Mês Atual obtido da busca sumarizada
                 let somaTotalNfActual = 0;
@@ -737,9 +850,123 @@ function carregarDashboard() {
                     .removeClass("text-success text-danger")
                     .addClass(percentClientesVsAno >= 0 ? "text-success" : "text-danger");
 
+                // 3.2. Processamento do Card % Carteira
+                const totalClientesCarteira = resCarteira ? (parseInt(resCarteira.total || 0, 10)) : 0;
+                
+                let percCarteiraAtual = 0;
+                if (totalClientesCarteira > 0) {
+                    percCarteiraAtual = (countClientesAtual / totalClientesCarteira) * 100;
+                }
+                $("#card-carteira-total").text(`${percCarteiraAtual.toFixed(2)}%`);
+
+                let percCarteiraMesAnterior = 0;
+                if (totalClientesCarteira > 0) {
+                    percCarteiraMesAnterior = (countClientesMesAnterior / totalClientesCarteira) * 100;
+                }
+                
+                let diffCarteiraVsMes = percCarteiraAtual - percCarteiraMesAnterior;
+                $("#card-carteira-vs-mes")
+                    .text(`${diffCarteiraVsMes >= 0 ? '+' : ''}${diffCarteiraVsMes.toFixed(2)}%`)
+                    .removeClass("text-success text-danger")
+                    .addClass(diffCarteiraVsMes >= 0 ? "text-success" : "text-danger");
+
+                let percCarteiraAnoAnterior = 0;
+                if (totalClientesCarteira > 0) {
+                    percCarteiraAnoAnterior = (countClientesAnoAnterior / totalClientesCarteira) * 100;
+                }
+                
+                let diffCarteiraVsAno = percCarteiraAtual - percCarteiraAnoAnterior;
+                $("#card-carteira-vs-ano")
+                    .text(`${diffCarteiraVsAno >= 0 ? '+' : ''}${diffCarteiraVsAno.toFixed(2)}%`)
+                    .removeClass("text-success text-danger")
+                    .addClass(diffCarteiraVsAno >= 0 ? "text-success" : "text-danger");
+
+                // 3.5. Processamento do Card Saldo em Conta
+                const valSaldoAtual = resSaldoAtual ? parseFloat(resSaldoAtual.saldo || 0) : 0;
+                const valSaldoPrevMes = resSaldoPrevMes ? parseFloat(resSaldoPrevMes.saldo || 0) : 0;
+                const valSaldoPrevAno = resSaldoPrevAno ? parseFloat(resSaldoPrevAno.saldo || 0) : 0;
+                
+                $("#card-saldo-total").text(formatBRL(valSaldoAtual));
+
+                let diffSaldoVsMes = valSaldoAtual - valSaldoPrevMes;
+                $("#card-saldo-vs-mes")
+                    .text(`${diffSaldoVsMes >= 0 ? '+' : ''}${formatBRL(diffSaldoVsMes)}`)
+                    .removeClass("text-success text-danger")
+                    .addClass(diffSaldoVsMes >= 0 ? "text-success" : "text-danger");
+
+                let diffSaldoVsAno = valSaldoAtual - valSaldoPrevAno;
+                $("#card-saldo-vs-ano")
+                    .text(`${diffSaldoVsAno >= 0 ? '+' : ''}${formatBRL(diffSaldoVsAno)}`)
+                    .removeClass("text-success text-danger")
+                    .addClass(diffSaldoVsAno >= 0 ? "text-success" : "text-danger");
+
                 renderGaugeMeta(percentMeta);
 
-                // 4. Processamento dos meses do Ano para o Gráfico Mês a Mês
+                // 4. Processamento dos Indicadores Secundários (Dias e Pedidos)
+                // --- Cálculo de Dias ---
+                function getBusinessDays(start, end) {
+                    let count = 0;
+                    let curDate = new Date(start.getTime());
+                    while (curDate <= end) {
+                        const dayOfWeek = curDate.getDay();
+                        if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Ignora sábado (6) e domingo (0)
+                            count++;
+                        }
+                        curDate.setDate(curDate.getDate() + 1);
+                    }
+                    return count;
+                }
+
+                const dataIniMesObj = new Date(ano, parseInt(mes, 10) - 1, 1);
+                const dataFimMesObj = new Date(ano, parseInt(mes, 10), 0);
+                
+                const diasDoMes = dataFimMesObj.getDate();
+                const diasUteisTotais = getBusinessDays(dataIniMesObj, dataFimMesObj);
+                
+                let hoje = new Date();
+                // Se o mês/ano filtrado for o mês/ano atual, o dia limite é hoje. Caso contrário, é o final do mês selecionado.
+                let dataLimite = (hoje.getMonth() + 1 == parseInt(mes, 10) && hoje.getFullYear() == parseInt(ano, 10)) ? hoje : dataFimMesObj;
+                let diasTrabalhados = getBusinessDays(dataIniMesObj, dataLimite);
+                
+                let diasRestantes = diasUteisTotais - diasTrabalhados;
+                if (diasRestantes < 0) diasRestantes = 0;
+
+                $("#card-dias-mes").text(diasDoMes);
+                $("#card-dias-trabalhados").text(diasTrabalhados);
+                $("#card-dias-uteis").text(diasUteisTotais);
+                $("#card-dias-restantes").text(diasRestantes);
+
+                // --- Cálculo de Médias e Estimativas ---
+                let mediaPorDia = 0;
+                if (diasTrabalhados > 0) {
+                    mediaPorDia = somaTotalNfActual / diasTrabalhados;
+                }
+                
+                let valorEstimado = mediaPorDia * diasUteisTotais;
+
+                $("#card-media-dia").text(formatBRL(mediaPorDia));
+                $("#card-valor-estimado").text(formatBRL(valorEstimado));
+
+                // --- Cálculo de Pedidos ---
+                const qtdPedidos = resPedidos ? parseInt(resPedidos.total_pedidos || 0, 10) : 0;
+                const totalPedidosVal = resPedidos ? parseFloat(resPedidos.total_geral ?? resPedidos.valor_total ?? 0) : 0;
+                
+                let ticketMedio = 0;
+                if (qtdPedidos > 0) {
+                    ticketMedio = totalPedidosVal / qtdPedidos;
+                }
+
+                $("#card-pedidos").text(qtdPedidos.toLocaleString('pt-BR'));
+                $("#card-total-pedidos").text(formatBRL(totalPedidosVal));
+                $("#card-ticket-medio").text(formatBRL(ticketMedio));
+                
+                const produtosVendidos = resPedidos ? parseInt(resPedidos.produtos_vendidos || 0, 10) : 0;
+                const positivacao = resPedidos ? parseInt(resPedidos.positivacao || 0, 10) : 0;
+
+                $("#card-produtos-vendidos").text(produtosVendidos.toLocaleString('pt-BR'));
+                $("#card-positivacao").text(positivacao.toLocaleString('pt-BR'));
+
+                // 5. Processamento dos meses do Ano para o Gráfico Mês a Mês
                 const allNomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
                 let monthlyFat = Array(12).fill(0);
                 let monthlyMeta = Array(12).fill(0);
@@ -796,7 +1023,44 @@ function carregarDashboard() {
                 const metaExibidos = monthlyMeta.slice(0, maxMonthIndex + 1);
                 const faltantesExibidos = monthlyFaltante.slice(0, maxMonthIndex + 1);
 
-                renderSparklineTrend(labelsExibidos, metaExibidos, fatExibidos);
+                // Prepara a evolução do mês selecionado para o gráfico no card Faturamento
+                const totalDiasMes = new Date(parseInt(ano, 10), parseInt(mes, 10), 0).getDate();
+                const dailyFatMap = {};
+                if (Array.isArray(dailyFatList)) {
+                    dailyFatList.forEach(item => {
+                        if (item.dia) {
+                            const diaNum = parseInt(item.dia.substring(8, 10), 10);
+                            dailyFatMap[diaNum] = parseFloat(item.total_nf || 0) || 0;
+                        }
+                    });
+                }
+
+                const isMesAtual = (now.getFullYear() === parseInt(ano, 10) && (now.getMonth() + 1) === parseInt(mes, 10));
+                const diaLimiteHoje = now.getDate();
+
+                const labelsDias = ['0'];
+                const dataMetaDias = [0];
+                const dataFatDias = [0];
+
+                let acumuladoFat = 0;
+                for (let d = 1; d <= totalDiasMes; d++) {
+                    labelsDias.push(String(d).padStart(2, '0'));
+
+                    // Meta: linha direta que sobe de 0 à meta selecionada
+                    const metaProjetada = valorMeta > 0 ? (d / totalDiasMes) * valorMeta : 0;
+                    dataMetaDias.push(metaProjetada);
+
+                    // Faturamento: acumulado conforme foi crescendo
+                    if (isMesAtual && d > diaLimiteHoje) {
+                        dataFatDias.push(null);
+                    } else {
+                        acumuladoFat += (dailyFatMap[d] || 0);
+                        dataFatDias.push(acumuladoFat);
+                    }
+                }
+
+                const nomeMesSelecionado = allNomesMeses[parseInt(mes, 10) - 1] || mes;
+                renderSparklineTrend(labelsDias, dataMetaDias, dataFatDias, valorMeta, nomeMesSelecionado);
                 renderChartEvolucaoMensal(labelsExibidos, fatExibidos, metaExibidos, faltantesExibidos);
 
                 // 5. Processamento de Faturamento por Departamento e por Vendedor
@@ -874,6 +1138,9 @@ function carregarDashboard() {
 
                 // Renderiza a Tabela de Curva ABC por Cliente
                 renderTabelaCurvaABC(clientFatList);
+
+                // Renderiza a Tabela de Desempenho por Vendedor (abaixo da Curva ABC)
+                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, departamento);
             } catch (renderErr) {
                 console.error("Erro durante a renderização do dashboard:", renderErr);
             }
@@ -1046,6 +1313,353 @@ function renderTabelaCurvaABC(clientesData) {
     renderPaginaCurvaABC();
 }
 
+// Guarda os dados processados da tabela de vendedores e estado da paginação
+let vendedoresProcessados = [];
+let vendedoresCurrentPage = 1;
+let vendedoresPageSize = 15;
+let vendedoresDiasTrabalhados = 0;
+let vendedoresDiasUteisTotais = 0;
+
+// Renderiza a página atual da tabela de desempenho por vendedor
+function renderPaginaVendedores() {
+    const tbody = $("#table-desempenho-vendedores tbody");
+    const tfoot = $("#table-desempenho-vendedores tfoot");
+    if (!tbody.length) return;
+
+    const total = vendedoresProcessados.length;
+    vendedoresPageSize = parseInt($("#select-vendedores-limit").val() || vendedoresPageSize, 10);
+    const totalPages = Math.ceil(total / vendedoresPageSize) || 1;
+
+    if (vendedoresCurrentPage > totalPages) vendedoresCurrentPage = totalPages;
+    if (vendedoresCurrentPage < 1) vendedoresCurrentPage = 1;
+
+    const start = (vendedoresCurrentPage - 1) * vendedoresPageSize;
+    const end = Math.min(start + vendedoresPageSize, total);
+    const pageItems = vendedoresProcessados.slice(start, end);
+
+    if (total === 0) {
+        tbody.html('<tr><td colspan="12" class="text-center text-muted py-4">Nenhum vendedor encontrado com os filtros selecionados.</td></tr>');
+        tfoot.html('');
+        $("#info-paginacao-vendedores").text("Mostrando 0 a 0 de 0 registros");
+        $("#paginacao-vendedores").html('');
+        return;
+    }
+
+    const formatBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    let rowsHtml = '';
+    // Total Geral apurado EXCLUSIVAMENTE sobre os registros da página atual exibida
+    let pageFaturamento = 0;
+    let pageMeta = 0;
+    let pageSaldo = 0;
+    let pageVendas = 0;
+    let pageClientes = 0;
+    let pageProdVendidos = 0;
+    let pagePositivacao = 0;
+
+    pageItems.forEach(v => {
+        pageFaturamento += v.faturamento;
+        pageMeta += v.meta;
+        pageSaldo += v.saldo;
+        pageVendas += v.vendas;
+        pageClientes += v.clientes;
+        pageProdVendidos += v.produtos_vendidos;
+        pagePositivacao += v.positivacao;
+
+        const isNegativo = v.pctRealVsMeta < 0;
+        const pctClass = isNegativo ? 'text-danger' : 'text-success';
+        const iconSeta = isNegativo ? '<i class="fas fa-arrow-down mr-1"></i>' : (v.pctRealVsMeta > 0 ? '<i class="fas fa-arrow-up mr-1"></i>' : '');
+        const sinalPlus = (!isNegativo && v.pctRealVsMeta > 0) ? '+' : '';
+
+        rowsHtml += `
+            <tr>
+                <td><span class="badge-nome-vendedor">${v.nome}</span></td>
+                <td class="text-right"><span class="badge-fat-vendedor">${formatBRL(v.faturamento)}</span></td>
+                <td class="text-right"><span class="badge-meta-vendedor">${formatBRL(v.meta)}</span></td>
+                <td class="text-center font-weight-bold ${pctClass}" style="font-size: 0.95rem;">
+                    ${iconSeta}${sinalPlus}${v.pctRealVsMeta.toFixed(2)}%
+                </td>
+                <td class="text-right font-weight-bold text-dark">${formatBRL(v.saldo)}</td>
+                <td class="text-center font-weight-bold text-dark">${v.vendas.toLocaleString('pt-BR')}</td>
+                <td class="text-right font-weight-bold text-dark">${formatBRL(v.ticketMedio)}</td>
+                <td class="text-center font-weight-bold text-dark">${v.clientes.toLocaleString('pt-BR')}</td>
+                <td class="text-center font-weight-bold text-dark">${v.produtos_vendidos.toLocaleString('pt-BR')}</td>
+                <td class="text-center font-weight-bold text-dark">${v.positivacao.toLocaleString('pt-BR')}</td>
+                <td class="text-right font-weight-bold text-dark">${formatBRL(v.mediaPorDia)}</td>
+                <td class="text-right font-weight-bold text-dark">${formatBRL(v.valorEstimado)}</td>
+            </tr>
+        `;
+    });
+
+    tbody.html(rowsHtml);
+
+    // Cálculos consolidados dos registros da página
+    let pagePctRealVsMeta = 0;
+    if (pageMeta > 0) {
+        pagePctRealVsMeta = ((pageFaturamento - pageMeta) / pageMeta) * 100;
+    } else if (pageFaturamento > 0) {
+        pagePctRealVsMeta = 100;
+    }
+
+    const pageTicketMedio = pageVendas > 0 ? (pageFaturamento / pageVendas) : 0;
+    const pageMediaPorDia = vendedoresDiasTrabalhados > 0 ? (pageFaturamento / vendedoresDiasTrabalhados) : 0;
+    const pageValorEstimado = pageMediaPorDia * vendedoresDiasUteisTotais;
+
+    const pageIsNegativo = pagePctRealVsMeta < 0;
+    const pagePctClass = pageIsNegativo ? 'text-danger' : 'text-success';
+    const pageSinalPlus = (!pageIsNegativo && pagePctRealVsMeta > 0) ? '+' : '';
+
+    const footHtml = `
+        <tr class="font-weight-bold" style="border-top: 2px solid #dee2e6; background-color: #fafbfc;">
+            <td class="text-dark font-weight-bold" style="font-size: 0.95rem;">Total</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageFaturamento)}</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageMeta)}</td>
+            <td class="text-center font-weight-bold ${pagePctClass}" style="font-size: 0.95rem;">${pageSinalPlus}${pagePctRealVsMeta.toFixed(2)}%</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageSaldo)}</td>
+            <td class="text-center font-weight-bold text-dark" style="font-size: 0.95rem;">${pageVendas.toLocaleString('pt-BR')}</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageTicketMedio)}</td>
+            <td class="text-center font-weight-bold text-dark" style="font-size: 0.95rem;">${pageClientes.toLocaleString('pt-BR')}</td>
+            <td class="text-center font-weight-bold text-dark" style="font-size: 0.95rem;">${pageProdVendidos.toLocaleString('pt-BR')}</td>
+            <td class="text-center font-weight-bold text-dark" style="font-size: 0.95rem;">${pagePositivacao.toLocaleString('pt-BR')}</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageMediaPorDia)}</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageValorEstimado)}</td>
+        </tr>
+    `;
+
+    tfoot.html(footHtml);
+
+    // Atualiza texto informativo de paginação
+    $("#info-paginacao-vendedores").text(`Mostrando ${start + 1} a ${end} de ${total} registros`);
+
+    // Monta botões da paginação
+    let paginationHtml = '';
+
+    paginationHtml += `
+        <li class="page-item ${vendedoresCurrentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link btn-paginacao-vendedores" href="javascript:void(0);" data-page="${vendedoresCurrentPage - 1}">Anterior</a>
+        </li>
+    `;
+
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, vendedoresCurrentPage - 2);
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    if (endPage - startPage < maxVisiblePages - 1) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    if (startPage > 1) {
+        paginationHtml += `<li class="page-item"><a class="page-link btn-paginacao-vendedores" href="javascript:void(0);" data-page="1">1</a></li>`;
+        if (startPage > 2) {
+            paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+        paginationHtml += `
+            <li class="page-item ${p === vendedoresCurrentPage ? 'active' : ''}">
+                <a class="page-link btn-paginacao-vendedores" href="javascript:void(0);" data-page="${p}">${p}</a>
+            </li>
+        `;
+    }
+
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+        paginationHtml += `<li class="page-item"><a class="page-link btn-paginacao-vendedores" href="javascript:void(0);" data-page="${totalPages}">${totalPages}</a></li>`;
+    }
+
+    paginationHtml += `
+        <li class="page-item ${vendedoresCurrentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link btn-paginacao-vendedores" href="javascript:void(0);" data-page="${vendedoresCurrentPage + 1}">Próximo</a>
+        </li>
+    `;
+
+    $("#paginacao-vendedores").html(paginationHtml);
+}
+
+// Prepara e carrega os dados da Tabela de Desempenho por Vendedor
+function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro) {
+    const $row = $("#row-tabela-vendedores");
+    const tbody = $("#table-desempenho-vendedores tbody");
+    const tfoot = $("#table-desempenho-vendedores tfoot");
+    if (!$row.length || !tbody.length) return;
+
+    // Se houver algum vendedor selecionado individualmente, o card deve ficar oculto
+    if (vendedorSelecionado) {
+        $row.hide();
+        vendedoresProcessados = [];
+        vendedoresCurrentPage = 1;
+        tbody.html('');
+        tfoot.html('');
+        return;
+    }
+
+    $row.show();
+
+    // 1. Mapeamento de colaboradores para indexação rápida por ID e Código
+    const colabMap = {};
+    const colabsArray = Array.isArray(colabsList) ? colabsList : [];
+    colabsArray.forEach(c => {
+        if (c.id != null) {
+            colabMap[String(c.id)] = c;
+        }
+        if (c.codigo != null) {
+            colabMap[String(c.codigo)] = c;
+        }
+    });
+
+    const getColab = (vId) => colabMap[String(vId)];
+    const getCanonicalKey = (vId) => {
+        const c = getColab(vId);
+        return c ? String(c.id || c.codigo || vId) : String(vId);
+    };
+    const getNome = (vId) => {
+        const c = getColab(vId);
+        return c ? (c.apelido || c.nome || c.razao_social || `Vendedor ${vId}`) : `Vendedor ${vId}`;
+    };
+
+    // 2. Mapeamento de faturamento por vendedor
+    const fatMap = {};
+    if (Array.isArray(vendFatList)) {
+        vendFatList.forEach(item => {
+            const rawId = item.vendedor_id || item.VEND1 || item.vendedor || item.VENDEDOR;
+            if (rawId && String(rawId) !== '0') {
+                const key = getCanonicalKey(rawId);
+                const total = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
+                fatMap[key] = (fatMap[key] || 0) + total;
+            }
+        });
+    }
+
+    // 3. Mapeamento de metas por vendedor
+    const metaMap = {};
+    if (Array.isArray(metasYear)) {
+        metasYear.forEach(meta => {
+            if (meta.data_inicial <= dataFinal && meta.data_final >= dataInicial) {
+                if (meta.vendedores && meta.vendedores.length > 0) {
+                    meta.vendedores.forEach(v => {
+                        const rawId = v.lig_id_vendedor || v.vendedor_id;
+                        if (rawId && String(rawId) !== '0') {
+                            const key = getCanonicalKey(rawId);
+                            metaMap[key] = (metaMap[key] || 0) + (parseFloat(v.valor_meta || 0) || 0);
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    // 4. Mapeamento de saldos de conta corrente por vendedor
+    const saldoMap = {};
+    const saldosList = (resSaldoAtual && Array.isArray(resSaldoAtual.vendedores)) ? resSaldoAtual.vendedores : [];
+    saldosList.forEach(s => {
+        const rawId = s.usuario_vendedor_id;
+        if (rawId && String(rawId) !== '0') {
+            const key = getCanonicalKey(rawId);
+            saldoMap[key] = (saldoMap[key] || 0) + (parseFloat(s.saldo || 0) || 0);
+        }
+    });
+
+    // 5. Mapeamento de pedidos, clientes, produtos vendidos e positivação por vendedor
+    const pedMap = {};
+    const pedidosList = (resPedidos && Array.isArray(resPedidos.vendedores)) ? resPedidos.vendedores : [];
+    pedidosList.forEach(p => {
+        const rawId = p.vendedor_id;
+        if (rawId && String(rawId) !== '0') {
+            const key = getCanonicalKey(rawId);
+            if (!pedMap[key]) {
+                pedMap[key] = { vendas: 0, total_geral: 0, clientes: 0, produtos_vendidos: 0, positivacao: 0 };
+            }
+            pedMap[key].vendas += parseInt(p.vendas || 0, 10);
+            pedMap[key].total_geral += parseFloat(p.total_geral || 0);
+            pedMap[key].clientes += parseInt(p.clientes || 0, 10);
+            pedMap[key].produtos_vendidos += parseInt(p.produtos_vendidos || 0, 10);
+            pedMap[key].positivacao += parseInt(p.positivacao || 0, 10);
+        }
+    });
+
+    // 6. Determinar os IDs dos vendedores a serem listados na tabela
+    const vendedoresKeys = new Set();
+
+    // Vendedores do filtro de colaboradores (tipo 'V' e ativo 'S')
+    colabsArray.forEach(c => {
+        const tipo = String(c.tipo || '').toUpperCase();
+        const ativo = String(c.ativo || '').toUpperCase();
+        if (tipo === 'V' && ativo === 'S') {
+            const depto = c.departamento_id || c.depart || c.centro_custo || c.setor;
+            if (!deptoFiltro || String(depto) === String(deptoFiltro)) {
+                vendedoresKeys.add(getCanonicalKey(c.id || c.codigo));
+            }
+        }
+    });
+
+    // Adiciona também vendedores que tiveram movimentação no período
+    const addIfMatchesDepto = (key) => {
+        if (!key || key === '0') return;
+        if (deptoFiltro) {
+            const c = getColab(key);
+            const depto = c ? (c.departamento_id || c.depart || c.centro_custo || c.setor) : null;
+            if (String(depto) !== String(deptoFiltro)) return;
+        }
+        vendedoresKeys.add(key);
+    };
+
+    Object.keys(fatMap).forEach(addIfMatchesDepto);
+    Object.keys(metaMap).forEach(addIfMatchesDepto);
+    Object.keys(pedMap).forEach(addIfMatchesDepto);
+
+    const listaVendedores = [];
+    vendedoresKeys.forEach(key => {
+        const nome = getNome(key);
+        const faturamento = fatMap[key] || 0;
+        const meta = metaMap[key] || 0;
+        const saldo = saldoMap[key] || 0;
+        const pedData = pedMap[key] || { vendas: 0, total_geral: 0, clientes: 0, produtos_vendidos: 0, positivacao: 0 };
+        const vendas = pedData.vendas;
+        const clientes = pedData.clientes;
+        const produtos_vendidos = pedData.produtos_vendidos;
+        const positivacao = pedData.positivacao;
+
+        let pctRealVsMeta = 0;
+        if (meta > 0) {
+            pctRealVsMeta = ((faturamento - meta) / meta) * 100;
+        } else if (faturamento > 0) {
+            pctRealVsMeta = 100;
+        }
+
+        const ticketMedio = vendas > 0 ? (faturamento / vendas) : 0;
+        const mediaPorDia = diasTrabalhados > 0 ? (faturamento / diasTrabalhados) : 0;
+        const valorEstimado = mediaPorDia * diasUteisTotais;
+
+        listaVendedores.push({
+            id: key,
+            nome,
+            faturamento,
+            meta,
+            pctRealVsMeta,
+            saldo,
+            vendas,
+            ticketMedio,
+            clientes,
+            produtos_vendidos,
+            positivacao,
+            mediaPorDia,
+            valorEstimado
+        });
+    });
+
+    // Ordenação decrescente por faturamento
+    listaVendedores.sort((a, b) => b.faturamento - a.faturamento || a.nome.localeCompare(b.nome));
+
+    vendedoresProcessados = listaVendedores;
+    vendedoresDiasTrabalhados = diasTrabalhados;
+    vendedoresDiasUteisTotais = diasUteisTotais;
+    vendedoresCurrentPage = 1;
+
+    renderPaginaVendedores();
+}
+
 function initDashboard() {
     $('.select2').select2({
         theme: 'bootstrap4',
@@ -1088,6 +1702,22 @@ function initDashboard() {
         if (!isNaN(page) && page !== abcCurrentPage) {
             abcCurrentPage = page;
             renderPaginaCurvaABC();
+        }
+    });
+
+    // Listeners para alteração da quantidade por página e cliques da paginação da Tabela de Vendedores
+    $("#select-vendedores-limit").on("change", function () {
+        vendedoresPageSize = parseInt($(this).val(), 10) || 15;
+        vendedoresCurrentPage = 1;
+        renderPaginaVendedores();
+    });
+
+    $(document).on("click", ".btn-paginacao-vendedores", function (e) {
+        e.preventDefault();
+        const page = parseInt($(this).attr("data-page"), 10);
+        if (!isNaN(page) && page !== vendedoresCurrentPage) {
+            vendedoresCurrentPage = page;
+            renderPaginaVendedores();
         }
     });
 
