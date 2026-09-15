@@ -84,6 +84,7 @@ class Auth extends BaseController
                         'cpf' => $body->usuario->cpf,
                         'supervisor' => $body->usuario->supervisor,
                         'pag_unica' => $body->usuario->pag_unica ?? false,
+                        'departamento_id' => $body->usuario->departamento_id ?? $body->usuario->centro_custo ?? null,
                         'permissoes' => $permissoes,
                     ]
                 ];

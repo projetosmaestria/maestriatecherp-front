@@ -50,6 +50,25 @@ class Dashboard_sellers extends BaseController
 
         $this->context['scripts_m'] = $this->scripts_m;
 
+        $userData = session()->get('user_data') ?? [];
+        if (empty($userData['departamento_id']) && !empty($userData['id'])) {
+            try {
+                $token = session()->get('token');
+                $response = $this->curl->request('GET', 'colaborador/' . $userData['id'], [
+                    'headers' => [
+                        'x-access-token' => $token
+                    ]
+                ]);
+                $body = json_decode($response->getBody());
+                if (!empty($body)) {
+                    $userData['departamento_id'] = $body->departamento_id ?? $body->centro_custo ?? null;
+                    session()->set('user_data', $userData);
+                }
+            } catch (\Exception $e) {
+                log_message('error', 'Erro ao obter departamento do colaborador: ' . $e->getMessage());
+            }
+        }
+
         if (session()->get('mobile')) {
             return view('sales/dashboards/m_dashboard_sellers', $this->context);
         }

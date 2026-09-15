@@ -7,17 +7,23 @@ $userData = session()->get('user_data') ?? [];
 $userId = $userData['id'] ?? null;
 $userTipo = $userData['tipo'] ?? '';
 $userSupervisor = $userData['supervisor'] ?? 'N';
+$userDeptoId = $userData['departamento_id'] ?? null;
 
 // Se o usuário possui supervisor == 'S', obrigatoriamente pode ver o dashboard completo
 $supervisorStr = strtoupper(trim((string)$userSupervisor));
 $isSupervisor = ($supervisorStr === 'S' || $userSupervisor === 1 || $userSupervisor === true);
 
-// Validação de permissões para vendedores sem perfil de supervisor
-$isVendedor = strtoupper(trim((string)$userTipo)) === 'V';
-$hasPermissaoVerOutros = has_permission('017.13') || has_permission('001.18');
+// Validação de permissões:
+// 017.83: Consegue selecionar qualquer departamento no filtro e qualquer vendedor desses departamentos
+// 017.13 / 001.18: Consegue selecionar outros vendedores, mas não consegue selecionar outro departamento (apenas do departamento vinculado ao usuário logado)
+$hasPermissao01783 = $isSupervisor || has_permission('017.83');
+$hasPermissao01713 = has_permission('017.13') || has_permission('001.18');
 
-// canViewOtherSellers: verdadeiro se for supervisor = S, se não for vendedor ou se possuir a permissão
-$canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
+// canSelectAllDepartments: verdadeiro apenas se tiver 017.83 (ou for supervisor)
+$canSelectAllDepartments = $hasPermissao01783;
+
+// canSelectOtherSellers: verdadeiro se tiver 017.83, 017.13 ou 001.18
+$canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
 ?>
 <script>
     // Define o contexto de permissões do usuário no frontend
@@ -26,7 +32,12 @@ $canViewOtherSellers = $isSupervisor || !$isVendedor || $hasPermissaoVerOutros;
         tipo: <?= json_encode($userTipo) ?>,
         supervisor: <?= json_encode($userSupervisor) ?>,
         isSupervisor: <?= json_encode($isSupervisor) ?>,
-        canViewOtherSellers: <?= json_encode($canViewOtherSellers) ?>
+        departamentoId: <?= json_encode($userDeptoId) ?>,
+        hasPermissao01783: <?= json_encode($hasPermissao01783) ?>,
+        hasPermissao01713: <?= json_encode($hasPermissao01713) ?>,
+        canSelectAllDepartments: <?= json_encode($canSelectAllDepartments) ?>,
+        canSelectOtherSellers: <?= json_encode($canSelectOtherSellers) ?>,
+        canViewOtherSellers: <?= json_encode($canSelectOtherSellers) ?>
     };
 </script>
 <style>

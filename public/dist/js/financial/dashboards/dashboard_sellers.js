@@ -469,39 +469,79 @@ function GetEmpresa() {
     }).catch(err => console.error("Erro ao buscar empresas:", err));
 }
 
-// Carrega os departamentos no filtro em ordem alfabética
-function GetDepartamento() {
-    api_get("/geral/departamento/", { ativo: "-1" }).then((response) => {
-        const departamentoSelect = document.getElementById("departamento");
-        if (departamentoSelect && response && Array.isArray(response.data)) {
-            const user = window.currentUser || {};
-            const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
-            const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
-
-            if (!canViewOther) {
-                departamentoSelect._defaultHTML = '';
-            } else {
-                departamentoSelect._defaultHTML = '<option value="">Todos os departamentos</option>';
+// Obtém o departamento do usuário logado caso não tenha vindo na sessão
+async function obterDeptoUsuarioLogado(userId) {
+    if (!userId) return null;
+    try {
+        const res = await api_get(`/colaborador/${userId}`);
+        if (res) {
+            const d = res.departamento_id || res.depart || res.centro_custo || res.setor;
+            if (d) return String(d);
+        }
+    } catch (e) {
+        console.warn("Aviso ao buscar detalhes do colaborador:", e);
+    }
+    try {
+        const resList = await api_get("/colaborador/", { limit: -1 });
+        if (resList && Array.isArray(resList.data)) {
+            const me = resList.data.find(c => String(c.id || c.codigo) === String(userId));
+            if (me) {
+                const d = me.departamento_id || me.depart || me.centro_custo || me.setor;
+                if (d) return String(d);
             }
-            departamentoSelect.innerHTML = departamentoSelect._defaultHTML;
+        }
+    } catch (e) {
+        console.warn("Aviso ao buscar lista de colaboradores:", e);
+    }
+    return null;
+}
 
-            const deptosFiltrados = response.data.filter(depto => String(depto.ativo) === '-1');
+// Carrega os departamentos no filtro respeitando as permissões
+function GetDepartamento(meuDeptoTravado = null) {
+    return api_get("/geral/departamento/", { ativo: "-1" }).then((response) => {
+        const departamentoSelect = document.getElementById("departamento");
+        if (!departamentoSelect || !response || !Array.isArray(response.data)) return;
 
-            const deptosOrdenados = [...deptosFiltrados].sort((a, b) =>
-                (a.descricao || '').localeCompare(b.descricao || '', 'pt-BR', { sensitivity: 'base' })
-            );
+        const user = window.currentUser || {};
+        const canSelectAllDepartments = user.canSelectAllDepartments === true;
 
+        $(departamentoSelect).empty();
+
+        const deptosFiltrados = response.data.filter(depto => String(depto.ativo) === '-1');
+        const deptosOrdenados = [...deptosFiltrados].sort((a, b) =>
+            (a.descricao || '').localeCompare(b.descricao || '', 'pt-BR', { sensitivity: 'base' })
+        );
+
+        if (canSelectAllDepartments) {
+            // Permissão 017.83 ou Supervisor: pode selecionar todos os departamentos
+            departamentoSelect.innerHTML = '<option value="">Todos os departamentos</option>';
             deptosOrdenados.forEach((depto) => {
                 const id = depto.id || depto.codigo;
                 const option = new Option(depto.descricao, id, false, false);
                 $(departamentoSelect).append(option);
             });
-            
-            if (window._meuDeptoTravado) {
-                $(departamentoSelect).val(window._meuDeptoTravado);
-                $(departamentoSelect).prop("disabled", true);
+            $(departamentoSelect).prop("disabled", false);
+            $(departamentoSelect).val("").trigger('change.select2');
+        } else {
+            // Permissão 017.13 / 001.18 ou restrito: NÃO consegue selecionar outro departamento
+            const deptoId = meuDeptoTravado || user.departamentoId || window._meuDeptoTravado;
+            let deptoEncontrado = null;
+            if (deptoId) {
+                deptoEncontrado = deptosOrdenados.find(d => String(d.id || d.codigo) === String(deptoId));
             }
-            
+
+            if (deptoEncontrado) {
+                const opt = new Option(deptoEncontrado.descricao, String(deptoEncontrado.id || deptoEncontrado.codigo), true, true);
+                $(departamentoSelect).append(opt);
+            } else if (deptoId) {
+                const opt = new Option(`Departamento ${deptoId}`, String(deptoId), true, true);
+                $(departamentoSelect).append(opt);
+            } else {
+                const opt = new Option("Meu Departamento", "", true, true);
+                $(departamentoSelect).append(opt);
+            }
+
+            $(departamentoSelect).prop("disabled", true);
             $(departamentoSelect).trigger('change.select2');
         }
     }).catch(err => console.error("Erro ao buscar departamentos:", err));
@@ -510,31 +550,35 @@ function GetDepartamento() {
 // Carrega os vendedores no filtro filtrando por departamento e ordenados alfabeticamente
 function GetVendedor(departamentoId = "") {
     const user = window.currentUser || {};
-    const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
-    const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+    const canSelectAllDepartments = user.canSelectAllDepartments === true;
+    const canSelectOtherSellers = user.canSelectOtherSellers === true;
     const currentUserId = user.id ? String(user.id) : null;
 
-    const params = { limit: -1, ativo: "S", tipo: "V" };
-    if (departamentoId) {
-        params.departamento_id = departamentoId;
+    // Se o usuário não tem permissão de selecionar todos os departamentos (ex: permissão 017.13 / 001.18), restringe ao seu departamento
+    let deptoFiltro = departamentoId;
+    if (!canSelectAllDepartments) {
+        deptoFiltro = user.departamentoId || window._meuDeptoTravado || departamentoId;
     }
 
-    api_get("/colaborador/", params).then((response) => {
+    const params = { limit: -1, ativo: "S", tipo: "V" };
+    if (deptoFiltro) {
+        params.departamento_id = deptoFiltro;
+    }
+
+    return api_get("/colaborador/", params).then((response) => {
         const vendedorSelect = document.getElementById("vendedor");
         if (!vendedorSelect) return;
 
-        // Se for vendedor comum sem permissão de supervisor ou ver outros vendedores, restringe o filtro apenas a ele
-        if (!canViewOther && currentUserId) {
+        // Sem permissão de ver outros vendedores (não tem 017.83, 017.13 nem 001.18)
+        if (!canSelectOtherSellers && currentUserId) {
             vendedorSelect.innerHTML = '';
             let vNome = "Meu Faturamento";
-            let meuDepto = null;
             let vCodigo = currentUserId;
             if (response && Array.isArray(response.data)) {
                 const me = response.data.find(v => String(v.id || v.codigo) === currentUserId);
                 if (me) {
                     vNome = me.apelido || me.nome || me.razao_social || vNome;
                     vCodigo = me.codigo || me.id || currentUserId;
-                    meuDepto = me.departamento_id || me.depart || me.centro_custo || me.setor;
                 }
             }
             const labelMeuFaturamento = (vCodigo && vNome) ? `${vCodigo} / ${vNome}` : (vNome || String(vCodigo));
@@ -542,32 +586,27 @@ function GetVendedor(departamentoId = "") {
             $(vendedorSelect).append(option);
             $(vendedorSelect).prop("disabled", true);
             $(vendedorSelect).trigger('change.select2');
-            
-            if (meuDepto) {
-                window._meuDeptoTravado = meuDepto;
-                const depSelect = document.getElementById("departamento");
-                if (depSelect) {
-                    const currentVal = $(depSelect).val();
-                    if (currentVal != meuDepto) {
-                        $(depSelect).val(meuDepto).trigger('change.select2');
-                    }
-                    $(depSelect).prop("disabled", true);
-                }
-            }
-            
             return;
         }
 
-        // Se for supervisor = S ou tiver permissão completa, libera todos os vendedores no filtro
+        // Permissão 017.83 ou 017.13 / 001.18: usuário pode selecionar outros vendedores
         if (response && Array.isArray(response.data)) {
             const valorAtual = $(vendedorSelect).val();
             vendedorSelect._defaultHTML = '<option value="">Todos os vendedores</option>';
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
 
-            const vendedoresFiltrados = response.data.filter(vend => 
+            let vendedoresFiltrados = response.data.filter(vend => 
                 String(vend.tipo || '').toUpperCase() === 'V' && 
                 String(vend.ativo || '').toUpperCase() === 'S'
             );
+
+            // Se for 017.13 / 001.18, assegura que só carregue vendedores do departamento vinculado ao usuário logado
+            if (!canSelectAllDepartments && deptoFiltro) {
+                vendedoresFiltrados = vendedoresFiltrados.filter(vend => {
+                    const vendDepto = vend.departamento_id || vend.depart || vend.centro_custo || vend.setor;
+                    return String(vendDepto) === String(deptoFiltro);
+                });
+            }
 
             const vendedoresOrdenados = [...vendedoresFiltrados].sort((a, b) => {
                 const nomeA = a.apelido || a.nome || a.razao_social || '';
@@ -583,6 +622,8 @@ function GetVendedor(departamentoId = "") {
                 const option = new Option(label, id, false, false);
                 $(vendedorSelect).append(option);
             });
+
+            $(vendedorSelect).prop("disabled", false);
             $(vendedorSelect).val(valorAtual || "");
             $(vendedorSelect).trigger('change.select2');
         }
@@ -594,16 +635,21 @@ function carregarDashboard() {
     showLoading();
 
     const user = window.currentUser || {};
-    const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
-    const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+    const canSelectAllDepartments = user.canSelectAllDepartments === true;
+    const canSelectOtherSellers = user.canSelectOtherSellers === true;
     const currentUserId = user.id ? String(user.id) : null;
 
     const filial = $("#filial").val();
-    const departamento = $("#departamento").val();
+    let departamento = $("#departamento").val();
     let vendedor = $("#vendedor").val();
 
-    // Se o usuário for vendedor e NÃO for supervisor nem tiver permissão, força os dados ao seu ID
-    if (!canViewOther && currentUserId) {
+    // Se o usuário não puder selecionar todos os departamentos (permissão 017.13 / 001.18 ou restrito), fixa no seu departamento
+    if (!canSelectAllDepartments) {
+        departamento = user.departamentoId || window._meuDeptoTravado || departamento;
+    }
+
+    // Se o usuário não tiver permissão para ver outros vendedores, força seu próprio ID
+    if (!canSelectOtherSellers && currentUserId) {
         vendedor = currentUserId;
     }
 
@@ -624,7 +670,7 @@ function carregarDashboard() {
 
     // Obtem a lista de IDs dos vendedores a considerar no filtro
     let getVendedoresPromise;
-    if (!canViewOther && currentUserId) {
+    if (!canSelectOtherSellers && currentUserId) {
         getVendedoresPromise = Promise.resolve([currentUserId]);
     } else if (vendedor) {
         getVendedoresPromise = Promise.resolve([String(vendedor)]);
@@ -1108,11 +1154,8 @@ function carregarDashboard() {
                 let valuesDept = [];
 
                 let deptoFiltro = departamento;
-                if (!canViewOther && currentUserId) {
-                    const userDept = colabDeptMap[currentUserId];
-                    if (userDept) {
-                        deptoFiltro = userDept;
-                    }
+                if (!canSelectAllDepartments) {
+                    deptoFiltro = user.departamentoId || window._meuDeptoTravado || departamento;
                 }
 
                 if (deptoFiltro && deptNomeMap[String(deptoFiltro)]) {
@@ -1140,7 +1183,7 @@ function carregarDashboard() {
                 renderTabelaCurvaABC(clientFatList);
 
                 // Renderiza a Tabela de Desempenho por Vendedor (abaixo da Curva ABC)
-                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, departamento);
+                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro);
             } catch (renderErr) {
                 console.error("Erro durante a renderização do dashboard:", renderErr);
             }
@@ -1660,20 +1703,32 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
     renderPaginaVendedores();
 }
 
-function initDashboard() {
+async function initDashboard() {
     $('.select2').select2({
         theme: 'bootstrap4',
         width: '100%'
     });
 
+    const user = window.currentUser || {};
+
+    // Se não puder ver todos os departamentos e não tem departamentoId definido na sessão, busca via API
+    if (!user.canSelectAllDepartments && !user.departamentoId) {
+        user.departamentoId = await obterDeptoUsuarioLogado(user.id);
+    }
+    if (user.departamentoId) {
+        window._meuDeptoTravado = user.departamentoId;
+    }
+
     GetEmpresa();
-    GetDepartamento();
-    GetVendedor();
-    
-    // Listener para o filtro de departamento para atualizar a lista de vendedores (sem recarga automática)
+    await GetDepartamento(window._meuDeptoTravado);
+    await GetVendedor(window._meuDeptoTravado || $("#departamento").val() || "");
+
+    // Listener para o filtro de departamento para atualizar a lista de vendedores
     $("#departamento").on("change", function () {
-        const departamentoId = $(this).val();
-        GetVendedor(departamentoId);
+        if (window.currentUser && window.currentUser.canSelectAllDepartments) {
+            const departamentoId = $(this).val();
+            GetVendedor(departamentoId);
+        }
     });
 
     // Botão Filtrar
@@ -1723,27 +1778,36 @@ function initDashboard() {
 
     $("#btn-limpar").on("click", function () {
         const user = window.currentUser || {};
-        const isSupervisor = user.isSupervisor === true || String(user.supervisor || '').toUpperCase() === 'S';
-        const canViewOther = isSupervisor || user.canViewOtherSellers !== false;
+        const canSelectAllDepartments = user.canSelectAllDepartments === true;
+        const canSelectOtherSellers = user.canSelectOtherSellers === true;
         const currentUserId = user.id ? String(user.id) : null;
 
         $("#filial").val("").trigger('change.select2');
-        $("#departamento").val("").trigger('change.select2');
-        
-        if (canViewOther) {
+
+        if (canSelectAllDepartments) {
+            $("#departamento").val("").trigger('change.select2');
             GetVendedor("");
             $("#vendedor").val("").trigger('change.select2');
-        } else if (currentUserId) {
-            $("#vendedor").val(currentUserId).trigger('change.select2');
+        } else {
+            const depto = user.departamentoId || window._meuDeptoTravado;
+            if (depto) {
+                $("#departamento").val(String(depto)).trigger('change.select2');
+            }
+            if (canSelectOtherSellers) {
+                GetVendedor(depto);
+                $("#vendedor").val("").trigger('change.select2');
+            } else if (currentUserId) {
+                $("#vendedor").val(currentUserId).trigger('change.select2');
+            }
         }
-        
+
         const now = new Date();
         const mesAtual = String(now.getMonth() + 1).padStart(2, '0');
         const anoAtual = now.getFullYear();
-        
+
         $("#mes").val(mesAtual);
         $("#ano").val(anoAtual);
-        
+
         carregarDashboard();
     });
 
