@@ -118,6 +118,8 @@
     border-radius: 6px;
     font-size: 0.88rem;
     width: 100%;
+    height: 38px;
+    box-sizing: border-box;
   }
 
   .filters-bar input:focus,
@@ -127,17 +129,140 @@
     box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
   }
 
+  /* Padronização do Select2 no campo Projeto e no modal de Estoque por Setor */
+  .filters-bar .select2-container,
+  .modal-eng-setor-wrapper .select2-container {
+    width: 100% !important;
+  }
+
+  .filters-bar .select2-container .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container .select2-selection--single {
+    height: 38px !important;
+    background-color: #ffffff !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 6px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  }
+
+  .filters-bar .select2-container .select2-selection--single .select2-selection__rendered,
+  .modal-eng-setor-wrapper .select2-container .select2-selection--single .select2-selection__rendered {
+    color: #495057 !important;
+    font-size: 0.88rem !important;
+    line-height: 36px !important;
+    padding-left: 12px !important;
+    padding-right: 32px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .filters-bar .select2-container .select2-selection--single .select2-selection__placeholder,
+  .modal-eng-setor-wrapper .select2-container .select2-selection--single .select2-selection__placeholder {
+    color: #6c757d !important;
+  }
+
+  .filters-bar .select2-container .select2-selection--single .select2-selection__arrow,
+  .modal-eng-setor-wrapper .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 36px !important;
+    right: 8px !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    margin: auto 0 !important;
+    width: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .filters-bar .select2-container .select2-selection--single .select2-selection__clear {
+    color: #6c757d !important;
+    font-size: 1.1rem !important;
+    line-height: 36px !important;
+    margin-right: 14px !important;
+    font-weight: 700;
+  }
+
+  .filters-bar .select2-container .select2-selection--single .select2-selection__clear:hover {
+    color: #dc3545 !important;
+  }
+
+  .filters-bar .select2-container.select2-container--focus .select2-selection--single,
+  .filters-bar .select2-container.select2-container--open .select2-selection--single,
+  .filters-bar .select2-container--default.select2-container--focus .select2-selection--single,
+  .filters-bar .select2-container--default.select2-container--open .select2-selection--single,
+  .filters-bar .select2-container--bootstrap4.select2-container--focus .select2-selection--single,
+  .filters-bar .select2-container--bootstrap4.select2-container--open .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container.select2-container--focus .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container.select2-container--open .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container--default.select2-container--focus .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container--default.select2-container--open .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container--bootstrap4.select2-container--focus .select2-selection--single,
+  .modal-eng-setor-wrapper .select2-container--bootstrap4.select2-container--open .select2-selection--single {
+    border-color: #80bdff !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+    outline: none !important;
+  }
+
+  /* Dropdown do Select2 dos filtros e modais */
+  .select2-dropdown {
+    border: 1px solid #ced4da !important;
+    border-radius: 6px !important;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1) !important;
+    font-size: 0.88rem !important;
+    z-index: 99999 !important;
+  }
+
+  .select2-dropdown .select2-search--dropdown {
+    padding: 8px !important;
+  }
+
+  .select2-dropdown .select2-search--dropdown .select2-search__field {
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    padding: 6px 10px !important;
+    font-size: 0.88rem !important;
+    outline: none !important;
+  }
+
+  .select2-dropdown .select2-search--dropdown .select2-search__field:focus {
+    border-color: #80bdff !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+  }
+
+  .select2-dropdown .select2-results__option {
+    padding: 6px 12px !important;
+    font-size: 0.88rem !important;
+  }
+
+  .select2-dropdown .select2-results__option--highlighted[aria-selected] {
+    background-color: #007bff !important;
+    color: #ffffff !important;
+  }
+
   .btn-apply-filters {
     background: #007bff;
     border: 1px solid #007bff;
     color: #ffffff;
-    padding: 7px 16px;
+    padding: 0 16px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 6px;
     font-size: 0.85rem;
     cursor: pointer;
     font-weight: 600;
     transition: all 0.2s;
     white-space: nowrap;
+    box-sizing: border-box;
   }
   .btn-apply-filters:hover { background: #0069d9; border-color: #0062cc; color: #ffffff; }
 
@@ -145,13 +270,18 @@
     background: #ffffff;
     border: 1px solid #ced4da;
     color: #6c757d;
-    padding: 7px 16px;
+    padding: 0 16px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 6px;
     font-size: 0.85rem;
     cursor: pointer;
     font-weight: 600;
     transition: all 0.2s;
     white-space: nowrap;
+    box-sizing: border-box;
   }
   .btn-clear-filters:hover { background: #e9ecef; color: #343a40; }
 
@@ -310,6 +440,24 @@
 
   .board-card:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1); }
   .board-card.selected { border-color: #0d6efd; background: #f0f7ff; }
+  .board-card.card-atrasado { border-color: #f5c2c7; background: #fffdfd; }
+  .board-card.card-atrasado:hover { border-color: #dc3545; box-shadow: 0 0.5rem 1rem rgba(220, 53, 69, 0.15); }
+
+  /* Box de Alerta e Detalhes de Atraso nos Cards Kanban */
+  .elapsed-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+    letter-spacing: 0.3px;
+  }
+
+  .delay-sub-info {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #dc3545;
+    white-space: nowrap;
+  }
 
   .card-header-row {
     display: flex;
@@ -594,45 +742,183 @@
   .custom-modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: #212529; }
   .custom-modal .modal-sub { font-size: 0.85rem; color: #6c757d; margin-bottom: 14px; }
 
-  .modal-ops-list {
-    list-style: none;
+  .modal-bulk-apontamento {
+    max-width: 740px !important;
+    width: 95% !important;
+    transition: max-width 0.2s ease;
+  }
+  .modal-bulk-apontamento.has-perda {
+    max-width: 1000px !important;
+  }
+
+  .modal-ops-table-wrap {
     border: 1px solid #dee2e6;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    padding: 0;
-    max-height: 180px;
+    border-radius: 8px;
+    max-height: 270px;
     overflow-y: auto;
+    background: #ffffff;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+  }
+
+  .modal-ops-table {
+    margin-bottom: 0;
+    font-size: 0.84rem;
+  }
+
+  .modal-ops-table thead th {
+    position: sticky;
+    top: 0;
     background: #f8f9fa;
+    color: #495057;
+    font-size: 0.77rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 8px 12px;
+    border-top: none;
+    border-bottom: 1px solid #dee2e6;
+    z-index: 2;
   }
 
-  .modal-ops-list li {
-    padding: 8px 14px;
-    border-bottom: 1px solid #e9ecef;
-    font-size: 0.85rem;
-    display: flex;
-    gap: 8px;
-    align-items: center;
+  .modal-ops-table tbody td {
+    padding: 8px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f3f5;
   }
-  .modal-ops-list li:last-child { border-bottom: none; }
-  .modal-ops-list .li-code { color: #6c757d; font-weight: 700; }
-  .modal-ops-list .li-name { color: #212529; font-weight: 600; }
-  .modal-ops-list .li-op   { color: #0d6efd; font-size: 0.78rem; margin-left: auto; font-weight: 600; }
 
-  .modal-label { font-size: 0.82rem; color: #495057; margin-bottom: 6px; font-weight: 700; }
+  .modal-ops-table tbody tr:last-child td {
+    border-bottom: none;
+  }
 
-  .custom-modal select, .custom-modal textarea {
+  .modal-ops-table tbody tr:hover {
+    background-color: #fbfcfd;
+  }
+
+  .modal-machine-input-group {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .modal-machine-addon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-right: none;
+    color: #6c757d;
+    padding: 0 10px;
+    height: 32px;
+    font-size: 0.82rem;
+    border-radius: 4px 0 0 4px;
+    flex-shrink: 0;
+  }
+
+  .modal-op-maquina-select {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    font-size: 0.82rem !important;
+    padding: 2px 8px !important;
+    margin: 0 !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 0 4px 4px 0 !important;
+    background-color: #ffffff !important;
+    color: #495057 !important;
+    font-weight: 500;
+  }
+
+  .modal-op-maquina-select:focus {
+    border-color: #80bdff !important;
+    box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.25) !important;
+    outline: none !important;
+  }
+
+  /* Input group para Motivo de Perda */
+  .modal-loss-input-group {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .modal-loss-addon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #fff5f5;
+    border: 1px solid #ced4da;
+    border-right: none;
+    color: #dc3545;
+    padding: 0 10px;
+    height: 32px;
+    font-size: 0.82rem;
+    border-radius: 4px 0 0 4px;
+    flex-shrink: 0;
+  }
+
+  .modal-op-perda-select {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    font-size: 0.82rem !important;
+    padding: 2px 8px !important;
+    margin: 0 !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 0 4px 4px 0 !important;
+    background-color: #ffffff !important;
+    color: #495057 !important;
+    font-weight: 500;
+  }
+  .modal-op-perda-select:focus {
+    border-color: #f5c6cb !important;
+    box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.25) !important;
+    outline: none !important;
+  }
+
+  .modal-loss-qtd-wrap {
+    transition: all 0.2s ease;
+  }
+
+  .modal-op-perda-qtd {
+    height: 32px !important;
+    font-size: 0.82rem !important;
+    padding: 2px 4px !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    background-color: #fff8f8 !important;
+    color: #dc3545 !important;
+    font-weight: 700;
+  }
+
+  .modal-op-perda-qtd:focus {
+    border-color: #f5c6cb !important;
+    box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.25) !important;
+    outline: none !important;
+  }
+
+  .modal-label { font-size: 0.82rem; color: #495057; margin-bottom: 4px; font-weight: 700; }
+
+  .custom-modal select:not(.modal-op-maquina-select):not(.modal-op-perda-select), .custom-modal textarea {
     width: 100%;
     background: #ffffff;
     color: #495057;
     border: 1px solid #ced4da;
-    padding: 8px 12px;
+    padding: 6px 12px;
     border-radius: 6px;
     font-size: 0.88rem;
-    margin-bottom: 16px;
     font-family: inherit;
   }
-  .custom-modal select:focus, .custom-modal textarea:focus { outline: none; border-color: #80bdff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25); }
-  .custom-modal textarea { resize: vertical; min-height: 75px; }
+  .custom-modal select:not(.modal-op-maquina-select):not(.modal-op-perda-select):focus, .custom-modal textarea:focus { outline: none; border-color: #80bdff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25); }
+  .custom-modal textarea { resize: none; min-height: 38px; }
 
   .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
 
@@ -658,7 +944,88 @@
     cursor: pointer;
     font-weight: 600;
   }
-  .btn-cancel:hover { background: #e9ecef; color: #212529; }
+  /* ===== MODAL ENGENHARIA DO PRODUTO ===== */
+  .modal-engenharia {
+    max-width: 960px;
+    width: 95%;
+  }
+
+  .modal-header-custom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: #6c757d;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .modal-close-btn:hover {
+    background: #e9ecef;
+    color: #212529;
+  }
+
+  .modal-eng-sector-bar {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .modal-eng-table-wrap {
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .modal-eng-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 0.85rem;
+  }
+
+  .modal-eng-table th {
+    position: sticky;
+    top: 0;
+    background: #f1f3f5;
+    z-index: 2;
+    border-top: none;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 8px 10px;
+  }
+
+  .modal-eng-table td {
+    padding: 8px 10px;
+    vertical-align: middle;
+  }
+
+  .board-card {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .board-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+  }
 
   @media (max-width: 1100px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 650px)  { .kanban { grid-template-columns: 1fr; } .filters-card { padding: 12px 14px; } }
@@ -786,24 +1153,117 @@
 
 <!-- Modal de confirmação de apontamento em lote -->
 <div class="modal-overlay" id="modal-overlay">
-    <div class="custom-modal">
-        <h3>Confirmar Apontamento em Lote</h3>
-        <p class="modal-sub">Operações que receberão o apontamento:</p>
-        <ul class="modal-ops-list" id="modal-ops-list"></ul>
+    <div class="custom-modal modal-bulk-apontamento">
+        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+            <div>
+                <h3 class="m-0 font-weight-bold text-dark"><i class="fas fa-tasks text-primary mr-2"></i>Confirmar Apontamento em Lote</h3>
+                <p class="modal-sub mb-0 mt-1">Confira as operações selecionadas e a máquina alocada para cada uma:</p>
+            </div>
+            <button type="button" class="modal-close-btn" id="btn-x-modal-bulk" title="Fechar">&times;</button>
+        </div>
         
-        <p class="modal-label">Tipo de apontamento:</p>
-        <select id="modal-tipo">
-            <option value="INICIO">Início</option>
-            <option value="PAUSA">Pausa</option>
-            <option value="FIM">Fim / Conclusão</option>
-        </select>
+        <div class="modal-ops-table-wrap mb-3">
+            <table class="table table-sm modal-ops-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 140px;">OP / Pedido</th>
+                        <th>Operação</th>
+                        <th style="width: 230px;">Máquina Alocada</th>
+                        <th class="th-perda-col" style="width: 320px; display: none;"><i class="fas fa-exclamation-triangle text-danger mr-1"></i>Motivo de Perda / Qtd</th>
+                    </tr>
+                </thead>
+                <tbody id="modal-ops-list"></tbody>
+            </table>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="modal-label" for="modal-tipo"><i class="fas fa-play-circle mr-1 text-secondary"></i> Tipo de apontamento:</label>
+                <select id="modal-tipo">
+                    <option value="INICIO">Início</option>
+                    <option value="PAUSA">Pausa</option>
+                    <option value="FIM">Fim / Conclusão</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="modal-label" for="modal-obs"><i class="fas fa-comment-alt mr-1 text-secondary"></i> Observação (opcional):</label>
+                <textarea id="modal-obs" placeholder="Informe uma observação..."></textarea>
+            </div>
+        </div>
         
-        <p class="modal-label">Observação (opcional):</p>
-        <textarea id="modal-obs" placeholder="Informe uma observação..."></textarea>
-        
-        <div class="modal-actions">
+        <div class="modal-actions pt-2 border-top">
             <button class="btn-cancel" id="btn-close-modal">Cancelar</button>
             <button class="btn-confirm" id="btn-confirm-bulk"><i class="fas fa-check mr-1"></i> Confirmar Apontamento</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Engenharia do Produto e Estoque por Setor -->
+<div class="modal-overlay" id="modal-engenharia-overlay">
+    <div class="custom-modal modal-engenharia">
+        <div class="modal-header-custom">
+            <div>
+                <h3 class="m-0"><i class="fas fa-sitemap text-primary mr-2"></i>Engenharia do Produto</h3>
+                <div class="modal-sub mt-1 mb-0">
+                    <span id="modal-eng-prod-desc" class="font-weight-bold text-dark"></span>
+                    <span id="modal-eng-prod-code" class="text-muted ml-2"></span>
+                </div>
+                <div class="d-flex align-items-center flex-wrap mt-2" style="gap: 10px;">
+                    <span class="badge badge-info px-2 py-1 mr-2" id="modal-eng-op" style="font-size: 0.82rem;"></span>
+                    <span class="badge badge-secondary px-2 py-1 mr-2" id="modal-eng-pedido" style="font-size: 0.82rem;"></span>
+                    <span class="badge badge-light border px-2 py-1" id="modal-eng-qtd-op" style="font-size: 0.82rem;"></span>
+                </div>
+            </div>
+            <button type="button" class="modal-close-btn" id="btn-x-modal-eng" title="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-eng-sector-bar">
+            <div class="d-flex flex-column" style="gap: 6px; flex: 1; max-width: 480px;">
+                <label for="modal-eng-setor-select" class="mb-0 font-weight-bold" style="font-size: 0.88rem; color: #495057;">
+                    <i class="fas fa-warehouse text-secondary mr-1"></i> Setor de Estoque:
+                </label>
+                <div class="modal-eng-setor-wrapper" style="width: 100%;">
+                    <select id="modal-eng-setor-select" class="form-control select2" style="width: 100%;"></select>
+                    <span id="modal-eng-setor-badge" class="badge badge-primary px-3 py-2" style="display: none; font-size: 0.85rem;"></span>
+                </div>
+            </div>
+            <div id="modal-eng-status-resumo" class="text-muted small"></div>
+        </div>
+
+        <div class="position-relative">
+            <div id="modal-eng-loading" class="text-center py-5" style="display: none;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Carregando componentes...</span>
+                </div>
+                <p class="text-muted mt-2 small">Carregando estrutura e estoques...</p>
+            </div>
+
+            <div class="modal-eng-table-wrap" id="modal-eng-content-wrap">
+                <table class="table table-sm table-striped modal-eng-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;" class="text-center">#</th>
+                            <th style="width: 75px;">Cód.</th>
+                            <th>Componente / Insumo</th>
+                            <th style="width: 55px;" class="text-center">Unid.</th>
+                            <th style="width: 85px;" class="text-right">Qtd. Estr.</th>
+                            <th style="width: 100px;" class="text-right">Qtd. Nec. OP</th>
+                            <th style="width: 105px;" class="text-right">Estoque Setor</th>
+                            <th style="width: 90px;" class="text-right">Saldo</th>
+                            <th style="width: 95px;" class="text-center">Situação</th>
+                            <th style="width: 85px;">Local</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-eng-tbody"></tbody>
+                </table>
+            </div>
+            <div id="modal-eng-empty" class="text-center text-muted py-4 border rounded mt-2" style="display: none;">
+                <i class="fas fa-info-circle mr-1"></i> Nenhum componente cadastrado na engenharia deste produto.
+            </div>
+        </div>
+
+        <div class="modal-actions mt-3">
+            <button type="button" class="btn-cancel" id="btn-close-modal-eng">Fechar</button>
         </div>
     </div>
 </div>
