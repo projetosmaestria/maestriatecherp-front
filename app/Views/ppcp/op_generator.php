@@ -497,13 +497,23 @@
         border-color: #ddd6fe;
     }
 
-    /* Campo de data de início calculado automaticamente pela cascata */
-    .input-start-date[readonly] {
-        background-color: #f8f9fa;
-        color: #6c757d;
-        cursor: default;
-        border-color: #e9ecef;
-        font-style: italic;
+    /* Campos de data de início e fim no produto */
+    .input-product-start-date,
+    .input-product-end-date {
+        border-radius: 4px;
+        transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+    .input-product-start-date:focus {
+        background-color: #fff !important;
+        border-color: #f59e0b !important;
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+        outline: none;
+    }
+    .input-product-end-date:focus {
+        background-color: #fff !important;
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+        outline: none;
     }
 
     /* Select de célula de trabalho inline na linha de operação */

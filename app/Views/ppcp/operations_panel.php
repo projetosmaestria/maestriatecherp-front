@@ -743,12 +743,67 @@
   .custom-modal .modal-sub { font-size: 0.85rem; color: #6c757d; margin-bottom: 14px; }
 
   .modal-bulk-apontamento {
-    max-width: 740px !important;
+    max-width: 780px !important;
     width: 95% !important;
-    transition: max-width 0.2s ease;
+    transition: max-width 0.25s ease;
   }
-  .modal-bulk-apontamento.has-perda {
-    max-width: 1000px !important;
+  .modal-bulk-apontamento.has-perda,
+  .modal-bulk-apontamento.has-engenharia {
+    max-width: 1020px !important;
+  }
+
+  .modal-section-card {
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .bg-soft-danger {
+    background-color: #fff5f5 !important;
+  }
+  .bg-soft-warning {
+    background-color: #fffdf5 !important;
+  }
+  .modal-eng-perda-wrap table th,
+  .modal-eng-retalho-wrap table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-weight: 700;
+  }
+  .modal-eng-perda-wrap table td,
+  .modal-eng-retalho-wrap table td {
+    vertical-align: middle;
+  }
+  .input-perda-qtd {
+    height: 30px !important;
+    font-weight: 700;
+    color: #dc3545 !important;
+    background-color: #fff9f9 !important;
+    border-color: #f5c6cb !important;
+  }
+  .input-perda-qtd:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.15rem rgba(220,53,69,0.2) !important;
+  }
+  .input-retalho-qtd {
+    height: 30px !important;
+    font-weight: 700;
+    color: #b07d00 !important;
+    background-color: #fffdf7 !important;
+    border-color: #ffe8a1 !important;
+  }
+  .input-retalho-qtd:focus {
+    border-color: #ffc107 !important;
+    box-shadow: 0 0 0 0.15rem rgba(255,193,7,0.25) !important;
+  }
+  .custom-checkbox-lg .custom-control-label::before,
+  .custom-checkbox-lg .custom-control-label::after {
+    top: 0.1rem;
+    left: -1.75rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .custom-checkbox-lg .custom-control-label {
+    padding-left: 0.25rem;
   }
 
   .modal-ops-table-wrap {
@@ -799,44 +854,173 @@
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
-    width: 100%;
-    max-width: 250px;
+    width: 100% !important;
+    max-width: 270px;
+    position: relative;
+    margin: 0 !important;
   }
 
   .modal-machine-addon {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: #f8f9fa;
-    border: 1px solid #ced4da;
-    border-right: none;
-    color: #6c757d;
-    padding: 0 10px;
-    height: 32px;
-    font-size: 0.82rem;
-    border-radius: 4px 0 0 4px;
-    flex-shrink: 0;
+    background-color: #f8f9fa !important;
+    border: 1px solid #ced4da !important;
+    border-right: none !important;
+    color: #6c757d !important;
+    padding: 0 10px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    font-size: 0.82rem !important;
+    border-radius: 4px 0 0 4px !important;
+    flex-shrink: 0 !important;
+    z-index: 2 !important;
+    box-sizing: border-box !important;
   }
 
-  .modal-op-maquina-select {
-    flex: 1 1 auto !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 32px !important;
-    font-size: 0.82rem !important;
-    padding: 2px 8px !important;
+  /* Oculta completamente o select nativo para que não ocupe espaço no flexbox */
+  select.modal-op-maquina-select {
+    display: none !important;
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
     margin: 0 !important;
+    border: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Estilização para o Select2 de Máquina Alocada */
+  .modal-machine-input-group .select2-container {
+    flex: 1 1 auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    vertical-align: middle !important;
+    box-sizing: border-box !important;
+  }
+
+  .modal-machine-input-group .select2-container .select2-selection--single,
+  .modal-machine-input-group .select2-container--bootstrap4 .select2-selection--single,
+  .modal-machine-input-group .select2-container--default .select2-selection--single,
+  .modal-machine-input-group .select2-container .select2-selection {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
     border: 1px solid #ced4da !important;
     border-radius: 0 4px 4px 0 !important;
     background-color: #ffffff !important;
-    color: #495057 !important;
-    font-weight: 500;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    padding: 0 !important;
   }
 
-  .modal-op-maquina-select:focus {
+  .modal-machine-input-group .select2-container--open .select2-selection--single,
+  .modal-machine-input-group .select2-container--focus .select2-selection--single {
+    border-color: #80bdff !important;
+    box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.25) !important;
+    border-radius: 0 4px 0 0 !important;
+    z-index: 3 !important;
+  }
+
+  .modal-machine-input-group .select2-container .select2-selection--single .select2-selection__rendered,
+  .modal-machine-input-group .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered,
+  .modal-machine-input-group .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 30px !important;
+    height: 30px !important;
+    padding-left: 8px !important;
+    padding-right: 24px !important;
+    font-size: 0.82rem !important;
+    color: #495057 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .modal-machine-input-group .select2-container .select2-selection--single .select2-selection__arrow,
+  .modal-machine-input-group .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow,
+  .modal-machine-input-group .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 30px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    right: 4px !important;
+    position: absolute !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 20px !important;
+  }
+
+  .modal-machine-input-group .select2-container .select2-selection--single .select2-selection__arrow b {
+    margin: 0 !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    border-color: #888 transparent transparent transparent !important;
+    border-style: solid !important;
+    border-width: 5px 4px 0 4px !important;
+  }
+
+  .modal-machine-input-group .select2-container .select2-selection--single .select2-selection__placeholder {
+    color: #adb5bd !important;
+    font-size: 0.82rem !important;
+    line-height: 30px !important;
+  }
+
+  /* Dropdown Select2 de Máquina posicionado estritamente para baixo */
+  .select2-dropdown.modal-maquina-dropdown {
+    border: 1px solid #80bdff !important;
+    border-top: none !important;
+    border-radius: 0 0 6px 6px !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15) !important;
+    z-index: 10050 !important;
+    font-size: 0.84rem !important;
+    background-color: #ffffff !important;
+    min-width: 260px !important;
+  }
+
+  .modal-maquina-dropdown .select2-search--dropdown {
+    padding: 6px 8px !important;
+    background-color: #f8f9fa !important;
+    border-bottom: 1px solid #dee2e6 !important;
+  }
+
+  .modal-maquina-dropdown .select2-search__field {
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    padding: 4px 8px !important;
+    font-size: 0.82rem !important;
+    outline: none !important;
+    background-color: #ffffff !important;
+  }
+
+  .modal-maquina-dropdown .select2-search__field:focus {
     border-color: #80bdff !important;
     box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.25) !important;
     outline: none !important;
+  }
+
+  .modal-maquina-dropdown .select2-results__options {
+    max-height: 200px !important;
+    overflow-y: auto !important;
+  }
+
+  .modal-maquina-dropdown .select2-results__option {
+    padding: 6px 10px !important;
+    font-size: 0.82rem !important;
+    color: #495057 !important;
+  }
+
+  .modal-maquina-dropdown .select2-results__option--highlighted[aria-selected] {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
   }
 
   /* Input group para Motivo de Perda */
@@ -1027,6 +1211,16 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.12);
   }
 
+  .board-card.card-disabled-selection,
+  .list-table tbody tr.row-disabled-selection {
+    opacity: 0.45;
+    cursor: not-allowed !important;
+  }
+  .board-card.card-disabled-selection:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
   @media (max-width: 1100px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 650px)  { .kanban { grid-template-columns: 1fr; } .filters-card { padding: 12px 14px; } }
 </style>
@@ -1168,8 +1362,7 @@
                     <tr>
                         <th style="width: 140px;">OP / Pedido</th>
                         <th>Operação</th>
-                        <th style="width: 230px;">Máquina Alocada</th>
-                        <th class="th-perda-col" style="width: 320px; display: none;"><i class="fas fa-exclamation-triangle text-danger mr-1"></i>Motivo de Perda / Qtd</th>
+                        <th style="width: 260px;">Máquina Alocada</th>
                     </tr>
                 </thead>
                 <tbody id="modal-ops-list"></tbody>
@@ -1188,6 +1381,120 @@
             <div class="col-md-6">
                 <label class="modal-label" for="modal-obs"><i class="fas fa-comment-alt mr-1 text-secondary"></i> Observação (opcional):</label>
                 <textarea id="modal-obs" placeholder="Informe uma observação..."></textarea>
+            </div>
+        </div>
+
+        <!-- Opções de Apontamento de Conclusão: Perda e Retalho -->
+        <div id="modal-fim-options-wrap" class="card p-2 mb-3 bg-light border" style="display: none;">
+            <div class="d-flex align-items-center flex-wrap" style="gap: 24px;">
+                <span class="font-weight-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">
+                    <i class="fas fa-sliders-h mr-1 text-primary"></i> Apontamentos Adicionais:
+                </span>
+                <div class="custom-control custom-checkbox custom-checkbox-lg">
+                    <input type="checkbox" class="custom-control-input" id="chk-informar-perda">
+                    <label class="custom-control-label font-weight-bold text-danger cursor-pointer" for="chk-informar-perda" style="font-size: 0.88rem;">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> Informar perda
+                    </label>
+                </div>
+                <div class="custom-control custom-checkbox custom-checkbox-lg">
+                    <input type="checkbox" class="custom-control-input" id="chk-informar-retalho">
+                    <label class="custom-control-label font-weight-bold cursor-pointer" for="chk-informar-retalho" style="font-size: 0.88rem; color: #b07d00;">
+                        <i class="fas fa-cut mr-1"></i> Informar retalho
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção: Informar Perda de Componentes da Engenharia -->
+        <div id="container-informar-perda" class="modal-section-card card mb-3 border-danger" style="display: none;">
+            <div class="card-header bg-soft-danger py-2 d-flex align-items-center justify-content-between flex-wrap" style="background-color: #fff5f5; border-bottom: 1px solid #f5c6cb;">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle text-danger mr-2"></i>
+                    <span class="font-weight-bold text-danger" style="font-size: 0.92rem;">Perda de Componentes da Engenharia</span>
+                </div>
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <button type="button" class="btn btn-sm btn-danger font-weight-bold shadow-sm" id="btn-perder-tudo" title="Informar que perdeu tudo (preenche quantidade máxima para todos os insumos)">
+                        <i class="fas fa-fire mr-1"></i> Perdeu tudo
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-limpar-perdas" title="Limpar quantidades de perda informadas">
+                        <i class="fas fa-undo mr-1"></i> Limpar
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-2">
+                <div class="d-flex align-items-center mb-2 px-1 flex-wrap" style="gap: 10px;">
+                    <span class="text-muted small font-weight-bold"><i class="fas fa-tag mr-1"></i> Motivo padrão para todos:</span>
+                    <select id="select-motivo-perda-global" class="form-control form-control-sm" style="max-width: 280px; font-size: 0.82rem; height: 30px;">
+                        <option value="">-- Selecione um motivo padrão --</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-light border py-0 px-2" id="btn-aplicar-motivo-todos" style="font-size: 0.78rem; height: 30px;">
+                        Aplicar motivo a todos
+                    </button>
+                </div>
+
+                <div class="position-relative">
+                    <div id="modal-perda-loading" class="text-center py-3 text-muted small" style="display: none;">
+                        <div class="spinner-border spinner-border-sm text-danger mr-1" role="status"></div> Carregando engenharia para perdas...
+                    </div>
+                    <div class="table-responsive modal-eng-perda-wrap" style="max-height: 220px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 4px;">
+                        <table class="table table-sm table-hover mb-0" style="font-size: 0.82rem;">
+                            <thead class="thead-light" style="position: sticky; top: 0; z-index: 2;">
+                                <tr>
+                                    <th style="width: 75px;">Cód.</th>
+                                    <th>Componente / Insumo</th>
+                                    <th style="width: 55px;" class="text-center">Unid.</th>
+                                    <th style="width: 95px;" class="text-right">Qtd. Nec. OP</th>
+                                    <th style="width: 115px;" class="text-center">Qtd. Perdida</th>
+                                    <th style="width: 240px;">Motivo da Perda</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-perda-engenharia-list"></tbody>
+                        </table>
+                    </div>
+                    <div id="modal-perda-empty" class="text-center text-muted py-3 border rounded mt-1 small" style="display: none;">
+                        <i class="fas fa-info-circle mr-1"></i> Nenhum componente de engenharia localizado para as OPs selecionadas.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção: Informar Retalho Referenciando Produtos da Engenharia -->
+        <div id="container-informar-retalho" class="modal-section-card card mb-3 border-warning" style="display: none;">
+            <div class="card-header bg-soft-warning py-2 d-flex align-items-center justify-content-between flex-wrap" style="background-color: #fffdf5; border-bottom: 1px solid #ffeeba;">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-cut mr-2" style="color: #b07d00;"></i>
+                    <span class="font-weight-bold text-dark" style="font-size: 0.92rem;">Informar Retalho (Referenciar Matéria-Prima da Engenharia)</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-warning text-dark font-weight-bold shadow-sm" id="btn-add-retalho-row" style="font-size: 0.8rem;">
+                    <i class="fas fa-plus mr-1"></i> Adicionar Retalho
+                </button>
+            </div>
+            <div class="card-body p-2">
+                <p class="text-muted small mb-2 px-1">
+                    <i class="fas fa-info-circle mr-1 text-primary"></i> Selecione o componente da engenharia como matéria-prima geradora e detalhe as dimensões e quantidade do retalho:
+                </p>
+                <div class="position-relative">
+                    <div id="modal-retalho-loading" class="text-center py-3 text-muted small" style="display: none;">
+                        <div class="spinner-border spinner-border-sm text-warning mr-1" role="status"></div> Carregando componentes para retalho...
+                    </div>
+                    <div class="table-responsive modal-eng-retalho-wrap" style="max-height: 220px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 4px;">
+                        <table class="table table-sm table-hover mb-0" style="font-size: 0.82rem;">
+                            <thead class="thead-light" style="position: sticky; top: 0; z-index: 2;">
+                                <tr>
+                                    <th style="width: 290px;">Produto Referência (Engenharia)</th>
+                                    <th style="width: 100px;" class="text-center">Qtd Retalho</th>
+                                    <th style="width: 140px;">Dimensões (C x L)</th>
+                                    <th>Observação / Destino</th>
+                                    <th style="width: 40px;" class="text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-retalho-engenharia-list"></tbody>
+                        </table>
+                    </div>
+                    <div id="modal-retalho-empty" class="text-center text-muted py-3 border rounded mt-1 small" style="display: none;">
+                        <i class="fas fa-info-circle mr-1"></i> Nenhum produto de engenharia disponível para referenciar retalho.
+                    </div>
+                </div>
             </div>
         </div>
         

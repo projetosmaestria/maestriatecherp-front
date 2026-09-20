@@ -264,22 +264,42 @@ $(document).ready(function() {
 
         // 4. Atualizar data de início da operação manualmente
         tbody.on('change', '.input-op-start-date', function() {
-            const code = $(this).data('code');
-            const seq  = $(this).data('seq');
+            const code = $(this).attr('data-code');
+            const seq  = $(this).attr('data-seq');
             const newDate = $(this).val();
             findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'data_inicio', newDate);
             findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'manualStartDate', true);
-            renderTreeTable();
+            recalcularTodasAsDatas();
+            atualizarColunasDatas();
         });
 
         // 4.5. Atualizar data de término da operação manualmente
         tbody.on('change', '.input-op-end-date', function() {
-            const code = $(this).data('code');
-            const seq  = $(this).data('seq');
+            const code = $(this).attr('data-code');
+            const seq  = $(this).attr('data-seq');
             const newDate = $(this).val();
             findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'data_fim', newDate);
             findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'manualEndDate', true);
-            renderTreeTable();
+            recalcularTodasAsDatas();
+            atualizarColunasDatas();
+        });
+
+        // 4.6. Atualizar data de início do produto/componente manualmente
+        tbody.on('change', '.input-product-start-date', function() {
+            const code = $(this).attr('data-code');
+            const newDate = $(this).val();
+            findAndUpdateNodeStartDate(parsedTreeProducts, String(code), newDate, true);
+            recalcularTodasAsDatas();
+            atualizarColunasDatas();
+        });
+
+        // 4.7. Atualizar data de término do produto/componente manualmente
+        tbody.on('change', '.input-product-end-date', function() {
+            const code = $(this).attr('data-code');
+            const newDate = $(this).val();
+            findAndUpdateNodeEndDate(parsedTreeProducts, String(code), newDate);
+            recalcularTodasAsDatas();
+            atualizarColunasDatas();
         });
 
         // Atualiza as opções do select de Máquina
@@ -401,6 +421,41 @@ $(document).ready(function() {
                 return list;
             }
 
+            // Sincroniza qualquer input de data ativo na tela antes de coletar
+            $('#op-products-body .input-op-start-date').each(function() {
+                const code = $(this).attr('data-code');
+                const seq = $(this).attr('data-seq');
+                const val = $(this).val();
+                if (val) {
+                    findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'data_inicio', val);
+                    findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'manualStartDate', true);
+                }
+            });
+            $('#op-products-body .input-op-end-date').each(function() {
+                const code = $(this).attr('data-code');
+                const seq = $(this).attr('data-seq');
+                const val = $(this).val();
+                if (val) {
+                    findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'data_fim', val);
+                    findAndUpdateOperationField(parsedTreeProducts, String(code), seq, 'manualEndDate', true);
+                }
+            });
+            $('#op-products-body .input-product-start-date').each(function() {
+                const code = $(this).attr('data-code');
+                const val = $(this).val();
+                if (val) {
+                    findAndUpdateNodeStartDate(parsedTreeProducts, String(code), val, true);
+                }
+            });
+            $('#op-products-body .input-product-end-date').each(function() {
+                const code = $(this).attr('data-code');
+                const val = $(this).val();
+                if (val) {
+                    findAndUpdateNodeEndDate(parsedTreeProducts, String(code), val);
+                }
+            });
+            recalcularTodasAsDatas();
+
             // Função auxiliar para coletar os itens selecionados (checked) de forma recursiva
             function coletarMarcados(nodes) {
                 for (const node of nodes) {
@@ -419,7 +474,9 @@ $(document).ready(function() {
                                 time: op.time || '00:00:00',
                                 celula: op.cod_celula_ter || null,
                                 maquina: op.cod_maquina || null,
-                                recurso: op.resource || null
+                                recurso: op.resource || null,
+                                data_inicio: op.data_inicio || null,
+                                data_fim: op.data_fim || null
                             })),
                             componentesCustom: coletarComponentesCustom(node.children)
                         });
@@ -1122,10 +1179,26 @@ $(document).ready(function() {
     function findAndUpdateOperationField(nodes, code, seq, field, value) {
         if (!nodes) return false;
         for (let i = 0; i < nodes.length; i++) {
-            if (nodes[i].code === code) {
+            if (String(nodes[i].code) === String(code)) {
                 if (nodes[i].operations && nodes[i].operations.length > 0) {
                     const op = nodes[i].operations.find(o => String(o.seq) === String(seq));
-                    if (op) op[field] = value;
+                    if (op) {
+                        op[field] = value;
+                        if (field === 'data_inicio') {
+                            op.manualStartDate = true;
+                            if (String(nodes[i].operations[0].seq) === String(seq)) {
+                                nodes[i].startDate = value;
+                                nodes[i].manualStartDate = true;
+                            }
+                        }
+                        if (field === 'data_fim') {
+                            op.manualEndDate = true;
+                            if (String(nodes[i].operations[nodes[i].operations.length - 1].seq) === String(seq)) {
+                                nodes[i]._endDate = value;
+                                nodes[i].manualEndDate = true;
+                            }
+                        }
+                    }
                 }
                 return true;
             }
@@ -1139,14 +1212,38 @@ $(document).ready(function() {
     function findAndUpdateNodeStartDate(nodes, code, dateStr, propagate) {
         if (!nodes) return false;
         for (let i = 0; i < nodes.length; i++) {
-            if (nodes[i].code === code) {
+            if (String(nodes[i].code) === String(code)) {
                 nodes[i].startDate = dateStr;
                 nodes[i].manualStartDate = true;
+                if (nodes[i].operations && nodes[i].operations.length > 0) {
+                    nodes[i].operations[0].data_inicio = dateStr;
+                    nodes[i].operations[0].manualStartDate = true;
+                }
                 if (propagate) propagateStartDate(nodes[i].children, dateStr);
                 return true;
             }
             if (nodes[i].children && nodes[i].children.length > 0) {
                 if (findAndUpdateNodeStartDate(nodes[i].children, code, dateStr, propagate)) return true;
+            }
+        }
+        return false;
+    }
+
+    function findAndUpdateNodeEndDate(nodes, code, dateStr) {
+        if (!nodes) return false;
+        for (let i = 0; i < nodes.length; i++) {
+            if (String(nodes[i].code) === String(code)) {
+                nodes[i]._endDate = dateStr;
+                nodes[i].manualEndDate = true;
+                if (nodes[i].operations && nodes[i].operations.length > 0) {
+                    const lastOp = nodes[i].operations[nodes[i].operations.length - 1];
+                    lastOp.data_fim = dateStr;
+                    lastOp.manualEndDate = true;
+                }
+                return true;
+            }
+            if (nodes[i].children && nodes[i].children.length > 0) {
+                if (findAndUpdateNodeEndDate(nodes[i].children, code, dateStr)) return true;
             }
         }
         return false;
@@ -1225,8 +1322,10 @@ $(document).ready(function() {
             }
         }
 
-        // A data de término do produto é a data de término da última operação
-        if (node.operations && node.operations.length > 0) {
+        // A data de término do produto é a data de término da última operação ou manual
+        if (node.manualEndDate && node._endDate) {
+            // Mantém a data de término manual do nó pai
+        } else if (node.operations && node.operations.length > 0) {
             const ultimaOp = node.operations[node.operations.length - 1];
             if (ultimaOp && ultimaOp.data_fim) {
                 node._endDate = ultimaOp.data_fim;
@@ -1323,19 +1422,30 @@ $(document).ready(function() {
     }
 
     // Atualiza somente as células de data (início e fim) no DOM, sem re-renderizar a tabela.
-    // Usado durante a digitação do tempo de operação para manter o foco no campo.
+    // Atualiza somente as células de data (início e fim) no DOM, sem re-renderizar a tabela.
+    // Usado durante a digitação do tempo de operação ou datas para manter o foco no campo.
     function atualizarColunasDatas() {
         function percorrer(nodes) {
             for (const node of nodes) {
+                // Atualiza os inputs de data do produto
+                const prodStartInput = $(`#op-products-body tr.product-row[data-node-code="${node.code}"] .input-product-start-date`);
+                if (prodStartInput.length && !prodStartInput.is(':focus')) {
+                    prodStartInput.val(node.startDate || '');
+                }
+                const prodEndInput = $(`#op-products-body tr.product-row[data-node-code="${node.code}"] .input-product-end-date`);
+                if (prodEndInput.length && !prodEndInput.is(':focus')) {
+                    prodEndInput.val(node._endDate || '');
+                }
+
                 // Atualiza os inputs das operações do nó
                 if (node.operations && node.operations.length > 0) {
                     node.operations.forEach(op => {
                         const row = $(`#op-products-body tr.op-row`).find(`.input-op-start-date[data-code="${node.code}"][data-seq="${op.seq}"]`);
-                        if (row.length) {
+                        if (row.length && !row.is(':focus')) {
                             row.val(op.data_inicio || '');
                         }
                         const rowEnd = $(`#op-products-body tr.op-row`).find(`.input-op-end-date[data-code="${node.code}"][data-seq="${op.seq}"]`);
-                        if (rowEnd.length) {
+                        if (rowEnd.length && !rowEnd.is(':focus')) {
                             rowEnd.val(op.data_fim || '');
                         }
                     });
@@ -1594,11 +1704,33 @@ $(document).ready(function() {
                         <td class="text-center">
                             <input type="number" class="form-control form-control-sm mx-auto txt-op-qty text-center" data-code="${row.code}" style="width: 100px;" value="${row.qty}" min="0.0001" step="any" ${row.checked && !row.disabled ? '' : 'disabled'}>
                         </td>
-                        <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
-                            -
+                        <td class="text-center" style="vertical-align: middle;">
+                            ${hasChildren ? `
+                                <div class="product-date-wrap" style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <input type="datetime-local"
+                                        class="form-control form-control-sm input-product-start-date"
+                                        data-code="${row.code}"
+                                        value="${row.startDate || ''}"
+                                        style="font-size: 11px; width: 145px; font-weight: 600; color: #b45309; background: #fffdf5; border: 1px solid #fef3c7;"
+                                        ${row.disabled ? 'disabled' : ''}
+                                        title="Início Previsto do Produto"
+                                    >
+                                </div>
+                            ` : `<span class="text-muted font-italic" style="font-size: 11px;">-</span>`}
                         </td>
-                        <td class="text-center font-weight-bold text-muted" style="font-size: 13px; vertical-align: middle;">
-                            -
+                        <td class="text-center" style="vertical-align: middle;">
+                            ${hasChildren ? `
+                                <div class="product-date-wrap" style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <input type="datetime-local"
+                                        class="form-control form-control-sm input-product-end-date"
+                                        data-code="${row.code}"
+                                        value="${row._endDate || ''}"
+                                        style="font-size: 11px; width: 145px; font-weight: 600; color: #b91c1c; background: #fdf5f5; border: 1px solid #fecaca;"
+                                        ${row.disabled ? 'disabled' : ''}
+                                        title="Fim Previsto do Produto"
+                                    >
+                                </div>
+                            ` : `<span class="text-muted font-italic" style="font-size: 11px;">-</span>`}
                         </td>
                     </tr>
                 `;

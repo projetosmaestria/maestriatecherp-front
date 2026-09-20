@@ -50,6 +50,7 @@ class Auth extends BaseController
                     ],
                     'timeout' => 10, // Timeout de 10 segundos
                     'connect_timeout' => 5, // Timeout de conexão de 5 segundos
+                    'http_errors' => false // Permite ler o body mesmo com status 401
                 ]);
 
                 $code = $response->getStatusCode();

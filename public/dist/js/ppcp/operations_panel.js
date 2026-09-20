@@ -226,19 +226,13 @@ $(document).ready(function () {
           `<option value="${valStr}">${c.NOME || "Célula " + c.CODIGO}</option>`
         );
       });
+      $select.val(currentVal);
     } else {
-      // Fallback para células padrão caso não haja células cadastradas
-      const defaultCells = [
-        { val: "CEL01", name: "Célula 01 - Usinagem" },
-        { val: "CEL02", name: "Célula 02 - Montagem" },
-        { val: "CEL03", name: "Célula 03 - Pintura" },
-      ];
-      defaultCells.forEach((c) => {
-        $select.append(`<option value="${c.val}">${c.name}</option>`);
-      });
+      $select.append(
+        '<option value="" disabled>Nenhuma célula cadastrada</option>'
+      );
+      $select.val("ALL");
     }
-
-    $select.val(currentVal);
   }
 
   // Aplica os filtros configurados pelo usuário
@@ -320,15 +314,15 @@ $(document).ready(function () {
   function renderSummary(ops) {
     const total = ops.length;
     const prog = ops.filter((o) => o.status === "PROGRAMADO").length;
+    const atras = ops.filter((o) => o.status === "ATRASADO").length;
     const and = ops.filter((o) => o.status === "EM_ANDAMENTO").length;
     const fin = ops.filter((o) => o.status === "FINALIZADO").length;
-    const atras = ops.filter((o) => o.status === "ATRASADO").length;
 
     $("#summary").html(`
       <div class="summary-card sc-total"><div class="label">Total Operações</div><div class="value">${total}</div></div>
       <div class="summary-card sc-prog"><div class="label">Programado</div><div class="value">${prog}</div></div>
-      <div class="summary-card sc-and"><div class="label">Em Andamento</div><div class="value">${and}</div></div>
       <div class="summary-card sc-atras"><div class="label">Em Atraso</div><div class="value">${atras}</div></div>
+      <div class="summary-card sc-and"><div class="label">Em Andamento</div><div class="value">${and}</div></div>
       <div class="summary-card sc-fin"><div class="label">Finalizadas</div><div class="value">${fin}</div></div>
     `);
   }
@@ -337,10 +331,16 @@ $(document).ready(function () {
   function renderBoard(ops) {
     const cols = [
       { key: "PROGRAMADO", id: "col-prog", title: "Programado", class: "col-prog" },
-      { key: "EM_ANDAMENTO", id: "col-and", title: "Em Andamento", class: "col-and" },
       { key: "ATRASADO", id: "col-atras", title: "Em Atraso", class: "col-atras" },
+      { key: "EM_ANDAMENTO", id: "col-and", title: "Em Andamento", class: "col-and" },
       { key: "FINALIZADO", id: "col-fin", title: "Finalizada", class: "col-fin" },
     ];
+
+    const firstSelectedOp =
+      selectedIds.size > 0
+        ? allOperations.find((o) => selectedIds.has(String(o.id)))
+        : null;
+    const activeSelectedStatus = firstSelectedOp ? firstSelectedOp.status : null;
 
     let html = "";
     cols.forEach((col) => {
@@ -361,6 +361,7 @@ $(document).ready(function () {
       } else {
         displayOps.forEach((op) => {
           const isSel = selectedIds.has(String(op.id));
+          const isBlocked = activeSelectedStatus && op.status !== activeSelectedStatus;
           const sCls = statusClass(op.status);
           const sLbl = statusLabel(op.status);
           const isAtrasado = op.status === "ATRASADO" || op.atrasado;
@@ -374,9 +375,9 @@ $(document).ready(function () {
           const atrasadoDesdeVal = op.atrasadoDesde || op.dataFim || op.dataInicio || op.startTime || "";
 
           html += `
-            <div class="board-card ${isSel ? "selected" : ""} ${isAtrasado ? "card-atrasado" : ""}" data-id="${op.id}">
+            <div class="board-card ${isSel ? "selected" : ""} ${isAtrasado ? "card-atrasado" : ""} ${isBlocked ? "card-disabled-selection" : ""}" data-id="${op.id}">
               <div class="card-header-row">
-                <input type="checkbox" class="card-cb" data-id="${op.id}" ${isSel ? "checked" : ""}>
+                <input type="checkbox" class="card-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
                 <span class="op-code-badge" title="Cód. Interno do Pedido: ${codInterno}">${codInterno}</span>
                 <div class="priority-badge" title="Sequência / Prioridade">${op.priority}</div>
               </div>
@@ -442,6 +443,11 @@ $(document).ready(function () {
 
       let fullListHtml = "";
       let groupIndex = 0;
+      const firstSelectedOp =
+        selectedIds.size > 0
+          ? allOperations.find((o) => selectedIds.has(String(o.id)))
+          : null;
+      const activeSelectedStatus = firstSelectedOp ? firstSelectedOp.status : null;
 
       Object.keys(groups).forEach((gName) => {
         const groupId = `grp-${groupIndex++}`;
@@ -461,6 +467,7 @@ $(document).ready(function () {
         // Linhas de operações do grupo
         groupOps.forEach((op, index) => {
           const isSel = selectedIds.has(String(op.id));
+          const isBlocked = activeSelectedStatus && op.status !== activeSelectedStatus;
           const sCls = statusClass(op.status);
           const sLbl = statusLabel(op.status);
           const isAtrasado = op.status === "ATRASADO" || op.atrasado;
@@ -472,9 +479,9 @@ $(document).ready(function () {
           const atrasadoDesdeTexto = atrasadoDesdeVal ? formatDateTime(atrasadoDesdeVal) : "";
 
           fullListHtml += `
-            <tr class="group-item-${groupId} row-${sCls} ${isSel ? "row-selected" : ""}" data-id="${op.id}">
+            <tr class="group-item-${groupId} row-${sCls} ${isSel ? "row-selected" : ""} ${isBlocked ? "row-disabled-selection" : ""}" data-id="${op.id}">
               <td class="cb-col">
-                <input type="checkbox" class="list-cb" data-id="${op.id}" ${isSel ? "checked" : ""}>
+                <input type="checkbox" class="list-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
               </td>
               <td style="color:#8b949e; font-size:0.8rem;">${index + 1}</td>
               <td class="op-code-cell" title="Cód. Interno do Pedido: ${codInterno}">${codInterno}</td>
@@ -501,9 +508,16 @@ $(document).ready(function () {
   }
 
   function renderRows($tbody, ops) {
+    const firstSelectedOp =
+      selectedIds.size > 0
+        ? allOperations.find((o) => selectedIds.has(String(o.id)))
+        : null;
+    const activeSelectedStatus = firstSelectedOp ? firstSelectedOp.status : null;
+
     let rowsHtml = "";
     ops.forEach((op, index) => {
       const isSel = selectedIds.has(String(op.id));
+      const isBlocked = activeSelectedStatus && op.status !== activeSelectedStatus;
       const sCls = statusClass(op.status);
       const sLbl = statusLabel(op.status);
       const isAtrasado = op.status === "ATRASADO" || op.atrasado;
@@ -515,9 +529,9 @@ $(document).ready(function () {
       const atrasadoDesdeTexto = atrasadoDesdeVal ? formatDateTime(atrasadoDesdeVal) : "";
 
       rowsHtml += `
-        <tr class="row-${sCls} ${isSel ? "row-selected" : ""}" data-id="${op.id}">
+        <tr class="row-${sCls} ${isSel ? "row-selected" : ""} ${isBlocked ? "row-disabled-selection" : ""}" data-id="${op.id}">
           <td class="cb-col">
-            <input type="checkbox" class="list-cb" data-id="${op.id}" ${isSel ? "checked" : ""}>
+            <input type="checkbox" class="list-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
           </td>
           <td style="color:#8b949e; font-size:0.8rem;">${index + 1}</td>
           <td class="op-code-cell" title="Cód. Interno do Pedido: ${codInterno}">${codInterno}</td>
@@ -580,6 +594,18 @@ $(document).ready(function () {
     if (selectedIds.has(strId)) {
       selectedIds.delete(strId);
     } else {
+      const opToSelect = allOperations.find((o) => String(o.id) === strId);
+      if (opToSelect && selectedIds.size > 0) {
+        const firstSelectedOp = allOperations.find((o) =>
+          selectedIds.has(String(o.id))
+        );
+        if (firstSelectedOp && firstSelectedOp.status !== opToSelect.status) {
+          toastr.warning(
+            `Não é possível selecionar operações com status diferentes (${statusLabel(firstSelectedOp.status)} e ${statusLabel(opToSelect.status)}).`
+          );
+          return;
+        }
+      }
       selectedIds.add(strId);
     }
     applyFilters();
@@ -609,25 +635,332 @@ $(document).ready(function () {
     }
   }
 
-  // Alterna a exibição das colunas de perda dependendo do tipo de apontamento selecionado
+  // Variáveis de cache de engenharia consolidada para perdas e retalhos
+  let cachedBulkEngenharia = {};
+  let currentBulkComponentes = [];
+
+  // Alterna a exibição das seções de opções de fim, perda e retalho dependendo do tipo selecionado
   function updateModalPerdaVisibility() {
     const tipo = $("#modal-tipo").val();
     if (tipo === "FIM") {
-      $(".th-perda-col, .td-perda-col").show();
-      $(".modal-bulk-apontamento").addClass("has-perda");
+      $("#modal-fim-options-wrap").stop(true, true).fadeIn(150);
+
+      const hasPerda = $("#chk-informar-perda").is(":checked");
+      const hasRetalho = $("#chk-informar-retalho").is(":checked");
+
+      if (hasPerda) {
+        $("#container-informar-perda").show();
+        if ($("#modal-perda-engenharia-list tr").length === 0) {
+          renderEngenhariaPerda();
+        }
+      } else {
+        $("#container-informar-perda").hide();
+      }
+
+      if (hasRetalho) {
+        $("#container-informar-retalho").show();
+        if ($("#modal-retalho-engenharia-list tr").length === 0) {
+          renderEngenhariaRetalho();
+        }
+      } else {
+        $("#container-informar-retalho").hide();
+      }
+
+      if (hasPerda || hasRetalho) {
+        $(".modal-bulk-apontamento").addClass("has-engenharia");
+      } else {
+        $(".modal-bulk-apontamento").removeClass("has-engenharia");
+      }
     } else {
-      $(".th-perda-col, .td-perda-col").hide();
-      $(".modal-bulk-apontamento").removeClass("has-perda");
+      $("#modal-fim-options-wrap").hide();
+      $("#container-informar-perda").hide();
+      $("#container-informar-retalho").hide();
+      $("#chk-informar-perda").prop("checked", false);
+      $("#chk-informar-retalho").prop("checked", false);
+      $(".modal-bulk-apontamento").removeClass("has-engenharia has-perda");
     }
   }
 
-  // Modal de Apontamento em Lote com seleção individual de máquinas e motivos de perda por operação
+  // Carrega e consolida a engenharia dos produtos das OPs selecionadas no modal
+  async function carregarEngenhariaBulk(force = false) {
+    const idsArray = Array.from(selectedIds);
+    if (idsArray.length === 0) {
+      currentBulkComponentes = [];
+      return [];
+    }
+
+    const listaComp = [];
+    for (const opId of idsArray) {
+      let dataEng = cachedBulkEngenharia[opId];
+      if (!dataEng || force) {
+        try {
+          dataEng = await callApiGet(`/operacoes/engenharia/${opId}`, {}, true);
+          if (dataEng && dataEng.success) {
+            cachedBulkEngenharia[opId] = dataEng;
+          }
+        } catch (e) {
+          console.error(`[ENGENHARIA OP ${opId}] Erro ao buscar:`, e);
+        }
+      }
+
+      if (dataEng && dataEng.componentes && Array.isArray(dataEng.componentes)) {
+        const opInfo = dataEng.operacao || {};
+        const prodInfo = dataEng.produto || {};
+        dataEng.componentes.forEach((comp) => {
+          listaComp.push({
+            opId: opId,
+            opProducao: opInfo.ordemProducao || `OP-${opId}`,
+            opNome: opInfo.nome || "Operação",
+            produtoPaiId: prodInfo.codigo || 0,
+            produtoPaiDesc: prodInfo.descricao || "",
+            produto_id: comp.produto_id || comp.codigo,
+            codigo: comp.codigo || comp.produto_id,
+            descricao: comp.descricao || `Insumo ${comp.codigo}`,
+            unidade: comp.unidade || "UN",
+            qtd_necessaria: parseFloat(comp.qtd_necessaria) || 0,
+            qtd_unitaria: parseFloat(comp.qtd_unitaria) || 0,
+            estoque: comp.estoque || 0
+          });
+        });
+      }
+    }
+
+    currentBulkComponentes = listaComp;
+    return listaComp;
+  }
+
+  // Renderiza a lista de engenharia para apontamento de perda
+  async function renderEngenhariaPerda() {
+    const $tbody = $("#modal-perda-engenharia-list");
+    $tbody.empty();
+    $("#modal-perda-loading").show();
+    $("#modal-perda-empty").hide();
+
+    // Popula o select de motivo padrão global
+    let optionsGlobalHtml = '<option value="">-- Selecione um motivo padrão --</option>';
+    if (allMotivosPerda && allMotivosPerda.length > 0) {
+      allMotivosPerda.forEach((m) => {
+        const codM = String(m.codigo || m.CODIGO);
+        const descM = m.descricao || m.DESCRICAO || `Motivo ${codM}`;
+        optionsGlobalHtml += `<option value="${codM}">${descM}</option>`;
+      });
+    }
+    $("#select-motivo-perda-global").html(optionsGlobalHtml);
+
+    const componentes = await carregarEngenhariaBulk();
+    $("#modal-perda-loading").hide();
+
+    if (!componentes || componentes.length === 0) {
+      $("#modal-perda-empty").show();
+      return;
+    }
+
+    let optionsMotivosHtml = '<option value="">-- Selecione o motivo --</option>';
+    if (allMotivosPerda && allMotivosPerda.length > 0) {
+      allMotivosPerda.forEach((m) => {
+        const codM = String(m.codigo || m.CODIGO);
+        const descM = m.descricao || m.DESCRICAO || `Motivo ${codM}`;
+        optionsMotivosHtml += `<option value="${codM}">${descM}</option>`;
+      });
+    }
+
+    const showOpBadge = selectedIds.size > 1;
+    componentes.forEach((comp) => {
+      const qtdFmt = Number(comp.qtd_necessaria || 0).toLocaleString("pt-BR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 4
+      });
+      const opBadgeHtml = showOpBadge
+        ? `<span class="badge badge-info ml-1" style="font-size: 0.72rem;">${comp.opProducao}</span>`
+        : "";
+
+      $tbody.append(`
+        <tr data-op-id="${comp.opId}" 
+            data-prod-original="${comp.produtoPaiId}" 
+            data-subproduto="${comp.produto_id}" 
+            data-qtd-nec="${comp.qtd_necessaria}" 
+            data-desc-comp="${comp.descricao}">
+          <td>
+            <span class="badge badge-light border font-weight-bold">${comp.codigo}</span>
+          </td>
+          <td>
+            <div class="font-weight-600 text-dark text-truncate" style="max-width: 250px;" title="${comp.descricao}">
+              ${comp.descricao}
+            </div>
+            ${opBadgeHtml}
+          </td>
+          <td class="text-center">
+            <span class="badge badge-secondary" style="font-size: 0.75rem;">${comp.unidade || "UN"}</span>
+          </td>
+          <td class="text-right font-weight-bold text-muted font-italic">
+            ${qtdFmt}
+          </td>
+          <td class="text-center">
+            <input type="number" 
+                   class="form-control form-control-sm input-perda-qtd text-center" 
+                   min="0" 
+                   step="any" 
+                   placeholder="0" 
+                   value="" 
+                   data-qtd-max="${comp.qtd_necessaria}">
+          </td>
+          <td>
+            <select class="form-control form-control-sm select-perda-motivo" style="font-size: 0.8rem; height: 30px;">
+              ${optionsMotivosHtml}
+            </select>
+          </td>
+        </tr>
+      `);
+    });
+  }
+
+  // Preenche a perda máxima (necessária) para todos os componentes da engenharia
+  function perderTudoEngenharia() {
+    let motivoGlobal = $("#select-motivo-perda-global").val();
+    if (!motivoGlobal && allMotivosPerda && allMotivosPerda.length > 0) {
+      motivoGlobal = String(allMotivosPerda[0].codigo || allMotivosPerda[0].CODIGO);
+      $("#select-motivo-perda-global").val(motivoGlobal);
+    }
+
+    let count = 0;
+    $("#modal-perda-engenharia-list tr").each(function () {
+      const qtdNec = parseFloat($(this).data("qtd-nec")) || 0;
+      $(this).find(".input-perda-qtd").val(qtdNec);
+      const $selMot = $(this).find(".select-perda-motivo");
+      if ((!$selMot.val() || $selMot.val() === "") && motivoGlobal) {
+        $selMot.val(motivoGlobal);
+      }
+      count++;
+    });
+
+    if (count > 0) {
+      toastr.info("Quantidade máxima informada como perda para todos os componentes da engenharia.");
+    } else {
+      toastr.warning("Nenhum componente disponível para preencher perda.");
+    }
+  }
+
+  // Limpa as perdas preenchidas no modal
+  function limparPerdasEngenharia() {
+    $("#modal-perda-engenharia-list input.input-perda-qtd").val("");
+    $("#modal-perda-engenharia-list select.select-perda-motivo").val("");
+    toastr.info("Valores de perda limpos.");
+  }
+
+  // Aplica o motivo padrão global para todas as linhas de perda
+  function aplicarMotivoPerdaTodos() {
+    const motivoGlobal = $("#select-motivo-perda-global").val();
+    if (!motivoGlobal) {
+      toastr.warning("Selecione um motivo padrão antes de aplicar a todos.");
+      return;
+    }
+    $("#modal-perda-engenharia-list select.select-perda-motivo").val(motivoGlobal);
+    toastr.success("Motivo de perda aplicado a todos os componentes.");
+  }
+
+  // Adiciona uma linha de retalho referenciando a engenharia
+  function addRetalhoRow(preselectedProd = null) {
+    const $tbody = $("#modal-retalho-engenharia-list");
+    if (!currentBulkComponentes || currentBulkComponentes.length === 0) return;
+
+    let optionsProdHtml = '<option value="">-- Selecione o produto de referência --</option>';
+    const showOpBadge = selectedIds.size > 1;
+
+    currentBulkComponentes.forEach((c) => {
+      const isSel = preselectedProd && String(preselectedProd) === String(c.produto_id) ? "selected" : "";
+      const opText = showOpBadge ? ` [${c.opProducao}]` : "";
+      optionsProdHtml += `<option value="${c.produto_id}" data-op-id="${c.opId}" data-unid="${c.unidade || "UN"}" ${isSel}>${c.codigo} - ${c.descricao} (${c.unidade || "UN"})${opText}</option>`;
+    });
+
+    const $row = $(`
+      <tr class="retalho-row">
+        <td>
+          <select class="form-control form-control-sm select-retalho-prod" style="font-size: 0.8rem; height: 30px;">
+            ${optionsProdHtml}
+          </select>
+        </td>
+        <td>
+          <div class="d-flex align-items-center">
+            <input type="number" class="form-control form-control-sm input-retalho-qtd text-center" min="0.0001" step="any" placeholder="Qtd">
+            <span class="ml-1 badge badge-light border text-muted span-retalho-unid" style="font-size: 0.72rem; min-width: 28px; text-align: center;">UN</span>
+          </div>
+        </td>
+        <td>
+          <input type="text" class="form-control form-control-sm input-retalho-dimensoes" placeholder="Ex: 500x300mm">
+        </td>
+        <td>
+          <input type="text" class="form-control form-control-sm input-retalho-obs" placeholder="Ex: Sobra aproveitável, rack B">
+        </td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm text-danger btn-remove-retalho-row" title="Remover este retalho" style="padding: 2px 6px;">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </td>
+      </tr>
+    `);
+
+    $row.find(".select-retalho-prod").on("change", function () {
+      const $opt = $(this).find("option:selected");
+      const unid = $opt.data("unid") || "UN";
+      $row.find(".span-retalho-unid").text(unid);
+    });
+
+    $row.find(".btn-remove-retalho-row").on("click", function () {
+      $row.remove();
+      if ($("#modal-retalho-engenharia-list tr").length === 0) {
+        addRetalhoRow();
+      }
+    });
+
+    $tbody.append($row);
+    if (preselectedProd) {
+      $row.find(".select-retalho-prod").trigger("change");
+    }
+  }
+
+  // Renderiza a seção de retalho
+  async function renderEngenhariaRetalho() {
+    const $tbody = $("#modal-retalho-engenharia-list");
+    $tbody.empty();
+    $("#modal-retalho-loading").show();
+    $("#modal-retalho-empty").hide();
+
+    const componentes = await carregarEngenhariaBulk();
+    $("#modal-retalho-loading").hide();
+
+    if (!componentes || componentes.length === 0) {
+      $("#modal-retalho-empty").show();
+      return;
+    }
+
+    addRetalhoRow();
+  }
+
+  // Modal de Apontamento em Lote com seleção individual de máquinas
   function openBulkModal() {
     if (selectedIds.size === 0) return;
     const selectedOps = allOperations.filter((o) =>
       selectedIds.has(String(o.id))
     );
     const $list = $("#modal-ops-list");
+
+    // Limpa o cache de engenharia da sessão anterior do modal
+    cachedBulkEngenharia = {};
+    currentBulkComponentes = [];
+    $("#modal-perda-engenharia-list").empty();
+    $("#modal-retalho-engenharia-list").empty();
+    $("#chk-informar-perda").prop("checked", false);
+    $("#chk-informar-retalho").prop("checked", false);
+    $("#container-informar-perda").hide();
+    $("#container-informar-retalho").hide();
+    $(".modal-bulk-apontamento").removeClass("has-engenharia has-perda");
+
+    // Destrói instâncias anteriores de Select2 para evitar conflito de elementos no DOM
+    $("#modal-ops-list select.modal-op-maquina-select").each(function () {
+      if ($(this).data("select2")) {
+        $(this).select2("destroy");
+      }
+    });
     $list.empty();
 
     // Monta o conjunto de opções de máquinas disponíveis
@@ -635,18 +968,9 @@ $(document).ready(function () {
     if (allMaquinas && allMaquinas.length > 0) {
       allMaquinas.forEach((m) => {
         const codM = String(m.CODIGO);
-        const descM = m.DESCRICAO || `Máquina ${codM}`;
+        const rawDesc = m.DESCRICAO || `Máquina ${codM}`;
+        const descM = rawDesc.startsWith(codM) ? rawDesc : `${codM} - ${rawDesc}`;
         optionsMaquinasHtml += `<option value="${codM}">${descM}</option>`;
-      });
-    }
-
-    // Monta o conjunto de opções de motivos de perda disponíveis
-    let optionsPerdaHtml = '<option value="">-- Sem perda --</option>';
-    if (allMotivosPerda && allMotivosPerda.length > 0) {
-      allMotivosPerda.forEach((m) => {
-        const codP = String(m.codigo || m.CODIGO);
-        const descP = m.descricao || m.DESCRICAO || `Motivo ${codP}`;
-        optionsPerdaHtml += `<option value="${codP}">${descP}</option>`;
       });
     }
 
@@ -673,41 +997,111 @@ $(document).ready(function () {
               </select>
             </div>
           </td>
-          <td class="td-perda-col" style="display: none;">
-            <div class="d-flex align-items-center" style="gap: 6px;">
-              <div class="modal-loss-input-group flex-grow-1" style="min-width: 170px;">
-                <span class="modal-loss-addon"><i class="fas fa-exclamation-triangle"></i></span>
-                <select class="form-control form-control-sm modal-op-perda-select" data-op-id="${opIdStr}">
-                  ${optionsPerdaHtml}
-                </select>
-              </div>
-              <div class="modal-loss-qtd-wrap" style="display: none; width: 85px; flex-shrink: 0;">
-                <input type="number" 
-                       class="form-control form-control-sm modal-op-perda-qtd text-center" 
-                       data-op-id="${opIdStr}" 
-                       placeholder="Qtd" 
-                       value="1" 
-                       min="0.0001" 
-                       step="any" 
-                       title="Quantidade perdida">
-              </div>
-            </div>
-          </td>
         </tr>
       `);
 
-      // Define a máquina previamente associada na OP gerada anteriormente
       if (preselectedMaquina) {
         $list.find(`select.modal-op-maquina-select[data-op-id="${opIdStr}"]`).val(preselectedMaquina);
       }
     });
 
+    // Configura opções do tipo de apontamento conforme o status das operações selecionadas
+    const statuses = new Set(selectedOps.map((o) => o.status));
+    const $modalTipo = $("#modal-tipo");
+    $modalTipo.empty();
+
+    if (statuses.has("PROGRAMADO")) {
+      // Programado só pode dar início
+      $modalTipo.append('<option value="INICIO" selected>Início</option>');
+    } else if (statuses.has("EM_ANDAMENTO") || statuses.has("ATRASADO")) {
+      // Em andamento ou em atraso não precisa aparecer o início (apenas Pausa e Fim)
+      $modalTipo.append('<option value="PAUSA">Pausa</option>');
+      $modalTipo.append('<option value="FIM" selected>Fim / Conclusão</option>');
+    } else {
+      $modalTipo.append('<option value="PAUSA">Pausa</option>');
+      $modalTipo.append('<option value="FIM" selected>Fim / Conclusão</option>');
+    }
+
     $("#modal-obs").val("");
     updateModalPerdaVisibility();
     $("#modal-overlay").addClass("open");
+
+    // Inicializa Select2 com busca e abertura forçada para baixo em cada máquina alocada
+    $list.find("select.modal-op-maquina-select").each(function () {
+      const $sel = $(this);
+      $sel.select2({
+        theme: "default",
+        dropdownParent: $("#modal-overlay"),
+        width: "100%",
+        dropdownCssClass: "modal-maquina-dropdown",
+        minimumResultsForSearch: 0,
+        placeholder: "-- Nenhuma máquina selecionada --",
+        language: {
+          noResults: function () {
+            return "Nenhuma máquina encontrada";
+          },
+          searching: function () {
+            return "Buscando máquina...";
+          }
+        }
+      });
+
+      const s2 = $sel.data("select2");
+      if (s2 && s2.dropdown) {
+        s2.dropdown._positionDropdown = function () {
+          const containerOffset = this.$container.offset();
+          const containerHeight = this.$container.outerHeight(false);
+
+          let pos = {
+            left: containerOffset.left,
+            top: containerOffset.top + containerHeight
+          };
+
+          let $parent = this.$dropdownParent;
+          if ($parent.css("position") === "static") {
+            $parent = $parent.offsetParent();
+          }
+
+          let parentOffset = { top: 0, left: 0 };
+          if ($.contains(document.body, $parent[0]) || $parent[0].isConnected) {
+            parentOffset = $parent.offset();
+          }
+
+          pos.top -= parentOffset.top;
+          pos.left -= parentOffset.left;
+
+          this.$dropdown
+            .removeClass("select2-dropdown--above")
+            .addClass("select2-dropdown--below");
+          this.$container
+            .removeClass("select2-container--above")
+            .addClass("select2-container--below");
+
+          this.$dropdownContainer.css(pos);
+        };
+      }
+
+      $sel.on("select2:open", function () {
+        const s2Data = $(this).data("select2");
+        if (s2Data && s2Data.dropdown) {
+          s2Data.dropdown._positionDropdown();
+        }
+        setTimeout(() => {
+          const searchInput = document.querySelector(".select2-container--open .select2-search__field");
+          if (searchInput) {
+            searchInput.focus();
+          }
+        }, 20);
+      });
+    });
   }
 
   function closeModal() {
+    $("#modal-ops-list select.modal-op-maquina-select").each(function () {
+      if ($(this).data("select2")) {
+        $(this).select2("close");
+      }
+    });
     $("#modal-overlay").removeClass("open");
   }
 
@@ -721,14 +1115,23 @@ $(document).ready(function () {
       return;
     }
 
+    const selectedOps = allOperations.filter((o) => selectedIds.has(String(o.id)));
+
     if (tipo === "INICIO") {
-      const selectedOps = allOperations.filter((o) => selectedIds.has(String(o.id)));
-      const opsEmAndamento = selectedOps.filter(
-        (o) => o.status === "EM_ANDAMENTO" || o.startTime
+      const opsNaoProgramadas = selectedOps.filter(
+        (o) => o.status === "EM_ANDAMENTO" || o.status === "ATRASADO" || o.startTime
       );
-      if (opsEmAndamento.length > 0) {
+      if (opsNaoProgramadas.length > 0) {
         toastr.warning(
-          `Não é possível apontar Início para operações que já estão em andamento (${opsEmAndamento.length} selecionada(s)).`
+          `Não é possível apontar Início para operações em andamento ou em atraso (${opsNaoProgramadas.length} selecionada(s)).`
+        );
+        return;
+      }
+    } else {
+      const opsProgramadas = selectedOps.filter((o) => o.status === "PROGRAMADO");
+      if (opsProgramadas.length > 0) {
+        toastr.warning(
+          `Operações com status Programado só podem receber apontamento de Início (${opsProgramadas.length} selecionada(s)).`
         );
         return;
       }
@@ -744,20 +1147,82 @@ $(document).ready(function () {
       }
     });
 
-    // Coleta motivos e quantidades de perda por operação quando o tipo de apontamento for FIM
-    const perdasPorOp = {};
-    if (tipo === "FIM") {
-      $("#modal-ops-list tr").each(function () {
+    // Coleta perdas dos componentes da engenharia quando ativado
+    const perdasEngenharia = [];
+    if (tipo === "FIM" && $("#chk-informar-perda").is(":checked")) {
+      let motivoPendente = false;
+      let nomePendente = "";
+
+      $("#modal-perda-engenharia-list tr").each(function () {
         const opId = $(this).data("op-id");
-        const valMotivo = $(this).find("select.modal-op-perda-select").val();
-        if (opId && valMotivo && valMotivo !== "") {
-          const qtdVal = parseFloat($(this).find("input.modal-op-perda-qtd").val()) || 1;
-          perdasPorOp[opId] = {
-            motivoId: valMotivo,
-            quantidade: qtdVal,
-          };
+        const prodOriginal = $(this).data("prod-original");
+        const subproduto = $(this).data("subproduto");
+        const qtdPerdida = parseFloat($(this).find(".input-perda-qtd").val()) || 0;
+        const motivoId = $(this).find(".select-perda-motivo").val();
+        const descComp = $(this).data("desc-comp") || subproduto;
+
+        if (qtdPerdida > 0) {
+          if (!motivoId || motivoId === "") {
+            motivoPendente = true;
+            nomePendente = descComp;
+            $(this).find(".select-perda-motivo").focus();
+            return false;
+          }
+          perdasEngenharia.push({
+            opId: opId,
+            produtoOriginal: prodOriginal,
+            produtoPerda: subproduto,
+            quantidade: qtdPerdida,
+            motivoId: parseInt(motivoId)
+          });
         }
       });
+
+      if (motivoPendente) {
+        toastr.warning(`Selecione o motivo da perda para o insumo/componente: ${nomePendente}`);
+        return;
+      }
+    }
+
+    // Coleta retalhos referenciando produtos da engenharia quando ativado
+    const retalhosEngenharia = [];
+    if (tipo === "FIM" && $("#chk-informar-retalho").is(":checked")) {
+      let retalhoInvalido = false;
+
+      $("#modal-retalho-engenharia-list tr").each(function () {
+        const $prodSel = $(this).find(".select-retalho-prod");
+        const prodEng = $prodSel.val();
+        const opId = $prodSel.find("option:selected").data("op-id") || idsArray[0];
+        const qtdRet = parseFloat($(this).find(".input-retalho-qtd").val()) || 0;
+        const unidRet = $(this).find(".span-retalho-unid").text() || "UN";
+        const dimensoes = $(this).find(".input-retalho-dimensoes").val() || "";
+        const observacao = $(this).find(".input-retalho-obs").val() || "";
+
+        if (prodEng || qtdRet > 0 || dimensoes.trim() !== "") {
+          if (!prodEng) {
+            toastr.warning("Selecione o produto de engenharia para referenciar o retalho.");
+            $prodSel.focus();
+            retalhoInvalido = true;
+            return false;
+          }
+          if (qtdRet <= 0 && dimensoes.trim() === "") {
+            toastr.warning("Informe a quantidade ou as dimensões do retalho.");
+            $(this).find(".input-retalho-qtd").focus();
+            retalhoInvalido = true;
+            return false;
+          }
+          retalhosEngenharia.push({
+            opId: opId,
+            produtoEngenharia: parseInt(prodEng),
+            quantidade: qtdRet > 0 ? qtdRet : 1,
+            unidade: unidRet,
+            dimensoes: dimensoes.trim(),
+            observacao: observacao.trim()
+          });
+        }
+      });
+
+      if (retalhoInvalido) return;
     }
 
     try {
@@ -766,14 +1231,17 @@ $(document).ready(function () {
         tipo: tipo,
         observacao: obs,
         maquinasPorOp: maquinasPorOp,
-        perdasPorOp: perdasPorOp,
+        informarPerda: $("#chk-informar-perda").is(":checked"),
+        perdasEngenharia: perdasEngenharia,
+        informarRetalho: $("#chk-informar-retalho").is(":checked"),
+        retalhosEngenharia: retalhosEngenharia
       });
 
       if (response && response.success) {
         toastr.success(response.message || "Apontamento realizado com sucesso!");
         closeModal();
         deselectAll();
-        loadData(); // Recarrega os dados atualizados da API
+        loadData();
       } else {
         toastr.error("Erro ao realizar apontamento em lote.");
       }
@@ -854,13 +1322,13 @@ $(document).ready(function () {
           $selectSetor.select2("destroy");
         }
         $selectSetor.hide();
-        $badgeSetor.text(setores[0].nome).show();
+        $badgeSetor.html(`<i class="fas fa-warehouse mr-1"></i> ${setores[0].nome}`).removeClass("badge-warning").addClass("badge-primary").show();
       } else {
         if ($selectSetor.data("select2")) {
           $selectSetor.select2("destroy");
         }
         $selectSetor.hide();
-        $badgeSetor.text(response.setorAtivoNome || "Setor Padrão").show();
+        $badgeSetor.html('<i class="fas fa-lock mr-1"></i> Sem permissão de acesso a setores de estoque').removeClass("badge-primary").addClass("badge-warning").show();
       }
 
       // Preenche a tabela de componentes da engenharia
@@ -989,13 +1457,24 @@ $(document).ready(function () {
 
     $("#select-all-cb").on("change", function () {
       const checked = $(this).is(":checked");
-      currentFilteredOps.forEach((op) => {
-        if (checked) {
-          selectedIds.add(String(op.id));
-        } else {
-          selectedIds.delete(String(op.id));
+      if (checked) {
+        if (currentFilteredOps.length === 0) return;
+        const distinctStatuses = new Set(currentFilteredOps.map((o) => o.status));
+        if (distinctStatuses.size > 1) {
+          toastr.warning(
+            "A lista filtrada contém operações com status diferentes. Filtre por status específico para selecionar em lote."
+          );
+          $(this).prop("checked", false);
+          return;
         }
-      });
+        currentFilteredOps.forEach((op) => {
+          selectedIds.add(String(op.id));
+        });
+      } else {
+        currentFilteredOps.forEach((op) => {
+          selectedIds.delete(String(op.id));
+        });
+      }
       applyFilters();
     });
 
@@ -1005,20 +1484,13 @@ $(document).ready(function () {
     $("#btn-confirm-bulk").on("click", confirmBulkApontamento);
     $("#modal-tipo").on("change", updateModalPerdaVisibility);
 
-    // Exibe ou oculta o campo de quantidade de acordo com o motivo de perda selecionado
-    $(document).on("change", ".modal-op-perda-select", function () {
-      const val = $(this).val();
-      const $qtdWrap = $(this).closest("td").find(".modal-loss-qtd-wrap");
-      if (val && val !== "") {
-        $qtdWrap.stop(true, true).fadeIn(150);
-        const $qtdInput = $qtdWrap.find(".modal-op-perda-qtd");
-        if (!$qtdInput.val() || parseFloat($qtdInput.val()) <= 0) {
-          $qtdInput.val(1);
-        }
-      } else {
-        $qtdWrap.stop(true, true).fadeOut(150);
-      }
-    });
+    // Eventos de perdas e retalhos com base na engenharia do produto
+    $("#chk-informar-perda").on("change", updateModalPerdaVisibility);
+    $("#chk-informar-retalho").on("change", updateModalPerdaVisibility);
+    $("#btn-perder-tudo").on("click", perderTudoEngenharia);
+    $("#btn-limpar-perdas").on("click", limparPerdasEngenharia);
+    $("#btn-aplicar-motivo-todos").on("click", aplicarMotivoPerdaTodos);
+    $("#btn-add-retalho-row").on("click", () => addRetalhoRow());
 
     // Evento de clique no card Kanban para abrir modal da engenharia do produto
     $(document).on("click", ".board-card", function (e) {
@@ -1065,9 +1537,24 @@ $(document).ready(function () {
       }
     });
 
+    // Fecha o dropdown do select2 de máquinas ao rolar o modal ou tabela
+    $(".modal-ops-table-wrap, .custom-modal").on("scroll", function () {
+      if ($(".select2-container--open").length > 0) {
+        $("#modal-ops-list select.modal-op-maquina-select").each(function () {
+          if ($(this).data("select2")) {
+            $(this).select2("close");
+          }
+        });
+      }
+    });
+
     // Fechar com tecla ESC
     $(document).on("keydown", function (e) {
       if (e.key === "Escape" || e.keyCode === 27) {
+        if ($(".select2-container--open").length > 0) {
+          $(".select2-hidden-accessible").select2("close");
+          return;
+        }
         if ($("#modal-engenharia-overlay").hasClass("open")) {
           closeEngenhariaModal();
         }
