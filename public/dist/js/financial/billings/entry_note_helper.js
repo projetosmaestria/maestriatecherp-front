@@ -207,16 +207,18 @@ $(document).ready(function () {
 
           const objs = [];
 
-          $.each(response.data, function (index, value) {
-            let obj = [];
-            obj.push(value.codigo);
-            obj.push(value.descricao);
-            obj.push(formatarMoeda(value.ult_custo));
-            obj.push(value.estoque_atual || 0);
-            obj.push(value.unidade || "UN");
+          if (response && Array.isArray(response.data)) {
+            $.each(response.data, function (index, value) {
+              let obj = [];
+              obj.push(value.codigo);
+              obj.push(value.descricao);
+              obj.push(formatarMoeda(value.ult_custo));
+              obj.push(value.estoque_atual || 0);
+              obj.push(value.unidade || "UN");
 
-            objs.push(obj);
-          });
+              objs.push(obj);
+            });
+          }
 
           var json_data = {
             draw: data.draw,
@@ -227,7 +229,7 @@ $(document).ready(function () {
 
           callback(json_data);
         } catch (error) {
-          console.error("Erro ao carregar produtos:", error);
+          console.error("[ENTRY_NOTE FRONT] Erro ao carregar produtos:", error);
           toastr.error("Erro ao carregar produtos");
 
           callback({
