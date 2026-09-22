@@ -1119,19 +1119,23 @@
   .btn-confirm:hover { background: #0b5ed7; }
 
   .btn-cancel {
-    background: #ffffff;
-    border: 1px solid #ced4da;
-    color: #6c757d;
+    background: #6c757d;
+    border: 1px solid #6c757d;
+    color: #ffffff;
     padding: 8px 18px;
     border-radius: 6px;
     font-size: 0.88rem;
     cursor: pointer;
     font-weight: 600;
   }
+  .btn-cancel:hover { background: #5c636a; border-color: #565e64; color: #ffffff; }
   /* ===== MODAL ENGENHARIA DO PRODUTO ===== */
   .modal-engenharia {
-    max-width: 960px;
-    width: 95%;
+    max-width: 1100px;
+    width: 96%;
+  }
+  .modal-sub-overlay {
+    z-index: 10005 !important;
   }
 
   .modal-header-custom {
@@ -1416,7 +1420,7 @@
                     <button type="button" class="btn btn-sm btn-danger font-weight-bold shadow-sm" id="btn-perder-tudo" title="Informar que perdeu tudo (preenche quantidade máxima para todos os insumos)">
                         <i class="fas fa-fire mr-1"></i> Perdeu tudo
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-limpar-perdas" title="Limpar quantidades de perda informadas">
+                    <button type="button" class="btn btn-sm btn-secondary" id="btn-limpar-perdas" title="Limpar quantidades de perda informadas">
                         <i class="fas fa-undo mr-1"></i> Limpar
                     </button>
                 </div>
@@ -1465,13 +1469,13 @@
                     <i class="fas fa-cut mr-2" style="color: #b07d00;"></i>
                     <span class="font-weight-bold text-dark" style="font-size: 0.92rem;">Informar Retalho (Referenciar Matéria-Prima da Engenharia)</span>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-warning text-dark font-weight-bold shadow-sm" id="btn-add-retalho-row" style="font-size: 0.8rem;">
+                <button type="button" class="btn btn-sm btn-warning text-dark font-weight-bold shadow-sm" id="btn-add-retalho-row" style="font-size: 0.8rem;">
                     <i class="fas fa-plus mr-1"></i> Adicionar Retalho
                 </button>
             </div>
             <div class="card-body p-2">
                 <p class="text-muted small mb-2 px-1">
-                    <i class="fas fa-info-circle mr-1 text-primary"></i> Selecione o componente da engenharia como matéria-prima geradora e detalhe as dimensões e quantidade do retalho:
+                    <i class="fas fa-info-circle mr-1 text-primary"></i> Selecione o componente da engenharia como matéria-prima geradora, informe as dimensões, quantidade e o <strong>sufixo do produto</strong> que será adicionado ao nome original para criar automaticamente um produto novo no grupo <strong>Retalho</strong>:
                 </p>
                 <div class="position-relative">
                     <div id="modal-retalho-loading" class="text-center py-3 text-muted small" style="display: none;">
@@ -1484,6 +1488,7 @@
                                     <th style="width: 290px;">Produto Referência (Engenharia)</th>
                                     <th style="width: 100px;" class="text-center">Qtd Retalho</th>
                                     <th style="width: 140px;">Dimensões (C x L)</th>
+                                    <th style="width: 180px;">Sufixo do Produto</th>
                                     <th>Observação / Destino</th>
                                     <th style="width: 40px;" class="text-center"></th>
                                 </tr>
@@ -1559,6 +1564,7 @@
                             <th style="width: 90px;" class="text-right">Saldo</th>
                             <th style="width: 95px;" class="text-center">Situação</th>
                             <th style="width: 85px;">Local</th>
+                            <th style="width: 110px;" class="text-center">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="modal-eng-tbody"></tbody>
@@ -1569,9 +1575,153 @@
             </div>
         </div>
 
-        <div class="modal-actions mt-3">
-            <button type="button" class="btn-cancel" id="btn-close-modal-eng">Fechar</button>
+        <div class="modal-actions mt-3 d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
+            <div>
+                <button type="button" class="btn btn-info font-weight-bold" id="btn-abrir-solicitacao-transf" style="padding: 7px 16px; font-size: 0.88rem; border-radius: 6px;">
+                    <i class="fas fa-dolly mr-1"></i> Gerar Solicitação de Transferência
+                </button>
+            </div>
+            <div>
+                <button type="button" class="btn-cancel" id="btn-close-modal-eng">Fechar</button>
+            </div>
         </div>
+    </div>
+</div>
+
+<!-- Modal: Gerar Solicitação de Transferência -->
+<div class="modal-overlay modal-sub-overlay" id="modal-solicitacao-transf-overlay">
+    <div class="custom-modal" style="max-width: 920px; width: 95%;">
+        <div class="modal-header-custom">
+            <div>
+                <h3 class="m-0"><i class="fas fa-dolly text-primary mr-2"></i>Gerar Solicitação de Transferência</h3>
+                <div class="modal-sub mt-1 mb-0">
+                    <span id="modal-transf-op-badge" class="badge badge-info px-2 py-1 mr-2" style="font-size: 0.82rem;"></span>
+                    <span id="modal-transf-prod-desc" class="font-weight-bold text-dark"></span>
+                </div>
+            </div>
+            <button type="button" class="modal-close-btn" id="btn-x-modal-transf" title="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-eng-sector-bar mb-3">
+            <div class="d-flex flex-wrap align-items-center" style="gap: 15px; width: 100%;">
+                <div style="flex: 1; min-width: 250px;">
+                    <label for="modal-transf-setor-origem" class="mb-1 font-weight-bold small text-dark">
+                        <i class="fas fa-warehouse text-secondary mr-1"></i> Setor Origem (Almoxarifado):
+                    </label>
+                    <select id="modal-transf-setor-origem" class="form-control form-control-sm"></select>
+                </div>
+                <div style="flex: 1; min-width: 250px;">
+                    <label for="modal-transf-setor-destino" class="mb-1 font-weight-bold small text-dark">
+                        <i class="fas fa-map-marker-alt text-primary mr-1"></i> Setor Destino (Produção):
+                    </label>
+                    <select id="modal-transf-setor-destino" class="form-control form-control-sm"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small mb-2 d-flex align-items-center justify-content-between flex-wrap" style="gap: 8px;">
+            <div><i class="fas fa-info-circle mr-1"></i> Selecione os componentes e quantidades a solicitar transferência para o setor:</div>
+            <div>
+                <button type="button" class="btn btn-xs btn-primary py-0 px-2 font-weight-bold" id="btn-transf-marcar-todos">Marcar Todos</button>
+                <button type="button" class="btn btn-xs btn-danger py-0 px-2 ml-1 font-weight-bold" id="btn-transf-marcar-falta">Apenas em Falta</button>
+            </div>
+        </div>
+
+        <div class="modal-eng-table-wrap" style="max-height: 330px;">
+            <table class="table table-sm table-striped modal-eng-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 35px;" class="text-center">
+                            <input type="checkbox" id="chk-transf-select-all" checked>
+                        </th>
+                        <th style="width: 70px;">Cód.</th>
+                        <th>Componente / Insumo</th>
+                        <th style="width: 55px;" class="text-center">Unid.</th>
+                        <th style="width: 95px;" class="text-right">Qtd. OP</th>
+                        <th style="width: 95px;" class="text-right">Estoque Setor</th>
+                        <th style="width: 90px;" class="text-right">Saldo</th>
+                        <th style="width: 125px;" class="text-right">Qtd. Transferir</th>
+                    </tr>
+                </thead>
+                <tbody id="modal-transf-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="modal-actions mt-3 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
+            <span id="modal-transf-selected-count" class="text-muted small font-weight-bold">0 item(ns) selecionado(s)</span>
+            <div>
+                <button type="button" class="btn-cancel" id="btn-close-modal-transf">Voltar</button>
+                <button type="button" class="btn-confirm ml-2" id="btn-confirmar-transf" style="background: #0284c7; border-color: #0284c7;">
+                    <i class="fas fa-check mr-1"></i> Confirmar Solicitação
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Substituição de Produto na OP -->
+<div class="modal-overlay modal-sub-overlay" id="modal-substituir-overlay">
+    <div class="custom-modal" style="max-width: 960px; width: 95%;">
+        <div class="modal-header-custom">
+            <div>
+                <h3 class="m-0"><i class="fas fa-exchange-alt text-warning mr-2"></i>Substituir Produto na Ordem de Produção</h3>
+                <div class="modal-sub mt-1 mb-0">
+                    <span class="text-muted">Componente original a ser substituído: </span>
+                    <span id="modal-subst-orig-desc" class="font-weight-bold text-dark"></span>
+                    <span id="modal-subst-orig-cod" class="badge badge-secondary ml-1"></span>
+                </div>
+                <div class="mt-1 d-flex align-items-center" style="gap: 8px;">
+                    <span class="badge badge-warning px-2 py-1 font-weight-bold" id="modal-subst-grupo-badge" style="font-size: 0.82rem;"></span>
+                    <span class="text-muted small"><i class="fas fa-info-circle mr-1"></i>Apenas produtos do mesmo grupo estão listados</span>
+                </div>
+            </div>
+            <button type="button" class="modal-close-btn" id="btn-x-modal-subst" title="Fechar">&times;</button>
+        </div>
+
+        <div class="p-2 mb-2 bg-light border rounded">
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                </div>
+                <input type="text" id="modal-subst-busca" class="form-control" placeholder="Buscar por código, descrição ou referência no grupo...">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" type="button" id="modal-subst-btn-limpar-busca" title="Limpar busca"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="position-relative">
+            <div id="modal-subst-loading" class="text-center py-4" style="display: none;">
+                <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                <span class="ml-2 text-muted small">Consultando produtos do grupo...</span>
+            </div>
+
+            <div class="modal-eng-table-wrap" id="modal-subst-table-wrap" style="max-height: 380px;">
+                <table class="table table-sm table-hover modal-eng-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 75px;">Cód.</th>
+                            <th>Descrição</th>
+                            <th style="width: 120px;">Ref / Cód. Orig</th>
+                            <th style="width: 60px;" class="text-center">Unid.</th>
+                            <th style="width: 110px;" class="text-right">Estoque Setor</th>
+                            <th style="width: 130px;" class="text-center">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-subst-tbody"></tbody>
+                </table>
+            </div>
+
+            <div id="modal-subst-empty" class="text-center text-muted py-4 border rounded mt-2" style="display: none;">
+                <i class="fas fa-info-circle mr-1"></i> Nenhum outro produto encontrado neste grupo.
+            </div>
+        </div>
+
+        <div class="modal-actions mt-3 pt-2 border-top text-right">
+            <button type="button" class="btn-cancel" id="btn-close-modal-subst">Cancelar</button>
+        </div>
+    </div>
+</div>
     </div>
 </div>
 

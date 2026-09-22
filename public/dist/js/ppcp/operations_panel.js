@@ -889,6 +889,9 @@ $(document).ready(function () {
           <input type="text" class="form-control form-control-sm input-retalho-dimensoes" placeholder="Ex: 500x300mm">
         </td>
         <td>
+          <input type="text" class="form-control form-control-sm input-retalho-concatenacao" placeholder="Sufixo do produto">
+        </td>
+        <td>
           <input type="text" class="form-control form-control-sm input-retalho-obs" placeholder="Ex: Sobra aproveitável, rack B">
         </td>
         <td class="text-center">
@@ -1196,6 +1199,7 @@ $(document).ready(function () {
         const qtdRet = parseFloat($(this).find(".input-retalho-qtd").val()) || 0;
         const unidRet = $(this).find(".span-retalho-unid").text() || "UN";
         const dimensoes = $(this).find(".input-retalho-dimensoes").val() || "";
+        const concatenacao = $(this).find(".input-retalho-concatenacao").val() || "";
         const observacao = $(this).find(".input-retalho-obs").val() || "";
 
         if (prodEng || qtdRet > 0 || dimensoes.trim() !== "") {
@@ -1211,12 +1215,19 @@ $(document).ready(function () {
             retalhoInvalido = true;
             return false;
           }
+          if (!concatenacao.trim()) {
+            toastr.warning("Informe a concatenação (sufixo) para o novo produto de retalho.");
+            $(this).find(".input-retalho-concatenacao").focus();
+            retalhoInvalido = true;
+            return false;
+          }
           retalhosEngenharia.push({
             opId: opId,
             produtoEngenharia: parseInt(prodEng),
             quantidade: qtdRet > 0 ? qtdRet : 1,
             unidade: unidRet,
             dimensoes: dimensoes.trim(),
+            concatenacao: concatenacao.trim(),
             observacao: observacao.trim()
           });
         }
@@ -1254,6 +1265,9 @@ $(document).ready(function () {
   // Variáveis para armazenar a operação e o setor atualmente visualizados no modal de engenharia
   let currentEngOpId = null;
   let currentEngSetorId = null;
+  let currentEngResponse = null;
+  let currentSubstOriginal = null;
+  let searchSubstTimeout = null;
 
   // Abre o modal de Engenharia do Produto consultando a API para a operação e setor selecionado
   async function openEngenhariaModal(opId, setorId = null) {
@@ -1274,6 +1288,8 @@ $(document).ready(function () {
       if (!response || !response.success) {
         throw new Error(response && response.message ? response.message : "Falha ao carregar engenharia.");
       }
+
+      currentEngResponse = response;
 
       // Preenche os dados do cabeçalho
       const op = response.operacao || {};
@@ -1353,13 +1369,19 @@ $(document).ready(function () {
           const estoqueFmt = Number(comp.estoque || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
           const saldoFmt = Number(comp.saldo || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 
+          const safeDesc = $("<div>").text(comp.descricao || "").html();
+          const safeGrupoNome = $("<div>").text(comp.grupo_nome || "").html();
+
           rowsHtml += `
             <tr>
               <td class="text-center text-muted font-weight-bold" style="font-size: 0.8rem;">${idx + 1}</td>
               <td><span class="font-weight-bold text-secondary">${comp.codigo}</span></td>
               <td>
-                <div class="font-weight-bold text-dark">${comp.descricao}</div>
-                ${comp.num_original ? `<small class="text-muted">Ref: ${comp.num_original}</small>` : ""}
+                <div class="font-weight-bold text-dark">${safeDesc}</div>
+                <div class="d-flex align-items-center flex-wrap mt-1" style="gap: 5px;">
+                  ${comp.num_original ? `<small class="text-muted mr-1">Ref: ${comp.num_original}</small>` : ""}
+                  ${comp.grupo_nome ? `<span class="badge badge-light border text-muted" style="font-size: 0.72rem;"><i class="fas fa-layer-group mr-1"></i>${safeGrupoNome}</span>` : ""}
+                </div>
               </td>
               <td class="text-center font-weight-bold">${comp.unidade || "UN"}</td>
               <td class="text-right">${qtdEstrFmt}</td>
@@ -1368,6 +1390,18 @@ $(document).ready(function () {
               <td class="text-right ${saldoClass}">${saldoFmt}</td>
               <td class="text-center"><span class="badge ${badgeClass} px-2 py-1">${badgeText}</span></td>
               <td><span class="text-muted small">${comp.localizacao || "-"}</span></td>
+              <td class="text-center">
+                <button type="button" class="btn btn-xs btn-warning btn-substituir-componente font-weight-bold py-1 px-2"
+                  data-id="${comp.codigo}"
+                  data-desc="${safeDesc}"
+                  data-grupo="${comp.grupo_id || 0}"
+                  data-grupo-nome="${safeGrupoNome}"
+                  data-unid="${comp.unidade || 'UN'}"
+                  data-qtd="${comp.qtd_necessaria || 0}"
+                  title="Substituir componente na Ordem de Produção">
+                  <i class="fas fa-exchange-alt mr-1"></i> Substituir
+                </button>
+              </td>
             </tr>
           `;
         });
@@ -1406,6 +1440,295 @@ $(document).ready(function () {
     $("#modal-engenharia-overlay").removeClass("open");
     currentEngOpId = null;
     currentEngSetorId = null;
+    currentEngResponse = null;
+  }
+
+  // ===== GERAR SOLICITAÇÃO DE TRANSFERÊNCIA =====
+  function openSolicitacaoTransfModal() {
+    if (!currentEngResponse || !currentEngResponse.componentes || currentEngResponse.componentes.length === 0) {
+      toastr.warning("Não há componentes na engenharia para transferir.");
+      return;
+    }
+
+    const op = currentEngResponse.operacao || {};
+    const prod = currentEngResponse.produto || {};
+    $("#modal-transf-op-badge").text(op.ordemProducao || "OP");
+    $("#modal-transf-prod-desc").text(prod.descricao || "Produto");
+
+    // Popula setores de origem e destino
+    const setoresDisponiveis = (currentEngResponse.todosSetores && currentEngResponse.todosSetores.length > 0)
+      ? currentEngResponse.todosSetores
+      : (currentEngResponse.setores || []);
+
+    let origemHtml = "";
+    let destinoHtml = "";
+    const setorAtivo = currentEngSetorId;
+
+    // Procura se tem setor com código 1 (EST ALMOXARIFADO) como origem padrão
+    const temAlmox1 = setoresDisponiveis.some(s => s.codigo === 1);
+    const padraoOrigem = temAlmox1 ? 1 : (setoresDisponiveis[0] ? setoresDisponiveis[0].codigo : 1);
+
+    setoresDisponiveis.forEach(s => {
+      const isSelOrig = s.codigo === padraoOrigem ? "selected" : "";
+      const isSelDest = s.codigo === setorAtivo ? "selected" : "";
+      origemHtml += `<option value="${s.codigo}" ${isSelOrig}>${s.nome}</option>`;
+      destinoHtml += `<option value="${s.codigo}" ${isSelDest}>${s.nome}</option>`;
+    });
+
+    $("#modal-transf-setor-origem").html(origemHtml);
+    $("#modal-transf-setor-destino").html(destinoHtml);
+
+    // Popula a tabela com os componentes
+    const $tbody = $("#modal-transf-tbody");
+    $tbody.empty();
+    let rowsHtml = "";
+
+    currentEngResponse.componentes.forEach((comp, idx) => {
+      const isFalta = comp.status !== "SUFICIENTE";
+      const qtdSugerida = isFalta && comp.saldo < 0 ? Math.abs(comp.saldo) : (comp.qtd_necessaria || 1);
+      const qtdFormatada = Number(qtdSugerida).toFixed(4);
+
+      rowsHtml += `
+        <tr class="transf-row" data-id="${comp.codigo}">
+          <td class="text-center">
+            <input type="checkbox" class="chk-transf-item" data-id="${comp.codigo}" ${isFalta ? "checked" : "checked"}>
+          </td>
+          <td><span class="font-weight-bold text-secondary">${comp.codigo}</span></td>
+          <td>
+            <div class="font-weight-bold text-dark" style="font-size: 0.85rem;">${$("<div>").text(comp.descricao).html()}</div>
+            ${comp.num_original ? `<small class="text-muted">Ref: ${comp.num_original}</small>` : ""}
+          </td>
+          <td class="text-center font-weight-bold">${comp.unidade || "UN"}</td>
+          <td class="text-right text-muted">${Number(comp.qtd_necessaria || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}</td>
+          <td class="text-right text-muted">${Number(comp.estoque || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}</td>
+          <td class="text-right ${isFalta ? 'text-danger font-weight-bold' : 'text-success font-weight-bold'}">
+            ${Number(comp.saldo || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}
+          </td>
+          <td class="text-right">
+            <input type="number" step="any" min="0.0001" class="form-control form-control-sm text-right font-weight-bold input-transf-qtd"
+              value="${qtdFormatada}" data-id="${comp.codigo}" data-unid="${comp.unidade || 'UN'}" style="max-width: 120px; display: inline-block;">
+          </td>
+        </tr>
+      `;
+    });
+
+    $tbody.html(rowsHtml);
+    $("#chk-transf-select-all").prop("checked", true);
+    atualizarContadorTransf();
+
+    $("#modal-solicitacao-transf-overlay").addClass("open");
+  }
+
+  function closeSolicitacaoTransfModal() {
+    $("#modal-solicitacao-transf-overlay").removeClass("open");
+  }
+
+  function atualizarContadorTransf() {
+    const total = $(".chk-transf-item").length;
+    const selecionados = $(".chk-transf-item:checked").length;
+    $("#modal-transf-selected-count").text(`${selecionados} de ${total} item(ns) selecionado(s)`);
+    $("#chk-transf-select-all").prop("checked", total > 0 && selecionados === total);
+  }
+
+  async function confirmarSolicitacaoTransf() {
+    const origemId = parseInt($("#modal-transf-setor-origem").val());
+    const destinoId = parseInt($("#modal-transf-setor-destino").val());
+
+    if (!origemId || !destinoId) {
+      toastr.warning("Selecione os setores de origem e destino.");
+      return;
+    }
+
+    if (origemId === destinoId) {
+      toastr.warning("O setor de origem e o de destino não podem ser iguais.");
+      return;
+    }
+
+    const itens = [];
+    $(".chk-transf-item:checked").each(function () {
+      const prodId = $(this).data("id");
+      const $row = $(this).closest("tr");
+      const $input = $row.find(".input-transf-qtd");
+      const qtd = parseFloat($input.val());
+      const unid = $input.data("unid") || "UN";
+
+      if (prodId && qtd > 0) {
+        itens.push({
+          produto_id: prodId,
+          quantidade: qtd,
+          unidade: unid
+        });
+      }
+    });
+
+    if (itens.length === 0) {
+      toastr.warning("Selecione ao menos um componente com quantidade válida maior que zero.");
+      return;
+    }
+
+    try {
+      const response = await callApiPost("/operacoes/solicitar-transferencia", {
+        opId: currentEngOpId,
+        origemSetorId: origemId,
+        destinoSetorId: destinoId,
+        itens: itens
+      });
+
+      if (!response || !response.success) {
+        throw new Error(response && response.message ? response.message : "Falha ao gerar solicitação.");
+      }
+
+      toastr.success(response.message || "Solicitação de transferência gerada com sucesso!");
+      closeSolicitacaoTransfModal();
+
+      // Recarrega engenharia para atualizar estoques e previsões
+      if (currentEngOpId) {
+        openEngenhariaModal(currentEngOpId, currentEngSetorId);
+      }
+    } catch (err) {
+      console.error("[SOLICITACAO TRANSF] Erro:", err);
+      toastr.error(err.message || "Erro ao gerar solicitação de transferência.");
+    }
+  }
+
+  // ===== SUBSTITUIÇÃO DE PRODUTO NA OP =====
+  function openSubstituirModal(compData) {
+    if (!compData || !compData.id) return;
+    currentSubstOriginal = compData;
+
+    $("#modal-subst-orig-desc").text(compData.desc || `Produto ${compData.id}`);
+    $("#modal-subst-orig-cod").text(`Cód: ${compData.id}`);
+    $("#modal-subst-grupo-badge").html(`<i class="fas fa-layer-group mr-1"></i>${compData.grupoNome || `Grupo ${compData.grupo}`}`);
+    $("#modal-subst-busca").val("");
+
+    $("#modal-substituir-overlay").addClass("open");
+    carregarProdutosSubstitutos(compData.grupo, compData.id, "");
+  }
+
+  function closeSubstituirModal() {
+    $("#modal-substituir-overlay").removeClass("open");
+    currentSubstOriginal = null;
+  }
+
+  async function carregarProdutosSubstitutos(grupoId, excludeId, busca = "") {
+    if (!grupoId) return;
+
+    $("#modal-subst-loading").show();
+    $("#modal-subst-table-wrap").hide();
+    $("#modal-subst-empty").hide();
+
+    try {
+      const response = await callApiGet("/operacoes/produtos-substitutos", {
+        grupo_id: grupoId,
+        exclude_id: excludeId,
+        setor_id: currentEngSetorId,
+        busca: busca
+      }, true);
+
+      if (!response || !response.success) {
+        throw new Error(response && response.message ? response.message : "Falha ao buscar produtos.");
+      }
+
+      const produtos = response.produtos || [];
+      const $tbody = $("#modal-subst-tbody");
+      $tbody.empty();
+
+      if (produtos.length > 0) {
+        let rowsHtml = "";
+        produtos.forEach((p) => {
+          const safeDesc = $("<div>").text(p.descricao).html();
+          const estoqueFmt = Number(p.estoque || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+          const estoqueClass = (p.estoque || 0) > 0 ? "badge-success" : "badge-light border text-muted";
+
+          rowsHtml += `
+            <tr>
+              <td><span class="font-weight-bold text-secondary">${p.codigo}</span></td>
+              <td>
+                <div class="font-weight-bold text-dark" style="font-size: 0.85rem;">${safeDesc}</div>
+              </td>
+              <td><span class="text-muted small">${p.num_original || "-"}</span></td>
+              <td class="text-center font-weight-bold">${p.unidade || "UN"}</td>
+              <td class="text-right">
+                <span class="badge ${estoqueClass} px-2 py-1 font-weight-bold" style="font-size: 0.82rem;">${estoqueFmt}</span>
+              </td>
+              <td class="text-center">
+                <button type="button" class="btn btn-xs btn-primary btn-escolher-substituto font-weight-bold py-1 px-2"
+                  data-id="${p.codigo}"
+                  data-desc="${safeDesc}">
+                  <i class="fas fa-check mr-1"></i> Selecionar
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+        $tbody.html(rowsHtml);
+        $("#modal-subst-table-wrap").show();
+        $("#modal-subst-empty").hide();
+      } else {
+        $("#modal-subst-table-wrap").hide();
+        $("#modal-subst-empty").show();
+      }
+    } catch (err) {
+      console.error("[SUBSTITUICAO] Erro ao carregar substitutos:", err);
+      toastr.error(err.message || "Erro ao consultar produtos do grupo.");
+    } finally {
+      $("#modal-subst-loading").hide();
+    }
+  }
+
+  function executarSubstituicao(novoProdId, novoProdDesc) {
+    if (!currentSubstOriginal || !currentEngOpId) return;
+
+    const opNum = (currentEngResponse && currentEngResponse.operacao && currentEngResponse.operacao.ordemProducao)
+      ? currentEngResponse.operacao.ordemProducao
+      : "OP";
+
+    Swal.fire({
+      title: "Confirmar Substituição?",
+      html: `
+        <div class="text-left" style="font-size: 0.92rem;">
+          <p class="mb-2">Deseja realmente substituir o produto original na <strong>${opNum}</strong>?</p>
+          <div class="p-2 mb-2 bg-light border rounded">
+            <div class="text-danger small font-weight-bold mb-1"><i class="fas fa-times mr-1"></i> PRODUTO ORIGINAL (SAI):</div>
+            <div><strong>${currentSubstOriginal.desc}</strong> (Cód: ${currentSubstOriginal.id})</div>
+          </div>
+          <div class="p-2 bg-light border rounded">
+            <div class="text-success small font-weight-bold mb-1"><i class="fas fa-check mr-1"></i> NOVO PRODUTO (ENTRA):</div>
+            <div><strong>${novoProdDesc}</strong> (Cód: ${novoProdId})</div>
+          </div>
+        </div>
+      `,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#f59e0b",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: '<i class="fas fa-exchange-alt mr-1"></i> Sim, Substituir Produto',
+      cancelButtonText: "Cancelar"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const response = await callApiPost("/operacoes/substituir-produto", {
+            opId: currentEngOpId,
+            produtoOriginalId: currentSubstOriginal.id,
+            produtoNovoId: novoProdId
+          });
+
+          if (!response || !response.success) {
+            throw new Error(response && response.message ? response.message : "Falha ao substituir produto.");
+          }
+
+          toastr.success(response.message || "Produto substituído na Ordem de Produção com sucesso!");
+          closeSubstituirModal();
+
+          // Recarrega o modal de engenharia para atualizar a lista com o novo produto e novos estoques
+          await openEngenhariaModal(currentEngOpId, currentEngSetorId);
+        } catch (err) {
+          console.error("[SUBSTITUICAO] Erro ao substituir:", err);
+          toastr.error(err.message || "Erro ao substituir produto na ordem de produção.");
+        }
+      }
+    });
   }
 
   // Eventos da interface
@@ -1530,6 +1853,89 @@ $(document).ready(function () {
       }
     });
 
+    // ===== EVENTOS DA SOLICITAÇÃO DE TRANSFERÊNCIA =====
+    $("#btn-abrir-solicitacao-transf").on("click", openSolicitacaoTransfModal);
+    $("#btn-close-modal-transf, #btn-x-modal-transf").on("click", closeSolicitacaoTransfModal);
+    $("#modal-solicitacao-transf-overlay").on("click", function (e) {
+      if ($(e.target).is("#modal-solicitacao-transf-overlay")) {
+        closeSolicitacaoTransfModal();
+      }
+    });
+
+    $("#btn-transf-marcar-todos").on("click", function () {
+      $(".chk-transf-item").prop("checked", true);
+      atualizarContadorTransf();
+    });
+
+    $("#btn-transf-marcar-falta").on("click", function () {
+      if (!currentEngResponse || !currentEngResponse.componentes) return;
+      const faltantesIds = currentEngResponse.componentes
+        .filter(c => c.status !== "SUFICIENTE")
+        .map(c => String(c.codigo));
+
+      $(".chk-transf-item").each(function () {
+        const prodId = String($(this).data("id"));
+        $(this).prop("checked", faltantesIds.includes(prodId));
+      });
+      atualizarContadorTransf();
+    });
+
+    $("#chk-transf-select-all").on("change", function () {
+      const isChecked = $(this).is(":checked");
+      $(".chk-transf-item").prop("checked", isChecked);
+      atualizarContadorTransf();
+    });
+
+    $(document).on("change", ".chk-transf-item", function () {
+      atualizarContadorTransf();
+    });
+
+    $("#btn-confirmar-transf").on("click", confirmarSolicitacaoTransf);
+
+    // ===== EVENTOS DE SUBSTITUIÇÃO DE PRODUTO =====
+    $(document).on("click", ".btn-substituir-componente", function (e) {
+      e.stopPropagation();
+      const compData = {
+        id: $(this).data("id"),
+        desc: $(this).data("desc"),
+        grupo: $(this).data("grupo"),
+        grupoNome: $(this).data("grupo-nome"),
+        unid: $(this).data("unid"),
+        qtd: $(this).data("qtd")
+      };
+      openSubstituirModal(compData);
+    });
+
+    $("#btn-close-modal-subst, #btn-x-modal-subst").on("click", closeSubstituirModal);
+    $("#modal-substituir-overlay").on("click", function (e) {
+      if ($(e.target).is("#modal-substituir-overlay")) {
+        closeSubstituirModal();
+      }
+    });
+
+    $("#modal-subst-busca").on("input", function () {
+      const termo = $(this).val();
+      clearTimeout(searchSubstTimeout);
+      searchSubstTimeout = setTimeout(() => {
+        if (currentSubstOriginal) {
+          carregarProdutosSubstitutos(currentSubstOriginal.grupo, currentSubstOriginal.id, termo);
+        }
+      }, 300);
+    });
+
+    $("#modal-subst-btn-limpar-busca").on("click", function () {
+      $("#modal-subst-busca").val("");
+      if (currentSubstOriginal) {
+        carregarProdutosSubstitutos(currentSubstOriginal.grupo, currentSubstOriginal.id, "");
+      }
+    });
+
+    $(document).on("click", ".btn-escolher-substituto", function () {
+      const novoId = $(this).data("id");
+      const novoDesc = $(this).data("desc");
+      executarSubstituicao(novoId, novoDesc);
+    });
+
     // Fechamento ao clicar fora do modal de lote
     $("#modal-overlay").on("click", function (e) {
       if ($(e.target).is("#modal-overlay")) {
@@ -1555,11 +1961,21 @@ $(document).ready(function () {
           $(".select2-hidden-accessible").select2("close");
           return;
         }
+        if ($("#modal-substituir-overlay").hasClass("open")) {
+          closeSubstituirModal();
+          return;
+        }
+        if ($("#modal-solicitacao-transf-overlay").hasClass("open")) {
+          closeSolicitacaoTransfModal();
+          return;
+        }
         if ($("#modal-engenharia-overlay").hasClass("open")) {
           closeEngenhariaModal();
+          return;
         }
         if ($("#modal-overlay").hasClass("open")) {
           closeModal();
+          return;
         }
       }
     });
