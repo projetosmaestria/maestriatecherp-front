@@ -55,7 +55,7 @@ function get_params_modal() {
                               obj.push(value.filial);
                               obj.push(value.serie.nome);
                               obj.push(value.numero_nf);
-                              obj.push((moment(value.dt_saida_entrada).isValid()) ? moment(value.dt_saida_entrada).format('DD/MM/YYYY') : "");
+                              obj.push((moment(value.dt_saida_entrada).isValid()) ? moment.utc(value.dt_saida_entrada).format('DD/MM/YYYY') : "");
                               let nomeCliFor = '';
                               if (value.cli_for === 'C' && value.cliente) {
                                   nomeCliFor = value.cliente.nome || value.codigo_cli_for;
@@ -193,7 +193,7 @@ function get_params_list() {
                               obj.push(value.filial);
                               obj.push(value.serie.nome);
                               obj.push(value.numero_nf);
-                              obj.push((moment(value.dt_saida_entrada).isValid()) ? moment(value.dt_saida_entrada).format('DD/MM/YYYY') : "");
+                              obj.push((moment(value.dt_saida_entrada).isValid()) ? moment.utc(value.dt_saida_entrada).format('DD/MM/YYYY') : "");
                               let nomeCliFor = '';
                               if (value.cli_for === 'C' && value.cliente) {
                                   nomeCliFor = value.cliente.nome || value.codigo_cli_for;

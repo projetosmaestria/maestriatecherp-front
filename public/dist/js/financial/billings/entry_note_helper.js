@@ -1104,11 +1104,16 @@ function SalvarEntryNote() {
   let parcelas_vencimento = $(".parcelas_vencimento");
   let parcelas_tipo_recebimento = $(".parcelas_tipo_recebimento");
 
+  const dataAtual = new Date();
+  const anoAtual = dataAtual.getFullYear();
+  const mesAtual = String(dataAtual.getMonth() + 1).padStart(2, "0");
+  const diaAtual = String(dataAtual.getDate()).padStart(2, "0");
+  const hojeFormatado = `${anoAtual}-${mesAtual}-${diaAtual}`;
+  const horaFormatada = `${String(dataAtual.getHours()).padStart(2, "0")}:${String(dataAtual.getMinutes()).padStart(2, "0")}:${String(dataAtual.getSeconds()).padStart(2, "0")}`;
+  const competencia = `${mesAtual}/${anoAtual}`;
+
   let parcelas = [];
   for (let i = 0; i < parcelas_seq.length; i++) {
-    const dataAtual = new Date();
-    const competencia = `${String(dataAtual.getMonth() + 1).padStart(2, "0")}/${dataAtual.getFullYear()}`;
-
     parcelas.push({
       filial: $("#filial_id").val(),
       documento: $("#serie option:selected").text() + "-",
@@ -1120,7 +1125,7 @@ function SalvarEntryNote() {
       serie: $("#serie").val(),
       depart: $("#centro_custo_id").val() || null,
       parcela: parcelas_seq[i].value,
-      data_lancamento: new Date().toISOString().split("T")[0],
+      data_lancamento: hojeFormatado,
       tipo_pagamento: parcelas_tipo_recebimento[i].value,
       historico: $(".container-fluid").find("#chave_pix").val(),
       competencia: competencia,
@@ -1135,14 +1140,14 @@ function SalvarEntryNote() {
     transacao: $("#transacao").val(),
     cli_for: "F",
     codigo_cli_for: $("#fornecedor_id").val(),
-    dt_saida_entrada: new Date().toISOString().split("T")[0],
+    dt_saida_entrada: hojeFormatado,
     depart: $("#centro_custo_id").val() || null,
     centro_custo: $("#plano_financeiro_id").val(),
     setor_id: $("#setor_id").val(),
     vendedor_id: $("#vendedor_id").val(),
     usuario_faturamento_id: $("#vendedor_id").val(),
     observacoes: $("#observacoes").val(),
-    data_cadastro: new Date().toISOString().split("T")[0],
+    data_cadastro: hojeFormatado,
     total_produtos: totalProdutos,
     total_nf: totalNF,
     desc_prod: totalDescontos,
@@ -1182,8 +1187,8 @@ function SalvarEntryNote() {
               total: produto.preco * produto.quantidade - desconto,
               setor: $("#setor_id").val(),
               transacao: response.transacao,
-              data_mvto: new Date().toISOString().split("T")[0],
-              hora_mvto: new Date().toTimeString().split(" ")[0],
+              data_mvto: hojeFormatado,
+              hora_mvto: horaFormatada,
               cfop: produto.cfop, // Agora salva o CFOP completo com prefixo (ex: "1.101")
             };
 

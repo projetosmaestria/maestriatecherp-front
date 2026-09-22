@@ -274,7 +274,7 @@ function renderMobileCards(data, container) {
         
         // Formatar data
         const dataFormatada = (moment(value.dt_saida_entrada).isValid()) ? 
-            moment(value.dt_saida_entrada).format('DD/MM/YYYY') : "";
+            moment.utc(value.dt_saida_entrada).format('DD/MM/YYYY') : "";
         
         // Construir o card
         cardsHtml += `
