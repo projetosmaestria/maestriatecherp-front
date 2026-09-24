@@ -1,5 +1,6 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
+import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
 async function GetEmpresaId(){
     let filial_id = $('#filial_id').val()
@@ -107,51 +108,29 @@ function GetSerie() {
   }
 }
 
-function Lista() {
-
-    var params_get = { 
-        //offset: data.start, 
-        //limit: data.length, 
-        //ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        texto: $('#m_busca-empresas').val(),
-        situacao: 'A'
-    };
-    
-    api_get('/empresa/', params_get).then(response => {
-        let html = ''
-        response.data.map(r=>{
-            html += '<li class="list-group-item">'
-            html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Razão social:</b> <span>' + r.razao_social + '</span><br>'
-            if(r.razao_social != r.nome_fantasia){
-                html += '    <b>Nome fantasía:</b> <span>' + r.nome_fantasia + '</span><br>'
-            }
-            html += '    <b>CPF/CNPJ:</b> <span>' + r.cnpj + '</span><br>'
-            html += '</li>'
-        })
-        $('#lista-empresas').html(html)
-    })
-
-}
+const empresaModalController = configurarListagemModalMobile({
+    modalId: '#modal-empresa',
+    inputId: '#m_busca-empresas',
+    listaId: '#lista-empresas',
+    endpoint: '/empresa/',
+    getExtraParams: () => ({ situacao: 'A' }),
+    placeholder: 'Buscar por código, razão social ou CNPJ...',
+    renderItem: (r) => `
+        <li class="list-group-item list-group-item-action" style="cursor: pointer;">
+            <b>Código:</b> <span>${r.codigo}</span><br>
+            <b>Razão social:</b> <span>${r.razao_social}</span><br>
+            ${r.nome_fantasia && r.razao_social != r.nome_fantasia ? `<b>Nome fantasia:</b> <span>${r.nome_fantasia}</span><br>` : ''}
+            <b>CPF/CNPJ:</b> <span>${r.cnpj || '-'}</span><br>
+        </li>`,
+    onSelectItem: (r) => {
+        $("#filial_id").val(r.codigo);
+        $("#filial").text(`${r.codigo} / ${r.razao_social}`);
+        GetEmpresaId();
+    }
+});
 
 function GetEmpresaMobile() {
-    $( "#modal-empresa" ).modal( "show" );
-
-    Lista();
-    $('#m_busca-empresas').on('keyup', ()=>{
-        Lista();
-    });
-
-    $('#lista-empresas').on('click', 'li', function () {
-        let lista = GetListSpan(this.childNodes)
-        
-        $("#filial_id").val(lista[0].innerText);
-        $("#filial").text(lista[0].innerText + " / " + lista[1].innerText);
-        $( "#modal-empresa" ).modal( "hide" );
-        
-        // Recarrega todas as configurações, decimais, séries e atualiza a visibilidade dos campos parametrizados no mobile
-        GetEmpresaId();
-    });
+    empresaModalController.abrirModal();
 }
 
 async function SetEmpresaDecimal(id, decimais = null){

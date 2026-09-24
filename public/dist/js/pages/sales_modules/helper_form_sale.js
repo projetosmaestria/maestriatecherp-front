@@ -32,11 +32,13 @@ $('#m_servico_per_desc').on('change',()=>{ CalculaValoresServico() })
 $('#m_servico_desconto').on('change',()=>{ CalculaValoresServico('desconto') })
 $('#btnServicoAdd').on('click',()=>{ modalServicoSalvar() })
 $(document).on('click', '.editar_servico', function (event) {
-    let strct = event.target.id.split('_')
+    let target = event.target.closest ? event.target.closest('.editar_servico') : event.target;
+    let strct = target.id.split('_')
     modalServico(strct[strct.length-1])
 });
 $(document).on('click', '.remover_servico', function (event) {
-    servicoRemove(event.target.id)
+    let target = event.target.closest ? event.target.closest('.remover_servico') : event.target;
+    servicoRemove(target.id)
 });
 $(document).on('click', '.impostos_produto', function (event) {
     let strct = event.target.id.split('_')
@@ -194,18 +196,23 @@ function modalProduto(id = null){
 }
 
 function GetProdutoId(override = true){
+    let rawId = $('#produto_id').val();
+    if (!rawId) return;
+    rawId = String(rawId).trim();
+
     let params = {
-        tabela: $('#tabela_id').val(),
+        tabela: $('#m_tabela').val() || $('#tabela_id').val(),
         setor: $('#setor_id').val(),
         empresa: $('#filial_id').val(),
         ativo: 'S'
     }
     
     $('#produto_spin').show()
-    api_get('/produto/'+$('#produto_id').val(), params).then(response => {
+    api_get('/produto/' + encodeURIComponent(rawId), params).then(response => {
         $('#produto_spin').hide()
         
-        if(response != null){
+        if(response != null && response.codigo){
+            $('#produto_id').val(response.codigo);
             SetProduto(response, override)
             $('#produto_p').text('')
 
@@ -222,6 +229,19 @@ function GetProdutoId(override = true){
             $('#produto_p').text('Produto não encontrado')
             $('#produto_img').removeAttr('src').hide()
         }
+    }).catch(err => {
+        console.error("Erro ao buscar produto por ID:", err);
+        $('#produto_spin').hide();
+        $('#produto_id').val('');
+        $('#produto_ref').text('');
+        $('#preco_ref').text('');
+        $('#estoque_real_ref').text('');
+        $('#m_preco').val('');
+        $('#m_per_desc').val('');
+        $('#m_desconto').val('');
+        $('#m_total').val('');
+        $('#produto_p').text('Produto não encontrado');
+        $('#produto_img').removeAttr('src').hide();
     })
 }
 
@@ -439,6 +459,8 @@ function getProdutos() {
     $("#modalAddProduct").modal("show");
     $('#datatable-add_product').DataTable().destroy();
 
+    const baseUrlApi = (typeof api_url !== 'undefined' ? api_url : (window.api_url || ''));
+
     var dt_add = $("#datatable-add_product").DataTable({
         "responsive": true,
         "lengthChange": true,
@@ -449,35 +471,66 @@ function getProdutos() {
         "language": {
             "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
         },
-        "columnDefs": [{ targets: [3], className: 'text-right' }],
+        "columnDefs": [
+            { targets: [0], orderable: false, className: 'text-center' },
+            { targets: [4], className: 'text-center' },
+            { targets: [5], className: 'text-right' }
+        ],
         "searching": true,
-        "aaSorting": [[1, 'asc']],
+        "aaSorting": [[2, 'asc']],
         "processing": true,
         "serverSide": true,
         "initComplete": function () {
-            $('#datatable-add_product_filter label input').focus();
+            let filterInput = $('#datatable-add_product_filter label input');
+            filterInput.attr('placeholder', 'Código, descrição, cód. barras, marca...');
+            filterInput.focus();
         },
         "ajax": async (data, callback) => {
+            let orderCol = data.order && data.order.length ? data.order[0].column : null;
+            let orderDir = data.order && data.order.length ? data.order[0].dir : 'asc';
+            let orderCampo = 'descricao';
+            if (orderCol === 1) orderCampo = 'codigo';
+            else if (orderCol === 2) orderCampo = 'descricao';
+
             var params_get = { 
                 offset: data.start, 
                 limit: data.length, 
                 texto: data.search.value,
-                tabela: $('#m_tabela').val(),
+                tabela: $('#m_tabela').val() || $('#tabela_id').val(),
                 setor: $('#setor_id').val(),
                 empresa: $('#filial_id').val(),
-                ativo: 'S'
+                ativo: 'S',
+                ordem: JSON.stringify([{ campo: orderCampo, ordem: orderDir }])
             };
 
             api_get('/produto/', params_get).then(response => {
                 const objs = [];
+                const produtosList = response.data || [];
                 
-                $.each(response.data, function (index, value) {
+                $.each(produtosList, function (index, value) {
                     let preco = value.tabela?.produto?.preco ?? 0;
 
+                    let imgHtml = '<img src="' + baseUrlApi + '/produto/foto/' + value.codigo + '" style="width: 44px; height: 44px; object-fit: contain;" class="img-thumbnail" onerror="this.onerror=null; this.src=\'/dist/img/no-image.png\';">';
+
+                    let codHtml = '<b>' + value.codigo + '</b>';
+                    if (value.outro_cod && String(value.outro_cod).trim() !== '') {
+                        codHtml += '<br><small class="text-muted" title="Cód. Interno">CI: ' + value.outro_cod + '</small>';
+                    }
+                    if (value.num_fabricante && String(value.num_fabricante).trim() !== '') {
+                        codHtml += '<br><small class="text-muted" title="Cód. Barras">CB: ' + value.num_fabricante + '</small>';
+                    }
+
+                    let marcaTexto = value.marca_nome || (value.marca ? value.marca.descricao : '') || '-';
+                    let estqReal = (value.estoque_real !== undefined && value.estoque_real !== null && value.estoque_real !== '-') 
+                        ? value.estoque_real 
+                        : (value.estoque !== undefined ? value.estoque : '0');
+
                     let obj = [];
-                    obj.push(value.codigo);
+                    obj.push(imgHtml);
+                    obj.push(codHtml);
                     obj.push(value.descricao);
-                    obj.push(value.estoque_real);
+                    obj.push(marcaTexto);
+                    obj.push('<span class="badge badge-info p-1 font-weight-normal">' + estqReal + '</span>');
                     obj.push(parseFloat(preco).toFixed(2).replace('.', ','));
                     obj.push(value.unid_prod ? value.unid_prod.fracionavel : '');
                     objs.push(obj);
@@ -490,26 +543,57 @@ function getProdutos() {
                     "data": objs
                 };
 
+                $('#datatable-add_product').data('produtos-pagina', produtosList);
+
                 callback(json_data);
             });
         }
     });
 
-    $('#datatable-add_product tbody').on('click', 'tr', function () {
-        let produto = {
-            codigo: this.childNodes[0].innerText,
-            descricao: this.childNodes[1].innerText,
-            estoque_real: this.childNodes[2].innerText,
-            fracionavel: this.childNodes[4].innerText,
-            tabela: {
-                produto: {
-                    preco: DecimalToFloat(this.childNodes[3].innerText),
-                    preco_minimo: 0,
-                    promocional_marcado: 'N',
-                    promocao: 0
+    $('#datatable-add_product tbody').off('click', 'tr').on('click', 'tr', function () {
+        const produtosPagina = $('#datatable-add_product').data('produtos-pagina') || [];
+        const rowIndex = dt_add.row(this).index();
+        let value = produtosPagina[rowIndex];
+
+        let produto;
+        if (value) {
+            let preco = value.tabela?.produto?.preco ?? 0;
+            let estqReal = (value.estoque_real !== undefined && value.estoque_real !== null && value.estoque_real !== '-') 
+                ? value.estoque_real 
+                : (value.estoque !== undefined ? value.estoque : '0');
+
+            produto = {
+                codigo: value.codigo,
+                descricao: value.descricao,
+                marca: value.marca_nome || (value.marca ? value.marca.descricao : ''),
+                estoque_real: estqReal,
+                fracionavel: value.unid_prod ? value.unid_prod.fracionavel : '',
+                tabela: {
+                    produto: {
+                        preco: parseFloat(preco) || 0,
+                        preco_minimo: 0,
+                        promocional_marcado: 'N',
+                        promocao: 0
+                    }
                 }
-            }
-        };
+            };
+        } else {
+            produto = {
+                codigo: this.childNodes[1].innerText.split('\n')[0].trim(),
+                descricao: this.childNodes[2].innerText,
+                marca: this.childNodes[3].innerText,
+                estoque_real: this.childNodes[4].innerText,
+                fracionavel: this.childNodes[6].innerText,
+                tabela: {
+                    produto: {
+                        preco: DecimalToFloat(this.childNodes[5].innerText),
+                        preco_minimo: 0,
+                        promocional_marcado: 'N',
+                        promocao: 0
+                    }
+                }
+            };
+        }
 
         $("#descricao\\ desc_prod").val(produto.descricao);
 
@@ -1003,19 +1087,21 @@ function modalServico(id = null){
             }
         }
         
-        let serv_id = $('.servicos_id')[pos].value
-        let serv_seq = $('.servicos_seq')[pos].value
-        let serv_qtd = $('.servicos_qtd')[pos].innerText
-        let serv_preco = $('.servicos_preco')[pos].innerText
-        let serv_desc = $('.servicos_desc')[pos].innerText
-        let serv_total = $('.servicos_total')[pos].innerText
+        let serv_id = $('.servicos_id')[pos] ? ($('.servicos_id')[pos].value || $('.servicos_id')[pos].innerText) : ''
+        let serv_seq = $('.servicos_seq')[pos] ? ($('.servicos_seq')[pos].value || $('.servicos_seq')[pos].innerText) : ''
+        let serv_qtd = $('.servicos_qtd')[pos] ? $('.servicos_qtd')[pos].innerText : '1'
+        let serv_preco = $('.servicos_preco')[pos] ? $('.servicos_preco')[pos].innerText : '0'
+        let serv_desc = $('.servicos_desc')[pos] ? $('.servicos_desc')[pos].innerText : '0'
+        let serv_total = $('.servicos_total')[pos] ? $('.servicos_total')[pos].innerText : '0'
 
         $('#servico_id').val(serv_id)
         GetServicoId(false)
 
         $('#servico_ref').text('')
         $('#servico_preco_ref').text('')
-        $('#m_servico_qtd').val(parseFloat(serv_qtd).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        let qtdParsed = parseFloat(serv_qtd.replace(/\./g, '').replace(',', '.')) || 0
+        let decQtde = $('#decimal_prod_qtde_vendas').val() || 2
+        $('#m_servico_qtd').val(qtdParsed.toFixed(decQtde).replace('.',','))
         $('#m_servico_preco').val(serv_preco)
         $('#m_servico_per_desc').val(0)
         $('#m_servico_desconto').val(serv_desc)
@@ -1055,53 +1141,122 @@ function modalServicoSalvar(){
     if(id != ''){
         $("#btnServicoAdd").html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...')
         $('#btnServicoAdd').attr('disabled', true)
-        api_get('/servico/'+id, {}).then(response => {
-            if(response.codigo != undefined){
+        api_get('/servico/'+encodeURIComponent(id), {}).then(response => {
+            if(response && response.codigo != undefined){
                 let pos = $('#position').val()
+                let descServico = response.aplicacao || response.descricao || response.nome || ''
                 if(pos == ''){
                     let sequencia = 1
                     if($('.servico_sequencia').length > 0){
                         sequencia = parseInt($('.servico_sequencia')[$('.servico_sequencia').length-1].innerText) + 1
+                    } else if($('.servicos_seq').length > 0) {
+                        let maxSeq = 0
+                        $('.servicos_seq').each(function() {
+                            let val = parseInt($(this).val()) || 0
+                            if(val > maxSeq) maxSeq = val
+                        })
+                        sequencia = maxSeq + 1
                     }
 
-                    let tr = $("<tr class='servico_tr' id='"+sequencia+"'>")
-                    
-                    tr.append($('<td class="servico_sequencia">').text(sequencia))
+                    if ($('#lista-servicos').length > 0) {
+                        let html = "<li class='list-group-item p-3 mb-2 shadow-sm rounded border servico_tr' id='" + sequencia + "' style='background: #fff;'>";
+                        html += "    <input type='hidden' class='servicos_id' value='" + response.codigo + "'>";
+                        html += "    <input type='hidden' class='servicos_seq' value='" + sequencia + "'>";
 
-                    let td = $('<td>').text(response.codigo)
-                    td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
-                    td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
-                    
-                    let html = '<div class="btn-group">'
-                    html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
-                    html += '        <span class="sr-only">Toggle Dropdown</span>'
-                    html += '    </button>'
-                    html += '    <div class="dropdown-menu" role="menu">'
-                    html += '        <a class="dropdown-item editar_servico text-primary" href="javascript:void(0)" id="editar_servico_'+sequencia+'">Editar</a>'
-                    html += '        <a class="dropdown-item remover_servico text-danger" href="javascript:void(0)" id="remover_servico_'+sequencia+'">Excluir</button>'
-                    html += '    </div>'
-                    html += '</div>'
+                        html += "    <div class='d-flex align-items-start justify-content-between'>";
+                        html += "        <div class='d-flex align-items-start' style='gap: 12px; flex: 1; min-width: 0; margin-right: 8px;'>";
+                        html += "            <div class='d-flex align-items-center justify-content-center bg-light text-secondary rounded flex-shrink-0 border' style='width: 60px; height: 60px; border-radius: 8px;'>";
+                        html += "                <i class='fas fa-tools fa-2x text-secondary'></i>";
+                        html += "            </div>";
+                        html += "            <div style='flex: 1; min-width: 0;'>";
+                        html += "                <div class='text-muted small'>Cód: <span class='servico_cod_span font-weight-bold text-dark'>" + response.codigo + "</span></div>";
+                        html += "                <div class='font-weight-bold servico_desc_span' style='font-size: 0.95rem; line-height: 1.3; word-break: break-word; overflow-wrap: break-word; white-space: normal;'>" + descServico + "</div>";
+                        html += "                <div class='mt-1 d-flex flex-wrap align-items-center' style='gap: 4px;'>";
+                        html += "                    <span class='badge badge-light border text-muted px-2 py-1' style='font-size: 0.75rem;'>Seq: <b class='servico_sequencia'>" + sequencia + "</b></span>";
+                        html += "                </div>";
+                        html += "            </div>";
+                        html += "        </div>";
 
-                    tr.append(td)
-                    tr.append($('<td>').text(response.aplicacao))
-                    tr.append('<td><span class="servicos_qtd">'+quantidade+'</span></tr>')
-                    tr.append('<td><span class="servicos_preco">'+preco+'</span></tr>')
-                    tr.append('<td><span class="servicos_p_desc">'+per_desc+'</span></tr>')
-                    tr.append('<td><span class="servicos_desc">'+desconto+'</span></tr>')
-                    tr.append('<td><span class="servicos_total">'+total+'</span></tr>')
-                    tr.append($('<td>').append(html))
+                        html += "        <div class='dropdown'>";
+                        html += "            <button type='button' class='btn btn-sm btn-light text-muted border-0 shadow-none' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false' style='padding: 4px 8px;'>";
+                        html += "                <i class='fas fa-ellipsis-v'></i>";
+                        html += "            </button>";
+                        html += "            <div class='dropdown-menu dropdown-menu-right shadow-sm border' role='menu'>";
+                        html += "                <a class='dropdown-item editar_servico text-primary' href='javascript:void(0)' id='editar_servico_" + sequencia + "'><i class='fas fa-edit mr-2'></i>Editar</a>";
+                        html += "                <div class='dropdown-divider my-1'></div>";
+                        html += "                <a class='dropdown-item remover_servico text-danger' href='javascript:void(0)' id='remover_servico_" + sequencia + "'><i class='fas fa-trash-alt mr-2'></i>Excluir</a>";
+                        html += "            </div>";
+                        html += "        </div>";
+                        html += "    </div>";
 
-                    $('#datatable-servicos').append(tr)
-                } else{
-                    $('.servico_tr')[pos].id = response.codigo
-                    $('.servicos_id')[pos].innerText = response.codigo
+                        html += "    <hr class='my-2' style='border-top: 1px dashed #e9ecef;'>";
+
+                        html += "    <div class='row text-center no-gutters pt-1'>";
+                        html += "        <div class='col-3 border-right pr-1'>";
+                        html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Qtd</span>";
+                        html += "            <span class='font-weight-bold text-dark servicos_qtd' style='font-size: 0.85rem;'>" + quantidade + "</span>";
+                        html += "        </div>";
+                        html += "        <div class='col-3 border-right px-1'>";
+                        html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Unitário</span>";
+                        html += "            <span class='servicos_preco' style='font-size: 0.85rem;'>" + preco + "</span>";
+                        html += "        </div>";
+                        html += "        <div class='col-3 border-right px-1'>";
+                        html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Desc.</span>";
+                        html += "            <span class='text-danger small d-inline-block text-truncate' style='font-size: 0.82rem;'>";
+                        html += "                <span class='servicos_desc'>" + desconto + "</span> (<span class='servicos_p_desc'>" + per_desc + "</span>%)";
+                        html += "            </span>";
+                        html += "        </div>";
+                        html += "        <div class='col-3 pl-1'>";
+                        html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Total</span>";
+                        html += "            <span class='font-weight-bold text-success servicos_total' style='font-size: 0.9rem;'>" + total + "</span>";
+                        html += "        </div>";
+                        html += "    </div>";
+                        html += "</li>";
+
+                        $('#lista-servicos').append(html);
+                        $('#total_servicos_div').show();
+                    } else {
+                        let tr = $("<tr class='servico_tr' id='"+sequencia+"'>")
+                        tr.append($('<td class="servico_sequencia">').text(sequencia))
+                        let td = $('<td>').text(response.codigo)
+                        td.append($("<input type='hidden' class='servicos_id'>").val(response.codigo))
+                        td.append($("<input type='hidden' class='servicos_seq'>").val(sequencia))
+                        
+                        let html = '<div class="btn-group">'
+                        html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
+                        html += '        <span class="sr-only">Toggle Dropdown</span>'
+                        html += '    </button>'
+                        html += '    <div class="dropdown-menu" role="menu">'
+                        html += '        <a class="dropdown-item editar_servico text-primary" href="javascript:void(0)" id="editar_servico_'+sequencia+'"><i class="fas fa-edit mr-2"></i>Editar</a>'
+                        html += '        <a class="dropdown-item remover_servico text-danger" href="javascript:void(0)" id="remover_servico_'+sequencia+'"><i class="fas fa-trash-alt mr-2"></i>Excluir</a>'
+                        html += '    </div>'
+                        html += '</div>'
+
+                        tr.append(td)
+                        tr.append($('<td>').text(descServico))
+                        tr.append('<td><span class="servicos_qtd">'+quantidade+'</span></td>')
+                        tr.append('<td><span class="servicos_preco">'+preco+'</span></td>')
+                        tr.append('<td><span class="servicos_p_desc">'+per_desc+'</span></td>')
+                        tr.append('<td><span class="servicos_desc">'+desconto+'</span></td>')
+                        tr.append('<td><span class="servicos_total">'+total+'</span></td>')
+                        tr.append($('<td>').append(html))
+
+                        $('#datatable-servicos').append(tr)
+                    }
+                    $('#modal-servico').modal('hide')
+                } else {
+                    let elItem = $('.servico_tr').eq(pos)
+                    elItem.find('.servicos_id').val(response.codigo)
+                    elItem.find('.servico_cod_span').text(response.codigo)
+                    elItem.find('.servico_desc_span').removeClass('text-truncate').css({ 'word-break': 'break-word', 'overflow-wrap': 'break-word', 'white-space': 'normal' }).text(descServico)
+
                     $('.servicos_qtd')[pos].innerText = quantidade
                     $('.servicos_preco')[pos].innerText = preco
-                    //$('.servicos_p_desc')[pos].innerText = per_desc
+                    if ($('.servicos_p_desc')[pos]) {
+                        $('.servicos_p_desc')[pos].innerText = per_desc
+                    }
                     $('.servicos_desc')[pos].innerText = desconto
                     $('.servicos_total')[pos].innerText = total
-                    $('.editar_servico')[pos].id = "editar_servico"+response.codigo
-                    $('.remover_servico')[pos].value = "remover_servico"+response.codigo
 
                     $('#modal-servico').modal('hide')
                 }
@@ -1274,39 +1429,51 @@ function ServicoTotais(loadTotal = true){
 
     let servicos_qtd = $('.servicos_qtd');
     for(let i = 0; i < servicos_qtd.length; i++){
-        quantidade += parseFloat(servicos_qtd[i].innerText.replace('.','').replace(',','.'))
+        quantidade += parseFloat(servicos_qtd[i].innerText.replace(/\./g,'').replace(',','.')) || 0;
     }
     
     let servicos_preco = $('.servicos_preco');
     for(let i = 0; i < servicos_preco.length; i++){
         preco += (
-            parseFloat(servicos_preco[i].innerText.replace('.','').replace(',','.')) *
-            parseFloat(servicos_qtd[i].innerText.replace('.','').replace(',','.'))
-        )
+            (parseFloat(servicos_preco[i].innerText.replace(/\./g,'').replace(',','.')) || 0) *
+            (parseFloat(servicos_qtd[i].innerText.replace(/\./g,'').replace(',','.')) || 0)
+        );
     }
 
     let servicos_desc = $('.servicos_desc');
     for(let i = 0; i < servicos_desc.length; i++){
-        desconto += parseFloat(servicos_desc[i].innerText.replace('.','').replace(',','.') *
-            servicos_qtd[i].innerText.replace('.','').replace(',','.')
-        )
+        desconto += (
+            (parseFloat(servicos_desc[i].innerText.replace(/\./g,'').replace(',','.')) || 0) *
+            (parseFloat(servicos_qtd[i].innerText.replace(/\./g,'').replace(',','.')) || 0)
+        );
     }
 
-    let per_desconto_servico = 0
+    let per_desconto_servico = 0;
     if(preco > 0){
-        per_desconto_servico = desconto/preco*100
+        per_desconto_servico = desconto/preco*100;
     }
     
-    $('#servicos_desc').text(getDecimal(desconto))
-    $('#servicos_total').text(getDecimal(preco))
+    $('#servicos_desc').text(getDecimal(desconto));
+    $('#servicos_total').text(getDecimal(preco));
 
-    $('#qtde_servicos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
-    $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#desconto_servico').val((preco - desconto).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    if ($('#total_servicos_lista').length > 0) {
+        $('#total_servicos_lista').html('R$ <span id="servicos_total">' + getDecimal(preco) + '</span>');
+    }
+    if ($('#total_servicos_div').length > 0) {
+        if ($('.servicos_seq').length > 0) {
+            $('#total_servicos_div').show();
+        } else {
+            $('#total_servicos_div').hide();
+        }
+    }
+
+    $('#qtde_servicos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','));
+    $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+    $('#desconto_servico').val((preco - desconto).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+    $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
     
     if(loadTotal){
-        TotalGeral()
+        TotalGeral();
     }
 }
 
@@ -1629,35 +1796,54 @@ function SetParcelas() {
                 el.append('<td><span id=parcela_span_' + i + '>' + PrazoParcela(data) + '</span></td>');
                 el.append('<td>' + select + '</td>');
             } else {
-                el = $('<li class="list-group-item">');
-                el.append('<b>Parcela:</b> ' + (i + 1) +
-                    '<input type=hidden class="parcelas_seq" value="' + (i + 1) + '">' +
-                    '<br>' +
-                    '<div class="row">' +
-                    '  <div class="col-6">' +
-                    '    <label class="mb-0 small">Valor</label>' +
-                    '    <div class="input-group input-group-sm mb-2">' +
-                    '      <div class="input-group-prepend"><span class="input-group-text">R$</span></div>' +
-                    '      <input id="valor_parcela_' + i + '" class="form-control decimalUnitVendas parcelas_valor" value="' + valorParcela + '">' +
-                    '    </div>' +
-                    '  </div>' +
-                    '  <div class="col-6">' +
-                    '    <label class="mb-0 small">Vencimento</label>' +
-                    '    <input id="parcela_vencimento_' + i + '" type="date" class="form-control form-control-sm parcelas_vencimento" value="' + FormatarData(data) + '">' +
-                    '  </div>' +
-                    '</div>' +
-                    '<div class="row mb-2">' +
-                    '  <div class="col-6">' +
-                    '    <small><b>Dia:</b> <span id="parcela_semana_' + i + '">' + semana[data.getDay()] + '</span></small>' +
-                    '  </div>' +
-                    '  <div class="col-6">' +
-                    '    <small><b>Prazo:</b> <span id="parcela_span_' + i + '">' + PrazoParcela(data) + '</span> dias</small>' +
-                    '  </div>' +
-                    '</div>' +
-                    '<div class="form-group mb-0">' +
-                    '  <label class="mb-0 small">Tipo de Recebimento</label>' +
-                    '  ' + select + 
-                    '</div>');
+                let html = '<li class="list-group-item p-3 mb-2 shadow-sm rounded border parcelas_item" style="background: #fff;">';
+                html += '<input type="hidden" class="parcelas_seq" value="' + (i + 1) + '">';
+
+                html += '<div class="d-flex align-items-center justify-content-between mb-2">';
+                html += '    <span class="badge badge-primary px-2 py-1" style="font-size: 0.82rem; font-weight: 600;">';
+                html += '        <i class="fas fa-file-invoice-dollar mr-1"></i> Parcela ' + (i + 1);
+                html += '    </span>';
+                html += '    <span class="text-muted small">';
+                html += '        <i class="far fa-clock mr-1 text-secondary"></i>Prazo: <b id="parcela_span_' + i + '" class="text-dark">' + PrazoParcela(data) + '</b> dias';
+                html += '    </span>';
+                html += '</div>';
+
+                html += '<div class="form-row">';
+                html += '    <div class="col-6">';
+                html += '        <label class="small text-muted mb-1 font-weight-bold">Valor</label>';
+                html += '        <div class="input-group input-group-sm">';
+                html += '            <div class="input-group-prepend"><span class="input-group-text bg-light font-weight-bold">R$</span></div>';
+                html += '            <input id="valor_parcela_' + i + '" class="form-control form-control-sm decimalUnitVendas parcelas_valor font-weight-bold text-dark" value="' + valorParcela + '">';
+                html += '        </div>';
+                html += '    </div>';
+                html += '    <div class="col-6">';
+                html += '        <label class="small text-muted mb-1 font-weight-bold">Vencimento</label>';
+                html += '        <div class="input-group input-group-sm">';
+                html += '            <div class="input-group-prepend"><span class="input-group-text bg-light"><i class="far fa-calendar-alt text-primary"></i></span></div>';
+                html += '            <input id="parcela_vencimento_' + i + '" type="date" class="form-control form-control-sm parcelas_vencimento" value="' + FormatarData(data) + '">';
+                html += '        </div>';
+                html += '    </div>';
+                html += '</div>';
+
+                html += '<div class="form-row mt-2 align-items-end">';
+                html += '    <div class="col-7">';
+                html += '        <label class="small text-muted mb-1 font-weight-bold">Tipo de Recebimento</label>';
+                html += '        <div class="input-group input-group-sm">';
+                html += '            <div class="input-group-prepend"><span class="input-group-text bg-light"><i class="fas fa-money-check-alt text-secondary"></i></span></div>';
+                html += '            ' + select;
+                html += '        </div>';
+                html += '    </div>';
+                html += '    <div class="col-5">';
+                html += '        <div class="p-1 px-2 rounded bg-light border text-truncate" style="height: 31px; display: flex; align-items: center;">';
+                html += '            <span class="small text-muted text-truncate" style="font-size: 0.78rem;">';
+                html += '                <i class="far fa-calendar-check text-info mr-1"></i><span id="parcela_semana_' + i + '" class="font-weight-bold text-dark">' + semana[data.getDay()] + '</span>';
+                html += '            </span>';
+                html += '        </div>';
+                html += '    </div>';
+                html += '</div>';
+
+                html += '</li>';
+                el = $(html);
             }
 
             $('#tb_parcelas').append(el);

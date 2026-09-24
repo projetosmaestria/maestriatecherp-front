@@ -1,13 +1,21 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
+import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
-function GetClienteId(){
+function GetClienteId(idInformado = null){
+    let rawId = idInformado || $('#cliente_id').val();
+    if (!rawId) return;
+    rawId = String(rawId).trim();
+    if (rawId.length > 1 && /[^a-zA-Z0-9\s]$/.test(rawId)) {
+        rawId = rawId.slice(0, -1).trim();
+    }
+
     $('#cliente_spin').show()
-    api_get('/cliente/'+$('#cliente_id').val(), { ativo: 'S' }).then(response => {
+    api_get('/cliente/' + encodeURIComponent(rawId), { ativo: 'S' }).then(response => {
         $('#cliente_spin').hide()
         
-        if(response != null){
-
+        if(response != null && response.codigo){
+            $('#cliente_id').val(response.codigo);
             $('#cliente').text(response.codigo + " / " + response.nome);
             $('#cliente_p').text('');
             $('#pc_cliente').text(response.codigo + " / " + response.nome);
@@ -59,19 +67,18 @@ function GetClienteId(){
             }else{
                 // Carrega tabela padrão
                 api_get('/tabela_precos/', { padrao: 'S' }).then(tabelas => {
-                    tabelas_id.push(tabelas.data[0].codigo)
-
-                    $('#tabela_id').val(tabelas.data[0].codigo)
-                    $('#tabela').text(tabelas.data[0].descricao)
+                    if (tabelas && tabelas.data && tabelas.data.length > 0) {
+                        tabelas_id.push(tabelas.data[0].codigo)
+                        $('#tabela_id').val(tabelas.data[0].codigo)
+                        $('#tabela').text(tabelas.data[0].descricao)
+                    }
                 })
             }
-            //ClienteProdutoTabPreco(tabelas_id)
 
             // forma de pagamento
             if(response.forma_pagamento_padrao != null){
                 $('#forma_pagamento_id').val(response.forma_pagamento_padrao.codigo)
                 $('#forma_pagamento').text(response.forma_pagamento_padrao.descricao)
-                //SetParcelas()
             }
 
             // tipo de recebimento
@@ -88,77 +95,50 @@ function GetClienteId(){
             $('#cliente').text('')
             $('#cliente_p').text('Cliente não encontrado')
         }
+    }).catch(err => {
+        console.error("Erro ao buscar cliente por ID:", err);
+        $('#cliente_spin').hide();
+        $('#cliente_id').val('');
+        $('#cliente').text('');
+        $('#cliente_p').text('Cliente não encontrado');
     })
 }
 
-function ListaClientes(params = {}) {
-    const defaultParams = { 
-        texto: $('#m_busca-clientes').val(),
-        ativo: 'S'
-    };
-    
-    const params_get = {...defaultParams, ...params};
-
-    api_get('/cliente/', params_get).then(response => {
-        let html = '';
-        response.data.forEach(r => {
-            html += `
-            <li class="list-group-item d-flex justify-content-between align-items-start" >
-                <div class="ms-2 me-auto" data-id="${r.codigo}">
-                    <div class="fw-bold">${r.nome} <small class="text-muted">#${r.codigo}</small></div>
-                    <div class="cliente-info">
-                        <span class="badge bg-${r.tipo=='J'?'info':'primary'}">${r.tipo=='J'?'CNPJ':'CPF'}: ${r.doc}</span>
-                        ${r.razao_social != r.apelido ? `<div class="text-muted"><small>Apelido: ${r.apelido}</small></div>` : ''}
-                        <div class="text-muted"><small>Cadastro: ${r.data_cadastro.split('-').reverse().join('/')}</small></div>
-                    </div>
+const clienteModalController = configurarListagemModalMobile({
+    modalId: '#modal-cliente',
+    inputId: '#m_busca-clientes',
+    listaId: '#lista-clientes',
+    endpoint: '/cliente/',
+    getExtraParams: () => ({ ativo: 'S' }),
+    placeholder: 'Buscar por código, nome ou CPF/CNPJ...',
+    renderItem: (r) => `
+        <li class="list-group-item d-flex justify-content-between align-items-start list-group-item-action" style="cursor: pointer;">
+            <div class="ms-2 me-auto" data-id="${r.codigo}">
+                <div class="font-weight-bold"><b>Código:</b> <span>${r.codigo}</span> - <span>${r.nome}</span></div>
+                <div class="cliente-info small">
+                    <span class="badge badge-${r.tipo=='J'?'info':'primary'}">${r.tipo=='J'?'CNPJ':'CPF'}: ${r.doc || r.cpf || r.cnpj || '-'}</span>
+                    ${r.razao_social && r.razao_social != r.apelido ? `<div class="text-muted"><small>Razão: ${r.razao_social}</small></div>` : ''}
+                    ${r.apelido ? `<div class="text-muted"><small>Apelido: ${r.apelido}</small></div>` : ''}
                 </div>
-                <button type="button" class="btn btn-sm btn-warning btn-edit-cliente" 
-                        data-id="${r.codigo}"
-                        data-toggle="modal" 
-                        data-target="#modal-edit_cliente"
-                        title="Alterar Cliente">
-                    <i class="fas fa-edit"></i>
-                </button>
-            </li>`;
-        });
-        $('#lista-clientes').html(html);
-    }).catch(error => {
-        console.error('Erro ao carregar clientes:', error);
-    });
-}
+            </div>
+            <button type="button" class="btn btn-sm btn-warning btn-edit-cliente" 
+                    data-id="${r.codigo}"
+                    data-toggle="modal" 
+                    data-target="#modal-edit_cliente"
+                    title="Alterar Cliente">
+                <i class="fas fa-edit"></i>
+            </button>
+        </li>`,
+    onSelectItem: (r) => {
+        $("#cliente_id").val(r.codigo);
+        const docFormatado = r.doc || r.cpf || r.cnpj || '';
+        $("#cliente").text(`${r.nome} ${docFormatado ? '/ ' + docFormatado : ''}`);
+        GetClienteId(r.codigo);
+    }
+});
 
 function GetClienteMobile() {
-    $("#modal-cliente").modal("show");
-    
-    ListaClientes();
-
-    $('#m_busca-clientes').off('keyup').on('keyup', function() {
-        ListaClientes({texto: $(this).val()});
-    });
-
-    $('#lista-clientes').off('click', 'li.list-group-item').on('click', 'li.list-group-item', function(e) {
-        if ($(e.target).closest('.btn-edit-cliente').length) {
-            return;
-        }
-        
-        const $div = $(this).find('div[data-id]');
-        const codigo = $div.data('id');
-        const nome = $div.find('.fw-bold').contents().first().text().trim();
-        const doc = $div.find('.badge').text();
-        
-
-        if (!codigo) {
-            console.error('ID do cliente não encontrado no elemento:', $div);
-            return;
-        }
-
-        $("#cliente_id").val(codigo);
-        $("#cliente").text(`${nome} / ${doc}`);
-        
-        $("#modal-cliente").modal("hide");
-        
-        GetClienteId(codigo);
-    });
+    clienteModalController.abrirModal();
 }
 
 function initClienteMobile() {

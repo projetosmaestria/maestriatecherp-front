@@ -1,47 +1,39 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
+import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
-function Lista() {
-    let params = {
+let isTabelaProd = false;
+
+const tabelaPrecoModalController = configurarListagemModalMobile({
+    modalId: '#modal-tabela_precos',
+    inputId: '#m_busca-tabela_precos',
+    listaId: '#lista-tabela_precos',
+    endpoint: '/tabela_precos/',
+    getExtraParams: () => ({
         cliente: $('#cliente_id').val(),
         vendedor: $('#vendedor_id').val(),
-        ativo: 'S',
-        texto: $('#m_busca-tabela_precos').val()
+        ativo: 'S'
+    }),
+    placeholder: 'Buscar por código ou descrição...',
+    renderItem: (r) => `
+        <li class="list-group-item list-group-item-action" style="cursor: pointer;">
+            <b>Código:</b> <span>${r.codigo}</span><br>
+            <b>Desc.:</b> <span>${r.descricao}</span>
+        </li>`,
+    onSelectItem: (r) => {
+        if (isTabelaProd) {
+            $("#m_tabela").val(r.codigo);
+            $("#tabela_ref").text(r.descricao);
+        } else {
+            $("#tabela_id").val(r.codigo);
+            $("#tabela").text(`${r.codigo} / ${r.descricao}`);
+        }
     }
-
-    api_get('/tabela_precos/', params).then(response => {
-        let html = ''
-        response.data.map(r=>{
-            html += '<li class="list-group-item">'
-            html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Desc.:</b> <span>' + r.descricao + '</span>'
-            html += '</li>'
-        })
-        $('#lista-tabela_precos').html(html)
-    })
-}
+});
 
 function GetTabelaPrecoMobile(prod = false) {
-    $( "#modal-tabela_precos" ).modal( "show" );
-    
-    Lista();
-    $('#m_busca-tabela_precos').on('keyup', ()=>{
-        Lista();
-    });
-
-    $('#lista-tabela_precos').on('click', 'li', function () {
-        let lista = GetListSpan(this.childNodes)
-
-        if(prod) {
-            $("#m_tabela").val(lista[0].innerText);
-            $("#tabela_ref").text(lista[1].innerText);
-        } else {
-            $("#tabela_id").val(lista[0].innerText);
-            $("#tabela").text(lista[0].innerText + ' / ' + lista[1].innerText);
-        }
-
-        $( "#modal-tabela_precos" ).modal( "hide" );
-    });
+    isTabelaProd = prod;
+    tabelaPrecoModalController.abrirModal();
 }
 
 export { GetTabelaPrecoMobile }

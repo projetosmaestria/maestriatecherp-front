@@ -1,114 +1,420 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 
-const baseUrlApi = (typeof api_url !== 'undefined' ? api_url : (window.api_url || ''));
-
-function GetProdutoId(){
-    $('#produto_spin').show()
-    api_get('/produto/'+$('#produto_id').val(), { ativo: 'S' }).then(response => {
-        $('#produto_spin').hide()
-        
-        if(response != null){
-            $('#produto').text(response.descricao || response.nome);
-            $('#produto_p').text('')
-            if (response.codigo) {
-                $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + response.codigo).show();
-            }
-        }else{
-            $('#produto_id').val('')
-            $('#produto').text('')
-            $('#produto_p').text('Produto não encontrado')
-            $('#produto_img').removeAttr('src').hide();
-        }
-    })
+function getBaseUrlApi() {
+    if (typeof api_url !== 'undefined' && api_url) return api_url;
+    if (typeof window !== 'undefined' && window.api_url) return window.api_url;
+    return '';
 }
 
-function Lista() {
-    const isWorkOrderRequest = window.location.pathname.includes('general/sales/work_order');
-    
-    var params_get = { 
-        ...(!isWorkOrderRequest && { tabela: $('#tabela_id').val() }),
-        texto: $('#m_busca-addProduto').val(),
-        setor: $('#setor_id').val(),
-        empresa: $('#filial_id').val()
+function extrairEstoque(response) {
+    if (!response) return '0';
+    if (response.estoque_real !== undefined && response.estoque_real !== null && response.estoque_real !== '-') {
+        return response.estoque_real;
     }
+    if (Array.isArray(response.estoque)) {
+        const setorAtual = $('#setor_id').val();
+        if (setorAtual) {
+            const itemSetor = response.estoque.find(s => s.codigo == setorAtual || s.setor == setorAtual);
+            if (itemSetor && itemSetor.item && itemSetor.item.estoque !== undefined) {
+                return itemSetor.item.estoque;
+            }
+        }
+        let soma = 0;
+        let temItem = false;
+        response.estoque.forEach(s => {
+            if (s.item && s.item.estoque !== undefined) {
+                soma += parseFloat(s.item.estoque) || 0;
+                temItem = true;
+            } else if (typeof s.estoque === 'number' || typeof s.estoque === 'string') {
+                soma += parseFloat(s.estoque) || 0;
+                temItem = true;
+            }
+        });
+        if (temItem) return soma;
+    }
+    if (typeof response.estoque === 'number' || (typeof response.estoque === 'string' && response.estoque !== '')) {
+        return response.estoque;
+    }
+    return '0';
+}
+
+function formatarEstoque(val) {
+    if (val === undefined || val === null || val === '') return '0';
+    const num = parseFloat(String(val).replace(',', '.'));
+    if (!isNaN(num)) {
+        const decimals = $('#decimal_prod_qtde_vendas').val() || 2;
+        return num.toFixed(decimals).replace('.', ',');
+    }
+    return String(val);
+}
+
+let paginaAtualMobile = 1;
+let limitMobile = 10;
+let totalProdutosMobile = 0;
+let timeoutBuscaMobile = null;
+let eventosMobileIniciados = false;
+let selecionandoItemMobile = false;
+let produtosAtuaisMobile = [];
+
+function GetProdutoId(override = true){
+    let prodVal = $('#produto_id').val();
+    if (!prodVal) return;
+    prodVal = String(prodVal).trim();
+
+    const apiBase = getBaseUrlApi();
+    const tabelaVal = $('#m_tabela').val() || $('#tabela_id').val();
+    const params = {
+        ativo: 'S',
+        setor: $('#setor_id').val(),
+        empresa: $('#filial_id').val(),
+        ...(tabelaVal ? { tabela: tabelaVal } : {})
+    };
+
+    $('#produto_spin').show();
+    api_get('/produto/' + encodeURIComponent(prodVal), params).then(response => {
+        $('#produto_spin').hide();
+        
+        if (response != null && response.codigo) {
+            const desc = response.descricao || response.nome || '';
+            $('#produto_id').val(response.codigo);
+            $('#produto').text(desc);
+            $('#produto_ref').text(response.codigo + ' / ' + desc);
+            $('[id*="descricao"][id*="desc_prod"]').val(desc);
+            $('#produto_p').text('');
+
+            // Foto
+            const fotoUrl = apiBase + '/produto/foto/' + response.codigo;
+            $('#produto_img').attr('src', fotoUrl).show();
+            
+            // Marca
+            const marcaNome = (response.marca && response.marca.descricao) 
+                ? response.marca.descricao 
+                : (response.marca_nome || '');
+            if (marcaNome && marcaNome !== '-') {
+                $('#marca_ref').text('Marca: ' + marcaNome).show();
+            } else {
+                $('#marca_ref').hide();
+            }
+
+            // Estoque formatado (garantindo que nunca seja objeto)
+            const estqValor = extrairEstoque(response);
+            const estqFormatado = formatarEstoque(estqValor);
+            $('#estoque_ref').text('Estoque: ' + estqFormatado).show();
+            if ($('#estoque_real_ref').length) {
+                $('#estoque_real_ref').text('Estoque: ' + estqFormatado).show();
+            }
+
+            // Preço sugerido
+            let precoVal = 0;
+            if (response.tabela && response.tabela.produto && response.tabela.produto.preco !== undefined) {
+                precoVal = response.tabela.produto.preco;
+            } else if (response.preco !== undefined) {
+                precoVal = response.preco;
+            }
+            const decimalsUnit = $('#decimal_prod_unit_vendas').val() || 2;
+            const precoFormatado = parseFloat(precoVal || 0).toFixed(decimalsUnit).replace('.', ',');
+            $('#preco_ref').text('Preço sugerido: R$ ' + precoFormatado).show();
+
+            if (override) {
+                $('#m_preco').val(precoFormatado);
+                CalculaValoresProdutos();
+            }
+        } else {
+            $('#produto_id').val('');
+            $('#produto').text('');
+            $('#produto_ref').text('');
+            $('#produto_p').text('Produto não encontrado');
+            $('#produto_img').removeAttr('src').hide();
+            $('#marca_ref').hide();
+            $('#estoque_ref').hide();
+            $('#preco_ref').hide();
+        }
+    }).catch(err => {
+        console.error("Erro ao buscar produto por ID:", err);
+        $('#produto_spin').hide();
+        $('#produto_id').val('');
+        $('#produto').text('');
+        $('#produto_ref').text('');
+        $('#produto_p').text('Produto não encontrado');
+        $('#produto_img').removeAttr('src').hide();
+        $('#marca_ref').hide();
+        $('#estoque_ref').hide();
+        $('#preco_ref').hide();
+    });
+}
+
+function Lista(pagina = 1) {
+    paginaAtualMobile = pagina;
+    const isWorkOrderRequest = window.location.pathname.includes('general/sales/work_order');
+    const tabelaVal = $('#m_tabela').val() || $('#tabela_id').val();
+    const termoBusca = $('#m_busca-addProduto').val() ? $('#m_busca-addProduto').val().trim() : '';
+    const offset = (paginaAtualMobile - 1) * limitMobile;
+
+    var params_get = { 
+        ...(!isWorkOrderRequest && tabelaVal ? { tabela: tabelaVal } : {}),
+        texto: termoBusca,
+        setor: $('#setor_id').val(),
+        empresa: $('#filial_id').val(),
+        offset: offset,
+        limit: limitMobile,
+        ativo: 'S'
+    };
+
+    $('#lista-addProduto').html(
+        '<li class="list-group-item text-center py-4 text-muted">' +
+        '    <div class="spinner-border spinner-border-sm text-primary" role="status"></div> Carregando produtos...' +
+        '</li>'
+    );
 
     api_get('/produto/', params_get).then(response => {
-        let html = ''
-        response.data.map(r=>{
-            let preco = 0;
-            if (!isWorkOrderRequest && r.tabela && r.tabela.produto) {
-                preco = r.tabela.produto.preco;
-            }
-    
-            html += '<li class="list-group-item" style="cursor: pointer; overflow: hidden;">'
-            html += '    <img src="' + baseUrlApi + '/produto/foto/' + r.codigo + '" class="img-thumbnail float-right ml-2" style="width: 55px; height: 55px; object-fit: contain;" onerror="this.onerror=null; this.src=\'/dist/img/no-image.png\';">'
-            html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Descrição:</b> <span>' + (r.descricao || r.nome || '') + '</span><br>'
-            html += '    <b>Preço:</b> <span>' + preco + '</span><br>'
-            if($('#setor_id').val() != "" && $('#filial_id').val() != "")
-                html += '    <b>Estoque real:</b> <span>' + r.estoque_real + '</span><br>'
-            html += '</li>'
-        })
-        $('#lista-addProduto').html(html)
-    })
+        const produtos = (response && response.data) ? response.data : [];
+        produtosAtuaisMobile = produtos;
+        totalProdutosMobile = (response && typeof response.total !== 'undefined') ? parseInt(response.total) : produtos.length;
+
+        let html = '';
+        if (produtos.length === 0) {
+            html = '<li class="list-group-item text-center py-4 text-muted">Nenhum produto encontrado.</li>';
+        } else {
+            const apiBase = getBaseUrlApi();
+            produtos.forEach((r, idx) => {
+                let preco = 0;
+                if (!isWorkOrderRequest && r.tabela && r.tabela.produto) {
+                    preco = r.tabela.produto.preco;
+                }
+                const decimals = $('#decimal_prod_unit_vendas').val() || 2;
+                const precoFormatado = parseFloat(preco || 0).toFixed(decimals).replace('.', ',');
+                const marcaNome = r.marca_nome || (r.marca ? r.marca.descricao : '') || '-';
+                const estqValor = formatarEstoque(extrairEstoque(r));
+        
+                html += '<li class="list-group-item list-group-item-action item-produto-mobile p-2" data-index="' + idx + '" data-codigo="' + r.codigo + '" style="cursor: pointer; overflow: hidden;">';
+                html += '    <img src="' + apiBase + '/produto/foto/' + r.codigo + '" class="img-thumbnail float-right ml-2" style="width: 65px; height: 65px; object-fit: contain;" onerror="this.onerror=null; this.src=\'/dist/img/no-image.png\';">';
+                html += '    <div>';
+                html += '        <b>Cód.:</b> <span class="prod-codigo font-weight-bold text-primary">' + r.codigo + '</span>';
+                if (r.outro_cod && String(r.outro_cod).trim() !== '') {
+                    html += '    <span class="badge badge-light border ml-1" title="Cód. Interno">CI: ' + r.outro_cod + '</span>';
+                }
+                if (r.num_fabricante && String(r.num_fabricante).trim() !== '') {
+                    html += '    <span class="badge badge-light border ml-1" title="Cód. Barras">CB: ' + r.num_fabricante + '</span>';
+                }
+                html += '    </div>';
+                html += '    <div><b>Descrição:</b> <span class="prod-descricao">' + (r.descricao || r.nome || '') + '</span></div>';
+                html += '    <div><b>Marca:</b> <span class="prod-marca text-muted">' + marcaNome + '</span></div>';
+                html += '    <div><b>Estoque:</b> <span class="badge badge-info font-weight-normal prod-estoque">' + estqValor + '</span></div>';
+                html += '    <div><b>Preço:</b> <span class="prod-preco font-weight-bold text-success">R$ ' + precoFormatado + '</span></div>';
+                html += '</li>';
+            });
+        }
+        $('#lista-addProduto').html(html);
+
+        atualizarPaginacaoMobile();
+
+        // Rola a lista para o topo ao trocar de página
+        $('#modal-addProduto .modal-body').scrollTop(0);
+    }).catch(err => {
+        console.error("Erro ao listar produtos mobile:", err);
+        $('#lista-addProduto').html('<li class="list-group-item text-center py-4 text-danger">Erro ao carregar produtos.</li>');
+    });
 }
+
+function atualizarPaginacaoMobile() {
+    const totalPaginas = Math.ceil(totalProdutosMobile / limitMobile) || 1;
+    if (paginaAtualMobile > totalPaginas) {
+        paginaAtualMobile = totalPaginas;
+    }
+
+    const inicio = totalProdutosMobile > 0 ? (paginaAtualMobile - 1) * limitMobile + 1 : 0;
+    const fim = Math.min(paginaAtualMobile * limitMobile, totalProdutosMobile);
+
+    $('#m_produtos_info').text('Exibindo ' + inicio + ' a ' + fim + ' de ' + totalProdutosMobile + ' produtos');
+    $('#textoPagAtual').text('Página ' + paginaAtualMobile + ' de ' + totalPaginas);
+
+    if (paginaAtualMobile <= 1) {
+        $('#btnPagPrimeira').addClass('disabled');
+        $('#btnPagAnterior').addClass('disabled');
+    } else {
+        $('#btnPagPrimeira').removeClass('disabled');
+        $('#btnPagAnterior').removeClass('disabled');
+    }
+
+    if (paginaAtualMobile >= totalPaginas) {
+        $('#btnPagProxima').addClass('disabled');
+        $('#btnPagUltima').addClass('disabled');
+    } else {
+        $('#btnPagProxima').removeClass('disabled');
+        $('#btnPagUltima').removeClass('disabled');
+    }
+}
+
+function inicializarEventosPaginacaoMobile() {
+    if (eventosMobileIniciados) return;
+    eventosMobileIniciados = true;
+
+    // Busca com debounce para digitação suave
+    $('#m_busca-addProduto').off('input keyup').on('input', function() {
+        clearTimeout(timeoutBuscaMobile);
+        timeoutBuscaMobile = setTimeout(() => {
+            Lista(1);
+        }, 350);
+    });
+
+    // Botão de limpar busca
+    $('#btnLimparBuscaMobile').off('click').on('click', function() {
+        $('#m_busca-addProduto').val('').focus();
+        Lista(1);
+    });
+
+    // Alteração de limite por página
+    $('#m_produtos_limit').off('change').on('change', function() {
+        limitMobile = parseInt($(this).val()) || 10;
+        Lista(1);
+    });
+
+    // Navegação de páginas
+    $('#btnPagPrimeira').off('click').on('click', function() {
+        if (!$(this).hasClass('disabled') && paginaAtualMobile > 1) {
+            Lista(1);
+        }
+    });
+
+    $('#btnPagAnterior').off('click').on('click', function() {
+        if (!$(this).hasClass('disabled') && paginaAtualMobile > 1) {
+            Lista(paginaAtualMobile - 1);
+        }
+    });
+
+    $('#btnPagProxima').off('click').on('click', function() {
+        const totalPaginas = Math.ceil(totalProdutosMobile / limitMobile) || 1;
+        if (!$(this).hasClass('disabled') && paginaAtualMobile < totalPaginas) {
+            Lista(paginaAtualMobile + 1);
+        }
+    });
+
+    $('#btnPagUltima').off('click').on('click', function() {
+        const totalPaginas = Math.ceil(totalProdutosMobile / limitMobile) || 1;
+        if (!$(this).hasClass('disabled') && paginaAtualMobile < totalPaginas) {
+            Lista(totalPaginas);
+        }
+    });
+
+    // Garante que o body mantenha modal-open e bloqueie scroll de fundo
+    $(document).on('hidden.bs.modal', function() {
+        if ($('.modal:visible').length) {
+            $('body').addClass('modal-open');
+        }
+    });
+}
+
 function GetAddProdutoMobile() {
+    inicializarEventosPaginacaoMobile();
+    selecionandoItemMobile = false;
+
     // Guarda uma referência ao modal principal (compatível com m_budget e m_work_order)
     const mainModal = $('#modal-produto').length ? $('#modal-produto') : $('#modal-novo_pc');
     
-    // Fecha o modal principal de forma limpa
+    // Fecha o modal principal temporariamente
     mainModal.modal('hide');
     
-    // Configura o modal de produtos
+    // Configura e abre o modal de produtos
     $('#modal-addProduto').modal({
         show: true,
         backdrop: 'static',
         keyboard: false
     }).off('shown.bs.modal').on('shown.bs.modal', function() {
+        $('body').addClass('modal-open');
         $('#m_busca-addProduto').trigger('focus');
     });
-    
-    // Carrega a lista de produtos
-    Lista();
-    
-    // Configura a busca
-    $('#m_busca-addProduto').off('keyup').on('keyup', function() {
-        Lista();
+
+    // Ao fechar o modal de busca (caso não tenha selecionado item), reabre o modal de edição
+    $('#modal-addProduto').off('hidden.bs.modal').on('hidden.bs.modal', function() {
+        if (!selecionandoItemMobile) {
+            mainModal.modal({
+                show: true,
+                backdrop: 'static',
+                keyboard: false
+            });
+            $('body').addClass('modal-open');
+        }
     });
+    
+    // Carrega a primeira página de produtos
+    Lista(1);
 
     // Configura a seleção de produto
-    $('#lista-addProduto').off('click', 'li').on('click', 'li', function() {
-        const lista = GetListSpan(this.childNodes);
-        console.log(lista)
-        const codigo = lista[0].innerText;
+    $('#lista-addProduto').off('click', 'li.item-produto-mobile').on('click', 'li.item-produto-mobile', function() {
+        selecionandoItemMobile = true;
+        const idx = $(this).attr('data-index');
+        const prodData = (idx !== undefined && produtosAtuaisMobile[idx]) ? produtosAtuaisMobile[idx] : null;
+
+        let codigo = $(this).attr('data-codigo');
+        let descricao = '';
+        let preco = '0';
+        let marca = '';
+        let estoque = '';
+
+        if (prodData) {
+            codigo = prodData.codigo;
+            descricao = prodData.descricao || prodData.nome || '';
+            const decimals = $('#decimal_prod_unit_vendas').val() || 2;
+            let precoVal = 0;
+            if (prodData.tabela && prodData.tabela.produto) {
+                precoVal = prodData.tabela.produto.preco;
+            }
+            preco = parseFloat(precoVal || 0).toFixed(decimals).replace('.', ',');
+            marca = prodData.marca_nome || (prodData.marca ? prodData.marca.descricao : '');
+            estoque = formatarEstoque(extrairEstoque(prodData));
+        } else {
+            const lista = GetListSpan(this.childNodes);
+            codigo = codigo || (lista[0] ? lista[0].innerText : '');
+            descricao = $(this).find('.prod-descricao').text() || (lista[1] ? lista[1].innerText : '');
+            preco = $(this).find('.prod-preco').text().replace('R$', '').trim() || (lista[2] ? lista[2].innerText : '0');
+            marca = $(this).find('.prod-marca').text().trim();
+            estoque = $(this).find('.prod-estoque').text().trim();
+        }
+
+        const apiBase = getBaseUrlApi();
+
         $("#produto_id").val(codigo);
-        $("#produto").text(lista[1].innerText);
-        $('[id*="descricao"][id*="desc_prod"]').val(lista[1].innerText);
-        $("#m_preco").val(parseFloat(lista[2].innerText).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+        $("#produto").text(descricao);
+        $('#produto_ref').text(codigo + ' / ' + descricao);
+        $('[id*="descricao"][id*="desc_prod"]').val(descricao);
+        $("#m_preco").val(preco);
         
         if (codigo) {
-            $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + codigo).show();
+            $('#produto_img').attr('src', apiBase + '/produto/foto/' + codigo).show();
         }
+
+        if (marca && marca !== '-') {
+            $('#marca_ref').text('Marca: ' + marca).show();
+        } else {
+            $('#marca_ref').hide();
+        }
+
+        if (estoque) {
+            $('#estoque_ref').text('Estoque: ' + estoque).show();
+            if ($('#estoque_real_ref').length) {
+                $('#estoque_real_ref').text('Estoque: ' + estoque).show();
+            }
+        } else {
+            $('#estoque_ref').hide();
+        }
+
+        $('#preco_ref').text('Preço sugerido: R$ ' + preco).show();
         
         // Fecha o modal de produtos
         $('#modal-addProduto').modal('hide');
         
-        // Quando o modal de produtos estiver completamente fechado
+        // Quando o modal de produtos estiver fechado, reabre o modal principal
         $('#modal-addProduto').one('hidden.bs.modal', function() {
-            // Reabre o modal principal
             mainModal.modal({
                 show: true,
                 backdrop: 'static',
                 keyboard: false
             });
             
-            // Configura o foco quando o modal principal é reaberto
             mainModal.off('shown.bs.modal').on('shown.bs.modal', function() {
-                // Foca no campo de quantidade
+                $('body').addClass('modal-open');
                 $('#m_quantidade').focus();
-                
-                // Habilita a rolagem dentro do modal
                 $(this).css('overflow-y', 'auto');
             });
         });
@@ -118,62 +424,88 @@ function GetAddProdutoMobile() {
 }
 
 function ModalProduto(id = null){
+    const apiBase = getBaseUrlApi();
     if(id != null){
-        let pos = null
+        let pos = null;
         for(let i = 0; i < $('.produtos_id').length; i++){
             if($('.produtos_id')[i].value == id){
-                pos = i
-                break
+                pos = i;
+                break;
             }
         }
 
-        let prod_id = $('.produtos_id')[pos].value
-        let prod_seq = $('.produtos_seq')[pos].value
-        let prod_qtd = $('.produtos_qtd')[pos].innerText
-        let prod_preco = $('.produtos_preco')[pos].innerText
-        let prod_p_desc = $('.produtos_p_desc')[pos].innerText
-        let prod_desc = $('.produtos_desc')[pos].innerText
-        let prod_total = $('.produtos_total')[pos].innerText
+        if (pos === null) return;
 
-        $('#produto_ref').text('')
-        $('#preco_ref').text('')
-        $('#produto_id').val(prod_id)
-        //$('#m_quantidade').val(parseFloat(prod_qtd).toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
-        $('#m_quantidade').val(parseInt(prod_qtd))
-        $('#m_preco').val(prod_preco)
-        $('#m_per_desc').val(prod_p_desc)
-        $('#m_desconto').val(prod_desc)
-        $('#m_total').val(prod_total)
+        let elTr = $('.produto_tr').eq(pos);
+        let prod_id = $('.produtos_id')[pos].value;
+        let prod_seq = $('.produtos_seq')[pos] ? $('.produtos_seq')[pos].value : (pos + 1);
+        let prod_qtd = $('.produtos_qtd')[pos].innerText;
+        let prod_preco = $('.produtos_preco')[pos].innerText;
+        let prod_p_desc = $('.produtos_p_desc')[pos].innerText;
+        let prod_desc = $('.produtos_desc')[pos].innerText;
+        let prod_total = $('.produtos_total')[pos].innerText;
 
-        $('#position').val(pos)
-        
-        GetProdutoId(false)
-        
+        let prod_desc_txt = elTr.find('.prod_desc_span').text() || elTr.find('b:contains("Descrição")').next().text() || '';
+        let prod_marca_txt = elTr.attr('data-marca') || elTr.find('.prod_marca_span').text() || '';
+        let prod_estq_txt = elTr.attr('data-estoque') || elTr.find('.prod_estq_span').text() || '';
+
+        $('#produto_id').val(prod_id);
+        $('#produto').text(prod_desc_txt);
+        $('#produto_ref').text(prod_id + (prod_desc_txt ? ' / ' + prod_desc_txt : ''));
+        $('#m_quantidade').val(parseInt(prod_qtd) || 1);
+        $('#m_preco').val(prod_preco);
+        $('#m_per_desc').val(prod_p_desc);
+        $('#m_desconto').val(prod_desc);
+        $('#m_total').val(prod_total);
+
+        $('#position').val(pos);
+
+        // Exibe a foto imediatamente ao abrir para edição
         if (prod_id) {
-            $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + prod_id).show();
+            $('#produto_img').attr('src', apiBase + '/produto/foto/' + prod_id).show();
+        }
+
+        // Exibe marca e estoque preliminarmente a partir da lista
+        if (prod_marca_txt && prod_marca_txt !== '-') {
+            $('#marca_ref').text('Marca: ' + prod_marca_txt).show();
+        } else {
+            $('#marca_ref').hide();
+        }
+
+        if (prod_estq_txt) {
+            $('#estoque_ref').text('Estoque: ' + prod_estq_txt).show();
+            if ($('#estoque_real_ref').length) {
+                $('#estoque_real_ref').text('Estoque: ' + prod_estq_txt).show();
+            }
+        } else {
+            $('#estoque_ref').hide();
         }
         
-        $('#modal-produto').modal('show')
+        // Busca os dados atualizados da API sem sobrescrever o preço digitado
+        GetProdutoId(false);
+        
+        $('#modal-produto').modal('show');
     }else{
-        $('#produto_ref').text('')
-        $('#preco_ref').text('')
-        $('#produto_id').val('')
-        $('#produto').text('')
-        //$('#m_quantidade').val(parseFloat(1).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-        $('#m_quantidade').val(1)
-        $('#m_preco').val(0)
-        $('#m_per_desc').val(0)
-        $('#m_desconto').val(0)
-        $('#m_total').val(0)
-        $('#position').val('')
+        $('#produto_ref').text('');
+        $('#preco_ref').text('');
+        $('#marca_ref').text('').hide();
+        $('#estoque_ref').text('').hide();
+        $('#produto_id').val('');
+        $('#produto').text('');
+        $('#m_quantidade').val(1);
+        $('#m_preco').val(0);
+        $('#m_per_desc').val(0);
+        $('#m_desconto').val(0);
+        $('#m_total').val(0);
+        $('#position').val('');
         
         $('#produto_img').removeAttr('src').hide();
         
-        $('#modal-produto').modal('show')
+        $('#modal-produto').modal('show');
 
-        $('#modal-produto').on('shown.bs.modal', function () {
+        $('#modal-produto').off('shown.bs.modal').on('shown.bs.modal', function () {
             $('#produto_id').focus();
-        })
+        });
     }
 
     $("#m_tabela").val($('#tabela_id').val());
@@ -206,69 +538,147 @@ async function ProdutoSalvar(item){
     if(item.id != ''){
         $("#btnProdutoAdd").html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...')
         $('#btnProdutoAdd').attr('disabled', true)
-        await api_get('/produto/'+item.id, {}).then(response => {
-            if(response.codigo != undefined){
-                let pos = $('#position').val()
+        const apiBase = getBaseUrlApi();
+        const params = {
+            ativo: 'S',
+            setor: $('#setor_id').val(),
+            empresa: $('#filial_id').val()
+        };
+        await api_get('/produto/' + encodeURIComponent(item.id), params).then(response => {
+            if(response && response.codigo != undefined){
+                let pos = $('#position').val();
+                const marcaNome = (response.marca && response.marca.descricao) 
+                    ? response.marca.descricao 
+                    : (response.marca_nome || '');
+                const estqValor = extrairEstoque(response);
+                const estqFormatado = formatarEstoque(estqValor);
 
                 if(pos == ''){
-                    let sequencia = 1
+                    let sequencia = 1;
                     
                     if($('.produto_sequencia').length > 0){
-                        sequencia = parseInt($('.produto_sequencia')[$('.produto_sequencia').length-1].innerText) + 1
+                        sequencia = parseInt($('.produto_sequencia')[$('.produto_sequencia').length-1].innerText) + 1;
+                    } else if($('.produtos_seq').length > 0) {
+                        let maxSeq = 0;
+                        $('.produtos_seq').each(function() {
+                            let val = parseInt($(this).val()) || 0;
+                            if(val > maxSeq) maxSeq = val;
+                        });
+                        sequencia = maxSeq + 1;
                     }
 
-                    let html = "<li class='list-group-item produto_tr' id='"+response.codigo+"'>"
-                    html += "    <input type='hidden' class='produtos_id' value='" + response.codigo + "'>"
-                    html += "    <input type='hidden' class='produtos_seq' value='" + sequencia + "'></input>"
+                    let html = "<li class='list-group-item p-3 mb-2 shadow-sm rounded border produto_tr' id='" + response.codigo + "' data-marca='" + marcaNome + "' data-estoque='" + estqFormatado + "' style='background: #fff;'>";
+                    html += "    <input type='hidden' class='produtos_id' value='" + response.codigo + "'>";
+                    html += "    <input type='hidden' class='produtos_seq' value='" + sequencia + "'>";
 
-                    html += "    <div class='row align-items-center'>"
-                    html += "        <div class='col-8 col-sm-9'>"
-                    html += "            <b>Código:</b> <span>" + response.codigo + "</span><br>"
-                    html += "            <b>Descrição:</b> <span>" + response.descricao + "</span><br>"
-                    html += "            <b>Qtd.:</b> <span class='produtos_qtd'>" + item.quantidade + "</span>&nbsp;&nbsp;&nbsp;&nbsp;"
-                    html += "            <b>Preço:</b> <span class='produtos_preco'>" + item.preco + "</span><br>"
-                    html += "            <b>% desc.:</b> <span class='produtos_p_desc'>" + item.per_desc + "</span>&nbsp;&nbsp;&nbsp;&nbsp;"
-                    html += "            <b>Desc.:</b> <span class='produtos_desc'>" + item.desconto + "</span><br>"
-                    html += "            <b>Total:</b> <span class='produtos_total'>" + item.total + "</span><br>"
-                    html += "        </div>"
-                    html += "        <div class='col-4 col-sm-3 text-center'>"
-                    html += "            <img class='produto_img img-thumbnail' src='" + baseUrlApi + "/produto/foto/" + response.codigo + "' style='max-height: 70px; max-width: 70px; object-fit: contain;' onerror=\"this.onerror=null; this.src='/dist/img/no-image.png';\">"
-                    html += "        </div>"
-                    html += "    </div>"
+                    html += "    <div class='d-flex align-items-start justify-content-between'>";
+                    html += "        <div class='d-flex align-items-start' style='gap: 12px; flex: 1; min-width: 0; margin-right: 8px;'>";
+                    html += "            <img class='produto_img img-thumbnail flex-shrink-0' src='" + apiBase + "/produto/foto/" + response.codigo + "' style='width: 60px; height: 60px; object-fit: contain; border-radius: 8px;' onerror=\"this.onerror=null; this.src='/dist/img/no-image.png';\">";
+                    html += "            <div style='flex: 1; min-width: 0;'>";
+                    html += "                <div class='text-muted small'>Cód: <span class='prod_cod_span font-weight-bold text-dark'>" + response.codigo + "</span></div>";
+                    html += "                <div class='font-weight-bold prod_desc_span' style='font-size: 0.95rem; line-height: 1.3; word-break: break-word; overflow-wrap: break-word; white-space: normal;'>" + (response.descricao || response.nome) + "</div>";
+                    html += "                <div class='mt-1 d-flex flex-wrap align-items-center' style='gap: 4px;'>";
+                    if (marcaNome && marcaNome !== '-') {
+                        html += "                    <span class='badge badge-light border text-muted px-2 py-1 prod_marca_span' style='font-size: 0.75rem;'><i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome + "</span>";
+                    }
+                    if (estqFormatado) {
+                        html += "                    <span class='badge badge-info font-weight-normal px-2 py-1 prod_estq_span' style='font-size: 0.75rem;'>Estoque: " + estqFormatado + "</span>";
+                    }
+                    html += "                </div>";
+                    html += "            </div>";
+                    html += "        </div>";
 
-                    html += '    <div class="btn-group mt-2">'
-                    html += '        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
-                    html += '            <span class="sr-only">Toggle Dropdown</span>'
-                    html += '        </button>'
-                    html += '        <div class="dropdown-menu" role="menu">'
-                    html += '            <a class="dropdown-item text-primary" href="javascript:void(0)" id="editar_produto-'+response.codigo+'">Editar</a>'
-                    html += '            <a class="dropdown-item text-primary" href="javascript:void(0)" id="impostos_produto-'+response.codigo+'">Impostos</a>'
-                    html += '            <a class="dropdown-item text-danger" href="javascript:void(0)" id="remover_produto-'+response.codigo+'">Excluir</a>'
-                    html += '        </div>'
-                    html += '    </div>'
+                    html += "        <div class='dropdown'>";
+                    html += "            <button type='button' class='btn btn-sm btn-light text-muted border-0 shadow-none' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false' style='padding: 4px 8px;'>";
+                    html += "                <i class='fas fa-ellipsis-v'></i>";
+                    html += "            </button>";
+                    html += "            <div class='dropdown-menu dropdown-menu-right shadow-sm border' role='menu'>";
+                    html += "                <a class='dropdown-item text-primary' href='javascript:void(0)' id='editar_produto-" + response.codigo + "'><i class='fas fa-edit mr-2'></i>Editar</a>";
+                    html += "                <a class='dropdown-item text-info' href='javascript:void(0)' id='impostos_produto-" + response.codigo + "'><i class='fas fa-percent mr-2'></i>Impostos</a>";
+                    html += "                <div class='dropdown-divider my-1'></div>";
+                    html += "                <a class='dropdown-item text-danger' href='javascript:void(0)' id='remover_produto-" + response.codigo + "'><i class='fas fa-trash-alt mr-2'></i>Excluir</a>";
+                    html += "            </div>";
+                    html += "        </div>";
+                    html += "    </div>";
 
-                    html += "</li>"
+                    html += "    <hr class='my-2' style='border-top: 1px dashed #e9ecef;'>";
 
-                    $('#lista-produtos').append(html)
+                    html += "    <div class='row text-center no-gutters pt-1'>";
+                    html += "        <div class='col-3 border-right pr-1'>";
+                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Qtd</span>";
+                    html += "            <span class='font-weight-bold text-dark produtos_qtd' style='font-size: 0.85rem;'>" + item.quantidade + "</span>";
+                    html += "        </div>";
+                    html += "        <div class='col-3 border-right px-1'>";
+                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Unitário</span>";
+                    html += "            <span class='produtos_preco' style='font-size: 0.85rem;'>" + item.preco + "</span>";
+                    html += "        </div>";
+                    html += "        <div class='col-3 border-right px-1'>";
+                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Desc.</span>";
+                    html += "            <span class='text-danger small d-inline-block text-truncate' style='font-size: 0.82rem;'>";
+                    html += "                <span class='produtos_desc'>" + item.desconto + "</span> (<span class='produtos_p_desc'>" + item.per_desc + "</span>%)";
+                    html += "            </span>";
+                    html += "        </div>";
+                    html += "        <div class='col-3 pl-1'>";
+                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Total</span>";
+                    html += "            <span class='font-weight-bold text-success produtos_total' style='font-size: 0.9rem;'>" + item.total + "</span>";
+                    html += "        </div>";
+                    html += "    </div>";
+
+                    html += "</li>";
+
+                    $('#lista-produtos').append(html);
+                    $('#total_produtos_div').show();
                     
                 }else{
-                    $('.produto_tr')[pos].id = response.codigo
-                    if ($('.produto_img')[pos]) {
-                        $('.produto_img')[pos].src = baseUrlApi + "/produto/foto/" + response.codigo;
-                        $('.produto_img')[pos].style.display = '';
+                    let elTr = $('.produto_tr').eq(pos);
+                    elTr.attr('id', response.codigo);
+                    elTr.attr('data-marca', marcaNome);
+                    elTr.attr('data-estoque', estqFormatado);
+                    if (elTr.find('.produto_img').length) {
+                        elTr.find('.produto_img').attr('src', apiBase + "/produto/foto/" + response.codigo);
                     }
-                    $('.produtos_id')[pos].value = response.codigo
-                    $('.produtos_qtd')[pos].innerText = item.quantidade
-                    $('.produtos_preco')[pos].innerText = item.preco
-                    $('.produtos_p_desc')[pos].innerText = item.per_desc
-                    $('.produtos_desc')[pos].innerText = item.desconto
-                    $('.produtos_total')[pos].innerText = item.total
+                    elTr.find('.produtos_id').val(response.codigo);
+                    elTr.find('.prod_cod_span').text(response.codigo);
+                    elTr.find('.prod_desc_span').removeClass('text-truncate').css({ 'word-break': 'break-word', 'overflow-wrap': 'break-word', 'white-space': 'normal' }).text(response.descricao || response.nome);
+
+                    let badgesContainer = elTr.find('.prod_desc_span').next('.d-flex');
+                    if (badgesContainer.length === 0) {
+                        badgesContainer = $('<div class="mt-1 d-flex flex-wrap align-items-center" style="gap: 4px;"></div>');
+                        elTr.find('.prod_desc_span').after(badgesContainer);
+                    }
+                    if (marcaNome && marcaNome !== '-') {
+                        if (badgesContainer.find('.prod_marca_span').length) {
+                            badgesContainer.find('.prod_marca_span').html("<i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome);
+                        } else {
+                            badgesContainer.prepend("<span class='badge badge-light border text-muted px-2 py-1 prod_marca_span' style='font-size: 0.75rem;'><i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome + "</span>");
+                        }
+                    } else {
+                        badgesContainer.find('.prod_marca_span').remove();
+                    }
+                    if (estqFormatado) {
+                        if (badgesContainer.find('.prod_estq_span').length) {
+                            badgesContainer.find('.prod_estq_span').text("Estoque: " + estqFormatado);
+                        } else {
+                            badgesContainer.append("<span class='badge badge-info font-weight-normal px-2 py-1 prod_estq_span' style='font-size: 0.75rem;'>Estoque: " + estqFormatado + "</span>");
+                        }
+                    } else {
+                        badgesContainer.find('.prod_estq_span').remove();
+                    }
+
+                    elTr.find('.produtos_qtd').text(item.quantidade);
+                    elTr.find('.produtos_preco').text(item.preco);
+                    elTr.find('.produtos_p_desc').text(item.per_desc);
+                    elTr.find('.produtos_desc').text(item.desconto);
+                    elTr.find('.produtos_total').text(item.total);
+                    elTr.find('[id^="editar_produto-"]').attr('id', 'editar_produto-' + response.codigo);
+                    elTr.find('[id^="impostos_produto-"]').attr('id', 'impostos_produto-' + response.codigo);
+                    elTr.find('[id^="remover_produto-"]').attr('id', 'remover_produto-' + response.codigo);
                 }
             }
             
-            $("#btnProdutoAdd").html('Adicionar')
-            $('#btnProdutoAdd').attr('disabled', false) 
-        }) 
+            $("#btnProdutoAdd").html('Adicionar');
+            $('#btnProdutoAdd').attr('disabled', false);
+        });
     }
 }
 

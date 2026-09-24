@@ -145,9 +145,17 @@ $(document).ready(function() {
     dataTable = datatable();
     filters(dataTable, '/produto/');
 
-    $("#datatable tbody").on("click", "tr td:nth-child(3)", function () {
-        let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
-        Box(codigo);
+    $("#datatable tbody").on("click", "tr td", function (e) {
+        if ($(this).is(':first-child') || $(this).is(':last-child') || $(e.target).closest('.btn-group, a, button, input').length) {
+            return;
+        }
+        let codigo = $(this).closest("tr").find(".prod-codigo-val").text().trim();
+        if (!codigo) {
+            codigo = $(this).closest("tr").find("td:nth-child(2)").text().trim();
+        }
+        if (codigo) {
+            Box(codigo);
+        }
     });
     
     

@@ -2528,14 +2528,19 @@
                 </button>
             </div>
             <div class="modal-body">
-                <table id="datatable-add_product" class="table" style="cursor:pointer">
+                <div class="alert alert-info py-2 px-3 mb-2 small">
+                    <i class="fas fa-info-circle mr-1"></i> Busca por código, descrição, código de barras, código interno ou marca. Para busca exata, digite o código seguido de caractere especial (ex: <code>10.</code> ou <code>10#</code>).
+                </div>
+                <table id="datatable-add_product" class="table table-hover table-striped align-middle" style="cursor:pointer; width: 100%;">
                     <thead>
                         <tr>
-                            <th>Cód.</th>
+                            <th style="width: 50px;">Foto</th>
+                            <th style="width: 80px;">Cód.</th>
                             <th>Descrição</th>
-                            <th>Estoque real</th>
-                            <th>Preço</th>
-                            <th>Fracionável</th>
+                            <th>Marca</th>
+                            <th style="width: 90px;">Estoque</th>
+                            <th style="width: 100px;">Preço</th>
+                            <th style="width: 90px;">Fracionável</th>
                         </tr>
                     </thead>
                     <tbody>

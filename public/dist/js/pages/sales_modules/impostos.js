@@ -7,20 +7,29 @@ async function GetImpostos(id = null){
         let produtos = []
 
         for(let i = 0; i < $('.produtos_id').length; i++){
-            if((id && $('.produtos_id')[i].value == id) || !id){
-                var desc = $('.produtos_desc')[i].innerText.replace('.','').replace(',','.');
-                var qtd = $('.produtos_qtd')[i].innerText.replace('.','').replace(',','.');
-                var desc_qtd = desc * qtd;
+            let pId = $('.produtos_id')[i]?.value;
+            if(!pId) continue;
+
+            if((id && pId == id) || !id){
+                var desc = ($('.produtos_desc')[i]?.innerText || '0').replace('.','').replace(',','.');
+                var qtd = ($('.produtos_qtd')[i]?.innerText || '0').replace('.','').replace(',','.');
+                var desc_qtd = (parseFloat(desc) || 0) * (parseFloat(qtd) || 0);
+                var freteVal = ($('#valor_frete').val() || '0').replace('.','').replace(',','.');
+                var despesasVal = ($('#outras_despesas').val() || '0').replace('.','').replace(',','.');
+                var seguroVal = ($('#valor_seguro').val() || '0').replace('.','').replace(',','.');
+                var totalLiq = ($('.produtos_total')[i]?.innerText || '0').replace('.','').replace(',','.');
+                var precoUnit = ($('.produtos_preco')[i]?.innerText || '0').replace('.','').replace(',','.');
+
                 produtos.push({
-                    sequencia:              $('.produtos_seq')[i].value,
-                    produto_id:             $('.produtos_id')[i].value,
-                    quantidade:             $('.produtos_qtd')[i].innerText.replace('.','').replace(',','.'),
-                    valor_unitario:         $('.produtos_preco')[i].innerText.replace('.','').replace(',','.'),
-                    valor_frete:            $('#valor_frete').val().replace('.','').replace(',','.'),
+                    sequencia:              $('.produtos_seq')[i]?.value || (i + 1),
+                    produto_id:             pId,
+                    quantidade:             qtd,
+                    valor_unitario:         precoUnit,
+                    valor_frete:            freteVal,
                     desconto:               desc_qtd,
-                    outras_despesas:        $('#outras_despesas').val().replace('.','').replace(',','.'),
-                    valor_total_liquido:    $('.produtos_total')[i].innerText.replace('.','').replace(',','.'),
-                    seguro:                 $('#valor_seguro').val().replace('.','').replace(',','.'),
+                    outras_despesas:        despesasVal,
+                    valor_total_liquido:    totalLiq,
+                    seguro:                 seguroVal,
                     lei_400_ipi:            false,
                     incidencia_lei_400_ipi: 0,
                     fator_quantidade:       1
@@ -32,9 +41,8 @@ async function GetImpostos(id = null){
             filial_id: $('#filial_id').val(),
             cliente_id: $('#cliente_id').val(),
             produtos,
-            // Adicionar o valor total do frete para cálculo de impostos
-            valor_frete_total: $('#valor_frete').val().replace('.','').replace(',','.') || 0,
-            valor_seguro_total: $('#valor_seguro').val().replace('.','').replace(',','.') || 0
+            valor_frete_total: ($('#valor_frete').val() || '0').replace('.','').replace(',','.') || 0,
+            valor_seguro_total: ($('#valor_seguro').val() || '0').replace('.','').replace(',','.') || 0
         }
 
         if(pedido.filial_id && pedido.cliente_id && pedido.produtos.length > 0){
@@ -44,7 +52,8 @@ async function GetImpostos(id = null){
             return null
         }
     }catch(error){
-        throw error
+        console.warn('⚠️ [GetImpostos] Falha ao consultar impostos:', error);
+        return { erro: error.message || "Não foi possível calcular os impostos.", produtos: [] };
     }
 }
 

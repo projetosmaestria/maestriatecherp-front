@@ -30,20 +30,25 @@ async function Salvar(situacao = "EA"){
 
     console.log(`[Salvar] Produtos encontrados: ${prod_id.length}`);
 
-    let impostos = null
+    let erroImposto = false;
+    let produtosSemImposto = [];
+    let impostos = null;
     if(prod_id.length > 0){
         try{
             console.log('[Salvar] Buscando impostos...');
             impostos = await GetImpostos();
             console.log('[Salvar] Impostos encontrados:', impostos);
+            if (!impostos || impostos.erro || !impostos.produtos || !Array.isArray(impostos.produtos)) {
+                erroImposto = true;
+            }
         }catch(error){
             console.error('❌ [Salvar] Erro ao buscar impostos:', error);
+            erroImposto = true;
         }
     }
     
-    
     let total_produtos = 0;
-    let produtos = []
+    let produtos = [];
     for(let i = 0; i < prod_id.length; i++){
         var desc = prod_desc[i].innerText.replace('.','').replace(',','.');
         var qtd = prod_qtd[i].innerText.replace('.','').replace(',','.');
@@ -52,6 +57,10 @@ async function Salvar(situacao = "EA"){
             sequencia: prod_seq[i].value,
             produto: prod_id[i].value,
             quantidade: prod_qtd[i].innerText.replace('.','').replace(',','.'),
+            qtde_separada: 0,
+            qtd_separada: 0,
+            qtde_faturada: 0,
+            qtd_faturada: 0,
             desconto: desc_qtd,
             unitario: prod_preco[i].innerText.replace('.','').replace(',','.'),
             total_liq: prod_total[i].innerText.replace('.','').replace(',','.'),
@@ -64,63 +73,104 @@ async function Salvar(situacao = "EA"){
             item_unid: 1,
             frete: 0,
             peso: 0,
-            tipo_tributo_ipi: 'A',
+            // Valores padrão de imposto
+            regra_pis_cofins: 0,
+            aliquota_pis: 0,
+            incidencia_pis: 0,
+            base_pis: 0,
+            valor_pis: 0,
+            cst_pis: "99",
+            aliquota_cofins: 0,
+            incidencia_cofins: 0,
+            base_cofins: 0,
+            valor_cofins: 0,
+            cst_cofins: "99",
+            aliquota_difal: 0,
+            base_difal: 0,
+            valor_difal: 0,
+            regra_icms: 0,
+            aliquota_icms: 0,
+            incidencia_icms: 0,
+            base_icms: 0,
+            valor_icms: 0,
+            cst: "090",
+            aliquota_icms_subtracao: 0,
+            incidencia_icms_subtracao: 0,
+            aliquota_icmsst: 0,
+            incidencia_icmsst: 0,
+            margem_icmsst: 0,
+            pauta_icmsst: 0,
+            base_icmsst: 0,
+            valor_icmsst: 0,
+            regra_ipi: 0,
+            cst_ipi: "",
+            tipo_tributo_ipi: "A",
             aliq_val_ipi: 0,
+            subtrai_desconto_base_ipi: "N",
+            regra_fcp: 0,
+            aliquota_fcp: 0,
+            base_fcp: 0,
+            valor_fcp: 0,
+            valor_recolhimento: 0,
+            difer: 0,
         };
 
-        if(impostos != null && impostos.produtos != undefined){
-            let id_produto_imposto = null
+        let itemCalculado = false;
+        if(impostos != null && impostos.produtos && Array.isArray(impostos.produtos)){
+            let prodImp = impostos.produtos.find(p => p && p.produto_id == prod_id[i].value);
 
-            for(let x = 0; x < impostos.produtos.length; x++){
-                if(impostos.produtos[x].produto_id == prod_id[i].value){
-                    id_produto_imposto = x
-                    break
-                }
-            }
-
-            if (id_produto_imposto !== null && impostos.produtos[id_produto_imposto]) {
-                produto_item.regra_pis_cofins = impostos.produtos[id_produto_imposto].regra_pis_cofins||0
-                produto_item.aliquota_pis = impostos.produtos[id_produto_imposto].aliquota_pis||0
-                produto_item.incidencia_pis = impostos.produtos[id_produto_imposto].incidencia_pis||0
-                produto_item.base_pis = impostos.produtos[id_produto_imposto].base_pis||0
-                produto_item.valor_pis = impostos.produtos[id_produto_imposto].valor_pis||0
-                produto_item.cst_pis = impostos.produtos[id_produto_imposto].cst_pis||0
-                produto_item.aliquota_cofins = impostos.produtos[id_produto_imposto].aliquota_cofins||0
-                produto_item.incidencia_cofins = impostos.produtos[id_produto_imposto].incidencia_cofins||0
-                produto_item.base_cofins = impostos.produtos[id_produto_imposto].base_cofins||0
-                produto_item.valor_cofins = impostos.produtos[id_produto_imposto].valor_cofins||0
-                produto_item.cst_cofins = impostos.produtos[id_produto_imposto].cst_cofins||0
-                produto_item.aliquota_difal = impostos.produtos[id_produto_imposto].aliquota_difal||0
-                produto_item.base_difal = impostos.produtos[id_produto_imposto].base_difal||0
-                produto_item.valor_difal = impostos.produtos[id_produto_imposto].valor_difal||0
-                produto_item.regra_icms = impostos.produtos[id_produto_imposto].regra_icms||0
-                produto_item.aliquota_icms = impostos.produtos[id_produto_imposto].aliquota_icms||0
-                produto_item.incidencia_icms = impostos.produtos[id_produto_imposto].incidencia_icms||0
-                produto_item.base_icms = impostos.produtos[id_produto_imposto].base_icms||0
-                produto_item.valor_icms = impostos.produtos[id_produto_imposto].valor_icms||0
-                produto_item.cst_icms = impostos.produtos[id_produto_imposto].cst_icms||0
-                produto_item.aliquota_icms_subtracao = impostos.produtos[id_produto_imposto].aliquota_icms_subtracao||0
-                produto_item.incidencia_icms_subtracao = impostos.produtos[id_produto_imposto].incidencia_icms_subtracao||0
-                produto_item.aliquota_icmsst = impostos.produtos[id_produto_imposto].aliquota_icmsst||0
-                produto_item.incidencia_icmsst = impostos.produtos[id_produto_imposto].incidencia_icmsst||0
-                produto_item.margem_icmsst = impostos.produtos[id_produto_imposto].margem_icmsst||0
-                produto_item.pauta_icmsst = impostos.produtos[id_produto_imposto].pauta_icmsst||0
-                produto_item.base_icmsst = impostos.produtos[id_produto_imposto].base_icmsst||0
-                produto_item.valor_icmsst = impostos.produtos[id_produto_imposto].valor_icmsst||0
-                produto_item.regra_ipi = impostos.produtos[id_produto_imposto].regra_ipi||0
-                produto_item.cst_ipi = impostos.produtos[id_produto_imposto].cst_ipi||0
-                produto_item.tipo_tributo_ipi = 'V'
-                produto_item.aliq_val_ipi = impostos.produtos[id_produto_imposto].valor_ipi||0
-                produto_item.regra_fcp = impostos.produtos[id_produto_imposto].regra_fcp||0
-                produto_item.aliquota_fcp = impostos.produtos[id_produto_imposto].aliquota_fcp||0
-                produto_item.base_fcp = impostos.produtos[id_produto_imposto].base_fcp||0
-                produto_item.valor_fcp = impostos.produtos[id_produto_imposto].valor_fcp||0
-                produto_item.valor_recolhimento = impostos.produtos[id_produto_imposto].valor_recolhimento||0
+            if (prodImp) {
+                itemCalculado = true;
+                produto_item.regra_pis_cofins = prodImp.regra_pis_cofins||0;
+                produto_item.aliquota_pis = prodImp.aliquota_pis||0;
+                produto_item.incidencia_pis = prodImp.incidencia_pis||0;
+                produto_item.base_pis = prodImp.base_pis||0;
+                produto_item.valor_pis = prodImp.valor_pis||0;
+                produto_item.cst_pis = prodImp.cst_pis||"99";
+                produto_item.aliquota_cofins = prodImp.aliquota_cofins||0;
+                produto_item.incidencia_cofins = prodImp.incidencia_cofins||0;
+                produto_item.base_cofins = prodImp.base_cofins||0;
+                produto_item.valor_cofins = prodImp.valor_cofins||0;
+                produto_item.cst_cofins = prodImp.cst_cofins||"99";
+                produto_item.aliquota_difal = prodImp.aliquota_difal||0;
+                produto_item.base_difal = prodImp.base_difal||0;
+                produto_item.valor_difal = prodImp.valor_difal||0;
+                produto_item.regra_icms = prodImp.regra_icms||0;
+                produto_item.aliquota_icms = prodImp.aliquota_icms||0;
+                produto_item.incidencia_icms = prodImp.incidencia_icms||0;
+                produto_item.base_icms = prodImp.base_icms||0;
+                produto_item.valor_icms = prodImp.valor_icms||0;
+                produto_item.cst = prodImp.cst_icms||"090";
+                produto_item.aliquota_icms_subtracao = prodImp.aliquota_icms_subtracao||0;
+                produto_item.incidencia_icms_subtracao = prodImp.incidencia_icms_subtracao||0;
+                produto_item.aliquota_icmsst = prodImp.aliquota_icmsst||0;
+                produto_item.incidencia_icmsst = prodImp.incidencia_icmsst||0;
+                produto_item.margem_icmsst = prodImp.margem_icmsst||0;
+                produto_item.pauta_icmsst = prodImp.pauta_icmsst||0;
+                produto_item.base_icmsst = prodImp.base_icmsst||0;
+                produto_item.valor_icmsst = prodImp.valor_icmsst||0;
+                produto_item.regra_ipi = prodImp.regra_ipi||0;
+                produto_item.cst_ipi = prodImp.cst_ipi||"";
+                produto_item.tipo_tributo_ipi = prodImp.tipo_tributo_ipi||"A";
+                produto_item.aliq_val_ipi = prodImp.aliquota_ipi||prodImp.valor_ipi||0;
+                produto_item.regra_fcp = prodImp.regra_fcp||0;
+                produto_item.aliquota_fcp = prodImp.aliquota_fcp||0;
+                produto_item.base_fcp = prodImp.base_fcp||0;
+                produto_item.valor_fcp = prodImp.valor_fcp||0;
+                produto_item.valor_recolhimento = prodImp.valor_recolhimento||0;
+                produto_item.total_liq = prodImp.valor_total_liquido||produto_item.total_liq;
+                produto_item.difer = prodImp.diferimento_icms||0;
             }
         }
+
+        if (!itemCalculado) {
+            erroImposto = true;
+            let nomeProd = prod_id[i].closest('tr') ? $(prod_id[i].closest('tr')).find('.produtos_desc, td:nth-child(2)').text().trim() : '';
+            produtosSemImposto.push(prod_id[i].value + (nomeProd ? ` (${nomeProd})` : ''));
+        }
         
-        produtos.push(produto_item)
-        total_produtos += prod_total[i].innerText.replace(',','.')
+        produtos.push(produto_item);
+        total_produtos += prod_total[i].innerText.replace(',','.');
     }
 
     let serv_id = $('.servicos_id')
@@ -345,13 +395,22 @@ async function Salvar(situacao = "EA"){
 
         if(result && result.codigo) {
             console.log(`[Salvar] Pedido salvo com sucesso: ${result.codigo}`);
+            let icone = "success";
+            let titulo = "Sucesso!";
+            let msgTexto = `Orçamento #${result.codigo} salvo com sucesso.`;
+
+            if (erroImposto) {
+                icone = "warning";
+                titulo = "Salvo - Conferir Impostos";
+                msgTexto = `Orçamento #${result.codigo} salvo com sucesso.\n\nATENÇÃO: Não foi possível calcular os impostos automaticamente. Os itens foram gravados sem impostos.\n\nPor favor, confira os impostos do pedido!`;
+            }
+
             Swal.fire({
-                title: "Sucesso!",
-                text: `Orçamento #${result.codigo} salvo com sucesso.`,
-                icon: "success",
-                confirmButtonText: "OK"
+                title: titulo,
+                text: msgTexto,
+                icon: icone,
+                confirmButtonText: "Entendido"
             }).then(() => {
-                // Redireciona para /general/sales após sucesso
                 location.href = '/general/sales';
             });
         } else {

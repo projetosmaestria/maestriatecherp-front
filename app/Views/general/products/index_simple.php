@@ -252,27 +252,43 @@
                     <label for="codigo" class="form-check-label">Código</label>
                 </div>
                 <div class="form-check">
-                    <input id="num_fabricante" class="form-check-input toggle-vis" type="checkbox" data-column="2">
-                    <label for="num_fabricante" class="form-check-label">Cód. Barra</label>
+                    <input id="foto" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
+                    <label for="foto" class="form-check-label">Foto</label>
                 </div>
                 <div class="form-check">
                     <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
                     <label for="descricao" class="form-check-label">Descrição</label>
                 </div>
                 <div class="form-check">
-                    <input id="num_original" class="form-check-input toggle-vis" type="checkbox" data-column="4">
+                    <input id="marca" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
+                    <label for="marca" class="form-check-label">Marca</label>
+                </div>
+                <div class="form-check">
+                    <input id="num_fabricante" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
+                    <label for="num_fabricante" class="form-check-label">Cód. Barra</label>
+                </div>
+                <div class="form-check">
+                    <input id="num_original" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
                     <label for="num_original" class="form-check-label">Ident. 1</label>
                 </div>
                 <div class="form-check">
-                    <input id="outro_cod" class="form-check-input toggle-vis" type="checkbox" data-column="5">
+                    <input id="estoque" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
+                    <label for="estoque" class="form-check-label">Estoque</label>
+                </div>
+                <div class="form-check">
+                    <input id="preco" class="form-check-input toggle-vis" type="checkbox" data-column="8" checked>
+                    <label for="preco" class="form-check-label">Preço</label>
+                </div>
+                <div class="form-check">
+                    <input id="outro_cod" class="form-check-input toggle-vis" type="checkbox" data-column="9">
                     <label for="outro_cod" class="form-check-label">Ident. 2</label>
                 </div>
                 <div class="form-check">
-                    <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
+                    <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="10" checked>
                     <label for="ativo" class="form-check-label">Ativo</label>
                 </div>
                 <div class="form-check">
-                    <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
+                    <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="11" checked>
                     <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
                 </div>
             </div>

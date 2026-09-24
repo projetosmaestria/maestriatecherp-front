@@ -1,5 +1,6 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
+import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
 let semana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado']
 function PrazoParcela(data, id){
@@ -27,49 +28,31 @@ function FormatarData(data){
     return [yyyy,mm,dd].join('-')
 }
 
-function Lista(){
-    var params_get = { 
-        // offset: data.start, 
-        // limit: data.length, 
-        // ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-        // texto : data.search.value,
-        texto: $('#m_busca-forma_pagamento').val()
+const formaPagamentoModalController = configurarListagemModalMobile({
+    modalId: '#modal-forma_pagamento',
+    inputId: '#m_busca-forma_pagamento',
+    listaId: '#lista-forma_pagamento',
+    endpoint: '/forma_pagamento/',
+    getExtraParams: () => ({ ativo: 'S' }),
+    placeholder: 'Buscar por código ou descrição...',
+    renderItem: (r) => `
+        <li class="list-group-item list-group-item-action" style="cursor: pointer;">
+            <b>Código:</b> <span>${r.codigo}</span><br>
+            <b>Descrição:</b> <span>${r.descricao}</span><br>
+            ${r.prazo_medio !== undefined ? `<b>Prazo médio:</b> <span>${r.prazo_medio}</span><br>` : ''}
+            ${r.acrescimo !== undefined ? `<b>Acréscimo:</b> <span>${r.acrescimo}</span><br>` : ''}
+            ${r.desconto !== undefined ? `<b>Desconto:</b> <span>${r.desconto}</span><br>` : ''}
+            ${r.desc_maximo !== undefined ? `<b>Desc. máximo:</b> <span>${r.desc_maximo}</span><br>` : ''}
+        </li>`,
+    onSelectItem: (r) => {
+        $("#forma_pagamento_id").val(r.codigo);
+        $("#forma_pagamento").text(r.descricao);
+        SetParcelas();
     }
-
-    api_get('/forma_pagamento/', params_get).then(response => {
-        let html = ''
-        response.data.map(r=>{
-            html += '<li class="list-group-item">'
-            html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Descrição:</b> <span>' + r.descricao + '</span><br>'
-            html += '    <b>Prazo médio:</b> <span>' + r.prazo_medio + '</span><br>'
-            html += '    <b>Acréscimo:</b> <span>' + r.acrescimo + '</span><br>'
-            html += '    <b>Desconto:</b> <span>' + r.desconto + '</span><br>'
-            html += '    <b>Desc. máximo:</b> <span>' + r.desc_maximo + '</span><br>'
-            html += '</li>'
-        })
-
-        $('#lista-forma_pagamento').html(html)
-    })
-}
+});
 
 function GetFormaPagamento() {
-    $( "#modal-forma_pagamento" ).modal( "show" );
-
-    Lista();
-    $('#m_busca-forma_pagamento').on('keyup', ()=>{
-        Lista();
-    });
-
-    $('#lista-forma_pagamento').on('click', 'li', function () {
-        let lista = GetListSpan(this.childNodes)
-        
-        $("#forma_pagamento_id").val(lista[0].innerText);
-        $("#forma_pagamento").text(lista[1].innerText);
-        $( "#modal-forma_pagamento" ).modal( "hide" );
-
-        SetParcelas()
-    });
+    formaPagamentoModalController.abrirModal();
 }
 
 function SetParcelas(){
@@ -86,37 +69,55 @@ function SetParcelas(){
                 data = new Date(Date.now() + strct[i] * 24*60*60*1000)
             }
 
-            let html = '<li class="list-group-item">'
-            html += '<input type=hidden class="parcelas_seq" value='+(i+1)+'>'
+            let html = '<li class="list-group-item p-3 mb-2 shadow-sm rounded border parcelas_item" style="background: #fff;">';
+            html += '<input type="hidden" class="parcelas_seq" value="' + (i + 1) + '">';
 
-            html += '<b>Parcela:</b> '+(i+1)
-            html += '<div class="input-group input-group-sm my-1">'
-            html += '    <div class="input-group-prepend">'
-            html += '        <span class="input-group-text">R$</span>'
-            html += '    </div>'
-            html += '   <input id=valor_parcela_'+i+' class="form-control form-control-sm decimalUnitVendas parcelas_valor">'
-            html += '</div>'
-            
-            html += '<div class="input-group input-group-sm my-1">'
-            html += '    <div class="input-group-prepend">'
-            html += '        <span class="input-group-text"><i class="far fa-calendar"></i></span>'
-            html += '    </div>'
-            html += '   <input id=parcela_vencimento_'+i+' type=date class="form-control form-control-sm parcelas_vencimento" value='+FormatarData(data)+'>'
-            html += '</div>'
-            
-            html += '<div class="input-group input-group-sm my-1">'
-            html += '    <div class="input-group-prepend">'
-            html += '        <span class="input-group-text">Tipo</span>'
-            html += '    </div>'
-            html += "   <select id='parcela_tipo_recebimento_"+i+"' class='form-control form-control-sm parcelas_tipo_recebimento'></select>"
-            html += '</div>'
+            html += '<div class="d-flex align-items-center justify-content-between mb-2">';
+            html += '    <span class="badge badge-primary px-2 py-1" style="font-size: 0.82rem; font-weight: 600;">';
+            html += '        <i class="fas fa-file-invoice-dollar mr-1"></i> Parcela ' + (i + 1);
+            html += '    </span>';
+            html += '    <span class="text-muted small">';
+            html += '        <i class="far fa-clock mr-1 text-secondary"></i>Prazo: <b id="parcela_span_' + i + '" class="text-dark">' + PrazoParcela(data) + '</b> dias';
+            html += '    </span>';
+            html += '</div>';
 
-            html += '<b>Dia:</b> &nbsp; <span id="parcela_semana_'+i+'">'+semana[data.getDay()]+'</span><br>'
-            html += '<b>Prazo:</b> &nbsp; <span id="parcela_span_'+i+'">'+PrazoParcela(data)+'</span>'
+            html += '<div class="form-row">';
+            html += '    <div class="col-6">';
+            html += '        <label class="small text-muted mb-1 font-weight-bold">Valor</label>';
+            html += '        <div class="input-group input-group-sm">';
+            html += '            <div class="input-group-prepend"><span class="input-group-text bg-light font-weight-bold">R$</span></div>';
+            html += '            <input id="valor_parcela_' + i + '" class="form-control form-control-sm decimalUnitVendas parcelas_valor font-weight-bold text-dark">';
+            html += '        </div>';
+            html += '    </div>';
+            html += '    <div class="col-6">';
+            html += '        <label class="small text-muted mb-1 font-weight-bold">Vencimento</label>';
+            html += '        <div class="input-group input-group-sm">';
+            html += '            <div class="input-group-prepend"><span class="input-group-text bg-light"><i class="far fa-calendar-alt text-primary"></i></span></div>';
+            html += '            <input id="parcela_vencimento_' + i + '" type="date" class="form-control form-control-sm parcelas_vencimento" value="' + FormatarData(data) + '">';
+            html += '        </div>';
+            html += '    </div>';
+            html += '</div>';
 
-            html += '</li>'
+            html += '<div class="form-row mt-2 align-items-end">';
+            html += '    <div class="col-7">';
+            html += '        <label class="small text-muted mb-1 font-weight-bold">Tipo de Recebimento</label>';
+            html += '        <div class="input-group input-group-sm">';
+            html += '            <div class="input-group-prepend"><span class="input-group-text bg-light"><i class="fas fa-money-check-alt text-secondary"></i></span></div>';
+            html += '            <select id="parcela_tipo_recebimento_' + i + '" class="form-control form-control-sm parcelas_tipo_recebimento"></select>';
+            html += '        </div>';
+            html += '    </div>';
+            html += '    <div class="col-5">';
+            html += '        <div class="p-1 px-2 rounded bg-light border text-truncate" style="height: 31px; display: flex; align-items: center;">';
+            html += '            <span class="small text-muted text-truncate" style="font-size: 0.78rem;">';
+            html += '                <i class="far fa-calendar-check text-info mr-1"></i><span id="parcela_semana_' + i + '" class="font-weight-bold text-dark">' + semana[data.getDay()] + '</span>';
+            html += '            </span>';
+            html += '        </div>';
+            html += '    </div>';
+            html += '</div>';
 
-            $('#tb_parcelas').append(html)
+            html += '</li>';
+
+            $('#tb_parcelas').append(html);
         }
     }
 

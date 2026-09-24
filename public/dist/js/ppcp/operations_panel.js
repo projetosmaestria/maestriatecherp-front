@@ -1009,18 +1009,25 @@ $(document).ready(function () {
     });
 
     // Configura opções do tipo de apontamento conforme o status das operações selecionadas
-    const statuses = new Set(selectedOps.map((o) => o.status));
+    const temOperacaoIniciada = selectedOps.some((o) => {
+      const sit = String(o.situacaoOriginal || "").toUpperCase().trim();
+      return (
+        ["EM ANDAMENTO", "EM_ANDAMENTO", "INICIADA", "INICIADO", "FINALIZADA", "FINALIZADO"].includes(sit) ||
+        o.status === "EM_ANDAMENTO" ||
+        o.status === "FINALIZADO"
+      );
+    });
+
     const $modalTipo = $("#modal-tipo");
     $modalTipo.empty();
 
-    if (statuses.has("PROGRAMADO")) {
-      // Programado só pode dar início
+    if (!temOperacaoIniciada) {
+      // Operações não iniciadas podem receber Início
       $modalTipo.append('<option value="INICIO" selected>Início</option>');
-    } else if (statuses.has("EM_ANDAMENTO") || statuses.has("ATRASADO")) {
-      // Em andamento ou em atraso não precisa aparecer o início (apenas Pausa e Fim)
       $modalTipo.append('<option value="PAUSA">Pausa</option>');
-      $modalTipo.append('<option value="FIM" selected>Fim / Conclusão</option>');
+      $modalTipo.append('<option value="FIM">Fim / Conclusão</option>');
     } else {
+      // Operações já em andamento só podem receber Pausa ou Fim
       $modalTipo.append('<option value="PAUSA">Pausa</option>');
       $modalTipo.append('<option value="FIM" selected>Fim / Conclusão</option>');
     }
@@ -1120,21 +1127,28 @@ $(document).ready(function () {
 
     const selectedOps = allOperations.filter((o) => selectedIds.has(String(o.id)));
 
-    if (tipo === "INICIO") {
-      const opsNaoProgramadas = selectedOps.filter(
-        (o) => o.status === "EM_ANDAMENTO" || o.status === "ATRASADO" || o.startTime
+    const isOpIniciada = (o) => {
+      const sit = String(o.situacaoOriginal || "").toUpperCase().trim();
+      return (
+        ["EM ANDAMENTO", "EM_ANDAMENTO", "INICIADA", "INICIADO", "FINALIZADA", "FINALIZADO"].includes(sit) ||
+        o.status === "EM_ANDAMENTO" ||
+        o.status === "FINALIZADO"
       );
-      if (opsNaoProgramadas.length > 0) {
+    };
+
+    if (tipo === "INICIO") {
+      const opsJaIniciadas = selectedOps.filter((o) => isOpIniciada(o));
+      if (opsJaIniciadas.length > 0) {
         toastr.warning(
-          `Não é possível apontar Início para operações em andamento ou em atraso (${opsNaoProgramadas.length} selecionada(s)).`
+          `Não é possível apontar Início para operações que já estão em andamento ou finalizadas (${opsJaIniciadas.length} selecionada(s)).`
         );
         return;
       }
     } else {
-      const opsProgramadas = selectedOps.filter((o) => o.status === "PROGRAMADO");
-      if (opsProgramadas.length > 0) {
+      const opsNaoIniciadas = selectedOps.filter((o) => !isOpIniciada(o));
+      if (opsNaoIniciadas.length > 0) {
         toastr.warning(
-          `Operações com status Programado só podem receber apontamento de Início (${opsProgramadas.length} selecionada(s)).`
+          `Operações com status Programado só podem receber apontamento de Início (${opsNaoIniciadas.length} selecionada(s)).`
         );
         return;
       }

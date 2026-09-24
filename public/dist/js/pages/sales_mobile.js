@@ -585,8 +585,9 @@ $(document).ready(() => {
   });
 
   $("#lista-produtos").on("click", (e) => {
-    if (e.target.nodeName == "A") {
-      let strct = e.target.id.split("-");
+    let target = e.target.closest ? e.target.closest("a") : (e.target.nodeName == "A" ? e.target : null);
+    if (target && target.id) {
+      let strct = target.id.split("-");
       switch (strct[0]) {
         case "editar_produto":
           ModalProduto(strct[1]);
@@ -776,21 +777,38 @@ $(document).ready(() => {
     api_get('/produto/get_by_codbarras/'+codbarras, params).then(response => {
         $('#produto_spin').hide()
         
-        if(response != null){
-          $('#produto_p').text('')
+        if(response != null && response.codigo){
+          $('#produto_p').text('');
           $("#produto_id").val(response.codigo);
-          $("#produto").text(response.descricao);
-          $('[id*="descricao"][id*="desc_prod"]').val(response.descricao);
+          $("#produto").text(response.descricao || response.nome);
+          $('#produto_ref').text(response.codigo + ' / ' + (response.descricao || response.nome));
+          $('[id*="descricao"][id*="desc_prod"]').val(response.descricao || response.nome);
           let preco = 0;
           if (response.tabela && response.tabela.produto) {
               preco = response.tabela.produto.preco;
           }
-          $("#m_preco").val(parseFloat(preco).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+          const decimalsUnit = $('#decimal_prod_unit_vendas').val() || 2;
+          const precoFormatado = parseFloat(preco || 0).toFixed(decimalsUnit).replace('.',',');
+          $("#m_preco").val(precoFormatado);
 
-          if (response.codigo) {
-              const baseUrlApi = (typeof api_url !== 'undefined' ? api_url : (window.api_url || ''));
-              $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + response.codigo).show();
+          const baseUrlApi = (typeof api_url !== 'undefined' && api_url ? api_url : (window.api_url || ''));
+          $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + response.codigo).show();
+
+          const marcaNome = (response.marca && response.marca.descricao) ? response.marca.descricao : (response.marca_nome || '');
+          if (marcaNome && marcaNome !== '-') {
+              $('#marca_ref').text('Marca: ' + marcaNome).show();
+          } else {
+              $('#marca_ref').hide();
           }
+
+          let estqVal = (response.estoque_real !== undefined && response.estoque_real !== null && response.estoque_real !== '-') ? response.estoque_real : (response.estoque !== undefined ? response.estoque : '0');
+          if (Array.isArray(estqVal)) {
+              estqVal = estqVal.reduce((acc, curr) => acc + (curr.item ? (parseFloat(curr.item.estoque) || 0) : (parseFloat(curr.estoque) || 0)), 0);
+          }
+          const decimalsQtd = $('#decimal_prod_qtde_vendas').val() || 2;
+          const estqFormatado = (typeof estqVal === 'number') ? estqVal.toFixed(decimalsQtd).replace('.', ',') : String(estqVal);
+          $('#estoque_ref').text('Estoque: ' + estqFormatado).show();
+          $('#preco_ref').text('Preço sugerido: R$ ' + precoFormatado).show();
 
           CalculaValoresProduto();
 

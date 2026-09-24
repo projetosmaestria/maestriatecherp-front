@@ -19,3 +19,8 @@ let headers = {
   "Access-Control-Allow-Headers":
     "Origin, X-Request-Width, Content-Type, Accept",
 };
+
+if (typeof window !== "undefined") {
+  window.api_url = api_url;
+  window.headers = headers;
+}
