@@ -2612,50 +2612,71 @@
 <!-- <script type="module" src='/dist/js/pages/sales_new.js?v=0.1'></script> -->
 
 <style>
-    /* Desabilitar interações e cliques no formulário inteiro e áreas de dados */
-    #desc-form, form, .card-body {
+    /* Desabilitar interações e cliques no formulário do orçamento */
+    #desc-form, .content form, .content .card-body {
         pointer-events: none !important;
     }
     
-    /* Permitir clique no botão voltar e nos collapses especificamente */
-    #btnVoltar, .btn-default[data-dismiss="modal"], a[data-toggle="collapse"], .panel-heading {
+    /* Permitir clique no botão voltar e nos collapses especificamente dentro do conteúdo */
+    #btnVoltar, .content .btn-default[data-dismiss="modal"], .content a[data-toggle="collapse"], .content .panel-heading {
         pointer-events: auto !important;
     }
     
-    /* Garantir que inputs, selects e textareas fiquem visualmente bloqueados e desabilitados */
-    input, select, textarea, .select2-selection {
+    /* Garantir que inputs, selects e textareas do orçamento fiquem visualmente bloqueados e desabilitados */
+    .content input, .content select, .content textarea, .content .select2-selection {
         background-color: #e9ecef !important;
         pointer-events: none !important;
         opacity: 0.8 !important;
         cursor: not-allowed !important;
     }
     
-    /* Esconder botões de ação, dropdowns e botões de salvar/excluir */
-    button:not(#btnVoltar):not(.btn-default[data-dismiss="modal"]),
-    .btn:not(#btnVoltar):not(.btn-default[data-dismiss="modal"]),
-    .dropdown-item, .dropdown-toggle,
-    [data-toggle="modal"],
+    /* Esconder botões de ação, dropdowns de itens e botões de salvar/excluir apenas no escopo do conteúdo */
+    .content button:not(#btnVoltar):not(.btn-default[data-dismiss="modal"]),
+    .content .btn:not(#btnVoltar):not(.btn-default[data-dismiss="modal"]),
+    .content .dropdown-item,
+    .content .dropdown-toggle,
+    .content [data-toggle="modal"],
     #btnModalProduto, #btnModalServico, #btnModalPadronizado,
-    #btnEnviarDetalhes, #btnSalvar, #btnAprovar, .salvar_btn,
+    #btnEnviarDetalhes, #salvar_btn, #salvar_finalizar_btn, #btnSalvar, #btnAprovar, .salvar_btn,
     .btn-remover, .btn-editar {
         display: none !important;
+    }
+
+    /* Garantir que o header, navbar e dropdown do usuário permaneçam intactos e funcionais */
+    .main-header,
+    .main-header * {
+        pointer-events: auto !important;
+    }
+
+    .navbar .user-dropdown .dropdown-toggle {
+        display: flex !important;
+    }
+
+    .navbar .user-dropdown .dropdown-menu {
+        display: block !important;
     }
 </style>
 <script>
     window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;
     
-    // Forçar a desabilitação via MutationObserver para elementos renderizados dinamicamente via JS
+    // Forçar a desabilitação apenas nos elementos do conteúdo do orçamento
     const disableElements = function() {
-        $('input, select, textarea').prop('disabled', true).attr('readonly', true);
-        $('button:not(#btnVoltar):not([data-dismiss="modal"])').prop('disabled', true).hide();
-        $('a[data-toggle="modal"], button[data-toggle="modal"]').hide();
-        $('.dropdown-menu, .dropdown-toggle').hide();
-        $('[onclick]').prop('onclick', null).off('click');
-        try { $('.select2').select2('enable', false); } catch(e) {}
+        const $content = $('.content');
+        if ($content.length) {
+            $content.find('input, select, textarea').prop('disabled', true).attr('readonly', true);
+            $content.find('button:not(#btnVoltar):not([data-dismiss="modal"])').prop('disabled', true).hide();
+            $content.find('a[data-toggle="modal"], button[data-toggle="modal"]').hide();
+            $content.find('.dropdown-menu, .dropdown-toggle').hide();
+            $('#desc-form').find('[onclick]').prop('onclick', null).off('click');
+            try { $content.find('.select2').select2('enable', false); } catch(e) {}
+        }
     };
 
-    const observer = new MutationObserver(disableElements);
-    observer.observe(document.body, { childList: true, subtree: true });
+    const contentEl = document.querySelector('.content');
+    if (contentEl) {
+        const observer = new MutationObserver(disableElements);
+        observer.observe(contentEl, { childList: true, subtree: true });
+    }
 
     $(document).ready(function() {
         disableElements();
