@@ -432,7 +432,7 @@
                                                 ?>
                                                         <tr class="produto_tr" id="<?= $produto->produto->codigo ?>">
                                                             <td width="60px">
-                                                                <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= $produto->codigo ?>" width="100%">
+                                                                <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= isset($produto->produto->codigo) ? $produto->produto->codigo : $produto->codigo ?>" width="100%">
                                                             </td>
                                                             <td class="produto_sequencia"><?= $produto->sequencia ?></td>
                                                             <td>
@@ -2659,6 +2659,14 @@
 
     $(document).ready(function() {
         disableElements();
+        if (typeof api_url !== 'undefined') {
+            $('.produto_tr').each(function() {
+                let prodId = $(this).find('.produtos_id').val() || $(this).attr('id');
+                if (prodId) {
+                    $(this).find('.produto_img').attr('src', api_url + '/produto/foto/' + prodId);
+                }
+            });
+        }
     });
 </script>
 <?= $this->endSection() ?>

@@ -1704,7 +1704,10 @@ $(document).ready(function () {
       confirmButtonColor: "#f59e0b",
       cancelButtonColor: "#6c757d",
       confirmButtonText: '<i class="fas fa-exchange-alt mr-1"></i> Sim, Substituir Produto',
-      cancelButtonText: "Cancelar"
+      cancelButtonText: "Cancelar",
+      customClass: {
+        container: "swal-above-modals"
+      }
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {

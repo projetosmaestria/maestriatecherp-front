@@ -1138,6 +1138,11 @@
     z-index: 10005 !important;
   }
 
+  /* Override SweetAlert2 para ficar acima de todos os modais empilhados */
+  .swal2-container.swal-above-modals {
+    z-index: 10100 !important;
+  }
+
   .modal-header-custom {
     display: flex;
     justify-content: space-between;

@@ -141,13 +141,14 @@ $(document).ready(function() {
                     $.each(response.data, function (index, value) {
                         let html = '<div class="btn-group">'
                         html += '    <a class="btn btn-default" href="/sales/details/' + value.codigo + '">Ver</a>'
-                        html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
+                        html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window">'
                         html += '      <span class="sr-only">Toggle Dropdown</span>'
                         html += '    </button>'
-                        html += '    <div class="dropdown-menu" role="menu">'
+                        html += '    <div class="dropdown-menu dropdown-menu-right" role="menu">'
                         html += '      <a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'
                         html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'
                         html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#statusModal" data-id="' + value.codigo + '">Situação</a>'
+                        html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalSepProdutos">Sep. Produtos</a>'
                         html += '    </div>'
                         html += '</div>';
                 

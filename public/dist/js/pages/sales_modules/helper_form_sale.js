@@ -180,6 +180,8 @@ function modalProduto(id = null){
         $('#m_total').val(0)
         $('#position').val('')
         
+        $('#produto_img').removeAttr('src').hide()
+        
         $('#modal-produto').modal('show')
 
         $('#modal-produto').on('shown.bs.modal', function () {
@@ -189,8 +191,6 @@ function modalProduto(id = null){
 
     $("#m_tabela").val($('#tabela_id').val());
     $("#tabela_ref").text($('#tabela').text());
-
-    $('#produto_img').removeAttr('src')
 }
 
 function GetProdutoId(override = true){
@@ -220,6 +220,7 @@ function GetProdutoId(override = true){
             $('#m_desconto').val('')
             $('#m_total').val('')
             $('#produto_p').text('Produto não encontrado')
+            $('#produto_img').removeAttr('src').hide()
         }
     })
 }
@@ -408,7 +409,7 @@ function SetProduto(produto, override = true){
         if(produto.codigo != undefined){
             $("#produto_id").val(produto.codigo)
             $('#produto_ref').text(produto.codigo + ' / ' + produto.descricao);
-            $('#produto_img').attr('src', api_url+'/produto/foto/' + produto.codigo)
+            $('#produto_img').attr('src', api_url+'/produto/foto/' + produto.codigo).show()
             if(override){
                 $('#preco_ref').text(preco);
             }
@@ -1726,5 +1727,21 @@ function SomaFreteSeguro() {
 
   TotalGeral();
 }
+
+function sincronizarFotosProdutosTabela() {
+  if (typeof api_url !== 'undefined') {
+    $('.produto_tr').each(function () {
+      let prodId = $(this).find('.produtos_id').val() || $(this).attr('id');
+      if (prodId) {
+        $(this).find('.produto_img').attr('src', api_url + '/produto/foto/' + prodId);
+      }
+    });
+  }
+}
+
+$(document).ready(function () {
+  sincronizarFotosProdutosTabela();
+});
+setTimeout(sincronizarFotosProdutosTabela, 300);
 
 export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas, SetProduto, CalculaValoresProduto }

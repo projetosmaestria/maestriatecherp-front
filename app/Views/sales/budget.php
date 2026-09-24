@@ -432,7 +432,7 @@
                                                 ?>
                                                         <tr class="produto_tr" id="<?= $produto->produto->codigo ?>">
                                                             <td width="60px">
-                                                                <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= $produto->codigo ?>" width="100%">
+                                                                <img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= isset($produto->produto->codigo) ? $produto->produto->codigo : $produto->codigo ?>" width="100%">
                                                             </td>
                                                             <td class="produto_sequencia"><?= $produto->sequencia ?></td>
                                                             <td>

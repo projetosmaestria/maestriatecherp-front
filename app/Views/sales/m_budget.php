@@ -335,11 +335,62 @@
                                     </div>
                                 </div>
                                 <div class="card-body">
-                                    <ul class="list-group" id="lista-produtos"></ul>
+                                    <ul class="list-group" id="lista-produtos">
+                                        <?php
+                                        $total_desconto = 0;
+                                        $total_produtos = 0;
+                                        $qtde_produtos = 0;
+                                        if (isset($venda->produtos)) {
+                                            foreach ($venda->produtos as $produto) {
+                                                $codProduto = isset($produto->produto->codigo) ? $produto->produto->codigo : $produto->codigo;
+                                                $descProduto = isset($produto->produto->descricao) ? $produto->produto->descricao : (isset($produto->descricao) ? $produto->descricao : '');
+                                                $qtde = isset($produto->quantidade) ? $produto->quantidade : 1;
+                                                $preco = isset($produto->unitario) ? $produto->unitario : 0;
+                                                $desconto_unit = ($qtde > 0 && isset($produto->desconto)) ? ($produto->desconto / $qtde) : 0;
+                                                $per_desc = ($preco > 0) ? ($desconto_unit / $preco * 100) : 0;
+                                                $totItem = ($preco * $qtde) - (isset($produto->desconto) ? $produto->desconto : 0);
+                                                $total_produtos += $totItem;
+                                                $qtde_produtos += $qtde;
+                                        ?>
+                                            <li class="list-group-item produto_tr" id="<?= $codProduto ?>">
+                                                <input type="hidden" class="produtos_id" value="<?= $codProduto ?>">
+                                                <input type="hidden" class="produtos_seq" value="<?= $produto->sequencia ?>">
 
-                                    <div id="total_produtos_div" style="display:none">
+                                                <div class="row align-items-center">
+                                                    <div class="col-8 col-sm-9">
+                                                        <b>Código:</b> <span><?= $codProduto ?></span><br>
+                                                        <b>Descrição:</b> <span><?= $descProduto ?></span><br>
+                                                        <b>Qtd.:</b> <span class="produtos_qtd"><?= number_format($qtde, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span>&nbsp;&nbsp;&nbsp;&nbsp;
+                                                        <b>Preço:</b> <span class="produtos_preco"><?= number_format($preco, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span><br>
+                                                        <b>% desc.:</b> <span class="produtos_p_desc"><?= number_format($per_desc, 2, ",", ".") ?></span>&nbsp;&nbsp;&nbsp;&nbsp;
+                                                        <b>Desc.:</b> <span class="produtos_desc"><?= number_format($desconto_unit, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span><br>
+                                                        <b>Total:</b> <span class="produtos_total"><?= number_format($totItem, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span><br>
+                                                    </div>
+                                                    <div class="col-4 col-sm-3 text-center">
+                                                        <img class="produto_img img-thumbnail" src="<?= $baseURI ?>/produto/foto/<?= $codProduto ?>" style="max-height: 70px; max-width: 70px; object-fit: contain;" onerror="this.onerror=null; this.src='/dist/img/no-image.png';">
+                                                    </div>
+                                                </div>
+
+                                                <div class="btn-group mt-2">
+                                                    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">
+                                                        <span class="sr-only">Toggle Dropdown</span>
+                                                    </button>
+                                                    <div class="dropdown-menu" role="menu">
+                                                        <a class="dropdown-item text-primary" href="javascript:void(0)" id="editar_produto-<?= $codProduto ?>">Editar</a>
+                                                        <a class="dropdown-item text-primary" href="javascript:void(0)" id="impostos_produto-<?= $codProduto ?>">Impostos</a>
+                                                        <a class="dropdown-item text-danger" href="javascript:void(0)" id="remover_produto-<?= $codProduto ?>">Excluir</a>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        <?php
+                                            }
+                                        }
+                                        ?>
+                                    </ul>
+
+                                    <div id="total_produtos_div" style="<?= (isset($venda->produtos) && count($venda->produtos) > 0) ? '' : 'display:none' ?>">
                                         <label>Total:</label>
-                                        <span id="total_produtos_lista">R$ 0,00</span>
+                                        <span id="total_produtos_lista">R$ <?= number_format($total_produtos, 2, ',', '.') ?></span>
                                     </div>
 
                                     <div class="btn-group mt-2">
@@ -1373,15 +1424,13 @@
                     </div>
                 </div>
 
-                <div class="row">
-                    <!-- <div class="col-sm-2">
-                        <img id="produto_img" src="" width="100%">
-                    </div> -->
-                    <div class="col-sm-10">
-                        <p id="produto_ref">
-                        <p>
-                        <p id="preco_ref">
-                        <p>
+                <div class="row align-items-center mb-2">
+                    <div class="col-4 col-sm-3 text-center">
+                        <img id="produto_img" src="" class="img-thumbnail" style="max-height: 90px; max-width: 100%; object-fit: contain; display: none;" onerror="this.onerror=null; this.src='/dist/img/no-image.png';">
+                    </div>
+                    <div class="col-8 col-sm-9">
+                        <p id="produto_ref" class="mb-1 font-weight-bold"></p>
+                        <p id="preco_ref" class="mb-1 text-muted"></p>
                     </div>
                 </div>
                 <div class="modal-footer">

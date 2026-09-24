@@ -1,18 +1,24 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 
+const baseUrlApi = (typeof api_url !== 'undefined' ? api_url : (window.api_url || ''));
+
 function GetProdutoId(){
     $('#produto_spin').show()
     api_get('/produto/'+$('#produto_id').val(), { ativo: 'S' }).then(response => {
         $('#produto_spin').hide()
         
         if(response != null){
-            $('#produto').text(response.nome);
+            $('#produto').text(response.descricao || response.nome);
             $('#produto_p').text('')
+            if (response.codigo) {
+                $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + response.codigo).show();
+            }
         }else{
             $('#produto_id').val('')
             $('#produto').text('')
             $('#produto_p').text('Produto não encontrado')
+            $('#produto_img').removeAttr('src').hide();
         }
     })
 }
@@ -35,9 +41,10 @@ function Lista() {
                 preco = r.tabela.produto.preco;
             }
     
-            html += '<li class="list-group-item">'
+            html += '<li class="list-group-item" style="cursor: pointer; overflow: hidden;">'
+            html += '    <img src="' + baseUrlApi + '/produto/foto/' + r.codigo + '" class="img-thumbnail float-right ml-2" style="width: 55px; height: 55px; object-fit: contain;" onerror="this.onerror=null; this.src=\'/dist/img/no-image.png\';">'
             html += '    <b>Código:</b> <span>' + r.codigo + '</span><br>'
-            html += '    <b>Descrição:</b> <span>' + r.descricao + '</span><br>'
+            html += '    <b>Descrição:</b> <span>' + (r.descricao || r.nome || '') + '</span><br>'
             html += '    <b>Preço:</b> <span>' + preco + '</span><br>'
             if($('#setor_id').val() != "" && $('#filial_id').val() != "")
                 html += '    <b>Estoque real:</b> <span>' + r.estoque_real + '</span><br>'
@@ -47,8 +54,8 @@ function Lista() {
     })
 }
 function GetAddProdutoMobile() {
-    // Guarda uma referência ao modal principal
-    const mainModal = $('#modal-novo_pc');
+    // Guarda uma referência ao modal principal (compatível com m_budget e m_work_order)
+    const mainModal = $('#modal-produto').length ? $('#modal-produto') : $('#modal-novo_pc');
     
     // Fecha o modal principal de forma limpa
     mainModal.modal('hide');
@@ -74,10 +81,15 @@ function GetAddProdutoMobile() {
     $('#lista-addProduto').off('click', 'li').on('click', 'li', function() {
         const lista = GetListSpan(this.childNodes);
         console.log(lista)
-        $("#produto_id").val(lista[0].innerText);
+        const codigo = lista[0].innerText;
+        $("#produto_id").val(codigo);
         $("#produto").text(lista[1].innerText);
         $('[id*="descricao"][id*="desc_prod"]').val(lista[1].innerText);
         $("#m_preco").val(parseFloat(lista[2].innerText).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+        
+        if (codigo) {
+            $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + codigo).show();
+        }
         
         // Fecha o modal de produtos
         $('#modal-addProduto').modal('hide');
@@ -93,8 +105,8 @@ function GetAddProdutoMobile() {
             
             // Configura o foco quando o modal principal é reaberto
             mainModal.off('shown.bs.modal').on('shown.bs.modal', function() {
-                // Foca no campo de produto ou outro elemento relevante
-                $('#produto_id').focus();
+                // Foca no campo de quantidade
+                $('#m_quantidade').focus();
                 
                 // Habilita a rolagem dentro do modal
                 $(this).css('overflow-y', 'auto');
@@ -137,6 +149,10 @@ function ModalProduto(id = null){
         
         GetProdutoId(false)
         
+        if (prod_id) {
+            $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + prod_id).show();
+        }
+        
         $('#modal-produto').modal('show')
     }else{
         $('#produto_ref').text('')
@@ -151,6 +167,8 @@ function ModalProduto(id = null){
         $('#m_total').val(0)
         $('#position').val('')
         
+        $('#produto_img').removeAttr('src').hide();
+        
         $('#modal-produto').modal('show')
 
         $('#modal-produto').on('shown.bs.modal', function () {
@@ -160,8 +178,6 @@ function ModalProduto(id = null){
 
     $("#m_tabela").val($('#tabela_id').val());
     $("#tabela_ref").text($('#tabela').text());
-
-    $('#produto_img').removeAttr('src')
 }
 
 function CalculaValoresProdutos(id = null){
@@ -205,15 +221,22 @@ async function ProdutoSalvar(item){
                     html += "    <input type='hidden' class='produtos_id' value='" + response.codigo + "'>"
                     html += "    <input type='hidden' class='produtos_seq' value='" + sequencia + "'></input>"
 
-                    html += "    <b>Código:</b> <span>" + response.codigo + "</span><br>"
-                    html += "    <b>Descrição:</b> <span>" + response.descricao + "</span><br>"
-                    html += "    <b>Qtd.:</b> <span class='produtos_qtd'>" + item.quantidade + "</span>&nbsp;&nbsp;&nbsp;&nbsp;"
-                    html += "    <b>Preço</b> <span class='produtos_preco'>" + item.preco + "</span><br>"
-                    html += "    <b>% desc.</b> <span class='produtos_p_desc'>" + item.per_desc + "</span>&nbsp;&nbsp;&nbsp;&nbsp;"
-                    html += "    <b>Desc.</b> <span class='produtos_desc'>" + item.desconto + "</span><br>"
-                    html += "    <b>Total</b> <span class='produtos_total'>" + item.total + "</span><br>"
+                    html += "    <div class='row align-items-center'>"
+                    html += "        <div class='col-8 col-sm-9'>"
+                    html += "            <b>Código:</b> <span>" + response.codigo + "</span><br>"
+                    html += "            <b>Descrição:</b> <span>" + response.descricao + "</span><br>"
+                    html += "            <b>Qtd.:</b> <span class='produtos_qtd'>" + item.quantidade + "</span>&nbsp;&nbsp;&nbsp;&nbsp;"
+                    html += "            <b>Preço:</b> <span class='produtos_preco'>" + item.preco + "</span><br>"
+                    html += "            <b>% desc.:</b> <span class='produtos_p_desc'>" + item.per_desc + "</span>&nbsp;&nbsp;&nbsp;&nbsp;"
+                    html += "            <b>Desc.:</b> <span class='produtos_desc'>" + item.desconto + "</span><br>"
+                    html += "            <b>Total:</b> <span class='produtos_total'>" + item.total + "</span><br>"
+                    html += "        </div>"
+                    html += "        <div class='col-4 col-sm-3 text-center'>"
+                    html += "            <img class='produto_img img-thumbnail' src='" + baseUrlApi + "/produto/foto/" + response.codigo + "' style='max-height: 70px; max-width: 70px; object-fit: contain;' onerror=\"this.onerror=null; this.src='/dist/img/no-image.png';\">"
+                    html += "        </div>"
+                    html += "    </div>"
 
-                    html += '    <div class="btn-group">'
+                    html += '    <div class="btn-group mt-2">'
                     html += '        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">'
                     html += '            <span class="sr-only">Toggle Dropdown</span>'
                     html += '        </button>'
@@ -230,16 +253,16 @@ async function ProdutoSalvar(item){
                     
                 }else{
                     $('.produto_tr')[pos].id = response.codigo
-                    // $('.produto_img')[pos].src = api_url+"/produto/foto/" + response.codigo
-                    // $('.produto_span')[pos].innerText = response.codigo
+                    if ($('.produto_img')[pos]) {
+                        $('.produto_img')[pos].src = baseUrlApi + "/produto/foto/" + response.codigo;
+                        $('.produto_img')[pos].style.display = '';
+                    }
                     $('.produtos_id')[pos].value = response.codigo
                     $('.produtos_qtd')[pos].innerText = item.quantidade
                     $('.produtos_preco')[pos].innerText = item.preco
                     $('.produtos_p_desc')[pos].innerText = item.per_desc
                     $('.produtos_desc')[pos].innerText = item.desconto
                     $('.produtos_total')[pos].innerText = item.total
-                    // $('.editar_produto')[pos].id = "editar_produto_"+response.codigo
-                    // $('.remover_produto')[pos].value = "remover_produto"+response.codigo
                 }
             }
             

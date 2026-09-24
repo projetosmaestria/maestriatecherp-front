@@ -787,6 +787,11 @@ $(document).ready(() => {
           }
           $("#m_preco").val(parseFloat(preco).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
 
+          if (response.codigo) {
+              const baseUrlApi = (typeof api_url !== 'undefined' ? api_url : (window.api_url || ''));
+              $('#produto_img').attr('src', baseUrlApi + '/produto/foto/' + response.codigo).show();
+          }
+
           CalculaValoresProduto();
 
           stopCamera();

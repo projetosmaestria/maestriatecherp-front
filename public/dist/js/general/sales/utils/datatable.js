@@ -266,14 +266,15 @@ function get_params_list() {
 
                         let btn = '<div class="btn-group">'+
                               '<a href="'+base_url+'/sales/details_view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                              '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                              '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window" aria-expanded="false">'+
                               '<span class="sr-only">Toggle Dropdown</span>'+
                               '</button>'+
-                              '<div class="dropdown-menu" role="menu" style="">'+
+                              '<div class="dropdown-menu dropdown-menu-right" role="menu" style="">'+
                               btnEditar +
                               '<a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'+
                               '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'+
                               '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>'+
+                              '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalSepProdutos">Sep. Produtos</a>'+
                               '</div>';
                         obj.push(btn);
                         obj.push(pode_editar ? 1 : 0);

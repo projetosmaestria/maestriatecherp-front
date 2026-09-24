@@ -135,7 +135,133 @@
         transform: translateY(2px);
     }
 
-    
+    /* Previne que dropdowns excedam a largura da tela gerando scrollbar horizontal */
+    .dropdown-menu {
+        max-width: calc(100vw - 20px);
+    }
+
+    /* Estilos para o Modal de Separação de Produtos */
+    #sep_produtos_table th,
+    #sep_produtos_table td {
+        vertical-align: middle !important;
+    }
+    #sep_produtos_table .input-qtd-separar {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    /* Cards de Produto para Visualização Mobile */
+    .sep-card-item {
+        border-radius: 8px;
+        border: 1px solid #e3e6f0;
+        background: #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        margin-bottom: 12px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        overflow: hidden;
+    }
+    .sep-card-item.sep-status-complete {
+        border-left: 5px solid #28a745 !important;
+        background-color: #fbfdfb;
+    }
+    .sep-card-item.sep-status-partial {
+        border-left: 5px solid #ffc107 !important;
+        background-color: #fffefb;
+    }
+    .sep-card-item.sep-status-pending {
+        border-left: 5px solid #6c757d !important;
+    }
+    .sep-card-item.sep-status-faturado {
+        border-left: 5px solid #17a2b8 !important;
+        background-color: #f7fcfd;
+    }
+    .table-faturado {
+        background-color: #f7fcfd !important;
+    }
+    .sep-card-header {
+        padding: 10px 12px;
+        background: rgba(0,0,0,0.02);
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .sep-card-body {
+        padding: 12px;
+    }
+    .sep-metric-box {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 6px 4px;
+        text-align: center;
+        border: 1px solid #edf0f2;
+    }
+    .sep-metric-title {
+        font-size: 0.72rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+    .sep-metric-value {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #333;
+    }
+    .sep-progress-wrapper {
+        height: 6px;
+        background-color: #e9ecef;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    .sep-progress-bar {
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+    .sep-card-actions {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #e5e5e5;
+    }
+
+    /* Responsividade do Modal de Separação para Telas Mobile */
+    @media (max-width: 767.98px) {
+        .modal-sep-dialog {
+            margin: 0.25rem !important;
+            max-width: calc(100% - 0.5rem) !important;
+            width: calc(100% - 0.5rem) !important;
+        }
+        .modal-sep-dialog .modal-content {
+            max-height: calc(100vh - 0.5rem);
+            border-radius: 8px;
+        }
+        .modal-sep-dialog .modal-header {
+            padding: 0.75rem 1rem;
+        }
+        .modal-sep-dialog .modal-title {
+            font-size: 1.05rem;
+        }
+        .modal-sep-dialog .modal-body {
+            padding: 0.75rem !important;
+        }
+        .sep-actions-bar {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 8px;
+        }
+        .sep-btn-group-header {
+            width: 100%;
+            display: flex;
+        }
+        .sep-btn-group-header .btn {
+            flex: 1 1 auto;
+            padding: 6px 10px;
+        }
+        .w-100-mobile {
+            width: 100% !important;
+        }
+    }
 </style>
 
 <div class="content-header">
@@ -172,10 +298,10 @@
                                     </a>
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-default">Outras Opções</button>
-                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window" aria-expanded="false">
                                             <span class="sr-only">Toggle Dropdown</span>
                                         </button>
-                                        <div class="dropdown-menu" role="menu" style="">
+                                        <div class="dropdown-menu dropdown-menu-right" role="menu" style="">
                                             <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
                                             <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
                                         </div>
@@ -443,6 +569,20 @@
 </div>
 
 <script src='/dist/js/pages/sales.js' type='module'></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Garante que todos os dropdowns abram para a esquerda (cima ou baixo) sem ultrapassar a tela
+        $(document).on("show.bs.dropdown", function (e) {
+            var $dropdown = $(e.target);
+            var $menu = $dropdown.find(".dropdown-menu");
+            var $toggle = $dropdown.find('[data-toggle="dropdown"]');
+            $menu.addClass("dropdown-menu-right");
+            if (!$toggle.attr("data-boundary")) {
+                $toggle.attr("data-boundary", "window");
+            }
+        });
+    });
+</script>
 
 <!-- Modal Impressão -->
 <div class="modal fade" id="printModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -500,6 +640,91 @@
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-info" id="AlterarStatus">Alterar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Separação de Produtos -->
+<div class="modal fade" id="modalSepProdutos" tabindex="-1" role="dialog" aria-labelledby="modalSepProdutosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-sep-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold" id="modalSepProdutosLabel">
+                    <i class="fas fa-boxes mr-2"></i>Separação de Produtos - Pedido <span id="sep_pedido_id"></span>
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <!-- Loading -->
+                <div id="sep_loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="sr-only">Carregando produtos...</span>
+                    </div>
+                    <div class="mt-3 font-weight-bold text-muted">Carregando produtos do pedido...</div>
+                </div>
+
+                <!-- Conteúdo -->
+                <div id="sep_conteudo" style="display: none;">
+                    <!-- Cabeçalho de informações do pedido -->
+                    <div class="card card-outline card-info mb-3">
+                        <div class="card-body p-2 p-md-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-7 col-12 mb-2 mb-md-0">
+                                    <span class="text-muted"><i class="fas fa-user mr-1"></i> Cliente:</span>
+                                    <strong id="sep_cliente" class="text-dark ml-1"></strong>
+                                </div>
+                                <div class="col-md-5 col-12 text-md-right">
+                                    <span class="text-muted"><i class="fas fa-calendar-alt mr-1"></i> Data:</span>
+                                    <strong id="sep_data" class="text-dark ml-1"></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Ações Rápidas -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mb-2 sep-actions-bar">
+                        <div id="sep_resumo_itens" class="mb-2 mb-md-0 text-muted"></div>
+                        <div class="btn-group sep-btn-group-header">
+                            <button type="button" class="btn btn-sm btn-outline-success" id="btnSepTudoGeral" title="Marcar todos os produtos como totalmente separados">
+                                <i class="fas fa-check-double mr-1"></i>Separar Todos
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRestaurarOriginal" title="Restaurar quantidades para o estado original">
+                                <i class="fas fa-undo mr-1"></i>Restaurar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visualização em Tabela para Desktop e Tablets -->
+                    <div class="table-responsive d-none d-md-block" id="sep_desktop_table_wrapper">
+                        <table class="table table-bordered table-hover table-striped mb-0" id="sep_produtos_table">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th style="width: 10%;" class="text-center">Código</th>
+                                    <th style="width: 35%;">Descrição</th>
+                                    <th style="width: 10%;" class="text-center">Quantidade</th>
+                                    <th style="width: 15%;" class="text-center">Qtd. Separada</th>
+                                    <th style="width: 10%;" class="text-center">Qtd. Faturada</th>
+                                    <th style="width: 20%;" class="text-center">Separação / Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sep_produtos_tbody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Visualização em Cards para Dispositivos Móveis -->
+                    <div class="d-block d-md-none" id="sep_produtos_cards">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-end">
+                <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-success" id="btnSalvarSeparacao">
+                    <i class="fas fa-check mr-1"></i>Confirmar Separação
+                </button>
             </div>
         </div>
     </div>
