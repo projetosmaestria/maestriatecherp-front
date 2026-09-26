@@ -14,6 +14,11 @@ let chartSparklineInstance = null;
 let chartEvolucaoMensalInstance = null;
 let chartFatDepartamentoInstance = null;
 let chartFatVendedorInstance = null;
+let currentFatVendedorData = null;
+let visaoFatDeptoFilial = 'depto'; // 'depto' ou 'filial'
+let dadosFatDepto = { labels: [], values: [] };
+let dadosFatFilial = { labels: [], values: [] };
+let empresasListaGlobal = [];
 
 // Exibe a tela de carregamento com animacao de transicao
 function showLoading() {
@@ -379,18 +384,76 @@ function renderChartFatDepartamento(labels, dataValues) {
     });
 }
 
+// Renderiza o gráfico do card conforme a visão selecionada (Departamento ou Filial)
+function renderChartFatDeptoFilial() {
+    const iconEl = document.getElementById('iconFatDeptoFilial');
+    const textEl = document.getElementById('textFatDeptoFilial');
+
+    if (visaoFatDeptoFilial === 'filial') {
+        if (iconEl) iconEl.className = 'fas fa-store text-primary mr-1';
+        if (textEl) textEl.textContent = 'Faturamento por Filial';
+        renderChartFatDepartamento(dadosFatFilial.labels, dadosFatFilial.values);
+    } else {
+        if (iconEl) iconEl.className = 'fas fa-building text-primary mr-1';
+        if (textEl) textEl.textContent = 'Faturamento por Departamento';
+        renderChartFatDepartamento(dadosFatDepto.labels, dadosFatDepto.values);
+    }
+}
+
+/**
+ * Formata o nome do vendedor para exibição limpa e legível nas legendas/eixos dos gráficos.
+ * Mantém no máximo maxLength caracteres, priorizando primeiro nome + último sobrenome.
+ */
+function formatVendedorLabel(name, maxLength = 15) {
+    if (!name || typeof name !== 'string') return '';
+    const cleanName = name.trim();
+    if (cleanName.length <= maxLength) return cleanName;
+
+    // Filtra preposições comuns em nomes
+    const parts = cleanName.split(/\s+/).filter(p => !['de', 'da', 'do', 'dos', 'das', 'e'].includes(p.toLowerCase()));
+    if (parts.length >= 2) {
+        const shortName = `${parts[0]} ${parts[parts.length - 1]}`;
+        if (shortName.length <= maxLength) {
+            return shortName;
+        }
+        const initialName = `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+        if (initialName.length <= maxLength) {
+            return initialName;
+        }
+    }
+
+    return cleanName.substring(0, maxLength - 2) + '...';
+}
+
 // Renderiza o gráfico de barras verticais para faturamento por vendedor
 function renderChartFatVendedor(labels, dataValues, isVendorSelected = false) {
     const ctx = document.getElementById('chartFatVendedor');
     if (!ctx) return;
 
+    // Guarda os dados atuais para permitir alternar a legenda instantaneamente via checkbox
+    currentFatVendedorData = { labels, dataValues, isVendorSelected };
+
+    const isLegendActive = $('#chkLegendaVendedores').is(':checked');
+    const showTicks = isLegendActive || isVendorSelected;
+
     const wrapper = document.getElementById('wrapperFatVendedor');
     if (wrapper) {
-        // Define a largura mínima do container para rolagem horizontal caso existam múltiplos vendedores
-        if (!isVendorSelected && labels.length > 5) {
-            wrapper.style.width = (labels.length * 40) + 'px';
+        const parentWidth = wrapper.parentElement ? wrapper.parentElement.clientWidth : 0;
+        if (showTicks) {
+            // Com a legenda ativa, garante largura suficiente por barra para que os nomes não sobreponham
+            const minRequiredWidth = labels.length * 65;
+            if (!isVendorSelected && minRequiredWidth > parentWidth && labels.length > 3) {
+                wrapper.style.width = minRequiredWidth + 'px';
+            } else {
+                wrapper.style.width = '100%';
+            }
         } else {
-            wrapper.style.width = '100%';
+            // Define a largura mínima do container para rolagem horizontal caso existam múltiplos vendedores
+            if (!isVendorSelected && labels.length > 5) {
+                wrapper.style.width = (labels.length * 40) + 'px';
+            } else {
+                wrapper.style.width = '100%';
+            }
         }
     }
 
@@ -407,7 +470,8 @@ function renderChartFatVendedor(labels, dataValues, isVendorSelected = false) {
                 data: dataValues,
                 backgroundColor: '#2ecc71',
                 borderRadius: 6,
-                borderWidth: 0
+                borderWidth: 0,
+                maxBarThickness: 35
             }]
         },
         options: {
@@ -419,7 +483,8 @@ function renderChartFatVendedor(labels, dataValues, isVendorSelected = false) {
                     callbacks: {
                         title: function(context) {
                             if (!context || !context.length) return '';
-                            return context[0].label || '';
+                            const idx = context[0].dataIndex;
+                            return (labels && labels[idx]) ? labels[idx] : (context[0].label || '');
                         },
                         label: function(context) {
                             const val = context.parsed.y || 0;
@@ -432,10 +497,18 @@ function renderChartFatVendedor(labels, dataValues, isVendorSelected = false) {
                 x: {
                     grid: { display: false },
                     ticks: {
-                        display: isVendorSelected,
+                        display: showTicks,
+                        autoSkip: false,
+                        color: '#495057',
                         font: { size: 10, weight: '600' },
                         maxRotation: 45,
-                        minRotation: 0
+                        minRotation: 30,
+                        callback: function(val, index) {
+                            const rawLabel = (labels && labels[index] != null) 
+                                ? labels[index] 
+                                : (typeof this.getLabelForValue === 'function' ? this.getLabelForValue(val) : String(val));
+                            return formatVendedorLabel(rawLabel, 15);
+                        }
                     }
                 },
                 y: {
@@ -453,9 +526,10 @@ function renderChartFatVendedor(labels, dataValues, isVendorSelected = false) {
 
 // Carrega as filiais no filtro
 function GetEmpresa() {
-    api_get("/empresa/", { situacao: "A" }).then((response) => {
+    return api_get("/empresa/", { situacao: "A" }).then((response) => {
         const filialSelect = document.getElementById("filial");
         if (filialSelect && response && Array.isArray(response.data)) {
+            empresasListaGlobal = response.data;
             filialSelect._defaultHTML = '<option value="">Todas as filiais</option>';
             filialSelect.innerHTML = filialSelect._defaultHTML;
 
@@ -466,7 +540,11 @@ function GetEmpresa() {
             });
             $(filialSelect).trigger('change.select2');
         }
-    }).catch(err => console.error("Erro ao buscar empresas:", err));
+        return response;
+    }).catch(err => {
+        console.error("Erro ao buscar empresas:", err);
+        return { data: [] };
+    });
 }
 
 // Obtém o departamento do usuário logado caso não tenha vindo na sessão
@@ -730,6 +808,14 @@ function carregarDashboard() {
             paramsMonthDailyFat.vendedor = vendVal;
         }
 
+        const paramsMonthFilialFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_filial: 'S', cli_for: 'C' };
+        if (filial) paramsMonthFilialFat.filial = filial;
+        if (vendedoresIds !== null) {
+            const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+            paramsMonthFilialFat.vend1 = vendVal;
+            paramsMonthFilialFat.vendedor = vendVal;
+        }
+
         const paramsSaldoAtual = { };
         if (filial) paramsSaldoAtual.filial = filial;
         if (vendedoresIds !== null) paramsSaldoAtual.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -785,12 +871,13 @@ function carregarDashboard() {
             api_get('/faturamentos/', paramsMonthVendFat).catch(() => ({ data: [] })),
             api_get('/faturamentos/', paramsMonthClientFat).catch(() => ({ data: [] })),
             api_get('/faturamentos/', paramsMonthDailyFat).catch(() => ({ data: [] })),
+            api_get('/faturamentos/', paramsMonthFilialFat).catch(() => ({ data: [] })),
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoAtual).catch(() => ({ saldo: 0 })),
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevMes).catch(() => ({ saldo: 0 })),
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevAno).catch(() => ({ saldo: 0 })),
             api_get('/cliente/', paramsCarteira).catch(() => ({ total: 0 })),
             api_get('/pedido/dashboard', paramsPedidos).catch(() => ({ total_pedidos: 0, total_geral: 0, valor_total: 0, produtos_vendidos: 0, positivacao: 0 }))
-        ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat, resMonthDailyFat, resSaldoAtual, resSaldoPrevMes, resSaldoPrevAno, resCarteira, resPedidos]) => {
+        ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat, resMonthDailyFat, resMonthFilialFat, resSaldoAtual, resSaldoPrevMes, resSaldoPrevAno, resCarteira, resPedidos]) => {
             try {
                 const getDataArray = (res) => (res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []));
 
@@ -1169,7 +1256,80 @@ function carregarDashboard() {
                         valuesDept.push(fatByDept[deptIdStr] || 0);
                     });
                 }
-                renderChartFatDepartamento(labelsDept, valuesDept);
+                dadosFatDepto = { labels: labelsDept, values: valuesDept };
+
+                // Processamento de faturamento por Filial
+                const filialFatList = getDataArray(resMonthFilialFat);
+                const fatByFilial = {};
+                if (Array.isArray(filialFatList)) {
+                    filialFatList.forEach(item => {
+                        const fId = String(item.filial || '');
+                        const total = parseFloat(item.total_nf || 0) || 0;
+                        if (fId && total > 0) {
+                            fatByFilial[fId] = (fatByFilial[fId] || 0) + total;
+                        }
+                    });
+                }
+
+                const empresaMap = {};
+                if (Array.isArray(empresasListaGlobal)) {
+                    empresasListaGlobal.forEach(emp => {
+                        const fId = String(emp.codigo || emp.id || '');
+                        if (fId) {
+                            empresaMap[fId] = emp.nome_fantasia || emp.fantasia || emp.razao_social || `Filial ${fId}`;
+                        }
+                    });
+                }
+
+                let filialPairs = [];
+                if (filial && empresaMap[String(filial)]) {
+                    const fIdStr = String(filial);
+                    filialPairs.push({
+                        label: empresaMap[fIdStr],
+                        value: fatByFilial[fIdStr] || 0
+                    });
+                } else {
+                    if (Array.isArray(empresasListaGlobal) && empresasListaGlobal.length > 0) {
+                        empresasListaGlobal.forEach(emp => {
+                            const fId = String(emp.codigo || emp.id || '');
+                            const valor = fatByFilial[fId] || 0;
+                            if (valor > 0 || empresasListaGlobal.length <= 5) {
+                                filialPairs.push({
+                                    label: emp.nome_fantasia || emp.fantasia || emp.razao_social || `Filial ${fId}`,
+                                    value: valor
+                                });
+                            }
+                        });
+                    }
+                    Object.keys(fatByFilial).forEach(fId => {
+                        if (!empresaMap[fId]) {
+                            filialPairs.push({
+                                label: `Filial ${fId}`,
+                                value: fatByFilial[fId]
+                            });
+                        }
+                    });
+                }
+
+                if (filialPairs.length === 0 && Array.isArray(empresasListaGlobal)) {
+                    empresasListaGlobal.forEach(emp => {
+                        const fId = String(emp.codigo || emp.id || '');
+                        filialPairs.push({
+                            label: emp.nome_fantasia || emp.fantasia || emp.razao_social || `Filial ${fId}`,
+                            value: 0
+                        });
+                    });
+                }
+
+                filialPairs.sort((a, b) => b.value - a.value);
+
+                dadosFatFilial = {
+                    labels: filialPairs.map(p => p.label),
+                    values: filialPairs.map(p => p.value)
+                };
+
+                // Renderiza a visão atual (Departamento ou Filial)
+                renderChartFatDeptoFilial();
 
                 let labelsVend = [];
                 let valuesVend = [];
@@ -1719,7 +1879,7 @@ async function initDashboard() {
         window._meuDeptoTravado = user.departamentoId;
     }
 
-    GetEmpresa();
+    await GetEmpresa();
     await GetDepartamento(window._meuDeptoTravado);
     await GetVendedor(window._meuDeptoTravado || $("#departamento").val() || "");
 
@@ -1773,6 +1933,28 @@ async function initDashboard() {
         if (!isNaN(page) && page !== vendedoresCurrentPage) {
             vendedoresCurrentPage = page;
             renderPaginaVendedores();
+        }
+    });
+
+    // Alterna a exibição da legenda com os nomes dos vendedores sob cada barra
+    $(document).on("change", "#chkLegendaVendedores", function () {
+        if (currentFatVendedorData) {
+            renderChartFatVendedor(
+                currentFatVendedorData.labels,
+                currentFatVendedorData.dataValues,
+                currentFatVendedorData.isVendorSelected
+            );
+        }
+    });
+
+    // Alterna a visão do gráfico entre Departamento e Filial
+    $(document).on("click", ".btn-toggle-fat", function () {
+        const view = $(this).attr("data-view");
+        if (view && view !== visaoFatDeptoFilial) {
+            visaoFatDeptoFilial = view;
+            $(".btn-toggle-fat").removeClass("active");
+            $(this).addClass("active");
+            renderChartFatDeptoFilial();
         }
     });
 

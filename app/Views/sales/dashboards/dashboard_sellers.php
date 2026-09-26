@@ -146,6 +146,75 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
         border-radius: 4px;
         display: inline-block;
     }
+
+    .chart-scroll-wrapper::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .chart-scroll-wrapper::-webkit-scrollbar-track {
+        background: #f1f2f6;
+        border-radius: 4px;
+    }
+
+    .chart-scroll-wrapper::-webkit-scrollbar-thumb {
+        background: #c5cbd5;
+        border-radius: 4px;
+    }
+
+    .chart-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+        background: #9aa2b1;
+    }
+
+    .custom-control-legenda {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.1rem;
+        padding-left: 1.35rem;
+        position: relative;
+        vertical-align: middle;
+    }
+
+    .custom-control-legenda .custom-control-label {
+        font-size: 0.78rem;
+        line-height: 1.1rem;
+        margin-bottom: 0;
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        display: inline-block;
+    }
+
+    .custom-control-legenda .custom-control-label::before,
+    .custom-control-legenda .custom-control-label::after {
+        top: 1px;
+        left: -1.35rem;
+        width: 0.95rem;
+        height: 0.95rem;
+        border-radius: 4px;
+    }
+
+    #chkLegendaVendedores:checked ~ .custom-control-label::before {
+        background-color: #2ecc71;
+        border-color: #2ecc71;
+    }
+
+    .btn-toggle-fat {
+        color: #516480;
+        border-color: #516480;
+        background-color: transparent;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-toggle-fat:hover {
+        background-color: #f0f3f6;
+        color: #3d4c60;
+        border-color: #516480;
+    }
+    .btn-toggle-fat.active {
+        background-color: #516480 !important;
+        border-color: #516480 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+    }
 </style>
 
 <!-- Overlay de Carregamento -->
@@ -386,11 +455,20 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                     <div class="col-6 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3" style="border-radius: 12px; background: #ffffff;">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">
-                                    <i class="fas fa-building text-primary mr-1"></i> Faturamento por Departamento
+                                <span class="font-weight-bold text-dark" style="font-size: 0.85rem;" id="titleFatDeptoFilial">
+                                    <i class="fas fa-building text-primary mr-1" id="iconFatDeptoFilial"></i> 
+                                    <span id="textFatDeptoFilial">Faturamento por Departamento</span>
                                 </span>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Alternar visão" id="groupToggleFatDeptoFilial">
+                                    <button type="button" class="btn btn-outline-primary active btn-toggle-fat py-0 px-2 font-weight-bold" id="btnFatDepto" data-view="depto" style="font-size: 0.73rem; height: 24px; line-height: 22px;">
+                                        Depto
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary btn-toggle-fat py-0 px-2 font-weight-bold" id="btnFatFilial" data-view="filial" style="font-size: 0.73rem; height: 24px; line-height: 22px;">
+                                        Filial
+                                    </button>
+                                </div>
                             </div>
-                            <div style="position: relative; height: 230px; width: 100%; overflow-x: auto; overflow-y: hidden;">
+                            <div class="chart-scroll-wrapper" style="position: relative; height: 230px; width: 100%; overflow-x: auto; overflow-y: hidden;">
                                 <div id="wrapperFatDepartamento" style="height: 100%; min-width: 100%;">
                                     <canvas id="chartFatDepartamento"></canvas>
                                 </div>
@@ -403,8 +481,14 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                 <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">
                                     <i class="fas fa-user-tie text-success mr-1"></i> Faturamento por Vendedor
                                 </span>
+                                <div class="custom-control custom-checkbox custom-control-legenda">
+                                    <input type="checkbox" class="custom-control-input" id="chkLegendaVendedores">
+                                    <label class="custom-control-label text-muted font-weight-bold" for="chkLegendaVendedores">
+                                        Ativar Legenda
+                                    </label>
+                                </div>
                             </div>
-                            <div style="position: relative; height: 230px; width: 100%; overflow-x: auto; overflow-y: hidden;">
+                            <div class="chart-scroll-wrapper" style="position: relative; height: 230px; width: 100%; overflow-x: auto; overflow-y: hidden;">
                                 <div id="wrapperFatVendedor" style="height: 100%; min-width: 100%;">
                                     <canvas id="chartFatVendedor"></canvas>
                                 </div>

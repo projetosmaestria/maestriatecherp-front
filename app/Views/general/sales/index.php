@@ -262,6 +262,40 @@
             width: 100% !important;
         }
     }
+
+    /* Estilos para Modal de Novo Endereço e Seleção de Endereço */
+    #modalNovoEnderecoCliente {
+        z-index: 1060 !important;
+    }
+    .modal-backdrop.novo-endereco-backdrop {
+        z-index: 1055 !important;
+    }
+    .sep-address-highlight {
+        transition: all 0.25s ease;
+        border-left: 4px solid #007bff !important;
+        background: #fdfdfe !important;
+    }
+    .sep-address-highlight:hover {
+        background: #f8faff !important;
+    }
+    .section-separator {
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 5px;
+        margin-bottom: 12px;
+        color: #0056b3;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    #sep_select_endereco {
+        height: calc(2.25rem + 2px);
+        font-weight: 500;
+        cursor: pointer;
+    }
+    #sep_select_endereco option {
+        padding: 6px;
+    }
 </style>
 
 <div class="content-header">
@@ -684,6 +718,38 @@
                         </div>
                     </div>
 
+                    <!-- Seleção de Endereço de Separação / Entrega -->
+                    <div class="card card-outline card-primary mb-3 shadow-sm" id="sep_card_endereco">
+                        <div class="card-header py-2 px-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <div class="font-weight-bold text-dark" style="font-size: 0.95rem;">
+                                    <i class="fas fa-map-marked-alt text-primary mr-2" style="font-size: 1.1rem;"></i>
+                                    <span>Endereço para Separação / Entrega</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-primary shadow-sm font-weight-bold" id="btnNovoEnderecoSep">
+                                    <i class="fas fa-plus-circle mr-1"></i> Novo Endereço
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-2 p-md-3">
+                            <div class="row align-items-stretch">
+                                <div class="col-lg-5 col-md-6 col-12 mb-2 mb-md-0 d-flex flex-column justify-content-center">
+                                    <label for="sep_select_endereco" class="font-weight-bold mb-1 text-secondary small text-uppercase">
+                                        <i class="fas fa-list-ul mr-1"></i> Selecionar Endereço do Cliente:
+                                    </label>
+                                    <select class="form-control custom-select" id="sep_select_endereco" style="width: 100%;">
+                                        <option value="padrao">Carregando endereços...</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-7 col-md-6 col-12">
+                                    <div class="p-2 px-3 border rounded bg-white shadow-sm h-100 sep-address-highlight" id="sep_box_endereco_detalhes" style="font-size: 0.88rem; min-height: 70px;">
+                                        <div class="text-muted py-2"><i class="fas fa-spinner fa-spin mr-1 text-primary"></i> Carregando detalhes do endereço...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Barra de Ações Rápidas -->
                     <div class="d-flex justify-content-between align-items-center flex-wrap mb-2 sep-actions-bar">
                         <div id="sep_resumo_itens" class="mb-2 mb-md-0 text-muted"></div>
@@ -724,6 +790,200 @@
                 <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal">Fechar</button>
                 <button type="button" class="btn btn-success" id="btnSalvarSeparacao">
                     <i class="fas fa-check mr-1"></i>Confirmar Separação
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cadastro de Novo Endereço / Contato (cli_cont) -->
+<div class="modal fade" id="modalNovoEnderecoCliente" tabindex="-1" role="dialog" aria-labelledby="modalNovoEnderecoLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg border-primary">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold" id="modalNovoEnderecoLabel">
+                    <i class="fas fa-map-marker-alt mr-2"></i>Cadastrar Novo Endereço / Contato
+                </h5>
+                <button type="button" class="close text-white" id="btnFecharNovoEnderecoHeader" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3 p-md-4">
+                <form id="formNovoEnderecoCliente" novalidate>
+                    <input type="hidden" id="cli_cont_cliente_id" name="cliente_id" value="">
+                    <input type="hidden" id="cli_cont_sequencia" name="sequencia" value="0">
+                    <input type="hidden" id="cli_cont_sincronizado" name="sincronizado" value="0">
+
+                    <!-- Alerta de Cliente Vinculado -->
+                    <div class="alert alert-light border mb-3 py-2 px-3 d-flex align-items-center">
+                        <i class="fas fa-user-circle text-primary mr-2 fa-lg"></i>
+                        <div>
+                            <span class="text-muted small d-block">Cliente Vinculado:</span>
+                            <strong id="cli_cont_cliente_nome_info" class="text-dark"></strong>
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4 col-sm-6 col-12">
+                            <label for="cli_cont_cep" class="font-weight-bold">
+                                CEP <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="cli_cont_cep" name="cep" placeholder="00000-000" maxlength="9" required>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnBuscarCepManual" title="Buscar CEP">
+                                        <i class="fas fa-search" id="iconBuscarCep"></i>
+                                        <i class="fas fa-spinner fa-spin text-primary d-none" id="iconBuscarCepLoading"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted" id="cli_cont_cep_help">Digite o CEP para buscar o endereço automaticamente.</small>
+                        </div>
+
+                        <div class="form-group col-md-8 col-sm-6 col-12">
+                            <label for="cli_cont_endereco" class="font-weight-bold">
+                                Logradouro / Endereço <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="cli_cont_endereco" name="endereco" placeholder="Rua, Avenida, Estrada..." maxlength="100" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-3 col-sm-4 col-12">
+                            <label for="cli_cont_numero" class="font-weight-bold">
+                                Número <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="cli_cont_numero" name="numero" placeholder="Nº ou S/N" maxlength="10" required>
+                        </div>
+
+                        <div class="form-group col-md-5 col-sm-8 col-12">
+                            <label for="cli_cont_complemento">Complemento</label>
+                            <input type="text" class="form-control" id="cli_cont_complemento" name="complemento" placeholder="Apto, Sala, Bloco, Galpão..." maxlength="255">
+                        </div>
+
+                        <div class="form-group col-md-4 col-sm-6 col-12">
+                            <label for="cli_cont_bairro" class="font-weight-bold">
+                                Bairro <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="cli_cont_bairro" name="bairro" placeholder="Bairro" maxlength="100" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4 col-sm-6 col-12">
+                            <label for="cli_cont_cidade" class="font-weight-bold">
+                                Cidade <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="cli_cont_cidade" name="cidade" placeholder="Cidade" maxlength="50" required>
+                        </div>
+
+                        <div class="form-group col-md-2 col-sm-3 col-6">
+                            <label for="cli_cont_estado" class="font-weight-bold">
+                                UF <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control text-uppercase" id="cli_cont_estado" name="estado" placeholder="UF" maxlength="2" required>
+                        </div>
+
+                        <div class="form-group col-md-3 col-sm-4 col-6">
+                            <label for="cli_cont_codigo_cidade_ibge">Cód. IBGE</label>
+                            <input type="text" class="form-control" id="cli_cont_codigo_cidade_ibge" name="codigo_cidade_ibge" placeholder="IBGE">
+                        </div>
+
+                        <div class="form-group col-md-3 col-sm-5 col-12">
+                            <label for="cli_cont_pais">País</label>
+                            <input type="text" class="form-control" id="cli_cont_pais" name="pais" value="1058" maxlength="4">
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 col-12">
+                            <label for="cli_cont_identificador" class="font-weight-bold">
+                                Identificador / Apelido do Endereço
+                            </label>
+                            <input type="text" class="form-control" id="cli_cont_identificador" name="identificador" placeholder="Ex: Galpão 02, Obra Centro, Matriz, Entrega Secundária..." maxlength="100">
+                            <small class="form-text text-muted">Facilita a identificação rápida deste endereço no pedido.</small>
+                        </div>
+
+                        <div class="form-group col-md-6 col-12">
+                            <label for="cli_cont_nome" class="font-weight-bold">
+                                Nome do Contato / Responsável <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="cli_cont_nome" name="nome" placeholder="Nome da pessoa ou departamento" maxlength="50" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 col-sm-6 col-12">
+                            <label for="cli_cont_setor">Setor</label>
+                            <input type="text" class="form-control" id="cli_cont_setor" name="setor" placeholder="Ex: Logística, Compras..." maxlength="20">
+                        </div>
+
+                        <div class="form-group col-md-6 col-sm-6 col-12">
+                            <label for="cli_cont_ativo" class="font-weight-bold">Status do Registro</label>
+                            <select class="form-control custom-select" id="cli_cont_ativo" name="ativo">
+                                <option value="S" selected>Ativo</option>
+                                <option value="N">Inativo</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4 col-sm-6 col-12">
+                            <label for="cli_cont_telefone">Telefone</label>
+                            <input type="text" class="form-control" id="cli_cont_telefone" name="telefone" placeholder="(00) 0000-0000" maxlength="15">
+                        </div>
+
+                        <div class="form-group col-md-2 col-sm-3 col-6">
+                            <label for="cli_cont_ramal">Ramal</label>
+                            <input type="text" class="form-control" id="cli_cont_ramal" name="ramal" placeholder="Ramal" maxlength="5">
+                        </div>
+
+                        <div class="form-group col-md-3 col-sm-6 col-6">
+                            <label for="cli_cont_celular">Celular</label>
+                            <input type="text" class="form-control" id="cli_cont_celular" name="celular" placeholder="(00) 00000-0000" maxlength="15">
+                        </div>
+
+                        <div class="form-group col-md-3 col-sm-6 col-12">
+                            <label for="cli_cont_fax">Fax</label>
+                            <input type="text" class="form-control" id="cli_cont_fax" name="fax" placeholder="(00) 0000-0000" maxlength="15">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 col-12">
+                            <label for="cli_cont_email">E-mail Principal</label>
+                            <input type="email" class="form-control" id="cli_cont_email" name="email" placeholder="contato@empresa.com.br" maxlength="200">
+                        </div>
+
+                        <div class="form-group col-md-6 col-12">
+                            <label for="cli_cont_email_endereco">E-mail para Envio / NFe do Endereço</label>
+                            <input type="email" class="form-control" id="cli_cont_email_endereco" name="email_endereco" placeholder="xml.nfe@empresa.com.br" maxlength="100">
+                        </div>
+                    </div>
+
+                    <!-- Observações -->
+                    <div class="form-group mt-3">
+                        <label for="cli_cont_observacoes" class="font-weight-bold">
+                            <i class="fas fa-sticky-note mr-1 text-primary"></i> Observações do Endereço / Contato
+                        </label>
+                        <textarea class="form-control" id="cli_cont_observacoes" name="observacoes" rows="2" placeholder="Informações adicionais, horários de recebimento, pontos de referência..." maxlength="255"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer justify-content-between bg-light">
+                <button type="button" class="btn btn-secondary font-weight-bold" id="btnCancelarNovoEndereco">
+                    <i class="fas fa-times mr-1"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-success font-weight-bold" id="btnSalvarNovoEndereco">
+                    <i class="fas fa-save mr-1" id="iconSalvarEndereco"></i>
+                    <i class="fas fa-spinner fa-spin mr-1 d-none" id="iconSalvarEnderecoLoading"></i>
+                    Salvar Endereço
                 </button>
             </div>
         </div>

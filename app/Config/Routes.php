@@ -120,6 +120,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('group_mesh/create', 'Group_mesh::create');
         $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');
         $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
+
+        $routes->get('pending_separation', 'Pending_separation::index');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {

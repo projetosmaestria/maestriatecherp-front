@@ -273,6 +273,12 @@
 					<p>Vendas</p>
 				</a>
 			</li>
+			<li class="nav-item <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/pending_separation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-boxes"></i>
+					<p>Separação Pendentes</p>
+				</a>
+			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\General\Order_control") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-shopping-basket"></i>
