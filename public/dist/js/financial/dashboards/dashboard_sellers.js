@@ -1340,7 +1340,7 @@ function carregarDashboard() {
                 renderChartFatVendedor(labelsVend, valuesVend, !!vendedor);
 
                 // Renderiza a Tabela de Curva ABC por Cliente
-                renderTabelaCurvaABC(clientFatList);
+                renderTabelaCurvaABC(clientFatList, colabNomeMap);
 
                 // Renderiza a Tabela de Desempenho por Vendedor (abaixo da Curva ABC)
                 renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro);
@@ -1377,7 +1377,7 @@ function renderPaginaCurvaABC() {
     const pageItems = abcClientesProcessados.slice(start, end);
 
     if (total === 0) {
-        tbody.html('<tr><td colspan="6" class="text-center text-muted py-4">Nenhum registro encontrado para o período.</td></tr>');
+        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Nenhum registro encontrado para o período.</td></tr>');
         $("#info-paginacao-abc").text("Mostrando 0 a 0 de 0 registros");
         $("#paginacao-abc").html('');
         return;
@@ -1385,11 +1385,16 @@ function renderPaginaCurvaABC() {
 
     let htmlRows = '';
     pageItems.forEach((item) => {
+        const badgeVendHtml = (item.vendedor && item.vendedor !== '-') 
+            ? `<span class="badge-nome-vendedor">${item.vendedor}</span>` 
+            : `<span class="text-muted">-</span>`;
+
         htmlRows += `
             <tr>
                 <td class="text-center font-weight-bold text-muted">${item.rank}º</td>
                 <td><span class="badge badge-light border">${item.codigo}</span></td>
                 <td class="font-weight-bold text-dark">${item.nome}</td>
+                <td>${badgeVendHtml}</td>
                 <td class="text-right font-weight-bold text-dark">${item.fatFormatado}</td>
                 <td class="text-right text-muted">${item.pctFormatado}</td>
                 <td class="text-center">
@@ -1452,7 +1457,7 @@ function renderPaginaCurvaABC() {
 }
 
 // Prepara e calcula os dados da Curva ABC de Faturamento por Cliente
-function renderTabelaCurvaABC(clientesData) {
+function renderTabelaCurvaABC(clientesData, colabNomeMap = {}) {
     if (!clientesData || clientesData.length === 0) {
         abcClientesProcessados = [];
         abcCurrentPage = 1;
@@ -1497,6 +1502,11 @@ function renderTabelaCurvaABC(clientesData) {
 
         const codigo = item.codigo_cliente || item.CODIGO_CLI_FOR || item.codigo || '-';
         const nome = item.nome_cliente || item.NOME_CLIENTE || item.NOME || item.nome || `Cliente ${codigo}`;
+        
+        // Identifica o vendedor associado ao cliente
+        const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || item.vendedor_nf_id || '');
+        let nomeVendedor = item.nome_vendedor || (vendId && colabNomeMap[vendId]) || (vendId ? `Vendedor ${vendId}` : '-');
+
         const fatFormatado = totalNf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const pctFormatado = percentual.toFixed(2) + '%';
 
@@ -1504,6 +1514,7 @@ function renderTabelaCurvaABC(clientesData) {
             rank,
             codigo,
             nome,
+            vendedor: nomeVendedor,
             totalNf,
             fatFormatado,
             pctFormatado,
