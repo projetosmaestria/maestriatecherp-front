@@ -19,7 +19,11 @@ $(document).ready(function () {
 // 1. Carrega todas as separações pendentes (agrupadas por orçamento e sequência sem nota_id)
 function carregarSeparacoesPendentes() {
     const tbody = $("#tbodySeparacoesPendentes");
+    const containerCards = $("#containerCardsSeparacoesPendentes");
+    const loadingHtml = '<div class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações pendentes...</div>';
+
     tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações pendentes...</td></tr>');
+    containerCards.html(loadingHtml);
 
     api_get("/movimento_pro_orca/pendentes", {})
         .then((response) => {
@@ -28,16 +32,22 @@ function carregarSeparacoesPendentes() {
         })
         .catch((error) => {
             console.error("Erro ao carregar separações pendentes:", error);
+            const erroHtml = '<div class="text-center py-4 text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Erro ao carregar as separações pendentes.</div>';
             tbody.html('<tr><td colspan="7" class="text-center py-4 text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Erro ao carregar as separações pendentes.</td></tr>');
+            containerCards.html(erroHtml);
         });
 }
 
 function renderizarTabelaPendentes() {
     const tbody = $("#tbodySeparacoesPendentes");
+    const containerCards = $("#containerCardsSeparacoesPendentes");
     tbody.empty();
+    containerCards.empty();
 
     if (separacoesPendentes.length === 0) {
+        const vazioHtml = '<div class="text-center py-4 text-muted"><i class="fas fa-check-circle mr-1 text-success"></i> Nenhuma separação pendente de faturamento no momento.</div>';
         tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-check-circle mr-1 text-success"></i> Nenhuma separação pendente de faturamento no momento.</td></tr>');
+        containerCards.html(vazioHtml);
         return;
     }
 
@@ -49,6 +59,7 @@ function renderizarTabelaPendentes() {
         const vendedor = sep.vendedor_nome || "-";
         const totalItens = sep.total_itens || 0;
 
+        // Tabela Desktop
         const tr = `
             <tr class="cursor-pointer linha-separacao-pendente" data-index="${index}">
                 <td class="text-center font-weight-bold text-primary">#${orcamentoId}</td>
@@ -69,6 +80,52 @@ function renderizarTabelaPendentes() {
             </tr>
         `;
         tbody.append(tr);
+
+        // Cards para Mobile
+        const cardMobile = `
+            <div class="card-separacao-item linha-separacao-pendente cursor-pointer" data-index="${index}">
+                <div class="card-separacao-item-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <span class="badge badge-primary px-2 py-1 mr-2" style="font-size: 0.95rem;">
+                            <i class="fas fa-file-invoice mr-1"></i> #${orcamentoId}
+                        </span>
+                        <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 0.85rem;">
+                            Seq. ${sequencia}
+                        </span>
+                    </div>
+                    <span class="badge badge-secondary px-2 py-1">
+                        <i class="fas fa-boxes mr-1"></i> ${totalItens} item(ns)
+                    </span>
+                </div>
+                <div class="card-separacao-item-body">
+                    <div class="mb-2">
+                        <div class="text-muted small mb-1"><i class="fas fa-user text-primary mr-1"></i> <strong>Cliente:</strong></div>
+                        <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.95rem;" title="${cliente}">
+                            ${cliente}
+                        </div>
+                    </div>
+                    <div class="row pt-2 border-top mt-2 small text-muted">
+                        <div class="col-7 pr-1">
+                            <i class="fas fa-user-tag text-secondary mr-1"></i> Vendedor:<br>
+                            <strong class="text-dark text-truncate d-block">${vendedor}</strong>
+                        </div>
+                        <div class="col-5 pl-1 text-right">
+                            <i class="fas fa-calendar-alt text-secondary mr-1"></i> Data:<br>
+                            <span class="text-dark font-weight-bold">${dataReg}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-separacao-item-footer d-flex justify-content-between align-items-center">
+                    <span class="text-primary small font-weight-bold">
+                        <i class="fas fa-hand-pointer mr-1"></i> Toque para conferir
+                    </span>
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-abrir-detalhes" data-index="${index}">
+                        <i class="fas fa-search-plus mr-1"></i> Ver Itens
+                    </button>
+                </div>
+            </div>
+        `;
+        containerCards.append(cardMobile);
     });
 }
 
@@ -77,8 +134,9 @@ $(document).on("click", "#btnRecarregarLista", function () {
     carregarSeparacoesPendentes();
 });
 
-// Clique na linha para abrir o modal listando produtos com código e descrição
+// Clique na linha ou card para abrir o modal listando produtos com código e descrição
 $(document).on("click", ".linha-separacao-pendente, .btn-abrir-detalhes", function (e) {
+    e.stopPropagation();
     const index = $(this).data("index");
     const sep = separacoesPendentes[index];
     if (!sep) return;
@@ -93,7 +151,11 @@ function abrirModalProdutosSeparacao(sep) {
     $("#modalSequenciaNumero").text(`Sequência ${sep.sequencia}`);
 
     const tbody = $("#tbodyModalProdutos");
+    const containerCards = $("#containerCardsModalProdutos");
+    const loadingHtml = '<div class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Buscando produtos da separação...</div>';
+
     tbody.html('<tr><td colspan="4" class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Buscando produtos da separação...</td></tr>');
+    containerCards.html(loadingHtml);
 
     $("#modalProdutosSeparacao").modal("show");
 
@@ -101,18 +163,22 @@ function abrirModalProdutosSeparacao(sep) {
         .then((itens) => {
             itensSeparacaoAtiva = Array.isArray(itens) ? itens : [];
             tbody.empty();
+            containerCards.empty();
 
             if (itensSeparacaoAtiva.length === 0) {
                 tbody.html('<tr><td colspan="4" class="text-center py-3 text-muted">Nenhum produto encontrado nesta sequência.</td></tr>');
+                containerCards.html('<div class="text-center py-3 text-muted">Nenhum produto encontrado nesta sequência.</div>');
                 return;
             }
 
             itensSeparacaoAtiva.forEach((item) => {
                 const prodCodigo = item.produto_codigo || item.pro_orca_id || "-";
                 const prodDescricao = item.produto_descricao || "Produto sem descrição";
+                const unidade = item.unidade || "UN";
                 const qtdOrcada = parseFloat(item.quantidade_orcada || 0);
                 const qtdSep = parseFloat(item.qtde_separada || 0);
 
+                // Tabela para Desktop
                 const row = `
                     <tr>
                         <td class="text-center font-weight-bold text-dark">${prodCodigo}</td>
@@ -122,11 +188,36 @@ function abrirModalProdutosSeparacao(sep) {
                     </tr>
                 `;
                 tbody.append(row);
+
+                // Card para Mobile
+                const cardModal = `
+                    <div class="card-produto-item">
+                        <div class="card-produto-item-header d-flex justify-content-between align-items-center">
+                            <span class="badge badge-secondary">Cód: ${prodCodigo}</span>
+                            <span class="badge badge-light border">${unidade}</span>
+                        </div>
+                        <div class="card-produto-item-body">
+                            <div class="font-weight-bold text-dark mb-2">${prodDescricao}</div>
+                            <div class="row text-center pt-2 border-top">
+                                <div class="col-6 border-right">
+                                    <small class="text-muted d-block">Qtd. Orçada</small>
+                                    <strong class="text-dark">${qtdOrcada}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Qtd. Separada</small>
+                                    <strong class="text-primary font-weight-bold" style="font-size: 1.05rem;">${qtdSep}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                containerCards.append(cardModal);
             });
         })
         .catch((error) => {
             console.error("Erro ao obter itens do modal:", error);
             tbody.html('<tr><td colspan="4" class="text-center py-3 text-danger">Erro ao carregar produtos.</td></tr>');
+            containerCards.html('<div class="text-center py-3 text-danger">Erro ao carregar produtos.</div>');
         });
 }
 
@@ -171,7 +262,9 @@ $(document).on("click", "#btnVoltarLista", function () {
 // Renderiza produtos na tela com o campo de quantidade efetiva (menor ou igual que qtde_separada)
 function renderizarTabelaConferencia(itens) {
     const tbody = $("#tbodyItensConferencia");
+    const containerCards = $("#containerCardsItensConferencia");
     tbody.empty();
+    containerCards.empty();
 
     itens.forEach((item, index) => {
         const prodCodigo = item.produto_codigo || item.pro_orca_id || "-";
@@ -183,6 +276,7 @@ function renderizarTabelaConferencia(itens) {
         const qtdEfetivaSalva = parseFloat(item.qtde_separada_efetiva || 0);
         const valorInicial = (qtdEfetivaSalva > 0) ? qtdEfetivaSalva : qtdSep;
 
+        // Versão Desktop (Linha da Tabela)
         const row = `
             <tr data-movimento-id="${item.movimento_id}" data-max="${qtdSep}">
                 <td class="text-center font-weight-bold text-dark align-middle">${prodCodigo}</td>
@@ -212,11 +306,54 @@ function renderizarTabelaConferencia(itens) {
             </tr>
         `;
         tbody.append(row);
+
+        // Versão Mobile (Card de Produto)
+        const cardConferencia = `
+            <div class="card-produto-item" data-movimento-id="${item.movimento_id}">
+                <div class="card-produto-item-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge badge-secondary mr-1">Cód: ${prodCodigo}</span>
+                        <span class="badge badge-light border">${unidade}</span>
+                    </div>
+                    <span class="badge badge-primary px-2 py-1 font-weight-bold">
+                        Qtd. Separada: ${qtdSep}
+                    </span>
+                </div>
+                <div class="card-produto-item-body">
+                    <div class="font-weight-bold text-dark mb-3">${prodDescricao}</div>
+                    
+                    <div class="bg-light p-3 rounded border">
+                        <label class="small font-weight-bold text-secondary mb-1">
+                            <i class="fas fa-edit mr-1"></i> Quantidade Efetiva <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" 
+                                   step="0.0001" 
+                                   min="0" 
+                                   max="${qtdSep}" 
+                                   class="form-control text-center font-weight-bold input-qtde-efetiva" 
+                                   value="${valorInicial}" 
+                                   data-max="${qtdSep}" 
+                                   data-movimento-id="${item.movimento_id}"
+                                   style="font-size: 1.1rem; height: 42px;">
+                            <div class="input-group-append">
+                                <span class="input-group-text small bg-white font-weight-bold">Máx: ${qtdSep}</span>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                            <i class="fas fa-info-circle mr-1"></i> Máximo permitido: ${qtdSep} ${unidade}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        `;
+        containerCards.append(cardConferencia);
     });
 }
 
-// Validação em tempo real do campo de quantidade separada efetiva
+// Validação em tempo real do campo de quantidade separada efetiva com sincronização mobile/desktop
 $(document).on("input change", ".input-qtde-efetiva", function () {
+    const movId = $(this).data("movimento-id");
     const max = parseFloat($(this).data("max")) || 0;
     let digitado = parseFloat($(this).val());
 
@@ -227,6 +364,7 @@ $(document).on("input change", ".input-qtde-efetiva", function () {
 
     if (digitado > max) {
         $(this).val(max);
+        digitado = max;
         Swal.fire({
             title: "Quantidade Inválida",
             text: `A quantidade separada efetiva não pode ser maior que ${max}.`,
@@ -235,28 +373,33 @@ $(document).on("input change", ".input-qtde-efetiva", function () {
             showConfirmButton: false
         });
     }
+
+    // Sincroniza qualquer outro input com o mesmo movimento_id (mobile e desktop)
+    $(`.input-qtde-efetiva[data-movimento-id="${movId}"]`).not(this).val(digitado);
 });
 
 // Salvar quantidades efetivas no banco de dados (movimento_pro_orca)
 $(document).on("click", "#btnSalvarQtdeEfetiva", function () {
     if (!separacaoAtiva) return;
 
-    let itensPayload = [];
     let erroValidacao = false;
+    const mapItens = new Map();
 
     $(".input-qtde-efetiva").each(function () {
         const movId = $(this).data("movimento-id");
-        const max = parseFloat($(this).data("max")) || 0;
-        const val = parseFloat($(this).val()) || 0;
+        if (!mapItens.has(movId)) {
+            const max = parseFloat($(this).data("max")) || 0;
+            const val = parseFloat($(this).val()) || 0;
 
-        if (val > max) {
-            erroValidacao = true;
+            if (val > max) {
+                erroValidacao = true;
+            }
+
+            mapItens.set(movId, {
+                movimento_id: movId,
+                qtde_separada_efetiva: val
+            });
         }
-
-        itensPayload.push({
-            movimento_id: movId,
-            qtde_separada_efetiva: val
-        });
     });
 
     if (erroValidacao) {
@@ -264,6 +407,16 @@ $(document).on("click", "#btnSalvarQtdeEfetiva", function () {
             title: "Atenção",
             text: "Há produtos com quantidade informada maior do que a quantidade separada original!",
             icon: "error"
+        });
+        return;
+    }
+
+    const itensPayload = Array.from(mapItens.values());
+    if (itensPayload.length === 0) {
+        Swal.fire({
+            title: "Atenção",
+            text: "Nenhum produto encontrado para salvar.",
+            icon: "info"
         });
         return;
     }

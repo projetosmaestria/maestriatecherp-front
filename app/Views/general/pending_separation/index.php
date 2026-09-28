@@ -84,6 +84,96 @@
         right: 5px;
         z-index: 10;
     }
+    /* Responsividade para Mobile */
+    @media (max-width: 768px) {
+        .tabela-separacoes-wrapper {
+            display: none !important;
+        }
+        .cards-separacoes-mobile {
+            display: block !important;
+        }
+        .tabela-itens-conferencia-wrapper {
+            display: none !important;
+        }
+        .cards-itens-conferencia-mobile {
+            display: block !important;
+        }
+        .tabela-modal-produtos-wrapper {
+            display: none !important;
+        }
+        .cards-modal-produtos-mobile {
+            display: block !important;
+        }
+    }
+    @media (min-width: 769px) {
+        .tabela-separacoes-wrapper {
+            display: block !important;
+        }
+        .cards-separacoes-mobile {
+            display: none !important;
+        }
+        .tabela-itens-conferencia-wrapper {
+            display: block !important;
+        }
+        .cards-itens-conferencia-mobile {
+            display: none !important;
+        }
+        .tabela-modal-produtos-wrapper {
+            display: block !important;
+        }
+        .cards-modal-produtos-mobile {
+            display: none !important;
+        }
+    }
+
+    .card-separacao-item {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        background: #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        margin-bottom: 12px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card-separacao-item:hover,
+    .card-separacao-item:active {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .card-separacao-item-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #edf2f7;
+        border-left: 4px solid #007bff;
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+        padding: 10px 14px;
+    }
+    .card-separacao-item-body {
+        padding: 12px 14px;
+    }
+    .card-separacao-item-footer {
+        background-color: #ffffff;
+        border-top: 1px solid #edf2f7;
+        padding: 10px 14px;
+        border-bottom-left-radius: 7px;
+        border-bottom-right-radius: 7px;
+    }
+
+    .card-produto-item {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        background: #ffffff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 12px;
+    }
+    .card-produto-item-header {
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        padding: 8px 12px;
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+    }
+    .card-produto-item-body {
+        padding: 12px;
+    }
     .card-header::after,
     .card-footer::after {
         display: none !important;
@@ -129,7 +219,8 @@
                     Clique sobre qualquer separação para conferir os produtos e iniciar o processo de conferência e fotos.
                 </div>
 
-                <div class="table-responsive">
+                <!-- Tabela para Desktop -->
+                <div class="table-responsive tabela-separacoes-wrapper">
                     <table class="table table-bordered table-striped table-hover mb-0" id="tabelaSeparacoesPendentes" style="width: 100%;">
                         <thead class="thead-light">
                             <tr>
@@ -150,6 +241,13 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Container de Cards para Mobile -->
+                <div class="cards-separacoes-mobile" id="containerCardsSeparacoesPendentes">
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações pendentes...
+                    </div>
                 </div>
             </div>
         </div>
@@ -197,7 +295,8 @@
                         </h4>
                     </div>
                     <div class="card-body p-0">
-                        <div class="table-responsive">
+                        <!-- Tabela para Desktop -->
+                        <div class="table-responsive tabela-itens-conferencia-wrapper">
                             <table class="table table-bordered table-striped mb-0" id="tabelaItensConferencia">
                                 <thead class="thead-light">
                                     <tr>
@@ -211,6 +310,10 @@
                                 <tbody id="tbodyItensConferencia">
                                 </tbody>
                             </table>
+                        </div>
+
+                        <!-- Cards de Produtos para Mobile -->
+                        <div class="cards-itens-conferencia-mobile p-3" id="containerCardsItensConferencia">
                         </div>
                     </div>
                     <div class="card-footer d-flex justify-content-between align-items-center">
@@ -290,7 +393,8 @@
                     </div>
                 </div>
 
-                <div class="table-responsive">
+                <!-- Tabela para Desktop -->
+                <div class="table-responsive tabela-modal-produtos-wrapper">
                     <table class="table table-bordered table-hover mb-0" id="tabelaModalProdutos">
                         <thead class="thead-light">
                             <tr>
@@ -304,6 +408,10 @@
                             <!-- Injetado dinamicamente -->
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Cards de Produtos no Modal para Mobile -->
+                <div class="cards-modal-produtos-mobile" id="containerCardsModalProdutos">
                 </div>
             </div>
             <div class="modal-footer justify-content-between">
