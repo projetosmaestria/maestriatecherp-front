@@ -50,8 +50,32 @@ const descricoesCampos = {
     }
 };
 
+// Funcao universal para resolver a URL de empresas considerando dominios com ou sem subpasta
+function getCompaniesRedirectUrl() {
+    const path = window.location.pathname;
+    const marker = '/param/companies';
+    const idx = path.indexOf(marker);
+
+    if (idx !== -1) {
+        // Extrai o prefixo da URL atual (ex: "/rjtubos" se em subpasta, ou "" se na raiz)
+        const prefix = path.substring(0, idx);
+        return window.location.origin + prefix + '/param/companies';
+    }
+    if (typeof BASE_URL !== 'undefined' && BASE_URL) {
+        return BASE_URL.replace(/\/+$/, '') + '/param/companies';
+    }
+    if (typeof base_url !== 'undefined' && base_url) {
+        return base_url.replace(/\/+$/, '') + '/param/companies';
+    }
+    return '/param/companies';
+}
+
 $(function () {
     let camposOriginais = [];
+
+    // Garante que o botao Voltar aponte para a URL correta com ou sem subpasta
+    const redirectUrl = getCompaniesRedirectUrl();
+    $('#btnVoltarCampos').attr('href', redirectUrl);
 
     // Busca as parametrizações de campos da empresa selecionada
     api_get('/empresa/'+$('#id_empresa').val(), {ativo:'S'}).then(result=>{
@@ -138,7 +162,7 @@ $(function () {
                     html: htmlTexto,
                     icon: 'success'
                 }).then(() => {
-                    window.location.href = '/param/companies';
+                    window.location.href = getCompaniesRedirectUrl();
                 });
             } catch (err) {
                 console.error(err);

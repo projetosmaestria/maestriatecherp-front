@@ -34,7 +34,7 @@
                 </div>
                 <div class="card-footer">
                     <button type="button" id="btnSalvarCampos" class="btn btn-primary mr-2">Salvar</button>
-                    <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+                    <a href="<?= base_url('param/companies') ?>" id="btnVoltarCampos" class="btn btn-default">Voltar</a>
                 </div>
           </div>
           <!-- /.card -->

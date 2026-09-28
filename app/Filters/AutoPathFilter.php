@@ -20,6 +20,14 @@ class AutoPathFilter implements FilterInterface
             return;
         }
 
+        // Lista de pastas estaticas e rotas conhecidas do projeto
+        $folders = [
+            'css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 
+            'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general', 
+            'admin', 'api', 'financial', 'purchase', 'purchases', 'products', 'costs_center', 
+            'users', 'param', 'sales', 'ppcp', 'project', 'configs', 'clientes', 'dashboard', 'upload'
+        ];
+
         // Detecta a subpasta dinamicamente a partir da execução do servidor
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
         $detectedSubfolder = str_replace('\\', '/', dirname($scriptName));
@@ -34,6 +42,31 @@ class AutoPathFilter implements FilterInterface
         }
         
         $subfolder = $detectedSubfolder; // Ex: /rjtubos ou vazio
+
+        // Se nao detectou por SCRIPT_NAME, verifica se ha subpasta configurada no App->baseURL
+        if ($subfolder === '') {
+            $appConfig = config('App');
+            if (!empty($appConfig->baseURL)) {
+                $configuredPath = trim(parse_url($appConfig->baseURL, PHP_URL_PATH) ?? '', '/');
+                if (!empty($configuredPath)) {
+                    $subfolder = '/' . $configuredPath;
+                }
+            }
+        }
+
+        // Se ainda estiver vazio, detecta dinamicamente via REQUEST_URI (util para proxy reverso multi-tenant)
+        if ($subfolder === '' && !empty($_SERVER['REQUEST_URI'])) {
+            $uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
+            $uriSegments = array_values(array_filter(explode('/', trim($uriPath, '/'))));
+            if (!empty($uriSegments)) {
+                $firstSegment = strtolower($uriSegments[0]);
+                $knownRoots = array_merge($folders, ['index.php', 'home', 'login', 'logout', 'favicon.ico', 'robots.txt']);
+                // Se o primeiro segmento nao for uma rota ou arquivo conhecido, trata-se da subpasta do tenant
+                if (!in_array($firstSegment, $knownRoots) && strpos($firstSegment, '.') === false) {
+                    $subfolder = '/' . $uriSegments[0];
+                }
+            }
+        }
         
         // Define o protocolo: usa o esquema real da requisição (respeita HTTPS local via TLS ou proxy),
         // e só cai para HTTP quando for localhost/127.0.0.1 servido sem TLS.
@@ -54,9 +87,6 @@ class AutoPathFilter implements FilterInterface
 
         // Define a base com barra para a substituição de URLs no HTML
         $subfolderComBarra = $subfolder !== '' ? $subfolder . '/' : '/';
-        
-        // Lista de pastas e rotas conhecidas do projeto
-        $folders = ['css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 'fullcalendar', 'modulos', 'auth', 'assets', 'uploads', 'general', 'admin', 'api', 'financial', 'purchase', 'products', 'costs_center', 'users'];
         
         // Substitui URLs absolutas ou relativas pelas URLs corretas com a subpasta
         // Isso remove o HTTP/HTTPS gerado pelo CodeIgniter e transforma num caminho relativo do tipo "/rjtubos/plugins/..."
