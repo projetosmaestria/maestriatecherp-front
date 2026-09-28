@@ -42,6 +42,11 @@ const descricoesCampos = {
         nome: 'Tipo de pedido',
         marcado: 'Exibe o campo para seleção do tipo de pedido.',
         desmarcado: 'Oculta o campo para seleção do tipo de pedido.'
+    },
+    'solicitar_separacao': {
+        nome: 'Solicitar Liberação de Separação',
+        marcado: 'Exige que a separação de produtos seja solicitada e depois liberada.',
+        desmarcado: 'Permite a separação direta dos produtos sem necessidade de liberação prévia.'
     }
 };
 

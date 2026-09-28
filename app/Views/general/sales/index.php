@@ -702,6 +702,12 @@
 
                 <!-- Conteúdo -->
                 <div id="sep_conteudo" style="display: none;">
+                    <!-- Aviso de Liberação Pendente (quando exigir liberação) -->
+                    <div id="sep_aviso_liberacao" class="alert alert-warning d-none">
+                        <h5><i class="icon fas fa-exclamation-triangle"></i> Atenção!</h5>
+                        Existem <strong id="sep_aviso_liberacao_qtd">0</strong> separação(ões) aguardando liberação neste pedido.
+                    </div>
+
                     <!-- Cabeçalho de informações do pedido -->
                     <div class="card card-outline card-info mb-3">
                         <div class="card-body p-2 p-md-3">
@@ -789,6 +795,59 @@
             <div class="modal-footer justify-content-end">
                 <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal">Fechar</button>
                 <button type="button" class="btn btn-success" id="btnSalvarSeparacao">
+                    <i class="fas fa-check mr-1"></i>Confirmar Separação
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Separar Produto (Solicitação de Separação - Idêntico à Expedição) -->
+<div class="modal fade" id="modalQuantidadeSepararSales" tabindex="-1" role="dialog" aria-labelledby="modalQuantidadeSepararSalesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg border-warning">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title font-weight-bold" id="modalQuantidadeSepararSalesLabel">
+                    <i class="fas fa-boxes mr-2"></i>Separar Produto
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formQuantidadeSepararSales">
+                    <input type="hidden" id="modalSepIdx">
+                    <input type="hidden" id="modalSepProOrcaId">
+                    <input type="hidden" id="modalSepProdutoId">
+                    <input type="hidden" id="modalSepSequenciaProOrca">
+                    <input type="hidden" id="modalSepMaxQuantidade">
+
+                    <div class="form-group">
+                        <label for="modalSepDescricao">Produto:</label>
+                        <input type="text" class="form-control" id="modalSepDescricao" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalSepQtdDisponivel">Quantidade Disponível:</label>
+                        <input type="text" class="form-control text-right font-weight-bold" id="modalSepQtdDisponivel" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalSepQtdJaSeparada">Quantidade Já Separada (Liberada):</label>
+                        <input type="text" class="form-control text-right" id="modalSepQtdJaSeparada" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalSepQtdEmEspera">Quantidade Já em Espera:</label>
+                        <input type="text" class="form-control text-right text-info font-weight-bold" id="modalSepQtdEmEspera" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalSepQtdSolicitar">Quantidade a Separar <span class="text-danger">*</span></label>
+                        <input type="number" step="any" min="0.0001" class="form-control text-right font-weight-bold" id="modalSepQtdSolicitar" required>
+                        <small class="form-text text-muted" id="modalSepInfo">A quantidade a separar não pode ser maior que o saldo disponível.</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary font-weight-bold" id="btnConfirmarSolicitacaoSeparacao">
                     <i class="fas fa-check mr-1"></i>Confirmar Separação
                 </button>
             </div>

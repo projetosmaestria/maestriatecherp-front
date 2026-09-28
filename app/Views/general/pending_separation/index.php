@@ -84,6 +84,10 @@
         right: 5px;
         z-index: 10;
     }
+    .card-header::after,
+    .card-footer::after {
+        display: none !important;
+    }
 </style>
 
 <div class="content-header">
@@ -109,10 +113,10 @@
         <!-- Card Principal da Lista -->
         <div class="card card-outline card-primary shadow-sm" id="cardListaPendentes">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title font-weight-bold text-secondary">
+                <h3 class="card-title font-weight-bold text-secondary mb-0">
                     <i class="fas fa-list-ul mr-1"></i> Lista de Separações Não Faturadas por Sequência
                 </h3>
-                <div class="card-tools">
+                <div class="card-tools ml-auto">
                     <button type="button" class="btn btn-sm btn-outline-primary" id="btnRecarregarLista">
                         <i class="fas fa-sync-alt mr-1"></i> Atualizar
                     </button>
@@ -153,14 +157,14 @@
         <!-- Tela de Detalhes / Conferência de Produtos e Fotos (Inicialmente Oculta) -->
         <div class="card card-outline card-success shadow-sm d-none" id="cardConferenciaSeparacao">
             <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                <div>
-                    <h3 class="card-title font-weight-bold text-dark">
+                <div class="d-flex align-items-center">
+                    <h3 class="card-title font-weight-bold text-dark mb-0">
                         <i class="fas fa-camera mr-2 text-success"></i>Conferência e Fotos da Separação
                     </h3>
                     <span class="badge badge-primary ml-2 badge-sep-seq" id="badgeDetalheOrcamento"></span>
                     <span class="badge badge-info ml-1 badge-sep-seq" id="badgeDetalheSequencia"></span>
                 </div>
-                <div class="card-tools">
+                <div class="card-tools ml-auto">
                     <button type="button" class="btn btn-secondary btn-sm" id="btnVoltarLista">
                         <i class="fas fa-arrow-left mr-1"></i> Voltar para a Lista
                     </button>
@@ -213,7 +217,7 @@
                         <small class="text-muted">
                             <i class="fas fa-info-circle mr-1"></i> Você pode informar uma quantidade menor ou igual à quantidade separada inicial, nunca maior.
                         </small>
-                        <button type="button" class="btn btn-primary" id="btnSalvarQtdeEfetiva">
+                        <button type="button" class="btn btn-primary ml-auto" id="btnSalvarQtdeEfetiva">
                             <i class="fas fa-save mr-1"></i> Salvar Quantidades Efetivas
                         </button>
                     </div>
@@ -221,11 +225,11 @@
 
                 <!-- Seção de Fotos da Separação (Idêntico à Expedição) -->
                 <div class="card card-warning shadow-none border">
-                    <div class="card-header text-white">
-                        <h3 class="card-title font-weight-bold">
+                    <div class="card-header text-white d-flex justify-content-between align-items-center">
+                        <h3 class="card-title font-weight-bold mb-0">
                             <i class="fas fa-camera mr-1"></i> Fotos da Separação
                         </h3>
-                        <button type="button" class="btn btn-light btn-sm float-right text-dark font-weight-bold" id="btnAdicionarFotos">
+                        <button type="button" class="btn btn-light btn-sm text-dark font-weight-bold ml-auto" id="btnAdicionarFotos">
                             <i class="fas fa-plus mr-1"></i> Adicionar Fotos
                         </button>
                     </div>
