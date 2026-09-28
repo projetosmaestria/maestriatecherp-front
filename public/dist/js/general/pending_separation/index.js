@@ -6,6 +6,10 @@ let separacoesPendentes = [];
 let separacaoAtiva = null;
 let itensSeparacaoAtiva = [];
 
+// Controle de Paginação (padrão 15 registros por página)
+let paginaAtual = 1;
+let itensPorPagina = 15;
+
 // Gerenciamento de fotos (idêntico à expedição)
 let fotosExistentes = [];
 let fotosAdicionar = [];
@@ -18,6 +22,7 @@ $(document).ready(function () {
 
 // 1. Carrega todas as separações pendentes (agrupadas por orçamento e sequência sem nota_id)
 function carregarSeparacoesPendentes() {
+    paginaAtual = 1;
     const tbody = $("#tbodySeparacoesPendentes");
     const containerCards = $("#containerCardsSeparacoesPendentes");
     const loadingHtml = '<div class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações pendentes...</div>';
@@ -41,17 +46,42 @@ function carregarSeparacoesPendentes() {
 function renderizarTabelaPendentes() {
     const tbody = $("#tbodySeparacoesPendentes");
     const containerCards = $("#containerCardsSeparacoesPendentes");
+    const infoPaginacao = $("#infoPaginacao");
+    const infoPaginacaoTopo = $("#infoPaginacaoTopo");
+    const containerPaginacao = $("#paginacaoSeparacoes");
+
     tbody.empty();
     containerCards.empty();
 
-    if (separacoesPendentes.length === 0) {
+    const totalRegistros = separacoesPendentes.length;
+
+    if (totalRegistros === 0) {
         const vazioHtml = '<div class="text-center py-4 text-muted"><i class="fas fa-check-circle mr-1 text-success"></i> Nenhuma separação pendente de faturamento no momento.</div>';
         tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-check-circle mr-1 text-success"></i> Nenhuma separação pendente de faturamento no momento.</td></tr>');
         containerCards.html(vazioHtml);
+        infoPaginacao.html('Nenhum registro encontrado');
+        infoPaginacaoTopo.html('0 registros');
+        containerPaginacao.empty();
         return;
     }
 
-    separacoesPendentes.forEach((sep, index) => {
+    const totalPaginas = Math.ceil(totalRegistros / itensPorPagina);
+    if (paginaAtual > totalPaginas) {
+        paginaAtual = totalPaginas;
+    }
+    if (paginaAtual < 1) {
+        paginaAtual = 1;
+    }
+
+    const inicio = (paginaAtual - 1) * itensPorPagina;
+    const fim = Math.min(inicio + itensPorPagina, totalRegistros);
+    const itensExibidos = separacoesPendentes.slice(inicio, fim);
+
+    infoPaginacao.html(`Mostrando <b>${inicio + 1}</b> a <b>${fim}</b> de <b>${totalRegistros}</b> separação(ões) pendente(s)`);
+    infoPaginacaoTopo.html(`Página <b>${paginaAtual}</b> de <b>${totalPaginas}</b> (${totalRegistros} registros)`);
+
+    itensExibidos.forEach((sep, idxRelativo) => {
+        const indexGlobal = inicio + idxRelativo;
         const orcamentoId = sep.orcamento_id;
         const sequencia = sep.sequencia;
         const dataReg = sep.data_registro ? moment(sep.data_registro).format("DD/MM/YYYY HH:mm") : "-";
@@ -61,7 +91,7 @@ function renderizarTabelaPendentes() {
 
         // Tabela Desktop
         const tr = `
-            <tr class="cursor-pointer linha-separacao-pendente" data-index="${index}">
+            <tr class="cursor-pointer linha-separacao-pendente" data-index="${indexGlobal}">
                 <td class="text-center font-weight-bold text-primary">#${orcamentoId}</td>
                 <td class="text-center">
                     <span class="badge badge-info px-2 py-1 font-weight-bold">Seq. ${sequencia}</span>
@@ -73,7 +103,7 @@ function renderizarTabelaPendentes() {
                     <span class="badge badge-secondary px-2 py-1">${totalItens} item(ns)</span>
                 </td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-outline-primary btn-sm btn-abrir-detalhes" data-index="${index}" title="Conferir e iniciar separação">
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-abrir-detalhes" data-index="${indexGlobal}" title="Conferir e iniciar separação">
                         <i class="fas fa-search-plus mr-1"></i> Ver Itens
                     </button>
                 </td>
@@ -83,7 +113,7 @@ function renderizarTabelaPendentes() {
 
         // Cards para Mobile
         const cardMobile = `
-            <div class="card-separacao-item linha-separacao-pendente cursor-pointer" data-index="${index}">
+            <div class="card-separacao-item linha-separacao-pendente cursor-pointer" data-index="${indexGlobal}">
                 <div class="card-separacao-item-header d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center">
                         <span class="badge badge-primary px-2 py-1 mr-2" style="font-size: 0.95rem;">
@@ -119,7 +149,7 @@ function renderizarTabelaPendentes() {
                     <span class="text-primary small font-weight-bold">
                         <i class="fas fa-hand-pointer mr-1"></i> Toque para conferir
                     </span>
-                    <button type="button" class="btn btn-outline-primary btn-sm btn-abrir-detalhes" data-index="${index}">
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-abrir-detalhes" data-index="${indexGlobal}">
                         <i class="fas fa-search-plus mr-1"></i> Ver Itens
                     </button>
                 </div>
@@ -127,7 +157,90 @@ function renderizarTabelaPendentes() {
         `;
         containerCards.append(cardMobile);
     });
+
+    renderizarBotoesPaginacao(totalPaginas);
 }
+
+// Renderiza a navegação de páginas
+function renderizarBotoesPaginacao(totalPaginas) {
+    const container = $("#paginacaoSeparacoes");
+    container.empty();
+
+    if (totalPaginas <= 1) {
+        return;
+    }
+
+    let html = '<div class="paginacao-wrapper">';
+
+    // Botão Anterior
+    const prevDisabled = paginaAtual === 1 ? 'disabled' : '';
+    html += `<button type="button" class="btn-page ${prevDisabled}" data-page="${paginaAtual - 1}" title="Página anterior"><i class="fas fa-chevron-left"></i></button>`;
+
+    // Determina quais páginas mostrar (até 5 números)
+    let startPage = Math.max(1, paginaAtual - 2);
+    let endPage = Math.min(totalPaginas, paginaAtual + 2);
+
+    if (endPage - startPage < 4) {
+        if (paginaAtual < 3) {
+            endPage = Math.min(5, totalPaginas);
+        } else if (paginaAtual > totalPaginas - 2) {
+            startPage = Math.max(1, totalPaginas - 4);
+        }
+    }
+
+    // Primeira página se startPage > 1
+    if (startPage > 1) {
+        html += `<button type="button" class="btn-page ${paginaAtual === 1 ? 'active' : ''}" data-page="1">1</button>`;
+        if (startPage > 2) {
+            html += `<span class="page-ellipsis">…</span>`;
+        }
+    }
+
+    // Páginas intermediárias
+    for (let p = startPage; p <= endPage; p++) {
+        const activeClass = p === paginaAtual ? 'active' : '';
+        html += `<button type="button" class="btn-page ${activeClass}" data-page="${p}">${p}</button>`;
+    }
+
+    // Última página se endPage < totalPaginas
+    if (endPage < totalPaginas) {
+        if (endPage < totalPaginas - 1) {
+            html += `<span class="page-ellipsis">…</span>`;
+        }
+        html += `<button type="button" class="btn-page ${paginaAtual === totalPaginas ? 'active' : ''}" data-page="${totalPaginas}">${totalPaginas}</button>`;
+    }
+
+    // Botão Próximo
+    const nextDisabled = paginaAtual === totalPaginas ? 'disabled' : '';
+    html += `<button type="button" class="btn-page ${nextDisabled}" data-page="${paginaAtual + 1}" title="Próxima página"><i class="fas fa-chevron-right"></i></button>`;
+
+    html += '</div>';
+    container.html(html);
+}
+
+// Mudança na quantidade de registros por página
+$(document).on("change", "#selectItensPorPagina", function () {
+    itensPorPagina = parseInt($(this).val(), 10) || 15;
+    paginaAtual = 1;
+    renderizarTabelaPendentes();
+});
+
+// Clique nos botões de navegação da paginação
+$(document).on("click", "#paginacaoSeparacoes .btn-page:not(.disabled):not(.active)", function (e) {
+    e.preventDefault();
+    const page = parseInt($(this).data("page"), 10);
+    if (!isNaN(page) && page >= 1) {
+        paginaAtual = page;
+        renderizarTabelaPendentes();
+        const cardLista = $("#cardListaPendentes");
+        if (cardLista.length) {
+            const topo = cardLista.offset().top - 20;
+            if ($(window).scrollTop() > topo) {
+                $('html, body').animate({ scrollTop: topo }, 200);
+            }
+        }
+    }
+});
 
 // Botão de atualizar lista
 $(document).on("click", "#btnRecarregarLista", function () {

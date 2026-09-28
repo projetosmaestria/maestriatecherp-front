@@ -174,6 +174,77 @@
     .card-produto-item-body {
         padding: 12px;
     }
+
+    /* Estilos da Paginação */
+    .paginacao-wrapper {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .paginacao-wrapper .btn-page {
+        min-width: 36px;
+        height: 36px;
+        padding: 6px 12px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #007bff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+    .paginacao-wrapper .btn-page:hover:not(.disabled):not(.active) {
+        background-color: #f1f5f9;
+        border-color: #007bff;
+        color: #0056b3;
+    }
+    .paginacao-wrapper .btn-page.active {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: #ffffff;
+        font-weight: bold;
+        cursor: default;
+    }
+    .paginacao-wrapper .btn-page.disabled {
+        color: #adb5bd;
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+    .paginacao-wrapper .page-ellipsis {
+        min-width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    @media (max-width: 768px) {
+        #containerPaginacaoSeparacoes {
+            flex-direction: column !important;
+            gap: 12px;
+            text-align: center;
+        }
+        .paginacao-wrapper {
+            justify-content: center !important;
+            width: 100%;
+        }
+        .paginacao-wrapper .btn-page {
+            min-width: 34px;
+            height: 34px;
+            padding: 4px 8px;
+            font-size: 0.825rem;
+        }
+    }
+
     .card-header::after,
     .card-footer::after {
         display: none !important;
@@ -219,6 +290,23 @@
                     Clique sobre qualquer separação para conferir os produtos e iniciar o processo de conferência e fotos.
                 </div>
 
+                <!-- Barra de Controle de Registros por Página e Resumo -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-6 col-12 d-flex align-items-center mb-2 mb-md-0">
+                        <label class="mr-2 mb-0 font-weight-normal text-muted small" for="selectItensPorPagina">Exibir:</label>
+                        <select class="custom-select custom-select-sm form-control form-control-sm" id="selectItensPorPagina" style="width: auto; min-width: 75px;">
+                            <option value="15" selected>15</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span class="ml-2 font-weight-normal text-muted small">registros por página</span>
+                    </div>
+                    <div class="col-md-6 col-12 text-md-right text-left">
+                        <span class="text-muted small" id="infoPaginacaoTopo"></span>
+                    </div>
+                </div>
+
                 <!-- Tabela para Desktop -->
                 <div class="table-responsive tabela-separacoes-wrapper">
                     <table class="table table-bordered table-striped table-hover mb-0" id="tabelaSeparacoesPendentes" style="width: 100%;">
@@ -247,6 +335,14 @@
                 <div class="cards-separacoes-mobile" id="containerCardsSeparacoesPendentes">
                     <div class="text-center py-4 text-muted">
                         <i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações pendentes...
+                    </div>
+                </div>
+
+                <!-- Barra de Paginação Inferior -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top" id="containerPaginacaoSeparacoes">
+                    <div class="text-muted small mb-2 mb-md-0" id="infoPaginacao">
+                    </div>
+                    <div id="paginacaoSeparacoes">
                     </div>
                 </div>
             </div>
