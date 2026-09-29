@@ -29,6 +29,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
     // Define o contexto de permissões do usuário no frontend
     window.currentUser = {
         id: <?= json_encode($userId) ?>,
+        nome: <?= json_encode($userData['nome'] ?? $userData['apelido'] ?? '') ?>,
         tipo: <?= json_encode($userTipo) ?>,
         supervisor: <?= json_encode($userSupervisor) ?>,
         isSupervisor: <?= json_encode($isSupervisor) ?>,
@@ -606,7 +607,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                         <th class="text-center" style="width: 70px;">Rank</th>
                                         <th style="width: 100px;">Código</th>
                                         <th>Cliente</th>
-                                        <th style="min-width: 150px;">Vendedor</th>
+                                        <th class="th-abc-vendedor" style="min-width: 150px;">Vendedor</th>
                                         <th class="text-right" style="width: 180px;">Faturamento</th>
                                         <th class="text-right" style="width: 110px;">%</th>
                                         <th class="text-center" style="width: 90px;">ABC</th>
@@ -617,7 +618,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                 </tbody>
                                 <tfoot>
                                     <tr class="bg-light font-weight-bold" style="border-top: 2px solid #dee2e6;">
-                                        <td colspan="4" class="text-right text-dark font-weight-bold">Total:</td>
+                                        <td colspan="4" class="text-right text-dark font-weight-bold" id="td-abc-total-label">Total:</td>
                                         <td class="text-right text-dark font-weight-bold" id="total-abc-faturamento">R$ 0,00</td>
                                         <td class="text-right text-dark font-weight-bold" id="total-abc-porcentagem">0,00%</td>
                                         <td></td>

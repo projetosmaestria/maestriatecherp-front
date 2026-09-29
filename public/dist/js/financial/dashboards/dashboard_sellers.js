@@ -638,9 +638,28 @@ function GetVendedor(departamentoId = "") {
         deptoFiltro = user.departamentoId || window._meuDeptoTravado || departamentoId;
     }
 
-    const params = { limit: -1, ativo: "S", tipo: "V" };
+    const mes = $("#mes").val() || String(new Date().getMonth() + 1).padStart(2, '0');
+    const ano = $("#ano").val() || String(new Date().getFullYear());
+    const mesFormatado = String(mes).padStart(2, '0');
+    const dataInicial = `${ano}-${mesFormatado}-01`;
+    const ultimoDia = new Date(parseInt(ano, 10), parseInt(mes, 10), 0).getDate();
+    const dataFinal = `${ano}-${mesFormatado}-${String(ultimoDia).padStart(2, '0')}`;
+
+    const params = {
+        limit: -1,
+        ativo: "S",
+        vendedor_ou_faturamento: "S",
+        data_inicial_faturamento: dataInicial,
+        data_final_faturamento: dataFinal
+    };
+
     if (deptoFiltro) {
         params.departamento_id = deptoFiltro;
+    }
+
+    const filial = $("#filial").val();
+    if (filial) {
+        params.filial = filial;
     }
 
     return api_get("/colaborador/", params).then((response) => {
@@ -650,7 +669,7 @@ function GetVendedor(departamentoId = "") {
         // Sem permissão de ver outros vendedores (não tem 017.83, 017.13 nem 001.18)
         if (!canSelectOtherSellers && currentUserId) {
             vendedorSelect.innerHTML = '';
-            let vNome = "Meu Faturamento";
+            let vNome = user.nome || "Meu Faturamento";
             let vCodigo = currentUserId;
             if (response && Array.isArray(response.data)) {
                 const me = response.data.find(v => String(v.id || v.codigo) === currentUserId);
@@ -674,7 +693,6 @@ function GetVendedor(departamentoId = "") {
             vendedorSelect.innerHTML = vendedorSelect._defaultHTML;
 
             let vendedoresFiltrados = response.data.filter(vend => 
-                String(vend.tipo || '').toUpperCase() === 'V' && 
                 String(vend.ativo || '').toUpperCase() === 'S'
             );
 
@@ -682,7 +700,10 @@ function GetVendedor(departamentoId = "") {
             if (!canSelectAllDepartments && deptoFiltro) {
                 vendedoresFiltrados = vendedoresFiltrados.filter(vend => {
                     const vendDepto = vend.departamento_id || vend.depart || vend.centro_custo || vend.setor;
-                    return String(vendDepto) === String(deptoFiltro);
+                    if (vendDepto && String(vendDepto) !== '0') {
+                        return String(vendDepto) === String(deptoFiltro);
+                    }
+                    return true;
                 });
             }
 
@@ -702,7 +723,8 @@ function GetVendedor(departamentoId = "") {
             });
 
             $(vendedorSelect).prop("disabled", false);
-            $(vendedorSelect).val(valorAtual || "");
+            const existeOpcao = valorAtual && $(vendedorSelect).find(`option[value="${valorAtual}"]`).length > 0;
+            $(vendedorSelect).val(existeOpcao ? valorAtual : "");
             $(vendedorSelect).trigger('change.select2');
         }
     }).catch(err => console.error("Erro ao buscar vendedores:", err));
@@ -753,7 +775,7 @@ function carregarDashboard() {
     } else if (vendedor) {
         getVendedoresPromise = Promise.resolve([String(vendedor)]);
     } else if (departamento) {
-        getVendedoresPromise = api_get("/colaborador/", { departamento_id: departamento, ativo: "S", limit: -1 })
+        getVendedoresPromise = api_get("/colaborador/", { departamento_id: departamento, ativo: "S", limit: -1, vendedor_ou_faturamento: "S", data_inicial_faturamento: dataInicial, data_final_faturamento: dataFinal })
             .then(res => (res && Array.isArray(res.data) ? res.data : []).map(v => String(v.id || v.codigo)))
             .catch(() => []);
     } else {
@@ -1340,7 +1362,7 @@ function carregarDashboard() {
                 renderChartFatVendedor(labelsVend, valuesVend, !!vendedor);
 
                 // Renderiza a Tabela de Curva ABC por Cliente
-                renderTabelaCurvaABC(clientFatList, colabNomeMap);
+                renderTabelaCurvaABC(clientFatList, colabNomeMap, vendedor);
 
                 // Renderiza a Tabela de Desempenho por Vendedor (abaixo da Curva ABC)
                 renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro);
@@ -1359,6 +1381,7 @@ function carregarDashboard() {
 let abcClientesProcessados = [];
 let abcCurrentPage = 1;
 let abcPageSize = 15;
+let abcExibirColunaVendedor = true;
 
 // Renderiza a página atual da tabela da Curva ABC
 function renderPaginaCurvaABC() {
@@ -1376,8 +1399,9 @@ function renderPaginaCurvaABC() {
     const end = Math.min(start + abcPageSize, total);
     const pageItems = abcClientesProcessados.slice(start, end);
 
+    const colspanVazio = abcExibirColunaVendedor ? 7 : 6;
     if (total === 0) {
-        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Nenhum registro encontrado para o período.</td></tr>');
+        tbody.html(`<tr><td colspan="${colspanVazio}" class="text-center text-muted py-4">Nenhum registro encontrado para o período.</td></tr>`);
         $("#info-paginacao-abc").text("Mostrando 0 a 0 de 0 registros");
         $("#paginacao-abc").html('');
         return;
@@ -1385,16 +1409,27 @@ function renderPaginaCurvaABC() {
 
     let htmlRows = '';
     pageItems.forEach((item) => {
-        const badgeVendHtml = (item.vendedor && item.vendedor !== '-') 
-            ? `<span class="badge-nome-vendedor">${item.vendedor}</span>` 
-            : `<span class="text-muted">-</span>`;
+        let colVendHtml = '';
+        if (abcExibirColunaVendedor) {
+            const vendNomeLimpo = String(item.vendedor || '').trim();
+            const temVendedor = vendNomeLimpo !== '' && 
+                vendNomeLimpo !== '-' && 
+                vendNomeLimpo !== '0' && 
+                !vendNomeLimpo.toLowerCase().includes('vendedor 0') && 
+                !vendNomeLimpo.toLowerCase().includes('vendedor -1');
+
+            const badgeVendHtml = temVendedor 
+                ? `<span class="badge-nome-vendedor">${vendNomeLimpo}</span>` 
+                : `<span class="badge badge-light border text-muted">Sem Vendedor</span>`;
+            colVendHtml = `<td>${badgeVendHtml}</td>`;
+        }
 
         htmlRows += `
             <tr>
                 <td class="text-center font-weight-bold text-muted">${item.rank}º</td>
                 <td><span class="badge badge-light border">${item.codigo}</span></td>
                 <td class="font-weight-bold text-dark">${item.nome}</td>
-                <td>${badgeVendHtml}</td>
+                ${colVendHtml}
                 <td class="text-right font-weight-bold text-dark">${item.fatFormatado}</td>
                 <td class="text-right text-muted">${item.pctFormatado}</td>
                 <td class="text-center">
@@ -1457,7 +1492,18 @@ function renderPaginaCurvaABC() {
 }
 
 // Prepara e calcula os dados da Curva ABC de Faturamento por Cliente
-function renderTabelaCurvaABC(clientesData, colabNomeMap = {}) {
+function renderTabelaCurvaABC(clientesData, colabNomeMap = {}, vendedorSelecionado = '') {
+    // Exibe a coluna Vendedor se não houver um vendedor individual filtrado
+    abcExibirColunaVendedor = !vendedorSelecionado;
+
+    if (abcExibirColunaVendedor) {
+        $(".th-abc-vendedor").show();
+        $("#td-abc-total-label").attr("colspan", "4");
+    } else {
+        $(".th-abc-vendedor").hide();
+        $("#td-abc-total-label").attr("colspan", "3");
+    }
+
     if (!clientesData || clientesData.length === 0) {
         abcClientesProcessados = [];
         abcCurrentPage = 1;
@@ -1504,8 +1550,12 @@ function renderTabelaCurvaABC(clientesData, colabNomeMap = {}) {
         const nome = item.nome_cliente || item.NOME_CLIENTE || item.NOME || item.nome || `Cliente ${codigo}`;
         
         // Identifica o vendedor associado ao cliente
-        const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || item.vendedor_nf_id || '');
+        const rawVendId = item.vendedor_id || item.VEND1 || item.vendedor || item.vendedor_nf_id || '';
+        const vendId = (rawVendId && String(rawVendId) !== '0' && String(rawVendId) !== '-1') ? String(rawVendId) : '';
         let nomeVendedor = item.nome_vendedor || (vendId && colabNomeMap[vendId]) || (vendId ? `Vendedor ${vendId}` : '-');
+        if (nomeVendedor === 'Vendedor 0' || nomeVendedor === 'Vendedor -1' || String(nomeVendedor).trim() === '') {
+            nomeVendedor = '-';
+        }
 
         const fatFormatado = totalNf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const pctFormatado = percentual.toFixed(2) + '%';
@@ -1808,11 +1858,12 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         }
     });
 
-    // Adiciona também vendedores que tiveram movimentação no período
+    // Adiciona também vendedores que tiveram movimentação no período (desde que estejam ativos)
     const addIfMatchesDepto = (key) => {
         if (!key || key === '0') return;
+        const c = getColab(key);
+        if (c && String(c.ativo || '').toUpperCase() === 'N') return;
         if (deptoFiltro) {
-            const c = getColab(key);
             const depto = c ? (c.departamento_id || c.depart || c.centro_custo || c.setor) : null;
             if (String(depto) !== String(deptoFiltro)) return;
         }
@@ -1894,12 +1945,14 @@ async function initDashboard() {
     await GetDepartamento(window._meuDeptoTravado);
     await GetVendedor(window._meuDeptoTravado || $("#departamento").val() || "");
 
-    // Listener para o filtro de departamento para atualizar a lista de vendedores
-    $("#departamento").on("change", function () {
-        if (window.currentUser && window.currentUser.canSelectAllDepartments) {
-            const departamentoId = $(this).val();
-            GetVendedor(departamentoId);
+    // Listener para os filtros de departamento, filial, mês e ano para atualizar a lista de vendedores conforme o faturamento do período
+    $("#departamento, #filial, #mes, #ano").on("change", function () {
+        const user = window.currentUser || {};
+        let depto = $("#departamento").val() || "";
+        if (!user.canSelectAllDepartments) {
+            depto = user.departamentoId || window._meuDeptoTravado || depto;
         }
+        GetVendedor(depto);
     });
 
     // Botão Filtrar
@@ -1975,6 +2028,13 @@ async function initDashboard() {
         const canSelectOtherSellers = user.canSelectOtherSellers === true;
         const currentUserId = user.id ? String(user.id) : null;
 
+        const now = new Date();
+        const mesAtual = String(now.getMonth() + 1).padStart(2, '0');
+        const anoAtual = now.getFullYear();
+
+        $("#mes").val(mesAtual);
+        $("#ano").val(anoAtual);
+
         $("#filial").val("").trigger('change.select2');
 
         if (canSelectAllDepartments) {
@@ -1993,13 +2053,6 @@ async function initDashboard() {
                 $("#vendedor").val(currentUserId).trigger('change.select2');
             }
         }
-
-        const now = new Date();
-        const mesAtual = String(now.getMonth() + 1).padStart(2, '0');
-        const anoAtual = now.getFullYear();
-
-        $("#mes").val(mesAtual);
-        $("#ano").val(anoAtual);
 
         carregarDashboard();
     });
