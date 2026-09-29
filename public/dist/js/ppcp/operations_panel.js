@@ -156,6 +156,15 @@ $(document).ready(function () {
     return Math.max(0, Date.now() - new Date(op.startTime).getTime());
   }
 
+  // Verifica se a operação está programada (não iniciada) e com data/hora de início anterior ao momento atual
+  function isProgramadoAtrasado(op) {
+    if (!op || op.status !== "PROGRAMADO") return false;
+    if (op.startTime) return false;
+    if (!op.dataInicio) return false;
+    const dInicio = new Date(op.dataInicio);
+    return !isNaN(dInicio.getTime()) && dInicio.getTime() < Date.now();
+  }
+
   // Carrega a lista de todos os projetos cadastrados no sistema para o filtro Select2
   async function loadProjetosFilter() {
     try {
@@ -344,7 +353,24 @@ $(document).ready(function () {
 
     let html = "";
     cols.forEach((col) => {
-      const colOps = ops.filter((o) => o.status === col.key);
+      let colOps = ops.filter((o) => o.status === col.key);
+
+      // Garante que operações programadas não iniciadas com data/hora de início anterior ao momento atual fiquem sempre no topo da coluna
+      if (col.key === "PROGRAMADO") {
+        colOps.sort((a, b) => {
+          const aAtrasado = isProgramadoAtrasado(a);
+          const bAtrasado = isProgramadoAtrasado(b);
+          if (aAtrasado && !bAtrasado) return -1;
+          if (!aAtrasado && bAtrasado) return 1;
+          if (aAtrasado && bAtrasado) {
+            const timeA = a.dataInicio ? new Date(a.dataInicio).getTime() : 0;
+            const timeB = b.dataInicio ? new Date(b.dataInicio).getTime() : 0;
+            return timeA - timeB;
+          }
+          return (a.priority || 0) - (b.priority || 0);
+        });
+      }
+
       const displayOps = colOps.slice(0, 100); // Limita exibição inicial por coluna para garantir 60 FPS
 
       html += `
@@ -365,6 +391,7 @@ $(document).ready(function () {
           const sCls = statusClass(op.status);
           const sLbl = statusLabel(op.status);
           const isAtrasado = op.status === "ATRASADO" || op.atrasado;
+          const isProgAtrasado = isProgramadoAtrasado(op);
           const isRunning = op.status === "EM_ANDAMENTO" || isAtrasado;
           const elapsedMs = getElapsedMs(op);
           const timeStr = isAtrasado ? formatDelay(elapsedMs) : formatDuration(elapsedMs);
@@ -375,10 +402,11 @@ $(document).ready(function () {
           const atrasadoDesdeVal = op.atrasadoDesde || op.dataFim || op.dataInicio || op.startTime || "";
 
           html += `
-            <div class="board-card ${isSel ? "selected" : ""} ${isAtrasado ? "card-atrasado" : ""} ${isBlocked ? "card-disabled-selection" : ""}" data-id="${op.id}">
+            <div class="board-card ${isSel ? "selected" : ""} ${isAtrasado ? "card-atrasado" : ""} ${isProgAtrasado ? "card-programado-atrasado" : ""} ${isBlocked ? "card-disabled-selection" : ""}" data-id="${op.id}">
               <div class="card-header-row">
                 <input type="checkbox" class="card-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
                 <span class="op-code-badge" title="Cód. Interno do Pedido: ${codInterno}">${codInterno}</span>
+                ${isProgAtrasado ? `<span class="badge-inicio-expirado" title="Início previsto já expirou sem início da operação"><i class="fas fa-clock"></i> Início atrasado</span>` : ""}
                 <div class="priority-badge" title="Sequência / Prioridade">${op.priority}</div>
               </div>
               <div class="op-name">${op.name}</div>
@@ -386,7 +414,7 @@ $(document).ready(function () {
                 <div>📁 <strong>Projetos:</strong> ${op.projeto}</div>
                 <div>🛒 <strong>Pedido:</strong> <strong>${op.pedido}</strong> | <strong>OP:</strong> ${op.ordemProducao}</div>
                 ${op.maquinaNome ? `<div>⚙️ <strong>Máquina:</strong> ${op.maquinaNome}</div>` : ""}
-                ${dataInicioTexto ? `<div class="${isAtrasado && op.tipoAtraso === 'INICIO' ? 'text-danger font-weight-bold' : ''}">⏱️ <strong>${isAtrasado && op.tipoAtraso === 'INICIO' ? 'Atrasado desde' : 'Início'}:</strong> ${dataInicioTexto}</div>` : ""}
+                ${dataInicioTexto ? `<div class="${(isAtrasado && op.tipoAtraso === 'INICIO') || isProgAtrasado ? 'text-danger font-weight-bold' : ''} ${isProgAtrasado ? 'inicio-destaque-box' : ''}">⏱️ <strong class="${isProgAtrasado ? 'text-danger' : ''}">${isAtrasado && op.tipoAtraso === 'INICIO' ? 'Atrasado desde' : 'Início'}:</strong> ${dataInicioTexto}</div>` : ""}
                 ${dataFimTexto ? `<div class="${isAtrasado && op.tipoAtraso === 'FIM' ? 'text-danger font-weight-bold' : ''}">🏁 <strong>${isAtrasado && op.tipoAtraso === 'FIM' ? 'Atrasado desde' : 'Fim previsto'}:</strong> ${dataFimTexto}</div>` : ""}
               </div>
 
@@ -471,6 +499,7 @@ $(document).ready(function () {
           const sCls = statusClass(op.status);
           const sLbl = statusLabel(op.status);
           const isAtrasado = op.status === "ATRASADO" || op.atrasado;
+          const isProgAtrasado = isProgramadoAtrasado(op);
           const isRunning = op.status === "EM_ANDAMENTO" || isAtrasado;
           const elapsedMs = getElapsedMs(op);
           const timeStr = isAtrasado ? formatDelay(elapsedMs) : formatDuration(elapsedMs);
@@ -479,7 +508,7 @@ $(document).ready(function () {
           const atrasadoDesdeTexto = atrasadoDesdeVal ? formatDateTime(atrasadoDesdeVal) : "";
 
           fullListHtml += `
-            <tr class="group-item-${groupId} row-${sCls} ${isSel ? "row-selected" : ""} ${isBlocked ? "row-disabled-selection" : ""}" data-id="${op.id}">
+            <tr class="group-item-${groupId} row-${sCls} ${isProgAtrasado ? "row-programado-atrasado" : ""} ${isSel ? "row-selected" : ""} ${isBlocked ? "row-disabled-selection" : ""}" data-id="${op.id}">
               <td class="cb-col">
                 <input type="checkbox" class="list-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
               </td>
@@ -521,6 +550,7 @@ $(document).ready(function () {
       const sCls = statusClass(op.status);
       const sLbl = statusLabel(op.status);
       const isAtrasado = op.status === "ATRASADO" || op.atrasado;
+      const isProgAtrasado = isProgramadoAtrasado(op);
       const isRunning = op.status === "EM_ANDAMENTO" || isAtrasado;
       const elapsedMs = getElapsedMs(op);
       const timeStr = isAtrasado ? formatDelay(elapsedMs) : formatDuration(elapsedMs);
@@ -529,7 +559,7 @@ $(document).ready(function () {
       const atrasadoDesdeTexto = atrasadoDesdeVal ? formatDateTime(atrasadoDesdeVal) : "";
 
       rowsHtml += `
-        <tr class="row-${sCls} ${isSel ? "row-selected" : ""} ${isBlocked ? "row-disabled-selection" : ""}" data-id="${op.id}">
+        <tr class="row-${sCls} ${isProgAtrasado ? "row-programado-atrasado" : ""} ${isSel ? "row-selected" : ""} ${isBlocked ? "row-disabled-selection" : ""}" data-id="${op.id}">
           <td class="cb-col">
             <input type="checkbox" class="list-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
           </td>
@@ -889,7 +919,7 @@ $(document).ready(function () {
           <input type="text" class="form-control form-control-sm input-retalho-dimensoes" placeholder="Ex: 500x300mm">
         </td>
         <td>
-          <input type="text" class="form-control form-control-sm input-retalho-concatenacao" placeholder="Sufixo do produto">
+          <input type="text" class="form-control form-control-sm input-retalho-concatenacao" placeholder="Padrão: - Retalho">
         </td>
         <td>
           <input type="text" class="form-control form-control-sm input-retalho-obs" placeholder="Ex: Sobra aproveitável, rack B">
@@ -1229,19 +1259,14 @@ $(document).ready(function () {
             retalhoInvalido = true;
             return false;
           }
-          if (!concatenacao.trim()) {
-            toastr.warning("Informe a concatenação (sufixo) para o novo produto de retalho.");
-            $(this).find(".input-retalho-concatenacao").focus();
-            retalhoInvalido = true;
-            return false;
-          }
+          const sufixoFinal = concatenacao.trim() ? concatenacao.trim() : "- Retalho";
           retalhosEngenharia.push({
             opId: opId,
             produtoEngenharia: parseInt(prodEng),
             quantidade: qtdRet > 0 ? qtdRet : 1,
             unidade: unidRet,
             dimensoes: dimensoes.trim(),
-            concatenacao: concatenacao.trim(),
+            concatenacao: sufixoFinal,
             observacao: observacao.trim()
           });
         }
@@ -1489,8 +1514,42 @@ $(document).ready(function () {
       destinoHtml += `<option value="${s.codigo}" ${isSelDest}>${s.nome}</option>`;
     });
 
-    $("#modal-transf-setor-origem").html(origemHtml);
-    $("#modal-transf-setor-destino").html(destinoHtml);
+    const $selectOrigem = $("#modal-transf-setor-origem");
+    const $selectDestino = $("#modal-transf-setor-destino");
+
+    if ($selectOrigem.data("select2")) {
+      $selectOrigem.select2("destroy");
+    }
+    if ($selectDestino.data("select2")) {
+      $selectDestino.select2("destroy");
+    }
+
+    $selectOrigem.html(origemHtml);
+    $selectDestino.html(destinoHtml);
+
+    $selectOrigem.select2({
+      placeholder: "Selecione ou busque um setor...",
+      width: "100%",
+      dropdownParent: $("#modal-solicitacao-transf-overlay"),
+      minimumResultsForSearch: 0,
+      language: {
+        noResults: function () {
+          return "Nenhum setor encontrado";
+        }
+      }
+    });
+
+    $selectDestino.select2({
+      placeholder: "Selecione ou busque um setor...",
+      width: "100%",
+      dropdownParent: $("#modal-solicitacao-transf-overlay"),
+      minimumResultsForSearch: 0,
+      language: {
+        noResults: function () {
+          return "Nenhum setor encontrado";
+        }
+      }
+    });
 
     // Popula a tabela com os componentes
     const $tbody = $("#modal-transf-tbody");
@@ -1534,6 +1593,14 @@ $(document).ready(function () {
   }
 
   function closeSolicitacaoTransfModal() {
+    const $selectOrigem = $("#modal-transf-setor-origem");
+    const $selectDestino = $("#modal-transf-setor-destino");
+    if ($selectOrigem.data("select2")) {
+      $selectOrigem.select2("close");
+    }
+    if ($selectDestino.data("select2")) {
+      $selectDestino.select2("close");
+    }
     $("#modal-solicitacao-transf-overlay").removeClass("open");
   }
 

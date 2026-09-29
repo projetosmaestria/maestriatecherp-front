@@ -443,6 +443,54 @@
   .board-card.card-atrasado { border-color: #f5c2c7; background: #fffdfd; }
   .board-card.card-atrasado:hover { border-color: #dc3545; box-shadow: 0 0.5rem 1rem rgba(220, 53, 69, 0.15); }
 
+  /* Card programado não iniciado com data/hora de início anterior ao momento atual (diferenciado dos em andamento atrasados por borda tracejada e tarja lateral) */
+  .board-card.card-programado-atrasado {
+    border: 2px dashed #dc3545 !important;
+    border-left: 6px solid #dc3545 !important;
+    background: #fffcfc;
+  }
+  .board-card.card-programado-atrasado:hover {
+    border-color: #bd2130 !important;
+    border-left-color: #bd2130 !important;
+    box-shadow: 0 0.5rem 1rem rgba(220, 53, 69, 0.2) !important;
+  }
+  .board-card.card-programado-atrasado.selected {
+    border-color: #0d6efd !important;
+    border-left-color: #0d6efd !important;
+    background: #f0f7ff;
+  }
+
+  /* Badge exclusivo de Início Atrasado para cards de operações programadas */
+  .badge-inicio-expirado {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #dc3545;
+    background: #fff0f1;
+    border: 1px dashed #f5c2c7;
+    border-radius: 4px;
+    padding: 2px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .inicio-destaque-box {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-top: 2px;
+    display: inline-block;
+  }
+
+  .list-table tbody tr.row-programado-atrasado {
+    background-color: #fffafa;
+    border-left: 5px dashed #dc3545 !important;
+  }
+
   /* Box de Alerta e Detalhes de Atraso nos Cards Kanban */
   .elapsed-label {
     font-size: 0.74rem;
@@ -1469,18 +1517,20 @@
 
         <!-- Seção: Informar Retalho Referenciando Produtos da Engenharia -->
         <div id="container-informar-retalho" class="modal-section-card card mb-3 border-warning" style="display: none;">
-            <div class="card-header bg-soft-warning py-2 d-flex align-items-center justify-content-between flex-wrap" style="background-color: #fffdf5; border-bottom: 1px solid #ffeeba;">
+            <div class="card-header bg-soft-warning py-2 d-flex align-items-center justify-content-between flex-wrap" style="background-color: #fffdf5; border-bottom: 1px solid #ffeeba; gap: 10px;">
                 <div class="d-flex align-items-center">
                     <i class="fas fa-cut mr-2" style="color: #b07d00;"></i>
                     <span class="font-weight-bold text-dark" style="font-size: 0.92rem;">Informar Retalho (Referenciar Matéria-Prima da Engenharia)</span>
                 </div>
-                <button type="button" class="btn btn-sm btn-warning text-dark font-weight-bold shadow-sm" id="btn-add-retalho-row" style="font-size: 0.8rem;">
-                    <i class="fas fa-plus mr-1"></i> Adicionar Retalho
-                </button>
+                <div class="ml-auto d-flex align-items-center justify-content-end">
+                    <button type="button" class="btn btn-sm btn-warning text-dark font-weight-bold shadow-sm" id="btn-add-retalho-row" style="font-size: 0.8rem; margin-left: auto;">
+                        <i class="fas fa-plus mr-1"></i> Adicionar Retalho
+                    </button>
+                </div>
             </div>
             <div class="card-body p-2">
                 <p class="text-muted small mb-2 px-1">
-                    <i class="fas fa-info-circle mr-1 text-primary"></i> Selecione o componente da engenharia como matéria-prima geradora, informe as dimensões, quantidade e o <strong>sufixo do produto</strong> que será adicionado ao nome original para criar automaticamente um produto novo no grupo <strong>Retalho</strong>:
+                    <i class="fas fa-info-circle mr-1 text-primary"></i> Selecione o componente da engenharia como matéria-prima geradora, informe as dimensões, quantidade e opcionalmente o <strong>sufixo do produto</strong> (padrão: <em>- Retalho</em>) que será adicionado ao nome original para criar automaticamente um produto novo no grupo <strong>Retalho</strong>:
                 </p>
                 <div class="position-relative">
                     <div id="modal-retalho-loading" class="text-center py-3 text-muted small" style="display: none;">
@@ -1613,13 +1663,17 @@
                     <label for="modal-transf-setor-origem" class="mb-1 font-weight-bold small text-dark">
                         <i class="fas fa-warehouse text-secondary mr-1"></i> Setor Origem (Almoxarifado):
                     </label>
-                    <select id="modal-transf-setor-origem" class="form-control form-control-sm"></select>
+                    <div class="modal-eng-setor-wrapper" style="width: 100%;">
+                        <select id="modal-transf-setor-origem" class="form-control select2" style="width: 100%;"></select>
+                    </div>
                 </div>
                 <div style="flex: 1; min-width: 250px;">
                     <label for="modal-transf-setor-destino" class="mb-1 font-weight-bold small text-dark">
                         <i class="fas fa-map-marker-alt text-primary mr-1"></i> Setor Destino (Produção):
                     </label>
-                    <select id="modal-transf-setor-destino" class="form-control form-control-sm"></select>
+                    <div class="modal-eng-setor-wrapper" style="width: 100%;">
+                        <select id="modal-transf-setor-destino" class="form-control select2" style="width: 100%;"></select>
+                    </div>
                 </div>
             </div>
         </div>
