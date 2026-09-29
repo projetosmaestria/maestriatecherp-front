@@ -1843,22 +1843,10 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         }
     });
 
-    // 6. Determinar os IDs dos vendedores a serem listados na tabela
+    // 6. Determinar os IDs dos vendedores a serem listados na tabela (apenas com faturamento no período e ativos)
     const vendedoresKeys = new Set();
 
-    // Vendedores do filtro de colaboradores (tipo 'V' e ativo 'S')
-    colabsArray.forEach(c => {
-        const tipo = String(c.tipo || '').toUpperCase();
-        const ativo = String(c.ativo || '').toUpperCase();
-        if (tipo === 'V' && ativo === 'S') {
-            const depto = c.departamento_id || c.depart || c.centro_custo || c.setor;
-            if (!deptoFiltro || String(depto) === String(deptoFiltro)) {
-                vendedoresKeys.add(getCanonicalKey(c.id || c.codigo));
-            }
-        }
-    });
-
-    // Adiciona também vendedores que tiveram movimentação no período (desde que estejam ativos)
+    // Adiciona apenas vendedores que tiveram faturamento no período (desde que estejam ativos)
     const addIfMatchesDepto = (key) => {
         if (!key || key === '0') return;
         const c = getColab(key);
@@ -1867,17 +1855,32 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
             const depto = c ? (c.departamento_id || c.depart || c.centro_custo || c.setor) : null;
             if (String(depto) !== String(deptoFiltro)) return;
         }
+
+        const temFaturamento = (fatMap[key] || 0) > 0;
+
+        // Mesmo sendo do tipo 'V', se não tiver faturamento no mês, não deve aparecer
+        if (!temFaturamento) {
+            return;
+        }
+
         vendedoresKeys.add(key);
     };
 
     Object.keys(fatMap).forEach(addIfMatchesDepto);
-    Object.keys(metaMap).forEach(addIfMatchesDepto);
-    Object.keys(pedMap).forEach(addIfMatchesDepto);
 
     const listaVendedores = [];
     vendedoresKeys.forEach(key => {
-        const nome = getNome(key);
+        const c = getColab(key);
+        const ativo = c ? String(c.ativo || '').toUpperCase() : '';
         const faturamento = fatMap[key] || 0;
+
+        // Desconsidera colaboradores inativos
+        if (ativo === 'N') return;
+
+        // Mesmo sendo do tipo 'V', se não tiver faturamento no mês, não deve aparecer
+        if (faturamento <= 0) return;
+
+        const nome = getNome(key);
         const meta = metaMap[key] || 0;
         const saldo = saldoMap[key] || 0;
         const pedData = pedMap[key] || { vendas: 0, total_geral: 0, clientes: 0, produtos_vendidos: 0, positivacao: 0 };
