@@ -260,7 +260,7 @@
 
 	function get_situacoes_pedido_sem_ea() {
         $map = [
-            'AI' => 'Aprovado Integral',
+            'AI' => 'Pedido',
             'AP' => 'Aprovado Parcial',
             'RE' => 'Reprovado',
             'FI' => 'Faturado Integral',
@@ -273,7 +273,7 @@
 
     function get_situacoes_pedido($index = "") {
         $map = [
-            'AI' => 'Aprovado Integral',
+            'AI' => 'Pedido',
             'AP' => 'Aprovado Parcial',
             'EA' => 'Em andamento',
             'RE' => 'Reprovado',

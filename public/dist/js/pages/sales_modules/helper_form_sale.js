@@ -1200,10 +1200,11 @@ function modalServicoSalvar(){
                         html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Unitário</span>";
                         html += "            <span class='servicos_preco' style='font-size: 0.85rem;'>" + preco + "</span>";
                         html += "        </div>";
-                        html += "        <div class='col-3 border-right px-1'>";
-                        html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Desc.</span>";
-                        html += "            <span class='text-danger small d-inline-block text-truncate' style='font-size: 0.82rem;'>";
-                        html += "                <span class='servicos_desc'>" + desconto + "</span> (<span class='servicos_p_desc'>" + per_desc + "</span>%)";
+                        html += "        <div class='col-3 border-right px-1' style='overflow: hidden;'>";
+                        html += "            <span class='text-muted d-block small text-truncate' style='font-size: 0.75rem;'>Desc.</span>";
+                        html += "            <span class='text-danger d-block' style='font-size: 0.82rem; line-height: 1.2;'>";
+                        html += "                <span class='servicos_desc font-weight-bold d-block text-truncate'>" + desconto + "</span>";
+                        html += "                <span class='d-block text-muted text-truncate' style='font-size: 0.72rem;'>(<span class='servicos_p_desc'>" + per_desc + "</span>%)</span>";
                         html += "            </span>";
                         html += "        </div>";
                         html += "        <div class='col-3 pl-1'>";

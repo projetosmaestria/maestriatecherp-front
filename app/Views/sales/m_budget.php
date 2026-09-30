@@ -122,6 +122,30 @@
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
     }
+    .produto_tr .prod_marca_span {
+        max-width: 100%;
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        text-align: left;
+        line-height: 1.25;
+        display: inline-block;
+    }
+    .produto_tr .prod_estq_span {
+        max-width: 100%;
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+    }
+    .produto_tr .row.no-gutters > div,
+    .servico_tr .row.no-gutters > div {
+        overflow: hidden;
+    }
+    .produto_tr .row.no-gutters [class*="produtos_"],
+    .servico_tr .row.no-gutters [class*="servicos_"] {
+        max-width: 100%;
+    }
 </style>
 
 <div class="content-header">
@@ -394,14 +418,14 @@
                                                         <div style="flex: 1; min-width: 0;">
                                                             <div class="text-muted small">Cód: <span class="prod_cod_span font-weight-bold text-dark"><?= $codProduto ?></span></div>
                                                             <div class="font-weight-bold prod_desc_span" style="font-size: 0.95rem; line-height: 1.3; word-break: break-word; overflow-wrap: break-word; white-space: normal;"><?= $descProduto ?></div>
-                                                            <div class="mt-1 d-flex flex-wrap align-items-center" style="gap: 4px;">
+                                                            <div class="mt-1 d-flex flex-wrap align-items-center" style="gap: 4px; max-width: 100%;">
                                                                 <?php if (!empty($marcaProduto) && $marcaProduto !== '-'): ?>
-                                                                    <span class="badge badge-light border text-muted px-2 py-1 prod_marca_span" style="font-size: 0.75rem;">
+                                                                    <span class="badge badge-light border text-muted px-2 py-1 prod_marca_span" style="font-size: 0.75rem; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere; text-align: left; line-height: 1.25; display: inline-block;" title="Marca: <?= htmlspecialchars((string)$marcaProduto) ?>">
                                                                         <i class="fas fa-tag mr-1 text-secondary"></i><?= $marcaProduto ?>
                                                                     </span>
                                                                 <?php endif; ?>
                                                                 <?php if ($estoqueProduto !== '' && $estoqueProduto !== null): ?>
-                                                                    <span class="badge badge-info font-weight-normal px-2 py-1 prod_estq_span" style="font-size: 0.75rem;">
+                                                                    <span class="badge badge-info font-weight-normal px-2 py-1 prod_estq_span" style="font-size: 0.75rem; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere; line-height: 1.25;">
                                                                         Estoque: <?= is_numeric($estoqueProduto) ? number_format((float)$estoqueProduto, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") : $estoqueProduto ?>
                                                                     </span>
                                                                 <?php endif; ?>
@@ -441,11 +465,11 @@
                                                         <span class="text-muted d-block small" style="font-size: 0.75rem;">Unitário</span>
                                                         <span class="produtos_preco" style="font-size: 0.85rem;"><?= number_format($preco, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
                                                     </div>
-                                                    <div class="col-3 border-right px-1">
-                                                        <span class="text-muted d-block small" style="font-size: 0.75rem;">Desc.</span>
-                                                        <span class="text-danger small d-inline-block text-truncate" style="font-size: 0.82rem;">
-                                                            <span class="produtos_desc"><?= number_format($desconto_unit, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
-                                                            (<span class="produtos_p_desc"><?= number_format($per_desc, 2, ",", ".") ?></span>%)
+                                                    <div class="col-3 border-right px-1" style="overflow: hidden;">
+                                                        <span class="text-muted d-block small text-truncate" style="font-size: 0.75rem;">Desc.</span>
+                                                        <span class="text-danger d-block" style="font-size: 0.82rem; line-height: 1.2;">
+                                                            <span class="produtos_desc font-weight-bold d-block text-truncate"><?= number_format($desconto_unit, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
+                                                            <span class="d-block text-muted text-truncate" style="font-size: 0.72rem;">(<span class="produtos_p_desc"><?= number_format($per_desc, 2, ",", ".") ?></span>%)</span>
                                                         </span>
                                                     </div>
                                                     <div class="col-3 pl-1">
@@ -553,11 +577,11 @@
                                                             <span class="text-muted d-block small" style="font-size: 0.75rem;">Unitário</span>
                                                             <span class="servicos_preco" style="font-size: 0.85rem;"><?= number_format($precoServ, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
                                                         </div>
-                                                        <div class="col-3 border-right px-1">
-                                                            <span class="text-muted d-block small" style="font-size: 0.75rem;">Desc.</span>
-                                                            <span class="text-danger small d-inline-block text-truncate" style="font-size: 0.82rem;">
-                                                                <span class="servicos_desc"><?= number_format($descServVal, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
-                                                                (<span class="servicos_p_desc"><?= number_format($perDescServ, 2, ",", ".") ?></span>%)
+                                                        <div class="col-3 border-right px-1" style="overflow: hidden;">
+                                                            <span class="text-muted d-block small text-truncate" style="font-size: 0.75rem;">Desc.</span>
+                                                            <span class="text-danger d-block" style="font-size: 0.82rem; line-height: 1.2;">
+                                                                <span class="servicos_desc font-weight-bold d-block text-truncate"><?= number_format($descServVal, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
+                                                                <span class="d-block text-muted text-truncate" style="font-size: 0.72rem;">(<span class="servicos_p_desc"><?= number_format($perDescServ, 2, ",", ".") ?></span>%)</span>
                                                             </span>
                                                         </div>
                                                         <div class="col-3 pl-1">

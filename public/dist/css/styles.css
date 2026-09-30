@@ -314,7 +314,8 @@ td:has(span#produtos_total) {
   border-color: #6ef06e !important;
   color: #212529 !important;
 }
-.select2-selection__rendered li[title="Aprovado Integral"] {
+.select2-selection__rendered li[title="Aprovado Integral"],
+.select2-selection__rendered li[title="Pedido"] {
   background-color: #28a745 !important;
   border-color: #28a745 !important;
 }

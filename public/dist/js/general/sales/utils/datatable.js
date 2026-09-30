@@ -88,16 +88,15 @@ function get_params_modal() {
                               class_situacao = "badge-info";
                               } else if(txt_situacao == "Ordem de Serviço") {
                               class_situacao = "badge-primary";
-                              }// } else if(txt_situacao == "Aprovado Parcial")
-                              //     class_situacao = "badge-success";
-                              else if(txt_situacao == "Aprovado Integral")
+                              } else if(txt_situacao == "Pedido" || txt_situacao == "Aprovado Integral" || txt_situacao == "Aprovado Parcial") {
                               class_situacao = "badge-success";
-                              else if(txt_situacao == "Faturado Parcial")
+                              } else if(txt_situacao == "Faturado Parcial") {
                               class_situacao = "badge-info"; 
-                              else if(txt_situacao == "Faturado")
+                              } else if(txt_situacao == "Faturado") {
                               class_situacao = "badge-warning-light";
-                              else if(txt_situacao == "Cancelado")
+                              } else if(txt_situacao == "Cancelado") {
                               class_situacao = "badge-danger"; 
+                              }
                               });
                               obj.push('<span class="badge ' + class_situacao + '">' + txt_situacao + '</span>');
                               obj.push(value.status.cor);
@@ -237,7 +236,7 @@ function get_params_list() {
                               class_situacao = "badge-info";
                         } else if(txt_situacao == "Ordem de Serviço") {
                               class_situacao = "badge-primary";
-                        } else if(txt_situacao == "Aprovado Integral") {
+                        } else if(txt_situacao == "Pedido" || txt_situacao == "Aprovado Integral" || txt_situacao == "Aprovado Parcial") {
                               class_situacao = "badge-success";
                         } else if(txt_situacao == "Faturado Parcial") {
                               class_situacao = "badge-info"; 
@@ -264,6 +263,10 @@ function get_params_list() {
                         let pode_editar = response.pode_editar || false;
                         let btnEditar = pode_editar ? '<a class="dropdown-item" href="'+base_url+'/sales/details/'+value.codigo+'">Editar</a>' : '';
 
+                        // Só permite a opção de separação de produtos para pedidos com situação AI ou AP (não permite orçamento/EA)
+                        let pode_separar = (value.situacao === 'AI' || value.situacao === 'AP');
+                        let btnSeparar = pode_separar ? '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalSepProdutos">Sep. Produtos</a>' : '';
+
                         let btn = '<div class="btn-group">'+
                               '<a href="'+base_url+'/sales/details_view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
                               '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window" aria-expanded="false">'+
@@ -274,10 +277,12 @@ function get_params_list() {
                               '<a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'+
                               '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'+
                               '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalStatus">Status</a>'+
-                              '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalSepProdutos">Sep. Produtos</a>'+
+                              btnSeparar +
                               '</div>';
                         obj.push(btn);
                         obj.push(pode_editar ? 1 : 0);
+                        obj.push(pode_separar ? 1 : 0);
+                        obj.push(value.situacao);
                         objs.push(obj);
                         });
                         var json_data = {
@@ -385,7 +390,7 @@ function datatable_sales(is_modal = false) {
 
 function StatusPedidoExtenso(index, tipo) {
       switch(index) {
-          case 'AI': return 'Aprovado Integral';
+          case 'AI': return 'Pedido';
           case 'EA': 
               // Verificando o tipo do pedido
               if(tipo === "1") {
@@ -394,7 +399,7 @@ function StatusPedidoExtenso(index, tipo) {
                   return 'Ordem de Serviço';
               }
               return '';
-          // case 'AP': return 'Aprovado Parcial';
+          case 'AP': return 'Aprovado Parcial';
           case 'RE': return 'Reprovado';
           case 'FI': return 'Faturado';
           case 'FP': return 'Faturado Parcial';

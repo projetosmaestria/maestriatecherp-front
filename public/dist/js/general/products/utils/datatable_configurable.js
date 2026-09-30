@@ -157,10 +157,10 @@ function get_params_list() {
                               
                               let btn = '<div class="btn-group">'+
                                   '<a href="#" class="btn btn-default">Ver</a>'+
-                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-display="static" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
-                                  '<div class="dropdown-menu" role="menu" style="">'+
+                                  '<div class="dropdown-menu dropdown-menu-right" role="menu">'+
                               		'<a class="dropdown-item" href="'+base_url+'/general/products/edit_configurable/'+value.codigo+'">Editar</a>'+
                               		'<a class="dropdown-item" href="'+base_url+'/general/products/integrations/'+value.codigo+'/configurable">Integrações</a>'+
                               		'</div>'+

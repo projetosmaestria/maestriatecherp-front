@@ -305,29 +305,13 @@ function aplicarEnderecoNaSeparacao(enderecoObj) {
             item.qtd_separada_orig = 0;
         }
 
-        if (exigeLiberacaoSeparacao && waitListSeparacao && waitListSeparacao.length > 0) {
-            let emEspera = waitListSeparacao
-                .filter(w => {
-                    let matchProd = parseInt(w.pro_orca_id, 10) === parseInt(item.codigo_item, 10);
-                    let matchContato = isMesmoContato(w.contato_id, enderecoObj);
-                    return matchProd && matchContato;
-                })
-                .reduce((acc, cur) => acc + parseFloat(cur.quantidade_separar || 0), 0);
-            item.qtd_em_espera = emEspera;
-        } else {
-            item.qtd_em_espera = 0;
-        }
+        item.qtd_em_espera = 0;
     });
 
     atualizarAvisoLiberacaoSales();
 
-    if (exigeLiberacaoSeparacao) {
-        $("#btnSalvarSeparacao").hide();
-        $(".sep-btn-group-header").hide();
-    } else {
-        $("#btnSalvarSeparacao").show();
-        $(".sep-btn-group-header").show();
-    }
+    $("#btnSalvarSeparacao").show();
+    $(".sep-btn-group-header").show();
 
     renderizarTabelaSeparacao();
 }
@@ -353,6 +337,18 @@ $(document).on("click", "[data-target='#modalSepProdutos']", function () {
 
     api_get("/pedido/" + pedidoId, {})
         .then((response) => {
+            // Validação de segurança: Não permitir separação para orçamento (EA) ou situações que não sejam AI ou AP
+            if (response.situacao === 'EA' || (response.situacao !== 'AI' && response.situacao !== 'AP')) {
+                $("#modalSepProdutos").modal("hide");
+                Swal.fire({
+                    title: "Atenção",
+                    text: "Não é permitida a separação para orçamento. Apenas pedidos com situação AI ou AP podem ser separados.",
+                    icon: "warning"
+                });
+                return;
+            }
+            $("#modalSepProdutos").data("situacao", response.situacao);
+
             let cliente = response.cliente || null;
             clienteAtualSeparacao = cliente;
             let clienteId = cliente ? (cliente.codigo || response.cliente_id) : response.cliente_id;
@@ -414,46 +410,16 @@ $(document).on("click", "[data-target='#modalSepProdutos']", function () {
                 });
             }
 
-            let filialId = response.filial_id || response.empresa_id || null;
-            let paramsCampos = { modulo: "sales", campo: "solicitar_separacao" };
-            if (filialId) paramsCampos.id_empresa = filialId;
-
             let promessas = [
                 api_get("/movimento_pro_orca?orcamento_id=" + pedidoId, {}).catch(() => []),
-                clienteId ? api_get("/cliente_contato", { cliente: clienteId, ativo: "S" }).catch(() => []) : Promise.resolve([]),
-                api_get("/campos", paramsCampos).catch(() => null),
-                api_get("/movimento_pro_orca/wait-list?orcamento_id=" + pedidoId, {}).catch(() => [])
+                clienteId ? api_get("/cliente_contato", { cliente: clienteId, ativo: "S" }).catch(() => []) : Promise.resolve([])
             ];
 
-            return Promise.all(promessas).then(([movimentos, contatosResp, camposResp, waitListResp]) => {
+            return Promise.all(promessas).then(([movimentos, contatosResp]) => {
                 let todosMovs = Array.isArray(movimentos) ? movimentos : [];
-
-                let pSol = null;
-                let listaCampos = [];
-                if (camposResp && Array.isArray(camposResp.data)) {
-                    listaCampos = camposResp.data;
-                } else if (Array.isArray(camposResp)) {
-                    listaCampos = camposResp;
-                }
-
-                if (filialId && listaCampos.length > 0) {
-                    pSol = listaCampos.find(c => c.modulo === "sales" && c.campo === "solicitar_separacao" && String(c.id_empresa) === String(filialId));
-                }
-                if (!pSol && listaCampos.length > 0) {
-                    pSol = listaCampos.find(c => c.modulo === "sales" && c.campo === "solicitar_separacao") || listaCampos[0];
-                }
-
-                exigeLiberacaoSeparacao = (pSol && pSol.ativo === "S");
-
-                if (exigeLiberacaoSeparacao) {
-                    // Quando exige liberação, valida o campo liberado: apenas 'S' é considerado liberado e 'N' fica em espera
-                    movimentosSeparacao = todosMovs.filter(m => m.liberado === 'S');
-                    waitListSeparacao = (Array.isArray(waitListResp) && waitListResp.length > 0) ? waitListResp : todosMovs.filter(m => m.liberado === 'N');
-                } else {
-                    // Quando não exige liberação, não valida o campo liberado: todos os movimentos contam direto para a separação
-                    movimentosSeparacao = todosMovs;
-                    waitListSeparacao = [];
-                }
+                movimentosSeparacao = todosMovs;
+                waitListSeparacao = [];
+                exigeLiberacaoSeparacao = false;
 
                 let contatosLista = [];
                 if (contatosResp && Array.isArray(contatosResp.data)) {
@@ -780,69 +746,6 @@ function renderizarTabelaSeparacao() {
                     <span class="badge badge-info px-2 py-1">${formatarQuantidade(qtdOutros)} unid.</span>
                 </div>
             `;
-        } else if (exigeLiberacaoSeparacao) {
-            // MODO SOLICITAR E LIBERAR SEPARAÇÃO (IDÊNTICO À EXPEDIÇÃO)
-            badgeFat = `<span class="text-muted font-weight-bold">${formatarQuantidade(qtdFat)}</span>`;
-            let badgeOutrosHtml = qtdOutros > 0 
-                ? `<div class="small text-info mt-1"><i class="fas fa-truck-loading mr-1"></i>${formatarQuantidade(qtdOutros)} em outros endereços</div>`
-                : "";
-
-            let totalSeparadoComEspera = qtdSep + qtdEspera;
-            let saldoRestanteSolicitar = Math.max(0, +(maxDisponivel - totalSeparadoComEspera).toFixed(4));
-            qtdRestante = saldoRestanteSolicitar;
-
-            if (qtdSep >= maxDisponivel && maxDisponivel > 0) {
-                badgeSep = `<span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i>${formatarQuantidade(qtdSep)} (Total)</span>${badgeOutrosHtml}`;
-                totalCompletos++;
-                rowClass = "table-success";
-                cardClass = "sep-status-complete";
-                progressBg = "bg-success";
-            } else if (qtdSep > 0) {
-                badgeSep = `<span class="badge badge-warning px-2 py-1"><i class="fas fa-adjust mr-1"></i>${formatarQuantidade(qtdSep)} de ${formatarQuantidade(maxDisponivel)}</span>${badgeOutrosHtml}`;
-                totalParciais++;
-                cardClass = "sep-status-partial";
-                progressBg = "bg-warning";
-            } else {
-                badgeSep = `<span class="badge badge-light border text-muted px-2 py-1">0 de ${formatarQuantidade(maxDisponivel)}</span>${badgeOutrosHtml}`;
-                totalPendentes++;
-                cardClass = "sep-status-pending";
-                progressBg = "bg-secondary";
-            }
-
-            if (qtdEspera > 0) {
-                badgeSep += `<div class="small text-info font-weight-bold mt-1"><i class="fas fa-hourglass-half mr-1"></i>(${formatarQuantidade(qtdEspera)} em espera)</div>`;
-            }
-            badgeSep += `<div class="small text-muted mt-1">Disponíveis: <strong>${formatarQuantidade(saldoRestanteSolicitar)}</strong></div>`;
-
-            const hideSeparar = (saldoRestanteSolicitar <= 0) ? "d-none" : "";
-            const colSepararClass = (saldoRestanteSolicitar <= 0) ? "d-none" : "col-6 pr-1";
-            const colLiberarClass = (saldoRestanteSolicitar <= 0) ? "col-12" : "col-6 pl-1";
-
-            acoesDesktopHtml = `
-                <div class="d-flex align-items-center justify-content-center">
-                    <button type="button" class="btn btn-warning btn-sm btn-separar-sales ${hideSeparar}" data-idx="${idx}" title="Solicitar Separação deste produto">
-                        <i class="fas fa-edit mr-1"></i>Separar
-                    </button>
-                    <button type="button" class="btn btn-info btn-sm btn-liberar-sales ml-1" data-idx="${idx}" title="Liberar Separação pendente">
-                        <i class="fas fa-check-circle mr-1"></i>Liberar
-                    </button>
-                </div>
-            `;
-
-            acoesMobileHtml = `
-                <div class="row no-gutters align-items-center mt-2">
-                    <div class="${colSepararClass}">
-                        <button type="button" class="btn btn-warning btn-sm btn-separar-sales w-100 ${hideSeparar}" data-idx="${idx}">
-                            <i class="fas fa-edit mr-1"></i>Separar
-                        </button>
-                    </div>
-                    <div class="${colLiberarClass}">
-                        <button type="button" class="btn btn-info btn-sm btn-liberar-sales w-100" data-idx="${idx}">
-                            <i class="fas fa-check-circle mr-1"></i>Liberar
-                        </button>
-                    </div>
-                </div>
-            `;
         } else {
             // PRODUTO NÃO FATURADO: SEPARAÇÃO DIRETA (MODO PADRÃO SEM EXIGÊNCIA DE LIBERAÇÃO)
             badgeFat = `<span class="text-muted font-weight-bold">0</span>`;
@@ -1118,6 +1021,16 @@ $(document).on("click", "#btnSalvarSeparacao", function () {
         return;
     }
 
+    let situacao = $("#modalSepProdutos").data("situacao");
+    if (situacao === 'EA' || (situacao && situacao !== 'AI' && situacao !== 'AP')) {
+        Swal.fire({
+            title: "Atenção",
+            text: "Não é permitida a separação para orçamento. Apenas pedidos com situação AI ou AP podem ser separados.",
+            icon: "warning"
+        });
+        return;
+    }
+
     let e = enderecoSelecionadoSeparacao || enderecosClienteSeparacao[0];
     let isPadrao = (!e || e.id === "padrao" || e.tipo === "PADRAO");
     let contatoId = isPadrao ? "" : String(e.codigo || e.sequencia || "");
@@ -1216,24 +1129,19 @@ $(document).on("click", "#btnSalvarSeparacao", function () {
         });
 });
 
-// Recarrega todos os dados de separação e lista de espera do pedido
+// Recarrega todos os dados de separação do pedido
 function recarregarDadosSeparacaoSales(pedidoId) {
     let e = enderecoSelecionadoSeparacao || enderecosClienteSeparacao[0];
     let promessas = [
         api_get("/pedido/" + pedidoId, {}).catch(() => null),
-        api_get("/movimento_pro_orca?orcamento_id=" + pedidoId, {}).catch(() => []),
-        api_get("/movimento_pro_orca/wait-list?orcamento_id=" + pedidoId, {}).catch(() => [])
+        api_get("/movimento_pro_orca?orcamento_id=" + pedidoId, {}).catch(() => [])
     ];
 
-    return Promise.all(promessas).then(([respPedido, movs, waitResp]) => {
+    return Promise.all(promessas).then(([respPedido, movs]) => {
         let todosMovs = Array.isArray(movs) ? movs : [];
-        if (exigeLiberacaoSeparacao) {
-            movimentosSeparacao = todosMovs.filter(m => m.liberado === 'S');
-            waitListSeparacao = (Array.isArray(waitResp) && waitResp.length > 0) ? waitResp : todosMovs.filter(m => m.liberado === 'N');
-        } else {
-            movimentosSeparacao = todosMovs;
-            waitListSeparacao = [];
-        }
+        movimentosSeparacao = todosMovs;
+        waitListSeparacao = [];
+        exigeLiberacaoSeparacao = false;
 
         if (respPedido && respPedido.produtos) {
             respPedido.produtos.forEach(p => {
@@ -1251,225 +1159,6 @@ function recarregarDadosSeparacaoSales(pedidoId) {
             table.ajax.reload(null, false);
         }
     });
-}
-
-// Botão "Separar" (quando exige liberação) - Abre o modal para informar a quantidade a solicitar
-$(document).on("click", ".btn-separar-sales", function () {
-    let idx = parseInt($(this).data("idx"), 10);
-    let item = produtosSeparacao[idx];
-    if (!item) return;
-
-    let qtdSep = item.qtd_separada || 0;
-    let qtdEspera = item.qtd_em_espera || 0;
-    let maxDisponivel = item.qtd_disponivel_endereco !== undefined ? item.qtd_disponivel_endereco : item.quantidade;
-    let saldoDisponivel = Math.max(0, +(maxDisponivel - qtdSep - qtdEspera).toFixed(4));
-
-    if (saldoDisponivel <= 0) {
-        Swal.fire({
-            title: "Atenção",
-            text: "Não há saldo disponível para solicitar separação deste produto.",
-            icon: "warning"
-        });
-        return;
-    }
-
-    $("#modalSepIdx").val(idx);
-    $("#modalSepProOrcaId").val(item.codigo_item);
-    $("#modalSepProdutoId").val(item.codigo_produto);
-    $("#modalSepSequenciaProOrca").val(item.sequencia_pro_orca || (idx + 1));
-    $("#modalSepMaxQuantidade").val(saldoDisponivel);
-    $("#modalSepDescricao").val(`${item.codigo_produto} - ${item.descricao}`);
-    $("#modalSepQtdDisponivel").val(formatarQuantidade(saldoDisponivel));
-    $("#modalSepQtdJaSeparada").val(formatarQuantidade(qtdSep));
-    $("#modalSepQtdEmEspera").val(formatarQuantidade(qtdEspera));
-    $("#modalSepQtdSolicitar").val(saldoDisponivel).attr("max", saldoDisponivel);
-
-    $("#modalQuantidadeSepararSales").modal("show");
-});
-
-// Confirmar Solicitação de Separação (adiciona na wait-list)
-$(document).on("click", "#btnConfirmarSolicitacaoSeparacao", function () {
-    let pedidoId = $("#modalSepProdutos").data("pedido-id");
-    let proOrcaId = $("#modalSepProOrcaId").val();
-    let produtoId = $("#modalSepProdutoId").val();
-    let seqProOrca = $("#modalSepSequenciaProOrca").val();
-    let maxDisponivel = parseFloat($("#modalSepMaxQuantidade").val()) || 0;
-    let qtdSolicitar = parseFloat($("#modalSepQtdSolicitar").val()) || 0;
-
-    if (isNaN(qtdSolicitar) || qtdSolicitar <= 0) {
-        Swal.fire({
-            title: "Atenção",
-            text: "Informe uma quantidade válida maior que zero.",
-            icon: "warning"
-        });
-        return;
-    }
-
-    if (qtdSolicitar > maxDisponivel) {
-        Swal.fire({
-            title: "Atenção",
-            text: `A quantidade solicitada (${qtdSolicitar}) não pode ser maior que o saldo disponível (${maxDisponivel}).`,
-            icon: "warning"
-        });
-        return;
-    }
-
-    let e = enderecoSelecionadoSeparacao || enderecosClienteSeparacao[0];
-    let isPadrao = (!e || e.id === "padrao" || e.tipo === "PADRAO");
-    let contatoId = isPadrao ? "" : String(e.codigo || e.sequencia || "");
-
-    let btn = $(this);
-    let originalHtml = btn.html();
-    btn.prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Enviando...');
-
-    let payload = {
-        orcamento_id: pedidoId,
-        pro_orca_id: proOrcaId,
-        sequencia_pro_orca: seqProOrca,
-        produto_id: produtoId,
-        contato_id: contatoId,
-        quantidade_separar: qtdSolicitar
-    };
-
-    api_post("/movimento_pro_orca/wait-list", JSON.stringify(payload))
-        .then(() => {
-            $("#modalQuantidadeSepararSales").modal("hide");
-            toastr["success"](`Solicitação de separação de ${formatarQuantidade(qtdSolicitar)} un. registrada! Aguardando liberação.`, "Sucesso");
-            return recarregarDadosSeparacaoSales(pedidoId);
-        })
-        .catch((err) => {
-            console.error("Erro ao solicitar separação:", err);
-            Swal.fire({
-                title: "Erro",
-                text: err.message || "Erro ao registrar solicitação de separação.",
-                icon: "error"
-            });
-        })
-        .finally(() => {
-            btn.prop("disabled", false).html(originalHtml);
-        });
-});
-
-// Botão "Liberar" (quando exige liberação) - Lista separações pendentes e confirma liberação
-$(document).on("click", ".btn-liberar-sales", function () {
-    let idx = parseInt($(this).data("idx"), 10);
-    let item = produtosSeparacao[idx];
-    if (!item) return;
-
-    let pedidoId = $("#modalSepProdutos").data("pedido-id");
-    let e = enderecoSelecionadoSeparacao || enderecosClienteSeparacao[0];
-    let isPadrao = (!e || e.id === "padrao" || e.tipo === "PADRAO");
-    let contatoId = isPadrao ? "" : String(e.codigo || e.sequencia || "");
-
-    let url = `/movimento_pro_orca/wait-list?orcamento_id=${pedidoId}&pro_orca_id=${item.codigo_item}`;
-    if (contatoId) {
-        url += `&contato_id=${contatoId}`;
-    }
-
-    api_get(url, {})
-        .then((resp) => {
-            if (!resp || !Array.isArray(resp) || resp.length === 0) {
-                Swal.fire({
-                    title: "Info",
-                    text: "Não há separações pendentes de liberação para este produto.",
-                    icon: "info"
-                });
-                return;
-            }
-
-            if (resp.length === 1) {
-                let waitItem = resp[0];
-                let nomeUsuario = (waitItem.usuario && waitItem.usuario.nome) ? waitItem.usuario.nome : "Desconhecido";
-                let qtd = formatarQuantidade(waitItem.quantidade_separar);
-
-                Swal.fire({
-                    title: "Confirmar Liberação",
-                    html: `Deseja liberar a separação de <b>${qtd}</b> unidades solicitada por <b>${nomeUsuario}</b>?`,
-                    icon: "question",
-                    showCancelButton: true,
-                    confirmButtonText: "Sim, liberar!",
-                    cancelButtonText: "Cancelar"
-                }).then((res) => {
-                    if (res.isConfirmed) {
-                        executarLiberacaoSeparacaoSales([waitItem.id], pedidoId);
-                    }
-                });
-            } else {
-                let html = '<div class="text-left"><p>Selecione as separações que deseja liberar:</p>';
-                resp.forEach(w => {
-                    let nomeUsuario = (w.usuario && w.usuario.nome) ? w.usuario.nome : "Desconhecido";
-                    let dataFmt = w.data_criacao ? moment(w.data_criacao).format("DD/MM/YYYY HH:mm") : "-";
-                    let qtd = formatarQuantidade(w.quantidade_separar);
-                    html += `
-                        <div class="form-check mb-2">
-                            <input class="form-check-input check-liberar-sales" type="checkbox" value="${w.id}" id="check_wait_${w.id}" checked>
-                            <label class="form-check-label" for="check_wait_${w.id}">
-                                <b>${qtd} un.</b> - ${nomeUsuario} (${dataFmt})
-                            </label>
-                        </div>
-                    `;
-                });
-                html += '</div>';
-
-                Swal.fire({
-                    title: "Liberar Separações",
-                    html: html,
-                    icon: "info",
-                    showCancelButton: true,
-                    confirmButtonText: "Liberar Selecionados",
-                    cancelButtonText: "Fechar",
-                    preConfirm: () => {
-                        const selected = [];
-                        $(".check-liberar-sales:checked").each(function () {
-                            selected.push(parseInt($(this).val(), 10));
-                        });
-                        if (selected.length === 0) {
-                            Swal.showValidationMessage("Selecione ao menos um item para liberar");
-                        }
-                        return selected;
-                    }
-                }).then((res) => {
-                    if (res.isConfirmed && res.value) {
-                        executarLiberacaoSeparacaoSales(res.value, pedidoId);
-                    }
-                });
-            }
-        })
-        .catch((err) => {
-            console.error("Erro ao buscar itens para liberação:", err);
-            Swal.fire({
-                title: "Erro",
-                text: "Não foi possível carregar as separações pendentes.",
-                icon: "error"
-            });
-        });
-});
-
-function executarLiberacaoSeparacaoSales(ids, pedidoId) {
-    Swal.fire({
-        title: "Liberando...",
-        text: "Gravando a liberação de separação...",
-        allowOutsideClick: false,
-        didOpen: () => { Swal.showLoading(); }
-    });
-
-    api_post("/movimento_pro_orca/release", JSON.stringify({ ids: ids, orcamento_id: pedidoId }))
-        .then((res) => {
-            Swal.fire({
-                title: "Sucesso!",
-                text: res.message || "Separação liberada com sucesso!",
-                icon: "success"
-            });
-            return recarregarDadosSeparacaoSales(pedidoId);
-        })
-        .catch((err) => {
-            console.error("Erro ao executar liberação:", err);
-            Swal.fire({
-                title: "Erro",
-                text: err.message || "Erro ao processar liberação.",
-                icon: "error"
-            });
-        });
 }
 
 // --- Modal de Cadastro de Novo Endereço (cli_cont) ---
@@ -1790,9 +1479,10 @@ function renderCards(data, total, currentPage, pageLength) {
                                         <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="${item[1]}" data-target="#modalStatus">
                                             <i class="fas fa-exchange-alt"></i> Status
                                         </a>
+                                        ${item[14] == 1 ? `
                                         <a class="dropdown-item btn-sep-produtos" href="javascript:void(0);" data-toggle="modal" data-id="${item[1]}" data-target="#modalSepProdutos">
                                             <i class="fas fa-boxes"></i> Sep. Produtos
-                                        </a>
+                                        </a>` : ''}
                                     </div>
                                 </div>
                             </div>

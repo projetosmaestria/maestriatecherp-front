@@ -312,19 +312,19 @@
                     <table class="table table-bordered table-striped table-hover mb-0" id="tabelaSeparacoesPendentes" style="width: 100%;">
                         <thead class="thead-light">
                             <tr>
-                                <th style="width: 12%;" class="text-center">Orçamento</th>
-                                <th style="width: 10%;" class="text-center">Sequência</th>
+                                <th style="width: 10%;" class="text-center">Orçamento</th>
                                 <th style="width: 12%;" class="text-center">Data Registro</th>
-                                <th style="width: 30%;">Cliente</th>
-                                <th style="width: 16%;">Vendedor</th>
-                                <th style="width: 10%;" class="text-center">Qtd. Itens</th>
-                                <th style="width: 10%;" class="text-center">Ação</th>
+                                <th style="width: 28%;">Cliente</th>
+                                <th style="width: 13%;">Vendedor</th>
+                                <th style="width: 9%;" class="text-center">Qtd. Itens</th>
+                                <th style="width: 13%;" class="text-center">Situação</th>
+                                <th style="width: 15%;" class="text-center">Ações</th>
                             </tr>
                         </thead>
                         <tbody id="tbodySeparacoesPendentes">
                             <tr>
                                 <td colspan="7" class="text-center py-4 text-muted">
-                                    <i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações pendentes...
+                                    <i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações...
                                 </td>
                             </tr>
                         </tbody>
@@ -365,6 +365,11 @@
                 </div>
             </div>
             <div class="card-body">
+                <!-- Alerta de Modo Somente Leitura quando Faturado / Liberado com NF -->
+                <div class="alert alert-warning py-2 px-3 d-none mb-3" id="alertaModoLeitura">
+                    <i class="fas fa-lock mr-2"></i> <strong>Modo Somente Leitura:</strong> Esta separação está liberada e já possui nota fiscal faturada. Nenhuma alteração ou exclusão é permitida.
+                </div>
+
                 <!-- Informações do Pedido / Separação -->
                 <div class="row mb-3">
                     <div class="col-md-6 col-12">
@@ -412,18 +417,15 @@
                         <div class="cards-itens-conferencia-mobile p-3" id="containerCardsItensConferencia">
                         </div>
                     </div>
-                    <div class="card-footer d-flex justify-content-between align-items-center">
+                    <div class="card-footer d-flex justify-content-between align-items-center" id="footerConferenciaAcoes">
                         <small class="text-muted">
-                            <i class="fas fa-info-circle mr-1"></i> Você pode informar uma quantidade menor ou igual à quantidade separada inicial, nunca maior.
+                            <i class="fas fa-info-circle mr-1"></i> A quantidade separada efetiva deve ser sempre um número inteiro (menor ou igual à quantidade separada inicial).
                         </small>
-                        <button type="button" class="btn btn-primary ml-auto" id="btnSalvarQtdeEfetiva">
-                            <i class="fas fa-save mr-1"></i> Salvar Quantidades Efetivas
-                        </button>
                     </div>
                 </div>
 
                 <!-- Seção de Fotos da Separação (Idêntico à Expedição) -->
-                <div class="card card-warning shadow-none border">
+                <div class="card card-warning shadow-none border" id="cardSecaoFotos">
                     <div class="card-header text-white d-flex justify-content-between align-items-center">
                         <h3 class="card-title font-weight-bold mb-0">
                             <i class="fas fa-camera mr-1"></i> Fotos da Separação
@@ -452,10 +454,44 @@
                             <!-- Injetado dinamicamente -->
                         </div>
                     </div>
-                    <div class="card-footer text-right">
-                        <button type="button" class="btn btn-success" id="btnSalvarFotosSeparacao">
-                            <i class="fas fa-cloud-upload-alt mr-1"></i> Salvar Alterações de Fotos
+                    <div class="card-footer d-flex justify-content-between align-items-center" id="footerFotosAcoes">
+                        <button type="button" class="btn btn-outline-secondary" id="btnVoltarListaSecundario">
+                            <i class="fas fa-arrow-left mr-1"></i> Voltar à Listagem
                         </button>
+                        <button type="button" class="btn btn-success font-weight-bold px-4 py-2" id="btnSalvarFotosSeparacao">
+                            <i class="fas fa-check-circle mr-1"></i> Salvar Separação e Fotos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seção de Histórico da Separação -->
+                <div class="card card-outline card-info shadow-none border mt-4" id="cardHistoricoSeparacao">
+                    <div class="card-header bg-light py-2">
+                        <h4 class="card-title font-weight-bold text-dark mb-0" style="font-size: 1.05rem;">
+                            <i class="fas fa-history mr-1 text-info"></i> Histórico da Separação
+                        </h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped table-hover mb-0" id="tabelaHistoricoSeparacao">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th style="width: 14%;" class="text-center">Data / Hora</th>
+                                        <th style="width: 16%;">Usuário</th>
+                                        <th style="width: 14%;" class="text-center">Ação</th>
+                                        <th style="width: 24%;" class="text-center">Situação</th>
+                                        <th style="width: 32%;">Descrição</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyHistoricoSeparacao">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-3 text-muted">
+                                            <i class="fas fa-spinner fa-spin mr-1"></i> Carregando histórico...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -478,14 +514,20 @@
                 </button>
             </div>
             <div class="modal-body p-3">
-                <div class="alert alert-light border mb-3 py-2 px-3 d-flex justify-content-between align-items-center">
+                <div class="alert alert-light border mb-3 py-2 px-3 d-flex justify-content-between align-items-center flex-wrap">
                     <div>
                         <span class="text-muted small d-block">Orçamento / Pedido:</span>
                         <strong id="modalOrcamentoNumero" class="text-dark font-weight-bold" style="font-size: 1.1rem;"></strong>
                     </div>
-                    <div>
-                        <span class="text-muted small d-block text-right">Sequência:</span>
-                        <span class="badge badge-info px-2 py-1" id="modalSequenciaNumero" style="font-size: 1rem;"></span>
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                        <div class="mr-3">
+                            <span class="text-muted small d-block">Sequência:</span>
+                            <span class="badge badge-info px-2 py-1 font-weight-bold" id="modalSequenciaNumero" style="font-size: 0.95rem;"></span>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Situação:</span>
+                            <span id="modalSituacaoBadge"></span>
+                        </div>
                     </div>
                 </div>
 
@@ -494,10 +536,11 @@
                     <table class="table table-bordered table-hover mb-0" id="tabelaModalProdutos">
                         <thead class="thead-light">
                             <tr>
-                                <th style="width: 15%;" class="text-center">Código</th>
-                                <th style="width: 55%;">Descrição</th>
-                                <th style="width: 15%;" class="text-center">Qtd. Orçada</th>
+                                <th style="width: 12%;" class="text-center">Código</th>
+                                <th style="width: 44%;">Descrição</th>
+                                <th style="width: 14%;" class="text-center">Qtd. Orçada</th>
                                 <th style="width: 15%;" class="text-center">Qtd. Separada</th>
+                                <th style="width: 15%;" class="text-center bg-light th-modal-efetiva" id="thModalQtdEfetiva">Qtd. Efetiva</th>
                             </tr>
                         </thead>
                         <tbody id="tbodyModalProdutos">
@@ -512,9 +555,20 @@
             </div>
             <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-                <button type="button" class="btn btn-success font-weight-bold" id="btnIniciarSeparacaoModal">
-                    <i class="fas fa-play mr-1"></i> Iniciar Separação
-                </button>
+                <div class="d-flex align-items-center flex-wrap">
+                    <button type="button" class="btn btn-outline-info font-weight-bold mr-2 d-none" id="btnDetalhesModal">
+                        <i class="fas fa-eye mr-1"></i> Detalhes da Separação
+                    </button>
+                    <button type="button" class="btn btn-warning font-weight-bold mr-2 d-none" id="btnCancelarLiberacaoModal">
+                        <i class="fas fa-undo mr-1"></i> Cancelar Liberação
+                    </button>
+                    <button type="button" class="btn btn-success font-weight-bold mr-2 d-none" id="btnLiberarModal">
+                        <i class="fas fa-check-circle mr-1"></i> Liberar
+                    </button>
+                    <button type="button" class="btn btn-primary font-weight-bold" id="btnIniciarSeparacaoModal">
+                        <i class="fas fa-play mr-1"></i> Iniciar Separação
+                    </button>
+                </div>
             </div>
         </div>
     </div>

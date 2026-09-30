@@ -188,6 +188,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
         $routes->get('operations_panel', 'OperationsPanel::index');
+        $routes->match(['get', 'post'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
     });
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {

@@ -1292,6 +1292,29 @@ $(document).ready(function () {
         closeModal();
         deselectAll();
         loadData();
+
+        // Se houver retalhos gerados/apontados, pergunta se deseja imprimir a etiqueta
+        if (response.retalhos && Array.isArray(response.retalhos) && response.retalhos.length > 0) {
+          const totalRet = response.retalhos.length;
+          const textoMsg = totalRet === 1
+            ? "Foi apontado 1 retalho. Deseja imprimir a etiqueta agora?"
+            : `Foram apontados ${totalRet} retalhos. Deseja imprimir as etiquetas agora?`;
+
+          Swal.fire({
+            title: "Imprimir Etiqueta de Retalho?",
+            text: textoMsg,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#28a745",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: '<i class="fas fa-print mr-1"></i> Sim, imprimir',
+            cancelButtonText: "Não agora"
+          }).then((result) => {
+            if (result.isConfirmed) {
+              abrirEtiquetaRetalho(response.retalhos);
+            }
+          });
+        }
       } else {
         toastr.error("Erro ao realizar apontamento em lote.");
       }
@@ -1299,6 +1322,27 @@ $(document).ready(function () {
       console.error("[APONTAMENTO LOTE] Erro:", err);
       toastr.error(err.message || "Erro de conexão ao apontar operações.");
     }
+  }
+
+  // Abre o PDF da etiqueta de retalho em nova aba inspirado no modelo Argox
+  function abrirEtiquetaRetalho(retalhos) {
+    if (!retalhos || !retalhos.length) return;
+    const urlDestino = (typeof appBaseUrl !== "undefined" ? appBaseUrl : "/") + "ppcp/operations_panel/etiqueta_retalho";
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = urlDestino;
+    form.target = "_blank";
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "retalhos";
+    input.value = JSON.stringify(retalhos);
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
   }
 
   // Variáveis para armazenar a operação e o setor atualmente visualizados no modal de engenharia

@@ -1791,4 +1791,8 @@
         <div class="loading-text">Carregando dados...</div>
     </div>
 </div>
+
+<script>
+    var appBaseUrl = '<?= rtrim(base_url(), '/') . '/' ?>';
+</script>
 <?= $this->endSection() ?>

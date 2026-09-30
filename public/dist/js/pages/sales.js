@@ -139,6 +139,9 @@ $(document).ready(function() {
                     const objs = [];
                     console.log(response);
                     $.each(response.data, function (index, value) {
+                        let pode_separar = (value.situacao === 'AI' || value.situacao === 'AP');
+                        let btnSeparar = pode_separar ? '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalSepProdutos">Sep. Produtos</a>' : '';
+
                         let html = '<div class="btn-group">'
                         html += '    <a class="btn btn-default" href="/sales/details/' + value.codigo + '">Ver</a>'
                         html += '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window">'
@@ -148,7 +151,7 @@ $(document).ready(function() {
                         html += '      <a class="dropdown-item" href="/sales/tag/' + value.codigo + '" target="_blank">Etiqueta</a>'
                         html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#printModal" data-id="' + value.codigo + '">Imprimir</a>'
                         html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#statusModal" data-id="' + value.codigo + '">Situação</a>'
-                        html += '      <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-id="' + value.codigo + '" data-target="#modalSepProdutos">Sep. Produtos</a>'
+                        html += btnSeparar
                         html += '    </div>'
                         html += '</div>';
                 
@@ -170,9 +173,7 @@ $(document).ready(function() {
                             class_situacao = "badge-info";
                         } else if(txt_situacao == "Ordem de Serviço") {
                             class_situacao = "badge-primary";
-                        }// } else if(txt_situacao == "Aprovado Parcial")
-                        //     class_situacao = "badge-success";
-                        else if(txt_situacao == "Aprovado Integral")
+                        } else if(txt_situacao == "Pedido" || txt_situacao == "Aprovado Integral" || txt_situacao == "Aprovado Parcial")
                             class_situacao = "badge-success";
                         else if(txt_situacao == "Faturado Parcial")
                             class_situacao = "badge-info"; 
@@ -271,7 +272,7 @@ $(document).ready(function() {
 
     function StatusPedidoExtenso(index, tipo) {
         switch(index) {
-            case 'AI': return 'Aprovado Integral';
+            case 'AI': return 'Pedido';
             case 'EA': 
                 // Verificando o tipo do pedido
                 if(tipo === "1") {
@@ -280,7 +281,7 @@ $(document).ready(function() {
                     return 'Ordem de Serviço';
                 }
                 return '';
-            // case 'AP': return 'Aprovado Parcial';
+            case 'AP': return 'Aprovado Parcial';
             case 'RE': return 'Reprovado';
             case 'FI': return 'Faturado';
             case 'FP': return 'Faturado Parcial';

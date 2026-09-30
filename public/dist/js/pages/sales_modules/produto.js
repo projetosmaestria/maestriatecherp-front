@@ -577,12 +577,12 @@ async function ProdutoSalvar(item){
                     html += "            <div style='flex: 1; min-width: 0;'>";
                     html += "                <div class='text-muted small'>Cód: <span class='prod_cod_span font-weight-bold text-dark'>" + response.codigo + "</span></div>";
                     html += "                <div class='font-weight-bold prod_desc_span' style='font-size: 0.95rem; line-height: 1.3; word-break: break-word; overflow-wrap: break-word; white-space: normal;'>" + (response.descricao || response.nome) + "</div>";
-                    html += "                <div class='mt-1 d-flex flex-wrap align-items-center' style='gap: 4px;'>";
+                    html += "                <div class='mt-1 d-flex flex-wrap align-items-center' style='gap: 4px; max-width: 100%;'>";
                     if (marcaNome && marcaNome !== '-') {
-                        html += "                    <span class='badge badge-light border text-muted px-2 py-1 prod_marca_span' style='font-size: 0.75rem;'><i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome + "</span>";
+                        html += "                    <span class='badge badge-light border text-muted px-2 py-1 prod_marca_span' style='font-size: 0.75rem; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere; text-align: left; line-height: 1.25; display: inline-block;' title='Marca: " + marcaNome + "'><i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome + "</span>";
                     }
                     if (estqFormatado) {
-                        html += "                    <span class='badge badge-info font-weight-normal px-2 py-1 prod_estq_span' style='font-size: 0.75rem;'>Estoque: " + estqFormatado + "</span>";
+                        html += "                    <span class='badge badge-info font-weight-normal px-2 py-1 prod_estq_span' style='font-size: 0.75rem; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere; line-height: 1.25;'>Estoque: " + estqFormatado + "</span>";
                     }
                     html += "                </div>";
                     html += "            </div>";
@@ -612,10 +612,11 @@ async function ProdutoSalvar(item){
                     html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Unitário</span>";
                     html += "            <span class='produtos_preco' style='font-size: 0.85rem;'>" + item.preco + "</span>";
                     html += "        </div>";
-                    html += "        <div class='col-3 border-right px-1'>";
-                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Desc.</span>";
-                    html += "            <span class='text-danger small d-inline-block text-truncate' style='font-size: 0.82rem;'>";
-                    html += "                <span class='produtos_desc'>" + item.desconto + "</span> (<span class='produtos_p_desc'>" + item.per_desc + "</span>%)";
+                    html += "        <div class='col-3 border-right px-1' style='overflow: hidden;'>";
+                    html += "            <span class='text-muted d-block small text-truncate' style='font-size: 0.75rem;'>Desc.</span>";
+                    html += "            <span class='text-danger d-block' style='font-size: 0.82rem; line-height: 1.2;'>";
+                    html += "                <span class='produtos_desc font-weight-bold d-block text-truncate'>" + item.desconto + "</span>";
+                    html += "                <span class='d-block text-muted text-truncate' style='font-size: 0.72rem;'>(<span class='produtos_p_desc'>" + item.per_desc + "</span>%)</span>";
                     html += "            </span>";
                     html += "        </div>";
                     html += "        <div class='col-3 pl-1'>";
@@ -643,14 +644,16 @@ async function ProdutoSalvar(item){
 
                     let badgesContainer = elTr.find('.prod_desc_span').next('.d-flex');
                     if (badgesContainer.length === 0) {
-                        badgesContainer = $('<div class="mt-1 d-flex flex-wrap align-items-center" style="gap: 4px;"></div>');
+                        badgesContainer = $('<div class="mt-1 d-flex flex-wrap align-items-center" style="gap: 4px; max-width: 100%;"></div>');
                         elTr.find('.prod_desc_span').after(badgesContainer);
+                    } else {
+                        badgesContainer.css('max-width', '100%');
                     }
                     if (marcaNome && marcaNome !== '-') {
                         if (badgesContainer.find('.prod_marca_span').length) {
-                            badgesContainer.find('.prod_marca_span').html("<i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome);
+                            badgesContainer.find('.prod_marca_span').attr('title', 'Marca: ' + marcaNome).html("<i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome);
                         } else {
-                            badgesContainer.prepend("<span class='badge badge-light border text-muted px-2 py-1 prod_marca_span' style='font-size: 0.75rem;'><i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome + "</span>");
+                            badgesContainer.prepend("<span class='badge badge-light border text-muted px-2 py-1 prod_marca_span' style='font-size: 0.75rem; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere; text-align: left; line-height: 1.25; display: inline-block;' title='Marca: " + marcaNome + "'><i class='fas fa-tag mr-1 text-secondary'></i>" + marcaNome + "</span>");
                         }
                     } else {
                         badgesContainer.find('.prod_marca_span').remove();
@@ -659,7 +662,7 @@ async function ProdutoSalvar(item){
                         if (badgesContainer.find('.prod_estq_span').length) {
                             badgesContainer.find('.prod_estq_span').text("Estoque: " + estqFormatado);
                         } else {
-                            badgesContainer.append("<span class='badge badge-info font-weight-normal px-2 py-1 prod_estq_span' style='font-size: 0.75rem;'>Estoque: " + estqFormatado + "</span>");
+                            badgesContainer.append("<span class='badge badge-info font-weight-normal px-2 py-1 prod_estq_span' style='font-size: 0.75rem; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere; line-height: 1.25;'>Estoque: " + estqFormatado + "</span>");
                         }
                     } else {
                         badgesContainer.find('.prod_estq_span').remove();
