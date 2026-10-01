@@ -199,6 +199,12 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
         border-color: #2ecc71;
     }
 
+    #chkConsiderarImpostos:checked ~ .custom-control-label::before,
+    #chkConsiderarFrete:checked ~ .custom-control-label::before {
+        background-color: #516480;
+        border-color: #516480;
+    }
+
     .btn-toggle-fat {
         color: #516480;
         border-color: #516480;
@@ -259,6 +265,10 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                     <option value="">Todas as filiais</option>
                                 </select>
                             </div>
+                            <div class="custom-control custom-checkbox mt-2">
+                                <input type="checkbox" class="custom-control-input" id="chkConsiderarImpostos" checked>
+                                <label class="custom-control-label font-weight-bold text-dark small" for="chkConsiderarImpostos">Considerar impostos</label>
+                            </div>
                         </div>
                         <div class="col">
                             <div class="form-group mb-0">
@@ -266,6 +276,10 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                 <select class="form-control select2" id="departamento" name="departamento">
                                     <option value="">Todos os departamentos</option>
                                 </select>
+                            </div>
+                            <div class="custom-control custom-checkbox mt-2">
+                                <input type="checkbox" class="custom-control-input" id="chkConsiderarFrete" checked>
+                                <label class="custom-control-label font-weight-bold text-dark small" for="chkConsiderarFrete">Considerar frete</label>
                             </div>
                         </div>
                         <div class="col">
@@ -315,7 +329,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                 </div>
                             </div>
                         </div>
-                        <div class="col-auto align-self-end">
+                        <div class="col-auto align-self-start">
                             <div class="form-group mb-0 d-flex" style="gap: 5px;">
                                 <div>
                                     <label for="btn-filtrar" class="d-none d-md-block">&nbsp;</label>

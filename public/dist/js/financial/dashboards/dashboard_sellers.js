@@ -1,14 +1,5 @@
 import { api_get } from "../../helpers/api/get.js";
 
-document.addEventListener("DOMContentLoaded", function () {
-    if (!sessionStorage.getItem('dashboard_recarregado')) {
-        sessionStorage.setItem('dashboard_recarregado', 'true');
-        window.location.reload();
-    } else {
-        sessionStorage.removeItem('dashboard_recarregado');
-    }
-});
-
 let chartGaugeInstance = null;
 let chartSparklineInstance = null;
 let chartEvolucaoMensalInstance = null;
@@ -19,6 +10,50 @@ let visaoFatDeptoFilial = 'depto'; // 'depto' ou 'filial'
 let dadosFatDepto = { labels: [], values: [] };
 let dadosFatFilial = { labels: [], values: [] };
 let empresasListaGlobal = [];
+
+// Obtém o estado das opções de impostos e frete selecionados no filtro
+function getOpcoesFaturamento() {
+    const chkImpostos = $("#chkConsiderarImpostos");
+    const chkFrete = $("#chkConsiderarFrete");
+
+    const considerarImpostos = chkImpostos.length === 0 || chkImpostos.is(":checked");
+    const considerarFrete = chkFrete.length === 0 || chkFrete.is(":checked");
+
+    return {
+        considerarImpostos,
+        considerarFrete,
+        paramImpostos: considerarImpostos ? 'S' : 'N',
+        paramFrete: considerarFrete ? 'S' : 'N'
+    };
+}
+
+// Calcula o valor de faturamento conforme as regras de impostos e frete:
+// - considerar impostos e frete marcados: total_nf
+// - considerar impostos marcado e frete não marcado: total_nf - valor_frete
+// - considerar impostos e frete desmarcados: total_produtos
+// - considerar impostos desmarcado e considerar frete marcado: total_produtos - valor_frete
+function calcularValorFaturamento(item, considerarImpostos, considerarFrete) {
+    if (!item) return 0;
+    if (typeof considerarImpostos === 'undefined' || typeof considerarFrete === 'undefined') {
+        const opcoes = getOpcoesFaturamento();
+        if (typeof considerarImpostos === 'undefined') considerarImpostos = opcoes.considerarImpostos;
+        if (typeof considerarFrete === 'undefined') considerarFrete = opcoes.considerarFrete;
+    }
+
+    const totalNf = parseFloat(item.total_nf_bruto !== undefined ? item.total_nf_bruto : (item.total_nf || item.TOTAL_NF || 0)) || 0;
+    const valorFrete = parseFloat(item.valor_frete || item.VALOR_FRETE || 0) || 0;
+    const totalProdutos = parseFloat(item.total_produtos || item.TOTAL_PRODUTOS || 0) || 0;
+
+    if (considerarImpostos && considerarFrete) {
+        return totalNf;
+    } else if (considerarImpostos && !considerarFrete) {
+        return totalNf - valorFrete;
+    } else if (!considerarImpostos && !considerarFrete) {
+        return totalProdutos;
+    } else { // !considerarImpostos && considerarFrete
+        return totalProdutos - valorFrete;
+    }
+}
 
 // Exibe a tela de carregamento com animacao de transicao
 function showLoading() {
@@ -783,8 +818,10 @@ function carregarDashboard() {
     }
 
     return getVendedoresPromise.then((vendedoresIds) => {
+        const { considerarImpostos, considerarFrete, paramImpostos, paramFrete } = getOpcoesFaturamento();
+
         // Parâmetros otimizados utilizando agregação direta no banco de dados
-        const paramsYearFaturamento = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C' };
+        const paramsYearFaturamento = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsYearFaturamento.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -798,7 +835,7 @@ function carregarDashboard() {
             paramsYearMeta.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
         }
 
-        const paramsPrevYear = { data_inicial: `${anoAnterior}-01-01`, data_final: `${anoAnterior}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C' };
+        const paramsPrevYear = { data_inicial: `${anoAnterior}-01-01`, data_final: `${anoAnterior}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsPrevYear.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -806,7 +843,7 @@ function carregarDashboard() {
             paramsPrevYear.vendedor = vendVal;
         }
 
-        const paramsMonthVendFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_vendedor: 'S', cli_for: 'C' };
+        const paramsMonthVendFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_vendedor: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthVendFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -814,7 +851,7 @@ function carregarDashboard() {
             paramsMonthVendFat.vendedor = vendVal;
         }
 
-        const paramsMonthClientFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_cliente: 'S', cli_for: 'C' };
+        const paramsMonthClientFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_cliente: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthClientFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -822,7 +859,7 @@ function carregarDashboard() {
             paramsMonthClientFat.vendedor = vendVal;
         }
 
-        const paramsMonthDailyFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_diario: 'S', cli_for: 'C' };
+        const paramsMonthDailyFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_diario: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthDailyFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -830,7 +867,7 @@ function carregarDashboard() {
             paramsMonthDailyFat.vendedor = vendVal;
         }
 
-        const paramsMonthFilialFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_filial: 'S', cli_for: 'C' };
+        const paramsMonthFilialFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_filial: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthFilialFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -917,7 +954,7 @@ function carregarDashboard() {
                 const mesChaveAtual = `${ano}-${mesFormatado}`;
                 const itemMesAtual = faturamentosYear.find(item => item.mes === mesChaveAtual);
                 if (itemMesAtual) {
-                    somaTotalNfActual = parseFloat(itemMesAtual.total_nf || 0) || 0;
+                    somaTotalNfActual = calcularValorFaturamento(itemMesAtual, considerarImpostos, considerarFrete);
                 }
 
                 // Calcula a Meta Total do Mês Selecionado (soma os vendedores filtrados ou todos caso nenhum seja filtrado)
@@ -939,7 +976,7 @@ function carregarDashboard() {
                 const mesChavePrevYear = `${anoAnterior}-${mesFormatado}`;
                 const itemMesPrevYear = faturamentosPrevYear.find(item => item.mes === mesChavePrevYear);
                 if (itemMesPrevYear) {
-                    somaTotalNfPrevYear = parseFloat(itemMesPrevYear.total_nf || 0) || 0;
+                    somaTotalNfPrevYear = calcularValorFaturamento(itemMesPrevYear, considerarImpostos, considerarFrete);
                 }
 
                 // Atualiza textos do card principal
@@ -1132,7 +1169,7 @@ function carregarDashboard() {
                     if (item.mes) {
                         const m = parseInt(item.mes.substring(5, 7), 10) - 1;
                         if (m >= 0 && m < 12) {
-                            monthlyFat[m] = parseFloat(item.total_nf || 0) || 0;
+                            monthlyFat[m] = calcularValorFaturamento(item, considerarImpostos, considerarFrete);
                         }
                     }
                 });
@@ -1185,7 +1222,7 @@ function carregarDashboard() {
                     dailyFatList.forEach(item => {
                         if (item.dia) {
                             const diaNum = parseInt(item.dia.substring(8, 10), 10);
-                            dailyFatMap[diaNum] = parseFloat(item.total_nf || 0) || 0;
+                            dailyFatMap[diaNum] = calcularValorFaturamento(item, considerarImpostos, considerarFrete);
                         }
                     });
                 }
@@ -1248,7 +1285,7 @@ function carregarDashboard() {
                 if (Array.isArray(vendFatList)) {
                     vendFatList.forEach(item => {
                         const vendId = String(item.vendedor_id || item.VEND1 || item.vendedor || item.VENDEDOR || '');
-                        const total = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
+                        const total = calcularValorFaturamento(item, considerarImpostos, considerarFrete);
                         if (vendId && vendId !== '0' && total > 0) {
                             fatByVend[vendId] = (fatByVend[vendId] || 0) + total;
                             const deptId = colabDeptMap[vendId];
@@ -1286,13 +1323,13 @@ function carregarDashboard() {
                 if (Array.isArray(filialFatList)) {
                     filialFatList.forEach(item => {
                         const fId = String(item.filial || '');
-                        const total = parseFloat(item.total_nf || 0) || 0;
+                        const total = calcularValorFaturamento(item, considerarImpostos, considerarFrete);
                         if (fId && total > 0) {
                             fatByFilial[fId] = (fatByFilial[fId] || 0) + total;
                         }
                     });
                 }
-
+ 
                 const empresaMap = {};
                 if (Array.isArray(empresasListaGlobal)) {
                     empresasListaGlobal.forEach(emp => {
@@ -1362,10 +1399,10 @@ function carregarDashboard() {
                 renderChartFatVendedor(labelsVend, valuesVend, !!vendedor);
 
                 // Renderiza a Tabela de Curva ABC por Cliente
-                renderTabelaCurvaABC(clientFatList, colabNomeMap, vendedor);
+                renderTabelaCurvaABC(clientFatList, colabNomeMap, vendedor, considerarImpostos, considerarFrete);
 
                 // Renderiza a Tabela de Desempenho por Vendedor (abaixo da Curva ABC)
-                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro);
+                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro, considerarImpostos, considerarFrete);
             } catch (renderErr) {
                 console.error("Erro durante a renderização do dashboard:", renderErr);
             }
@@ -1492,7 +1529,7 @@ function renderPaginaCurvaABC() {
 }
 
 // Prepara e calcula os dados da Curva ABC de Faturamento por Cliente
-function renderTabelaCurvaABC(clientesData, colabNomeMap = {}, vendedorSelecionado = '') {
+function renderTabelaCurvaABC(clientesData, colabNomeMap = {}, vendedorSelecionado = '', considerarImpostos, considerarFrete) {
     // Exibe a coluna Vendedor se não houver um vendedor individual filtrado
     abcExibirColunaVendedor = !vendedorSelecionado;
 
@@ -1513,11 +1550,16 @@ function renderTabelaCurvaABC(clientesData, colabNomeMap = {}, vendedorSeleciona
         return;
     }
 
-    // Ordena do maior faturamento para o menor
-    const ordenados = [...clientesData].sort((a, b) => (parseFloat(b.total_nf || b.TOTAL_NF || 0) - parseFloat(a.total_nf || a.TOTAL_NF || 0)));
+    // Ordena do maior faturamento para o menor conforme filtros de impostos e frete
+    const ordenados = [...clientesData].sort((a, b) => (
+        calcularValorFaturamento(b, considerarImpostos, considerarFrete) - 
+        calcularValorFaturamento(a, considerarImpostos, considerarFrete)
+    ));
 
     // Calcula o faturamento total acumulado para definir as faixas ABC
-    const totalFaturamento = ordenados.reduce((acc, curr) => acc + (parseFloat(curr.total_nf || curr.TOTAL_NF || 0) || 0), 0);
+    const totalFaturamento = ordenados.reduce((acc, curr) => (
+        acc + calcularValorFaturamento(curr, considerarImpostos, considerarFrete)
+    ), 0);
     const fatTotalFormatado = totalFaturamento.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     
     $("#total-abc-faturamento").text(fatTotalFormatado);
@@ -1526,7 +1568,7 @@ function renderTabelaCurvaABC(clientesData, colabNomeMap = {}, vendedorSeleciona
     let acumulado = 0;
     abcClientesProcessados = ordenados.map((item, index) => {
         const rank = index + 1;
-        const totalNf = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
+        const totalNf = calcularValorFaturamento(item, considerarImpostos, considerarFrete);
         const percentual = totalFaturamento > 0 ? (totalNf / totalFaturamento) * 100 : 0;
         
         acumulado += percentual;
@@ -1743,7 +1785,7 @@ function renderPaginaVendedores() {
 }
 
 // Prepara e carrega os dados da Tabela de Desempenho por Vendedor
-function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro) {
+function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro, considerarImpostos, considerarFrete) {
     const $row = $("#row-tabela-vendedores");
     const tbody = $("#table-desempenho-vendedores tbody");
     const tfoot = $("#table-desempenho-vendedores tfoot");
@@ -1790,7 +1832,7 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
             const rawId = item.vendedor_id || item.VEND1 || item.vendedor || item.VENDEDOR;
             if (rawId && String(rawId) !== '0') {
                 const key = getCanonicalKey(rawId);
-                const total = parseFloat(item.total_nf || item.TOTAL_NF || 0) || 0;
+                const total = calcularValorFaturamento(item, considerarImpostos, considerarFrete);
                 fatMap[key] = (fatMap[key] || 0) + total;
             }
         });
@@ -1843,42 +1885,63 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         }
     });
 
-    // 6. Determinar os IDs dos vendedores a serem listados na tabela (apenas com faturamento no período e ativos)
+    // 6. Determinar os IDs dos vendedores a serem listados na tabela:
+    // Se for tipo = 'V' traz todos (mesmo sem faturamento), os outros tipos só traz se tiver faturamento
     const vendedoresKeys = new Set();
 
-    // Adiciona apenas vendedores que tiveram faturamento no período (desde que estejam ativos)
-    const addIfMatchesDepto = (key) => {
-        if (!key || key === '0') return;
+    // 6.1. Adiciona todos os colaboradores do tipo 'V' ativos (respeitando departamento se filtrado)
+    colabsArray.forEach(c => {
+        if (!c) return;
+        const ativo = String(c.ativo || '').toUpperCase();
+        if (ativo === 'N') return;
+
+        if (deptoFiltro) {
+            const depto = c.departamento_id || c.depart || c.centro_custo || c.setor;
+            if (depto && String(depto) !== String(deptoFiltro)) return;
+        }
+
+        const tipo = String(c.tipo || '').toUpperCase();
+        const key = getCanonicalKey(c.id || c.codigo);
+        const faturamento = fatMap[key] || 0;
+
+        // Se tipo = 'V' entra sempre; outros tipos só se tiver faturamento no período
+        if (tipo === 'V' || faturamento > 0) {
+            vendedoresKeys.add(key);
+        }
+    });
+
+    // 6.2. Garante a inclusão de colaboradores presentes em fatMap
+    Object.keys(fatMap).forEach(key => {
+        if (!key || key === '0' || vendedoresKeys.has(key)) return;
         const c = getColab(key);
         if (c && String(c.ativo || '').toUpperCase() === 'N') return;
+
         if (deptoFiltro) {
             const depto = c ? (c.departamento_id || c.depart || c.centro_custo || c.setor) : null;
-            if (String(depto) !== String(deptoFiltro)) return;
+            if (depto && String(depto) !== String(deptoFiltro)) return;
         }
 
-        const temFaturamento = (fatMap[key] || 0) > 0;
+        const tipo = c ? String(c.tipo || '').toUpperCase() : '';
+        const faturamento = fatMap[key] || 0;
 
-        // Mesmo sendo do tipo 'V', se não tiver faturamento no mês, não deve aparecer
-        if (!temFaturamento) {
-            return;
+        // Se for tipo 'V' ou se tiver faturamento > 0
+        if (tipo === 'V' || faturamento > 0) {
+            vendedoresKeys.add(key);
         }
-
-        vendedoresKeys.add(key);
-    };
-
-    Object.keys(fatMap).forEach(addIfMatchesDepto);
+    });
 
     const listaVendedores = [];
     vendedoresKeys.forEach(key => {
         const c = getColab(key);
         const ativo = c ? String(c.ativo || '').toUpperCase() : '';
+        const tipo = c ? String(c.tipo || '').toUpperCase() : '';
         const faturamento = fatMap[key] || 0;
 
         // Desconsidera colaboradores inativos
         if (ativo === 'N') return;
 
-        // Mesmo sendo do tipo 'V', se não tiver faturamento no mês, não deve aparecer
-        if (faturamento <= 0) return;
+        // Se não for do tipo 'V', só aparece se tiver faturamento no período
+        if (tipo !== 'V' && faturamento <= 0) return;
 
         const nome = getNome(key);
         const meta = metaMap[key] || 0;
@@ -2025,6 +2088,11 @@ async function initDashboard() {
         }
     });
 
+    // Alterna consideração de impostos e frete
+    $("#chkConsiderarImpostos, #chkConsiderarFrete").on("change", function () {
+        carregarDashboard();
+    });
+
     $("#btn-limpar").on("click", function () {
         const user = window.currentUser || {};
         const canSelectAllDepartments = user.canSelectAllDepartments === true;
@@ -2039,6 +2107,10 @@ async function initDashboard() {
         $("#ano").val(anoAtual);
 
         $("#filial").val("").trigger('change.select2');
+
+        // Restaura checkboxes para o padrão (ambos marcados)
+        $("#chkConsiderarImpostos").prop("checked", true);
+        $("#chkConsiderarFrete").prop("checked", true);
 
         if (canSelectAllDepartments) {
             $("#departamento").val("").trigger('change.select2');
