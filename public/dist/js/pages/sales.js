@@ -1,5 +1,10 @@
 import { api_get } from "../helpers/api/get.js";
 
+function formatarMoeda(valor) {
+    const num = parseFloat(valor) || 0;
+    return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 var dataTable;
   
 $(document).ready(function() {
@@ -161,10 +166,10 @@ $(document).ready(function() {
                         obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
                         obj.push(value.cliente.nome);
                         obj.push(value.vendedor.nome);
-                        obj.push('R$ ' + value.total_produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                        obj.push('R$ ' + value.total_servico.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                        obj.push('R$ ' + value.desconto_produto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
-                        obj.push('R$ ' + value.total_geral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+                        obj.push(formatarMoeda(value.total_produtos));
+                        obj.push(formatarMoeda(value.total_servico));
+                        obj.push(formatarMoeda(value.desconto_produto));
+                        obj.push(formatarMoeda(value.total_geral));
                         var txt_situacao = StatusPedidoExtenso(value.situacao, value.tipo);
                         var class_situacao = "badge-secondary"; 
                         if(txt_situacao == "Em andamento") {

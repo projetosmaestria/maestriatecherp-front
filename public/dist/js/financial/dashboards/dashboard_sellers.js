@@ -2071,10 +2071,18 @@ document.addEventListener("DOMContentLoaded", function () {
         didOpen: () => { Swal.showLoading(); }
     });
 
-    fetch(api_url + '/dashboard_permissoes/vendedores', { method: 'GET', headers: headers })
+    const activeToken = (typeof session_token !== 'undefined' && session_token) || (typeof window !== 'undefined' && window.session_token) || localStorage.getItem("x-access-token");
+    if (activeToken && typeof headers !== 'undefined') {
+        try { headers["x-access-token"] = activeToken; } catch (e) {}
+    }
+    const requestHeaders = Object.assign({}, typeof headers !== 'undefined' ? headers : {}, {
+        'x-access-token': activeToken || (typeof headers !== 'undefined' ? headers['x-access-token'] : '') || ''
+    });
+
+    fetch(api_url + '/dashboard_permissoes/vendedores', { method: 'GET', headers: requestHeaders })
     .then(async (response) => {
         if (!response.ok) {
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
             throw new Error(data.message || 'Sem permissão');
         }
         return response.json();
@@ -2085,6 +2093,12 @@ document.addEventListener("DOMContentLoaded", function () {
     })
     .catch((error) => {
         Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
-        .then(() => { location.href = base_url + 'sales/dashboard'; });
+        .then(() => {
+            if (typeof is_pag_unica !== 'undefined' && is_pag_unica) {
+                location.href = (typeof base_url !== 'undefined' ? base_url.replace(/\/$/, '') : '') + '/auth/logout';
+            } else {
+                location.href = base_url + 'sales/dashboard';
+            }
+        });
     });
 });

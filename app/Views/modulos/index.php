@@ -795,20 +795,30 @@
             });
         });
     </script>
-    <?php if (session()->getFlashdata('error_permissao')): ?>
+    <?php 
+    $errorPermissaoMsg = $error_permissao_pag_unica ?? session()->getFlashdata('error_permissao');
+    $isBlockedPagUnica = !empty($is_pag_unica_blocked) || !empty(session()->get('user_data')['pag_unica']);
+    ?>
+    <?php if (!empty($errorPermissaoMsg)): ?>
+    <?php if ($isBlockedPagUnica): ?>
+    <style>
+        .container, .content, main, .row, .container-fluid, header, nav, .card { display: none !important; }
+        body { background-color: #f5f6f8 !important; }
+    </style>
+    <?php endif; ?>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             Swal.fire({
                 icon: 'error',
                 title: 'Acesso Negado',
-                html: <?= json_encode(session()->getFlashdata('error_permissao')) ?>,
+                html: <?= json_encode($errorPermissaoMsg) ?>,
                 allowOutsideClick: false,
                 confirmButtonColor: '#758da6',
                 confirmButtonText: 'Entendi',
                 customClass: {
                     icon: 'my-sw-icon'
                 }
-            });
+            })<?= $isBlockedPagUnica ? '.then(() => { window.location.href = "' . base_url('auth') . '"; })' : '' ?>;
         });
     </script>
     <?php endif; ?>

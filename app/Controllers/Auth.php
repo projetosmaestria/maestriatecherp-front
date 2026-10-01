@@ -175,6 +175,9 @@ class Auth extends BaseController
                         $msg = $error_message ?: 'Você não tem permissão para acessar a sua tela principal configurada.';
                         session()->setFlashdata('error_permissao', $msg);
                         session()->setFlashdata('error', $msg);
+                        if ($pag_unica) {
+                            session()->setFlashdata('is_pag_unica_blocked', true);
+                        }
                         return redirect()->to(base_url('modulos'));
                     }
 
@@ -199,6 +202,9 @@ class Auth extends BaseController
                     return redirect()->to(base_url($url_ltrim));
                 } elseif ($pag_inicial && !$url_inicial) {
                     session()->setFlashdata('error_permissao', 'A página inicial configurada não foi encontrada.');
+                    if ($pag_unica) {
+                        session()->setFlashdata('is_pag_unica_blocked', true);
+                    }
                     return redirect()->to(base_url('modulos'));
                 }
 

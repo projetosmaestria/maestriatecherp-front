@@ -6,6 +6,24 @@ class Modulos extends BaseController
 {   
     public function index($id = null)
     {   
+        $userData = session()->get('user_data');
+        $isPagUnica = !empty($userData['pag_unica']) || session()->getFlashdata('is_pag_unica_blocked');
+
+        if ($isPagUnica) {
+            $errorPermissao = session()->getFlashdata('error_permissao');
+            // Remove a autenticação na hora para garantir que seja deslogado
+            session()->remove(['logged_in', 'user_data', 'token', 'modulo']);
+
+            if ($errorPermissao) {
+                return view('modulos/index', [
+                    'error_permissao_pag_unica' => $errorPermissao,
+                    'is_pag_unica_blocked' => true
+                ]);
+            }
+
+            return redirect()->to(base_url('auth'));
+        }
+
         if($id != null) {
             session()->set('modulo', $id);
 

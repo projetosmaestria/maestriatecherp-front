@@ -332,8 +332,23 @@
         }
     }
     ?>
+    <?php
+        $sessToken = session()->get('token') ?? ($_SESSION['token'] ?? '');
+    ?>
     <script>
         var base_url = '<?= rtrim(base_url(), '/') ?>';
+        if (window.location.protocol === 'http:' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+            if (base_url.indexOf('https://') === 0) {
+                base_url = base_url.replace('https://', 'http://');
+            }
+        }
+        var is_pag_unica = <?= !empty(session()->get('user_data')['pag_unica']) ? 'true' : 'false' ?>;
+        var session_token = <?= json_encode($sessToken) ?>;
+        if (session_token) {
+            try {
+                localStorage.setItem("x-access-token", session_token);
+            } catch (e) {}
+        }
     </script>
 </head>
 <!--
@@ -607,10 +622,11 @@
     <script src="<?= base_url() ?>/dist/js/adminlte.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
     <!-- OPTIONAL SCRIPTS -->
+    <?php if (!defined('VERSION')) define('VERSION', '0.0.3'); ?>
     <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
-    <script src="<?= base_url() ?>/dist/js/api_config.js"></script>
-    <script src="<?= base_url() ?>/dist/js/helpers/utils.js"></script>
-    <script src="<?= base_url() ?>/dist/js/admin.js" type="module"></script>
+    <script src="<?= base_url() ?>/dist/js/api_config.js?<?= VERSION ?>"></script>
+    <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
+    <script src="<?= base_url() ?>/dist/js/admin.js?<?= VERSION ?>" type="module"></script>
 
     <script src="<?= base_url('plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') ?>"></script>
     <script src="<?= base_url('plugins/bootstrap-datepicker/locales/bootstrap-datepicker.pt-BR.min.js') ?>"></script>
@@ -729,8 +745,10 @@
             });
         });
 
-        if (localStorage.getItem("x-access-token") == null) {
-            localStorage.setItem("x-access-token", "<?= session()->get('token') ?>")
+        if (typeof session_token !== 'undefined' && session_token) {
+            try {
+                localStorage.setItem("x-access-token", session_token);
+            } catch (e) {}
         }
 
         function Logout() {
@@ -923,11 +941,11 @@
     </script>
 
     <?php
-    define('VERSION', '0.0.2');
+    if (!defined('VERSION')) define('VERSION', '0.0.3');
 
     if (isset($scripts_m)) {
         foreach ($scripts_m as $script_m) {
-            echo '<script src="' . $script_m . '" type="module"></script>';
+            echo '<script src="' . $script_m . '?' . VERSION . '" type="module"></script>';
         }
     }
     if (isset($scripts)) {
@@ -969,7 +987,7 @@
                 allowOutsideClick: false,
                 confirmButtonColor: '#758da6',
                 confirmButtonText: 'Entendi'
-            });
+            })<?= !empty($is_pag_unica) ? '.then(() => { window.location.href = "' . base_url('auth/logout') . '"; })' : '' ?>;
         });
     </script>
     <?php endif; ?>

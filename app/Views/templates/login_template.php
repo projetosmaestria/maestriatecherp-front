@@ -578,7 +578,7 @@
                             <div class="form-group">
                                 <div class="password-input-wrapper">
                                     <input type="password" name="password" id="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" placeholder="Senha">
-                                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Mostrar senha">
+                                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Mostrar senha" tabindex="-1">
                                         <i class="la la-eye"></i>
                                     </button>
                                 </div>
@@ -718,11 +718,15 @@
             }, 400);
         }
 
-        // Adiciona funcionalidade de pressionar Enter para mostrar/ocultar senha
+        // Redireciona o foco e envio para o botão Entrar ao pressionar Enter
         function handlePasswordKeydown(e) {
-            if (e.key === 'Enter' && e.target.id === 'password') {
+            if (e.key === 'Enter') {
                 e.preventDefault();
-                togglePasswordVisibility();
+                const btnEntrar = document.querySelector('.btn-entrar');
+                if (btnEntrar) {
+                    btnEntrar.focus();
+                    btnEntrar.click();
+                }
             }
         }
 
@@ -732,11 +736,30 @@
             // Adicionar evento ao botão de mostrar/ocultar senha
             const toggleButton = document.getElementById('togglePassword');
             const passwordInput = document.getElementById('password');
+            const loginInput = document.getElementById('login');
             
             if (toggleButton) {
                 toggleButton.addEventListener('click', togglePasswordVisibility);
             }
             
+            if (loginInput) {
+                loginInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        if (passwordInput && !passwordInput.value) {
+                            e.preventDefault();
+                            passwordInput.focus();
+                        } else {
+                            e.preventDefault();
+                            const btnEntrar = document.querySelector('.btn-entrar');
+                            if (btnEntrar) {
+                                btnEntrar.focus();
+                                btnEntrar.click();
+                            }
+                        }
+                    }
+                });
+            }
+
             if (passwordInput) {
                 // Adiciona evento de keydown para o input de senha
                 passwordInput.addEventListener('keydown', handlePasswordKeydown);
@@ -754,6 +777,21 @@
             WindowSize();
         }, true);
     </script>
+    <?php if (session()->getFlashdata('error_permissao')): ?>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Acesso Negado',
+                html: <?= json_encode(session()->getFlashdata('error_permissao')) ?>,
+                allowOutsideClick: false,
+                confirmButtonColor: '#758da6',
+                confirmButtonText: 'Entendi'
+            });
+        });
+    </script>
+    <?php endif; ?>
 </body>
 
 </html>

@@ -31,9 +31,16 @@ class App extends BaseConfig
 
         // Define a URL base dinamicamente se nao estiver em modo CLI
         if (php_sapi_name() !== 'cli') {
-            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' || 
-                         (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https://' : 'http://';
             $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $hostOnly = strtolower(explode(':', $host)[0]);
+            $isLocal = ($hostOnly === 'localhost' || $hostOnly === '127.0.0.1' || strpos($host, 'localhost') !== false || strpos($host, '127.0.0.1') !== false);
+            $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');
+
+            if ($isLocal) {
+                $protocol = $isHttps ? 'https://' : 'http://';
+            } else {
+                $protocol = ($isHttps || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https://' : 'http://';
+            }
             $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
             $dir = str_replace('\\', '/', dirname($scriptName));
             

@@ -725,6 +725,13 @@ document.addEventListener('DOMContentLoaded', function() {
             try { fetchApiUrl = api_url; } catch(e) {}
             var fetchHeaders = {};
             try { fetchHeaders = headers; } catch(e) {}
+            var activeToken = (typeof session_token !== 'undefined' && session_token) || (typeof window !== 'undefined' && window.session_token) || localStorage.getItem("x-access-token");
+            if (activeToken && fetchHeaders) {
+                try { fetchHeaders["x-access-token"] = activeToken; } catch (e) {}
+            }
+            var requestHeaders = Object.assign({}, fetchHeaders || {}, {
+                'x-access-token': activeToken || (fetchHeaders && fetchHeaders['x-access-token']) || ''
+            });
             
             if(!fetchApiUrl) {
                 fetchApiUrl = location.origin + '/api';
@@ -737,7 +744,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 didOpen: () => { Swal.showLoading(); }
             });
 
-            fetch(fetchApiUrl + '/dashboard_permissoes/' + perm, { method: 'GET', headers: fetchHeaders })
+            fetch(fetchApiUrl + '/dashboard_permissoes/' + perm, { method: 'GET', headers: requestHeaders })
             .then(async (response) => {
                 if (!response.ok) {
                     const data = await response.json().catch(() => ({}));

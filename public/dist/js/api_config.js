@@ -11,14 +11,42 @@ let headers = {
   //'token-api-sax': "qNPRzWNseg5QqI8s5L7dRi35u.NxH3oitAbTkN1is7GmsYW3gOv", // Chavencomga
   //"token-api-sax": "4EGyjc0N4x6kGcJBGujKwDOaZ.wy4u76m35dIRjfTZuI31xnOxq", // Aguia
   //'token-api-sax' : "17e721a855359a664c490ebac.69afb23afc3ffcf250bc463d3", // Tagliari
-  //'token-api-sax': "F6MduP3hkCucrvTIn1yMNxerN.4CoclzuMdwHqeEM99y98ZsEoF", // RJ Tubos
+  //'token-api-sax': "W1acPEhnQt7XBmCqweRA2E24a.RFFeMvqFZZOC67tzhfKPkH6HX", // RJ Tubos
   "token-api-sax": "MeTNqjBkQi4umebwGWxWDJOyY.HkFF8pDCsCtqy0TbqgCrhdW8l", // Amplisign Homologação
   //"token-api-sax": "sbSWyGqkWpRa1gXyheRWEsrvr.jH3rKYmeduycckSTsAImftpA0", // dp
-  "x-access-token": localStorage.getItem("x-access-token"),
+  get "x-access-token"() {
+    var token = (typeof session_token !== "undefined" && session_token) ? session_token : null;
+    if (!token && typeof window !== "undefined" && window.session_token) {
+      token = window.session_token;
+    }
+    if (!token) {
+      try {
+        token = localStorage.getItem("x-access-token");
+      } catch (e) {}
+    }
+    return token || "";
+  },
+  set "x-access-token"(val) {
+    try {
+      if (val) {
+        localStorage.setItem("x-access-token", val);
+      } else {
+        localStorage.removeItem("x-access-token");
+      }
+    } catch (e) {}
+  },
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "Origin, X-Request-Width, Content-Type, Accept",
 };
+
+// Sincroniza o localStorage caso session_token esteja definido
+try {
+  var initialToken = (typeof session_token !== "undefined" && session_token) ? session_token : (typeof window !== "undefined" ? window.session_token : null);
+  if (initialToken) {
+    localStorage.setItem("x-access-token", initialToken);
+  }
+} catch (e) {}
 
 if (typeof window !== "undefined") {
   window.api_url = api_url;

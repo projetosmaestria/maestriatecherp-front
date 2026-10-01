@@ -71,10 +71,16 @@ class AutoPathFilter implements FilterInterface
         // Define o protocolo: usa o esquema real da requisição (respeita HTTPS local via TLS ou proxy),
         // e só cai para HTTP quando for localhost/127.0.0.1 servido sem TLS.
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')
-            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
-        $isLocal = $host === 'localhost' || strpos($host, '127.0.0.1') !== false;
-        $protocol = ($isHttps || !$isLocal) ? 'https' : 'http';
+        $hostOnly = strtolower(explode(':', $host)[0]);
+        $isLocal = ($hostOnly === 'localhost' || $hostOnly === '127.0.0.1' || strpos($host, 'localhost') !== false || strpos($host, '127.0.0.1') !== false);
+        $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');
+        
+        if ($isLocal) {
+            $protocol = $isHttps ? 'https' : 'http';
+        } else {
+            $isProxyHttps = (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+            $protocol = ($isHttps || $isProxyHttps || !$isLocal) ? 'https' : 'http';
+        }
         
         $correctBaseUrl = $protocol . "://" . $host . $subfolder;
 

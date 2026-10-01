@@ -701,7 +701,7 @@ $(document).ready(function() {
                 const clienteNome = order.cliente ? order.cliente.nome : "—";
                 const vendedorNome = order.vendedor ? order.vendedor.nome : "—";
 
-                const totalProds = parseInt(order.total_produtos) || 0;
+                const totalProds = parseInt(order.total_itens || order.qtd_itens || order.total_produtos_qtd || order.total_produtos) || 0;
                 const totalOps = parseInt(order.total_op_geradas) || 0;
                 
                 let opStatusText = "Pendente";
@@ -746,7 +746,7 @@ $(document).ready(function() {
                 const id = $(this).data('id');
                 const order = pedidos.find(o => o.codigo === id);
                 if (order) {
-                    const totalProds = parseInt(order.total_produtos) || 0;
+                    const totalProds = parseInt(order.total_itens || order.qtd_itens || order.total_produtos_qtd || order.total_produtos) || 0;
                     const totalOps = parseInt(order.total_op_geradas) || 0;
                     if (totalProds > 0 && totalOps >= totalProds) {
                         // Pergunta ao usuário se ele deseja gerar ordens de produção novamente
