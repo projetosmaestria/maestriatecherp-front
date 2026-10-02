@@ -2618,8 +2618,23 @@
 
 <script>
     window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;
-    window.appBaseUrl = '<?= rtrim(base_url(), '/') . '/' ?>';
-    window.salesRedirectUrl = '<?= base_url('general/sales') ?>';
-    window.salesWorkOrderRedirectUrl = '<?= base_url('general/sales/work_order') ?>';
+    window.getSalesRedirectUrl = function(subpath) {
+        subpath = (subpath || 'general/sales').replace(/^\/+/, '');
+        var origin = window.location.origin;
+        var pathname = window.location.pathname || '';
+        var match = pathname.match(/^(.*?)(?:\/general)?\/sales(?:\/|$)/i);
+        if (match && typeof match[1] === 'string') {
+            return origin + match[1].replace(/\/+$/, '') + '/' + subpath;
+        }
+        var segments = pathname.replace(/^\/+|\/+$/g, '').split('/');
+        var systemRoutes = ['sales', 'general', 'auth', 'admin', 'financial', 'purchase', 'products', 'dashboard', 'ppcp', 'param'];
+        if (segments.length > 0 && segments[0] && systemRoutes.indexOf(segments[0].toLowerCase()) === -1) {
+            return origin + '/' + segments[0] + '/' + subpath;
+        }
+        return origin + '/' + subpath;
+    };
+    window.salesRedirectUrl = window.getSalesRedirectUrl('general/sales');
+    window.salesWorkOrderRedirectUrl = window.getSalesRedirectUrl('general/sales/work_order');
+    window.appBaseUrl = window.getSalesRedirectUrl('').replace(/\/+$/, '') + '/';
 </script>
 <?= $this->endSection() ?>
