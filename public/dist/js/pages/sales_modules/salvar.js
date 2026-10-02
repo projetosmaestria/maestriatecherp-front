@@ -1,6 +1,7 @@
 import { api_post } from "../../helpers/api/post.js";
 import { api_put } from "../../helpers/api/put.js";
 import { GetImpostos } from "./impostos.js";
+import { getSalesRedirectUrl } from "./helper.js";
 
 async function Salvar(situacao = "EA"){
     console.log('[Salvar] Iniciando função Salvar');
@@ -411,7 +412,7 @@ async function Salvar(situacao = "EA"){
                 icon: icone,
                 confirmButtonText: "Entendido"
             }).then(() => {
-                location.href = '/general/sales';
+                location.href = getSalesRedirectUrl('general/sales');
             });
         } else {
             console.error('❌ [Salvar] Erro ao salvar pedido. Resultado:', result);
@@ -426,8 +427,8 @@ async function Salvar(situacao = "EA"){
             }
             
             // Em caso de erro na resposta, mas sem exception, redireciona sem mostrar erro
-            console.warn('[Salvar] Redirecionando para /general/sales devido a erro na resposta');
-            location.href = '/general/sales';
+            console.warn('[Salvar] Redirecionando para general/sales devido a erro na resposta');
+            location.href = getSalesRedirectUrl('general/sales');
         }
     } catch (error) {
         console.error('[Salvar] Erro na requisição:', error);
@@ -436,9 +437,9 @@ async function Salvar(situacao = "EA"){
         $('#salvar_finalizar_btn').html('Salvar e Finalizar')
         $('#salvar_finalizar_btn').attr('disabled', false)
         
-        // Redireciona imediatamente para /general/sales sem mostrar erro
-        console.warn('[Salvar] Redirecionando para /general/sales devido a erro na requisição');
-        location.href = '/general/sales';
+        // Redireciona imediatamente para general/sales sem mostrar erro
+        console.warn('[Salvar] Redirecionando para general/sales devido a erro na requisição');
+        location.href = getSalesRedirectUrl('general/sales');
     }
 }
 

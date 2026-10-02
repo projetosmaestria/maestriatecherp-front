@@ -22,7 +22,7 @@ import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
 import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
 import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js";
-import { Decimal, getDecimal, DecimalInterno } from "./sales_modules/helper.js";
+import { Decimal, getDecimal, DecimalInterno, getSalesRedirectUrl } from "./sales_modules/helper.js";
 import {
   TotalGeral,
   ProdutoTotais,
@@ -1061,7 +1061,7 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
           $("#salvar_os_btn").html("Salvar");
           $("#salvar_os_btn").removeAttr("disabled");
           //window.history.back();
-          location.href = "/general/sales";
+          location.href = getSalesRedirectUrl("general/sales");
         }, 500);
       } else {
         Swal.fire({
@@ -1463,7 +1463,7 @@ async function Salvar(situacao = "EA") {
             confirmButtonText: "Entendido",
             confirmButtonColor: "#3085d6"
           }).then(() => {
-            location.href = "/general/sales";
+            location.href = getSalesRedirectUrl("general/sales");
           });
         } else {
           toastr["warning"](
@@ -1472,14 +1472,14 @@ async function Salvar(situacao = "EA") {
             { timeOut: 12000, closeButton: true }
           );
           setTimeout(() => {
-            location.href = "/general/sales";
+            location.href = getSalesRedirectUrl("general/sales");
           }, 3500);
         }
       } else {
-        location.href = "/general/sales";
+        location.href = getSalesRedirectUrl("general/sales");
       }
     } else {
-      location.href = "/general/sales";
+      location.href = getSalesRedirectUrl("general/sales");
     }
   }
 
@@ -1564,7 +1564,7 @@ function SalvarNC() {
             "Cliente #" + $("#id").val() + " salvo.",
             "Sucesso"
           );
-          location.href = "/general/sales/work_order";
+          location.href = getSalesRedirectUrl("general/sales/work_order");
         })
         .catch((error) => {
           toastr["error"]("Erro na comunicação com a API.");

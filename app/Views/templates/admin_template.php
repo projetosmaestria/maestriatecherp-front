@@ -940,6 +940,13 @@
         });
     </script>
 
+    <script>
+        var appBaseUrl = '<?= rtrim(base_url(), '/') . '/' ?>';
+        window.appBaseUrl = '<?= rtrim(base_url(), '/') . '/' ?>';
+        window.salesRedirectUrl = '<?= base_url('general/sales') ?>';
+        window.salesWorkOrderRedirectUrl = '<?= base_url('general/sales/work_order') ?>';
+    </script>
+
     <?php
     if (!defined('VERSION')) define('VERSION', '0.0.3');
 

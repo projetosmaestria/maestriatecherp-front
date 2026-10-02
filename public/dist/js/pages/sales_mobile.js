@@ -21,6 +21,7 @@ import { GetBrandsMobile } from "./sales_modules/brands.js";
 import { GetProdClieMobile } from "./sales_modules/prod_clie.js";
 import { Salvar } from "./sales_modules/salvar.js";
 import { SetProduto, CalculaValoresProduto } from "./sales_modules/helper_form_sale.js";
+import { getSalesRedirectUrl } from "./sales_modules/helper.js";
 
 function GetSerie() {
   if ($("#filial_id").val() != "") {
@@ -321,7 +322,7 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
           $("#salvar_os_btn").html("Salvar");
           $("#salvar_os_btn").removeAttr("disabled");
           //window.history.back();
-          location.href = "/general/sales";
+          location.href = getSalesRedirectUrl("general/sales");
         }, 500);
       } else {
         Swal.fire({

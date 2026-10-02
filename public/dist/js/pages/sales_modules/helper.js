@@ -64,4 +64,47 @@ function DecimalToFloat(valor) {
     return parseFloat(valor);
 }
 
-export { GetListSpan, Decimal, getDecimal, DecimalInterno, DecimalToFloat }
+/**
+ * Retorna a URL correta de redirecionamento para o módulo de vendas,
+ * preservando eventuais subdiretórios de tenant (ex: /distmiranda/general/sales
+ * ou https://aguiapallets.xkeysti.com.br/general/sales).
+ *
+ * @param {string} subpath Caminho relativo de destino (padrão: 'general/sales')
+ * @returns {string} URL completa ou caminho relativo com o prefixo correto
+ */
+function getSalesRedirectUrl(subpath = 'general/sales') {
+    const cleanSubpath = subpath.replace(/^\/+/, '');
+
+    // 1. Se existir URL de redirecionamento configurada diretamente pelo PHP/CodeIgniter
+    if (cleanSubpath === 'general/sales' && typeof window !== 'undefined' && window.salesRedirectUrl) {
+        return window.salesRedirectUrl;
+    }
+    if (cleanSubpath === 'general/sales/work_order' && typeof window !== 'undefined' && window.salesWorkOrderRedirectUrl) {
+        return window.salesWorkOrderRedirectUrl;
+    }
+
+    // 2. Se appBaseUrl estiver definida (via base_url() do CodeIgniter)
+    const baseUrl = (typeof window !== 'undefined' && window.appBaseUrl) || (typeof appBaseUrl !== 'undefined' && appBaseUrl);
+    if (baseUrl) {
+        return baseUrl.replace(/\/+$/, '') + '/' + cleanSubpath;
+    }
+
+    // 3. Fallback dinâmico inspecionando window.location
+    if (typeof window !== 'undefined' && window.location) {
+        const pathname = window.location.pathname || '';
+        const match = pathname.match(/^(.*?)\/sales(?:\/|$)/i);
+        if (match && match[1]) {
+            const tenantPrefix = match[1].replace(/\/+$/, '');
+            return window.location.origin + tenantPrefix + '/' + cleanSubpath;
+        }
+        return window.location.origin + '/' + cleanSubpath;
+    }
+
+    return '/' + cleanSubpath;
+}
+
+if (typeof window !== 'undefined') {
+    window.getSalesRedirectUrl = getSalesRedirectUrl;
+}
+
+export { GetListSpan, Decimal, getDecimal, DecimalInterno, DecimalToFloat, getSalesRedirectUrl }

@@ -1692,10 +1692,13 @@ $(document).ready(function () {
     }
 
     try {
-      const response = await callApiPost("/operacoes/solicitar-transferencia", {
+      const opInfo = (currentEngResponse && currentEngResponse.operacao) ? currentEngResponse.operacao : {};
+      const response = await callApiPost("/movinterno/transferencia", {
         opId: currentEngOpId,
         origemSetorId: origemId,
         destinoSetorId: destinoId,
+        pedido_id: opInfo.pedido_id || opInfo.num_pedido || 0,
+        producao_id: opInfo.producao_id || 0,
         itens: itens
       });
 

@@ -1633,7 +1633,7 @@
         <div class="modal-actions mt-3 d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
             <div>
                 <button type="button" class="btn btn-info font-weight-bold" id="btn-abrir-solicitacao-transf" style="padding: 7px 16px; font-size: 0.88rem; border-radius: 6px;">
-                    <i class="fas fa-dolly mr-1"></i> Gerar Solicitação de Transferência
+                    <i class="fas fa-dolly mr-1"></i> Gerar Transferência / Pendência
                 </button>
             </div>
             <div>
@@ -1648,7 +1648,7 @@
     <div class="custom-modal" style="max-width: 920px; width: 95%;">
         <div class="modal-header-custom">
             <div>
-                <h3 class="m-0"><i class="fas fa-dolly text-primary mr-2"></i>Gerar Solicitação de Transferência</h3>
+                <h3 class="m-0"><i class="fas fa-dolly text-primary mr-2"></i>Gerar Solicitação de Transferência (Pendência)</h3>
                 <div class="modal-sub mt-1 mb-0">
                     <span id="modal-transf-op-badge" class="badge badge-info px-2 py-1 mr-2" style="font-size: 0.82rem;"></span>
                     <span id="modal-transf-prod-desc" class="font-weight-bold text-dark"></span>
@@ -1711,7 +1711,7 @@
             <div>
                 <button type="button" class="btn-cancel" id="btn-close-modal-transf">Voltar</button>
                 <button type="button" class="btn-confirm ml-2" id="btn-confirmar-transf" style="background: #0284c7; border-color: #0284c7;">
-                    <i class="fas fa-check mr-1"></i> Confirmar Solicitação
+                    <i class="fas fa-check mr-1"></i> Gravar Transferência / Pendência
                 </button>
             </div>
         </div>

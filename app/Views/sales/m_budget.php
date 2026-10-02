@@ -2367,6 +2367,9 @@
 
 <script>
     window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;
+    window.appBaseUrl = '<?= rtrim(base_url(), '/') . '/' ?>';
+    window.salesRedirectUrl = '<?= base_url('general/sales') ?>';
+    window.salesWorkOrderRedirectUrl = '<?= base_url('general/sales/work_order') ?>';
 </script>
 
 <?= $this->endSection() ?>
