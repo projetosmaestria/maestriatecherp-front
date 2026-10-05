@@ -1186,9 +1186,11 @@
     z-index: 10005 !important;
   }
 
-  /* Override SweetAlert2 para ficar acima de todos os modais empilhados */
+  /* Override SweetAlert2 para ficar SEMPRE acima de qualquer modal da pagina */
+  .swal2-container,
+  .swal2-container.swal2-backdrop-show,
   .swal2-container.swal-above-modals {
-    z-index: 10100 !important;
+    z-index: 999999 !important;
   }
 
   .modal-header-custom {
@@ -1696,9 +1698,9 @@
                         <th style="width: 70px;">Cód.</th>
                         <th>Componente / Insumo</th>
                         <th style="width: 55px;" class="text-center">Unid.</th>
-                        <th style="width: 95px;" class="text-right">Qtd. OP</th>
-                        <th style="width: 95px;" class="text-right">Estoque Setor</th>
-                        <th style="width: 90px;" class="text-right">Saldo</th>
+                        <th style="width: 85px;" class="text-right">Qtd. OP</th>
+                        <th style="width: 105px;" class="text-right" id="th-transf-est-origem" title="Estoque atual no setor de origem selecionado">Estoque Origem</th>
+                        <th style="width: 100px;" class="text-right" id="th-transf-saldo-origem" title="Saldo projetado no setor de origem após transferência">Saldo Origem</th>
                         <th style="width: 125px;" class="text-right">Qtd. Transferir</th>
                     </tr>
                 </thead>

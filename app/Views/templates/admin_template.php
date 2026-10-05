@@ -967,7 +967,8 @@
 
     if (isset($scripts_m)) {
         foreach ($scripts_m as $script_m) {
-            echo '<script src="' . $script_m . '?' . VERSION . '" type="module"></script>';
+            $sep = (strpos($script_m, '?') !== false) ? '&' : '?';
+            echo '<script src="' . $script_m . $sep . VERSION . '" type="module"></script>';
         }
     }
     if (isset($scripts)) {

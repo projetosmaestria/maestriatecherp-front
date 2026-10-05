@@ -60,9 +60,9 @@ $(document).ready(function () {
     }
   }
 
-  // Chamada de API POST com token JWT
-  async function callApiPost(endpoint, body = {}) {
-    showLoading("Processando apontamento...");
+  // Chamada de API POST com token JWT (suporta isSilent para chamadas em background)
+  async function callApiPost(endpoint, body = {}, isSilent = false, loadingMsg = "Processando apontamento...") {
+    if (!isSilent) showLoading(loadingMsg);
     try {
       if (typeof headers !== "undefined") {
         headers["x-access-token"] = localStorage.getItem("x-access-token");
@@ -73,7 +73,7 @@ $(document).ready(function () {
       }
       return res;
     } finally {
-      hideLoading();
+      if (!isSilent) hideLoading();
     }
   }
 
@@ -1351,6 +1351,7 @@ $(document).ready(function () {
   let currentEngResponse = null;
   let currentSubstOriginal = null;
   let searchSubstTimeout = null;
+  let currentTransfEstoquesOrigem = {};
 
   // Abre o modal de Engenharia do Produto consultando a API para a operação e setor selecionado
   async function openEngenhariaModal(opId, setorId = null) {
@@ -1527,6 +1528,59 @@ $(document).ready(function () {
   }
 
   // ===== GERAR SOLICITAÇÃO DE TRANSFERÊNCIA =====
+  // Consulta estoques dos componentes no setor de origem selecionado e recalcula o saldo da origem
+  async function atualizarEstoquesOrigemTransf() {
+    if (!currentEngResponse || !currentEngResponse.componentes || currentEngResponse.componentes.length === 0) {
+      return;
+    }
+
+    const origemId = parseInt($("#modal-transf-setor-origem").val());
+    if (!origemId) return;
+
+    const prodIds = currentEngResponse.componentes.map(c => c.codigo);
+
+    $(".transf-col-est-origem").html('<span class="spinner-border spinner-border-sm text-muted" role="status"></span>');
+    $(".transf-col-saldo-origem").html('<span class="spinner-border spinner-border-sm text-muted" role="status"></span>');
+
+    try {
+      const resp = await callApiPost("/operacoes/estoque-setor", { setorId: origemId, produtos: prodIds }, true);
+      const estoques = (resp && resp.estoques) ? resp.estoques : {};
+      currentTransfEstoquesOrigem = estoques;
+
+      $("#modal-transf-tbody tr.transf-row").each(function () {
+        const prodId = $(this).data("id");
+        const est = estoques[prodId] !== undefined ? Number(estoques[prodId]) : 0;
+        const $input = $(this).find(".input-transf-qtd");
+        const qtdTransf = parseFloat($input.val()) || 0;
+        const saldoOrigem = est - qtdTransf;
+
+        $(this).attr("data-estoque-origem", est);
+        $(this).attr("data-saldo-origem", saldoOrigem);
+
+        const estClass = est <= 0 ? "text-danger font-weight-bold" : "text-success font-weight-bold";
+        const saldoClass = saldoOrigem <= 0 ? "text-danger font-weight-bold" : "text-success font-weight-bold";
+
+        $(this).find(".transf-col-est-origem").html(`
+          <span class="${estClass}">
+            ${est.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
+            ${est <= 0 ? (est === 0 ? ' <small class="badge badge-secondary py-0 px-1">Zero</small>' : ' <small class="badge badge-danger py-0 px-1">Neg</small>') : ''}
+          </span>
+        `);
+
+        $(this).find(".transf-col-saldo-origem").html(`
+          <span class="${saldoClass}">
+            ${saldoOrigem.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
+            ${saldoOrigem <= 0 ? ' <small class="badge badge-danger py-0 px-1">Falta</small>' : ''}
+          </span>
+        `);
+      });
+    } catch (err) {
+      console.warn("[TRANSF] Falha ao atualizar estoques do setor de origem:", err);
+      $(".transf-col-est-origem").text("-");
+      $(".transf-col-saldo-origem").text("-");
+    }
+  }
+
   function openSolicitacaoTransfModal() {
     if (!currentEngResponse || !currentEngResponse.componentes || currentEngResponse.componentes.length === 0) {
       toastr.warning("Não há componentes na engenharia para transferir.");
@@ -1571,6 +1625,43 @@ $(document).ready(function () {
     $selectOrigem.html(origemHtml);
     $selectDestino.html(destinoHtml);
 
+    // Popula a tabela com os componentes
+    const $tbody = $("#modal-transf-tbody");
+    $tbody.empty();
+    let rowsHtml = "";
+
+    currentEngResponse.componentes.forEach((comp, idx) => {
+      const isFalta = comp.status !== "SUFICIENTE";
+      const qtdSugerida = isFalta && comp.saldo < 0 ? Math.abs(comp.saldo) : (comp.qtd_necessaria || 1);
+      const qtdFormatada = Number(qtdSugerida).toFixed(4);
+
+      rowsHtml += `
+        <tr class="transf-row" data-id="${comp.codigo}" data-desc="${$("<div>").text(comp.descricao).html()}" data-estoque-origem="0" data-saldo-origem="0">
+          <td class="text-center">
+            <input type="checkbox" class="chk-transf-item" data-id="${comp.codigo}" ${isFalta ? "checked" : "checked"}>
+          </td>
+          <td><span class="font-weight-bold text-secondary">${comp.codigo}</span></td>
+          <td>
+            <div class="font-weight-bold text-dark transf-item-desc" style="font-size: 0.85rem;">${$("<div>").text(comp.descricao).html()}</div>
+            ${comp.num_original ? `<small class="text-muted">Ref: ${comp.num_original}</small>` : ""}
+          </td>
+          <td class="text-center font-weight-bold">${comp.unidade || "UN"}</td>
+          <td class="text-right text-muted">${Number(comp.qtd_necessaria || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}</td>
+          <td class="text-right transf-col-est-origem"><span class="spinner-border spinner-border-sm text-muted"></span></td>
+          <td class="text-right transf-col-saldo-origem"><span class="spinner-border spinner-border-sm text-muted"></span></td>
+          <td class="text-right">
+            <input type="number" step="any" min="0.0001" class="form-control form-control-sm text-right font-weight-bold input-transf-qtd"
+              value="${qtdFormatada}" data-id="${comp.codigo}" data-unid="${comp.unidade || 'UN'}" style="max-width: 120px; display: inline-block;">
+          </td>
+        </tr>
+      `;
+    });
+
+    $tbody.html(rowsHtml);
+    $("#chk-transf-select-all").prop("checked", true);
+    atualizarContadorTransf();
+
+    // Inicializa Select2 com width 100% antes de abrir o modal para renderização imediata e estável
     $selectOrigem.select2({
       placeholder: "Selecione ou busque um setor...",
       width: "100%",
@@ -1595,48 +1686,20 @@ $(document).ready(function () {
       }
     });
 
-    // Popula a tabela com os componentes
-    const $tbody = $("#modal-transf-tbody");
-    $tbody.empty();
-    let rowsHtml = "";
-
-    currentEngResponse.componentes.forEach((comp, idx) => {
-      const isFalta = comp.status !== "SUFICIENTE";
-      const qtdSugerida = isFalta && comp.saldo < 0 ? Math.abs(comp.saldo) : (comp.qtd_necessaria || 1);
-      const qtdFormatada = Number(qtdSugerida).toFixed(4);
-
-      rowsHtml += `
-        <tr class="transf-row" data-id="${comp.codigo}">
-          <td class="text-center">
-            <input type="checkbox" class="chk-transf-item" data-id="${comp.codigo}" ${isFalta ? "checked" : "checked"}>
-          </td>
-          <td><span class="font-weight-bold text-secondary">${comp.codigo}</span></td>
-          <td>
-            <div class="font-weight-bold text-dark" style="font-size: 0.85rem;">${$("<div>").text(comp.descricao).html()}</div>
-            ${comp.num_original ? `<small class="text-muted">Ref: ${comp.num_original}</small>` : ""}
-          </td>
-          <td class="text-center font-weight-bold">${comp.unidade || "UN"}</td>
-          <td class="text-right text-muted">${Number(comp.qtd_necessaria || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}</td>
-          <td class="text-right text-muted">${Number(comp.estoque || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}</td>
-          <td class="text-right ${isFalta ? 'text-danger font-weight-bold' : 'text-success font-weight-bold'}">
-            ${Number(comp.saldo || 0).toLocaleString("pt-BR", { maximumFractionDigits: 4 })}
-          </td>
-          <td class="text-right">
-            <input type="number" step="any" min="0.0001" class="form-control form-control-sm text-right font-weight-bold input-transf-qtd"
-              value="${qtdFormatada}" data-id="${comp.codigo}" data-unid="${comp.unidade || 'UN'}" style="max-width: 120px; display: inline-block;">
-          </td>
-        </tr>
-      `;
+    $selectOrigem.off("change.transfOrigem").on("change.transfOrigem", function () {
+      atualizarEstoquesOrigemTransf();
     });
 
-    $tbody.html(rowsHtml);
-    $("#chk-transf-select-all").prop("checked", true);
-    atualizarContadorTransf();
-
+    // Fecha o modal de engenharia e abre o modal de transferencia imediatamente
+    $("#modal-engenharia-overlay").removeClass("open");
     $("#modal-solicitacao-transf-overlay").addClass("open");
+
+    // Consulta estoques do setor de origem silenciosamente em background
+    atualizarEstoquesOrigemTransf();
   }
 
-  function closeSolicitacaoTransfModal() {
+  function closeSolicitacaoTransfModal(voltarParaEngenharia = true) {
+    const deveVoltar = (voltarParaEngenharia !== false);
     const $selectOrigem = $("#modal-transf-setor-origem");
     const $selectDestino = $("#modal-transf-setor-destino");
     if ($selectOrigem.data("select2")) {
@@ -1646,6 +1709,11 @@ $(document).ready(function () {
       $selectDestino.select2("close");
     }
     $("#modal-solicitacao-transf-overlay").removeClass("open");
+
+    // Reabre o modal de engenharia ao fechar/cancelar a transferencia
+    if (deveVoltar && currentEngOpId) {
+      $("#modal-engenharia-overlay").addClass("open");
+    }
   }
 
   function atualizarContadorTransf() {
@@ -1670,12 +1738,18 @@ $(document).ready(function () {
     }
 
     const itens = [];
+    const itensCriticos = [];
+
     $(".chk-transf-item:checked").each(function () {
       const prodId = $(this).data("id");
       const $row = $(this).closest("tr");
+      const desc = $row.find(".transf-item-desc").text() || `Produto ${prodId}`;
       const $input = $row.find(".input-transf-qtd");
       const qtd = parseFloat($input.val());
       const unid = $input.data("unid") || "UN";
+      const estOrigem = parseFloat($row.attr("data-estoque-origem")) || 0;
+      const saldoOrigemAttr = parseFloat($row.attr("data-saldo-origem"));
+      const saldoOrigem = isNaN(saldoOrigemAttr) ? (estOrigem - qtd) : saldoOrigemAttr;
 
       if (prodId && qtd > 0) {
         itens.push({
@@ -1683,6 +1757,18 @@ $(document).ready(function () {
           quantidade: qtd,
           unidade: unid
         });
+
+        // Se o saldo do produto no setor de origem for negativo ou igual a 0
+        if (estOrigem <= 0 || saldoOrigem <= 0) {
+          itensCriticos.push({
+            codigo: prodId,
+            descricao: desc,
+            estoqueOrigem: estOrigem,
+            saldoOrigem: saldoOrigem,
+            quantidade: qtd,
+            unidade: unid
+          });
+        }
       }
     });
 
@@ -1690,6 +1776,58 @@ $(document).ready(function () {
       toastr.warning("Selecione ao menos um componente com quantidade válida maior que zero.");
       return;
     }
+
+    // Se houver produtos com saldo zerado ou negativo no setor de origem, solicita confirmação via Swal.fire
+    if (itensCriticos.length > 0) {
+      const nomeSetorOrigem = $("#modal-transf-setor-origem option:selected").text() || "setor de origem";
+      let itensListHtml = '<div style="max-height: 200px; overflow-y: auto; text-align: left;" class="p-2 border rounded bg-light mb-2">';
+      itensCriticos.forEach(it => {
+        const motivo = it.estoqueOrigem === 0 
+          ? "Estoque zerado no setor de origem" 
+          : (it.estoqueOrigem < 0 
+            ? "Estoque negativo no setor de origem" 
+            : "Saldo ficará negativo com a transferência");
+        itensListHtml += `
+          <div class="mb-2 pb-2 border-bottom">
+            <div class="font-weight-bold text-dark">#${it.codigo} - ${$("<div>").text(it.descricao).html()}</div>
+            <div class="d-flex justify-content-between small text-muted mt-1">
+              <span>Estoque Origem: <b class="${it.estoqueOrigem <= 0 ? 'text-danger' : 'text-success'}">${it.estoqueOrigem.toLocaleString('pt-BR', { maximumFractionDigits: 4 })} ${it.unidade}</b></span>
+              <span>Solicitado: <b>${it.quantidade.toLocaleString('pt-BR', { maximumFractionDigits: 4 })} ${it.unidade}</b></span>
+              <span>Saldo: <b class="text-danger">${it.saldoOrigem.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}</b></span>
+            </div>
+            <div class="small text-danger font-weight-bold mt-1"><i class="fas fa-exclamation-triangle mr-1"></i>${motivo}</div>
+          </div>
+        `;
+      });
+      itensListHtml += '</div>';
+
+      const confirmResult = await Swal.fire({
+        icon: "warning",
+        title: "Saldo Zerado ou Negativo",
+        html: `
+          <div class="text-left mb-2 text-dark">
+            O(s) seguinte(s) produto(s) possui(em) saldo zerado ou negativo no setor de origem (<b>${nomeSetorOrigem}</b>):
+          </div>
+          ${itensListHtml}
+          <div class="mt-3 font-weight-bold text-dark text-center" style="font-size: 1rem;">
+            Deseja realmente solicitar a transferência com o saldo zerado ou negativo?
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-check mr-1"></i> Sim, solicitar transferência',
+        cancelButtonText: '<i class="fas fa-times mr-1"></i> Cancelar',
+        confirmButtonColor: "#0284c7",
+        cancelButtonColor: "#6c757d",
+        focusCancel: true
+      });
+
+      if (!confirmResult.isConfirmed) {
+        return;
+      }
+    }
+
+    const $btnConfirmar = $("#btn-confirmar-transf");
+    $btnConfirmar.prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
 
     try {
       const opInfo = (currentEngResponse && currentEngResponse.operacao) ? currentEngResponse.operacao : {};
@@ -1700,26 +1838,44 @@ $(document).ready(function () {
         pedido_id: opInfo.pedido_id || opInfo.num_pedido || 0,
         producao_id: opInfo.producao_id || 0,
         itens: itens
-      });
+      }, true);
 
       if (!response || !response.success) {
         throw new Error(response && response.message ? response.message : "Falha ao gerar solicitação.");
       }
 
-      toastr.success(response.message || "Solicitação de transferência gerada com sucesso!");
-      closeSolicitacaoTransfModal();
+      closeSolicitacaoTransfModal(false);
 
-      // Recarrega engenharia para atualizar estoques e previsões
+      // Sucesso com Swal.fire em vez de toastr
+      await Swal.fire({
+        icon: "success",
+        title: "Transferência Solicitada com Sucesso!",
+        html: `<b>${response.message || "Solicitação de transferência gerada com sucesso!"}</b><br><br>
+               <span class="text-muted small">A pendência de movimentação interna foi registrada no sistema.</span>`,
+        confirmButtonText: "OK",
+        confirmButtonColor: "#0284c7"
+      });
+
+      // Recarrega engenharia para atualizar estoques e previsões apos o fechamento do Swal
       if (currentEngOpId) {
         openEngenhariaModal(currentEngOpId, currentEngSetorId);
       }
     } catch (err) {
       console.error("[SOLICITACAO TRANSF] Erro:", err);
-      toastr.error(err.message || "Erro ao gerar solicitação de transferência.");
+      // Mantem o modal de transferencia aberto em caso de falha para correcao
+      $("#modal-solicitacao-transf-overlay").addClass("open");
+      Swal.fire({
+        icon: "error",
+        title: "Erro ao Gerar Transferência",
+        text: err.message || "Erro ao gerar solicitação de transferência.",
+        confirmButtonText: "Entendido",
+        confirmButtonColor: "#d33"
+      });
+    } finally {
+      $btnConfirmar.prop("disabled", false).html('<i class="fas fa-check mr-1"></i> Gravar Transferência / Pendência');
     }
   }
 
-  // ===== SUBSTITUIÇÃO DE PRODUTO NA OP =====
   function openSubstituirModal(compData) {
     if (!compData || !compData.id) return;
     currentSubstOriginal = compData;
@@ -1729,13 +1885,21 @@ $(document).ready(function () {
     $("#modal-subst-grupo-badge").html(`<i class="fas fa-layer-group mr-1"></i>${compData.grupoNome || `Grupo ${compData.grupo}`}`);
     $("#modal-subst-busca").val("");
 
+    // Fecha o modal de engenharia ao abrir substituicao para evitar sobreposicao
+    $("#modal-engenharia-overlay").removeClass("open");
     $("#modal-substituir-overlay").addClass("open");
     carregarProdutosSubstitutos(compData.grupo, compData.id, "");
   }
 
-  function closeSubstituirModal() {
+  function closeSubstituirModal(voltarParaEngenharia = true) {
+    const deveVoltar = (voltarParaEngenharia !== false);
     $("#modal-substituir-overlay").removeClass("open");
     currentSubstOriginal = null;
+
+    // Reabre o modal de engenharia ao fechar/cancelar substituicao
+    if (deveVoltar && currentEngOpId) {
+      $("#modal-engenharia-overlay").addClass("open");
+    }
   }
 
   async function carregarProdutosSubstitutos(grupoId, excludeId, busca = "") {
@@ -1843,14 +2007,14 @@ $(document).ready(function () {
             opId: currentEngOpId,
             produtoOriginalId: currentSubstOriginal.id,
             produtoNovoId: novoProdId
-          });
+          }, false, "Substituindo produto na OP...");
 
           if (!response || !response.success) {
             throw new Error(response && response.message ? response.message : "Falha ao substituir produto.");
           }
 
           toastr.success(response.message || "Produto substituído na Ordem de Produção com sucesso!");
-          closeSubstituirModal();
+          closeSubstituirModal(false);
 
           // Recarrega o modal de engenharia para atualizar a lista com o novo produto e novos estoques
           await openEngenhariaModal(currentEngOpId, currentEngSetorId);
@@ -2017,8 +2181,19 @@ $(document).ready(function () {
       atualizarContadorTransf();
     });
 
-    $(document).on("change", ".chk-transf-item", function () {
-      atualizarContadorTransf();
+    $(document).on("input change", ".input-transf-qtd", function () {
+      const $row = $(this).closest("tr");
+      const est = parseFloat($row.attr("data-estoque-origem")) || 0;
+      const qtd = parseFloat($(this).val()) || 0;
+      const saldo = est - qtd;
+      $row.attr("data-saldo-origem", saldo);
+      const saldoClass = saldo <= 0 ? "text-danger font-weight-bold" : "text-success font-weight-bold";
+      $row.find(".transf-col-saldo-origem").html(`
+        <span class="${saldoClass}">
+          ${saldo.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
+          ${saldo <= 0 ? ' <small class="badge badge-danger py-0 px-1">Falta</small>' : ''}
+        </span>
+      `);
     });
 
     $("#btn-confirmar-transf").on("click", confirmarSolicitacaoTransf);

@@ -31,7 +31,7 @@ class OperationsPanel extends BaseController
                 base_url('plugins/select2/js/select2.full.min.js')
             ],
             'scripts_m' => [
-                base_url('dist/js/ppcp/operations_panel.js')
+                base_url('dist/js/ppcp/operations_panel.js?v=' . (file_exists(FCPATH . 'dist/js/ppcp/operations_panel.js') ? filemtime(FCPATH . 'dist/js/ppcp/operations_panel.js') : time()))
             ]
         ];
 
