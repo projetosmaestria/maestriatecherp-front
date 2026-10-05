@@ -29,23 +29,23 @@
                 </div>
             </div>
             <div class="table table-striped files" id="previews">
-                <div id="template" class="row mt-2">
+                <div id="template" class="row mt-2 align-items-center">
                     <div class="col-auto">
                         <span class="preview"><img src="data:," alt="" data-dz-thumbnail /></span>
                     </div>
                     <div class="col d-flex align-items-center">
                         <p class="mb-0">
-                            <span class="lead" data-dz-name></span>
+                            <span class="lead font-weight-bold" data-dz-name></span>
                             (<span data-dz-size></span>)
                         </p>
-                        <strong class="error text-danger" data-dz-errormessage></strong>
+                        <strong class="error text-danger ml-2" data-dz-errormessage></strong>
                     </div>
-                    <div class="col-4 d-flex align-items-center">
+                    <div class="col-4 d-flex align-items-center progress-col">
                         <div class="progress progress-striped active w-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                             <div class="progress-bar progress-bar-success" style="width:0%;" data-dz-uploadprogress></div>
                         </div>
                     </div>
-                    <div class="colcol-auto d-flex align-items-center">
+                    <div class="col-auto d-flex align-items-center">
                         <div class="btn-group">
                             <button class="btn btn-primary start">
                                 <i class="fas fa-upload"></i>

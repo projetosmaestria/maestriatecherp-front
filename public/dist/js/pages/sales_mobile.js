@@ -166,12 +166,30 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
     return;
   }
 
-  $("salvar_os_btn").attr("disabled", true);
-  $("salvar_os_btn").html(
+  let erro = SalvarOSValidaCampos();
+  if (erro) {
+    return;
+  }
+
+  const confirmacao = await Swal.fire({
+    title: "Deseja realmente gravar a Ordem de Serviço?",
+    text: "Os dados da ordem de serviço serão salvos.",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Sim, salvar",
+    cancelButtonText: "Cancelar",
+  });
+
+  if (!confirmacao.isConfirmed) {
+    return;
+  }
+
+  $("#salvar_os_btn").attr("disabled", true);
+  $("#salvar_os_btn").html(
     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando Ordem de Serviço...'
   );
-
-  let erro = SalvarOSValidaCampos();
 
   if (!erro) {
     let pedido = {
@@ -298,39 +316,32 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
       result = await api_put("/pedido/", "", json);
     }
 
-    $("#salvar_os_btn").html("Salvar");
-    $("#salvar_btn").attr("disabled", false);
-
-    if (confirm("Deseja realmente gravar a Ordem de Serviço?")) {
-      if (result.codigo) {
-        //location.href = '/sales'
-        toastr["success"](
-          "Ordem de Serviço #" + $("#codigo").val() + " salvo.",
-          "Sucesso"
-        );
-        if (!erro) {
-          if (
-            $("#tecnico_id").val() != undefined &&
-            $("#imprimir")[0].checked &&
-            $("#codigo").val()
-          ) {
-            window.open("../print_tec/" + $("#codigo").val(), "_blank");
-          }
-        }
-
-        setTimeout(() => {
-          $("#salvar_os_btn").html("Salvar");
-          $("#salvar_os_btn").removeAttr("disabled");
-          //window.history.back();
-          location.href = getSalesRedirectUrl("general/sales");
-        }, 500);
-      } else {
-        Swal.fire({
-          title: "Atenção",
-          text: "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suport!",
-          icon: "warning",
-        });
+    if (result && result.codigo) {
+      toastr["success"](
+        "Ordem de Serviço #" + (result.codigo || $("#codigo").val()) + " salva.",
+        "Sucesso"
+      );
+      if (
+        $("#tecnico_id").val() != undefined &&
+        $("#imprimir")[0]?.checked &&
+        result.codigo
+      ) {
+        window.open("../print_tec/" + result.codigo, "_blank");
       }
+
+      setTimeout(() => {
+        $("#salvar_os_btn").html("Salvar");
+        $("#salvar_os_btn").removeAttr("disabled");
+        location.href = getSalesRedirectUrl("general/sales");
+      }, 500);
+    } else {
+      $("#salvar_os_btn").removeAttr("disabled");
+      $("#salvar_os_btn").html("Salvar");
+      Swal.fire({
+        title: "Atenção",
+        text: "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte",
+        icon: "warning",
+      });
     }
   }
   $("#salvar_os_btn").removeAttr("disabled");

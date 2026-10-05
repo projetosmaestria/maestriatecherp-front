@@ -1,6 +1,8 @@
 <?php
 
-$apiUrl = getenv('API_URL') ? getenv('API_URL') . "/uploadsFotos" : "http://localhost:3000/uploadsFotos";
+$apiUrl = (function_exists('env') && env('API_URL'))
+    ? env('API_URL') . "/uploadsFotos"
+    : (getenv('API_URL') ? getenv('API_URL') . "/uploadsFotos" : (($_ENV['API_URL'] ?? 'http://localhost:3010') . "/uploadsFotos"));
 
 $allowedTypes = ['image/jpeg', 'image/png'];
 
@@ -29,14 +31,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
         } else {
             // Envia para a API
             $apiResponse = sendToApi($apiUrl, $base64Image, $file['type']);
-            $response = [
-                'status' => 'success',
-                'message' => 'Upload realizado com sucesso.',
-                'file_name' => $file['name'],
-                'file_size' => $file['size'],
-                'file_type' => $file['type'],
-                'api_response' => $apiResponse
-            ];
+            if (isset($apiResponse['status']) && $apiResponse['status'] === 'error') {
+                $response = [
+                    'status' => 'error',
+                    'message' => $apiResponse['message'] ?? 'Erro na comunicação com o servidor de fotos da API.',
+                    'api_response' => $apiResponse
+                ];
+            } else {
+                $response = [
+                    'status' => 'success',
+                    'message' => 'Upload realizado com sucesso.',
+                    'file_name' => $apiResponse['file_name'] ?? $file['name'],
+                    'file_size' => $file['size'],
+                    'file_type' => $file['type'],
+                    'api_response' => $apiResponse
+                ];
+            }
         }
     }
 

@@ -216,18 +216,74 @@
     };
 
     myDropzone.on("success", function(file, response) {
-        if (response.status === "success") {
+        if (typeof response === "string") {
+            try {
+                response = JSON.parse(response);
+            } catch (e) {
+                console.error("Erro ao converter resposta em JSON:", e);
+            }
+        }
+
+        if (response && response.status === "success") {
+            const fileName = (response.api_response && response.api_response.file_name) 
+                ? response.api_response.file_name 
+                : (response.file_name || file.name);
+
+            file.uploadedFileName = fileName;
+
             imagensTemporarias.push({
-                name: response.api_response.file_name,
+                name: fileName,
                 size: file.size,
                 type: file.type,
-                dataURL: response.file_url,
+                dataURL: response.file_url || (response.api_response && response.api_response.file_url) || "",
             });
+
+            // Informa visualmente na tela que a foto subiu com sucesso
+            if (file.previewElement) {
+                const progressCol = file.previewElement.querySelector(".progress-col") || file.previewElement.querySelector(".progress")?.parentElement;
+                if (progressCol) {
+                    progressCol.innerHTML = '<span class="badge badge-success p-2 shadow-sm"><i class="fas fa-check-circle mr-1"></i> Foto enviada com sucesso</span>';
+                }
+                const btnStart = file.previewElement.querySelector(".start");
+                const btnCancel = file.previewElement.querySelector(".cancel");
+                if (btnStart) btnStart.style.display = "none";
+                if (btnCancel) btnCancel.style.display = "none";
+            }
+
+            if (typeof toastr !== "undefined") {
+                toastr.success("Foto " + file.name + " enviada com sucesso!");
+            }
+        } else {
+            const msgErro = (response && response.message) ? response.message : "Erro ao enviar imagem.";
+            if (file.previewElement) {
+                const progressCol = file.previewElement.querySelector(".progress-col") || file.previewElement.querySelector(".progress")?.parentElement;
+                if (progressCol) {
+                    progressCol.innerHTML = '<span class="badge badge-danger p-2 shadow-sm"><i class="fas fa-times-circle mr-1"></i> ' + msgErro + '</span>';
+                }
+                const errEl = file.previewElement.querySelector("[data-dz-errormessage]");
+                if (errEl) errEl.textContent = msgErro;
+            }
+            if (typeof toastr !== "undefined") {
+                toastr.error(msgErro);
+            }
+        }
+    });
+
+    myDropzone.on("error", function(file, errorMessage) {
+        let msg = typeof errorMessage === "string" ? errorMessage : (errorMessage && errorMessage.message ? errorMessage.message : "Erro no envio");
+        if (file.previewElement) {
+            const progressCol = file.previewElement.querySelector(".progress-col") || file.previewElement.querySelector(".progress")?.parentElement;
+            if (progressCol) {
+                progressCol.innerHTML = '<span class="badge badge-danger p-2 shadow-sm"><i class="fas fa-times-circle mr-1"></i> Falha no upload</span>';
+            }
+        }
+        if (typeof toastr !== "undefined") {
+            toastr.error("Erro ao enviar " + file.name + ": " + msg);
         }
     });
 
     myDropzone.on("removedfile", function(file) {
-        imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name);
+        imagensTemporarias = imagensTemporarias.filter((img) => img.name !== file.name && img.name !== file.uploadedFileName);
     });
 
     let permitirSaida = false;
