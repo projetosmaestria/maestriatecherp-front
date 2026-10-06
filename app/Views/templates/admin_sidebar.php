@@ -57,6 +57,7 @@
 				"\App\Controllers\General\Vehicles_models",
 				"\App\Controllers\General\Vehicles",
 				"\App\Controllers\General\Transactions",
+				"\App\Controllers\General\Boxes",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -105,6 +106,12 @@
 						<a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
 							<i class="fas fa-user-friends nav-icon"></i>
 							<p>Grupos de Usuário</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Boxes") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Caixa / Carrinhos</p>
 						</a>
 					</li>
 

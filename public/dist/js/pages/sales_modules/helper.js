@@ -73,7 +73,7 @@ function DecimalToFloat(valor) {
  * @returns {string} URL completa ou caminho relativo com o prefixo correto
  */
 function getSalesRedirectUrl(subpath = 'general/sales') {
-    const cleanSubpath = subpath.replace(/^\/+/, '');
+    const cleanSubpath = (subpath !== undefined && subpath !== null ? String(subpath) : 'general/sales').replace(/^\/+/, '');
 
     // 1. Inspecao direta e prioritaria da URL atual do navegador (window.location)
     if (typeof window !== 'undefined' && window.location) {
@@ -88,7 +88,7 @@ function getSalesRedirectUrl(subpath = 'general/sales') {
         const match = pathname.match(/^(.*?)(?:\/general)?\/sales(?:\/|$)/i);
         if (match && typeof match[1] === 'string') {
             const tenantPrefix = match[1].replace(/\/+$/, '');
-            const targetUrl = origin + tenantPrefix + '/' + cleanSubpath;
+            const targetUrl = origin + (tenantPrefix ? tenantPrefix : '') + (cleanSubpath ? '/' + cleanSubpath : '');
             console.log('[getSalesRedirectUrl] Redirecionamento calculado a partir de pathname:', targetUrl);
             return targetUrl;
         }
@@ -97,12 +97,12 @@ function getSalesRedirectUrl(subpath = 'general/sales') {
         const segments = pathname.replace(/^\/+|\/+$/g, '').split('/');
         const systemRoutes = ['sales', 'general', 'auth', 'admin', 'financial', 'purchase', 'products', 'dashboard', 'ppcp', 'param'];
         if (segments.length > 0 && segments[0] && !systemRoutes.includes(segments[0].toLowerCase())) {
-            const targetUrl = origin + '/' + segments[0] + '/' + cleanSubpath;
+            const targetUrl = origin + '/' + segments[0] + (cleanSubpath ? '/' + cleanSubpath : '');
             console.log('[getSalesRedirectUrl] Redirecionamento por segmento de tenant:', targetUrl);
             return targetUrl;
         }
 
-        return origin + '/' + cleanSubpath;
+        return origin + (cleanSubpath ? '/' + cleanSubpath : '');
     }
 
     // 2. Fallbacks secundarios caso window.location nao esteja disponivel
@@ -115,10 +115,10 @@ function getSalesRedirectUrl(subpath = 'general/sales') {
 
     const baseUrl = (typeof window !== 'undefined' && window.appBaseUrl) || (typeof appBaseUrl !== 'undefined' && appBaseUrl);
     if (baseUrl) {
-        return baseUrl.replace(/\/+$/, '') + '/' + cleanSubpath;
+        return baseUrl.replace(/\/+$/, '') + (cleanSubpath ? '/' + cleanSubpath : '');
     }
 
-    return '/' + cleanSubpath;
+    return cleanSubpath ? '/' + cleanSubpath : '/';
 }
 
 if (typeof window !== 'undefined') {

@@ -122,6 +122,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
 
         $routes->get('pending_separation', 'Pending_separation::index');
+
+        $routes->get('boxes', 'Boxes::index');
+        $routes->get('boxes/create', 'Boxes::create');
+        $routes->get('boxes/edit/(:num)', 'Boxes::edit/$1');
+        $routes->get('boxes/view/(:num)', 'Boxes::view/$1');
+        $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
@@ -181,6 +187,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('companies/create', 'Companies::create');
         $routes->get('companies/edit/(:num)', 'Companies::edit/$1');
         $routes->get('companies/view/(:num)', 'Companies::view/$1');
+        $routes->get('companies/campos/(:num)', 'Companies::campos/$1');
+        $routes->get('companies/parametros/(:num)', 'Companies::parametros/$1');
+
+        $routes->get('boxes', 'Boxes::index');
+        $routes->get('boxes/create', 'Boxes::create');
+        $routes->get('boxes/edit/(:num)', 'Boxes::edit/$1');
+        $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
@@ -190,6 +203,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['get', 'post'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
     });
+
+    // Alias defensivo caso venha com prefixo indevido de vendas por cache de navegador
+    $routes->match(['get', 'post'], 'general/sales/ppcp/operations_panel/etiqueta_retalho', '\App\Controllers\Ppcp\OperationsPanel::etiquetaRetalho');
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('project_dashboard', 'ProjectDashboard::index');

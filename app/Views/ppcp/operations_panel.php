@@ -37,13 +37,40 @@
   .op-panel-header .left { display: flex; align-items: center; gap: 16px; }
   .op-panel-header h2 { font-size: 1.15rem; font-weight: 700; color: #343a40; margin: 0; }
 
-  .op-panel-header select {
+  .op-panel-header select:not(.select2-hidden-accessible) {
     background: #ffffff;
     color: #495057;
     border: 1px solid #ced4da;
     padding: 6px 12px;
     border-radius: 6px;
     font-size: 0.88rem;
+  }
+
+  .cell-select-wrapper {
+    min-width: 250px;
+    max-width: 380px;
+  }
+
+  .cell-select-wrapper .select2-container .select2-selection--single {
+    height: 38px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+  }
+
+  .cell-select-wrapper .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px;
+    padding-left: 12px;
+    color: #343a40;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .cell-select-wrapper .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px;
+    right: 8px;
   }
 
   .op-panel-header .right { display: flex; align-items: center; gap: 16px; }
@@ -1310,9 +1337,11 @@
     <div class="op-panel-header">
         <div class="left">
             <h2>Painel de Operações</h2>
-            <select id="cell-select">
-                <option value="ALL" selected>Todas as Células</option>
-            </select>
+            <div class="cell-select-wrapper">
+                <select id="cell-select" class="form-control select2" style="width: 100%;">
+                    <option value="ALL" selected>Todas as Células</option>
+                </select>
+            </div>
         </div>
         <div class="right">
             <div class="view-toggle">
@@ -1581,6 +1610,7 @@
                     <span class="badge badge-info px-2 py-1 mr-2" id="modal-eng-op" style="font-size: 0.82rem;"></span>
                     <span class="badge badge-secondary px-2 py-1 mr-2" id="modal-eng-pedido" style="font-size: 0.82rem;"></span>
                     <span class="badge badge-light border px-2 py-1" id="modal-eng-qtd-op" style="font-size: 0.82rem;"></span>
+                    <span class="badge badge-warning border px-2 py-1" id="modal-eng-celula" style="font-size: 0.82rem; display: none;"></span>
                 </div>
             </div>
             <button type="button" class="modal-close-btn" id="btn-x-modal-eng" title="Fechar">&times;</button>
@@ -1670,7 +1700,7 @@
                     </div>
                 </div>
                 <div style="flex: 1; min-width: 250px;">
-                    <label for="modal-transf-setor-destino" class="mb-1 font-weight-bold small text-dark">
+                    <label for="modal-transf-setor-destino" id="modal-transf-destino-label" class="mb-1 font-weight-bold small text-dark">
                         <i class="fas fa-map-marker-alt text-primary mr-1"></i> Setor Destino (Produção):
                     </label>
                     <div class="modal-eng-setor-wrapper" style="width: 100%;">
@@ -1796,5 +1826,6 @@
 
 <script>
     var appBaseUrl = '<?= rtrim(base_url(), '/') . '/' ?>';
+    window.appBaseUrl = appBaseUrl;
 </script>
 <?= $this->endSection() ?>

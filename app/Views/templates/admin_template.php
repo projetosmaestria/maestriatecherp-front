@@ -942,19 +942,20 @@
 
     <script>
         window.getSalesRedirectUrl = function(subpath) {
-            subpath = (subpath || 'general/sales').replace(/^\/+/, '');
+            subpath = (subpath !== undefined && subpath !== null ? String(subpath) : 'general/sales').replace(/^\/+/, '');
             var origin = window.location.origin;
             var pathname = window.location.pathname || '';
             var match = pathname.match(/^(.*?)(?:\/general)?\/sales(?:\/|$)/i);
             if (match && typeof match[1] === 'string') {
-                return origin + match[1].replace(/\/+$/, '') + '/' + subpath;
+                var prefix = match[1].replace(/\/+$/, '');
+                return origin + (prefix ? prefix : '') + (subpath ? '/' + subpath : '');
             }
             var segments = pathname.replace(/^\/+|\/+$/g, '').split('/');
             var systemRoutes = ['sales', 'general', 'auth', 'admin', 'financial', 'purchase', 'products', 'dashboard', 'ppcp', 'param'];
             if (segments.length > 0 && segments[0] && systemRoutes.indexOf(segments[0].toLowerCase()) === -1) {
-                return origin + '/' + segments[0] + '/' + subpath;
+                return origin + '/' + segments[0] + (subpath ? '/' + subpath : '');
             }
-            return origin + '/' + subpath;
+            return origin + (subpath ? '/' + subpath : '');
         };
         window.salesRedirectUrl = window.getSalesRedirectUrl('general/sales');
         window.salesWorkOrderRedirectUrl = window.getSalesRedirectUrl('general/sales/work_order');

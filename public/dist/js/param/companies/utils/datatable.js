@@ -179,9 +179,9 @@ function get_params_list() {
                               '    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown">' +
                               '        <span class="sr-only">Toggle Dropdown</span>' +
                               '    </button>' +
-                              '    <div class="dropdown-menu" role="menu">' +
+                              '    <div class="dropdown-menu dropdown-menu-right" role="menu">' +
                               '        <a class="dropdown-item" href="'+base_url+'/param/companies/edit/'+value.codigo+'">Editar</a>' +
-                              '        <a class="dropdown-item" href="'+base_url+'/param/companies/campos/'+value.codigo+'">Campos</a>' +                              
+                              '        <a class="dropdown-item" href="'+base_url+'/param/companies/parametros/'+value.codigo+'">Parâm. da Empresa</a>' +
                               '    </div>' +
                               '</div>')
 

@@ -141,8 +141,14 @@ $(document).ready(function () {
   }
 
   function getElapsedMs(op) {
-    if (op.status === "FINALIZADO" && op.endTime) {
-      return new Date(op.endTime) - new Date(op.startTime);
+    if (op.status === "FINALIZADO") {
+      const end = op.endTime || op.dataFim;
+      const start = op.startTime || op.dataInicio;
+      if (end && start) {
+        const ms = new Date(end).getTime() - new Date(start).getTime();
+        return isNaN(ms) ? 0 : Math.max(0, ms);
+      }
+      return 0;
     }
     if (op.status === "ATRASADO") {
       const refTime = op.atrasadoDesde || op.dataFim || op.dataInicio || op.startTime;
@@ -159,7 +165,7 @@ $(document).ready(function () {
   // Verifica se a operação está programada (não iniciada) e com data/hora de início anterior ao momento atual
   function isProgramadoAtrasado(op) {
     if (!op || op.status !== "PROGRAMADO") return false;
-    if (op.startTime) return false;
+    if (typeof op.programadoAtrasado === "boolean") return op.programadoAtrasado;
     if (!op.dataInicio) return false;
     const dInicio = new Date(op.dataInicio);
     return !isNaN(dInicio.getTime()) && dInicio.getTime() < Date.now();
@@ -222,31 +228,48 @@ $(document).ready(function () {
     }
   }
 
-  // Preenche o dropdown de células de trabalho
+  // Preenche o dropdown de células de trabalho com suporte a busca textual via Select2
   function populateCellSelect() {
     const $select = $("#cell-select");
-    const currentVal = $select.val() || "ALL";
-    $select.html('<option value="ALL">Todas as Células</option>');
+    const currentVal = currentCell || $select.val() || "ALL";
+
+    let optionsHtml = '<option value="ALL">Todas as Células</option>';
 
     if (availableCells && availableCells.length > 0) {
       availableCells.forEach((c) => {
         const valStr = "CEL" + String(c.CODIGO).padStart(2, "0");
-        $select.append(
-          `<option value="${valStr}">${c.NOME || "Célula " + c.CODIGO}</option>`
-        );
+        const nomeStr = c.NOME || "Célula " + c.CODIGO;
+        optionsHtml += `<option value="${valStr}">${nomeStr}</option>`;
       });
-      $select.val(currentVal);
     } else {
-      $select.append(
-        '<option value="" disabled>Nenhuma célula cadastrada</option>'
-      );
-      $select.val("ALL");
+      optionsHtml += '<option value="" disabled>Nenhuma célula cadastrada</option>';
+    }
+
+    $select.html(optionsHtml);
+    $select.val(currentVal);
+
+    if (!$select.data("select2")) {
+      $select.select2({
+        placeholder: "Todas as Células",
+        allowClear: false,
+        width: "100%",
+        language: {
+          noResults: function () {
+            return "Nenhuma célula encontrada";
+          },
+          searching: function () {
+            return "Buscando célula...";
+          }
+        }
+      });
+    } else {
+      $select.trigger("change.select2");
     }
   }
 
   // Aplica os filtros configurados pelo usuário
   function getFilteredOps() {
-    const cell = $("#cell-select").val();
+    const cell = $("#cell-select").val() || currentCell || "ALL";
     const date = $("#filter-date").val();
     const selectedProjetoId = ($("#filter-projeto").val() || "").trim();
     const pedido = $("#filter-pedido").val().trim().toLowerCase();
@@ -415,11 +438,11 @@ $(document).ready(function () {
                 <div>🛒 <strong>Pedido:</strong> <strong>${op.pedido}</strong> | <strong>OP:</strong> ${op.ordemProducao}</div>
                 ${op.maquinaNome ? `<div>⚙️ <strong>Máquina:</strong> ${op.maquinaNome}</div>` : ""}
                 ${dataInicioTexto ? `<div class="${(isAtrasado && op.tipoAtraso === 'INICIO') || isProgAtrasado ? 'text-danger font-weight-bold' : ''} ${isProgAtrasado ? 'inicio-destaque-box' : ''}">⏱️ <strong class="${isProgAtrasado ? 'text-danger' : ''}">${isAtrasado && op.tipoAtraso === 'INICIO' ? 'Atrasado desde' : 'Início'}:</strong> ${dataInicioTexto}</div>` : ""}
-                ${dataFimTexto ? `<div class="${isAtrasado && op.tipoAtraso === 'FIM' ? 'text-danger font-weight-bold' : ''}">🏁 <strong>${isAtrasado && op.tipoAtraso === 'FIM' ? 'Atrasado desde' : 'Fim previsto'}:</strong> ${dataFimTexto}</div>` : ""}
+                ${dataFimTexto ? `<div class="${isAtrasado && op.tipoAtraso === 'FIM' ? 'text-danger font-weight-bold' : ''}">🏁 <strong>${isAtrasado && op.tipoAtraso === 'FIM' ? 'Atrasado desde' : (op.status === 'FINALIZADO' ? 'Fim' : 'Fim previsto')}:</strong> ${dataFimTexto}</div>` : ""}
               </div>
 
               <div class="elapsed-wrapper my-1">
-                ${isAtrasado ? `<span class="elapsed-label text-danger"><i class="fas fa-exclamation-triangle mr-1"></i>Tempo de atraso:</span>` : ""}
+                ${isAtrasado ? `<span class="elapsed-label text-danger"><i class="fas fa-exclamation-triangle mr-1"></i>Tempo de atraso:</span>` : (op.status === "FINALIZADO" ? `<span class="elapsed-label text-muted">Duração total:</span>` : "")}
                 <div class="elapsed ${isRunning ? "timer-running" : ""}" data-start="${(isAtrasado ? atrasadoDesdeVal : op.startTime) || ""}" data-type="${isAtrasado ? "delay" : "normal"}">${timeStr}</div>
               </div>
 
@@ -1327,7 +1350,13 @@ $(document).ready(function () {
   // Abre o PDF da etiqueta de retalho em nova aba inspirado no modelo Argox
   function abrirEtiquetaRetalho(retalhos) {
     if (!retalhos || !retalhos.length) return;
-    const urlDestino = (typeof appBaseUrl !== "undefined" ? appBaseUrl : "/") + "ppcp/operations_panel/etiqueta_retalho";
+    let baseUrl = (typeof appBaseUrl !== "undefined" && appBaseUrl)
+      ? appBaseUrl
+      : ((typeof base_url !== "undefined" && base_url) ? base_url : "/");
+
+    // Limpa qualquer sufixo indevido de vendas (general/sales)
+    baseUrl = baseUrl.replace(/\/general\/sales\/?$/i, "/").replace(/\/+$/, "") + "/";
+    const urlDestino = baseUrl + "ppcp/operations_panel/etiqueta_retalho";
 
     const form = document.createElement("form");
     form.method = "POST";
@@ -1383,6 +1412,12 @@ $(document).ready(function () {
       $("#modal-eng-op").text(op.ordemProducao || "OP");
       $("#modal-eng-pedido").text(`Pedido: ${op.pedido || "-"}`);
       $("#modal-eng-qtd-op").text(`Qtd. da OP: ${Number(op.quantidade || 1).toLocaleString('pt-BR')}`);
+      if (response.celula && response.celula.nome) {
+        const estNome = response.celula.setor_estoque ? ` [Estoque: ${response.celula.setor_estoque.nome}]` : "";
+        $("#modal-eng-celula").html(`<i class="fas fa-microchip mr-1"></i>Célula: <b>${$("<div>").text(response.celula.nome).html()}</b>${estNome}`).show();
+      } else {
+        $("#modal-eng-celula").hide();
+      }
 
       // Monta o seletor de setor de estoque
       const setores = response.setores || [];
@@ -1593,24 +1628,53 @@ $(document).ready(function () {
     $("#modal-transf-prod-desc").text(prod.descricao || "Produto");
 
     // Popula setores de origem e destino
-    const setoresDisponiveis = (currentEngResponse.todosSetores && currentEngResponse.todosSetores.length > 0)
+    const setoresOrigemDisponiveis = (currentEngResponse.todosSetores && currentEngResponse.todosSetores.length > 0)
       ? currentEngResponse.todosSetores
       : (currentEngResponse.setores || []);
 
+    // Determina se a célula da operação possui um estoque_id vinculado (tabela celulas_trab)
+    const temEstoqueCelula = Boolean(
+      currentEngResponse.celula && 
+      currentEngResponse.celula.estoque_id && 
+      currentEngResponse.celula.setor_estoque
+    );
+
+    const setoresDestinoDisponiveis = temEstoqueCelula
+      ? [currentEngResponse.celula.setor_estoque]
+      : (currentEngResponse.setoresDestino && currentEngResponse.setoresDestino.length > 0
+          ? currentEngResponse.setoresDestino
+          : setoresOrigemDisponiveis);
+
     let origemHtml = "";
     let destinoHtml = "";
-    const setorAtivo = currentEngSetorId;
+    const setorAtivoDestino = temEstoqueCelula 
+      ? currentEngResponse.celula.estoque_id 
+      : (currentEngSetorId || (setoresDestinoDisponiveis[0] ? setoresDestinoDisponiveis[0].codigo : null));
 
     // Procura se tem setor com código 1 (EST ALMOXARIFADO) como origem padrão
-    const temAlmox1 = setoresDisponiveis.some(s => s.codigo === 1);
-    const padraoOrigem = temAlmox1 ? 1 : (setoresDisponiveis[0] ? setoresDisponiveis[0].codigo : 1);
+    const temAlmox1 = setoresOrigemDisponiveis.some(s => s.codigo === 1);
+    const padraoOrigem = temAlmox1 ? 1 : (setoresOrigemDisponiveis[0] ? setoresOrigemDisponiveis[0].codigo : 1);
 
-    setoresDisponiveis.forEach(s => {
+    setoresOrigemDisponiveis.forEach(s => {
       const isSelOrig = s.codigo === padraoOrigem ? "selected" : "";
-      const isSelDest = s.codigo === setorAtivo ? "selected" : "";
       origemHtml += `<option value="${s.codigo}" ${isSelOrig}>${s.nome}</option>`;
+    });
+
+    setoresDestinoDisponiveis.forEach(s => {
+      const isSelDest = (s.codigo === setorAtivoDestino || setoresDestinoDisponiveis.length === 1) ? "selected" : "";
       destinoHtml += `<option value="${s.codigo}" ${isSelDest}>${s.nome}</option>`;
     });
+
+    // Se a célula estiver vinculada a um estoque, exibe identificação clara no label
+    if (temEstoqueCelula && currentEngResponse.celula.nome) {
+      $("#modal-transf-destino-label").html(
+        `<i class="fas fa-map-marker-alt text-primary mr-1"></i> Setor Destino (Célula: <b>${$("<div>").text(currentEngResponse.celula.nome).html()}</b>):`
+      );
+    } else {
+      $("#modal-transf-destino-label").html(
+        `<i class="fas fa-map-marker-alt text-primary mr-1"></i> Setor Destino (Produção):`
+      );
+    }
 
     const $selectOrigem = $("#modal-transf-setor-origem");
     const $selectDestino = $("#modal-transf-setor-destino");
@@ -2029,7 +2093,7 @@ $(document).ready(function () {
   // Eventos da interface
   function bindEvents() {
     $("#cell-select").on("change", function () {
-      currentCell = $(this).val();
+      currentCell = $(this).val() || "ALL";
       applyFilters();
     });
 
