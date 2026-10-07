@@ -267,10 +267,6 @@
             padding: 0.75rem 1rem;
         }
 
-        .card-body {
-            padding: 1rem;
-        }
-
         h1 {
             font-size: 1.5rem;
         }
@@ -308,6 +304,12 @@
                                 </div>
 
                                 <div class="d-flex align-items-center buttons-grade">
+                                    <!-- Botão de Importar OFX -->
+                                    <button type="button" id="btnImportarOfxModal" class="btn btn-primary mr-2" data-toggle="modal" data-target="#modalImportarOfx">
+                                        <i class="fas fa-file-upload"></i> <span class="desktop-only">Importar OFX</span>
+                                        <span class="mobile-only">OFX</span>
+                                    </button>
+
                                     <!-- Campo para data de conciliação -->
                                     <div class="input-group mr-2" style="width: 180px;">
                                         <input type="date" id="dataConciliacao" class="form-control" placeholder="Data conciliação">
@@ -485,6 +487,51 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Importar OFX -->
+<div class="modal fade" id="modalImportarOfx" tabindex="-1" role="dialog" aria-labelledby="modalImportarOfxLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="modalImportarOfxLabel">
+                    <i class="fas fa-file-invoice-dollar mr-2 text-primary"></i>Importar Extrato Bancário (OFX)
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="ofxContaSelect" class="font-weight-bold">Conta Bancária <small class="text-muted">(Opcional - detecção automática)</small></label>
+                    <select id="ofxContaSelect" class="form-control select2bs4" style="width: 100%;">
+                        <option value="">Detectar automaticamente pelo extrato</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ofxFileInput" class="font-weight-bold">Arquivo OFX (.ofx)</label>
+                    <div class="custom-file">
+                        <input type="file" class="custom-file-input" id="ofxFileInput" accept=".ofx">
+                        <label class="custom-file-label" for="ofxFileInput" id="ofxFileLabel">Selecione o arquivo .ofx...</label>
+                    </div>
+                    <small class="form-text text-muted mt-2">
+                        Suporta arquivos de extrato OFX padrão de bancos como Itaú, Bradesco, Banco do Brasil, Santander, Sicoob, Sicredi, Caixa, Inter, Nubank, etc.
+                    </small>
+                </div>
+                <div id="ofxUploadProgress" style="display: none;" class="alert alert-info text-center py-2 mb-0">
+                    <div class="spinner-border spinner-border-sm text-primary mr-2" role="status"></div>
+                    <strong>Importando transações e processando comparações com o financeiro...</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnProcessarOfx" class="btn btn-primary font-weight-bold" disabled>
+                    <i class="fas fa-upload mr-1"></i> Importar e Conciliar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?= $this->include('includes/modals/filters_list') ?>
 
 <?= $this->section('columns_content') ?>

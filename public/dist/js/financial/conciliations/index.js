@@ -2,6 +2,7 @@ import { datatable_html, datatable, atualizarSaldoAnterior } from "./utils/datat
 import { filters } from "../../helpers/filters.js";
 import { api_put } from "../../helpers/api/put.js"
 import { api_get } from "../../helpers/api/get.js";
+import { inicializarModuloOfx } from "./ofx.js";
 
 var dataTable;
 var filtrosAtuais = {
@@ -140,11 +141,11 @@ function renderMobileCards(data) {
         // Formatar valores
         const entrada = item.CREDITO_DEBITO === 'C' ? 
             parseFloat(item.VALOR || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : 
-            '-';
+            'R$ 0,00';
         
         const saida = (item.CREDITO_DEBITO === 'D' || item.CREDITO_DEBITO === 'R') ? 
             parseFloat(item.VALOR || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : 
-            '-';
+            'R$ 0,00';
         
         const saldo = item.saldo !== undefined ? 
             parseFloat(item.saldo || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : 
@@ -678,6 +679,9 @@ $(document).ready(function() {
     // Inicializar DataTable para desktop
     $("#datatable-list-conciliations").html(datatable_html());
     dataTable = datatable();
+    
+    // Inicializar módulo de conciliação OFX
+    inicializarModuloOfx();
     
     // Inicializar visibilidade dos botões
     updateButtonVisibility();

@@ -197,13 +197,13 @@ function get_params_list() {
                             if (value.CREDITO_DEBITO === 'C') {
                                 // Entrada para crédito (coluna 8)
                                 obj.push(valor.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}));
-                                // Saída vazia (coluna 9)
-                                obj.push('');
+                                // Saída (coluna 9)
+                                obj.push('R$ 0,00');
                                 // Atualizar saldo acumulado para entrada
                                 saldoAcumulado += valor;
                             } else if (value.CREDITO_DEBITO === 'D' || value.CREDITO_DEBITO === 'R') {
-                                // Entrada vazia (coluna 8)
-                                obj.push('');
+                                // Entrada (coluna 8)
+                                obj.push('R$ 0,00');
                                 // Saída para débito (coluna 9)
                                 obj.push(valor.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}));
                                 // Atualizar saldo acumulado para saída

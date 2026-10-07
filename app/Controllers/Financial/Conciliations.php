@@ -14,9 +14,14 @@ class Conciliations extends BaseController
     public function __construct() {
         $this->styles = [
             '/plugins/daterangepicker/daterangepicker.css',
-            '/plugins/toastr/toastr.min.css'
+            '/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css',
+            '/plugins/toastr/toastr.min.css',
+            '/plugins/select2/css/select2.min.css',
+            '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css'
         ];
         $this->scripts = [
+            '/plugins/sweetalert2/sweetalert2.all.min.js',
+            '/plugins/select2/js/select2.full.min.js',
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
@@ -59,6 +64,19 @@ class Conciliations extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
 
         return view('financial/conciliations/index', $this->context);
+    }
+
+    public function ofx($id = null)
+    {
+        $this->context['pagetitle'] = "Conciliação Bancária OFX";
+        $this->scripts_m[] = '/dist/js/financial/conciliations/ofx_view.js';
+        $this->context['extrato_id'] = $id;
+
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+
+        return view('financial/conciliations/ofx', $this->context);
     }
 
 }
