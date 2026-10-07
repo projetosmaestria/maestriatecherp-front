@@ -77,9 +77,269 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-        /* Oculta botão flutuante nativo do widget para não sobrepor o botão do sistema */
+        /* Oculta modal em tela cheia do widget, backdrop e botão flutuante nativo */
+        body > .h-widget-container,
+        body > .h-widget-modal,
+        .h-widget-container-backdrop,
         .h-widget-float {
             display: none !important;
+        }
+
+        /* Container Flutuante do Webchat no Canto Direito Inferior */
+        .webchat-floating-wrapper {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 380px;
+            height: 570px;
+            max-height: calc(100vh - 40px);
+            max-width: calc(100vw - 40px);
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(117, 141, 166, 0.25);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            animation: webchatSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes webchatSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .webchat-floating-header {
+            background: linear-gradient(135deg, #375265 0%, #2b3a4a 100%);
+            color: #ffffff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .webchat-header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .webchat-status-dot {
+            width: 9px;
+            height: 9px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
+        }
+
+        .webchat-status-dot.pulse {
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .webchat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .webchat-btn-action {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: #ffffff;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .webchat-btn-action:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .webchat-floating-body {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #ffffff;
+        }
+
+        .webchat-floating-body iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            display: block;
+        }
+
+        /* Barra Minimizada no Canto Inferior Direito */
+        .webchat-minimized-bar {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #375265 0%, #2b3a4a 100%);
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: webchatSlideUp 0.3s ease;
+        }
+
+        .webchat-minimized-bar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+        }
+
+        .webchat-minimized-bar.has-updates {
+            animation: pulseBar 2s infinite ease-in-out;
+            background: linear-gradient(135deg, #1D4ED8 0%, #1e3a8a 100%);
+        }
+
+        @keyframes pulseBar {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.6); }
+            50% { box-shadow: 0 0 0 10px rgba(29, 78, 216, 0); }
+        }
+
+        .webchat-minimized-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            margin-left: 6px;
+            padding: 2px 4px;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 50%;
+            transition: color 0.2s;
+        }
+
+        .webchat-minimized-close:hover {
+            color: #ffffff;
+        }
+
+        /* Badges de Notificação de Atualização */
+        .webchat-badge {
+            background-color: #ef4444;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 12px;
+            line-height: 1.2;
+            animation: badgePop 0.3s ease;
+        }
+
+        @keyframes badgePop {
+            0% { transform: scale(0.5); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .suporte-float-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #ef4444;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            animation: badgePop 0.3s ease;
+        }
+
+        /* Toast de Nova Mensagem Flutuante */
+        .webchat-notification-toast {
+            position: fixed;
+            bottom: 80px;
+            right: 25px;
+            background: #ffffff;
+            color: #1e293b;
+            border-left: 4px solid #1D4ED8;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            max-width: 320px;
+            animation: toastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.2s ease;
+        }
+
+        .webchat-notification-toast:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+        }
+
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 575.98px) {
+            .webchat-floating-wrapper {
+                bottom: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-height: 100% !important;
+                max-width: 100% !important;
+                border-radius: 0 !important;
+            }
+            .webchat-minimized-bar {
+                bottom: 15px;
+                right: 15px;
+            }
+            .webchat-notification-toast {
+                bottom: 70px;
+                right: 15px;
+                left: 15px;
+                max-width: none;
+            }
         }
         .suporte-float {
             position: fixed;
@@ -634,6 +894,7 @@
         <!-- Botão flutuante -->
         <div class="suporte-float" data-toggle="modal" data-target="#supportModal" title="Suporte Técnico">
             <i class="fas fa-headset" style="font-size: 38px !important; color: #f9f9f9 !important;"></i>
+            <span id="suporteFloatBadge" class="suporte-float-badge" style="display: none;">0</span>
         </div>
         <!-- Modal Suporte -->
         <div class="modal fade support-modal" id="supportModal" tabindex="-1" role="dialog" aria-labelledby="supportModalLabel" aria-hidden="true">
@@ -673,6 +934,57 @@
                 </div>
             </div>
         </div>
+
+        <!-- Toast de Notificação de Mensagem Recebida -->
+        <div id="webchatNotificationToast" class="webchat-notification-toast" style="display: none;" title="Clique para abrir">
+            <i class="fas fa-comment-dots text-primary" style="font-size: 20px;"></i>
+            <div>
+                <strong class="d-block" style="font-size: 12px; color: #1D4ED8;">Suporte Técnico</strong>
+                <span id="webchatToastText">Você tem uma nova mensagem!</span>
+            </div>
+            <button type="button" class="close ml-auto" id="btnCloseWebchatToast" aria-label="Fechar" style="font-size: 16px;">&times;</button>
+        </div>
+
+        <!-- Barra Minimizada no Canto Inferior Direito -->
+        <div id="webchatMinimizedBar" class="webchat-minimized-bar" style="display: none;" title="Clique para abrir o Webchat">
+            <span class="webchat-status-dot pulse"></span>
+            <i class="fas fa-comments"></i>
+            <span class="webchat-minimized-text">Suporte Webchat</span>
+            <span id="webchatMinimizedBadge" class="webchat-badge" style="display: none;">0</span>
+            <button type="button" class="webchat-minimized-close" id="btnCloseMinimizedBar" title="Fechar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Container do Webchat Canto Direito Inferior com Minimizar -->
+        <div id="webchatFloatingWrapper" class="webchat-floating-wrapper" style="display: none;">
+            <div class="webchat-floating-header">
+                <div class="webchat-header-title">
+                    <span class="webchat-status-dot"></span>
+                    <i class="fas fa-headset"></i>
+                    <span>Suporte Online</span>
+                    <span id="webchatHeaderBadge" class="webchat-badge ml-1" style="display: none;">0</span>
+                </div>
+                <div class="webchat-header-actions">
+                    <button type="button" class="webchat-btn-action" id="btnMinimizeWebchat" title="Minimizar">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button type="button" class="webchat-btn-action" id="btnCloseWebchat" title="Fechar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="webchat-floating-body" id="webchatFloatingBody">
+                <iframe
+                    id="h-widget-iframe"
+                    src="https://webchat.flw.chat/wc/w/site-xkey-webchat-6f7394"
+                    frameborder="0"
+                    width="100%"
+                    height="100%"
+                    allow="microphone; camera; clipboard-write">
+                </iframe>
+            </div>
+        </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
@@ -694,6 +1006,15 @@
         document.addEventListener("DOMContentLoaded", adjustMobileElements);
         window.addEventListener("resize", adjustMobileElements);
         document.addEventListener("DOMContentLoaded", function() {
+            const originalDocTitle = document.title;
+            const wrapper = document.getElementById("webchatFloatingWrapper");
+            const minBar = document.getElementById("webchatMinimizedBar");
+            const toast = document.getElementById("webchatNotificationToast");
+            const toastText = document.getElementById("webchatToastText");
+            const headerBadge = document.getElementById("webchatHeaderBadge");
+            const minBadge = document.getElementById("webchatMinimizedBadge");
+            const floatBadge = document.getElementById("suporteFloatBadge");
+
             function enableLocalhostWebchat() {
                 if (window.location.hostname !== "xkeysti.com.br" && !window.location.hostname.endsWith(".xkeysti.com.br")) {
                     const iframe = document.getElementById("h-widget-iframe");
@@ -704,31 +1025,138 @@
                 }
             }
 
-            const observer = new MutationObserver(function() {
-                enableLocalhostWebchat();
-            });
-            observer.observe(document.body, { childList: true, subtree: true });
+            function openWebchat() {
+                $('#supportModal').modal('hide');
+                if (minBar) minBar.style.display = "none";
+                if (toast) toast.style.display = "none";
 
+                // Se a biblioteca hWidget gerou outro iframe fora, move para o wrapper
+                const targetBody = document.getElementById("webchatFloatingBody");
+                const originalIframe = document.getElementById("h-widget-iframe");
+                if (targetBody && originalIframe && originalIframe.parentElement !== targetBody) {
+                    targetBody.appendChild(originalIframe);
+                    originalIframe.style.display = "block";
+                }
+
+                enableLocalhostWebchat();
+
+                if (wrapper) {
+                    wrapper.style.display = "flex";
+                }
+
+                clearUnreadCount();
+            }
+
+            function minimizeWebchat() {
+                if (wrapper) wrapper.style.display = "none";
+                if (minBar) minBar.style.display = "flex";
+            }
+
+            function closeWebchat() {
+                if (wrapper) wrapper.style.display = "none";
+                if (minBar) minBar.style.display = "none";
+                if (toast) toast.style.display = "none";
+            }
+
+            function clearUnreadCount() {
+                if (minBadge) minBadge.style.display = "none";
+                if (floatBadge) floatBadge.style.display = "none";
+                if (headerBadge) headerBadge.style.display = "none";
+                if (toast) toast.style.display = "none";
+                if (minBar) minBar.classList.remove("has-updates");
+                document.title = originalDocTitle;
+            }
+
+            function handleUnreadUpdate(count) {
+                const isChatOpen = wrapper && wrapper.style.display === "flex";
+                if (count > 0 && !isChatOpen) {
+                    const textCount = count > 9 ? "9+" : String(count);
+                    if (minBadge) { minBadge.textContent = textCount; minBadge.style.display = "inline-block"; }
+                    if (floatBadge) { floatBadge.textContent = textCount; floatBadge.style.display = "flex"; }
+                    if (headerBadge) { headerBadge.textContent = textCount; headerBadge.style.display = "inline-block"; }
+                    if (minBar) minBar.classList.add("has-updates");
+
+                    if (toast && toastText) {
+                        toastText.textContent = count === 1 ? "Você tem 1 nova mensagem do suporte!" : `Você tem ${count} novas mensagens do suporte!`;
+                        toast.style.display = "flex";
+                    }
+
+                    document.title = `(${count}) Nova mensagem - ${originalDocTitle}`;
+                } else if (isChatOpen) {
+                    clearUnreadCount();
+                }
+            }
+
+            // Monitora mensagens do Webchat via postMessage
+            window.addEventListener("message", function(e) {
+                if (e.data && e.data.source === "h-webchat") {
+                    if (e.data.type === "WEBCHAT_UNREAD_COUNT_CHANGED") {
+                        const count = e.data.payload?.count ?? 0;
+                        handleUnreadUpdate(count);
+                    } else if (e.data.type === "WEBCHAT_TITLE_NOTIFICATION") {
+                        if (e.data.payload?.text) {
+                            document.title = e.data.payload.text;
+                        }
+                    } else if (e.data.type === "WEBCHAT_CLOSE") {
+                        minimizeWebchat();
+                    }
+                }
+            });
+
+            // Botão no modal de suporte técnico
             const supportButton = document.getElementById("supportButton");
             if (supportButton) {
                 supportButton.addEventListener("click", function(e) {
                     e.preventDefault();
-                    $('#supportModal').modal('hide');
-                    enableLocalhostWebchat();
-                    if (window.hWidget && typeof window.hWidget.show === 'function') {
-                        window.hWidget.show('overlay');
-                    } else {
-                        const checkWidget = setInterval(function() {
-                            if (window.hWidget && typeof window.hWidget.show === 'function') {
-                                clearInterval(checkWidget);
-                                enableLocalhostWebchat();
-                                window.hWidget.show('overlay');
-                            }
-                        }, 100);
-                        setTimeout(function() { clearInterval(checkWidget); }, 3000);
-                    }
+                    openWebchat();
                 });
             }
+
+            // Ações do cabeçalho do wrapper
+            const btnMinimizeWebchat = document.getElementById("btnMinimizeWebchat");
+            if (btnMinimizeWebchat) {
+                btnMinimizeWebchat.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    minimizeWebchat();
+                });
+            }
+
+            const btnCloseWebchat = document.getElementById("btnCloseWebchat");
+            if (btnCloseWebchat) {
+                btnCloseWebchat.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    closeWebchat();
+                });
+            }
+
+            // Ações da barra minimizada
+            if (minBar) {
+                minBar.addEventListener("click", function(e) {
+                    if (e.target.closest("#btnCloseMinimizedBar")) {
+                        e.stopPropagation();
+                        closeWebchat();
+                        return;
+                    }
+                    openWebchat();
+                });
+            }
+
+            // Clique no toast de notificação
+            if (toast) {
+                toast.addEventListener("click", function(e) {
+                    if (e.target.closest("#btnCloseWebchatToast")) {
+                        e.stopPropagation();
+                        toast.style.display = "none";
+                        return;
+                    }
+                    openWebchat();
+                });
+            }
+
+            const observer = new MutationObserver(function() {
+                enableLocalhostWebchat();
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
         });
         function WindowSize() {
             if (window.innerWidth < 990) {
