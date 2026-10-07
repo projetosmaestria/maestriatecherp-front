@@ -4,6 +4,7 @@ function GetEmpresa() {
     api_get('/empresa/', { situacao: 'A' }).then((response) => {
         if (response && response.data) {
             const select = document.getElementById('companyName');
+            if (!select) return;
             
             // Limpa as opções existentes (exceto a primeira)
             while (select.options.length > 1) {

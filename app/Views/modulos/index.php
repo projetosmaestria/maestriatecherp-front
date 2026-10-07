@@ -57,6 +57,11 @@
         gtag('config', 'UA-37564768-1');
         localStorage.setItem("x-access-token", "<?= session()->get('token') ?>")
     </script>
+    <script
+        type="application/javascript"
+        src="https://cdn.wts.chat/scripts/widget/v3/h-widget-min.js"
+        data-widget="site-xkey-webchat-6f7394">
+    </script>
     <style>
         .footer .btn-icon {
             width: 100px;
@@ -72,18 +77,22 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
+        /* Oculta botão flutuante nativo do widget para não sobrepor o botão do sistema */
+        .h-widget-float {
+            display: none !important;
+        }
         .suporte-float {
             position: fixed;
             bottom: 30px;
             right: 30px;
-            width: 60px;
-            height: 60px;
+            width: 72px;
+            height: 72px;
             background-color: #758da6;
             color: #FFF;
             border-radius: 50%;
             text-align: center;
-            font-size: 35px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 34px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
             z-index: 100;
             display: flex;
             align-items: center;
@@ -99,8 +108,12 @@
             transition: opacity 0.8s ease, transform 0.8s ease;
         }
         .suporte-float:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: scale(1.08);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .suporte-float i {
+            font-size: 38px !important;
+            line-height: 1 !important;
         }
         .support-modal .btn-support {
             display: flex;
@@ -140,46 +153,6 @@
         }
         .support-modal .btn-support img {
             border-radius: 5px;
-        }
-        .comic-bubble {
-            position: absolute;
-            background: #fff;
-            border: 2px solid #758da6;
-            border-radius: 10px;
-            padding: 15px;
-            width: 250px;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            margin-bottom: 15px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: none;
-            z-index: 1000;
-        }
-        .comic-bubble:after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            margin-left: -10px;
-            width: 0;
-            height: 0;
-            border-top: 15px solid #758da6;
-            border-left: 10px solid transparent;
-            border-right: 10px solid transparent;
-        }
-        .comic-bubble:before {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            margin-left: -8px;
-            width: 0;
-            height: 0;
-            border-top: 13px solid #fff;
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            z-index: 1;
         }
         .support-container {
             position: relative;
@@ -282,11 +255,11 @@
         }
         /* Estilos para o botão flutuante responsivo */
         .suporte-float {
-            bottom: 20px;
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            font-size: 20px;
+            bottom: 30px;
+            right: 30px;
+            width: 72px;
+            height: 72px;
+            font-size: 34px;
         }
         /* Ajustes para telas muito pequenas */
         @media (max-width: 575.98px) {
@@ -297,10 +270,14 @@
                 margin: 3px;
             }
             .suporte-float {
-                width: 45px;
-                height: 45px;
+                width: 58px;
+                height: 58px;
                 bottom: 15px;
                 right: 15px;
+                font-size: 30px;
+            }
+            .suporte-float i {
+                font-size: 30px !important;
             }
         }
         /* Ajustes para tablets */
@@ -510,6 +487,8 @@
                 transform: translateX(-50%) !important;
                 bottom: 5px !important;
                 margin: 0 !important;
+                width: 58px !important;
+                height: 58px !important;
             }
             .suporte-float.show {
                 transform: translateX(-50%) !important;
@@ -530,7 +509,7 @@
             <div class="bg-dark-aside py-10 px-4 w-100 h-100 d-flex justify-content-center align-items-center fade-in">
                 <ul class="nav flex-column text-center">
                     <li class="nav-item">
-                        <a class="nav-link" aria-label="Suporte Técnico" target="_blank" href="https://api.whatsapp.com/send?phone=554431234653">
+                        <a class="nav-link" aria-label="Suporte Técnico" data-toggle="modal" data-target="#supportModal" href="#">
                             <img src="/login2/images/icons/iconChat.png" class="img-responsive max-w-30px">
                         </a>
                         <span class="tooltip-custom">Suporte Técnico</span>
@@ -653,8 +632,8 @@
             </div>
         </div>
         <!-- Botão flutuante -->
-        <div class="suporte-float" data-toggle="modal" data-target="#supportModal">
-            <i class="fas fa-headset text-primary" style="font-size: 25px !important; color: #f9f9f9 !important;"></i>
+        <div class="suporte-float" data-toggle="modal" data-target="#supportModal" title="Suporte Técnico">
+            <i class="fas fa-headset" style="font-size: 38px !important; color: #f9f9f9 !important;"></i>
         </div>
         <!-- Modal Suporte -->
         <div class="modal fade support-modal" id="supportModal" tabindex="-1" role="dialog" aria-labelledby="supportModalLabel" aria-hidden="true">
@@ -669,23 +648,10 @@
                     <div class="modal-body">
                         <div class="row text-center">
                             <div class="col-md-4 mb-3">
-                                <a href="#" class="btn btn-light btn-support" id="supportButton">
-                                    <i class="fab fa-whatsapp" style="font-size: 50px !important;  padding-bottom: 10px !important; padding-right: 0px !important; color: #25D366 !important;"></i>
-                                    <span>Whatsapp</span>
+                                <a href="javascript:void(0)" class="btn btn-light btn-support h-widget-trigger" id="supportButton" title="Webchat">
+                                    <i class="fas fa-comments" style="font-size: 50px !important; padding-bottom: 10px !important; color: #1D4ED8 !important;"></i>
+                                    <span>Webchat</span>
                                 </a>
-                                <div class="comic-bubble" id="supportBubble">
-                                    <div class="form-group">
-                                        <label for="userName">Seu Nome:</label>
-                                        <input type="text" class="form-control" id="userName" placeholder="Digite seu nome" value="<?= @session()->get('user_data')['nome'] ?>">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="companyName">Empresa:</label>
-                                        <select class="form-control" id="companyName">
-                                            <option value="">Selecione uma empresa</option>
-                                        </select>
-                                    </div>
-                                    <button class="btn-send" id="sendToWhatsApp">Enviar</button>
-                                </div>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <a href="https://xkeysti.com.br/wiki/xkey_remotepc.exe" class="btn btn-light btn-support">
@@ -716,48 +682,53 @@
     <script type="module" src="/dist/js/pages/modulos.js"></script>
     <script>
         function adjustMobileElements() {
-            if (window.innerWidth < 576) {
-                document.querySelector('.suporte-float i').style.fontSize = '20px !important';
-            } else {
-                document.querySelector('.suporte-float i').style.fontSize = '25px !important';
+            const suporteIcon = document.querySelector('.suporte-float i');
+            if (suporteIcon) {
+                if (window.innerWidth < 576) {
+                    suporteIcon.style.fontSize = '30px';
+                } else {
+                    suporteIcon.style.fontSize = '38px';
+                }
             }
         }
         document.addEventListener("DOMContentLoaded", adjustMobileElements);
         window.addEventListener("resize", adjustMobileElements);
         document.addEventListener("DOMContentLoaded", function() {
+            function enableLocalhostWebchat() {
+                if (window.location.hostname !== "xkeysti.com.br" && !window.location.hostname.endsWith(".xkeysti.com.br")) {
+                    const iframe = document.getElementById("h-widget-iframe");
+                    if (iframe && iframe.src && !iframe.src.includes("testMode=")) {
+                        const separator = iframe.src.includes("?") ? "&" : "?";
+                        iframe.src = iframe.src + separator + "testMode=1";
+                    }
+                }
+            }
+
+            const observer = new MutationObserver(function() {
+                enableLocalhostWebchat();
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+
             const supportButton = document.getElementById("supportButton");
-            const supportBubble = document.getElementById("supportBubble");
-            const sendToWhatsApp = document.getElementById("sendToWhatsApp");
-            supportButton.addEventListener("click", function(e) {
-                e.preventDefault();
-                supportBubble.style.display = supportBubble.style.display === "block" ? "none" : "block";
-            });
-            sendToWhatsApp.addEventListener("click", function() {
-                const userNameInput = document.getElementById("userName");
-                const userName = userNameInput.value.trim() || userNameInput.defaultValue;
-                const companySelect = document.getElementById("companyName");
-                const companyName = companySelect.options[companySelect.selectedIndex].text;
-                if ((userName || userNameInput.defaultValue) && companyName && companySelect.value) {
-                    const message = `Olá, meu nome é ${userName} da empresa ${companyName}. Preciso de suporte técnico.`;
-                    const encodedMessage = encodeURIComponent(message);
-                    window.open(`https://api.whatsapp.com/send?phone=554431234653&text=${encodedMessage}`, "_blank");
-                    supportBubble.style.display = "none";
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'Por favor, preencha seu nome e selecione uma empresa.',
-                        confirmButtonColor: '#375265',
-                        confirmButtonText: 'Entendi',
-                        customClass: { icon: 'my-sw-icon' }
-                    });
-                }
-            });
-            document.addEventListener("click", function(e) {
-                if (!supportButton.contains(e.target) && !supportBubble.contains(e.target)) {
-                    supportBubble.style.display = "none";
-                }
-            });
+            if (supportButton) {
+                supportButton.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    $('#supportModal').modal('hide');
+                    enableLocalhostWebchat();
+                    if (window.hWidget && typeof window.hWidget.show === 'function') {
+                        window.hWidget.show('overlay');
+                    } else {
+                        const checkWidget = setInterval(function() {
+                            if (window.hWidget && typeof window.hWidget.show === 'function') {
+                                clearInterval(checkWidget);
+                                enableLocalhostWebchat();
+                                window.hWidget.show('overlay');
+                            }
+                        }, 100);
+                        setTimeout(function() { clearInterval(checkWidget); }, 3000);
+                    }
+                });
+            }
         });
         function WindowSize() {
             if (window.innerWidth < 990) {
