@@ -22,10 +22,9 @@
         .card-amplisign {
             border: 3.5pt solid #00a0e9;
             border-radius: 4pt;
-            padding: 4pt 7pt 3pt 7pt;
+            padding: 5pt 7pt 4pt 7pt;
             page-break-after: always;
             background: #ffffff;
-            width: 100%;
         }
         .card-amplisign:last-child {
             page-break-after: avoid;
@@ -34,7 +33,7 @@
         /* Logotipo AMPLISIGN COMUNICAÇÃO VISUAL */
         .logo-wrap {
             text-align: center;
-            margin-bottom: 4pt;
+            margin-bottom: 5pt;
         }
         .logo-title {
             font-size: 13pt;
@@ -48,7 +47,7 @@
             font-weight: 700;
             color: #333333;
             letter-spacing: 2pt;
-            margin-top: 1.5pt;
+            margin-top: 2pt;
         }
 
         /* Tabelas de campos com linhas sublinhadas */
@@ -56,59 +55,44 @@
             width: 100%;
             table-layout: fixed;
             border-collapse: collapse;
-            margin-bottom: 3.5pt;
+            margin-bottom: 4pt;
         }
         .form-table td {
             padding: 0;
             vertical-align: bottom;
         }
 
-        .label-text {
+        .label-cell {
+            white-space: nowrap;
+            padding-right: 2pt !important;
             font-size: 8.5pt;
             font-weight: 900;
             color: #000000;
-            white-space: nowrap;
-            padding-right: 3pt;
         }
         .field-underlined {
             border-bottom: 1.2pt solid #000000;
             font-size: 8pt;
             font-weight: 700;
             color: #000000;
-            padding-bottom: 1pt;
+            padding-bottom: 1.5pt;
             padding-left: 2pt;
             text-transform: uppercase;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
-
-        .field-underlined-line2 {
-            width: 100%;
-            border-bottom: 1.2pt solid #000000;
-            font-size: 8pt;
-            font-weight: 700;
-            color: #000000;
-            height: 11pt;
-            padding-left: 2pt;
-            padding-bottom: 1pt;
-            margin-bottom: 3pt;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            text-transform: uppercase;
         }
 
         .divider-black {
             width: 100%;
             border-bottom: 1.5pt solid #000000;
-            margin-top: 2pt;
+            margin-top: 3pt;
             margin-bottom: 4pt;
         }
 
         /* Rodapé: Gabarito e Volumes */
         .table-footer {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
         }
         .table-footer td {
@@ -155,67 +139,47 @@
                 <!-- Linha 1: CLIENTE e OP -->
                 <table class="form-table">
                     <tr>
-                        <td style="width: 72%;">
-                            <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-                                <tr>
-                                    <td class="label-text" style="width: 44pt;">CLIENTE:</td>
-                                    <td class="field-underlined"><?= htmlspecialchars($etiqueta['cliente'] ?? '') ?></td>
-                                </tr>
-                            </table>
-                        </td>
+                        <td class="label-cell" style="width: 18%;">CLIENTE:</td>
+                        <td class="field-underlined" style="width: 53%;"><?= htmlspecialchars($etiqueta['cliente'] ?? '') ?></td>
                         <td style="width: 3%;"></td>
-                        <td style="width: 25%;">
-                            <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-                                <tr>
-                                    <td class="label-text" style="width: 22pt;">OP.:</td>
-                                    <td class="field-underlined"><?= htmlspecialchars($etiqueta['op'] ?? '') ?></td>
-                                </tr>
-                            </table>
-                        </td>
+                        <td class="label-cell" style="width: 9%;">OP.:</td>
+                        <td class="field-underlined" style="width: 17%;"><?= htmlspecialchars($etiqueta['op'] ?? '') ?></td>
                     </tr>
                 </table>
 
                 <!-- Linha 2: OBRA -->
                 <table class="form-table">
                     <tr>
-                        <td class="label-text" style="width: 34pt;">OBRA:</td>
-                        <td class="field-underlined"><?= htmlspecialchars($etiqueta['obra'] ?? '') ?></td>
+                        <td class="label-cell" style="width: 14%;">OBRA:</td>
+                        <td class="field-underlined" style="width: 86%;"><?= htmlspecialchars($etiqueta['obra'] ?? '') ?></td>
                     </tr>
                 </table>
 
                 <!-- Linha 3: CIDADE e UF -->
                 <table class="form-table">
                     <tr>
-                        <td style="width: 75%;">
-                            <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-                                <tr>
-                                    <td class="label-text" style="width: 42pt;">CIDADE:</td>
-                                    <td class="field-underlined"><?= htmlspecialchars($etiqueta['cidade'] ?? '') ?></td>
-                                </tr>
-                            </table>
-                        </td>
-                        <td style="width: 5%;"></td>
-                        <td style="width: 20%;">
-                            <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-                                <tr>
-                                    <td class="label-text" style="width: 20pt;">UF.:</td>
-                                    <td class="field-underlined"><?= htmlspecialchars($etiqueta['uf'] ?? '') ?></td>
-                                </tr>
-                            </table>
-                        </td>
+                        <td class="label-cell" style="width: 17%;">CIDADE:</td>
+                        <td class="field-underlined" style="width: 55%;"><?= htmlspecialchars($etiqueta['cidade'] ?? '') ?></td>
+                        <td style="width: 3%;"></td>
+                        <td class="label-cell" style="width: 9%;">UF.:</td>
+                        <td class="field-underlined" style="width: 16%;"><?= htmlspecialchars($etiqueta['uf'] ?? '') ?></td>
                     </tr>
                 </table>
 
                 <!-- Linha 4: DESCRIÇÃO Linha 1 -->
-                <table class="form-table" style="margin-bottom: 0;">
+                <table class="form-table" style="margin-bottom: 2pt;">
                     <tr>
-                        <td class="label-text" style="width: 60pt;">DESCRIÇÃO:</td>
-                        <td class="field-underlined"><?= htmlspecialchars($etiqueta['desc_linha1'] ?? ($etiqueta['descricao_produto'] ?? '')) ?></td>
+                        <td class="label-cell" style="width: 24%;">DESCRIÇÃO:</td>
+                        <td class="field-underlined" style="width: 76%;"><?= htmlspecialchars($etiqueta['desc_linha1'] ?? ($etiqueta['descricao_produto'] ?? '')) ?></td>
                     </tr>
                 </table>
 
                 <!-- Linha 5: Segunda linha da descrição (sublinhado como na foto física) -->
-                <div class="field-underlined-line2"><?= !empty($etiqueta['desc_linha2']) ? htmlspecialchars($etiqueta['desc_linha2']) : '&nbsp;' ?></div>
+                <table class="form-table" style="margin-bottom: 0;">
+                    <tr>
+                        <td class="field-underlined" style="width: 100%;"><?= !empty($etiqueta['desc_linha2']) ? htmlspecialchars($etiqueta['desc_linha2']) : '&nbsp;' ?></td>
+                    </tr>
+                </table>
 
                 <!-- Linha divisória horizontal preta -->
                 <div class="divider-black"></div>
@@ -224,11 +188,11 @@
                 <table class="table-footer">
                     <tr>
                         <td style="width: 45%;">
-                            <span class="label-text">GABARITO:</span>
+                            <span class="label-cell" style="padding-right: 0;">GABARITO:</span>
                             <span class="gabarito-box"></span>
                         </td>
                         <td class="volumes-wrap" style="width: 55%;">
-                            <span class="label-text">VOLUMES:</span>
+                            <span class="label-cell" style="padding-right: 0;">VOLUMES:</span>
                             <span class="volumes-line"></span>
                             <span class="volumes-slash">/</span>
                             <span class="volumes-line"></span>

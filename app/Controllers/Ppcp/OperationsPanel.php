@@ -76,6 +76,19 @@ class OperationsPanel extends BaseController
             } elseif (!empty($item['cliente'])) {
                 $clienteCompleto = trim((string)$item['cliente']);
             }
+            if (mb_strlen($clienteCompleto) > 36) {
+                $clienteCompleto = mb_substr($clienteCompleto, 0, 33) . '...';
+            }
+
+            $obra = trim((string)($item['obra'] ?? ''));
+            if (mb_strlen($obra) > 52) {
+                $obra = mb_substr($obra, 0, 49) . '...';
+            }
+
+            $cidade = trim((string)($item['cliente_cidade'] ?? ($item['cidade'] ?? '')));
+            if (mb_strlen($cidade) > 32) {
+                $cidade = mb_substr($cidade, 0, 29) . '...';
+            }
 
             // Código e descrição do produto dividida de forma segura em 2 linhas
             $descProdCompleta = '';
@@ -87,19 +100,22 @@ class OperationsPanel extends BaseController
 
             $descParts = explode("\n", wordwrap($descProdCompleta, 38, "\n"));
             $descLinha1 = $descParts[0] ?? '';
+            if (mb_strlen($descLinha1) > 46) {
+                $descLinha1 = mb_substr($descLinha1, 0, 43) . '...';
+            }
             $descLinha2 = '';
             if (count($descParts) > 1) {
                 $descLinha2 = trim(implode(' ', array_slice($descParts, 1)));
-                if (mb_strlen($descLinha2) > 52) {
-                    $descLinha2 = mb_substr($descLinha2, 0, 49) . '...';
+                if (mb_strlen($descLinha2) > 58) {
+                    $descLinha2 = mb_substr($descLinha2, 0, 55) . '...';
                 }
             }
 
             $etiquetas[] = [
                 'cliente' => $clienteCompleto,
                 'op' => trim((string)($item['producao'] ?? ($item['op'] ?? ''))),
-                'obra' => trim((string)($item['obra'] ?? '')),
-                'cidade' => trim((string)($item['cliente_cidade'] ?? ($item['cidade'] ?? ''))),
+                'obra' => $obra,
+                'cidade' => $cidade,
                 'uf' => trim((string)($item['cliente_uf'] ?? ($item['uf'] ?? ''))),
                 'codigo_produto' => $codigo,
                 'descricao_produto' => $descProdCompleta,
