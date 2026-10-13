@@ -371,6 +371,7 @@
 			</li>
 
 			<!-- Montagem -->
+			<?php if (has_permission('063.01')): ?>
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Assembly_batch",
@@ -393,6 +394,7 @@
 					</li>
 				</ul>
 			</li>
+			<?php endif; ?>
 
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">

@@ -111,7 +111,14 @@ class OperationsPanel extends BaseController
                 }
             }
 
+            $nomeFantasia = trim((string)($item['nome_fantasia'] ?? ($item['empresa_nome_fantasia'] ?? ($item['empresa'] ?? ''))));
+            if ($nomeFantasia === '') {
+                $nomeFantasia = 'AMPLISIGN';
+            }
+
             $etiquetas[] = [
+                'nome_fantasia' => $nomeFantasia,
+                'empresa_nome_fantasia' => $nomeFantasia,
                 'cliente' => $clienteCompleto,
                 'op' => trim((string)($item['producao'] ?? ($item['op'] ?? ''))),
                 'obra' => $obra,

@@ -417,8 +417,16 @@ function buscarProduto() {
         .data("num_original", numOriginal)
         .data("num_fabricante", numFabricante);
       $("#produto_codigo").val(produtoId);
-      $("#produto_descricao").val(produtoDescricao);
-      $("#produto_quantidade").val(1).focus();
+      $("#produto_descricao").val(produtoDescricao).attr("title", produtoDescricao);
+      $("#produto_quantidade").val(1);
+      if (typeof window.selecionarQuantidadeLote === "function") {
+        window.selecionarQuantidadeLote(1);
+      }
+      if ($("#wrapper_quantidade_select").is(":visible")) {
+        $("#btn_abrir_qtd_dropdown").focus();
+      } else {
+        $("#produto_quantidade").focus();
+      }
 
       modal.modal("hide");
     });
@@ -531,13 +539,21 @@ function buscarProduto() {
       if (rowData) {
         $("#produto_id").val(rowData.codigo);
         $("#produto_codigo").val(rowData.codigo);
-        $("#produto_descricao").val(rowData.descricao);
+        $("#produto_descricao").val(rowData.descricao).attr("title", rowData.descricao);
 
         $("#produto_id")
           .data("num_original", rowData.num_original || "")
           .data("num_fabricante", rowData.num_fabricante || "");
 
-        $("#produto_quantidade").val(1).focus();
+        $("#produto_quantidade").val(1);
+        if (typeof window.selecionarQuantidadeLote === "function") {
+          window.selecionarQuantidadeLote(1);
+        }
+        if ($("#wrapper_quantidade_select").is(":visible")) {
+          $("#btn_abrir_qtd_dropdown").focus();
+        } else {
+          $("#produto_quantidade").focus();
+        }
         modal.modal("hide");
       }
     });
@@ -687,8 +703,19 @@ function atualizarTabelaProdutos() {
 function limparCamposProduto() {
   $("#produto_id").val("");
   $("#produto_codigo").val("");
-  $("#produto_descricao").val("");
+  $("#produto_descricao").val("").removeAttr("title");
   $("#produto_quantidade").val(1);
+  if (typeof window.selecionarQuantidadeLote === "function") {
+    window.selecionarQuantidadeLote(1);
+  }
+  if ($("#wrapper_quantidade_select").length) {
+    $("#wrapper_quantidade_select").show();
+    $("#produto_quantidade").hide();
+    $("#icone_toggle_quantidade").removeClass("fa-list").addClass("fa-edit");
+    $("#btn_toggle_quantidade")
+      .attr("title", "Editar quantidade")
+      .attr("data-original-title", "Editar quantidade");
+  }
 }
 
 function removerProduto(index) {
@@ -704,8 +731,30 @@ function editarProduto(index) {
     .data("num_original", produto.num_original)
     .data("num_fabricante", produto.num_fabricante);
   $("#produto_codigo").val(produto.codigo);
-  $("#produto_descricao").val(produto.descricao);
+  $("#produto_descricao").val(produto.descricao).attr("title", produto.descricao);
   $("#produto_quantidade").val(produto.quantidade);
+
+  const qtdNum = parseInt(produto.quantidade) || 1;
+  if (typeof window.selecionarQuantidadeLote === "function") {
+    window.selecionarQuantidadeLote(qtdNum);
+  }
+  if ($("#wrapper_quantidade_select").length) {
+    if (qtdNum > 50) {
+      $("#wrapper_quantidade_select").hide();
+      $("#produto_quantidade").show().val(qtdNum);
+      $("#icone_toggle_quantidade").removeClass("fa-edit").addClass("fa-list");
+      $("#btn_toggle_quantidade")
+        .attr("title", "Voltar para quantidades pré-definidas (1 a 50)")
+        .attr("data-original-title", "Voltar para quantidades pré-definidas (1 a 50)");
+    } else {
+      $("#wrapper_quantidade_select").show();
+      $("#produto_quantidade").hide();
+      $("#icone_toggle_quantidade").removeClass("fa-list").addClass("fa-edit");
+      $("#btn_toggle_quantidade")
+        .attr("title", "Editar quantidade")
+        .attr("data-original-title", "Editar quantidade");
+    }
+  }
 
   // Remove o produto da lista para evitar duplicação
   produtosAdicionados.splice(index, 1);
@@ -2307,8 +2356,26 @@ $(document).on("hidden.bs.modal", ".modal", function () {
 });
 
 // Rastreia o último botão clicado
-$(document).on("click", ".btnSave", function () {
-  lastClickedButton = $(this).attr("id");
+$(document).on("click", "#finalizarLM", async function (e) {
+  try {
+    const permResponse = await fetch(api_url + "/lote_montagem/permissao/finalizar", {
+      method: "GET",
+      headers: headers,
+    });
+    if (!permResponse.ok) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const permData = await permResponse.json().catch(() => ({}));
+      Swal.fire({
+        icon: "error",
+        title: "Acesso Negado",
+        html: permData.message || "Você não tem permissão para finalizar lote de montagem (063.07).",
+      });
+      return false;
+    }
+  } catch (err) {
+    console.error("Erro ao verificar permissão na API:", err);
+  }
 });
 
 $("form").on("submit", async function (e) {
@@ -2348,6 +2415,24 @@ $("form").on("submit", async function (e) {
     const form = $(this)[0];
 
     if (isFinalizar) {
+      try {
+        const permResponse = await fetch(api_url + "/lote_montagem/permissao/finalizar", {
+          method: "GET",
+          headers: headers,
+        });
+        if (!permResponse.ok) {
+          const permData = await permResponse.json().catch(() => ({}));
+          Swal.fire({
+            icon: "error",
+            title: "Acesso Negado",
+            html: permData.message || "Você não tem permissão para finalizar lote de montagem (063.07).",
+          });
+          return;
+        }
+      } catch (err) {
+        console.error("Erro ao verificar permissão na API:", err);
+      }
+
       const { isConfirmed } = await showAlert({
         title: "Alterar Composição?",
         text: "Deseja alterar a composição de algum produto antes de finalizar?",
@@ -2525,6 +2610,8 @@ $(document).ready(function () {
       return false;
     }
   });
+
+  // O controle do dropdown dinâmico e alternância manual de quantidade é gerenciado pela view form.php / m_form.php
   $("#btn_busca_colaborador").on("click", buscarColaborador);
   $("#btn_adicionar_colaborador").on("click", adicionarColaborador);
 

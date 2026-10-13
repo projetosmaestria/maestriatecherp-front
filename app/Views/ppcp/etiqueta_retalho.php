@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Etiqueta de Identificação - Amplisign</title>
+    <title>Etiqueta de Identificação<?= !empty($etiquetas[0]['nome_fantasia']) ? ' - ' . htmlspecialchars($etiquetas[0]['nome_fantasia']) : (!empty($etiquetas[0]['empresa_nome_fantasia']) ? ' - ' . htmlspecialchars($etiquetas[0]['empresa_nome_fantasia']) : ' - Amplisign') ?></title>
     <style>
         @page {
             size: 283.46pt 198.42pt; /* 100mm x 70mm padrão Amplisign */
@@ -130,9 +130,9 @@
     <?php if (!empty($etiquetas) && is_array($etiquetas)): ?>
         <?php foreach ($etiquetas as $etiqueta): ?>
             <div class="card-amplisign">
-                <!-- Logotipo Amplisign -->
+                <!-- Logotipo / Nome Fantasia da Empresa vinculada à OP -->
                 <div class="logo-wrap">
-                    <div class="logo-title">AMPLISIGN</div>
+                    <div class="logo-title"><?= htmlspecialchars(!empty($etiqueta['nome_fantasia']) ? $etiqueta['nome_fantasia'] : (!empty($etiqueta['empresa_nome_fantasia']) ? $etiqueta['empresa_nome_fantasia'] : ($nome_fantasia ?? 'AMPLISIGN'))) ?></div>
                     <div class="logo-subtitle">COMUNICAÇÃO VISUAL</div>
                 </div>
 
