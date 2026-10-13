@@ -124,8 +124,9 @@ export function inicializarModuloOfx() {
             } catch (err) {
                 console.error('Erro ao processar importação OFX:', err);
                 const isDuplicado = err.status === 409 || (err.response && err.response.duplicado);
+                const extratoIdDuplicado = err.extratoId || (err.response && err.response.extratoId);
+
                 if (isDuplicado) {
-                    // Reseta o input do arquivo para que o usuário escolha outro arquivo
                     $('#ofxFileInput').val('');
                     $('#ofxFileLabel').text('Selecione o arquivo .ofx...');
                     $('#btnProcessarOfx').prop('disabled', true);
@@ -135,9 +136,16 @@ export function inicializarModuloOfx() {
                         title: 'Arquivo OFX Já Importado!',
                         html: `
                             <p class="mb-2">${err.message || 'Este arquivo OFX já foi importado anteriormente no sistema.'}</p>
-                            <p class="text-danger font-weight-bold mb-0">Por favor, utilize outro arquivo OFX para continuar.</p>
+                            <p class="text-muted small">Deseja abrir a conciliação deste extrato para continuar de onde parou?</p>
                         `,
-                        confirmButtonText: 'Entendido'
+                        showCancelButton: true,
+                        confirmButtonText: '<i class="fas fa-folder-open mr-1"></i> Abrir este Extrato',
+                        cancelButtonText: 'Fechar'
+                    }).then(res => {
+                        if (res.isConfirmed && extratoIdDuplicado) {
+                            $('#modalImportarOfx').modal('hide');
+                            window.location.href = `${base_url}/financial/conciliations/ofx/${extratoIdDuplicado}`;
+                        }
                     });
                 } else {
                     Swal.fire('Erro', err.message || 'Erro ao importar arquivo OFX.', 'error');
@@ -155,5 +163,155 @@ export function inicializarModuloOfx() {
         };
 
         reader.readAsText(file, 'ISO-8859-1');
+    });
+
+    // 4. Atalho do modal de importação para abrir a lista de extratos já importados
+    $('#linkAbrirExtratosImportadosModal').on('click', function () {
+        $('#modalImportarOfx').modal('hide');
+        setTimeout(() => {
+            $('#modalExtratosImportadosOfx').modal('show');
+        }, 350);
+    });
+
+    // 5. Carregar lista de extratos ao abrir o modal de extratos importados
+    $('#modalExtratosImportadosOfx').on('show.bs.modal', function () {
+        carregarExtratosOfxImportados($('#buscaExtratoImportadoInput').val());
+    });
+
+    // 6. Busca em tempo real na tabela de extratos importados
+    $('#buscaExtratoImportadoInput').on('input', function () {
+        renderizarTabelaExtratosOfx(cacheExtratosOfx, $(this).val());
+    });
+
+    // 7. Botão para atualizar lista de extratos
+    $('#btnRecarregarExtratosOfx').on('click', function () {
+        carregarExtratosOfxImportados($('#buscaExtratoImportadoInput').val());
+    });
+
+    // 8. Clique no botão "Continuar" para abrir a conciliação do extrato selecionado
+    $(document).on('click', '.btn-abrir-ofx', function () {
+        const id = $(this).data('id');
+        if (id) {
+            $('#modalExtratosImportadosOfx').modal('hide');
+            window.location.href = `${base_url}/financial/conciliations/ofx/${id}`;
+        }
+    });
+
+    // 9. Clique duplo na linha da tabela para abrir o extrato
+    $(document).on('dblclick', '.extrato-ofx-row', function () {
+        const id = $(this).data('id');
+        if (id) {
+            $('#modalExtratosImportadosOfx').modal('hide');
+            window.location.href = `${base_url}/financial/conciliations/ofx/${id}`;
+        }
+    });
+}
+
+// Cache local de extratos importados
+let cacheExtratosOfx = [];
+
+/**
+ * Busca e carrega a lista de extratos OFX já importados via API
+ */
+export async function carregarExtratosOfxImportados(filtro = '') {
+    const tbody = $('#corpoExtratosImportadosOfx');
+    tbody.html('<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando extratos importados...</td></tr>');
+
+    try {
+        const resp = await api_get('/conciliacoes/ofx/lista');
+        const lista = resp.extratos || (Array.isArray(resp) ? resp : []);
+        cacheExtratosOfx = lista;
+        renderizarTabelaExtratosOfx(lista, filtro);
+    } catch (e) {
+        console.error('Erro ao carregar extratos OFX:', e);
+        tbody.html('<tr><td colspan="8" class="text-center text-danger py-4"><i class="fas fa-exclamation-triangle mr-1"></i> Não foi possível carregar a lista de extratos importados.</td></tr>');
+    }
+}
+
+/**
+ * Renderiza a tabela de extratos OFX importados com indicadores de progresso
+ */
+export function renderizarTabelaExtratosOfx(lista, filtro = '') {
+    const tbody = $('#corpoExtratosImportadosOfx');
+    tbody.empty();
+
+    const termo = (filtro || '').toLowerCase().trim();
+    const filtrados = lista.filter(item => {
+        if (!termo) return true;
+        const arq = (item.ARQUIVO || '').toLowerCase();
+        const conta = (item.CONTA_NOME || '').toLowerCase();
+        const banco = (item.BANCO || '').toLowerCase();
+        const cod = (item.CODIGO || '').toString();
+        const numConta = (item.CONTA || '').toLowerCase();
+        return arq.includes(termo) || conta.includes(termo) || banco.includes(termo) || cod.includes(termo) || numConta.includes(termo);
+    });
+
+    $('#infoQtdExtratosImportados').text(`${filtrados.length} de ${lista.length} extrato(s) exibido(s)`);
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-folder-open mr-1"></i> Nenhum extrato OFX importado encontrado com os termos informados.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(item => {
+        const cod = item.CODIGO;
+        const arq = item.ARQUIVO || 'extrato.ofx';
+        const contaNome = item.CONTA_NOME || 'Conta Bancária';
+        const bancoInfo = item.BANCO ? `Banco: ${item.BANCO}` : '';
+        const agInfo = item.AGENCIA ? `Ag: ${item.AGENCIA}` : '';
+        const ccInfo = item.CONTA ? `CC: ${item.CONTA}` : '';
+        const detalhesConta = [bancoInfo, agInfo, ccInfo].filter(Boolean).join(' | ');
+
+        const periodo = (item.DATA_INICIO_FMT && item.DATA_FINAL_FMT) ? 
+            `${item.DATA_INICIO_FMT} a ${item.DATA_FINAL_FMT}` : 
+            (item.DATA_INICIO_FMT || item.DATA_FINAL_FMT || '-');
+
+        const dataImportacao = item.DATA_IMPORTACAO_FMT || '-';
+        const totalLinhas = parseInt(item.TOTAL_LINHAS || 0, 10);
+        const conciliadas = parseInt(item.LINHAS_CONCILIADAS || 0, 10);
+        const pendentes = Math.max(0, totalLinhas - conciliadas);
+        const pct = totalLinhas > 0 ? Math.round((conciliadas / totalLinhas) * 100) : 0;
+
+        let badgeStatus = '';
+        if (totalLinhas === 0) {
+            badgeStatus = '<span class="badge badge-light border">Vazio</span>';
+        } else if (pendentes === 0) {
+            badgeStatus = '<span class="badge badge-success px-2 py-1"><i class="fas fa-check mr-1"></i>100% Conciliado</span>';
+        } else if (conciliadas > 0) {
+            badgeStatus = `<span class="badge badge-warning text-dark px-2 py-1"><i class="fas fa-clock mr-1"></i>Em Andamento (${pct}%)</span>`;
+        } else {
+            badgeStatus = '<span class="badge badge-info px-2 py-1"><i class="fas fa-hourglass-start mr-1"></i>Pendente (0%)</span>';
+        }
+
+        const tr = `
+            <tr class="extrato-ofx-row" data-id="${cod}" style="cursor: pointer;" title="Clique duplo para continuar a conciliação">
+                <td class="text-center font-weight-bold text-primary">#${cod}</td>
+                <td>
+                    <div class="font-weight-bold text-dark"><i class="fas fa-file-invoice-dollar text-primary mr-1"></i> ${arq}</div>
+                </td>
+                <td>
+                    <div><strong>${contaNome}</strong></div>
+                    ${detalhesConta ? `<small class="text-muted font-mono">${detalhesConta}</small>` : ''}
+                </td>
+                <td class="small font-mono">${periodo}</td>
+                <td class="small text-muted font-mono">${dataImportacao}</td>
+                <td>
+                    <div class="small">
+                        <span class="font-weight-bold">${totalLinhas}</span> transações
+                        <div class="text-muted" style="font-size: 11px;">
+                            <span class="text-success font-weight-bold">${conciliadas}</span> concil. • 
+                            <span class="text-danger font-weight-bold">${pendentes}</span> pend.
+                        </div>
+                    </div>
+                </td>
+                <td class="text-center">${badgeStatus}</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-xs btn-primary btn-abrir-ofx font-weight-bold px-2 py-1" data-id="${cod}" title="Continuar conciliação deste extrato">
+                        <i class="fas fa-arrow-right mr-1"></i> Continuar
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.append(tr);
     });
 }

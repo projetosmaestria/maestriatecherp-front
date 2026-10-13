@@ -101,6 +101,25 @@
         padding: 0.2rem 0.55rem;
         font-size: 0.78rem;
     }
+
+    .badge-pagamento-ofx {
+        background-color: #eb6b6b;
+        color: #ffffff;
+    }
+
+    .border-ofx-separator {
+        border-right: 2.5px solid #b8c2cc !important;
+    }
+
+    .th-ofx-group {
+        background-color: #f1f5f9 !important;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+    .th-sistema-group {
+        background-color: #f8fafc !important;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
 </style>
 
 <div class="content">
@@ -264,17 +283,23 @@
             <div class="table-responsive bg-white rounded border shadow-sm">
                 <table class="table table-hover table-striped mb-0 table-sm" id="ofxMatchedTable">
                     <thead class="thead-light">
-                        <tr>
-                            <th class="text-center" style="width: 40px;">
-                                <input type="checkbox" id="checkAllMatched">
+                        <tr class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <th colspan="3" class="text-center border-ofx-separator py-1 th-ofx-group font-weight-bold text-primary">
+                                <i class="fas fa-file-invoice mr-1"></i> Extrato Bancário (Arquivo OFX)
                             </th>
-                            <th>Data</th>
+                            <th colspan="3" class="text-center py-1 th-sistema-group font-weight-bold text-info">
+                                <i class="fas fa-database mr-1"></i> Título no Sistema
+                            </th>
+                            <th rowspan="2" class="text-center align-middle" style="width: 130px;">Status</th>
+                            <th rowspan="2" class="text-center align-middle" style="width: 70px;">Ações</th>
+                        </tr>
+                        <tr>
+                            <th style="width: 95px;">Data</th>
                             <th>Descrição Bancária</th>
-                            <th class="text-right">Valor Banco</th>
+                            <th class="text-right border-ofx-separator" style="width: 130px;">Valor Banco</th>
+                            <th style="width: 105px;">Vencimento</th>
                             <th>Título Vinculado</th>
-                            <th class="text-right">Valor Título</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-center">Ações</th>
+                            <th class="text-right" style="width: 130px;">Valor Título</th>
                         </tr>
                     </thead>
                     <tbody id="ofxMatchedBody">
@@ -294,17 +319,23 @@
             <div class="table-responsive bg-white rounded border shadow-sm">
                 <table class="table table-hover table-striped mb-0 table-sm" id="ofxPartialTable">
                     <thead class="thead-light">
-                        <tr>
-                            <th class="text-center" style="width: 40px;">
-                                <input type="checkbox" id="checkAllPartial">
+                        <tr class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <th colspan="3" class="text-center border-ofx-separator py-1 th-ofx-group font-weight-bold text-primary">
+                                <i class="fas fa-file-invoice mr-1"></i> Extrato Bancário (Arquivo OFX)
                             </th>
-                            <th>Data</th>
+                            <th colspan="4" class="text-center py-1 th-sistema-group font-weight-bold text-info">
+                                <i class="fas fa-database mr-1"></i> Título no Sistema
+                            </th>
+                            <th rowspan="2" class="text-center align-middle" style="width: 140px;">Ações</th>
+                        </tr>
+                        <tr>
+                            <th style="width: 95px;">Data</th>
                             <th>Descrição Bancária</th>
-                            <th class="text-right">Valor Banco</th>
+                            <th class="text-right border-ofx-separator" style="width: 130px;">Valor Banco</th>
+                            <th style="width: 105px;">Vencimento</th>
                             <th>Título Sugerido</th>
-                            <th class="text-right">Valor Título</th>
-                            <th class="text-right">Diferença</th>
-                            <th class="text-center">Ações</th>
+                            <th class="text-right" style="width: 130px;">Valor Título</th>
+                            <th class="text-right" style="width: 120px;">Diferença</th>
                         </tr>
                     </thead>
                     <tbody id="ofxPartialBody">
@@ -325,39 +356,19 @@
                 <table class="table table-hover table-striped mb-0 table-sm" id="ofxUnmatchedTable">
                     <thead class="thead-light">
                         <tr>
-                            <th class="text-center" style="width: 40px;">
-                                <input type="checkbox" id="checkAllUnmatched">
-                            </th>
-                            <th>Data</th>
+                            <th style="width: 95px;">Data</th>
                             <th>Descrição Bancária</th>
-                            <th class="text-right">Valor Banco</th>
-                            <th class="text-center">Tipo</th>
-                            <th class="text-center">Ações</th>
+                            <th class="text-right" style="width: 130px;">Valor Banco</th>
+                            <th class="text-center" style="width: 120px;">Tipo</th>
+                            <th class="text-center" style="width: 140px;">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="ofxUnmatchedBody">
-                        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum lançamento não identificado.</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhum lançamento não identificado.</td></tr>
                     </tbody>
                 </table>
-        <!-- PAINEL FLUTUANTE DE AÇÕES EM LOTE (SELEÇÃO MÚLTIPLA) -->
-        <div id="multiSelectPanel" class="bg-dark text-white p-3 rounded shadow-lg position-fixed" style="bottom: 25px; left: 50%; transform: translateX(-50%); z-index: 1040; display: none; min-width: 480px; max-width: 90vw;">
-            <div class="d-flex justify-content-between align-items-center flex-wrap">
-                <div class="mr-3 mb-1 mb-sm-0">
-                    <i class="fas fa-check-circle text-success mr-2"></i>
-                    <span id="selectedCount" class="font-weight-bold">0</span> selecionado(s) • Total: 
-                    <strong id="selectedTotal" class="text-warning ml-1 font-mono">R$ 0,00</strong>
-                </div>
-                <div>
-                    <button type="button" class="btn btn-sm btn-success font-weight-bold mr-2" id="btnConfirmSelected">
-                        <i class="fas fa-check mr-1"></i> Confirmar Selecionados
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-light" id="btnClearSelected">
-                        <i class="fas fa-times mr-1"></i> Limpar
-                    </button>
-                </div>
             </div>
         </div>
-
     </div>
 </div>
 
@@ -391,6 +402,7 @@
                             <div>
                                 <small class="text-muted d-block font-weight-bold">TÍTULO VINCULADO</small>
                                 <span id="ajusteTitulo" class="font-weight-bold text-primary">-</span>
+                                <small class="text-muted d-block" id="ajusteVencimentoBox">Vencimento: <strong id="ajusteVencimento" class="text-dark font-mono">-</strong></small>
                             </div>
                             <div class="text-right">
                                 <small class="text-muted d-block font-weight-bold">VALOR ORIGINAL</small>
@@ -537,10 +549,10 @@
                                     <tr>
                                         <th style="width: 35px;" class="text-center"></th>
                                         <th style="width: 95px;">Vencimento</th>
-                                        <th>Descrição / Histórico</th>
-                                        <th>Pessoa (Fornecedor/Cliente)</th>
                                         <th style="width: 110px;">Documento</th>
+                                        <th id="thVincPessoa" style="width: 200px;">Fornecedor</th>
                                         <th style="width: 100px;" class="text-right">Valor</th>
+                                        <th>Histórico</th>
                                     </tr>
                                 </thead>
                                 <tbody id="vincResultadosBody">
@@ -574,53 +586,196 @@
                     <!-- ABA 2: Criar Novo Título Rápido -->
                     <div class="tab-pane fade" id="panel-vinc-novo" role="tabpanel">
                         <div class="row">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="form-group mb-2">
-                                    <label for="novoTipo" class="small font-weight-bold text-muted mb-1">Tipo de Título</label>
-                                    <select id="novoTipo" class="form-control form-control-sm">
+                                    <label for="novoTipo" class="small font-weight-bold text-muted mb-1">Tipo de Título <span class="text-danger">*</span></label>
+                                    <select id="novoTipo" class="form-control form-control-sm" disabled style="background-color: #e9ecef; cursor: not-allowed;">
                                         <option value="pagar">Contas a Pagar</option>
                                         <option value="receber">Contas a Receber</option>
                                     </select>
+                                    <small id="novoTipoAjuda" class="text-muted font-italic d-block mt-1" style="font-size: 10px;">Definido automaticamente pelo extrato bancário</small>
                                 </div>
                             </div>
-                            <div class="col-md-8">
+                            <div class="col-md-4">
                                 <div class="form-group mb-2">
-                                    <label for="novoPessoa" class="small font-weight-bold text-muted mb-1">Fornecedor / Cliente</label>
-                                    <input type="text" id="novoPessoa" class="form-control form-control-sm" placeholder="Nome ou razão social">
+                                    <label for="novoFilial" class="small font-weight-bold text-muted mb-1">Filial / Empresa <span class="text-danger">*</span></label>
+                                    <select id="novoFilial" class="form-control form-control-sm">
+                                        <option value="">Carregando empresas...</option>
+                                    </select>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-2 col-6">
                                 <div class="form-group mb-2">
-                                    <label for="novoHistorico" class="small font-weight-bold text-muted mb-1">Descrição / Histórico</label>
-                                    <input type="text" id="novoHistorico" class="form-control form-control-sm" placeholder="Descrição do lançamento">
+                                    <label for="novoCompetencia" class="small font-weight-bold text-muted mb-1">Competência</label>
+                                    <input type="text" id="novoCompetencia" class="form-control form-control-sm font-mono text-center" placeholder="MM/AAAA" maxlength="7">
                                 </div>
                             </div>
                             <div class="col-md-3 col-6">
                                 <div class="form-group mb-2">
-                                    <label for="novoVencimento" class="small font-weight-bold text-muted mb-1">Vencimento</label>
-                                    <input type="date" id="novoVencimento" class="form-control form-control-sm">
-                                </div>
-                            </div>
-                            <div class="col-md-3 col-6">
-                                <div class="form-group mb-2">
-                                    <label for="novoValor" class="small font-weight-bold text-muted mb-1">Valor (R$)</label>
-                                    <input type="number" id="novoValor" class="form-control form-control-sm font-mono" step="0.01" min="0">
+                                    <label for="novoDataLancamento" class="small font-weight-bold text-muted mb-1">Data Lançamento</label>
+                                    <input type="date" id="novoDataLancamento" class="form-control form-control-sm" readonly>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Fornecedor (Pagar) / Cliente (Receber) e Vendedor -->
+                        <div class="row">
+                            <div class="col-md-7">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1" id="lblNovoPessoa">
+                                        Fornecedor <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoPessoaId">
+                                        <input type="text" id="novoPessoaNome" class="form-control" placeholder="Clique na lupa para buscar..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarPessoaNovo" class="btn btn-default" title="Buscar">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                            <button type="button" id="btnNovoPessoaModal" class="btn btn-success" title="Cadastrar Novo">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <small id="novoPessoaHelp" class="text-muted font-italic"></small>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1" id="lblNovoVendedor">
+                                        Vendedor
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoVendedorId">
+                                        <input type="text" id="novoVendedorNome" class="form-control" placeholder="Selecione o vendedor..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarVendedorNovo" class="btn btn-default" title="Buscar Vendedor">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                            <button type="button" id="btnLimparVendedorNovo" class="btn btn-outline-secondary" title="Limpar">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Plano Financeiro e Centro de Custo -->
                         <div class="row">
                             <div class="col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1" id="lblNovoPlanoFin">Plano Financeiro <span class="text-danger">*</span></label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoPlanoContaId">
+                                        <input type="text" id="novoPlanoContaNome" class="form-control" placeholder="Selecione o plano financeiro..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarPlanoContaNovo" class="btn btn-default" title="Buscar Plano Financeiro">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1">Centro de Custo <span class="text-danger">*</span></label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoCentroCustoId">
+                                        <input type="text" id="novoCentroCustoNome" class="form-control" placeholder="Selecione o centro de custo..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarCentroCustoNovo" class="btn btn-default" title="Buscar Centro de Custo">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Projeto e Atividades -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1">Projeto</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoProjetoId">
+                                        <input type="text" id="novoProjetoNome" class="form-control" placeholder="Selecione um projeto (opcional)..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarProjetoNovo" class="btn btn-default" title="Buscar Projeto">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                            <button type="button" id="btnLimparProjetoNovo" class="btn btn-outline-secondary" title="Limpar">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1">Atividades</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoAtividadeId">
+                                        <input type="text" id="novoAtividadeNome" class="form-control" placeholder="Selecione a atividade..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarAtividadeNovo" class="btn btn-default" title="Buscar Atividade">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                            <button type="button" id="btnLimparAtividadeNovo" class="btn btn-outline-secondary" title="Limpar">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <small id="novoAtividadeAviso" class="text-danger" style="display:none;">Selecione um projeto primeiro.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tipo Pagamento / Vencimento / Valor -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold text-muted mb-1" id="lblNovoTipoPagto">
+                                        Tipo de Pagamento <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="hidden" id="novoTipoPagtoId">
+                                        <input type="text" id="novoTipoPagtoNome" class="form-control" placeholder="Selecione o tipo..." readonly style="background-color: #fff; cursor: pointer;">
+                                        <div class="input-group-append">
+                                            <button type="button" id="btnBuscarTipoPagtoNovo" class="btn btn-default" title="Buscar Tipo">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-6">
+                                <div class="form-group mb-2">
+                                    <label for="novoVencimento" class="small font-weight-bold text-muted mb-1">Data de Vencimento <span class="text-danger">*</span></label>
+                                    <input type="date" id="novoVencimento" class="form-control form-control-sm" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-6">
+                                <div class="form-group mb-2">
+                                    <label for="novoValor" class="small font-weight-bold text-muted mb-1">Valor (R$) <span class="text-danger">*</span></label>
+                                    <input type="number" id="novoValor" class="form-control form-control-sm font-mono font-weight-bold" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nº Documento e Histórico -->
+                        <div class="row">
+                            <div class="col-md-4">
                                 <div class="form-group mb-2">
                                     <label for="novoDocumento" class="small font-weight-bold text-muted mb-1">Nº do Documento</label>
                                     <input type="text" id="novoDocumento" class="form-control form-control-sm" placeholder="Ex: NF-1234, DOC-987">
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-8">
                                 <div class="form-group mb-2">
-                                    <label for="novoObs" class="small font-weight-bold text-muted mb-1">Observação Opcional</label>
-                                    <input type="text" id="novoObs" class="form-control form-control-sm" placeholder="Observações adicionais">
+                                    <label for="novoHistorico" class="small font-weight-bold text-muted mb-1">Histórico <span class="text-danger">*</span></label>
+                                    <input type="text" id="novoHistorico" class="form-control form-control-sm" placeholder="Descrição ou histórico do lançamento financeiro" required>
                                 </div>
                             </div>
                         </div>
@@ -683,10 +838,10 @@
                             <tr>
                                 <th style="width: 35px;" class="text-center"></th>
                                 <th style="width: 95px;">Vencimento</th>
-                                <th>Descrição</th>
-                                <th>Pessoa (Fornecedor/Cliente)</th>
                                 <th style="width: 110px;">Documento</th>
+                                <th id="thMultiPessoa" style="width: 200px;">Fornecedor</th>
                                 <th style="width: 100px;" class="text-right">Valor</th>
+                                <th>Histórico</th>
                             </tr>
                         </thead>
                         <tbody id="multiResultsBody">
@@ -727,6 +882,150 @@
                 <button type="button" id="btnConfirmarMultiplo" class="btn btn-success font-weight-bold">
                     <i class="fas fa-check-circle mr-1"></i> Confirmar Associação Múltipla
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: DETALHES DO LANÇAMENTO LOCALIZADO (OFX X TÍTULO DO SISTEMA) -->
+<div class="modal fade" id="modalDetalhesLocalizado" tabindex="-1" role="dialog" aria-labelledby="modalDetalhesLocalizadoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title font-weight-bold" id="modalDetalhesLocalizadoLabel">
+                    <i class="fas fa-balance-scale mr-2 text-success"></i>Detalhes da Conciliação
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row">
+                    <!-- LADO ESQUERDO: DADOS VINDOS DO OFX -->
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <div class="card card-outline card-primary shadow-none border h-100 mb-0">
+                            <div class="card-header bg-light py-2 px-3">
+                                <h6 class="card-title font-weight-bold text-primary mb-0" style="font-size: 14px;">
+                                    <i class="fas fa-file-invoice mr-1"></i> Dados do Extrato (OFX)
+                                </h6>
+                            </div>
+                            <div class="card-body p-3 small">
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <span class="text-muted d-block font-weight-bold">DESCRIÇÃO BANCÁRIA</span>
+                                    <span id="detOfxDesc" class="font-weight-bold text-dark" style="font-size: 13.5px;">-</span>
+                                </div>
+                                <div class="row mb-2 pb-2 border-bottom">
+                                    <div class="col-6">
+                                        <span class="text-muted d-block font-weight-bold">DATA BANCO</span>
+                                        <span id="detOfxData" class="font-weight-bold">-</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted d-block font-weight-bold">TIPO</span>
+                                        <span id="detOfxTipo">-</span>
+                                    </div>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <span class="text-muted d-block font-weight-bold">VALOR NO EXTRATO</span>
+                                    <span id="detOfxValor" class="font-mono font-weight-bold" style="font-size: 18px;">-</span>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-12 mb-1">
+                                        <span class="text-muted d-block font-weight-bold">ID DO REGISTRO (FITID)</span>
+                                        <span id="detOfxFitid" class="font-mono text-muted">-</span>
+                                    </div>
+                                    <div class="col-12">
+                                        <span class="text-muted d-block font-weight-bold">CONTA BANCÁRIA</span>
+                                        <span id="detOfxConta" class="text-muted">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LADO DIREITO: INFORMAÇÕES DO TÍTULO NO SISTEMA -->
+                    <div class="col-md-6">
+                        <div class="card card-outline card-success shadow-none border h-100 mb-0">
+                            <div class="card-header bg-light py-2 px-3">
+                                <h6 class="card-title font-weight-bold text-success mb-0" style="font-size: 14px;">
+                                    <i class="fas fa-database mr-1"></i> Informações do Título (Sistema)
+                                </h6>
+                            </div>
+                            <div class="card-body p-3 small">
+                                <!-- Conteúdo para Título Único -->
+                                <div id="detSingleContainer">
+                                    <div class="mb-2 pb-2 border-bottom">
+                                        <span class="text-muted d-block font-weight-bold">DOC / CLIENTE OU FORNECEDOR</span>
+                                        <span id="detSisDocCliente" class="font-weight-bold text-dark" style="font-size: 13.5px;">-</span>
+                                    </div>
+                                    <div class="mb-2 pb-2 border-bottom">
+                                        <span class="text-muted d-block font-weight-bold">HISTÓRICO / DESCRIÇÃO</span>
+                                        <span id="detSisDesc" class="text-dark">-</span>
+                                    </div>
+                                    <div class="row mb-2 pb-2 border-bottom">
+                                        <div class="col-6">
+                                            <span class="text-muted d-block font-weight-bold">VENCIMENTO</span>
+                                            <span id="detSisVencimento" class="font-weight-bold">-</span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted d-block font-weight-bold">VALOR DO TÍTULO</span>
+                                            <span id="detSisValor" class="font-mono font-weight-bold" style="font-size: 18px;">-</span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 pb-2 border-bottom">
+                                        <div class="col-6">
+                                            <span class="text-muted d-block font-weight-bold">STATUS NO SISTEMA</span>
+                                            <div id="detSisSituacao" class="mt-1">-</div>
+                                        </div>
+                                        <div class="col-6" id="detSisValorPagoBox" style="display: none;">
+                                            <span class="text-muted d-block font-weight-bold">VALOR / DATA BAIXA</span>
+                                            <span id="detSisValorPago" class="font-mono text-dark font-weight-bold">-</span>
+                                        </div>
+                                    </div>
+                                    <!-- Bloco de Ajuste (se houver) -->
+                                    <div id="detSisAjusteBox" class="p-2 rounded bg-light border" style="display: none;">
+                                        <span class="badge badge-warning mb-1"><i class="fas fa-sliders-h mr-1"></i> Ajuste Aplicado</span>
+                                        <div id="detSisAjusteInfo" class="small text-muted"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Conteúdo para Múltiplos Títulos -->
+                                <div id="detMultiContainer" style="display: none;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="font-weight-bold text-dark" id="detMultiQtd">0 títulos associados</span>
+                                        <strong id="detMultiTotal" class="font-mono text-primary font-weight-bold">R$ 0,00</strong>
+                                    </div>
+                                    <div class="table-responsive border rounded" style="max-height: 200px;">
+                                        <table class="table table-sm table-hover mb-0" style="font-size: 11px;">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th>Venc.</th>
+                                                    <th>Doc / Pessoa</th>
+                                                    <th class="text-right">Valor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="detMultiBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BANNER DE STATUS CONCILIADO -->
+                <div id="detBannerBox" class="alert alert-success d-flex justify-content-between align-items-center mb-0 mt-3 py-2 px-3">
+                    <div>
+                        <i id="detBannerIcon" class="fas fa-check-circle mr-1"></i>
+                        <span class="font-weight-bold" id="detBannerStatus">Lançamento Conciliado com Sucesso</span>
+                        <div class="small text-muted" id="detBannerSub">Os valores bancário e do sistema estão reconciliados.</div>
+                    </div>
+                    <div class="text-right">
+                        <span class="badge badge-success px-2 py-1 font-mono font-weight-bold" style="font-size: 13px;" id="detBannerValor">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>
@@ -776,6 +1075,870 @@
                 <button type="button" id="btnProcessarOfx" class="btn btn-primary font-weight-bold" disabled>
                     <i class="fas fa-upload mr-1"></i> Importar e Conciliar
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE BUSCA: FORNECEDOR (CONTAS A PAGAR - PADRÃO ENTRY_NOTES) -->
+<div class="modal fade" id="modal-busca-fornecedor-ofx" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2 d-flex justify-content-between align-items-center">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-truck mr-1 text-primary"></i> Fornecedores
+                </h5>
+                <div>
+                    <button type="button" class="btn btn-xs btn-success font-weight-bold mr-2" id="btnAbrirNovoFornecedorModal">
+                        <i class="fas fa-plus mr-1"></i> Novo Fornecedor
+                    </button>
+                    <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaFornecedorInput" class="form-control" placeholder="Buscar por razão social, nome fantasia, CNPJ/CPF ou código...">
+                    <div class="input-group-append">
+                        <button type="button" id="btnFiltrarFornecedor" class="btn btn-primary font-weight-bold">
+                            <i class="fas fa-search mr-1"></i> Filtrar
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaFornecedor">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 70px;">Cód.</th>
+                                <th>Razão Social</th>
+                                <th>Nome Fantasia</th>
+                                <th style="width: 90px;">Pessoa</th>
+                                <th style="width: 90px;" class="text-center">Consumo?</th>
+                                <th style="width: 100px;" class="text-center">Contribuinte?</th>
+                                <th style="width: 80px;" class="text-center">Ativo</th>
+                                <th style="width: 70px;" class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaFornecedor">
+                            <tr><td colspan="8" class="text-center text-muted py-3">Carregando fornecedores...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE BUSCA: CLIENTE (CONTAS A RECEBER - PADRÃO WORK_ORDER) -->
+<div class="modal fade" id="modal-busca-cliente-ofx" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2 d-flex justify-content-between align-items-center">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-user-tie mr-1 text-primary"></i> Clientes
+                </h5>
+                <div>
+                    <button type="button" class="btn btn-xs btn-success font-weight-bold mr-2" id="btnAbrirNovoClienteModal">
+                        <i class="fas fa-plus mr-1"></i> Novo Cliente
+                    </button>
+                    <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaClienteInput" class="form-control" placeholder="Buscar por nome, apelido, CPF/CNPJ ou código...">
+                    <div class="input-group-append">
+                        <button type="button" id="btnFiltrarCliente" class="btn btn-primary font-weight-bold">
+                            <i class="fas fa-search mr-1"></i> Filtrar
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaCliente">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 70px;">Cód.</th>
+                                <th>Nome / Razão Social</th>
+                                <th>Apelido / Fantasia</th>
+                                <th style="width: 140px;">CPF / CNPJ</th>
+                                <th style="width: 120px;">Cidade / UF</th>
+                                <th style="width: 80px;" class="text-center">Status</th>
+                                <th style="width: 70px;" class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaCliente">
+                            <tr><td colspan="7" class="text-center text-muted py-3">Carregando clientes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CADASTRO RÁPIDO: NOVO FORNECEDOR -->
+<div class="modal fade" id="modal-novo_fornecedor" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-plus-circle mr-1 text-success"></i> Cadastrar Novo Fornecedor
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Tipo de Pessoa</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="fornTipoJ" name="fornTipo" class="custom-control-input" value="J" checked>
+                                    <label class="custom-control-label small" for="fornTipoJ">Jurídica</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="fornTipoF" name="fornTipo" class="custom-control-input" value="F">
+                                    <label class="custom-control-label small" for="fornTipoF">Física</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="form-group mb-2">
+                            <label for="fornDoc" class="small font-weight-bold text-muted mb-1">CNPJ / CPF <span class="text-danger">*</span></label>
+                            <input type="text" id="fornDoc" class="form-control form-control-sm" placeholder="00.000.000/0000-00" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="fornRazao" class="small font-weight-bold text-muted mb-1">Razão Social / Nome <span class="text-danger">*</span></label>
+                            <input type="text" id="fornRazao" class="form-control form-control-sm" placeholder="Razão social completa" required>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="fornFantasia" class="small font-weight-bold text-muted mb-1">Nome Fantasia</label>
+                            <input type="text" id="fornFantasia" class="form-control form-control-sm" placeholder="Nome comercial">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="fornTelefone" class="small font-weight-bold text-muted mb-1">Telefone</label>
+                            <input type="text" id="fornTelefone" class="form-control form-control-sm" placeholder="(00) 00000-0000">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="fornEmail" class="small font-weight-bold text-muted mb-1">E-mail</label>
+                            <input type="email" id="fornEmail" class="form-control form-control-sm" placeholder="contato@empresa.com.br">
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group mb-2">
+                            <label for="fornPix" class="small font-weight-bold text-muted mb-1">Chave PIX</label>
+                            <input type="text" id="fornPix" class="form-control form-control-sm" placeholder="Chave PIX para pagamentos">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="fornCep" class="small font-weight-bold text-muted mb-1">CEP</label>
+                            <input type="text" id="fornCep" class="form-control form-control-sm" placeholder="00000-000">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="fornLogradouro" class="small font-weight-bold text-muted mb-1">Endereço / Logradouro</label>
+                            <input type="text" id="fornLogradouro" class="form-control form-control-sm" placeholder="Rua / Avenida">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="fornNumero" class="small font-weight-bold text-muted mb-1">Número</label>
+                            <input type="text" id="fornNumero" class="form-control form-control-sm" placeholder="123">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="fornBairro" class="small font-weight-bold text-muted mb-1">Bairro</label>
+                            <input type="text" id="fornBairro" class="form-control form-control-sm" placeholder="Bairro">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="fornCidade" class="small font-weight-bold text-muted mb-1">Cidade / UF</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="fornCidade" class="form-control" placeholder="Cidade">
+                                <input type="text" id="fornEstado" class="form-control" placeholder="UF" maxlength="2" style="max-width: 45px; text-transform: uppercase;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Cancelar</button>
+                <button type="button" id="btnSalvarNovoFornecedor" class="btn btn-sm btn-success font-weight-bold">
+                    <i class="fas fa-check mr-1"></i> Salvar e Selecionar Fornecedor
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIÇÃO DIRETA: FORNECEDOR (PADRÃO ENTRY_NOTES / PAYMENTS) -->
+<div class="modal fade" id="modal-edit_fornecedor" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-edit mr-1 text-warning"></i> Alteração de Fornecedor
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Código</label>
+                            <input type="text" id="editFornCodigo" class="form-control form-control-sm font-weight-bold" readonly style="background-color: #f8f9fa;">
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Fis./Jur.</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="editFornTipoJ" name="editFornTipo" class="custom-control-input" value="J">
+                                    <label class="custom-control-label small" for="editFornTipoJ">Jurídico</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="editFornTipoF" name="editFornTipo" class="custom-control-input" value="F">
+                                    <label class="custom-control-label small" for="editFornTipoF">Físico</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Status</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="editFornAtivoS" name="editFornAtivo" class="custom-control-input" value="S">
+                                    <label class="custom-control-label small" for="editFornAtivoS">Ativo</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="editFornAtivoN" name="editFornAtivo" class="custom-control-input" value="N">
+                                    <label class="custom-control-label small" for="editFornAtivoN">Inativo</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Contribuinte?</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="editFornContribS" name="editFornContrib" class="custom-control-input" value="S">
+                                    <label class="custom-control-label small" for="editFornContribS">Sim</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="editFornContribN" name="editFornContrib" class="custom-control-input" value="N">
+                                    <label class="custom-control-label small" for="editFornContribN">Não</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="editFornDoc" class="small font-weight-bold text-muted mb-1">CNPJ / CPF <span class="text-danger">*</span></label>
+                            <input type="text" id="editFornDoc" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="editFornRazao" class="small font-weight-bold text-muted mb-1">Razão Social <span class="text-danger">*</span></label>
+                            <input type="text" id="editFornRazao" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="editFornFantasia" class="small font-weight-bold text-muted mb-1">Nome Fantasia</label>
+                            <input type="text" id="editFornFantasia" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="editFornTelefone" class="small font-weight-bold text-muted mb-1">Telefone</label>
+                            <input type="text" id="editFornTelefone" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="editFornEmail" class="small font-weight-bold text-muted mb-1">E-mail</label>
+                            <input type="email" id="editFornEmail" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group mb-2">
+                            <label for="editFornPix" class="small font-weight-bold text-muted mb-1">Chave PIX</label>
+                            <input type="text" id="editFornPix" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editFornCep" class="small font-weight-bold text-muted mb-1">CEP</label>
+                            <input type="text" id="editFornCep" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="editFornLogradouro" class="small font-weight-bold text-muted mb-1">Logradouro / Endereço</label>
+                            <input type="text" id="editFornLogradouro" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editFornNumero" class="small font-weight-bold text-muted mb-1">Número</label>
+                            <input type="text" id="editFornNumero" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editFornBairro" class="small font-weight-bold text-muted mb-1">Bairro</label>
+                            <input type="text" id="editFornBairro" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editFornCidade" class="small font-weight-bold text-muted mb-1">Cidade / UF</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="editFornCidade" class="form-control">
+                                <input type="text" id="editFornEstado" class="form-control" maxlength="2" style="max-width: 45px; text-transform: uppercase;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Cancelar</button>
+                <button type="button" id="btnSalvarEditFornecedor" class="btn btn-sm btn-warning font-weight-bold">
+                    <i class="fas fa-check mr-1"></i> Salvar Alterações e Selecionar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CADASTRO RÁPIDO: NOVO CLIENTE -->
+<div class="modal fade" id="modal-novo_cliente" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-plus-circle mr-1 text-success"></i> Cadastrar Novo Cliente
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Tipo de Pessoa</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="clieTipoJ" name="clieTipo" class="custom-control-input" value="J" checked>
+                                    <label class="custom-control-label small" for="clieTipoJ">Jurídica</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="clieTipoF" name="clieTipo" class="custom-control-input" value="F">
+                                    <label class="custom-control-label small" for="clieTipoF">Física</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="form-group mb-2">
+                            <label for="clieDoc" class="small font-weight-bold text-muted mb-1">CPF / CNPJ <span class="text-danger">*</span></label>
+                            <input type="text" id="clieDoc" class="form-control form-control-sm" placeholder="00.000.000/0000-00" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="clieNome" class="small font-weight-bold text-muted mb-1">Nome / Razão Social <span class="text-danger">*</span></label>
+                            <input type="text" id="clieNome" class="form-control form-control-sm" placeholder="Nome completo ou razão social" required>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="clieApelido" class="small font-weight-bold text-muted mb-1">Apelido / Fantasia</label>
+                            <input type="text" id="clieApelido" class="form-control form-control-sm" placeholder="Nome fantasia">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="clieTelefone" class="small font-weight-bold text-muted mb-1">Telefone</label>
+                            <input type="text" id="clieTelefone" class="form-control form-control-sm" placeholder="(00) 00000-0000">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="clieEmail" class="small font-weight-bold text-muted mb-1">E-mail</label>
+                            <input type="email" id="clieEmail" class="form-control form-control-sm" placeholder="cliente@email.com">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="clieCep" class="small font-weight-bold text-muted mb-1">CEP</label>
+                            <input type="text" id="clieCep" class="form-control form-control-sm" placeholder="00000-000">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-2">
+                            <label for="clieCidade" class="small font-weight-bold text-muted mb-1">Cidade / UF</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="clieCidade" class="form-control" placeholder="Cidade">
+                                <input type="text" id="clieEstado" class="form-control" placeholder="UF" maxlength="2" style="max-width: 45px; text-transform: uppercase;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="clieLogradouro" class="small font-weight-bold text-muted mb-1">Logradouro / Endereço</label>
+                            <input type="text" id="clieLogradouro" class="form-control form-control-sm" placeholder="Rua / Avenida">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="clieNumero" class="small font-weight-bold text-muted mb-1">Número</label>
+                            <input type="text" id="clieNumero" class="form-control form-control-sm" placeholder="123">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="clieBairro" class="small font-weight-bold text-muted mb-1">Bairro</label>
+                            <input type="text" id="clieBairro" class="form-control form-control-sm" placeholder="Bairro">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Cancelar</button>
+                <button type="button" id="btnSalvarNovoCliente" class="btn btn-sm btn-success font-weight-bold">
+                    <i class="fas fa-check mr-1"></i> Salvar e Selecionar Cliente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIÇÃO DIRETA: CLIENTE (PADRÃO WORK_ORDER / RECEIPTS) -->
+<div class="modal fade" id="modal-edit_cliente" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-edit mr-1 text-warning"></i> Alteração de Cliente
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Código</label>
+                            <input type="text" id="editClieCodigo" class="form-control form-control-sm font-weight-bold" readonly style="background-color: #f8f9fa;">
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Fis./Jur.</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="editClieTipoJ" name="editClieTipo" class="custom-control-input" value="J">
+                                    <label class="custom-control-label small" for="editClieTipoJ">Jurídico</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="editClieTipoF" name="editClieTipo" class="custom-control-input" value="F">
+                                    <label class="custom-control-label small" for="editClieTipoF">Físico</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="form-group mb-2">
+                            <label class="small font-weight-bold text-muted mb-1">Status</label>
+                            <div class="d-flex mt-1">
+                                <div class="custom-control custom-radio mr-3">
+                                    <input type="radio" id="editClieAtivoS" name="editClieAtivo" class="custom-control-input" value="S">
+                                    <label class="custom-control-label small" for="editClieAtivoS">Ativo</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="editClieAtivoN" name="editClieAtivo" class="custom-control-input" value="N">
+                                    <label class="custom-control-label small" for="editClieAtivoN">Inativo</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="editClieDoc" class="small font-weight-bold text-muted mb-1">CPF / CNPJ <span class="text-danger">*</span></label>
+                            <input type="text" id="editClieDoc" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="editClieNome" class="small font-weight-bold text-muted mb-1">Nome / Razão Social <span class="text-danger">*</span></label>
+                            <input type="text" id="editClieNome" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="editClieApelido" class="small font-weight-bold text-muted mb-1">Apelido / Fantasia</label>
+                            <input type="text" id="editClieApelido" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="editClieTelefone" class="small font-weight-bold text-muted mb-1">Telefone</label>
+                            <input type="text" id="editClieTelefone" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="editClieEmail" class="small font-weight-bold text-muted mb-1">E-mail</label>
+                            <input type="email" id="editClieEmail" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-2">
+                            <label for="editClieCep" class="small font-weight-bold text-muted mb-1">CEP</label>
+                            <input type="text" id="editClieCep" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-2">
+                            <label for="editClieLogradouro" class="small font-weight-bold text-muted mb-1">Logradouro / Endereço</label>
+                            <input type="text" id="editClieLogradouro" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editClieNumero" class="small font-weight-bold text-muted mb-1">Número</label>
+                            <input type="text" id="editClieNumero" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editClieBairro" class="small font-weight-bold text-muted mb-1">Bairro</label>
+                            <input type="text" id="editClieBairro" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group mb-2">
+                            <label for="editClieCidade" class="small font-weight-bold text-muted mb-1">Cidade / UF</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="editClieCidade" class="form-control">
+                                <input type="text" id="editClieEstado" class="form-control" maxlength="2" style="max-width: 45px; text-transform: uppercase;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Cancelar</button>
+                <button type="button" id="btnSalvarEditCliente" class="btn btn-sm btn-warning font-weight-bold">
+                    <i class="fas fa-check mr-1"></i> Salvar Alterações e Selecionar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECIONAR VENDEDOR / COMPRADOR (PADRÃO PAYMENTS/FORM) -->
+<div class="modal fade" id="modal-vendedor" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-user-tag mr-1 text-primary"></i> Selecionar Vendedor
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaVendedorInput" class="form-control" placeholder="Filtrar por código, nome ou apelido...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaVendedor">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 70px;">Cód.</th>
+                                <th>Nome</th>
+                                <th>Apelido</th>
+                                <th>Cidade</th>
+                                <th style="width: 70px;">Estado</th>
+                                <th style="width: 100px;">Tipo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaVendedor">
+                            <tr><td colspan="6" class="text-center text-muted py-3">Carregando vendedores...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECIONAR CENTRO DE CUSTO (PADRÃO PAYMENTS/FORM) -->
+<div class="modal fade" id="modal-centro_custo" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-sitemap mr-1 text-primary"></i> Selecionar Centro de Custo
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaCentroCustoInput" class="form-control" placeholder="Filtrar por código ou descrição...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaCentroCusto">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 80px;">Cód.</th>
+                                <th>Descrição</th>
+                                <th style="width: 100px;" class="text-center">Ativo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaCentroCusto">
+                            <tr><td colspan="3" class="text-center text-muted py-3">Carregando centros de custo...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECIONAR PLANO FINANCEIRO (PADRÃO ENTRY_NOTE) -->
+<div class="modal fade" id="modal-plano_financeiro" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-file-invoice mr-1 text-primary"></i> Selecionar Plano Financeiro
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaPlanoFinInput" class="form-control" placeholder="Filtrar por código, código contábil ou descrição...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaPlanoFin">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 70px;">Cód.</th>
+                                <th style="width: 140px;">Cód. Contábil</th>
+                                <th>Descrição</th>
+                                <th style="width: 100px;">Tipo Conta</th>
+                                <th style="width: 80px;" class="text-center">Ativo</th>
+                                <th style="width: 110px;" class="text-center">Data Cadastro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaPlanoFin">
+                            <tr><td colspan="6" class="text-center text-muted py-3">Carregando plano financeiro...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECIONAR PROJETOS (PADRÃO PAYMENTS/FORM) -->
+<div class="modal fade" id="modal-projetos" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-project-diagram mr-1 text-primary"></i> Selecionar Projeto
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaProjetoInput" class="form-control" placeholder="Filtrar projetos...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaProjeto">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 80px;">Código</th>
+                                <th>Descrição</th>
+                                <th style="width: 90px;" class="text-center">Ativo?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaProjeto">
+                            <tr><td colspan="3" class="text-center text-muted py-3">Carregando projetos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECIONAR ATIVIDADES DO PROJETO (PADRÃO PAYMENTS/FORM) -->
+<div class="modal fade" id="modal-atividades" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" style="font-size: 15px;">
+                    <i class="fas fa-tasks mr-1 text-primary"></i> Selecionar Atividade do Projeto
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaAtividadeInput" class="form-control" placeholder="Filtrar atividades...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaAtividade">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 80px;">Código</th>
+                                <th>Descrição</th>
+                                <th style="width: 90px;" class="text-center">Ativo?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaAtividade">
+                            <tr><td colspan="3" class="text-center text-muted py-3">Carregando atividades...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECIONAR TIPO DE RECEBIMENTO / PAGAMENTO (PADRÃO ENTRY_NOTES / RECEIPTS) -->
+<div class="modal fade" id="modal-tipo_pagamento_ofx" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title font-weight-bold" id="modalTipoPagtoTitulo" style="font-size: 15px;">
+                    <i class="fas fa-money-check-alt mr-1 text-primary"></i> Selecionar Tipo de Pagamento
+                </h5>
+                <button type="button" class="close btn-fechar-reabrir-vinc" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" id="buscaTipoPagtoInput" class="form-control" placeholder="Filtrar por código ou descrição...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 380px;">
+                    <table class="table table-sm table-hover mb-0" id="tabelaBuscaTipoPagto">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 80px;">Cód.</th>
+                                <th>Descrição / Nome</th>
+                                <th style="width: 140px;">Tipo de Juros</th>
+                                <th style="width: 100px;" class="text-center">Cobrança?</th>
+                                <th style="width: 90px;" class="text-center">Ativo?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoBuscaTipoPagto">
+                            <tr><td colspan="5" class="text-center text-muted py-3">Carregando tipos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary btn-fechar-reabrir-vinc">Fechar</button>
             </div>
         </div>
     </div>

@@ -310,6 +310,12 @@
                                         <span class="mobile-only">OFX</span>
                                     </button>
 
+                                    <!-- Botão para Selecionar Extrato OFX Já Importado -->
+                                    <button type="button" id="btnExtratosOfxImportados" class="btn btn-outline-primary mr-2" data-toggle="modal" data-target="#modalExtratosImportadosOfx" title="Continuar conciliação de um arquivo OFX já importado">
+                                        <i class="fas fa-folder-open"></i> <span class="desktop-only">Extratos Importados</span>
+                                        <span class="mobile-only">Extratos</span>
+                                    </button>
+
                                     <!-- Campo para data de conciliação -->
                                     <div class="input-group mr-2" style="width: 180px;">
                                         <input type="date" id="dataConciliacao" class="form-control" placeholder="Data conciliação">
@@ -516,6 +522,11 @@
                     <small class="form-text text-muted mt-2">
                         Suporta arquivos de extrato OFX padrão de bancos como Itaú, Bradesco, Banco do Brasil, Santander, Sicoob, Sicredi, Caixa, Inter, Nubank, etc.
                     </small>
+                    <div class="mt-2 text-right">
+                        <a href="javascript:void(0)" id="linkAbrirExtratosImportadosModal" class="text-primary small font-weight-bold">
+                            <i class="fas fa-history mr-1"></i> Deseja continuar uma conciliação anterior? Ver extratos já importados
+                        </a>
+                    </div>
                 </div>
                 <div id="ofxUploadProgress" style="display: none;" class="alert alert-info text-center py-2 mb-0">
                     <div class="spinner-border spinner-border-sm text-primary mr-2" role="status"></div>
@@ -527,6 +538,68 @@
                 <button type="button" id="btnProcessarOfx" class="btn btn-primary font-weight-bold" disabled>
                     <i class="fas fa-upload mr-1"></i> Importar e Conciliar
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Extratos OFX Já Importados (Continuar conciliação de onde parou) -->
+<div class="modal fade" id="modalExtratosImportadosOfx" tabindex="-1" role="dialog" aria-labelledby="modalExtratosImportadosOfxLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2">
+                <div>
+                    <h5 class="modal-title font-weight-bold text-primary mb-0" id="modalExtratosImportadosOfxLabel">
+                        <i class="fas fa-history mr-2"></i>Extratos OFX Já Importados
+                    </h5>
+                    <small class="text-muted">Selecione um arquivo OFX previamente importado para continuar a conciliação de onde parou</small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
+                    <div class="input-group input-group-sm" style="max-width: 420px;">
+                        <input type="text" id="buscaExtratoImportadoInput" class="form-control" placeholder="Buscar por arquivo, conta bancária, banco ou período...">
+                        <div class="input-group-append">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button" id="btnRecarregarExtratosOfx" class="btn btn-sm btn-outline-secondary font-weight-bold">
+                            <i class="fas fa-sync-alt mr-1"></i> Atualizar Lista
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive border rounded" style="max-height: 420px;">
+                    <table class="table table-hover table-striped table-sm mb-0" id="tabelaExtratosImportadosOfx">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 60px;" class="text-center">ID</th>
+                                <th>Arquivo OFX</th>
+                                <th>Conta Bancária</th>
+                                <th style="width: 170px;">Período do Extrato</th>
+                                <th style="width: 140px;">Data Importação</th>
+                                <th style="width: 200px;">Lançamentos</th>
+                                <th style="width: 140px;" class="text-center">Situação</th>
+                                <th style="width: 120px;" class="text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoExtratosImportadosOfx">
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-spinner fa-spin mr-1"></i> Carregando extratos importados...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2 d-flex justify-content-between">
+                <span class="text-muted small" id="infoQtdExtratosImportados">0 extrato(s) importado(s)</span>
+                <button type="button" class="btn btn-secondary btn-sm font-weight-bold" data-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>

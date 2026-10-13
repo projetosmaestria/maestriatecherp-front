@@ -1,5 +1,6 @@
 import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
+import { api_put } from "../../helpers/api/put.js";
 
 // Estado global da visualização da conciliação OFX
 const viewState = {
@@ -35,11 +36,11 @@ const multiPaginationState = {
 };
 
 function formatarMoeda(val) {
-    if (val === null || val === undefined || isNaN(val)) return 'R$ 0,00';
+    if (val === null || val === undefined || isNaN(val)) return 'R$\u00A00,00';
     const num = parseFloat(val);
     const abs = Math.abs(num);
     const formatted = abs.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return (num < 0 ? '- R$ ' : 'R$ ') + formatted;
+    return (num < 0 ? '-\u00A0R$\u00A0' : 'R$\u00A0') + formatted;
 }
 
 function formatarData(dataStr) {
@@ -108,6 +109,8 @@ async function carregarContasBancariasEmpresa() {
 function atualizarResumos() {
     if (!viewState.data) return;
 
+    limparEDeduplicarItens(viewState.data);
+
     const matched = viewState.data.matched || [];
     const partial = viewState.data.partial || [];
     const unmatched = viewState.data.unmatched || [];
@@ -150,11 +153,83 @@ function atualizarResumos() {
     $('#ofxBadgeUnmatched').text(countUnmatched);
 }
 
+function limparEDeduplicarItens(data) {
+    if (!data) return;
+
+    const seenMatchedIds = new Set();
+    const matchedLimpo = (data.matched || []).filter(item => {
+        const id = item.bankId !== undefined && item.bankId !== null ? item.bankId.toString() : null;
+        if (!id) return true;
+        if (seenMatchedIds.has(id)) return false;
+        seenMatchedIds.add(id);
+        return true;
+    });
+
+    const seenPartialIds = new Set();
+    const partialLimpo = (data.partial || []).filter(item => {
+        const id = item.bankId !== undefined && item.bankId !== null ? item.bankId.toString() : null;
+        if (!id) return true;
+        if (seenPartialIds.has(id)) return false;
+        seenPartialIds.add(id);
+        return true;
+    });
+
+    data.matched = matchedLimpo;
+    data.partial = partialLimpo;
+
+    // Coleta todos os IDs e FITIDs vinculados
+    const idsVinculados = new Set();
+    const fitidsVinculados = new Set();
+
+    data.matched.forEach(item => {
+        if (item.bankId !== undefined && item.bankId !== null) idsVinculados.add(item.bankId.toString());
+        if (item.idRegistro) fitidsVinculados.add(item.idRegistro.toString().trim());
+    });
+
+    data.partial.forEach(item => {
+        if (item.bankId !== undefined && item.bankId !== null) idsVinculados.add(item.bankId.toString());
+        if (item.idRegistro) fitidsVinculados.add(item.idRegistro.toString().trim());
+    });
+
+    const seenUnmatchedIds = new Set();
+    const seenUnmatchedFitids = new Set();
+    const seenUnmatchedSigs = new Set();
+    const unmatchedLimpo = [];
+
+    (data.unmatched || []).forEach(item => {
+        const bankIdStr = item.bankId !== undefined && item.bankId !== null ? item.bankId.toString() : null;
+        const fitidStr = item.idRegistro ? item.idRegistro.toString().trim() : null;
+        const valorFmt = Math.abs(parseFloat(item.rawAmount || item.amount || 0)).toFixed(2);
+        const descFmt = (item.desc || '').trim().replace(/\s+/g, ' ').toUpperCase();
+        const sig = `${item.date}|${valorFmt}|${item.type}|${descFmt}`;
+
+        // Não permite item em Não Identificados se ele já estiver em Localizados ou Divergentes
+        if (bankIdStr && idsVinculados.has(bankIdStr)) return;
+        if (fitidStr && fitidsVinculados.has(fitidStr)) return;
+
+        // Não permite item repetido dentro de Não Identificados
+        if (bankIdStr && seenUnmatchedIds.has(bankIdStr)) return;
+        if (fitidStr && seenUnmatchedFitids.has(fitidStr)) return;
+        if (seenUnmatchedSigs.has(sig)) return;
+
+        if (bankIdStr) seenUnmatchedIds.add(bankIdStr);
+        if (fitidStr) seenUnmatchedFitids.add(fitidStr);
+        seenUnmatchedSigs.add(sig);
+
+        unmatchedLimpo.push(item);
+    });
+
+    data.unmatched = unmatchedLimpo;
+}
+
 /**
  * Renderiza o painel completo da conciliação OFX
  */
 function renderizarConciliacao(data) {
     if (!data) return;
+
+    limparEDeduplicarItens(data);
+
     viewState.data = data;
 
     const extrato = data.extrato || {};
@@ -172,7 +247,6 @@ function renderizarConciliacao(data) {
     // 2. Atualizar resumos e tabelas
     atualizarResumos();
     renderizarTabelas();
-    atualizarPainelSelecao();
 }
 
 /**
@@ -180,6 +254,8 @@ function renderizarConciliacao(data) {
  */
 function renderizarTabelas() {
     if (!viewState.data) return;
+
+    limparEDeduplicarItens(viewState.data);
 
     const matched = filtrarItens(viewState.data.matched || []);
     const partial = filtrarItens(viewState.data.partial || []);
@@ -192,8 +268,6 @@ function renderizarTabelas() {
         matchedBody.html('<tr><td colspan="8" class="text-center text-muted py-4">Nenhum lançamento localizado ou corrigido para os filtros selecionados.</td></tr>');
     } else {
         matched.forEach(item => {
-            const isSelected = viewState.selectedIds.has(item.bankId.toString());
-            const rowClass = isSelected ? 'table-primary' : '';
             const isMulti = item.multi === true && Array.isArray(item.titleList);
             const isExpanded = viewState.expandedMultiIds.has(item.bankId.toString());
 
@@ -215,32 +289,84 @@ function renderizarTabelas() {
                 valorTituloFormatado = formatarMoeda(item.title ? (item.title.rawAmount || item.title.amount) : item.amount);
                 const titleDesc = item.title ? (item.title.desc || 'Título') : 'Lançamento Reconciliado';
                 const titlePerson = item.title ? (item.title.person || '') : '';
-                const titleDoc = item.title && item.title.doc ? ` • Doc: ${item.title.doc}` : '';
+                const titleDoc = item.title && item.title.doc ? item.title.doc : '';
+                
+                let docCliente = '';
+                if (titleDoc && titlePerson) {
+                    docCliente = `${titleDoc} / ${titlePerson}`;
+                } else if (titleDoc) {
+                    docCliente = titleDoc;
+                } else if (titlePerson) {
+                    docCliente = titlePerson;
+                } else {
+                    docCliente = 'Sem doc/cliente';
+                }
+
                 tituloHtml = `
-                    <div class="font-weight-bold text-dark">${titleDesc}</div>
-                    <small class="text-muted">${titlePerson}${titleDoc}</small>
+                    <div class="font-weight-bold text-dark">${docCliente}</div>
+                    <small class="text-muted d-block">${titleDesc}</small>
                 `;
             }
 
+            const statusDoc = (item.statusDoc || (item.title && item.title.statusDoc) || 'localizado').toLowerCase();
+            let btnStatusHtml = '';
+
+            if (statusDoc === 'conciliado') {
+                btnStatusHtml = `
+                    <button type="button" class="btn btn-xs btn-primary font-weight-bold btn-ver-detalhes-localizado shadow-sm" data-id="${item.bankId}" title="Documento já baixado e conciliado no sistema. Clique para ver detalhes.">
+                        <i class="fas fa-check-double mr-1"></i> Conciliado
+                    </button>
+                `;
+            } else if (statusDoc === 'baixado') {
+                btnStatusHtml = `
+                    <button type="button" class="btn btn-xs btn-info font-weight-bold btn-ver-detalhes-localizado shadow-sm text-white" data-id="${item.bankId}" title="Documento já baixado no sistema. Clique para ver detalhes.">
+                        <i class="fas fa-check mr-1"></i> Baixado
+                    </button>
+                `;
+            } else {
+                btnStatusHtml = `
+                    <button type="button" class="btn btn-xs btn-success font-weight-bold btn-ver-detalhes-localizado shadow-sm" data-id="${item.bankId}" title="Documento localizado em aberto no sistema. Clique para ver detalhes.">
+                        <i class="fas fa-search-dollar mr-1"></i> Localizado
+                    </button>
+                `;
+            }
+
+            const dueDateStr = item.title && item.title.dueDate ? item.title.dueDate : '';
+            let vencimentoHtml = '';
+
+            if (isMulti) {
+                vencimentoHtml = `<span class="badge badge-light border text-muted">${item.titleList.length} títulos</span>`;
+            } else if (dueDateStr) {
+                const diffDias = item.date ? Math.round(Math.abs(new Date(item.date) - new Date(dueDateStr)) / 86400000) : 0;
+                let diffDiasBadge = '';
+                if (diffDias === 0) {
+                    diffDiasBadge = `<small class="text-success d-block font-weight-bold" style="font-size: 10.5px;"><i class="fas fa-check mr-1"></i>Mesma data</small>`;
+                } else {
+                    diffDiasBadge = `<small class="text-muted d-block" style="font-size: 10.5px;"><i class="fas fa-exchange-alt mr-1"></i>${diffDias}d dif.</small>`;
+                }
+                vencimentoHtml = `
+                    <div class="text-nowrap font-weight-bold text-dark font-mono">${formatarData(dueDateStr)}</div>
+                    ${diffDiasBadge}
+                `;
+            } else {
+                vencimentoHtml = '<span class="text-muted">-</span>';
+            }
+
             const tr = `
-                <tr class="${rowClass}">
-                    <td class="text-center" style="width: 40px;">
-                        <input type="checkbox" class="ofx-item-checkbox" data-id="${item.bankId}" ${isSelected ? 'checked' : ''}>
-                    </td>
+                <tr>
                     <td class="text-nowrap font-weight-bold">${formatarData(item.date)}</td>
                     <td>
                         <div class="font-weight-500">${item.desc}</div>
                         ${item.idRegistro ? `<small class="text-muted font-italic">FITID: ${item.idRegistro}</small>` : ''}
                     </td>
-                    <td class="text-right font-mono ${item.amount >= 0 ? 'text-success' : 'text-danger'} font-weight-bold">
+                    <td class="text-right text-nowrap font-mono ${item.amount >= 0 ? 'text-success' : 'text-danger'} font-weight-bold border-ofx-separator" style="white-space: nowrap !important;">
                         ${formatarMoeda(item.amount)}
                     </td>
+                    <td class="text-nowrap">${vencimentoHtml}</td>
                     <td>${tituloHtml}</td>
-                    <td class="text-right font-mono font-weight-bold">${valorTituloFormatado}</td>
+                    <td class="text-right text-nowrap font-mono font-weight-bold" style="white-space: nowrap !important;">${valorTituloFormatado}</td>
                     <td class="text-center">
-                        <span class="badge badge-success px-2 py-1">
-                            <i class="fas fa-search-dollar mr-1"></i> Localizado
-                        </span>
+                        ${btnStatusHtml}
                         ${item.adjusted ? '<span class="badge badge-warning px-2 py-1 ml-1" title="Ajustado com acréscimo/desconto"><i class="fas fa-sliders-h mr-1"></i> Corrigido</span>' : ''}
                     </td>
                     <td class="text-center" style="width: 80px;">
@@ -254,16 +380,21 @@ function renderizarTabelas() {
 
             // Se for múltiplo e estiver expandido, adiciona linha sanfona detalhada
             if (isMulti && isExpanded) {
-                const subRows = item.titleList.map(t => `
-                    <div class="d-flex justify-content-between align-items-center py-2 px-3 border-bottom small">
-                        <div>
-                            <span class="badge badge-light border mr-2">${formatarData(t.dueDate)}</span>
-                            <strong class="text-dark">${t.desc}</strong>
-                            <span class="text-muted ml-2">${t.person || ''} ${t.doc ? ` • ${t.doc}` : ''}</span>
+                const subRows = item.titleList.map(t => {
+                    const doc = t.doc || '';
+                    const person = t.person || '';
+                    const docPerson = (doc && person) ? `${doc} / ${person}` : (doc || person || 'Título');
+                    return `
+                        <div class="d-flex justify-content-between align-items-center py-2 px-3 border-bottom small">
+                            <div>
+                                <span class="badge badge-light border mr-2">${formatarData(t.dueDate)}</span>
+                                <strong class="text-dark">${docPerson}</strong>
+                                <div class="text-muted ml-1">${t.desc || ''}</div>
+                            </div>
+                            <strong class="font-mono text-dark text-nowrap" style="white-space: nowrap !important;">${formatarMoeda(t.amount)}</strong>
                         </div>
-                        <strong class="font-mono text-dark">${formatarMoeda(t.amount)}</strong>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
 
                 matchedBody.append(`
                     <tr class="bg-light">
@@ -288,34 +419,63 @@ function renderizarTabelas() {
         partialBody.html('<tr><td colspan="8" class="text-center text-muted py-4">Nenhuma divergência encontrada para os filtros selecionados.</td></tr>');
     } else {
         partial.forEach(item => {
-            const isSelected = viewState.selectedIds.has(item.bankId.toString());
-            const rowClass = isSelected ? 'table-primary' : '';
             const diff = item.diff || 0;
             const diffClass = diff >= 0 ? 'badge-success' : 'badge-danger';
             const diffSign = diff >= 0 ? '+' : '';
 
+            const pPerson = item.title ? (item.title.person || '') : '';
+            const pDoc = item.title && item.title.doc ? item.title.doc : '';
+            let pDocCliente = '';
+            if (pDoc && pPerson) {
+                pDocCliente = `${pDoc} / ${pPerson}`;
+            } else if (pDoc) {
+                pDocCliente = pDoc;
+            } else if (pPerson) {
+                pDocCliente = pPerson;
+            } else {
+                pDocCliente = 'Sem doc/cliente';
+            }
+            const pDesc = item.title ? (item.title.desc || 'Título') : 'Título Sugerido';
+
+            const pDueDateStr = item.title && item.title.dueDate ? item.title.dueDate : '';
+            let pVencimentoHtml = '';
+
+            if (pDueDateStr) {
+                const diffDias = item.date ? Math.round(Math.abs(new Date(item.date) - new Date(pDueDateStr)) / 86400000) : 0;
+                let diffDiasBadge = '';
+                if (diffDias === 0) {
+                    diffDiasBadge = `<small class="text-success d-block font-weight-bold" style="font-size: 10.5px;"><i class="fas fa-check mr-1"></i>Mesma data</small>`;
+                } else {
+                    diffDiasBadge = `<small class="text-muted d-block" style="font-size: 10.5px;"><i class="fas fa-exchange-alt mr-1"></i>${diffDias}d dif.</small>`;
+                }
+                pVencimentoHtml = `
+                    <div class="text-nowrap font-weight-bold text-dark font-mono">${formatarData(pDueDateStr)}</div>
+                    ${diffDiasBadge}
+                `;
+            } else {
+                pVencimentoHtml = '<span class="text-muted">-</span>';
+            }
+
             const tr = `
-                <tr class="${rowClass}">
-                    <td class="text-center" style="width: 40px;">
-                        <input type="checkbox" class="ofx-item-checkbox" data-id="${item.bankId}" ${isSelected ? 'checked' : ''}>
-                    </td>
+                <tr>
                     <td class="text-nowrap font-weight-bold">${formatarData(item.date)}</td>
                     <td>
                         <div class="font-weight-500">${item.desc}</div>
                         ${item.idRegistro ? `<small class="text-muted font-italic">FITID: ${item.idRegistro}</small>` : ''}
                     </td>
-                    <td class="text-right font-mono ${item.amount >= 0 ? 'text-success' : 'text-danger'} font-weight-bold">
+                    <td class="text-right text-nowrap font-mono ${item.amount >= 0 ? 'text-success' : 'text-danger'} font-weight-bold border-ofx-separator" style="white-space: nowrap !important;">
                         ${formatarMoeda(item.amount)}
                     </td>
+                    <td class="text-nowrap">${pVencimentoHtml}</td>
                     <td>
-                        <div class="font-weight-bold text-dark">${item.title ? (item.title.desc || 'Título') : 'Título'}</div>
-                        <small class="text-muted">${item.title ? (item.title.person || '') : ''} ${item.title && item.title.doc ? ` • Doc: ${item.title.doc}` : ''}</small>
+                        <div class="font-weight-bold text-dark">${pDocCliente}</div>
+                        <small class="text-muted d-block">${pDesc}</small>
                     </td>
-                    <td class="text-right font-mono font-weight-bold">
+                    <td class="text-right text-nowrap font-mono font-weight-bold" style="white-space: nowrap !important;">
                         ${formatarMoeda(item.title ? (item.title.rawAmount || item.title.amount) : 0)}
                     </td>
-                    <td class="text-right font-mono">
-                        <span class="badge ${diffClass} px-2 py-1 font-weight-bold">
+                    <td class="text-right text-nowrap font-mono" style="white-space: nowrap !important;">
+                        <span class="badge ${diffClass} px-2 py-1 font-weight-bold" style="white-space: nowrap !important;">
                             ${diffSign} ${formatarMoeda(diff)}
                         </span>
                     </td>
@@ -337,29 +497,24 @@ function renderizarTabelas() {
     const unmatchedBody = $('#ofxUnmatchedBody');
     unmatchedBody.empty();
     if (unmatched.length === 0) {
-        unmatchedBody.html('<tr><td colspan="6" class="text-center text-muted py-4">Nenhum lançamento não identificado para os filtros selecionados.</td></tr>');
+        unmatchedBody.html('<tr><td colspan="5" class="text-center text-muted py-4">Nenhum lançamento não identificado para os filtros selecionados.</td></tr>');
     } else {
         unmatched.forEach(item => {
-            const isSelected = viewState.selectedIds.has(item.bankId.toString());
-            const rowClass = isSelected ? 'table-primary' : '';
             const isCredito = item.type === 'C' || item.amount >= 0;
 
             const tr = `
-                <tr class="${rowClass}">
-                    <td class="text-center" style="width: 40px;">
-                        <input type="checkbox" class="ofx-item-checkbox" data-id="${item.bankId}" ${isSelected ? 'checked' : ''}>
-                    </td>
+                <tr>
                     <td class="text-nowrap font-weight-bold">${formatarData(item.date)}</td>
                     <td>
                         <div class="font-weight-500">${item.desc}</div>
                         ${item.geraContasPagar === 'S' ? '<span class="badge badge-info mr-1"><i class="fas fa-bolt"></i> Sugestão: Contas a Pagar</span>' : ''}
                         ${item.idRegistro ? `<small class="text-muted font-italic">FITID: ${item.idRegistro}</small>` : ''}
                     </td>
-                    <td class="text-right font-mono ${isCredito ? 'text-success' : 'text-danger'} font-weight-bold">
+                    <td class="text-right text-nowrap font-mono ${isCredito ? 'text-success' : 'text-danger'} font-weight-bold" style="white-space: nowrap !important;">
                         ${formatarMoeda(item.amount)}
                     </td>
                     <td class="text-center">
-                        <span class="badge ${isCredito ? 'badge-success' : 'badge-secondary'} px-2 py-1 font-weight-bold">
+                        <span class="badge ${isCredito ? 'badge-success' : 'badge-pagamento-ofx'} px-2 py-1 font-weight-bold" ${!isCredito ? 'style="background-color: #eb6b6b; color: #fff;"' : ''}>
                             ${isCredito ? 'Recebimento (C)' : 'Pagamento (D)'}
                         </span>
                     </td>
@@ -435,33 +590,10 @@ function aplicarVisibilidadeSecoes() {
 }
 
 /**
- * Atualiza o painel inferior flutuante de ações em lote
+ * Atualiza o painel inferior flutuante de ações em lote (desativado conforme solicitado)
  */
 function atualizarPainelSelecao() {
-    const panel = $('#multiSelectPanel');
-    const count = viewState.selectedIds.size;
-
-    if (count > 0) {
-        panel.fadeIn(200);
-        $('#selectedCount').text(count);
-
-        let total = 0;
-        const allItems = [
-            ...(viewState.data.matched || []),
-            ...(viewState.data.partial || []),
-            ...(viewState.data.unmatched || [])
-        ];
-
-        allItems.forEach(item => {
-            if (viewState.selectedIds.has(item.bankId.toString())) {
-                total += Math.abs(parseFloat(item.rawAmount || item.amount || 0));
-            }
-        });
-
-        $('#selectedTotal').text(formatarMoeda(total));
-    } else {
-        panel.fadeOut(200);
-    }
+    $('#multiSelectPanel').hide();
 }
 
 // =========================================================================
@@ -504,11 +636,173 @@ function desvincular(bankId) {
         viewState.data.unmatched.push(unmatchedItem);
         viewState.selectedIds.delete(idStr);
 
+        limparEDeduplicarItens(viewState.data);
+
         atualizarResumos();
         renderizarTabelas();
         atualizarPainelSelecao();
         Swal.fire('Vínculo Removido', 'O vínculo foi removido com sucesso. O lançamento retornou para Não Identificados.', 'success');
     }
+}
+
+// =========================================================================
+// MODAL: DETALHES DO LANÇAMENTO LOCALIZADO (OFX X TÍTULO DO SISTEMA)
+// =========================================================================
+function openDetalhesLocalizado(bankId) {
+    if (!viewState.data) return;
+
+    const idStr = bankId.toString();
+    const item = (viewState.data.matched || []).find(m => m.bankId.toString() === idStr);
+    if (!item) return;
+
+    const extrato = viewState.data.extrato || {};
+    const isCredito = item.type === 'C' || item.amount >= 0;
+    const isMulti = item.multi === true && Array.isArray(item.titleList);
+
+    // 1. Dados do Extrato OFX (Lado Esquerdo)
+    $('#detOfxDesc').text(item.desc || '-');
+    $('#detOfxData').text(formatarData(item.date));
+    $('#detOfxTipo').html(`
+        <span class="badge ${isCredito ? 'badge-success' : 'badge-pagamento-ofx'} px-2 py-1 font-weight-bold" ${!isCredito ? 'style="background-color: #eb6b6b; color: #fff;"' : ''}>
+            ${isCredito ? 'Recebimento (C)' : 'Pagamento (D)'}
+        </span>
+    `);
+    $('#detOfxValor').text(formatarMoeda(item.amount))
+        .removeClass('text-success text-danger')
+        .addClass(isCredito ? 'text-success' : 'text-danger');
+    $('#detOfxFitid').text(item.idRegistro || 'Não informado');
+
+    let infoConta = [];
+    if (extrato.conta_nome) infoConta.push(extrato.conta_nome);
+    if (extrato.banco) infoConta.push(`Banco: ${extrato.banco}`);
+    if (extrato.agencia) infoConta.push(`Ag: ${extrato.agencia}`);
+    if (extrato.conta) infoConta.push(`CC: ${extrato.conta}`);
+    $('#detOfxConta').text(infoConta.join(' | ') || 'Conta vinculada ao extrato');
+
+    // 2. Informações do Título no Sistema (Lado Direito)
+    if (isMulti) {
+        $('#detSingleContainer').hide();
+        $('#detMultiContainer').show();
+
+        const totalMulti = item.titleList.reduce((acc, t) => acc + parseFloat(t.amount || 0), 0);
+        $('#detMultiQtd').text(`${item.titleList.length} títulos associados`);
+        $('#detMultiTotal').text(formatarMoeda(totalMulti));
+
+        const tbody = $('#detMultiBody');
+        tbody.empty();
+        item.titleList.forEach(t => {
+            const doc = t.doc || '';
+            const person = t.person || '';
+            const docPerson = (doc && person) ? `${doc} / ${person}` : (doc || person || '-');
+            tbody.append(`
+                <tr>
+                    <td class="font-weight-bold">${formatarData(t.dueDate)}</td>
+                    <td>
+                        <div class="font-weight-bold">${docPerson}</div>
+                        <div class="text-muted">${t.desc || ''}</div>
+                    </td>
+                    <td class="text-right font-mono font-weight-bold">${formatarMoeda(t.amount)}</td>
+                </tr>
+            `);
+        });
+
+        $('#detBannerValor').text(formatarMoeda(totalMulti));
+    } else {
+        $('#detMultiContainer').hide();
+        $('#detSingleContainer').show();
+
+        const title = item.title || {};
+        const doc = (title.doc || '').trim();
+        const person = (title.person || '').trim();
+        let docCliente = '';
+        if (doc && person) {
+            docCliente = `${doc} / ${person}`;
+        } else if (doc) {
+            docCliente = doc;
+        } else if (person) {
+            docCliente = person;
+        } else {
+            docCliente = 'Sem doc/cliente';
+        }
+
+        $('#detSisDocCliente').text(docCliente);
+        $('#detSisDesc').text(title.desc || 'Lançamento Reconciliado');
+        $('#detSisVencimento').text(formatarData(title.dueDate || item.date));
+
+        const valorTitulo = title.rawAmount || title.amount || item.amount;
+        $('#detSisValor').text(formatarMoeda(valorTitulo));
+
+        const isBaixado = Boolean(title.isBaixado);
+        const isConciliado = Boolean(title.isConciliado);
+        const statusDoc = (item.statusDoc || title.statusDoc || (isConciliado ? 'conciliado' : (isBaixado ? 'baixado' : 'localizado'))).toLowerCase();
+
+        // Renderizar badge de situação no sistema
+        let situacaoHtml = '';
+        if (statusDoc === 'conciliado') {
+            situacaoHtml = '<span class="badge badge-primary px-2 py-1"><i class="fas fa-check-double mr-1"></i> Baixado e Conciliado</span>';
+        } else if (statusDoc === 'baixado') {
+            situacaoHtml = '<span class="badge badge-info px-2 py-1 text-white"><i class="fas fa-check mr-1"></i> Baixado</span>';
+        } else {
+            situacaoHtml = '<span class="badge badge-warning px-2 py-1"><i class="fas fa-clock mr-1"></i> Em Aberto</span>';
+        }
+        $('#detSisSituacao').html(situacaoHtml);
+
+        const valorPago = title.valorPago ? parseFloat(title.valorPago) : 0;
+        const dataPgto = title.dataPgto;
+        if (valorPago > 0 || dataPgto) {
+            let infoPgto = formatarMoeda(valorPago);
+            if (dataPgto) infoPgto += ` em ${formatarData(dataPgto)}`;
+            $('#detSisValorPago').text(infoPgto);
+            $('#detSisValorPagoBox').show();
+        } else {
+            $('#detSisValorPagoBox').hide();
+        }
+
+        // Detalhes do ajuste se houver
+        if (item.adjusted && title.ajuste) {
+            const aj = title.ajuste;
+            let ajText = [];
+            if (aj.desconto > 0) ajText.push(`(-) Desconto: ${formatarMoeda(aj.desconto)}`);
+            if (aj.juros > 0) ajText.push(`(+) Juros: ${formatarMoeda(aj.juros)}`);
+            if (aj.multa > 0) ajText.push(`(+) Multa: ${formatarMoeda(aj.multa)}`);
+            if (aj.obs) ajText.push(`Obs: ${aj.obs}`);
+            $('#detSisAjusteInfo').html(ajText.join('<br>') || 'Ajuste de conciliação realizado.');
+            $('#detSisAjusteBox').show();
+        } else {
+            $('#detSisAjusteBox').hide();
+        }
+
+        $('#detBannerValor').text(formatarMoeda(item.amount));
+    }
+
+    const bannerBox = $('#detBannerBox');
+    bannerBox.removeClass('alert-success alert-primary alert-info alert-warning');
+
+    const statusFinal = (item.statusDoc || (item.title && item.title.statusDoc) || 'localizado').toLowerCase();
+
+    if (item.adjusted) {
+        bannerBox.addClass('alert-warning');
+        $('#detBannerIcon').attr('class', 'fas fa-sliders-h mr-1');
+        $('#detBannerStatus').text('Lançamento com Ajuste de Valores');
+        $('#detBannerSub').text('Divergências de juros/desconto foram corrigidas e registradas.');
+    } else if (statusFinal === 'conciliado') {
+        bannerBox.addClass('alert-primary');
+        $('#detBannerIcon').attr('class', 'fas fa-check-double mr-1');
+        $('#detBannerStatus').text('Documento Baixado e Conciliado');
+        $('#detBannerSub').text('O documento já se encontra baixado e conciliado no sistema.');
+    } else if (statusFinal === 'baixado') {
+        bannerBox.addClass('alert-info');
+        $('#detBannerIcon').attr('class', 'fas fa-check mr-1');
+        $('#detBannerStatus').text('Documento Baixado no Sistema');
+        $('#detBannerSub').text('O documento já possui baixa/pagamento efetuado no sistema e confere com o extrato.');
+    } else {
+        bannerBox.addClass('alert-success');
+        $('#detBannerIcon').attr('class', 'fas fa-check-circle mr-1');
+        $('#detBannerStatus').text('Lançamento Localizado com Sucesso');
+        $('#detBannerSub').text('Valores do extrato bancário e do vencimento do título coincidem perfeitamente.');
+    }
+
+    $('#modalDetalhesLocalizado').modal('show');
 }
 
 // =========================================================================
@@ -541,6 +835,7 @@ function openAjuste(bankId) {
     $('#ajusteValorBanco').text(formatarMoeda(bankAmount));
     $('#ajusteTitulo').text(`${item.title.desc} (${item.title.person || ''})`);
     $('#ajusteValorTitulo').text(formatarMoeda(titleAmount));
+    $('#ajusteVencimento').text(item.title.dueDate ? formatarData(item.title.dueDate) : '-');
 
     $('#ajusteDesconto').val('0.00');
     $('#ajusteJuros').val('0.00');
@@ -568,6 +863,7 @@ function calcularAjuste() {
 
     const ajustado = currentAjuste.titleAmount - desconto + juros + multa;
     const diff = Math.abs(ajustado - currentAjuste.bankAmount);
+    const diffCentavos = Math.abs(Math.round(ajustado * 100) - Math.round(currentAjuste.bankAmount * 100));
 
     $('#sumOriginal').text(formatarMoeda(currentAjuste.titleAmount));
     $('#sumDesconto').text(formatarMoeda(desconto));
@@ -578,7 +874,7 @@ function calcularAjuste() {
     $('#sumDiff').text(formatarMoeda(diff));
 
     const alertBox = $('#sumDiffAlert');
-    if (diff < 0.01) {
+    if (diffCentavos === 0) {
         alertBox.removeClass('alert-warning alert-danger').addClass('alert-success');
         $('#sumDiffText').html('<i class="fas fa-check-circle mr-1"></i> Valores Reconciliados (100%)');
         $('#sumDiff').text('R$ 0,00');
@@ -704,24 +1000,58 @@ async function openVincular(bankId) {
 
     const isCredito = item.type === 'C' || item.amount >= 0;
     const bankAmount = Math.abs(parseFloat(item.rawAmount || item.amount || 0));
+    const hoje = new Date();
+    const dataHojeIso = hoje.toISOString().substring(0, 10);
+    const mesAtual = String(hoje.getMonth() + 1).padStart(2, '0');
+    const anoAtual = hoje.getFullYear();
+    const tipoPadrao = isCredito ? 'receber' : 'pagar';
+
+    // Rótulo dinâmico da coluna de pessoa na tabela de títulos (Cliente para receber, Fornecedor para pagar)
+    $('#thVincPessoa').text(isCredito ? 'Cliente' : 'Fornecedor');
 
     $('#vincDescBanco').text(item.desc);
     $('#vincData').text(formatarData(item.date));
     $('#vincValor').text(formatarMoeda(item.amount));
 
-    // Pré-preenchimento da aba "Criar Novo Título Rápido"
-    $('#novoTipo').val(isCredito ? 'receber' : 'pagar');
-    $('#novoVencimento').val(item.date || new Date().toISOString().substring(0, 10));
+    // Pré-preenchimento da aba "Criar Novo Título Rápido" travado no tipo da transação OFX
+    $('#novoTipo').val(tipoPadrao).prop('disabled', true);
+    if (isCredito) {
+        $('#novoTipoAjuda').text('Lançamento bancário de recebimento (Crédito): restrito obrigatoriamente a Contas a Receber');
+    } else {
+        $('#novoTipoAjuda').text('Lançamento bancário de pagamento (Débito): restrito obrigatoriamente a Contas a Pagar');
+    }
+    $('#novoDataLancamento').val(dataHojeIso);
+    $('#novoCompetencia').val(`${mesAtual}/${anoAtual}`);
+    $('#novoVencimento').val(item.date || dataHojeIso);
     $('#novoValor').val(bankAmount.toFixed(2));
     $('#novoHistorico').val(item.desc);
-    $('#novoDocumento').val(item.idRegistro || '');
-    $('#novoPessoa').val('');
-    $('#novoObs').val('');
+    const docSugerido = item.checknum || item.refnum || (item.idRegistro ? `OFX-${item.idRegistro}` : `OFX-${item.bankId}`);
+    $('#novoDocumento').val(docSugerido);
 
-    // Reseta filtros e resultados da busca
+    // Resetar campos de seleção do ERP
+    $('#novoPessoaId').val('');
+    $('#novoPessoaNome').val('');
+    $('#novoVendedorId').val('');
+    $('#novoVendedorNome').val('');
+    $('#novoPlanoContaId').val('');
+    $('#novoPlanoContaNome').val('');
+    $('#novoCentroCustoId').val('');
+    $('#novoCentroCustoNome').val('');
+    $('#novoProjetoId').val('');
+    $('#novoProjetoNome').val('');
+    $('#novoAtividadeId').val('');
+    $('#novoAtividadeNome').val('');
+    $('#novoTipoPagtoId').val('');
+    $('#novoTipoPagtoNome').val('');
+
+    atualizarCamposPorTipoNovo(tipoPadrao);
+    await carregarFiliaisNovo();
+
+    // Reseta filtros e resultados da busca de títulos existentes
     $('#vincBuscaInput').val('');
     $('#vincPreviewBox').hide();
     $('#tab-vinc-existente').tab('show');
+    $('#btnConfirmarVinculo').html('<i class="fas fa-link mr-1"></i> Confirmar Vinculação');
 
     vincPaginationState.page = 1;
     vincPaginationState.allTitles = [];
@@ -729,6 +1059,834 @@ async function openVincular(bankId) {
 
     $('#modalVincular').modal('show');
     await buscarTitulosVinc();
+}
+
+/**
+ * Carrega a lista de filiais ativas da empresa
+ */
+async function carregarFiliaisNovo() {
+    try {
+        if (!filiaisCache) {
+            const respFiliais = await api_get('/empresa/', { situacao: 'A', limit: 100 });
+            filiaisCache = respFiliais.data || [];
+        }
+        const selectFilial = $('#novoFilial');
+        selectFilial.empty();
+        selectFilial.append('<option value="">Selecione a filial...</option>');
+        filiaisCache.forEach(f => {
+            const cod = f.codigo;
+            const nome = f.nome_reduz || f.razao_social || f.fantasia || `Filial #${cod}`;
+            selectFilial.append(`<option value="${cod}">${cod} - ${nome}</option>`);
+        });
+        if (filiaisCache.length === 1) {
+            selectFilial.val(filiaisCache[0].codigo);
+        }
+    } catch (e) {
+        console.warn('Erro ao carregar filiais:', e);
+    }
+}
+
+/**
+ * Atualiza rótulos e placeholders de acordo com o tipo do título (pagar ou receber)
+ */
+function atualizarCamposPorTipoNovo(tipo) {
+    $('#lblNovoVendedor').text('Vendedor');
+    $('#novoVendedorNome').attr('placeholder', 'Selecione o vendedor...');
+
+    if (tipo === 'pagar') {
+        $('#lblNovoPessoa').html('Fornecedor <span class="text-danger">*</span>');
+        $('#lblNovoTipoPagto').html('Tipo de Pagamento <span class="text-danger">*</span>');
+        $('#novoPessoaNome').attr('placeholder', 'Clique na lupa para buscar fornecedor...');
+        $('#novoTipoPagtoNome').attr('placeholder', 'Clique na lupa para selecionar o tipo de pagamento...');
+        $('#modalTipoPagtoTitulo').html('<i class="fas fa-money-check-alt mr-1 text-primary"></i> Selecionar Tipo de Pagamento');
+    } else {
+        $('#lblNovoPessoa').html('Cliente <span class="text-danger">*</span>');
+        $('#lblNovoTipoPagto').html('Tipo de Recebimento <span class="text-danger">*</span>');
+        $('#novoPessoaNome').attr('placeholder', 'Clique na lupa para buscar cliente...');
+        $('#novoTipoPagtoNome').attr('placeholder', 'Clique na lupa para selecionar o tipo de recebimento...');
+        $('#modalTipoPagtoTitulo').html('<i class="fas fa-money-check-alt mr-1 text-primary"></i> Selecionar Tipo de Recebimento');
+    }
+}
+
+// =========================================================================
+// SISTEMA DE TRANSIÇÃO LIMPA DE MODAIS (SEM SOBREPOSIÇÃO)
+// =========================================================================
+function abrirModalAuxiliar(seletorModal, onAbertoCallback) {
+    $('#modalVincular').modal('hide');
+    setTimeout(() => {
+        $(seletorModal).modal('show');
+        if (typeof onAbertoCallback === 'function') {
+            onAbertoCallback();
+        }
+    }, 350);
+}
+
+function fecharModalAuxiliarEReabrirVinc(seletorModal) {
+    if (seletorModal) {
+        $(seletorModal).modal('hide');
+    }
+    setTimeout(() => {
+        $('#modalVincular').modal('show');
+    }, 350);
+}
+
+// Caches de dados auxiliares
+let cacheFornecedores = [];
+let cacheClientes = [];
+let cacheVendedores = [];
+let cacheCentrosCusto = [];
+let cachePlanosFin = [];
+let cacheProjetos = [];
+let cacheAtividades = [];
+let cacheTiposPagto = [];
+
+/**
+ * Busca de fornecedores (Padrão entry_notes / payments)
+ * Colunas: Cód, Razão Social, Fantasia, Pessoa, Consumo, Contribuinte, Ativo, Ações (com edição)
+ */
+async function carregarBuscaFornecedor(termo = '') {
+    const tbody = $('#corpoBuscaFornecedor');
+    tbody.html('<tr><td colspan="8" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando fornecedores...</td></tr>');
+
+    try {
+        const resp = await api_get('/fornecedor/', {
+            texto: termo,
+            limit: 100,
+            ativo: 'S'
+        });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheFornecedores = lista;
+        renderizarTabelaFornecedores(lista);
+    } catch (e) {
+        console.error('Erro ao buscar fornecedores:', e);
+        tbody.html('<tr><td colspan="8" class="text-center text-danger py-3">Erro ao buscar fornecedores.</td></tr>');
+    }
+}
+
+function renderizarTabelaFornecedores(lista) {
+    const tbody = $('#corpoBuscaFornecedor');
+    tbody.empty();
+
+    if (!lista || lista.length === 0) {
+        tbody.html('<tr><td colspan="8" class="text-center text-muted py-3">Nenhum fornecedor localizado com o filtro informado.</td></tr>');
+        return;
+    }
+
+    lista.forEach(f => {
+        const cod = f.codigo;
+        const razao = f.razao_social || '-';
+        const fantasia = f.nome_fantasia || '-';
+        const pessoa = (f.fis_jur === 'F' || f.tipo === 'F') ? 'Física' : 'Jurídica';
+        const consumo = (f.para_consumo === 'S') ? 'Sim' : 'Não';
+        const contrib = (f.contrib === 'S') ? 'Sim' : 'Não';
+        const ativo = (f.ativo === 'S') ? 'Sim' : 'Não';
+
+        const tr = `
+            <tr class="fornecedor-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${razao}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${razao}</strong></td>
+                <td class="text-muted small">${fantasia}</td>
+                <td><span class="badge badge-light border">${pessoa}</span></td>
+                <td class="text-center">${consumo}</td>
+                <td class="text-center">${contrib}</td>
+                <td class="text-center"><span class="badge badge-${ativo === 'Sim' ? 'success' : 'secondary'}">${ativo}</span></td>
+                <td class="text-center" style="width: 70px;">
+                    <button type="button" class="btn btn-xs btn-warning btn-edit-fornecedor" data-id="${cod}" title="Alterar Fornecedor">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Carrega dados do fornecedor e abre o modal de edição direta (padrão entry_notes / payments)
+ */
+async function abrirEdicaoFornecedor(fornecedorId) {
+    if (!fornecedorId) return;
+
+    $('#modal-busca-fornecedor-ofx').modal('hide');
+    setTimeout(async () => {
+        $('#modal-edit_fornecedor').modal('show');
+        try {
+            const resp = await api_get(`/fornecedor/${fornecedorId}`);
+            if (resp && (resp.codigo || resp.data)) {
+                const f = resp.data || resp;
+                $('#editFornCodigo').val(f.codigo);
+                const tipoFisJur = f.tipo || f.fis_jur || 'J';
+                $(`input[name="editFornTipo"][value="${tipoFisJur}"]`).prop('checked', true);
+                $(`input[name="editFornAtivo"][value="${f.ativo || 'S'}"]`).prop('checked', true);
+                $(`input[name="editFornContrib"][value="${f.contrib || 'S'}"]`).prop('checked', true);
+                $('#editFornDoc').val(f.cnpj || f.cgc_cpf || f.doc || '');
+                $('#editFornRazao').val(f.razao_social || '');
+                $('#editFornFantasia').val(f.nome_fantasia || '');
+                $('#editFornTelefone').val(f.telefone || '');
+                $('#editFornEmail').val(f.email || '');
+                $('#editFornPix').val(f.chave_pix || '');
+                $('#editFornCep').val(f.cep || '');
+                $('#editFornLogradouro').val(f.endereco || f.logradouro || '');
+                $('#editFornNumero').val(f.numero || '');
+                $('#editFornBairro').val(f.bairro || '');
+                $('#editFornCidade').val(f.cidade || '');
+                $('#editFornEstado').val(f.estado || '');
+            } else {
+                Swal.fire('Aviso', 'Erro ao carregar dados do fornecedor.', 'warning');
+            }
+        } catch (err) {
+            console.error('Erro ao buscar dados do fornecedor:', err);
+            Swal.fire('Erro', 'Não foi possível carregar dados do fornecedor.', 'error');
+        }
+    }, 350);
+}
+
+/**
+ * Salva as alterações do fornecedor via PUT e atualiza a seleção no formulário
+ */
+async function salvarEdicaoFornecedor() {
+    const codigo = $('#editFornCodigo').val();
+    if (!codigo) {
+        Swal.fire('Atenção', 'Código do fornecedor não encontrado.', 'warning');
+        return;
+    }
+
+    const doc = $('#editFornDoc').val().trim();
+    const razao = $('#editFornRazao').val().trim();
+
+    if (!doc || !razao) {
+        Swal.fire('Atenção', 'Preencha o documento e a razão social do fornecedor.', 'warning');
+        return;
+    }
+
+    const body = {
+        codigo: codigo,
+        tipo: $('input[name="editFornTipo"]:checked').val() || 'J',
+        ativo: $('input[name="editFornAtivo"]:checked').val() || 'S',
+        contrib: $('input[name="editFornContrib"]:checked').val() || 'S',
+        cnpj: doc,
+        razao_social: razao,
+        nome_fantasia: $('#editFornFantasia').val().trim() || razao,
+        telefone: $('#editFornTelefone').val().trim(),
+        email: $('#editFornEmail').val().trim(),
+        chave_pix: $('#editFornPix').val().trim(),
+        cep: $('#editFornCep').val().trim(),
+        endereco: $('#editFornLogradouro').val().trim(),
+        numero: $('#editFornNumero').val().trim(),
+        bairro: $('#editFornBairro').val().trim(),
+        cidade: $('#editFornCidade').val().trim(),
+        estado: $('#editFornEstado').val().trim().toUpperCase()
+    };
+
+    try {
+        await api_put('/fornecedor/', codigo, JSON.stringify(body));
+
+        // Define a seleção no formulário de novo lançamento
+        $('#novoPessoaId').val(codigo);
+        $('#novoPessoaNome').val(`${codigo} - ${razao}`);
+
+        fecharModalAuxiliarEReabrirVinc('#modal-edit_fornecedor');
+        Swal.fire({
+            icon: 'success',
+            title: 'Fornecedor Atualizado',
+            text: `Fornecedor #${codigo} atualizado e selecionado com sucesso!`,
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } catch (err) {
+        console.error('Erro ao salvar fornecedor:', err);
+        Swal.fire('Erro', err.message || 'Erro ao salvar alterações do fornecedor.', 'error');
+    }
+}
+
+/**
+ * Busca de clientes (Padrão work_order / receipts)
+ * Colunas: Cód, Nome/Razão, Apelido, CPF/CNPJ, Cidade/UF, Status, Ações (com edição)
+ */
+async function carregarBuscaCliente(termo = '') {
+    const tbody = $('#corpoBuscaCliente');
+    tbody.html('<tr><td colspan="7" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando clientes...</td></tr>');
+
+    try {
+        const resp = await api_get('/cliente/', {
+            texto: termo,
+            limit: 100,
+            ativo: 'S'
+        });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheClientes = lista;
+        renderizarTabelaClientes(lista);
+    } catch (e) {
+        console.error('Erro ao buscar clientes:', e);
+        tbody.html('<tr><td colspan="7" class="text-center text-danger py-3">Erro ao buscar clientes.</td></tr>');
+    }
+}
+
+function renderizarTabelaClientes(lista) {
+    const tbody = $('#corpoBuscaCliente');
+    tbody.empty();
+
+    if (!lista || lista.length === 0) {
+        tbody.html('<tr><td colspan="7" class="text-center text-muted py-3">Nenhum cliente localizado com o filtro informado.</td></tr>');
+        return;
+    }
+
+    lista.forEach(c => {
+        const cod = c.codigo;
+        const nome = c.nome || c.razao_social || '-';
+        const apelido = c.apelido || c.nome_fantasia || '-';
+        const doc = c.doc || c.cpf || c.cnpj || '-';
+        const cidadeUf = (c.cidade && c.estado) ? `${c.cidade}/${c.estado}` : (c.cidade || c.estado || '-');
+        const ativo = (c.ativo === 'S') ? 'Ativo' : 'Inativo';
+
+        const tr = `
+            <tr class="cliente-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${nome}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${nome}</strong></td>
+                <td class="text-muted small">${apelido}</td>
+                <td class="font-mono">${doc}</td>
+                <td class="small text-muted">${cidadeUf}</td>
+                <td class="text-center"><span class="badge badge-${c.ativo === 'S' ? 'success' : 'secondary'}">${ativo}</span></td>
+                <td class="text-center" style="width: 70px;">
+                    <button type="button" class="btn btn-xs btn-warning btn-edit-cliente" data-id="${cod}" title="Alterar Cliente">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Carrega dados do cliente e abre o modal de edição direta (padrão work_order)
+ */
+async function abrirEdicaoCliente(clienteId) {
+    if (!clienteId) return;
+
+    $('#modal-busca-cliente-ofx').modal('hide');
+    setTimeout(async () => {
+        $('#modal-edit_cliente').modal('show');
+        try {
+            const resp = await api_get(`/cliente/${clienteId}`);
+            if (resp && (resp.codigo || resp.data)) {
+                const c = resp.data || resp;
+                $('#editClieCodigo').val(c.codigo);
+                const tipoFisJur = c.tipo || c.fis_jur || 'J';
+                $(`input[name="editClieTipo"][value="${tipoFisJur}"]`).prop('checked', true);
+                $(`input[name="editClieAtivo"][value="${c.ativo || 'S'}"]`).prop('checked', true);
+                $('#editClieDoc').val(c.doc || c.cpf || c.cnpj || '');
+                $('#editClieNome').val(c.nome || c.razao_social || '');
+                $('#editClieApelido').val(c.apelido || c.nome_fantasia || '');
+                $('#editClieTelefone').val(c.telefone || '');
+                $('#editClieEmail').val(c.email || '');
+                $('#editClieCep').val(c.cep || '');
+                $('#editClieLogradouro').val(c.logradouro || c.endereco || '');
+                $('#editClieNumero').val(c.numero || '');
+                $('#editClieBairro').val(c.bairro || '');
+                $('#editClieCidade').val(c.cidade || '');
+                $('#editClieEstado').val(c.estado || '');
+            } else {
+                Swal.fire('Aviso', 'Erro ao carregar dados do cliente.', 'warning');
+            }
+        } catch (err) {
+            console.error('Erro ao buscar dados do cliente:', err);
+            Swal.fire('Erro', 'Não foi possível carregar dados do cliente.', 'error');
+        }
+    }, 350);
+}
+
+/**
+ * Salva as alterações do cliente via PUT e atualiza a seleção no formulário
+ */
+async function salvarEdicaoCliente() {
+    const codigo = $('#editClieCodigo').val();
+    if (!codigo) {
+        Swal.fire('Atenção', 'Código do cliente não encontrado.', 'warning');
+        return;
+    }
+
+    const doc = $('#editClieDoc').val().trim();
+    const nome = $('#editClieNome').val().trim();
+
+    if (!doc || !nome) {
+        Swal.fire('Atenção', 'Preencha o documento e o nome do cliente.', 'warning');
+        return;
+    }
+
+    const body = {
+        codigo: codigo,
+        tipo: $('input[name="editClieTipo"]:checked').val() || 'J',
+        ativo: $('input[name="editClieAtivo"]:checked').val() || 'S',
+        doc: doc,
+        nome: nome,
+        apelido: $('#editClieApelido').val().trim() || nome,
+        telefone: $('#editClieTelefone').val().trim(),
+        email: $('#editClieEmail').val().trim(),
+        cep: $('#editClieCep').val().trim(),
+        endereco: $('#editClieLogradouro').val().trim(),
+        numero: $('#editClieNumero').val().trim(),
+        bairro: $('#editClieBairro').val().trim(),
+        cidade: $('#editClieCidade').val().trim(),
+        estado: $('#editClieEstado').val().trim().toUpperCase()
+    };
+
+    try {
+        await api_put('/cliente/', codigo, JSON.stringify(body));
+
+        // Define a seleção no formulário de novo lançamento
+        $('#novoPessoaId').val(codigo);
+        $('#novoPessoaNome').val(`${codigo} - ${nome}`);
+
+        fecharModalAuxiliarEReabrirVinc('#modal-edit_cliente');
+        Swal.fire({
+            icon: 'success',
+            title: 'Cliente Atualizado',
+            text: `Cliente #${codigo} atualizado e selecionado com sucesso!`,
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } catch (err) {
+        console.error('Erro ao salvar cliente:', err);
+        Swal.fire('Erro', err.message || 'Erro ao salvar alterações do cliente.', 'error');
+    }
+}
+
+/**
+ * Salva novo fornecedor diretamente pelo modal rápido
+ */
+async function salvarNovoFornecedorRapido() {
+    const razao = $('#fornRazao').val().trim();
+    const doc = $('#fornDoc').val().trim();
+
+    if (!razao) {
+        Swal.fire('Atenção', 'Informe a Razão Social ou Nome do fornecedor.', 'warning');
+        return;
+    }
+    if (!doc) {
+        Swal.fire('Atenção', 'Informe o CNPJ ou CPF do fornecedor.', 'warning');
+        return;
+    }
+
+    const payload = {
+        fis_jur: $('input[name="fornTipo"]:checked').val() || 'J',
+        cnpj: doc,
+        razao_social: razao,
+        nome_fantasia: $('#fornFantasia').val().trim() || razao,
+        telefone: $('#fornTelefone').val().trim(),
+        email: $('#fornEmail').val().trim(),
+        chave_pix: $('#fornPix').val().trim(),
+        cep: $('#fornCep').val().trim(),
+        endereco: $('#fornLogradouro').val().trim(),
+        numero: $('#fornNumero').val().trim(),
+        bairro: $('#fornBairro').val().trim(),
+        cidade: $('#fornCidade').val().trim(),
+        estado: $('#fornEstado').val().trim().toUpperCase(),
+        ativo: 'S'
+    };
+
+    try {
+        const resp = await api_post('/fornecedor/', payload);
+        const novoId = resp.codigo || (resp.data && resp.data.codigo) || resp.id;
+        const novoNome = resp.razao_social || resp.nome_fantasia || razao;
+
+        $('#novoPessoaId').val(novoId);
+        $('#novoPessoaNome').val(`${novoId} - ${novoNome}`);
+
+        fecharModalAuxiliarEReabrirVinc('#modal-novo_fornecedor');
+        Swal.fire('Fornecedor Cadastrado', `Fornecedor ${novoNome} cadastrado e selecionado com sucesso!`, 'success');
+    } catch (e) {
+        Swal.fire('Erro ao Cadastrar', e.message || 'Não foi possível cadastrar o fornecedor.', 'error');
+    }
+}
+
+/**
+ * Salva novo cliente diretamente pelo modal rápido
+ */
+async function salvarNovoClienteRapido() {
+    const nome = $('#clieNome').val().trim();
+    const doc = $('#clieDoc').val().trim();
+
+    if (!nome) {
+        Swal.fire('Atenção', 'Informe o Nome ou Razão Social do cliente.', 'warning');
+        return;
+    }
+    if (!doc) {
+        Swal.fire('Atenção', 'Informe o CPF ou CNPJ do cliente.', 'warning');
+        return;
+    }
+
+    const payload = {
+        tipo: $('input[name="clieTipo"]:checked').val() || 'J',
+        doc: doc,
+        nome: nome,
+        apelido: $('#clieApelido').val().trim() || nome,
+        telefone: $('#clieTelefone').val().trim(),
+        email: $('#clieEmail').val().trim(),
+        cep: $('#clieCep').val().trim(),
+        endereco: $('#clieLogradouro').val().trim(),
+        numero: $('#clieNumero').val().trim(),
+        bairro: $('#clieBairro').val().trim(),
+        cidade: $('#clieCidade').val().trim(),
+        estado: $('#clieEstado').val().trim().toUpperCase(),
+        ativo: 'S'
+    };
+
+    try {
+        const resp = await api_post('/cliente/', payload);
+        const novoId = resp.codigo || (resp.data && resp.data.codigo) || resp.id;
+        const novoNome = resp.nome || resp.apelido || nome;
+
+        $('#novoPessoaId').val(novoId);
+        $('#novoPessoaNome').val(`${novoId} - ${novoNome}`);
+
+        fecharModalAuxiliarEReabrirVinc('#modal-novo_cliente');
+        Swal.fire('Cliente Cadastrado', `Cliente ${novoNome} cadastrado e selecionado com sucesso!`, 'success');
+    } catch (e) {
+        Swal.fire('Erro ao Cadastrar', e.message || 'Não foi possível cadastrar o cliente.', 'error');
+    }
+}
+
+/**
+ * Modal Vendedor / Comprador (Padrão payments/form)
+ */
+async function carregarBuscaVendedor(termo = '') {
+    const tbody = $('#corpoBuscaVendedor');
+    tbody.html('<tr><td colspan="6" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando colaboradores...</td></tr>');
+
+    try {
+        const resp = await api_get('/colaborador/', { ativo: 'S', limit: 100 });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheVendedores = lista;
+        renderizarTabelaVendedor(lista, termo);
+    } catch (e) {
+        console.error('Erro ao carregar colaboradores:', e);
+        tbody.html('<tr><td colspan="6" class="text-center text-danger py-3">Erro ao carregar colaboradores.</td></tr>');
+    }
+}
+
+function renderizarTabelaVendedor(lista, filtro = '') {
+    const tbody = $('#corpoBuscaVendedor');
+    tbody.empty();
+
+    const filtrados = lista.filter(v => {
+        if (!filtro) return true;
+        const t = filtro.toLowerCase();
+        const cod = (v.codigo || '').toString().toLowerCase();
+        const nome = (v.nome || '').toLowerCase();
+        const apelido = (v.apelido || '').toLowerCase();
+        const cidade = (v.cidade || '').toLowerCase();
+        const estado = (v.estado || '').toLowerCase();
+        return cod.includes(t) || nome.includes(t) || apelido.includes(t) || cidade.includes(t) || estado.includes(t);
+    });
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">Nenhum vendedor encontrado.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(v => {
+        const cod = v.codigo;
+        const nome = v.nome || '-';
+        const apelido = v.apelido || '-';
+        const cidade = v.cidade || '-';
+        const estado = v.estado || '-';
+
+        let tipo = '';
+        if (v.tipo === 'V') tipo = 'Vendedor';
+        else if (v.tipo === 'F') tipo = 'Funcionário';
+        else if (v.tipo === 'I') tipo = 'Indicação';
+        else if (v.tipo === 'P') tipo = 'Professor';
+        else if (v.tipo === 'T') tipo = 'Técnico';
+        else tipo = v.tipo_colaborador || v.tipo || 'Vendedor';
+
+        const tr = `
+            <tr class="vendedor-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${nome}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${nome}</strong></td>
+                <td class="text-muted">${apelido}</td>
+                <td>${cidade}</td>
+                <td class="text-center">${estado}</td>
+                <td><span class="badge badge-light border">${tipo}</span></td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Modal Centro de Custo (Padrão payments/form)
+ */
+async function carregarBuscaCentroCusto(termo = '') {
+    const tbody = $('#corpoBuscaCentroCusto');
+    tbody.html('<tr><td colspan="3" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando centros de custo...</td></tr>');
+
+    try {
+        const resp = await api_get('/centro_custo/', { ativo: 'S', limit: 100 });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheCentrosCusto = lista;
+        renderizarTabelaCentroCusto(lista, termo);
+    } catch (e) {
+        console.error('Erro ao carregar centros de custo:', e);
+        tbody.html('<tr><td colspan="3" class="text-center text-danger py-3">Erro ao carregar centros de custo.</td></tr>');
+    }
+}
+
+function renderizarTabelaCentroCusto(lista, filtro = '') {
+    const tbody = $('#corpoBuscaCentroCusto');
+    tbody.empty();
+
+    const filtrados = lista.filter(c => {
+        if (!filtro) return true;
+        const t = filtro.toLowerCase();
+        const cod = (c.codigo || c.id || '').toString().toLowerCase();
+        const desc = (c.descricao || c.nome || '').toLowerCase();
+        return cod.includes(t) || desc.includes(t);
+    });
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="3" class="text-center text-muted py-3">Nenhum centro de custo encontrado.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(c => {
+        const cod = c.codigo || c.id;
+        const desc = c.descricao || c.nome || '-';
+        const ativo = c.ativo === 'S' ? 'SIM' : 'NÃO';
+
+        const tr = `
+            <tr class="centro-custo-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${desc}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${desc}</strong></td>
+                <td class="text-center"><span class="badge badge-${c.ativo === 'S' ? 'success' : 'secondary'}">${ativo}</span></td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Modal Plano Financeiro (Padrão entry_note)
+ */
+async function carregarBuscaPlanoFin(termo = '') {
+    const tbody = $('#corpoBuscaPlanoFin');
+    tbody.html('<tr><td colspan="6" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando plano financeiro...</td></tr>');
+
+    try {
+        const resp = await api_get('/plano_financeiro/', { ativo: 'S', limit: 100 });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cachePlanosFin = lista;
+        renderizarTabelaPlanoFin(lista, termo);
+    } catch (e) {
+        console.error('Erro ao carregar plano financeiro:', e);
+        tbody.html('<tr><td colspan="6" class="text-center text-danger py-3">Erro ao carregar plano financeiro.</td></tr>');
+    }
+}
+
+function renderizarTabelaPlanoFin(lista, filtro = '') {
+    const tbody = $('#corpoBuscaPlanoFin');
+    tbody.empty();
+
+    const filtrados = lista.filter(p => {
+        if (!filtro) return true;
+        const t = filtro.toLowerCase();
+        const cod = (p.codigo || p.id || '').toString().toLowerCase();
+        const codContabil = (p.cod_contabil || '').toString().toLowerCase();
+        const desc = (p.nome || p.descricao || '').toLowerCase();
+        return cod.includes(t) || codContabil.includes(t) || desc.includes(t);
+    });
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">Nenhum plano financeiro encontrado.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(p => {
+        const cod = p.codigo || p.id;
+        const codContabil = p.cod_contabil || '-';
+        const desc = p.nome || p.descricao || '-';
+        const tipoConta = (p.tipo_conta === 'R' || p.tipo === 'R') ? 'Receita' : ((p.tipo_conta === 'D' || p.tipo === 'D') ? 'Despesa' : (p.tipo_conta || p.tipo || '-'));
+        const ativo = (p.ativo === 'S') ? 'Sim' : 'Não';
+        
+        let dataCad = '-';
+        if (p.data_cadastro) {
+            dataCad = formatarData(p.data_cadastro);
+        }
+
+        const tr = `
+            <tr class="plano-fin-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${desc}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td class="font-mono text-muted">${codContabil}</td>
+                <td><strong>${desc}</strong></td>
+                <td><span class="badge badge-light border">${tipoConta}</span></td>
+                <td class="text-center"><span class="badge badge-${p.ativo === 'S' ? 'success' : 'secondary'}">${ativo}</span></td>
+                <td class="text-center text-muted small">${dataCad}</td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Modal Projetos (Padrão payments/form)
+ */
+async function carregarBuscaProjeto(termo = '') {
+    const tbody = $('#corpoBuscaProjeto');
+    tbody.html('<tr><td colspan="3" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando projetos...</td></tr>');
+
+    try {
+        const resp = await api_get('/projeto/', { ativo: 'S', limit: 100 });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheProjetos = lista;
+        renderizarTabelaProjeto(lista, termo);
+    } catch (e) {
+        console.error('Erro ao carregar projetos:', e);
+        tbody.html('<tr><td colspan="3" class="text-center text-danger py-3">Erro ao carregar projetos.</td></tr>');
+    }
+}
+
+function renderizarTabelaProjeto(lista, filtro = '') {
+    const tbody = $('#corpoBuscaProjeto');
+    tbody.empty();
+
+    const filtrados = lista.filter(p => {
+        if (!filtro) return true;
+        const t = filtro.toLowerCase();
+        const cod = (p.id_projeto || p.codigo || p.id || '').toString().toLowerCase();
+        const desc = (p.descricao || p.nome || '').toLowerCase();
+        return cod.includes(t) || desc.includes(t);
+    });
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="3" class="text-center text-muted py-3">Nenhum projeto encontrado.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(p => {
+        const cod = p.id_projeto || p.codigo || p.id;
+        const desc = p.descricao || p.nome || '-';
+        const ativo = p.ativo === 'S' ? 'SIM' : 'NÃO';
+
+        const tr = `
+            <tr class="projeto-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${desc}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${desc}</strong></td>
+                <td class="text-center"><span class="badge badge-${p.ativo === 'S' ? 'success' : 'secondary'}">${ativo}</span></td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Modal Atividades do Projeto (Padrão payments/form)
+ */
+async function carregarBuscaAtividade(projetoId, termo = '') {
+    const tbody = $('#corpoBuscaAtividade');
+    tbody.html('<tr><td colspan="3" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando atividades...</td></tr>');
+
+    try {
+        const resp = await api_get('/projeto_atividade/', {
+            ativo: 'S',
+            lig_id_projeto: projetoId,
+            projeto: projetoId,
+            limit: 100
+        });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheAtividades = lista;
+        renderizarTabelaAtividade(lista, termo);
+    } catch (e) {
+        console.error('Erro ao carregar atividades do projeto:', e);
+        tbody.html('<tr><td colspan="3" class="text-center text-danger py-3">Erro ao carregar atividades.</td></tr>');
+    }
+}
+
+function renderizarTabelaAtividade(lista, filtro = '') {
+    const tbody = $('#corpoBuscaAtividade');
+    tbody.empty();
+
+    const filtrados = lista.filter(a => {
+        if (!filtro) return true;
+        const t = filtro.toLowerCase();
+        const cod = (a.id_atividade || a.codigo || a.id || '').toString().toLowerCase();
+        const desc = (a.descricao || a.nome || '').toLowerCase();
+        return cod.includes(t) || desc.includes(t);
+    });
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="3" class="text-center text-muted py-3">Nenhuma atividade vinculada a este projeto.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(a => {
+        const cod = a.id_atividade || a.codigo || a.id;
+        const desc = a.descricao || a.nome || '-';
+        const ativo = a.ativo === 'S' ? 'SIM' : 'NÃO';
+
+        const tr = `
+            <tr class="atividade-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${desc}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${desc}</strong></td>
+                <td class="text-center"><span class="badge badge-${a.ativo === 'S' ? 'success' : 'secondary'}">${ativo}</span></td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+}
+
+/**
+ * Modal Tipo de Recebimento / Pagamento (Padrão entry_notes / receipts)
+ */
+async function carregarBuscaTipoPagto(termo = '') {
+    const tbody = $('#corpoBuscaTipoPagto');
+    tbody.html('<tr><td colspan="5" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando tipos...</td></tr>');
+
+    try {
+        const resp = await api_get('/tipo_recebimento/', { ativo: 'S', limit: 100 });
+        const lista = resp.data || (Array.isArray(resp) ? resp : []);
+        cacheTiposPagto = lista;
+        renderizarTabelaTipoPagto(lista, termo);
+    } catch (e) {
+        console.error('Erro ao carregar tipos de recebimento/pagamento:', e);
+        tbody.html('<tr><td colspan="5" class="text-center text-danger py-3">Erro ao carregar tipos.</td></tr>');
+    }
+}
+
+function renderizarTabelaTipoPagto(lista, filtro = '') {
+    const tbody = $('#corpoBuscaTipoPagto');
+    tbody.empty();
+
+    const filtrados = lista.filter(item => {
+        if (!filtro) return true;
+        const t = filtro.toLowerCase();
+        const cod = (item.codigo || item.id || '').toString().toLowerCase();
+        const desc = (item.nome || item.descricao || '').toLowerCase();
+        return cod.includes(t) || desc.includes(t);
+    });
+
+    if (filtrados.length === 0) {
+        tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">Nenhum tipo encontrado.</td></tr>');
+        return;
+    }
+
+    filtrados.forEach(item => {
+        const cod = item.codigo || item.id;
+        const desc = item.nome || item.descricao || '-';
+        const tipoJuros = item.tipo_juros === 'C' ? 'Composto' : (item.tipo_juros === 'S' ? 'Simples' : (item.tipo_juros || '-'));
+        const cobranca = (item.cobranca === 'S') ? 'Sim' : 'Não';
+        const ativo = (item.ativo === 'S') ? 'Sim' : 'Não';
+
+        const tr = `
+            <tr class="tipo-pagto-item-row" style="cursor: pointer;" data-id="${cod}" data-nome="${desc}">
+                <td class="font-weight-bold text-primary">${cod}</td>
+                <td><strong>${desc}</strong></td>
+                <td><span class="badge badge-light border">${tipoJuros}</span></td>
+                <td class="text-center">${cobranca}</td>
+                <td class="text-center"><span class="badge badge-${ativo === 'Sim' ? 'success' : 'secondary'}">${ativo}</span></td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
 }
 
 async function buscarTitulosVinc() {
@@ -791,10 +1949,10 @@ function renderVincPage() {
                     <input type="radio" name="vincTitleRadio" value="${t.CODIGO}" class="vinc-radio" ${isSelected ? 'checked' : ''}>
                 </td>
                 <td class="text-nowrap" style="width: 95px;">${t.VENCIMENTO_FMT || formatarData(t.VENCIMENTO)}</td>
-                <td class="font-weight-500">${t.HISTORICO || t.DOCUMENTO || `Título #${t.CODIGO}`}</td>
-                <td class="text-truncate" style="max-width: 180px;" title="${t.PESSOA || '-'}">${t.PESSOA || '-'}</td>
-                <td style="width: 110px;">${t.DOCUMENTO || '-'}</td>
+                <td class="font-mono font-weight-bold" style="width: 110px;">${t.DOCUMENTO || '-'}</td>
+                <td class="text-truncate" style="max-width: 200px;" title="${t.PESSOA || '-'}">${t.PESSOA || '-'}</td>
                 <td class="text-right font-mono font-weight-bold text-nowrap" style="width: 100px;">${formatarMoeda(t.VALOR)}</td>
+                <td class="font-weight-500">${t.HISTORICO || t.DOCUMENTO || `Título #${t.CODIGO}`}</td>
             </tr>
         `;
         tbody.append(tr);
@@ -817,11 +1975,12 @@ function selecionarTituloVinc(tituloId) {
     const bankAmount = Math.abs(parseFloat(currentVincItem.rawAmount || currentVincItem.amount || 0));
     const titleAmount = parseFloat(titulo.VALOR);
     const diff = Math.abs(bankAmount - titleAmount);
+    const diffCentavos = Math.abs(Math.round(bankAmount * 100) - Math.round(titleAmount * 100));
 
     const previewBox = $('#vincPreviewBox');
     previewBox.show();
 
-    if (diff < 0.01) {
+    if (diffCentavos === 0) {
         previewBox.removeClass('alert-warning alert-danger').addClass('alert-success');
         $('#vincPreviewMsg').html('<i class="fas fa-check-circle mr-1"></i> Correspondência Exata de Valor!');
         $('#vincPreviewSub').text(`${titulo.HISTORICO || titulo.DOCUMENTO} (${formatarMoeda(titleAmount)}) coincide perfeitamente.`);
@@ -836,18 +1995,12 @@ function selecionarTituloVinc(tituloId) {
     renderVincPage();
 }
 
-function confirmarVinculo() {
+async function confirmarVinculo() {
     if (!currentVincItem || !viewState.data) return;
 
     const activeTab = $('#vincTabs .nav-link.active').attr('id');
     const isCredito = currentVincItem.type === 'C' || currentVincItem.amount >= 0;
     const bankAmount = Math.abs(parseFloat(currentVincItem.rawAmount || currentVincItem.amount || 0));
-
-    // Remove do unmatched
-    const idxUnmatched = (viewState.data.unmatched || []).findIndex(m => m.bankId.toString() === currentVincItem.bankId.toString());
-    if (idxUnmatched !== -1) {
-        viewState.data.unmatched.splice(idxUnmatched, 1);
-    }
 
     if (activeTab === 'tab-vinc-existente') {
         if (!currentVincSelectedTitle) {
@@ -855,9 +2008,27 @@ function confirmarVinculo() {
             return;
         }
 
+        // Validação estrita: recebimento só vincula a receber, pagamento só a pagar
+        const tipoTituloSel = (currentVincSelectedTitle.TIPO_TITULO || (currentVincSelectedTitle.FORNECEDOR !== undefined ? 'pagar' : 'receber')).toLowerCase();
+        if (isCredito && tipoTituloSel !== 'receber') {
+            Swal.fire('Incompatibilidade de Tipo', 'Lançamento bancário do tipo Recebimento (Crédito) só pode ser vinculado a títulos de Contas a Receber.', 'error');
+            return;
+        }
+        if (!isCredito && tipoTituloSel !== 'pagar') {
+            Swal.fire('Incompatibilidade de Tipo', 'Lançamento bancário do tipo Pagamento (Débito) só pode ser vinculado a títulos de Contas a Pagar.', 'error');
+            return;
+        }
+
+        // Remove do unmatched
+        const idxUnmatched = (viewState.data.unmatched || []).findIndex(m => m.bankId.toString() === currentVincItem.bankId.toString());
+        if (idxUnmatched !== -1) {
+            viewState.data.unmatched.splice(idxUnmatched, 1);
+        }
+
         const titleAmount = parseFloat(currentVincSelectedTitle.VALOR);
         const diff = isCredito ? (bankAmount - titleAmount) : (titleAmount - bankAmount);
-        const diffAbs = Math.abs(diff);
+        const diffCentavos = Math.abs(Math.round(bankAmount * 100) - Math.round(titleAmount * 100));
+        const isExato = diffCentavos === 0;
 
         const novoVinculo = {
             bankId: currentVincItem.bankId,
@@ -878,10 +2049,10 @@ function confirmarVinculo() {
                 type: currentVincSelectedTitle.TIPO_TITULO
             },
             diff: diff,
-            status: diffAbs < 0.01 ? 'matched' : 'partial'
+            status: isExato ? 'matched' : 'partial'
         };
 
-        if (diffAbs < 0.01) {
+        if (isExato) {
             viewState.data.matched = viewState.data.matched || [];
             viewState.data.matched.push(novoVinculo);
             Swal.fire('Sucesso', 'Lançamento vinculado e localizado com sucesso!', 'success');
@@ -891,13 +2062,154 @@ function confirmarVinculo() {
             Swal.fire('Atenção aos Valores', 'Lançamento vinculado com divergência. Utilize o botão "Ajustar" para aplicar desconto, juros ou multa.', 'info');
         }
     } else {
-        // Criar Novo Título Rápido
-        const pessoa = $('#novoPessoa').val().trim() || 'Avulso';
-        const historico = $('#novoHistorico').val().trim() || currentVincItem.desc;
-        const vencimento = $('#novoVencimento').val() || currentVincItem.date;
-        const valor = parseFloat($('#novoValor').val()) || bankAmount;
-        const documento = $('#novoDocumento').val().trim() || `OFX-${currentVincItem.bankId}`;
-        const tipoTitulo = $('#novoTipo').val();
+        // Aba "Criar Novo Título Rápido" - tipo estritamente definido pelo extrato OFX
+        const tipoTitulo = isCredito ? 'receber' : 'pagar';
+        const filial = $('#novoFilial').val();
+        const pessoaId = $('#novoPessoaId').val();
+        const planoContaId = $('#novoPlanoContaId').val();
+        const centroCustoId = $('#novoCentroCustoId').val();
+        const tipoPagtoId = $('#novoTipoPagtoId').val();
+        const vencimento = $('#novoVencimento').val();
+        const valor = parseFloat($('#novoValor').val());
+        const historico = $('#novoHistorico').val().trim();
+        const docDigitado = $('#novoDocumento').val().trim();
+        const docSugerido = currentVincItem.checknum || currentVincItem.refnum || (currentVincItem.idRegistro ? `OFX-${currentVincItem.idRegistro}` : `OFX-${currentVincItem.bankId}`);
+        const documento = docDigitado || docSugerido;
+        const dataLancamento = $('#novoDataLancamento').val() || new Date().toISOString().substring(0, 10);
+        const competencia = $('#novoCompetencia').val().trim() || `${String(new Date().getMonth() + 1).padStart(2, '0')}/${new Date().getFullYear()}`;
+        const vendedorId = $('#novoVendedorId').val() || null;
+        const projetoId = $('#novoProjetoId').val() || null;
+        const atividadeId = $('#novoAtividadeId').val() || null;
+
+        // Validações dos campos obrigatórios
+        if (!filial) {
+            Swal.fire('Atenção', 'Por favor, selecione a Filial / Empresa.', 'warning');
+            return;
+        }
+        if (!pessoaId) {
+            const rotuloPessoa = tipoTitulo === 'pagar' ? 'o Fornecedor' : 'o Cliente';
+            Swal.fire('Atenção', `Por favor, selecione ou cadastre ${rotuloPessoa}.`, 'warning');
+            return;
+        }
+        if (!planoContaId) {
+            Swal.fire('Atenção', 'Por favor, selecione o Plano Financeiro.', 'warning');
+            return;
+        }
+        if (!centroCustoId) {
+            Swal.fire('Atenção', 'Por favor, selecione o Centro de Custo.', 'warning');
+            return;
+        }
+        if (!tipoPagtoId) {
+            const rotuloTipo = tipoTitulo === 'pagar' ? 'o Tipo de Pagamento' : 'o Tipo de Recebimento';
+            Swal.fire('Atenção', `Por favor, selecione ${rotuloTipo}.`, 'warning');
+            return;
+        }
+        if (!vencimento) {
+            Swal.fire('Atenção', 'Por favor, informe a Data de Vencimento.', 'warning');
+            return;
+        }
+        if (isNaN(valor) || valor <= 0) {
+            Swal.fire('Atenção', 'Por favor, informe um Valor válido maior que zero.', 'warning');
+            return;
+        }
+        if (!historico) {
+            Swal.fire('Atenção', 'Por favor, informe o Histórico do lançamento.', 'warning');
+            return;
+        }
+
+        const btnConfirmar = $('#btnConfirmarVinculo');
+        const txtOriginal = btnConfirmar.html();
+        btnConfirmar.html('<i class="fas fa-spinner fa-spin mr-1"></i> Criando título e vinculando...').prop('disabled', true);
+
+        let tituloCriadoId = null;
+        let pessoaNome = $('#novoPessoaNome').val().trim();
+
+        // Envia requisição para a API criar o título diretamente em ct_pagar ou ct_receb
+        try {
+            if (tipoTitulo === 'pagar') {
+                const payloadPagar = {
+                    filial: parseInt(filial) || 0,
+                    documento: documento,
+                    fornecedor: parseInt(pessoaId) || 0,
+                    centro_custo: parseInt(planoContaId) || 0, // No ct_pagar, CENTRO_CUSTO é o plano financeiro
+                    depart: parseInt(centroCustoId) || 0,      // e DEPART é o centro de custo
+                    comprador: vendedorId ? parseInt(vendedorId) : 0,
+                    tipo_pagamento: parseInt(tipoPagtoId) || 0,
+                    id_projeto: projetoId ? parseInt(projetoId) : null,
+                    id_atividade: atividadeId ? parseInt(atividadeId) : null,
+                    vencimento: vencimento,
+                    data_lancamento: dataLancamento,
+                    competencia: competencia,
+                    valor: valor,
+                    historico: historico,
+                    chave_mvto: 0,
+                    serie: 0,
+                    parcela: 1,
+                    parcial: "N",
+                    valor_pago: 0,
+                    data_pagamento: null,
+                    desconto: 0,
+                    juros: 0,
+                    agrup_destino: 0
+                };
+                const res = await api_post('/contas_pagar', JSON.stringify(payloadPagar));
+                tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
+                if (!tituloCriadoId) {
+                    throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a pagar criado.');
+                }
+            } else {
+                const payloadReceber = {
+                    filial: parseInt(filial) || 0,
+                    documento: documento,
+                    cliente: parseInt(pessoaId) || 0,
+                    plano_financeiro: parseInt(planoContaId) || 0, // No ct_receb, CENTRO_CUSTO é o plano financeiro
+                    centro_custo: parseInt(centroCustoId) || 0,    // e DEPART é o centro de custo
+                    vendedor: vendedorId ? parseInt(vendedorId) : 0,
+                    tipo_recebimento: parseInt(tipoPagtoId) || 0,
+                    id_projeto: projetoId ? parseInt(projetoId) : null,
+                    id_atividade: atividadeId ? parseInt(atividadeId) : null,
+                    vencimento: vencimento,
+                    data_lancamento: dataLancamento,
+                    competencia: competencia,
+                    valor: valor,
+                    historico: historico,
+                    serie: 0,
+                    parcela: 1,
+                    parcial: "N",
+                    valor_pago: 0,
+                    data_pagamento: null,
+                    desconto: 0,
+                    juros: 0,
+                    multa: 0,
+                    agrup_destino: 0,
+                    impres_duplic: "N",
+                    impresso: "N",
+                    em_remessa: "N"
+                };
+                const res = await api_post('/contas_receber', JSON.stringify(payloadReceber));
+                tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
+                if (!tituloCriadoId) {
+                    throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a receber criado.');
+                }
+            }
+        } catch (e) {
+            console.error('Erro ao gravar título na API:', e);
+            btnConfirmar.html(txtOriginal).prop('disabled', false);
+            Swal.fire('Erro ao Gravar Título', e.message || 'Ocorreu um erro ao cadastrar o título financeiro no sistema.', 'error');
+            return;
+        } finally {
+            btnConfirmar.html(txtOriginal).prop('disabled', false);
+        }
+
+        // Remove do unmatched
+        const idxUnmatched = (viewState.data.unmatched || []).findIndex(m => m.bankId.toString() === currentVincItem.bankId.toString());
+        if (idxUnmatched !== -1) {
+            viewState.data.unmatched.splice(idxUnmatched, 1);
+        }
+
+        const diff = Math.abs(bankAmount - valor);
+        const diffCentavos = Math.abs(Math.round(bankAmount * 100) - Math.round(valor * 100));
+        const isExato = diffCentavos === 0;
 
         const novoVinculo = {
             bankId: currentVincItem.bankId,
@@ -908,21 +2220,28 @@ function confirmarVinculo() {
             rawAmount: currentVincItem.rawAmount,
             type: currentVincItem.type,
             title: {
-                id: `NEW_${Date.now()}`,
+                id: tituloCriadoId,
                 desc: historico,
-                person: pessoa,
+                person: pessoaNome,
                 doc: documento,
                 amount: isCredito ? valor : -valor,
                 rawAmount: valor,
                 dueDate: vencimento,
                 type: tipoTitulo
             },
-            status: 'matched'
+            diff: diff,
+            status: isExato ? 'matched' : 'partial'
         };
 
-        viewState.data.matched = viewState.data.matched || [];
-        viewState.data.matched.push(novoVinculo);
-        Swal.fire('Sucesso', 'Novo título cadastrado e vinculado com sucesso!', 'success');
+        if (isExato) {
+            viewState.data.matched = viewState.data.matched || [];
+            viewState.data.matched.push(novoVinculo);
+            Swal.fire('Título Criado com Sucesso', `Título #${tituloCriadoId} (Doc: ${documento}) gravado no ${tipoTitulo === 'pagar' ? 'ct_pagar' : 'ct_receb'} e vinculado!`, 'success');
+        } else {
+            viewState.data.partial = viewState.data.partial || [];
+            viewState.data.partial.push(novoVinculo);
+            Swal.fire('Título Criado com Divergência', `Título #${tituloCriadoId} (Doc: ${documento}) gravado no ${tipoTitulo === 'pagar' ? 'ct_pagar' : 'ct_receb'} com divergência de valor com o extrato.`, 'info');
+        }
     }
 
     $('#modalVincular').modal('hide');
@@ -943,7 +2262,11 @@ async function openMultiplo(bankId) {
     currentMultiItem = item;
     multiSelectedMap.clear();
 
+    const isCredito = item.type === 'C' || item.amount >= 0;
     const bankAmount = Math.abs(parseFloat(item.rawAmount || item.amount || 0));
+
+    // Rótulo dinâmico da coluna de pessoa no modal múltiplos (Cliente para receber, Fornecedor para pagar)
+    $('#thMultiPessoa').text(isCredito ? 'Cliente' : 'Fornecedor');
 
     $('#multiDescBanco').text(`${item.desc} (${formatarData(item.date)})`);
     $('#multiValorBanco').text(formatarMoeda(bankAmount));
@@ -1019,10 +2342,10 @@ function renderMultiPage() {
                     <input type="checkbox" class="multi-check" data-id="${t.CODIGO}" ${isChecked ? 'checked' : ''}>
                 </td>
                 <td class="text-nowrap" style="width: 95px;">${t.VENCIMENTO_FMT || formatarData(t.VENCIMENTO)}</td>
-                <td class="font-weight-500">${t.HISTORICO || t.DOCUMENTO || `Título #${t.CODIGO}`}</td>
-                <td class="text-truncate" style="max-width: 180px;" title="${t.PESSOA || '-'}">${t.PESSOA || '-'}</td>
-                <td style="width: 110px;">${t.DOCUMENTO || '-'}</td>
+                <td class="font-mono font-weight-bold" style="width: 110px;">${t.DOCUMENTO || '-'}</td>
+                <td class="text-truncate" style="max-width: 200px;" title="${t.PESSOA || '-'}">${t.PESSOA || '-'}</td>
                 <td class="text-right font-mono font-weight-bold text-nowrap" style="width: 100px;">${formatarMoeda(t.VALOR)}</td>
+                <td class="font-weight-500">${t.HISTORICO || t.DOCUMENTO || `Título #${t.CODIGO}`}</td>
             </tr>
         `;
         tbody.append(tr);
@@ -1041,11 +2364,13 @@ function updateMultiSummary() {
     const sumTitulos = Array.from(multiSelectedMap.values()).reduce((acc, t) => acc + parseFloat(t.VALOR || 0), 0);
     const diff = Math.abs(bankAmount - sumTitulos);
 
+    const diffCentavos = Math.abs(Math.round(bankAmount * 100) - Math.round(sumTitulos * 100));
+
     $('#multiSumTitulos').text(formatarMoeda(sumTitulos));
     $('#multiQtd').text(qtd);
 
     const diffBox = $('#multiDiffBox');
-    if (diff < 0.01 && qtd > 0) {
+    if (diffCentavos === 0 && qtd > 0) {
         diffBox.removeClass('alert-secondary alert-warning alert-danger').addClass('alert-success');
         $('#multiDiffMsg').html('<i class="fas fa-check-circle mr-1"></i> Soma Perfeita!');
         $('#multiDiff').text('R$ 0,00');
@@ -1066,6 +2391,17 @@ function confirmarMultiplo() {
 
     const selectedList = Array.from(multiSelectedMap.values());
     const isCredito = currentMultiItem.type === 'C' || currentMultiItem.amount >= 0;
+    const tipoEsperado = isCredito ? 'receber' : 'pagar';
+
+    // Validação estrita: todos os títulos precisam coincidir com o tipo do lançamento OFX
+    for (const t of selectedList) {
+        const tipoTituloSel = (t.TIPO_TITULO || (t.FORNECEDOR !== undefined ? 'pagar' : 'receber')).toLowerCase();
+        if (tipoTituloSel !== tipoEsperado) {
+            Swal.fire('Incompatibilidade de Tipo', `Lançamento bancário de ${isCredito ? 'Recebimento (Crédito)' : 'Pagamento (Débito)'} só pode ser associado a títulos de Contas a ${isCredito ? 'Receber' : 'Pagar'}.`, 'error');
+            return;
+        }
+    }
+
     const bankAmount = Math.abs(parseFloat(currentMultiItem.rawAmount || currentMultiItem.amount || 0));
     const sumTitulos = selectedList.reduce((acc, t) => acc + parseFloat(t.VALOR || 0), 0);
     const diff = Math.abs(bankAmount - sumTitulos);
@@ -1075,6 +2411,9 @@ function confirmarMultiplo() {
     if (idxUnmatched !== -1) {
         viewState.data.unmatched.splice(idxUnmatched, 1);
     }
+
+    const diffCentavos = Math.abs(Math.round(bankAmount * 100) - Math.round(sumTitulos * 100));
+    const isExato = diffCentavos === 0;
 
     const itemMultiplo = {
         bankId: currentMultiItem.bankId,
@@ -1102,10 +2441,10 @@ function confirmarMultiplo() {
             rawAmount: sumTitulos
         },
         diff: isCredito ? (bankAmount - sumTitulos) : (sumTitulos - bankAmount),
-        status: diff < 0.01 ? 'matched' : 'partial'
+        status: isExato ? 'matched' : 'partial'
     };
 
-    if (diff < 0.01) {
+    if (isExato) {
         viewState.data.matched = viewState.data.matched || [];
         viewState.data.matched.push(itemMultiplo);
         Swal.fire('Sucesso', `${selectedList.length} títulos associados com sucesso!`, 'success');
@@ -1194,78 +2533,407 @@ $(document).ready(async function () {
         renderizarTabelas();
     });
 
-    // 6. Checkbox handlers para ações em lote
-    $(document).on('change', '.ofx-item-checkbox', function () {
-        const id = $(this).data('id').toString();
-        if (this.checked) {
-            viewState.selectedIds.add(id);
-            $(this).closest('tr').addClass('table-primary');
-        } else {
-            viewState.selectedIds.delete(id);
-            $(this).closest('tr').removeClass('table-primary');
-        }
-        atualizarPainelSelecao();
-    });
-
-    $('#checkAllMatched').on('change', function () {
-        const checked = this.checked;
-        $('#ofxMatchedBody .ofx-item-checkbox').each(function () {
-            this.checked = checked;
-            const id = $(this).data('id').toString();
-            if (checked) viewState.selectedIds.add(id);
-            else viewState.selectedIds.delete(id);
-        });
-        renderizarTabelas();
-        atualizarPainelSelecao();
-    });
-
-    $('#checkAllPartial').on('change', function () {
-        const checked = this.checked;
-        $('#ofxPartialBody .ofx-item-checkbox').each(function () {
-            this.checked = checked;
-            const id = $(this).data('id').toString();
-            if (checked) viewState.selectedIds.add(id);
-            else viewState.selectedIds.delete(id);
-        });
-        renderizarTabelas();
-        atualizarPainelSelecao();
-    });
-
-    $('#checkAllUnmatched').on('change', function () {
-        const checked = this.checked;
-        $('#ofxUnmatchedBody .ofx-item-checkbox').each(function () {
-            this.checked = checked;
-            const id = $(this).data('id').toString();
-            if (checked) viewState.selectedIds.add(id);
-            else viewState.selectedIds.delete(id);
-        });
-        renderizarTabelas();
-        atualizarPainelSelecao();
-    });
-
-    // Painel de ações em lote
-    $('#btnConfirmSelected').on('click', function () {
-        const count = viewState.selectedIds.size;
-        Swal.fire('Sucesso', `${count} lançamentos confirmados e reconciliados com sucesso!`, 'success');
-        viewState.selectedIds.clear();
-        atualizarPainelSelecao();
-        renderizarTabelas();
-    });
-
-    $('#btnClearSelected').on('click', function () {
-        viewState.selectedIds.clear();
-        atualizarPainelSelecao();
-        renderizarTabelas();
-    });
-
-    // Botão Conciliar do bloco Localizados Automaticamente / Corrigidos (reserva de funcionalidade futura)
-    $('#btnConciliarBloco').on('click', function () {
-        const count = (viewState.data && viewState.data.matched) ? viewState.data.matched.length : 0;
-        if (count === 0) {
-            Swal.fire('Aviso', 'Não há lançamentos no bloco de Localizados / Corrigidos para conciliar.', 'warning');
+    // 5.1 Conciliar em lote lançamentos do bloco "Localizados" (bloqueia e protege documentos já conciliados)
+    $('#btnConciliarBloco').on('click', async function () {
+        if (!viewState.data || !Array.isArray(viewState.data.matched) || viewState.data.matched.length === 0) {
+            Swal.fire('Aviso', 'Não há lançamentos localizados na tabela para conciliar.', 'info');
             return;
         }
-        Swal.fire('Conciliação de Bloco', `Botão Conciliar acionado para ${count} lançamento(s) do bloco. A conciliação efetiva no banco de dados será implementada na próxima etapa.`, 'info');
+
+        const matched = viewState.data.matched;
+
+        // Identifica e filtra documentos que já estão previamente conciliados no sistema
+        const pendentes = matched.filter(item => {
+            const isConciliado = (item.statusDoc || '').toLowerCase() === 'conciliado' 
+                || Boolean(item.title && (item.title.isConciliado === true || (item.title.statusDoc || '').toLowerCase() === 'conciliado'));
+            return !isConciliado;
+        });
+
+        const jaConciliadosCount = matched.length - pendentes.length;
+
+        // Se todos já estiverem conciliados, bloqueia a operação imediatamente
+        if (pendentes.length === 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'Lançamentos Já Conciliados',
+                html: `
+                    <p class="mb-2">Todos os <b>${matched.length}</b> lançamentos deste bloco já estão com o status <b>Conciliado</b> no sistema.</p>
+                    <small class="text-muted"><i class="fas fa-info-circle mr-1 text-primary"></i> Documentos já conciliados não podem ser reprocessados.</small>
+                `,
+                confirmButtonText: 'Entendido'
+            });
+            return;
+        }
+
+        // Se houver lançamentos pendentes, solicita confirmação destacando que os já conciliados serão preservados
+        let confirmHtml = '';
+        if (jaConciliadosCount > 0) {
+            confirmHtml = `
+                <p class="mb-2">Deseja conciliar os <b>${pendentes.length}</b> lançamento(s) pendente(s)?</p>
+                <div class="alert alert-light border py-2 px-3 text-left small mb-0">
+                    <i class="fas fa-shield-alt text-success mr-1"></i>
+                    <b>${jaConciliadosCount}</b> documento(s) já conciliado(s) neste bloco serão <b>preservados intactos</b>.
+                </div>
+            `;
+        } else {
+            confirmHtml = `<p>Deseja conciliar todos os <b>${pendentes.length}</b> lançamento(s) localizado(s) deste bloco?</p>`;
+        }
+
+        const confirm = await Swal.fire({
+            title: 'Conciliar em Lote',
+            html: confirmHtml,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-check-double mr-1"></i> Sim, conciliar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#28a745'
+        });
+
+        if (!confirm.isConfirmed) return;
+
+        Swal.fire({
+            title: 'Conciliando...',
+            text: 'Processando lançamentos no sistema financeiro...',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        try {
+            const extratoId = viewState.data.extrato ? viewState.data.extrato.id : $('#extratoIdParam').val();
+            const itensPayload = pendentes.map(item => ({
+                bankId: item.bankId,
+                titleId: item.title ? item.title.id : null,
+                tipoTitulo: item.title ? item.title.type : null,
+                amount: item.amount,
+                multi: item.multi === true,
+                titleList: item.titleList || []
+            }));
+
+            const response = await api_post('/conciliacoes/ofx/conciliar_lote', JSON.stringify({
+                extrato_id: extratoId,
+                data_conciliacao: new Date().toISOString().substring(0, 10),
+                itens: itensPayload
+            }));
+
+            if (response && response.success) {
+                // Atualiza o estado em memória dos itens pendentes para conciliado
+                pendentes.forEach(item => {
+                    item.statusDoc = 'conciliado';
+                    item.statusDocLabel = 'Conciliado';
+                    if (item.title) {
+                        item.title.isConciliado = true;
+                        item.title.statusDoc = 'conciliado';
+                        item.title.statusDocLabel = 'Conciliado';
+                    }
+                });
+
+                // Re-renderiza a tabela para exibir os novos botões "Conciliado"
+                renderizarTabelas();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Conciliação Concluída!',
+                    html: `
+                        <p class="mb-1"><b>${response.conciliados || pendentes.length}</b> lançamento(s) conciliado(s) com sucesso!</p>
+                        ${jaConciliadosCount > 0 ? `<small class="text-muted">${jaConciliadosCount} documento(s) já estavam conciliados e foram preservados.</small>` : ''}
+                    `
+                });
+            } else {
+                Swal.fire('Erro na Conciliação', response.message || 'Erro ao processar conciliação.', 'error');
+            }
+        } catch (err) {
+            console.error('Erro ao conciliar bloco:', err);
+            Swal.fire('Erro', err.message || 'Erro ao processar conciliação em lote.', 'error');
+        }
+    });
+
+    // 6. Ouvintes dos campos da aba "Criar Novo Título Rápido"
+    $('#novoTipo').on('change', function () {
+        const tipo = $(this).val();
+        atualizarCamposPorTipoNovo(tipo);
+        $('#novoPessoaId').val('');
+        $('#novoPessoaNome').val('');
+        $('#novoVendedorId').val('');
+        $('#novoVendedorNome').val('');
+        $('#novoTipoPagtoId').val('');
+        $('#novoTipoPagtoNome').val('');
+    });
+
+    $('#novoCompetencia').on('input', function () {
+        let val = $(this).val().replace(/\D/g, '');
+        if (val.length > 2) {
+            val = val.substring(0, 2) + '/' + val.substring(2, 6);
+        }
+        $(this).val(val);
+    });
+
+    // Fechamento de qualquer modal auxiliar com reabertura automática do modal de vínculo
+    $(document).on('click', '.btn-fechar-reabrir-vinc', function () {
+        const modalPai = $(this).closest('.modal');
+        modalPai.modal('hide');
+        setTimeout(() => {
+            $('#modalVincular').modal('show');
+        }, 350);
+    });
+
+    // 6.1 Busca de Pessoa (Fornecedor ou Cliente)
+    $('#btnBuscarPessoaNovo, #novoPessoaNome').on('click', function () {
+        const tipo = $('#novoTipo').val();
+        if (tipo === 'pagar') {
+            $('#buscaFornecedorInput').val('');
+            abrirModalAuxiliar('#modal-busca-fornecedor-ofx', () => carregarBuscaFornecedor());
+        } else {
+            $('#buscaClienteInput').val('');
+            abrirModalAuxiliar('#modal-busca-cliente-ofx', () => carregarBuscaCliente());
+        }
+    });
+
+    $('#btnFiltrarFornecedor').on('click', function () {
+        carregarBuscaFornecedor($('#buscaFornecedorInput').val().trim());
+    });
+    $('#buscaFornecedorInput').on('input keyup', function (e) {
+        if (e.type === 'input') {
+            const termo = $(this).val().toLowerCase().trim();
+            const filtrados = cacheFornecedores.filter(f => {
+                const cod = (f.codigo || '').toString().toLowerCase();
+                const r = (f.razao_social || '').toLowerCase();
+                const fant = (f.nome_fantasia || '').toLowerCase();
+                const cnpj = (f.cnpj || f.cgc_cpf || '').toLowerCase();
+                return cod.includes(termo) || r.includes(termo) || fant.includes(termo) || cnpj.includes(termo);
+            });
+            renderizarTabelaFornecedores(filtrados);
+        }
+        if (e.key === 'Enter') carregarBuscaFornecedor($(this).val().trim());
+    });
+
+    $(document).on('click', '.fornecedor-item-row', function (e) {
+        if ($(e.target).closest('.btn-edit-fornecedor').length) return;
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoPessoaId').val(id);
+        $('#novoPessoaNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-busca-fornecedor-ofx');
+    });
+
+    $(document).on('click', '.btn-edit-fornecedor', function (e) {
+        e.stopPropagation();
+        const id = $(this).data('id');
+        abrirEdicaoFornecedor(id);
+    });
+
+    $('#btnSalvarEditFornecedor').on('click', function () {
+        salvarEdicaoFornecedor();
+    });
+
+    $('#btnAbrirNovoFornecedorModal').on('click', function () {
+        $('#modal-busca-fornecedor-ofx').modal('hide');
+        setTimeout(() => {
+            $('#fornDoc, #fornRazao, #fornFantasia, #fornTelefone, #fornEmail, #fornPix, #fornCep, #fornLogradouro, #fornNumero, #fornBairro, #fornCidade, #fornEstado').val('');
+            $('#modal-novo_fornecedor').modal('show');
+        }, 350);
+    });
+
+    $('#btnFiltrarCliente').on('click', function () {
+        carregarBuscaCliente($('#buscaClienteInput').val().trim());
+    });
+    $('#buscaClienteInput').on('input keyup', function (e) {
+        if (e.type === 'input') {
+            const termo = $(this).val().toLowerCase().trim();
+            const filtrados = cacheClientes.filter(c => {
+                const cod = (c.codigo || '').toString().toLowerCase();
+                const n = (c.nome || c.razao_social || '').toLowerCase();
+                const apel = (c.apelido || c.nome_fantasia || '').toLowerCase();
+                const doc = (c.doc || c.cpf || c.cnpj || '').toLowerCase();
+                return cod.includes(termo) || n.includes(termo) || apel.includes(termo) || doc.includes(termo);
+            });
+            renderizarTabelaClientes(filtrados);
+        }
+        if (e.key === 'Enter') carregarBuscaCliente($(this).val().trim());
+    });
+
+    $(document).on('click', '.cliente-item-row', function (e) {
+        if ($(e.target).closest('.btn-edit-cliente').length) return;
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoPessoaId').val(id);
+        $('#novoPessoaNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-busca-cliente-ofx');
+    });
+
+    $(document).on('click', '.btn-edit-cliente', function (e) {
+        e.stopPropagation();
+        const id = $(this).data('id');
+        abrirEdicaoCliente(id);
+    });
+
+    $('#btnSalvarEditCliente').on('click', function () {
+        salvarEdicaoCliente();
+    });
+
+    $('#btnAbrirNovoClienteModal').on('click', function () {
+        $('#modal-busca-cliente-ofx').modal('hide');
+        setTimeout(() => {
+            $('#clieDoc, #clieNome, #clieApelido, #clieTelefone, #clieEmail, #clieCep, #clieLogradouro, #clieNumero, #clieBairro, #clieCidade, #clieEstado').val('');
+            $('#modal-novo_cliente').modal('show');
+        }, 350);
+    });
+
+    // 6.2 Cadastrar Novo Fornecedor ou Cliente a partir do formulário de novo título
+    $('#btnNovoPessoaModal').on('click', function () {
+        const tipo = $('#novoTipo').val();
+        if (tipo === 'pagar') {
+            $('#fornDoc, #fornRazao, #fornFantasia, #fornTelefone, #fornEmail, #fornPix, #fornCep, #fornLogradouro, #fornNumero, #fornBairro, #fornCidade, #fornEstado').val('');
+            abrirModalAuxiliar('#modal-novo_fornecedor');
+        } else {
+            $('#clieDoc, #clieNome, #clieApelido, #clieTelefone, #clieEmail, #clieCep, #clieLogradouro, #clieNumero, #clieBairro, #clieCidade, #clieEstado').val('');
+            abrirModalAuxiliar('#modal-novo_cliente');
+        }
+    });
+
+    $('#btnSalvarNovoFornecedor').on('click', function () {
+        salvarNovoFornecedorRapido();
+    });
+
+    $('#btnSalvarNovoCliente').on('click', function () {
+        salvarNovoClienteRapido();
+    });
+
+    // 6.3 Vendedor / Comprador (#modal-vendedor)
+    $('#btnBuscarVendedorNovo, #novoVendedorNome').on('click', function () {
+        $('#buscaVendedorInput').val('');
+        abrirModalAuxiliar('#modal-vendedor', () => carregarBuscaVendedor());
+    });
+
+    $('#buscaVendedorInput').on('input', function () {
+        renderizarTabelaVendedor(cacheVendedores, $(this).val().trim());
+    });
+
+    $(document).on('click', '.vendedor-item-row', function () {
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoVendedorId').val(id);
+        $('#novoVendedorNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-vendedor');
+    });
+
+    $('#btnLimparVendedorNovo').on('click', function () {
+        $('#novoVendedorId').val('');
+        $('#novoVendedorNome').val('');
+    });
+
+    // 6.4 Plano de Contas / Plano Financeiro (#modal-plano_financeiro)
+    $('#btnBuscarPlanoContaNovo, #novoPlanoContaNome').on('click', function () {
+        $('#buscaPlanoFinInput').val('');
+        abrirModalAuxiliar('#modal-plano_financeiro', () => carregarBuscaPlanoFin());
+    });
+
+    $('#buscaPlanoFinInput').on('input', function () {
+        renderizarTabelaPlanoFin(cachePlanosFin, $(this).val().trim());
+    });
+
+    $(document).on('click', '.plano-fin-item-row', function () {
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoPlanoContaId').val(id);
+        $('#novoPlanoContaNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-plano_financeiro');
+    });
+
+    // 6.5 Centro de Custo (#modal-centro_custo)
+    $('#btnBuscarCentroCustoNovo, #novoCentroCustoNome').on('click', function () {
+        $('#buscaCentroCustoInput').val('');
+        abrirModalAuxiliar('#modal-centro_custo', () => carregarBuscaCentroCusto());
+    });
+
+    $('#buscaCentroCustoInput').on('input', function () {
+        renderizarTabelaCentroCusto(cacheCentrosCusto, $(this).val().trim());
+    });
+
+    $(document).on('click', '.centro-custo-item-row', function () {
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoCentroCustoId').val(id);
+        $('#novoCentroCustoNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-centro_custo');
+    });
+
+    // 6.6 Projeto (#modal-projetos)
+    $('#btnBuscarProjetoNovo, #novoProjetoNome').on('click', function () {
+        $('#buscaProjetoInput').val('');
+        abrirModalAuxiliar('#modal-projetos', () => carregarBuscaProjeto());
+    });
+
+    $('#buscaProjetoInput').on('input', function () {
+        renderizarTabelaProjeto(cacheProjetos, $(this).val().trim());
+    });
+
+    $(document).on('click', '.projeto-item-row', function () {
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoProjetoId').val(id);
+        $('#novoProjetoNome').val(`${id} - ${nome}`);
+        $('#novoAtividadeId').val('');
+        $('#novoAtividadeNome').val('');
+        $('#novoAtividadeAviso').hide();
+        fecharModalAuxiliarEReabrirVinc('#modal-projetos');
+    });
+
+    $('#btnLimparProjetoNovo').on('click', function () {
+        $('#novoProjetoId').val('');
+        $('#novoProjetoNome').val('');
+        $('#novoAtividadeId').val('');
+        $('#novoAtividadeNome').val('');
+        $('#novoAtividadeAviso').hide();
+    });
+
+    // 6.7 Atividades (#modal-atividades)
+    $('#btnBuscarAtividadeNovo, #novoAtividadeNome').on('click', function () {
+        const projId = $('#novoProjetoId').val();
+        if (!projId) {
+            $('#novoAtividadeAviso').show();
+            Swal.fire('Projeto Obrigatório', 'Por favor, selecione primeiro um Projeto para listar suas atividades.', 'warning');
+            return;
+        }
+        $('#novoAtividadeAviso').hide();
+        $('#buscaAtividadeInput').val('');
+        abrirModalAuxiliar('#modal-atividades', () => carregarBuscaAtividade(projId));
+    });
+
+    $('#buscaAtividadeInput').on('input', function () {
+        renderizarTabelaAtividade(cacheAtividades, $(this).val().trim());
+    });
+
+    $(document).on('click', '.atividade-item-row', function () {
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoAtividadeId').val(id);
+        $('#novoAtividadeNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-atividades');
+    });
+
+    $('#btnLimparAtividadeNovo').on('click', function () {
+        $('#novoAtividadeId').val('');
+        $('#novoAtividadeNome').val('');
+    });
+
+    // 6.8 Tipo de Recebimento / Pagamento (#modal-tipo_pagamento_ofx)
+    $('#btnBuscarTipoPagtoNovo, #novoTipoPagtoNome').on('click', function () {
+        $('#buscaTipoPagtoInput').val('');
+        abrirModalAuxiliar('#modal-tipo_pagamento_ofx', () => carregarBuscaTipoPagto());
+    });
+
+    $('#buscaTipoPagtoInput').on('input', function () {
+        renderizarTabelaTipoPagto(cacheTiposPagto, $(this).val().trim());
+    });
+
+    $(document).on('click', '.tipo-pagto-item-row', function () {
+        const id = $(this).data('id');
+        const nome = $(this).data('nome');
+        $('#novoTipoPagtoId').val(id);
+        $('#novoTipoPagtoNome').val(`${id} - ${nome}`);
+        fecharModalAuxiliarEReabrirVinc('#modal-tipo_pagamento_ofx');
     });
 
     // 7. Botão Sanfona para ver detalhes de múltiplos títulos
@@ -1284,6 +2952,12 @@ $(document).ready(async function () {
     $(document).on('click', '.btn-desvincular-ofx', function () {
         const id = $(this).data('id');
         desvincular(id);
+    });
+
+    // 8.1 Botão Ver Detalhes do Lançamento Localizado
+    $(document).on('click', '.btn-ver-detalhes-localizado', function () {
+        const id = $(this).data('id');
+        openDetalhesLocalizado(id);
     });
 
     // 9. Modal Ajuste
@@ -1352,6 +3026,15 @@ $(document).ready(async function () {
 
     $('#btnConfirmarVinculo').on('click', function () {
         confirmarVinculo();
+    });
+
+    // Alternância do texto do botão conforme a aba ativa no modal de vinculação
+    $('#tab-vinc-novo').on('shown.bs.tab click', function () {
+        $('#btnConfirmarVinculo').html('<i class="fas fa-plus-circle mr-1"></i> Criar título e vincular');
+    });
+
+    $('#tab-vinc-existente').on('shown.bs.tab click', function () {
+        $('#btnConfirmarVinculo').html('<i class="fas fa-link mr-1"></i> Confirmar Vinculação');
     });
 
     // 11. Modal Múltiplos
