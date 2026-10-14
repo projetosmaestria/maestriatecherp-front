@@ -347,24 +347,34 @@
 
         <!-- SEÇÃO 3: Não Identificados -->
         <div id="section-ofx-unmatched" class="mb-4">
-            <div class="section-ofx-title">
-                <span class="status-dot dot-red"></span>
-                <span>Não identificados</span>
-                <span class="badge badge-danger px-2 py-1 ml-2" id="ofxBadgeUnmatched">0</span>
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
+                <div class="section-ofx-title m-0">
+                    <span class="status-dot dot-red"></span>
+                    <span>Não identificados</span>
+                    <span class="badge badge-danger px-2 py-1 ml-2" id="ofxBadgeUnmatched">0</span>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm" id="btnVincularMultiplosNovo" style="display: none;" title="Vincular selecionados em novo título">
+                        <i class="fas fa-plus-circle mr-1"></i> Vincular a Novo Título (<span id="unmatchedSelectedCount">0</span>)
+                    </button>
+                </div>
             </div>
             <div class="table-responsive bg-white rounded border shadow-sm">
                 <table class="table table-hover table-striped mb-0 table-sm" id="ofxUnmatchedTable">
                     <thead class="thead-light">
                         <tr>
+                            <th style="width: 35px;" class="text-center align-middle">
+                                <input type="checkbox" id="checkAllUnmatched" title="Selecionar todos" style="cursor: pointer; width: 16px; height: 16px; vertical-align: middle;">
+                            </th>
                             <th style="width: 95px;">Data</th>
                             <th>Descrição Bancária</th>
                             <th class="text-right" style="width: 130px;">Valor Banco</th>
                             <th class="text-center" style="width: 120px;">Tipo</th>
-                            <th class="text-center" style="width: 140px;">Ações</th>
+                            <th class="text-center" style="width: 170px;">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="ofxUnmatchedBody">
-                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhum lançamento não identificado.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum lançamento não identificado.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -519,12 +529,12 @@
 
                 <!-- Abas: Buscar Existente / Criar Novo -->
                 <ul class="nav nav-tabs mb-3" id="vincTabs" role="tablist">
-                    <li class="nav-item">
+                    <li class="nav-item" id="nav-item-vinc-existente">
                         <a class="nav-link active font-weight-bold" id="tab-vinc-existente" data-toggle="tab" href="#panel-vinc-existente" role="tab">
                             <i class="fas fa-search mr-1"></i> Buscar Título no Sistema
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" id="nav-item-vinc-novo">
                         <a class="nav-link font-weight-bold" id="tab-vinc-novo" data-toggle="tab" href="#panel-vinc-novo" role="tab">
                             <i class="fas fa-plus-circle mr-1"></i> Criar Novo Título Rápido
                         </a>
@@ -585,6 +595,10 @@
 
                     <!-- ABA 2: Criar Novo Título Rápido -->
                     <div class="tab-pane fade" id="panel-vinc-novo" role="tabpanel">
+                        <div id="vincMultiAviso" class="alert alert-info py-2 px-3 mb-3 small" style="display: none;">
+                            <i class="fas fa-layer-group mr-1 text-primary"></i>
+                            <strong>Vinculação de Múltiplos Lançamentos:</strong> Agrupando <span id="vincMultiQtd" class="font-weight-bold">0</span> lançamentos bancários não identificados. Para vincular múltiplos itens do extrato bancário, é necessário criar um novo título financeiro com o valor total consolidado.
+                        </div>
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
@@ -732,9 +746,9 @@
                             </div>
                         </div>
 
-                        <!-- Tipo Pagamento / Vencimento / Valor -->
+                        <!-- Tipo de Pagamento -->
                         <div class="row">
-                            <div class="col-md-4">
+                            <div class="col-12">
                                 <div class="form-group mb-2">
                                     <label class="small font-weight-bold text-muted mb-1" id="lblNovoTipoPagto">
                                         Tipo de Pagamento <span class="text-danger">*</span>
@@ -750,34 +764,23 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-6">
-                                <div class="form-group mb-2">
-                                    <label for="novoVencimento" class="small font-weight-bold text-muted mb-1">Data de Vencimento <span class="text-danger">*</span></label>
-                                    <input type="date" id="novoVencimento" class="form-control form-control-sm" required>
-                                </div>
-                            </div>
-                            <div class="col-md-4 col-6">
-                                <div class="form-group mb-2">
-                                    <label for="novoValor" class="small font-weight-bold text-muted mb-1">Valor (R$) <span class="text-danger">*</span></label>
-                                    <input type="number" id="novoValor" class="form-control form-control-sm font-mono font-weight-bold" step="0.01" min="0" required>
-                                </div>
-                            </div>
                         </div>
 
-                        <!-- Nº Documento e Histórico -->
+                        <!-- Histórico -->
                         <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group mb-2">
-                                    <label for="novoDocumento" class="small font-weight-bold text-muted mb-1">Nº do Documento</label>
-                                    <input type="text" id="novoDocumento" class="form-control form-control-sm" placeholder="Ex: NF-1234, DOC-987">
-                                </div>
-                            </div>
-                            <div class="col-md-8">
+                            <div class="col-12">
                                 <div class="form-group mb-2">
                                     <label for="novoHistorico" class="small font-weight-bold text-muted mb-1">Histórico <span class="text-danger">*</span></label>
                                     <input type="text" id="novoHistorico" class="form-control form-control-sm" placeholder="Descrição ou histórico do lançamento financeiro" required>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Campos técnicos preenchidos automaticamente pelo extrato bancário (ocultos visualmente) -->
+                        <div style="display: none;">
+                            <input type="date" id="novoVencimento">
+                            <input type="number" id="novoValor" step="0.01">
+                            <input type="text" id="novoDocumento">
                         </div>
                     </div>
                 </div>

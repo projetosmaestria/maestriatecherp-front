@@ -9,12 +9,14 @@ const viewState = {
     currentTypeFilter: 'all',
     searchTerm: '',
     selectedIds: new Set(),
+    selectedUnmatchedIds: new Set(),
     expandedMultiIds: new Set()
 };
 
 // Variáveis de controle de modais ativos
 let currentAjuste = null;
 let currentVincItem = null;
+let currentVincMultiItems = null;
 let currentVincSelectedTitle = null;
 let currentMultiItem = null;
 let multiSelectedMap = new Map();
@@ -184,6 +186,12 @@ function limparEDeduplicarItens(data) {
     data.matched.forEach(item => {
         if (item.bankId !== undefined && item.bankId !== null) idsVinculados.add(item.bankId.toString());
         if (item.idRegistro) fitidsVinculados.add(item.idRegistro.toString().trim());
+        if (item.multiBank && Array.isArray(item.bankList)) {
+            item.bankList.forEach(b => {
+                if (b.bankId !== undefined && b.bankId !== null) idsVinculados.add(b.bankId.toString());
+                if (b.idRegistro) fitidsVinculados.add(b.idRegistro.toString().trim());
+            });
+        }
     });
 
     data.partial.forEach(item => {
@@ -269,10 +277,12 @@ function renderizarTabelas() {
     } else {
         matched.forEach(item => {
             const isMulti = item.multi === true && Array.isArray(item.titleList);
+            const isMultiBank = item.multiBank === true && Array.isArray(item.bankList);
             const isExpanded = viewState.expandedMultiIds.has(item.bankId.toString());
 
             let tituloHtml = '';
             let valorTituloFormatado = '';
+            let bancoDescHtml = '';
 
             if (isMulti) {
                 const totalMulti = item.titleList.reduce((acc, t) => acc + parseFloat(t.amount || 0), 0);
@@ -284,6 +294,27 @@ function renderizarTabelas() {
                             <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} mr-1"></i> ${isExpanded ? 'Ocultar' : 'Ver títulos'}
                         </button>
                     </div>
+                `;
+                bancoDescHtml = `
+                    <div class="font-weight-500">${item.desc}</div>
+                    ${item.idRegistro ? `<small class="text-muted font-italic">FITID: ${item.idRegistro}</small>` : ''}
+                `;
+            } else if (isMultiBank) {
+                valorTituloFormatado = formatarMoeda(item.title ? (item.title.rawAmount || item.title.amount) : item.amount);
+                const titleDesc = item.title ? (item.title.desc || 'Título') : 'Lançamento Reconciliado';
+                const titlePerson = item.title ? (item.title.person || '') : '';
+                const titleDoc = item.title && item.title.doc ? item.title.doc : '';
+                let docCliente = (titleDoc && titlePerson) ? `${titleDoc} / ${titlePerson}` : (titleDoc || titlePerson || 'Sem doc/cliente');
+
+                tituloHtml = `
+                    <div class="font-weight-bold text-dark">${docCliente}</div>
+                    <small class="text-muted d-block">${titleDesc}</small>
+                `;
+                bancoDescHtml = `
+                    <div class="font-weight-500 text-dark"><span class="badge badge-info mr-1"><i class="fas fa-layer-group"></i> ${item.bankList.length} itens</span> ${item.desc}</div>
+                    <button type="button" class="btn btn-xs btn-outline-primary mt-1 btn-toggle-multi-detail" data-id="${item.bankId}">
+                        <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} mr-1"></i> ${isExpanded ? 'Ocultar lançamentos' : 'Ver ' + item.bankList.length + ' lançamentos'}
+                    </button>
                 `;
             } else {
                 valorTituloFormatado = formatarMoeda(item.title ? (item.title.rawAmount || item.title.amount) : item.amount);
@@ -305,6 +336,10 @@ function renderizarTabelas() {
                 tituloHtml = `
                     <div class="font-weight-bold text-dark">${docCliente}</div>
                     <small class="text-muted d-block">${titleDesc}</small>
+                `;
+                bancoDescHtml = `
+                    <div class="font-weight-500">${item.desc}</div>
+                    ${item.idRegistro ? `<small class="text-muted font-italic">FITID: ${item.idRegistro}</small>` : ''}
                 `;
             }
 
@@ -355,10 +390,7 @@ function renderizarTabelas() {
             const tr = `
                 <tr>
                     <td class="text-nowrap font-weight-bold">${formatarData(item.date)}</td>
-                    <td>
-                        <div class="font-weight-500">${item.desc}</div>
-                        ${item.idRegistro ? `<small class="text-muted font-italic">FITID: ${item.idRegistro}</small>` : ''}
-                    </td>
+                    <td>${bancoDescHtml}</td>
                     <td class="text-right text-nowrap font-mono ${item.amount >= 0 ? 'text-success' : 'text-danger'} font-weight-bold border-ofx-separator" style="white-space: nowrap !important;">
                         ${formatarMoeda(item.amount)}
                     </td>
@@ -402,6 +434,37 @@ function renderizarTabelas() {
                             <div class="border rounded my-2 mx-3 bg-white shadow-sm">
                                 <div class="bg-light px-3 py-1 font-weight-bold small text-muted border-bottom">
                                     <i class="fas fa-layer-group mr-1 text-info"></i> Títulos associados a este lançamento:
+                                </div>
+                                ${subRows}
+                            </div>
+                        </td>
+                    </tr>
+                `);
+            }
+
+            // Se for múltiplos lançamentos bancários vinculados e estiver expandido
+            if (isMultiBank && isExpanded) {
+                const subRows = item.bankList.map(b => {
+                    const isCred = b.type === 'C' || b.amount >= 0;
+                    return `
+                        <div class="d-flex justify-content-between align-items-center py-2 px-3 border-bottom small">
+                            <div>
+                                <span class="badge badge-light border mr-2 font-mono">${formatarData(b.date)}</span>
+                                <strong class="text-dark">${b.desc}</strong>
+                                ${b.idRegistro ? `<span class="text-muted font-italic ml-2">(FITID: ${b.idRegistro})</span>` : ''}
+                            </div>
+                            <strong class="font-mono ${isCred ? 'text-success' : 'text-danger'} text-nowrap" style="white-space: nowrap !important;">${formatarMoeda(b.amount)}</strong>
+                        </div>
+                    `;
+                }).join('');
+
+                matchedBody.append(`
+                    <tr class="bg-light">
+                        <td colspan="8" class="p-0">
+                            <div class="border rounded my-2 mx-3 bg-white shadow-sm">
+                                <div class="bg-light px-3 py-1 font-weight-bold small text-muted border-bottom d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-layer-group mr-1 text-primary"></i> ${item.bankList.length} lançamentos bancários agrupados neste título:</span>
+                                    <span class="font-mono text-dark font-weight-bold">Total Extrato: ${formatarMoeda(item.amount)}</span>
                                 </div>
                                 ${subRows}
                             </div>
@@ -497,13 +560,17 @@ function renderizarTabelas() {
     const unmatchedBody = $('#ofxUnmatchedBody');
     unmatchedBody.empty();
     if (unmatched.length === 0) {
-        unmatchedBody.html('<tr><td colspan="5" class="text-center text-muted py-4">Nenhum lançamento não identificado para os filtros selecionados.</td></tr>');
+        unmatchedBody.html('<tr><td colspan="6" class="text-center text-muted py-4">Nenhum lançamento não identificado para os filtros selecionados.</td></tr>');
     } else {
         unmatched.forEach(item => {
             const isCredito = item.type === 'C' || item.amount >= 0;
+            const isChecked = viewState.selectedUnmatchedIds.has(item.bankId.toString());
 
             const tr = `
-                <tr>
+                <tr class="${isChecked ? 'table-primary' : ''}">
+                    <td class="text-center align-middle" style="width: 35px;">
+                        <input type="checkbox" class="unmatched-item-check" data-id="${item.bankId}" data-type="${isCredito ? 'C' : 'D'}" ${isChecked ? 'checked' : ''} style="cursor: pointer; width: 16px; height: 16px; vertical-align: middle;">
+                    </td>
                     <td class="text-nowrap font-weight-bold">${formatarData(item.date)}</td>
                     <td>
                         <div class="font-weight-500">${item.desc}</div>
@@ -532,6 +599,7 @@ function renderizarTabelas() {
         });
     }
 
+    atualizarBotaoMultiplosUnmatched();
     aplicarVisibilidadeSecoes();
 }
 
@@ -618,22 +686,40 @@ function desvincular(bankId) {
     }
 
     if (itemEncontrado) {
-        // Cria item não identificado restaurando os dados da transação bancária
-        const unmatchedItem = {
-            bankId: itemEncontrado.bankId,
-            idRegistro: itemEncontrado.idRegistro,
-            date: itemEncontrado.date,
-            desc: itemEncontrado.desc,
-            amount: itemEncontrado.amount,
-            rawAmount: itemEncontrado.rawAmount,
-            type: itemEncontrado.type,
-            tipoTextoId: itemEncontrado.tipoTextoId || null,
-            geraContasPagar: itemEncontrado.geraContasPagar || null,
-            status: 'unmatched'
-        };
-
         viewState.data.unmatched = viewState.data.unmatched || [];
-        viewState.data.unmatched.push(unmatchedItem);
+
+        if (itemEncontrado.multiBank && Array.isArray(itemEncontrado.bankList)) {
+            // Restaura todos os lançamentos bancários agrupados para a lista de Não Identificados
+            itemEncontrado.bankList.forEach(b => {
+                viewState.data.unmatched.push({
+                    bankId: b.bankId,
+                    idRegistro: b.idRegistro,
+                    date: b.date,
+                    desc: b.desc,
+                    amount: b.amount,
+                    rawAmount: b.rawAmount,
+                    type: b.type,
+                    status: 'unmatched'
+                });
+            });
+        } else {
+            // Cria item não identificado restaurando os dados da transação bancária
+            const unmatchedItem = {
+                bankId: itemEncontrado.bankId,
+                idRegistro: itemEncontrado.idRegistro,
+                date: itemEncontrado.date,
+                desc: itemEncontrado.desc,
+                amount: itemEncontrado.amount,
+                rawAmount: itemEncontrado.rawAmount,
+                type: itemEncontrado.type,
+                tipoTextoId: itemEncontrado.tipoTextoId || null,
+                geraContasPagar: itemEncontrado.geraContasPagar || null,
+                status: 'unmatched'
+            };
+
+            viewState.data.unmatched.push(unmatchedItem);
+        }
+
         viewState.selectedIds.delete(idStr);
 
         limparEDeduplicarItens(viewState.data);
@@ -641,7 +727,7 @@ function desvincular(bankId) {
         atualizarResumos();
         renderizarTabelas();
         atualizarPainelSelecao();
-        Swal.fire('Vínculo Removido', 'O vínculo foi removido com sucesso. O lançamento retornou para Não Identificados.', 'success');
+        Swal.fire('Vínculo Removido', 'O vínculo foi removido com sucesso. Os lançamentos retornaram para Não Identificados.', 'success');
     }
 }
 
@@ -658,9 +744,36 @@ function openDetalhesLocalizado(bankId) {
     const extrato = viewState.data.extrato || {};
     const isCredito = item.type === 'C' || item.amount >= 0;
     const isMulti = item.multi === true && Array.isArray(item.titleList);
+    const isMultiBank = item.multiBank === true && Array.isArray(item.bankList);
 
     // 1. Dados do Extrato OFX (Lado Esquerdo)
-    $('#detOfxDesc').text(item.desc || '-');
+    if (isMultiBank) {
+        const subListHtml = item.bankList.map(b => {
+            const isC = b.type === 'C' || b.amount >= 0;
+            return `
+                <tr>
+                    <td class="font-mono text-nowrap">${formatarData(b.date)}</td>
+                    <td>
+                        <div class="font-weight-500">${b.desc}</div>
+                        ${b.idRegistro ? `<small class="text-muted font-italic">FITID: ${b.idRegistro}</small>` : ''}
+                    </td>
+                    <td class="text-right font-mono font-weight-bold text-nowrap ${isC ? 'text-success' : 'text-danger'}">${formatarMoeda(b.amount)}</td>
+                </tr>
+            `;
+        }).join('');
+
+        $('#detOfxDesc').html(`
+            <div class="mb-1"><strong>${item.bankList.length} lançamentos do extrato bancário agrupados:</strong></div>
+            <div class="table-responsive border rounded mt-1" style="max-height: 140px;">
+                <table class="table table-sm table-hover mb-0" style="font-size: 11px;">
+                    <thead class="thead-light"><tr><th style="width: 80px;">Data</th><th>Descrição</th><th class="text-right" style="width: 100px;">Valor</th></tr></thead>
+                    <tbody>${subListHtml}</tbody>
+                </table>
+            </div>
+        `);
+    } else {
+        $('#detOfxDesc').text(item.desc || '-');
+    }
     $('#detOfxData').text(formatarData(item.date));
     $('#detOfxTipo').html(`
         <span class="badge ${isCredito ? 'badge-success' : 'badge-pagamento-ofx'} px-2 py-1 font-weight-bold" ${!isCredito ? 'style="background-color: #eb6b6b; color: #fff;"' : ''}>
@@ -996,7 +1109,13 @@ async function openVincular(bankId) {
     if (!item) return;
 
     currentVincItem = item;
+    currentVincMultiItems = null;
     currentVincSelectedTitle = null;
+
+    // Restaura padrão individual
+    $('#modalVincularLabel').html('<i class="fas fa-link mr-2 text-primary"></i>Vincular Lançamento a Título');
+    $('#nav-item-vinc-existente').show();
+    $('#vincMultiAviso').hide();
 
     const isCredito = item.type === 'C' || item.amount >= 0;
     const bankAmount = Math.abs(parseFloat(item.rawAmount || item.amount || 0));
@@ -1065,24 +1184,53 @@ async function openVincular(bankId) {
  * Carrega a lista de filiais ativas da empresa
  */
 async function carregarFiliaisNovo() {
+    const selectFilial = $('#novoFilial');
     try {
-        if (!filiaisCache) {
-            const respFiliais = await api_get('/empresa/', { situacao: 'A', limit: 100 });
-            filiaisCache = respFiliais.data || [];
+        if (!cacheFiliais || cacheFiliais.length === 0) {
+            let respFiliais = await api_get('/empresa/', { situacao: 'A', limit: 100 });
+            let lista = [];
+            if (respFiliais && Array.isArray(respFiliais.data)) {
+                lista = respFiliais.data;
+            } else if (Array.isArray(respFiliais)) {
+                lista = respFiliais;
+            }
+
+            // Fallback caso a busca com filtro situacao='A' retorne vazia
+            if (lista.length === 0) {
+                const respFallback = await api_get('/empresa/', { limit: 100 });
+                if (respFallback && Array.isArray(respFallback.data)) {
+                    lista = respFallback.data;
+                } else if (Array.isArray(respFallback)) {
+                    lista = respFallback;
+                }
+            }
+
+            cacheFiliais = lista;
         }
-        const selectFilial = $('#novoFilial');
+
+        const valorAtual = selectFilial.val();
         selectFilial.empty();
         selectFilial.append('<option value="">Selecione a filial...</option>');
-        filiaisCache.forEach(f => {
-            const cod = f.codigo;
-            const nome = f.nome_reduz || f.razao_social || f.fantasia || `Filial #${cod}`;
-            selectFilial.append(`<option value="${cod}">${cod} - ${nome}</option>`);
-        });
-        if (filiaisCache.length === 1) {
-            selectFilial.val(filiaisCache[0].codigo);
+
+        if (cacheFiliais && cacheFiliais.length > 0) {
+            cacheFiliais.forEach(f => {
+                const cod = f.codigo;
+                const nome = f.nome_reduz || f.razao_social || f.nome_fantasia || f.fantasia || `Filial #${cod}`;
+                selectFilial.append(`<option value="${cod}">${cod} - ${nome}</option>`);
+            });
+
+            if (valorAtual && cacheFiliais.some(f => String(f.codigo) === String(valorAtual))) {
+                selectFilial.val(valorAtual);
+            } else if (cacheFiliais.length === 1) {
+                selectFilial.val(cacheFiliais[0].codigo);
+            }
+        } else {
+            selectFilial.append('<option value="" disabled>Nenhuma empresa encontrada</option>');
         }
     } catch (e) {
         console.warn('Erro ao carregar filiais:', e);
+        selectFilial.empty();
+        selectFilial.append('<option value="">Erro ao carregar empresas</option>');
     }
 }
 
@@ -1131,6 +1279,7 @@ function fecharModalAuxiliarEReabrirVinc(seletorModal) {
 }
 
 // Caches de dados auxiliares
+let cacheFiliais = null;
 let cacheFornecedores = [];
 let cacheClientes = [];
 let cacheVendedores = [];
@@ -1996,7 +2145,13 @@ function selecionarTituloVinc(tituloId) {
 }
 
 async function confirmarVinculo() {
-    if (!currentVincItem || !viewState.data) return;
+    if ((!currentVincItem && !currentVincMultiItems) || !viewState.data) return;
+
+    // Se estiver em modo de múltiplos não identificados para novo título
+    if (currentVincMultiItems && currentVincMultiItems.length > 1) {
+        await confirmarVinculoMultiploNovo();
+        return;
+    }
 
     const activeTab = $('#vincTabs .nav-link.active').attr('id');
     const isCredito = currentVincItem.type === 'C' || currentVincItem.amount >= 0;
@@ -2249,6 +2404,318 @@ async function confirmarVinculo() {
     renderizarTabelas();
 }
 
+/**
+ * Confirmação da criação de novo título vinculando múltiplos lançamentos não identificados
+ */
+async function confirmarVinculoMultiploNovo() {
+    if (!currentVincMultiItems || currentVincMultiItems.length <= 1 || !viewState.data) return;
+
+    const items = currentVincMultiItems;
+    const isCredito = items[0].type === 'C' || items[0].amount >= 0;
+    const tipoTitulo = isCredito ? 'receber' : 'pagar';
+    const totalBankAmount = items.reduce((acc, i) => acc + Math.abs(parseFloat(i.rawAmount || i.amount || 0)), 0);
+
+    const filial = $('#novoFilial').val();
+    const pessoaId = $('#novoPessoaId').val();
+    const planoContaId = $('#novoPlanoContaId').val();
+    const centroCustoId = $('#novoCentroCustoId').val();
+    const tipoPagtoId = $('#novoTipoPagtoId').val();
+    const vencimento = $('#novoVencimento').val();
+    const valor = parseFloat($('#novoValor').val());
+    const historico = $('#novoHistorico').val().trim();
+    const docDigitado = $('#novoDocumento').val().trim();
+    const docSugerido = `OFX-MULT-${items.length}`;
+    const documento = docDigitado || docSugerido;
+    const dataLancamento = $('#novoDataLancamento').val() || new Date().toISOString().substring(0, 10);
+    const competencia = $('#novoCompetencia').val().trim() || `${String(new Date().getMonth() + 1).padStart(2, '0')}/${new Date().getFullYear()}`;
+    const vendedorId = $('#novoVendedorId').val() || null;
+    const projetoId = $('#novoProjetoId').val() || null;
+    const atividadeId = $('#novoAtividadeId').val() || null;
+
+    // Validações dos campos obrigatórios
+    if (!filial) {
+        Swal.fire('Atenção', 'Por favor, selecione a Filial / Empresa.', 'warning');
+        return;
+    }
+    if (!pessoaId) {
+        const rotuloPessoa = tipoTitulo === 'pagar' ? 'o Fornecedor' : 'o Cliente';
+        Swal.fire('Atenção', `Por favor, selecione ou cadastre ${rotuloPessoa}.`, 'warning');
+        return;
+    }
+    if (!planoContaId) {
+        Swal.fire('Atenção', 'Por favor, selecione o Plano Financeiro.', 'warning');
+        return;
+    }
+    if (!centroCustoId) {
+        Swal.fire('Atenção', 'Por favor, selecione o Centro de Custo.', 'warning');
+        return;
+    }
+    if (!tipoPagtoId) {
+        const rotuloTipo = tipoTitulo === 'pagar' ? 'o Tipo de Pagamento' : 'o Tipo de Recebimento';
+        Swal.fire('Atenção', `Por favor, selecione ${rotuloTipo}.`, 'warning');
+        return;
+    }
+    if (!vencimento) {
+        Swal.fire('Atenção', 'Por favor, informe a Data de Vencimento.', 'warning');
+        return;
+    }
+    if (isNaN(valor) || valor <= 0) {
+        Swal.fire('Atenção', 'Por favor, informe um Valor válido maior que zero.', 'warning');
+        return;
+    }
+    if (!historico) {
+        Swal.fire('Atenção', 'Por favor, informe o Histórico do lançamento.', 'warning');
+        return;
+    }
+
+    const btnConfirmar = $('#btnConfirmarVinculo');
+    const txtOriginal = btnConfirmar.html();
+    btnConfirmar.html('<i class="fas fa-spinner fa-spin mr-1"></i> Criando título e vinculando...').prop('disabled', true);
+
+    let tituloCriadoId = null;
+    let pessoaNome = $('#novoPessoaNome').val().trim();
+
+    try {
+        if (tipoTitulo === 'pagar') {
+            const payloadPagar = {
+                filial: parseInt(filial) || 0,
+                documento: documento,
+                fornecedor: parseInt(pessoaId) || 0,
+                centro_custo: parseInt(planoContaId) || 0,
+                depart: parseInt(centroCustoId) || 0,
+                comprador: vendedorId ? parseInt(vendedorId) : 0,
+                tipo_pagamento: parseInt(tipoPagtoId) || 0,
+                id_projeto: projetoId ? parseInt(projetoId) : null,
+                id_atividade: atividadeId ? parseInt(atividadeId) : null,
+                vencimento: vencimento,
+                data_lancamento: dataLancamento,
+                competencia: competencia,
+                valor: valor,
+                historico: historico,
+                chave_mvto: 0,
+                serie: 0,
+                parcela: 1,
+                parcial: "N",
+                valor_pago: 0,
+                data_pagamento: null,
+                desconto: 0,
+                juros: 0,
+                agrup_destino: 0
+            };
+            const res = await api_post('/contas_pagar', JSON.stringify(payloadPagar));
+            tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
+            if (!tituloCriadoId) {
+                throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a pagar criado.');
+            }
+        } else {
+            const payloadReceber = {
+                filial: parseInt(filial) || 0,
+                documento: documento,
+                cliente: parseInt(pessoaId) || 0,
+                plano_financeiro: parseInt(planoContaId) || 0,
+                centro_custo: parseInt(centroCustoId) || 0,
+                vendedor: vendedorId ? parseInt(vendedorId) : 0,
+                tipo_recebimento: parseInt(tipoPagtoId) || 0,
+                id_projeto: projetoId ? parseInt(projetoId) : null,
+                id_atividade: atividadeId ? parseInt(atividadeId) : null,
+                vencimento: vencimento,
+                data_lancamento: dataLancamento,
+                competencia: competencia,
+                valor: valor,
+                historico: historico,
+                serie: 0,
+                parcela: 1,
+                parcial: "N",
+                valor_pago: 0,
+                data_pagamento: null,
+                desconto: 0,
+                juros: 0,
+                multa: 0,
+                agrup_destino: 0,
+                impres_duplic: "N",
+                impresso: "N",
+                em_remessa: "N"
+            };
+            const res = await api_post('/contas_receber', JSON.stringify(payloadReceber));
+            tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
+            if (!tituloCriadoId) {
+                throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a receber criado.');
+            }
+        }
+    } catch (e) {
+        console.error('Erro ao gravar título na API:', e);
+        btnConfirmar.html(txtOriginal).prop('disabled', false);
+        Swal.fire('Erro ao Gravar Título', e.message || 'Ocorreu um erro ao cadastrar o título financeiro no sistema.', 'error');
+        return;
+    } finally {
+        btnConfirmar.html(txtOriginal).prop('disabled', false);
+    }
+
+    // Remove todos os itens selecionados de Não Identificados
+    const itemsIdSet = new Set(items.map(i => i.bankId.toString()));
+    viewState.data.unmatched = (viewState.data.unmatched || []).filter(m => !itemsIdSet.has(m.bankId.toString()));
+
+    // Limpa a seleção múltipla
+    viewState.selectedUnmatchedIds.clear();
+    $('#checkAllUnmatched').prop('checked', false);
+
+    const diff = Math.abs(totalBankAmount - valor);
+    const diffCentavos = Math.abs(Math.round(totalBankAmount * 100) - Math.round(valor * 100));
+    const isExato = diffCentavos === 0;
+
+    const itemMultiBank = {
+        bankId: items[0].bankId,
+        idRegistro: items.map(i => i.idRegistro).filter(Boolean).join(', ') || null,
+        date: vencimento,
+        desc: `${items.length} lançamentos vinculados (${items.map(i => i.desc).slice(0, 2).join(', ')}${items.length > 2 ? '...' : ''})`,
+        amount: isCredito ? totalBankAmount : -totalBankAmount,
+        rawAmount: totalBankAmount,
+        type: items[0].type,
+        multiBank: true,
+        bankList: items.map(i => ({
+            bankId: i.bankId,
+            idRegistro: i.idRegistro,
+            date: i.date,
+            desc: i.desc,
+            amount: i.amount,
+            rawAmount: i.rawAmount,
+            type: i.type
+        })),
+        title: {
+            id: tituloCriadoId,
+            desc: historico,
+            person: pessoaNome,
+            doc: documento,
+            amount: isCredito ? valor : -valor,
+            rawAmount: valor,
+            dueDate: vencimento,
+            type: tipoTitulo
+        },
+        diff: diff,
+        status: isExato ? 'matched' : 'partial'
+    };
+
+    if (isExato) {
+        viewState.data.matched = viewState.data.matched || [];
+        viewState.data.matched.push(itemMultiBank);
+        Swal.fire('Título Criado com Sucesso', `Título #${tituloCriadoId} (Doc: ${documento}) gravado no ${tipoTitulo === 'pagar' ? 'ct_pagar' : 'ct_receb'} e vinculado aos ${items.length} lançamentos bancários!`, 'success');
+    } else {
+        viewState.data.partial = viewState.data.partial || [];
+        viewState.data.partial.push(itemMultiBank);
+        Swal.fire('Título Criado com Divergência', `Título #${tituloCriadoId} gravado com divergência de valor com a soma dos lançamentos do extrato.`, 'info');
+    }
+
+    currentVincMultiItems = null;
+    $('#modalVincular').modal('hide');
+    atualizarResumos();
+    renderizarTabelas();
+    atualizarBotaoMultiplosUnmatched();
+}
+
+/**
+ * Abre o modal de vinculação configurado exclusivamente para múltiplos lançamentos não identificados
+ */
+async function openVincularMultiplos(selectedItems) {
+    if (!viewState.data || !Array.isArray(selectedItems) || selectedItems.length <= 1) return;
+
+    currentVincMultiItems = selectedItems;
+    currentVincItem = null;
+    currentVincSelectedTitle = null;
+
+    const isCredito = selectedItems[0].type === 'C' || selectedItems[0].amount >= 0;
+    const totalBankAmount = selectedItems.reduce((acc, i) => acc + Math.abs(parseFloat(i.rawAmount || i.amount || 0)), 0);
+    const hoje = new Date();
+    const dataHojeIso = hoje.toISOString().substring(0, 10);
+    const mesAtual = String(hoje.getMonth() + 1).padStart(2, '0');
+    const anoAtual = hoje.getFullYear();
+    const tipoPadrao = isCredito ? 'receber' : 'pagar';
+
+    $('#modalVincularLabel').html(`<i class="fas fa-plus-circle mr-2 text-primary"></i>Criar Novo Título para Múltiplos Lançamentos (${selectedItems.length})`);
+    $('#thVincPessoa').text(isCredito ? 'Cliente' : 'Fornecedor');
+
+    const listaDescs = selectedItems.map(i => i.desc).filter(Boolean);
+    const descConsolidada = `${selectedItems.length} lançamentos selecionados (${listaDescs.slice(0, 2).join(', ')}${listaDescs.length > 2 ? '...' : ''})`;
+    $('#vincDescBanco').text(descConsolidada);
+
+    const datasOrdenadas = [...selectedItems].map(i => i.date).filter(Boolean).sort();
+    const dataExibicao = datasOrdenadas.length > 1 && datasOrdenadas[0] !== datasOrdenadas[datasOrdenadas.length - 1]
+        ? `${formatarData(datasOrdenadas[0])} a ${formatarData(datasOrdenadas[datasOrdenadas.length - 1])}`
+        : formatarData(datasOrdenadas[0] || dataHojeIso);
+    $('#vincData').text(dataExibicao);
+    $('#vincValor').text(formatarMoeda(isCredito ? totalBankAmount : -totalBankAmount));
+
+    // Quando mais de um não identificado está selecionado, só pode ser criado novo título:
+    // Oculta a aba de busca e ativa a aba de criação de novo título
+    $('#nav-item-vinc-existente').hide();
+    $('#tab-vinc-novo').tab('show');
+    $('#vincMultiQtd').text(selectedItems.length);
+    $('#vincMultiAviso').show();
+
+    $('#novoTipo').val(tipoPadrao).prop('disabled', true);
+    if (isCredito) {
+        $('#novoTipoAjuda').text('Lançamentos bancários de recebimento (Crédito): restrito obrigatoriamente a Contas a Receber');
+    } else {
+        $('#novoTipoAjuda').text('Lançamentos bancários de pagamento (Débito): restrito obrigatoriamente a Contas a Pagar');
+    }
+
+    $('#novoDataLancamento').val(dataHojeIso);
+    $('#novoCompetencia').val(`${mesAtual}/${anoAtual}`);
+    $('#novoVencimento').val(datasOrdenadas[datasOrdenadas.length - 1] || dataHojeIso);
+    $('#novoValor').val(totalBankAmount.toFixed(2));
+
+    const historicoSugerido = listaDescs.join(' / ').substring(0, 250);
+    $('#novoHistorico').val(historicoSugerido);
+
+    const docSugerido = `OFX-MULT-${selectedItems.length}`;
+    $('#novoDocumento').val(docSugerido);
+
+    $('#novoPessoaId').val('');
+    $('#novoPessoaNome').val('');
+    $('#novoVendedorId').val('');
+    $('#novoVendedorNome').val('');
+    $('#novoPlanoContaId').val('');
+    $('#novoPlanoContaNome').val('');
+    $('#novoCentroCustoId').val('');
+    $('#novoCentroCustoNome').val('');
+    $('#novoProjetoId').val('');
+    $('#novoProjetoNome').val('');
+    $('#novoAtividadeId').val('');
+    $('#novoAtividadeNome').val('');
+    $('#novoTipoPagtoId').val('');
+    $('#novoTipoPagtoNome').val('');
+
+    atualizarCamposPorTipoNovo(tipoPadrao);
+    await carregarFiliaisNovo();
+
+    $('#btnConfirmarVinculo').html(`<i class="fas fa-plus-circle mr-1"></i> Criar Título e Vincular (${selectedItems.length}) Lançamentos`);
+
+    $('#modalVincular').modal('show');
+}
+
+/**
+ * Atualiza a visibilidade e o contador do botão de vincular múltiplos não identificados no header
+ */
+function atualizarBotaoMultiplosUnmatched() {
+    const btn = $('#btnVincularMultiplosNovo');
+    const count = viewState.selectedUnmatchedIds.size;
+    $('#unmatchedSelectedCount').text(count);
+
+    if (count > 1) {
+        btn.show();
+    } else {
+        btn.hide();
+    }
+
+    const visibleUnmatched = filtrarItens(viewState.data ? (viewState.data.unmatched || []) : []);
+    if (visibleUnmatched.length > 0 && visibleUnmatched.every(item => viewState.selectedUnmatchedIds.has(item.bankId.toString()))) {
+        $('#checkAllUnmatched').prop('checked', true).prop('indeterminate', false);
+    } else if (count > 0) {
+        $('#checkAllUnmatched').prop('checked', false).prop('indeterminate', true);
+    } else {
+        $('#checkAllUnmatched').prop('checked', false).prop('indeterminate', false);
+    }
+}
+
 // =========================================================================
 // MODAL: ASSOCIAR MÚLTIPLOS TÍTULOS (COM PAGINAÇÃO 10 REGISTROS)
 // =========================================================================
@@ -2463,8 +2930,9 @@ function confirmarMultiplo() {
 // INICIALIZAÇÃO DA PÁGINA E OUVINTES DE EVENTOS
 // =========================================================================
 $(document).ready(async function () {
-    // 1. Carregar contas bancárias da empresa para o modal
+    // 1. Carregar contas bancárias da empresa e filiais
     carregarContasBancariasEmpresa();
+    carregarFiliaisNovo();
 
     // 2. Verificar se foi passado extrato_id pela URL ou sessionStorage
     const paramId = $('#extratoIdParam').val();
@@ -2602,14 +3070,29 @@ $(document).ready(async function () {
 
         try {
             const extratoId = viewState.data.extrato ? viewState.data.extrato.id : $('#extratoIdParam').val();
-            const itensPayload = pendentes.map(item => ({
-                bankId: item.bankId,
-                titleId: item.title ? item.title.id : null,
-                tipoTitulo: item.title ? item.title.type : null,
-                amount: item.amount,
-                multi: item.multi === true,
-                titleList: item.titleList || []
-            }));
+            const itensPayload = [];
+            pendentes.forEach(item => {
+                if (item.multiBank && Array.isArray(item.bankList)) {
+                    item.bankList.forEach(b => {
+                        itensPayload.push({
+                            bankId: b.bankId,
+                            titleId: item.title ? item.title.id : null,
+                            tipoTitulo: item.title ? item.title.type : null,
+                            amount: b.amount,
+                            multi: false
+                        });
+                    });
+                } else {
+                    itensPayload.push({
+                        bankId: item.bankId,
+                        titleId: item.title ? item.title.id : null,
+                        tipoTitulo: item.title ? item.title.type : null,
+                        amount: item.amount,
+                        multi: item.multi === true,
+                        titleList: item.titleList || []
+                    });
+                }
+            });
 
             const response = await api_post('/conciliacoes/ofx/conciliar_lote', JSON.stringify({
                 extrato_id: extratoId,
@@ -3030,11 +3513,105 @@ $(document).ready(async function () {
 
     // Alternância do texto do botão conforme a aba ativa no modal de vinculação
     $('#tab-vinc-novo').on('shown.bs.tab click', function () {
-        $('#btnConfirmarVinculo').html('<i class="fas fa-plus-circle mr-1"></i> Criar título e vincular');
+        if (currentVincMultiItems && currentVincMultiItems.length > 1) {
+            $('#btnConfirmarVinculo').html(`<i class="fas fa-plus-circle mr-1"></i> Criar Título e Vincular (${currentVincMultiItems.length}) Lançamentos`);
+        } else {
+            $('#btnConfirmarVinculo').html('<i class="fas fa-plus-circle mr-1"></i> Criar título e vincular');
+        }
     });
 
     $('#tab-vinc-existente').on('shown.bs.tab click', function () {
         $('#btnConfirmarVinculo').html('<i class="fas fa-link mr-1"></i> Confirmar Vinculação');
+    });
+
+    // 10.1 Seleção múltipla de lançamentos não identificados
+    $(document).on('change', '.unmatched-item-check', function (e) {
+        e.stopPropagation();
+        const bankId = $(this).data('id').toString();
+        const tipo = $(this).data('type'); // 'C' ou 'D'
+
+        if (this.checked) {
+            // Verificar compatibilidade de tipo com itens já selecionados
+            if (viewState.selectedUnmatchedIds.size > 0) {
+                const primeiroId = Array.from(viewState.selectedUnmatchedIds)[0];
+                const primeiroItem = (viewState.data.unmatched || []).find(m => m.bankId.toString() === primeiroId);
+                if (primeiroItem) {
+                    const tipoPrimeiro = (primeiroItem.type === 'C' || primeiroItem.amount >= 0) ? 'C' : 'D';
+                    if (tipoPrimeiro !== tipo) {
+                        $(this).prop('checked', false);
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Tipos Incompatíveis',
+                            text: 'Não é possível agrupar lançamentos de Recebimento (Crédito) e Pagamento (Débito) em um mesmo título. Selecione apenas lançamentos do mesmo tipo.'
+                        });
+                        return;
+                    }
+                }
+            }
+            viewState.selectedUnmatchedIds.add(bankId);
+            $(this).closest('tr').addClass('table-primary');
+        } else {
+            viewState.selectedUnmatchedIds.delete(bankId);
+            $(this).closest('tr').removeClass('table-primary');
+        }
+
+        atualizarBotaoMultiplosUnmatched();
+    });
+
+    // Selecionar todos os não identificados visíveis
+    $('#checkAllUnmatched').on('change', function () {
+        const checked = this.checked;
+        if (!viewState.data) return;
+
+        const visibleUnmatched = filtrarItens(viewState.data.unmatched || []);
+        if (visibleUnmatched.length === 0) {
+            this.checked = false;
+            return;
+        }
+
+        if (checked) {
+            const primeiroTipo = (visibleUnmatched[0].type === 'C' || visibleUnmatched[0].amount >= 0) ? 'C' : 'D';
+            let selecionadosCount = 0;
+            let ignoradosCount = 0;
+
+            visibleUnmatched.forEach(item => {
+                const itemTipo = (item.type === 'C' || item.amount >= 0) ? 'C' : 'D';
+                if (itemTipo === primeiroTipo) {
+                    viewState.selectedUnmatchedIds.add(item.bankId.toString());
+                    selecionadosCount++;
+                } else {
+                    ignoradosCount++;
+                }
+            });
+
+            if (ignoradosCount > 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Seleção Filtrada por Tipo',
+                    text: `Foram selecionados ${selecionadosCount} lançamentos de ${primeiroTipo === 'C' ? 'Recebimento' : 'Pagamento'}. ${ignoradosCount} lançamentos do tipo oposto foram ignorados para manter o título homogêneo.`
+                });
+            }
+        } else {
+            viewState.selectedUnmatchedIds.clear();
+        }
+
+        renderizarTabelas();
+        atualizarBotaoMultiplosUnmatched();
+    });
+
+    // Clique no botão do header de Não Identificados para vincular múltiplos
+    $('#btnVincularMultiplosNovo').on('click', function () {
+        if (!viewState.data) return;
+        const selected = (viewState.data.unmatched || []).filter(item => 
+            viewState.selectedUnmatchedIds.has(item.bankId.toString())
+        );
+
+        if (selected.length <= 1) {
+            Swal.fire('Atenção', 'Selecione mais de um lançamento não identificado para vincular a um novo título.', 'warning');
+            return;
+        }
+
+        openVincularMultiplos(selected);
     });
 
     // 11. Modal Múltiplos
