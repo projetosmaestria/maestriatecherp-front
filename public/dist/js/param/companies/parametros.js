@@ -177,6 +177,25 @@ function carregarParametrosEmpresa(id) {
         });
 }
 
+// Função para resolver a URL de listagem de empresas considerando domínios com ou sem subpasta
+function getCompaniesRedirectUrl() {
+    const path = window.location.pathname;
+    const marker = '/param/companies';
+    const idx = path.indexOf(marker);
+
+    if (idx !== -1) {
+        const prefix = path.substring(0, idx);
+        return window.location.origin + prefix + '/param/companies';
+    }
+    if (typeof BASE_URL !== 'undefined' && BASE_URL) {
+        return BASE_URL.replace(/\/+$/, '') + '/param/companies';
+    }
+    if (typeof base_url !== 'undefined' && base_url) {
+        return base_url.replace(/\/+$/, '') + '/param/companies';
+    }
+    return '/param/companies';
+}
+
 async function salvarParametrosCompletos(empresaId) {
     const btn = $("#btnSalvarParametros");
     const textoOriginal = btn.html();
@@ -220,10 +239,22 @@ async function salvarParametrosCompletos(empresaId) {
         camposOriginais = novosCampos;
 
         btn.prop("disabled", false).html(textoOriginal);
-        toastr.success("Todos os parâmetros da empresa foram salvos com sucesso!");
+
+        Swal.fire({
+            title: 'Salvo com sucesso!',
+            text: 'Todos os parâmetros da empresa foram salvos com sucesso.',
+            icon: 'success',
+            confirmButtonText: 'OK'
+        }).then(() => {
+            window.location.href = getCompaniesRedirectUrl();
+        });
     } catch (error) {
         btn.prop("disabled", false).html(textoOriginal);
         console.error("Erro ao salvar parâmetros da empresa:", error);
-        toastr.error(error.message || "Erro ao salvar parâmetros da empresa.");
+        Swal.fire({
+            title: 'Erro ao Salvar',
+            text: error.message || 'Erro ao salvar parâmetros da empresa.',
+            icon: 'error'
+        });
     }
 }

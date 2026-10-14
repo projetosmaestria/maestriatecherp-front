@@ -290,6 +290,63 @@
                     Clique sobre qualquer separação para conferir os produtos e iniciar o processo de conferência e fotos.
                 </div>
 
+                <!-- Painel de Filtros de Pesquisa -->
+                <div class="card card-outline card-info shadow-none border mb-3" id="cardFiltrosSeparacoes">
+                    <div class="card-header py-2 bg-light d-flex justify-content-between align-items-center">
+                        <h4 class="card-title font-weight-bold text-dark mb-0" style="font-size: 0.95rem;">
+                            <i class="fas fa-filter mr-1 text-info"></i> Filtros de Pesquisa
+                        </h4>
+                        <div class="card-tools ml-auto">
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher / Expandir Filtros">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body py-3">
+                        <form id="formFiltrosSeparacoes" onsubmit="return false;">
+                            <div class="row align-items-end">
+                                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6 col-12 mb-2">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="filtroCodigoPedido">
+                                        <i class="fas fa-receipt mr-1 text-muted"></i>Cód. Pedido:
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" id="filtroCodigoPedido" placeholder="Ex: 12345" autocomplete="off">
+                                </div>
+                                <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="filtroCliente">
+                                        <i class="fas fa-user mr-1 text-muted"></i>Cliente (Cód. ou Nome):
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" id="filtroCliente" placeholder="Buscar por código ou nome..." autocomplete="off">
+                                </div>
+                                <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="filtroVendedor">
+                                        <i class="fas fa-user-tie mr-1 text-muted"></i>Vendedor (Cód. ou Nome):
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" id="filtroVendedor" placeholder="Buscar por código ou nome..." autocomplete="off">
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-12 mb-2">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="filtroSituacao">
+                                        <i class="fas fa-tasks mr-1 text-muted"></i>Situação:
+                                    </label>
+                                    <select class="custom-select custom-select-sm form-control form-control-sm" id="filtroSituacao">
+                                        <option value="">Todas as Situações</option>
+                                        <option value="A">Aberto</option>
+                                        <option value="AL">Aguardando Liberação</option>
+                                        <option value="L">Liberado</option>
+                                    </select>
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-12 mb-2 text-md-right text-left d-flex align-items-end justify-content-xl-end justify-content-md-end justify-content-start">
+                                    <button type="button" class="btn btn-sm btn-primary px-3 mr-2" id="btnFiltrarSeparacoes">
+                                        <i class="fas fa-filter mr-1"></i> Filtrar
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary px-3" id="btnLimparFiltrosSeparacoes">
+                                        <i class="fas fa-times mr-1"></i> Limpar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <!-- Barra de Controle de Registros por Página e Resumo -->
                 <div class="row align-items-center mb-3">
                     <div class="col-md-6 col-12 d-flex align-items-center mb-2 mb-md-0">

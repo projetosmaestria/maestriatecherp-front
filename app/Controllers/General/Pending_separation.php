@@ -32,7 +32,7 @@ class Pending_separation extends BaseController
         ];
 
         $this->context = [
-            'pagetitle' => "Separação Pendentes",
+            'pagetitle' => "Spr. Pendentes",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,

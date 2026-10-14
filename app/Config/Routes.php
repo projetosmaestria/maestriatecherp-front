@@ -123,6 +123,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('pending_separation', 'Pending_separation::index');
 
+        $routes->get('sales', 'Sales::index');
+        $routes->get('quotes', 'Quotes::index');
+        $routes->get('work_orders', 'Work_orders::index');
+
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
         $routes->get('boxes/edit/(:num)', 'Boxes::edit/$1');
@@ -188,7 +192,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('companies/edit/(:num)', 'Companies::edit/$1');
         $routes->get('companies/view/(:num)', 'Companies::view/$1');
         $routes->get('companies/campos/(:num)', 'Companies::campos/$1');
-        $routes->get('companies/parametros/(:num)', 'Companies::parametros/$1');
+        $routes->get('companies/parameters/(:num)', 'Companies::parameters/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');

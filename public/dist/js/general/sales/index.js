@@ -1641,6 +1641,137 @@ $(document).ready(function () {
     }
   filters(dataTable, "/pedido/");
 
+  function bgrToHexStatus(decimalColor) {
+      if (decimalColor === null || decimalColor === undefined || decimalColor === '' || isNaN(decimalColor)) {
+          return '#6c757d';
+      }
+      let num = parseInt(decimalColor);
+      let b = (num >> 16) & 0xFF;
+      let g = (num >> 8) & 0xFF;
+      let r = num & 0xFF;
+      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+  }
+
+  function formatStatusOption(state) {
+      if (!state.id) {
+          return state.text;
+      }
+      let color = $(state.element).attr('data-color') || $(state.element).data('color') || '#6c757d';
+      return $(
+          '<span style="display:inline-flex;align-items:center;">' +
+          '<span style="display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;background-color:' + color + ';border:1px solid rgba(0,0,0,0.3);flex-shrink:0;"></span>' +
+          '<span>' + state.text + '</span>' +
+          '</span>'
+      );
+  }
+
+  $('.select2:not(#status_filtro)').select2({
+      language: {
+          noResults: function () {
+               return "Sem resultado(s)";
+          }
+      },
+      width: '100%',
+  });
+
+  $('#status_filtro').select2({
+      language: {
+          noResults: function () {
+               return "Sem resultado(s)";
+          }
+      },
+      width: '100%',
+      templateResult: formatStatusOption,
+      templateSelection: formatStatusOption,
+      escapeMarkup: function (m) { return m; }
+  });
+
+  if ($.fn.inputmask) {
+      $('#data_inicial').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' });
+      $('#data_final').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' });
+  }
+
+  // Carregar status para o filtro
+  api_get('/status/', { limit: -1, offset: 0 }).then(response => {
+      let statusSelect = $('#status_filtro');
+      statusSelect.empty();
+      if (response && response.data) {
+          response.data.forEach(st => {
+              let hexColor = (st.cor !== undefined && st.cor !== null && st.cor !== '' && !isNaN(st.cor)) ? bgrToHexStatus(parseInt(st.cor)) : '#6c757d';
+              let option = new Option(`${st.codigo} - ${st.descricao}`, st.codigo, false, false);
+              $(option).attr('data-color', hexColor);
+              $(option).data('color', hexColor);
+              statusSelect.append(option);
+          });
+      }
+      statusSelect.trigger('change');
+  }).catch(err => {
+      console.error("Erro ao carregar lista de status para o filtro:", err);
+  });
+
+  $('#btnLimparBusca').on('click', function() {
+      $('#codigo_pedido').val('');
+      $('#cliente_busca').val('');
+      $('#vendedor_busca').val('');
+      $('#valor_de').val('');
+      $('#valor_ate').val('');
+      $('#status_filtro').val(null).trigger('change');
+      $('input[name="qtxt"]').val('');
+      $('#data_inicial').val('');
+      $('#data_final').val('');
+      $('#situacao').val(['AI', 'FP']).trigger('change');
+      if (dataTable) {
+          dataTable.clear().draw();
+      }
+  });
+
+  $('#printModal').on('shown.bs.modal', function (e) {
+      var sale_id = $(e.relatedTarget).data('id');
+      api_get('/pedido/imprimir/configuracao').then(response => {
+          $('.overlay').hide();
+          if(response.configuracoes) {
+              var html = '<select class="form-control" name="imprimir_config" id="imprimir_config_select">';
+              $.each(response.configuracoes, function (index, value) {
+                  if(value.tipo_documento == "PV") {
+                      html += '<option value="'+value.id+'"';
+                      if(value.padrao == 'X')
+                          html += ' selected';    
+                      html += '>'+value.descricao+'</option>';
+                  }
+              });
+              html += '</select>';
+              
+              html += '<div class="whatsapp-field mt-3">';
+              html += '   <label class="d-block">Deseja enviar por WhatsApp? <i class="fab fa-whatsapp text-success"></i></label>';
+              html += '   <div class="form-check">';
+              html += '       <input class="form-check-input" type="radio" name="whatsapp_option" id="whatsapp_sim" value="true">';
+              html += '       <label class="form-check-label" for="whatsapp_sim">Sim</label>';
+              html += '   </div>';
+              html += '   <div class="form-check">';
+              html += '       <input class="form-check-input" type="radio" name="whatsapp_option" id="whatsapp_nao" value="false" checked>';
+              html += '       <label class="form-check-label" for="whatsapp_nao">Não</label>';
+              html += '   </div>';
+              html += '</div>';
+              
+              $('#sale_id').val(sale_id);
+              $('#printModal .modal-body').html(html);
+              
+              $('input[name="whatsapp_option"]').change(function() {
+                  var textoEfeito = $(this).val() === 'true' ? 'Imprimir/Enviar' : 'Imprimir';
+                  var $span = $('#printButton .button-text');
+                  $span.css('opacity', 0);
+                  setTimeout(function() {
+                      $span.text(textoEfeito);
+                      $span.css('opacity', 1);
+                  }, 200);
+              });
+          }
+      }).catch(err => {
+          console.error("Erro ao carregar configurações de impressão:", err);
+          $('.overlay').hide();
+      });
+  });
+
   $("#datatable-sales tbody").on("click", "tr td:nth-child(5)", function () {
     let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
     Box(codigo);

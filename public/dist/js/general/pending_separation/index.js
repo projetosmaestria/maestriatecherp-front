@@ -2,6 +2,7 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
 import { api_delete } from "../../helpers/api/delete.js";
 
+let separacoesTodas = [];
 let separacoesPendentes = [];
 let separacaoAtiva = null;
 let itensSeparacaoAtiva = [];
@@ -19,6 +20,7 @@ let fotosRemover = [];
 $(document).ready(function () {
     carregarSeparacoesPendentes();
     configurarEventosFotos();
+    configurarEventosFiltros();
 });
 
 // Formata o badge visual da Situação (A = Aberto, AL = Aguardando Liberação, L = Liberado)
@@ -41,6 +43,108 @@ function formatarBadgeSituacao(situacao, notaId) {
     return badge;
 }
 
+// Verifica se há algum filtro preenchido pelo usuário
+function temFiltrosAtivos() {
+    return Boolean(
+        ($("#filtroCodigoPedido").val() || "").trim() ||
+        ($("#filtroCliente").val() || "").trim() ||
+        ($("#filtroVendedor").val() || "").trim() ||
+        ($("#filtroSituacao").val() || "").trim()
+    );
+}
+
+// Aplica os filtros sobre os dados carregados
+function aplicarFiltrosSeparacoes() {
+    const codPedido = ($("#filtroCodigoPedido").val() || "").trim().toLowerCase();
+    const termoCliente = ($("#filtroCliente").val() || "").trim().toLowerCase();
+    const termoVendedor = ($("#filtroVendedor").val() || "").trim().toLowerCase();
+    const situacao = ($("#filtroSituacao").val() || "").trim().toUpperCase();
+
+    separacoesPendentes = separacoesTodas.filter((sep) => {
+        // Exclui pedidos que possuem a situação CA (Cancelado), RE (Reprovado), FI (Finalizado) e BM (Bloqueado Manualmente)
+        const situacoesIgnoradasPedido = ['CA', 'RE', 'FI', 'BM'];
+        if (sep.pedido_situacao && situacoesIgnoradasPedido.includes(String(sep.pedido_situacao).trim().toUpperCase())) {
+            return false;
+        }
+
+        // Filtro por Código do Pedido (orçamento_id ou id_interna)
+        if (codPedido) {
+            const orcId = String(sep.orcamento_id || "").toLowerCase();
+            const idInterna = String(sep.id_interna || "").toLowerCase();
+            if (!orcId.includes(codPedido) && !idInterna.includes(codPedido)) {
+                return false;
+            }
+        }
+
+        // Filtro por Cliente (Código OU Nome)
+        if (termoCliente) {
+            const cliCodigo = String(sep.cliente_codigo || "").toLowerCase();
+            const cliNome = String(sep.cliente_nome || "").toLowerCase();
+            if (!cliCodigo.includes(termoCliente) && !cliNome.includes(termoCliente)) {
+                return false;
+            }
+        }
+
+        // Filtro por Vendedor (Código OU Nome)
+        if (termoVendedor) {
+            const vendCodigo = String(sep.vendedor_codigo || "").toLowerCase();
+            const vendNome = String(sep.vendedor_nome || "").toLowerCase();
+            if (!vendCodigo.includes(termoVendedor) && !vendNome.includes(termoVendedor)) {
+                return false;
+            }
+        }
+
+        // Filtro por Situação (A = Aberto, AL = Aguardando Liberação, L = Liberado)
+        if (situacao) {
+            const sit = String(sep.situacao || "A").toUpperCase();
+            if (sit !== situacao) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    paginaAtual = 1;
+    renderizarTabelaPendentes();
+}
+
+// Limpa todos os filtros e restaura a listagem completa
+function limparFiltrosSeparacoes() {
+    $("#filtroCodigoPedido").val("");
+    $("#filtroCliente").val("");
+    $("#filtroVendedor").val("");
+    $("#filtroSituacao").val("");
+    aplicarFiltrosSeparacoes();
+}
+
+// Configura os ouvintes de eventos para os campos de filtro
+function configurarEventosFiltros() {
+    // Filtrar ao pressionar Enter nos campos de filtro
+    $(document).on("keydown", "#filtroCodigoPedido, #filtroCliente, #filtroVendedor, #filtroSituacao", function (e) {
+        if (e.key === "Enter" || e.keyCode === 13) {
+            e.preventDefault();
+            aplicarFiltrosSeparacoes();
+        }
+    });
+
+    // Submissão do formulário de filtros via Enter
+    $(document).on("submit", "#formFiltrosSeparacoes", function (e) {
+        e.preventDefault();
+        aplicarFiltrosSeparacoes();
+    });
+
+    // Botão Filtrar
+    $(document).on("click", "#btnFiltrarSeparacoes", function () {
+        aplicarFiltrosSeparacoes();
+    });
+
+    // Botão Limpar Filtros
+    $(document).on("click", "#btnLimparFiltrosSeparacoes", function () {
+        limparFiltrosSeparacoes();
+    });
+}
+
 // 1. Carrega todas as separações
 function carregarSeparacoesPendentes() {
     paginaAtual = 1;
@@ -48,13 +152,13 @@ function carregarSeparacoesPendentes() {
     const containerCards = $("#containerCardsSeparacoesPendentes");
     const loadingHtml = '<div class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações...</div>';
 
-    tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações...</td></tr>');
+    tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações...</td></tr>');
     containerCards.html(loadingHtml);
 
     api_get("/movimento_pro_orca/pendentes", {})
         .then((response) => {
-            separacoesPendentes = (response && response.data) ? response.data : (Array.isArray(response) ? response : []);
-            renderizarTabelaPendentes();
+            separacoesTodas = (response && response.data) ? response.data : (Array.isArray(response) ? response : []);
+            aplicarFiltrosSeparacoes();
         })
         .catch((error) => {
             console.error("Erro ao carregar separações pendentes:", error);
@@ -77,8 +181,13 @@ function renderizarTabelaPendentes() {
     const totalRegistros = separacoesPendentes.length;
 
     if (totalRegistros === 0) {
-        const vazioHtml = '<div class="text-center py-4 text-muted"><i class="fas fa-check-circle mr-1 text-success"></i> Nenhuma separação cadastrada no momento.</div>';
-        tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-check-circle mr-1 text-success"></i> Nenhuma separação cadastrada no momento.</td></tr>');
+        const ativo = temFiltrosAtivos();
+        const msgVazio = ativo
+            ? 'Nenhuma separação encontrada para os filtros aplicados.'
+            : 'Nenhuma separação cadastrada no momento.';
+        const iconeVazio = ativo ? 'fa-filter' : 'fa-check-circle text-success';
+        const vazioHtml = `<div class="text-center py-4 text-muted"><i class="fas ${iconeVazio} mr-1"></i> ${msgVazio}</div>`;
+        tbody.html(`<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas ${iconeVazio} mr-1"></i> ${msgVazio}</td></tr>`);
         containerCards.html(vazioHtml);
         infoPaginacao.html('Nenhum registro encontrado');
         infoPaginacaoTopo.html('0 registros');
@@ -98,8 +207,14 @@ function renderizarTabelaPendentes() {
     const fim = Math.min(inicio + itensPorPagina, totalRegistros);
     const itensExibidos = separacoesPendentes.slice(inicio, fim);
 
-    infoPaginacao.html(`Mostrando <b>${inicio + 1}</b> a <b>${fim}</b> de <b>${totalRegistros}</b> separação(ões)`);
-    infoPaginacaoTopo.html(`Página <b>${paginaAtual}</b> de <b>${totalPaginas}</b> (${totalRegistros} registros)`);
+    const totalTodas = separacoesTodas.length;
+    if (totalRegistros < totalTodas) {
+        infoPaginacao.html(`Mostrando <b>${inicio + 1}</b> a <b>${fim}</b> de <b>${totalRegistros}</b> separação(ões) filtrada(s) <span class="text-muted">(${totalTodas} no total)</span>`);
+        infoPaginacaoTopo.html(`Página <b>${paginaAtual}</b> de <b>${totalPaginas}</b> (${totalRegistros} de ${totalTodas} registros)`);
+    } else {
+        infoPaginacao.html(`Mostrando <b>${inicio + 1}</b> a <b>${fim}</b> de <b>${totalRegistros}</b> separação(ões)`);
+        infoPaginacaoTopo.html(`Página <b>${paginaAtual}</b> de <b>${totalPaginas}</b> (${totalRegistros} registros)`);
+    }
 
     itensExibidos.forEach((sep, idxRelativo) => {
         const indexGlobal = inicio + idxRelativo;
@@ -107,7 +222,9 @@ function renderizarTabelaPendentes() {
         const sequencia = sep.sequencia;
         const dataReg = sep.data_registro ? moment(sep.data_registro).format("DD/MM/YYYY HH:mm") : "-";
         const cliente = sep.cliente_nome ? `${sep.cliente_codigo || ''} - ${sep.cliente_nome}` : "Cliente não informado";
-        const vendedor = sep.vendedor_nome || "-";
+        const vendedor = sep.vendedor_nome
+            ? (sep.vendedor_codigo ? `${sep.vendedor_codigo} - ${sep.vendedor_nome}` : sep.vendedor_nome)
+            : "-";
         const totalItens = sep.total_itens || 0;
         const situacaoHtml = formatarBadgeSituacao(sep.situacao, sep.nota_id);
         const faturadoComNota = (sep.situacao === 'L' && parseInt(sep.nota_id || 0, 10) > 0);
@@ -598,8 +715,8 @@ function exibirTelaConferenciaEFotos(sep, itens, modoLeitura = false) {
 
     $("#badgeDetalheOrcamento").text(`Orçamento #${sep.orcamento_id}`);
     $("#badgeDetalheSequencia").text(`Sequência ${sep.sequencia}`);
-    $("#detalheClienteInfo").text(sep.cliente_nome ? `${sep.cliente_codigo || ''} - ${sep.cliente_nome}` : "Cliente não informado");
-    $("#detalhePedidoInfo").text(`Vendedor: ${sep.vendedor_nome || '-'} | ID Interna: ${sep.id_interna || '-'}`);
+    const vendTxt = sep.vendedor_nome ? (sep.vendedor_codigo ? `${sep.vendedor_codigo} - ${sep.vendedor_nome}` : sep.vendedor_nome) : '-';
+    $("#detalhePedidoInfo").text(`Vendedor: ${vendTxt} | ID Interna: ${sep.id_interna || '-'}`);
     $("#detalheSeqNumero").text(sep.sequencia);
     $("#detalheDataRegistro").text(sep.data_registro ? moment(sep.data_registro).format("DD/MM/YYYY HH:mm") : "-");
 

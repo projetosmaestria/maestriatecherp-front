@@ -198,12 +198,29 @@ function get_params_list() {
                   if(data.order[0].column == 11)
                         column_to_order = "status"
                   
+                  let situacoesSelecionadas = $("#situacao").val();
+                  let statusSelecionados = $("#status_filtro").val();
+                  let dataIniVal = $("input[name=data_inicial]").val();
+                  let dataFimVal = $("input[name=data_final]").val();
+
+                  let dataInicial = (dataIniVal && moment(dataIniVal, 'DD/MM/YYYY').isValid()) ? moment(dataIniVal, 'DD/MM/YYYY').format('YYYY-MM-DD') : "";
+                  let dataFinal = (dataFimVal && moment(dataFimVal, 'DD/MM/YYYY').isValid()) ? moment(dataFimVal, 'DD/MM/YYYY').format('YYYY-MM-DD') : "";
+
                   var params_get = { 
                         offset: data.start, 
                         limit: data.length, 
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
-                        texto : $("input[name=qtxt]").val(),
-                        
+                        texto : $("input[name=qtxt]").val() || "",
+                        codigo_pedido: $("#codigo_pedido").val() ? $("#codigo_pedido").val().trim() : "",
+                        cliente_busca: $("#cliente_busca").val() ? $("#cliente_busca").val().trim() : "",
+                        vendedor_busca: $("#vendedor_busca").val() ? $("#vendedor_busca").val().trim() : "",
+                        valor_de: $("#valor_de").val() ? $("#valor_de").val().trim() : "",
+                        valor_ate: $("#valor_ate").val() ? $("#valor_ate").val().trim() : "",
+                        status: (Array.isArray(statusSelecionados) && statusSelecionados.length > 0) ? statusSelecionados.join(',') : (statusSelecionados || ""),
+                        situacao: (Array.isArray(situacoesSelecionadas) && situacoesSelecionadas.length > 0) ? situacoesSelecionadas.join(',') : "",
+                        data_inicial: dataInicial,
+                        data_final: dataFinal,
+                        tela: 'sales'
                   };
 
                   function bgrToHex(decimalColor) {

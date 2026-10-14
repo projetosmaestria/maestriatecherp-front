@@ -181,7 +181,7 @@ function get_params_list() {
                               '    </button>' +
                               '    <div class="dropdown-menu dropdown-menu-right" role="menu">' +
                               '        <a class="dropdown-item" href="'+base_url+'/param/companies/edit/'+value.codigo+'">Editar</a>' +
-                              '        <a class="dropdown-item" href="'+base_url+'/param/companies/parametros/'+value.codigo+'">Parâm. da Empresa</a>' +
+                              '        <a class="dropdown-item" href="'+base_url+'/param/companies/parameters/'+value.codigo+'">Parâm. da Empresa</a>' +
                               '    </div>' +
                               '</div>')
 

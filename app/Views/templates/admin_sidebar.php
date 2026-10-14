@@ -274,23 +274,56 @@
 			</li>
 
 			<!-- Operações -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Sales") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
+			<?php
+			$menu_vendas_controllers = [
+				"\App\Controllers\General\Sales",
+				"\App\Controllers\General\Quotes",
+				"\App\Controllers\General\Work_orders",
+				"\App\Controllers\General\Pending_separation",
+				"\App\Controllers\General\Order_control"
+			];
+			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
+			?>
+			<li class="nav-item <?= $menu_vendas_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-shopping-cart"></i>
-					<p>Vendas</p>
+					<p>
+						Vendas
+						<i class="right fas fa-angle-left"></i>
+					</p>
 				</a>
-			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/pending_separation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-boxes"></i>
-					<p>Separação Pendentes</p>
-				</a>
-			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Order_control") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shopping-basket"></i>
-					<p>Controle de Pedidos</p>
-				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
+							<i class="fas fa-shopping-cart nav-icon"></i>
+							<p>Pedidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Quotes") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Orçamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/work_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Work_orders") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-list nav-icon"></i>
+							<p>Ordens Serviço</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/pending_separation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Separação Pendentes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
+							<i class="fas fa-shopping-basket nav-icon"></i>
+							<p>Controle de Pedidos</p>
+						</a>
+					</li>
+				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">

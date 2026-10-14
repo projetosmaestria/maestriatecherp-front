@@ -507,12 +507,12 @@
     <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Filtro</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Filtros de Pedidos</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
-            <div class="modal-body" style="height: 300px;">
+            <div class="modal-body">
 
                 <div class="row">
                     <div class="col-xl-12">
@@ -520,72 +520,74 @@
                             <div class="kt-section__body">
 
                                 <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
-                                        <label class="col-form-label">Buscar</label>
-                                        <div class="">
-                                            <input type="text" class="form-control" name="qtxt" value="">
-                                        </div>
+                                    <div class="form-group validated col-sm-12 col-lg-4">
+                                        <label class="col-form-label font-weight-bold">Código do Pedido</label>
+                                        <input type="text" class="form-control" id="codigo_pedido" name="codigo_pedido" placeholder="Ex: 1234">
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-4">
+                                        <label class="col-form-label font-weight-bold">Cliente (Código ou Nome)</label>
+                                        <input type="text" class="form-control" id="cliente_busca" name="cliente_busca" placeholder="Código ou Nome do Cliente">
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-4">
+                                        <label class="col-form-label font-weight-bold">Vendedor (Código ou Nome)</label>
+                                        <input type="text" class="form-control" id="vendedor_busca" name="vendedor_busca" placeholder="Código ou Nome do Vendedor">
                                     </div>
                                 </div>
 
                                 <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
-                                        <label class="col-form-label">Situação</label>
-                                        <div class="">
-                                            <select id="situacao" name="situacao" class="form-control select2" multiple="multiple">
-                                                <?php foreach ($situacoes as $key_sit => $value_sit): ?>
-                                                    <option value="<?= $key_sit ?>"
-                                                        <?php if ($key_sit != "BM" && $key_sit != "CA" && $key_sit != "RE" && $key_sit != "FI" && $key_sit != "AP"): ?>
-                                                        selected
-                                                        <?php endif ?>><?= $value_sit ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
+                                    <div class="form-group col-sm-12 col-lg-3">
+                                        <label class="col-form-label font-weight-bold">Valor De</label>
+                                        <input type="text" class="form-control money" id="valor_de" name="valor_de" placeholder="R$ 0,00">
                                     </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
-                                        <label class="col-form-label">Tipo</label>
-                                        <div class="">
-                                            <select id="tipo" name="tipo" class="form-control select2" multiple="multiple">
-                                                <?php foreach ($tipos as $key_tip => $value_tip): ?>
-                                                    <option value="<?= $key_tip ?>"
-                                                        <?php if ($key_tip == "1"): ?>
-                                                        selected
-                                                        <?php endif ?>><?= $value_tip ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
+                                    <div class="form-group col-sm-12 col-lg-3">
+                                        <label class="col-form-label font-weight-bold">Valor Até</label>
+                                        <input type="text" class="form-control money" id="valor_ate" name="valor_ate" placeholder="R$ 0,00">
                                     </div>
-                                </div>
-
-                                <div class="row">
-
-                                    <div class="form-group col-sm-12 col-lg-6">
-                                        <label class="col-form-label">Data Inicial</label>
-                                        <div class="">
-                                            <div class="input-group">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
-                                                </div>
-                                                <input type="text" id="data_inicial" name="data_inicial" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                                    <div class="form-group col-sm-12 col-lg-3">
+                                        <label class="col-form-label font-weight-bold">Data Inicial</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
                                             </div>
+                                            <input type="text" id="data_inicial" name="data_inicial" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
                                         </div>
                                     </div>
-
-                                    <div class="form-group col-sm-12 col-lg-6">
-                                        <label class="col-form-label">Data Final</label>
-                                        <div class="">
-                                            <div class="input-group">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
-                                                </div>
-                                                <input type="text" id="data_final" name="data_final" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                                    <div class="form-group col-sm-12 col-lg-3">
+                                        <label class="col-form-label font-weight-bold">Data Final</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
                                             </div>
+                                            <input type="text" id="data_final" name="data_final" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
                                         </div>
                                     </div>
+                                </div>
 
+                                <div class="row">
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label font-weight-bold">Status</label>
+                                        <select id="status_filtro" name="status" class="form-control select2" multiple="multiple">
+                                        </select>
+                                    </div>
+                                    <div class="form-group validated col-sm-12 col-lg-6">
+                                        <label class="col-form-label font-weight-bold">Situação</label>
+                                        <select id="situacao" name="situacao" class="form-control select2" multiple="multiple">
+                                            <?php foreach ($situacoes as $key_sit => $value_sit): ?>
+                                                <?php if ($key_sit === 'EA') continue; ?>
+                                                <option value="<?= $key_sit ?>"
+                                                    <?php if ($key_sit != "BM" && $key_sit != "CA" && $key_sit != "RE" && $key_sit != "FI" && $key_sit != "AP"): ?>
+                                                    selected
+                                                    <?php endif ?>><?= $value_sit ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="form-group validated col-sm-12 col-lg-12">
+                                        <label class="col-form-label font-weight-bold">Buscar Geral</label>
+                                        <input type="text" class="form-control" name="qtxt" placeholder="Pesquisar por texto...">
+                                    </div>
                                 </div>
 
                             </div>
@@ -601,8 +603,6 @@
         </div>
     </div>
 </div>
-
-<script src='/dist/js/pages/sales.js' type='module'></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         // Garante que todos os dropdowns abram para a esquerda (cima ou baixo) sem ultrapassar a tela
