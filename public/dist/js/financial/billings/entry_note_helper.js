@@ -110,31 +110,40 @@ $(document).ready(function () {
   }
 
   function configurarEventos() {
-    $("#btn-adicionar-produto").click(abrirModalProdutos);
+    $("#btn-adicionar-produto").off("click").on("click", abrirModalProdutos);
 
-    $("#filtro-pesquisa").on("keyup", function (e) {
+    $("#filtro-pesquisa").off("keyup").on("keyup", function (e) {
       if (e.key === "Enter") {
         filtrarProdutos();
       }
     });
 
-    $("#btn-pesquisar").click(filtrarProdutos);
+    $("#btn-pesquisar").off("click").on("click", filtrarProdutos);
 
     $(
       "#produto-quantidade, #produto-preco, #produto-desconto-tipo, #produto-desconto-valor",
-    ).on("input", calcularTotalProduto);
+    ).off("input").on("input", calcularTotalProduto);
 
-    $("#btn-confirmar-produto").click(function () {
+    $("#btn-confirmar-produto").off("click").on("click", function () {
+      const btn = $(this);
+      if (btn.prop("disabled")) return;
+      btn.prop("disabled", true);
+
       adicionarProduto();
       $("#modal-quantidade-preco").modal("hide");
+
+      setTimeout(() => {
+        btn.prop("disabled", false);
+      }, 500);
     });
 
     // Limpa o índice de edição ao fechar o modal sem confirmar
-    $("#modal-quantidade-preco").on("hidden.bs.modal", function () {
+    $("#modal-quantidade-preco").off("hidden.bs.modal").on("hidden.bs.modal", function () {
       $("#btn-confirmar-produto").removeData("editando-index");
+      $("#btn-confirmar-produto").prop("disabled", false);
     });
 
-    $(".modal").on("show.bs.modal", function () {
+    $(".modal").off("show.bs.modal").on("show.bs.modal", function () {
       $(".modal").not($(this)).modal("hide");
     });
   }
@@ -259,11 +268,13 @@ $(document).ready(function () {
         );
       },
       initComplete: function () {
-        $("#tabela-selecao-produtos tbody").on("click", "tr", function () {
+        $("#tabela-selecao-produtos tbody").off("click", "tr").on("click", "tr", function () {
           const rowData = $("#tabela-selecao-produtos")
             .DataTable()
             .row(this)
             .data();
+
+          if (!rowData) return;
 
           const produto = {
             id: rowData[0],
@@ -729,14 +740,14 @@ async function carregarCfopsTransacao(transacaoId) {
   }
 }
 
-$("#transacao").on("change", function () {
+$("#transacao").off("change.carregar_dados").on("change.carregar_dados", function () {
   const transacaoId = $(this).val();
   carregarSeries(transacaoId);
   carregarCfopsTransacao(transacaoId);
   atualizarCamposTransacao(transacaoId);
 });
 
-$(document).on("change", "#transacao", function () {
+$(document).off("change.configurar_bloco", "#transacao").on("change.configurar_bloco", "#transacao", function () {
   const selectedOption = $(this).find("option:selected");
   const seriesData = selectedOption.data("series");
   const permiteProdutos = selectedOption.data("produtos") === "S";
@@ -1013,7 +1024,7 @@ function resetFormFornecedor() {
   $("#modal-novo_fornecedor").find("#tipo_j").click();
 }
 
-$("#novoFornecedor_btn").click(SalvarFornecedor);
+$("#novoFornecedor_btn").off("click").on("click", SalvarFornecedor);
 
 function SalvarEntryNote() {
   if (!$("#filial_id").val()) {
@@ -1272,13 +1283,13 @@ function SalvarEntryNote() {
     });
 }
 
-$("#salvar_nota").click(SalvarEntryNote);
+$("#salvar_nota").off("click").on("click", SalvarEntryNote);
 
-$("#transmitirButton").click(function () {
+$("#transmitirButton").off("click").on("click", function () {
   Transmitir($("#nota_id").val());
 });
 
-$("#modal-transmitir").on("hidden.bs.modal", function (e) {
+$("#modal-transmitir").off("hidden.bs.modal").on("hidden.bs.modal", function (e) {
   setTimeout(() => {
     window.location.href = `${base_url}/financial/billings`;
   }, 500);
