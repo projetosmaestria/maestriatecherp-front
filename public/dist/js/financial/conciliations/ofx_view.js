@@ -7,6 +7,8 @@ const viewState = {
     data: null,
     currentFilterStatus: 'all',
     currentTypeFilter: 'all',
+    conciliadoFilter: 'all', // 'all', 'nao_conciliado', 'conciliado'
+    mostrarBoletos: true,    // true = mostra todos (padrão); false = oculta recebimentos com número de boleto
     searchTerm: '',
     selectedIds: new Set(),
     selectedUnmatchedIds: new Set(),
@@ -52,6 +54,252 @@ function formatarData(dataStr) {
         return `${partes[2]}/${partes[1]}/${partes[0]}`;
     }
     return dataStr;
+}
+
+/**
+ * Verifica se o campo NUM_BLOQUETO possui número de boleto válido.
+ * Conforme especificado: null, vazio, '0' ou 'null' => não tem boleto.
+ * Qualquer outro conteúdo preenchido => tem boleto.
+ */
+function temNumeroBoleto(val) {
+    if (val === null || val === undefined) return false;
+    const str = String(val).trim();
+    if (str === '' || str === '0' || str.toLowerCase() === 'null') return false;
+    return true;
+}
+
+/**
+ * Verifica se um lançamento da conciliação está vinculado a título com boleto.
+ * A regra de boleto aplica-se exclusivamente a Contas a Receber (Crédito).
+ * Contas a Pagar nunca tem restrição de boleto.
+ */
+function itemTemBoleto(item) {
+    if (!item) return false;
+
+    // Apenas Contas a Receber (Crédito)
+    const isCredito = item.type === 'C' || item.amount >= 0 || (item.title && (item.title.type === 'receber' || item.title.isReceber === true));
+    if (!isCredito) return false;
+
+    if (item.title) {
+        const bloqueto = item.title.numBloqueto !== undefined ? item.title.numBloqueto : item.title.NUM_BLOQUETO;
+        if (temNumeroBoleto(bloqueto)) return true;
+    }
+    if (item.multi === true && Array.isArray(item.titleList)) {
+        return item.titleList.some(t => {
+            const bloqueto = t.numBloqueto !== undefined ? t.numBloqueto : t.NUM_BLOQUETO;
+            return temNumeroBoleto(bloqueto);
+        });
+    }
+    return false;
+}
+
+/**
+ * Verifica se o lançamento está com situação conciliada no sistema.
+ */
+function itemEstaConciliado(item) {
+    if (!item) return false;
+    const statusDoc = (item.statusDoc || (item.title && item.title.statusDoc) || '').toLowerCase();
+    if (statusDoc === 'conciliado') return true;
+    if (item.title && (item.title.isConciliado === true || (item.title.statusDoc || '').toLowerCase() === 'conciliado')) return true;
+    if (item.multi === true && Array.isArray(item.titleList)) {
+        return item.titleList.some(t => (t.statusDoc || '').toLowerCase() === 'conciliado' || t.isConciliado === true);
+    }
+    return false;
+}
+
+/**
+ * Obtém o ID do extrato ativo no momento
+ */
+function obterExtratoIdAtual() {
+    if (viewState.data && viewState.data.extrato && viewState.data.extrato.id) {
+        return viewState.data.extrato.id.toString();
+    }
+    const param = $('#extratoIdParam').val();
+    if (param) return param.toString();
+    const match = window.location.pathname.match(/\/ofx\/(\d+)/);
+    if (match) return match[1];
+    return null;
+}
+
+/**
+ * Salva o estado atual da conciliação (itens corrigidos, ajustados e filtros ativos) em localStorage
+ */
+function salvarEstadoLocal() {
+    const extratoId = obterExtratoIdAtual();
+    if (!extratoId || !viewState.data) return;
+
+    try {
+        const statePayload = {
+            extratoId: extratoId,
+            currentFilterStatus: viewState.currentFilterStatus || 'all',
+            currentTypeFilter: viewState.currentTypeFilter || 'all',
+            conciliadoFilter: viewState.conciliadoFilter || 'all',
+            mostrarBoletos: Boolean(viewState.mostrarBoletos),
+            searchTerm: viewState.searchTerm || '',
+            matched: viewState.data.matched || [],
+            partial: viewState.data.partial || [],
+            unmatched: viewState.data.unmatched || [],
+            savedAt: Date.now()
+        };
+        localStorage.setItem(`ofx_state_extrato_${extratoId}`, JSON.stringify(statePayload));
+    } catch (e) {
+        console.warn('Erro ao salvar estado no localStorage:', e);
+    }
+}
+
+/**
+ * Restaura o estado salvo localmente para o extrato informado
+ */
+function restaurarEstadoLocal(extratoId, serverData) {
+    if (!extratoId) return serverData;
+    try {
+        const raw = localStorage.getItem(`ofx_state_extrato_${extratoId}`);
+        if (!raw) return serverData;
+
+        const saved = JSON.parse(raw);
+        if (!saved || saved.extratoId.toString() !== extratoId.toString()) return serverData;
+
+        // Restaura filtros de navegação salvos
+        if (saved.currentFilterStatus) {
+            viewState.currentFilterStatus = saved.currentFilterStatus;
+        }
+        if (saved.currentTypeFilter) {
+            viewState.currentTypeFilter = saved.currentTypeFilter;
+            $('#ofxFilterType').val(saved.currentTypeFilter);
+        }
+        if (saved.conciliadoFilter) {
+            viewState.conciliadoFilter = saved.conciliadoFilter;
+            $('#ofxFilterConciliado').val(saved.conciliadoFilter);
+        }
+        if (saved.mostrarBoletos !== undefined) {
+            viewState.mostrarBoletos = Boolean(saved.mostrarBoletos);
+            $('#ofxFilterBoleto').prop('checked', viewState.mostrarBoletos);
+        } else {
+            viewState.mostrarBoletos = true;
+            $('#ofxFilterBoleto').prop('checked', true);
+        }
+        if (saved.searchTerm) {
+            viewState.searchTerm = saved.searchTerm;
+            $('#ofxSearchInput').val(saved.searchTerm);
+        }
+
+        // Se houver lançamentos salvos (corrigidos ou vinculados pelo usuário)
+        if (Array.isArray(saved.matched) && saved.matched.length > 0) {
+            serverData.matched = saved.matched;
+
+            const idsEmMatched = new Set();
+            serverData.matched.forEach(m => {
+                if (m.bankId !== undefined && m.bankId !== null) idsEmMatched.add(m.bankId.toString());
+                if (m.multiBank && Array.isArray(m.bankList)) {
+                    m.bankList.forEach(b => {
+                        if (b.bankId !== undefined && b.bankId !== null) idsEmMatched.add(b.bankId.toString());
+                    });
+                }
+            });
+
+            if (Array.isArray(saved.partial)) {
+                serverData.partial = saved.partial.filter(p => !idsEmMatched.has(p.bankId.toString()));
+            } else {
+                serverData.partial = (serverData.partial || []).filter(p => !idsEmMatched.has(p.bankId.toString()));
+            }
+
+            if (Array.isArray(saved.unmatched)) {
+                serverData.unmatched = saved.unmatched.filter(u => !idsEmMatched.has(u.bankId.toString()));
+            } else {
+                serverData.unmatched = (serverData.unmatched || []).filter(u => !idsEmMatched.has(u.bankId.toString()));
+            }
+        }
+
+        return serverData;
+    } catch (e) {
+        console.warn('Erro ao restaurar estado do localStorage:', e);
+        return serverData;
+    }
+}
+
+/**
+ * Calcula o intervalo de datas (dtInicio e dtFim) com base na data de referência
+ * e na tolerância/intervalo selecionado pelo usuário
+ */
+function calcularIntervaloDatas(dateStr, filtroDias) {
+    if (!dateStr) {
+        return { dtInicio: '', dtFim: '', texto: 'Todas as datas' };
+    }
+
+    const cleanDate = String(dateStr).trim().substring(0, 10);
+    const parts = cleanDate.split('-');
+    if (parts.length !== 3) {
+        return { dtInicio: '', dtFim: '', texto: 'Todas as datas' };
+    }
+
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
+
+    const refDate = new Date(y, m, d);
+    if (isNaN(refDate.getTime())) {
+        return { dtInicio: '', dtFim: '', texto: 'Data inválida' };
+    }
+
+    const formatIso = (dateObj) => {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
+    const formatBr = (dateObj) => {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${day}/${month}/${year}`;
+    };
+
+    if (filtroDias === 'todos') {
+        // Se uma data for informada no filtro de vencimento com 'Todas as datas', puxa até a data inserida
+        return {
+            dtInicio: '',
+            dtFim: formatIso(refDate),
+            texto: `Todas as datas até ${formatBr(refDate)}`
+        };
+    } else if (filtroDias === 'mais_menos_3') {
+        const dtInicioObj = new Date(y, m, d - 3);
+        const dtFimObj = new Date(y, m, d + 3);
+        return {
+            dtInicio: formatIso(dtInicioObj),
+            dtFim: formatIso(dtFimObj),
+            texto: `${formatBr(dtInicioObj)} até ${formatBr(dtFimObj)} (± 3 dias de ${formatBr(refDate)})`
+        };
+    } else if (filtroDias === 'menos_3') {
+        const dtInicioObj = new Date(y, m, d - 3);
+        return {
+            dtInicio: formatIso(dtInicioObj),
+            dtFim: formatIso(refDate),
+            texto: `${formatBr(dtInicioObj)} até ${formatBr(refDate)} (-3 dias até ${formatBr(refDate)})`
+        };
+    } else if (filtroDias === 'mais_3') {
+        const dtFimObj = new Date(y, m, d + 3);
+        return {
+            dtInicio: formatIso(refDate),
+            dtFim: formatIso(dtFimObj),
+            texto: `${formatBr(refDate)} até ${formatBr(dtFimObj)} (+3 dias a partir de ${formatBr(refDate)})`
+        };
+    } else if (filtroDias === 'exata') {
+        return {
+            dtInicio: formatIso(refDate),
+            dtFim: formatIso(refDate),
+            texto: `${formatBr(refDate)} (Apenas na data exata)`
+        };
+    }
+
+    // Padrão: mais_menos_3
+    const dtInicioObj = new Date(y, m, d - 3);
+    const dtFimObj = new Date(y, m, d + 3);
+    return {
+        dtInicio: formatIso(dtInicioObj),
+        dtFim: formatIso(dtFimObj),
+        texto: `${formatBr(dtInicioObj)} até ${formatBr(dtFimObj)} (± 3 dias)`
+    };
 }
 
 /**
@@ -236,6 +484,11 @@ function limparEDeduplicarItens(data) {
 function renderizarConciliacao(data) {
     if (!data) return;
 
+    const extratoId = (data.extrato && data.extrato.id) ? data.extrato.id.toString() : ($('#extratoIdParam').val() || null);
+    if (extratoId) {
+        data = restaurarEstadoLocal(extratoId, data);
+    }
+
     limparEDeduplicarItens(data);
 
     viewState.data = data;
@@ -255,6 +508,7 @@ function renderizarConciliacao(data) {
     // 2. Atualizar resumos e tabelas
     atualizarResumos();
     renderizarTabelas();
+    salvarEstadoLocal();
 }
 
 /**
@@ -605,12 +859,30 @@ function renderizarTabelas() {
 
 function filtrarItens(lista) {
     return lista.filter(item => {
+        // 1. Filtro Tipo (Crédito / Débito)
         if (viewState.currentTypeFilter === 'credit') {
             if (item.type !== 'C' && item.amount < 0) return false;
         } else if (viewState.currentTypeFilter === 'debit') {
             if (item.type !== 'D' && item.amount >= 0) return false;
         }
 
+        // 2. Filtro Conciliado ou Não
+        if (viewState.conciliadoFilter === 'conciliado') {
+            if (!itemEstaConciliado(item)) return false;
+        } else if (viewState.conciliadoFilter === 'nao_conciliado') {
+            if (itemEstaConciliado(item)) return false;
+        }
+
+        // 3. Filtro Recebimentos / Pagamentos vinculados a Boleto
+        // Se desmarcado (mostrarBoletos === false): não mostra se tiver número de boleto preenchido
+        // Se marcado (mostrarBoletos === true): mostra todos os títulos
+        if (!viewState.mostrarBoletos) {
+            if (itemTemBoleto(item)) {
+                return false;
+            }
+        }
+
+        // 4. Busca por texto
         if (viewState.searchTerm) {
             const term = viewState.searchTerm.toLowerCase();
             const desc = (item.desc || '').toLowerCase();
@@ -726,6 +998,7 @@ function desvincular(bankId) {
 
         atualizarResumos();
         renderizarTabelas();
+        salvarEstadoLocal();
         atualizarPainelSelecao();
         Swal.fire('Vínculo Removido', 'O vínculo foi removido com sucesso. Os lançamentos retornaram para Não Identificados.', 'success');
     }
@@ -1021,6 +1294,7 @@ function salvarAjuste() {
     if (item) {
         item.status = 'matched';
         item.adjusted = true;
+        item.manuallyCorrected = true;
         item.diff = 0;
         item.title.ajuste = {
             desconto,
@@ -1036,6 +1310,7 @@ function salvarAjuste() {
     $('#modalAjuste').modal('hide');
     atualizarResumos();
     renderizarTabelas();
+    salvarEstadoLocal();
     Swal.fire('Ajuste Concluído', 'Ajuste salvo com sucesso! O lançamento foi atualizado no bloco de Localizados/Corrigidos.', 'success');
 }
 
@@ -1171,6 +1446,18 @@ async function openVincular(bankId) {
     $('#vincPreviewBox').hide();
     $('#tab-vinc-existente').tab('show');
     $('#btnConfirmarVinculo').html('<i class="fas fa-link mr-1"></i> Confirmar Vinculação');
+
+    // Inicia campo de vencimento vazio conforme solicitado pelo usuário
+    $('#vincDataVencimento').val('');
+    $('#vincFiltroDias').val('mais_menos_3');
+    $('#vincFilterBoleto').prop('checked', true);
+
+    // O filtro de boletos aplica-se estritamente a Contas a Receber
+    if (isCredito) {
+        $('#vincFilterBoletoContainer').show();
+    } else {
+        $('#vincFilterBoletoContainer').hide();
+    }
 
     vincPaginationState.page = 1;
     vincPaginationState.allTitles = [];
@@ -2048,24 +2335,75 @@ async function buscarTitulosVinc() {
     const isCredito = currentVincItem.type === 'C' || currentVincItem.amount >= 0;
     const tipo = isCredito ? 'receber' : 'pagar';
     const termo = $('#vincBuscaInput').val() || '';
+    const inputVenc = ($('#vincDataVencimento').val() || '').trim();
+    const filtroDias = $('#vincFiltroDias').val() || 'mais_menos_3';
+    // Se o filtro for 'todos', só considera a data se ela tiver sido explicitamente inserida no inputVenc.
+    // Para os demais filtros de dias, se inputVenc estiver vazio, utiliza a data do título que vem do OFX como base padrão.
+    const dataVenc = (filtroDias === 'todos') ? inputVenc : (inputVenc || (currentVincItem ? currentVincItem.date : ''));
+
+    const intervalo = calcularIntervaloDatas(dataVenc, filtroDias);
+
+    if (intervalo.texto && intervalo.texto !== 'Todas as datas') {
+        $('#vincFiltroInfo').show();
+        const origemData = inputVenc ? 'vencimento informado' : 'data do OFX';
+        $('#vincDataRefTexto').html(`Filtrando por <strong>${origemData}</strong>: <strong>${intervalo.texto}</strong>`);
+    } else {
+        $('#vincFiltroInfo').show();
+        $('#vincDataRefTexto').html('Buscando em <strong>todas as datas</strong> (sem restrição de período).');
+    }
+
+    const params = {
+        tipo: tipo,
+        busca: termo,
+        limit: 500
+    };
+
+    if (intervalo.dtInicio) {
+        params.dt_inicio = intervalo.dtInicio;
+    }
+    if (intervalo.dtFim) {
+        params.dt_fim = intervalo.dtFim;
+    }
 
     try {
-        const response = await api_get('/conciliacoes/ofx/titulos_abertos', {
-            tipo: tipo,
-            busca: termo,
-            limit: 500
-        });
+        const response = await api_get('/conciliacoes/ofx/titulos_abertos', params);
 
         const titulos = response.titulos || [];
         vincPaginationState.allTitles = titulos;
-        vincPaginationState.filteredTitles = titulos;
-        vincPaginationState.page = 1;
-
         openTitlesCache[tipo] = titulos;
-        renderVincPage();
+        aplicarFiltrosVinc();
     } catch (e) {
         tbody.html('<tr><td colspan="6" class="text-center text-danger py-4">Erro ao buscar títulos no banco de dados.</td></tr>');
     }
+}
+
+function aplicarFiltrosVinc() {
+    const q = ($('#vincBuscaInput').val() || '').toLowerCase().trim();
+    const mostrarBoleto = $('#vincFilterBoleto').is(':checked');
+    const isCredito = currentVincItem ? (currentVincItem.type === 'C' || currentVincItem.amount >= 0) : true;
+
+    vincPaginationState.filteredTitles = (vincPaginationState.allTitles || []).filter(t => {
+        // Se desmarcado: oculta títulos que possuam número de boleto preenchido (apenas para contas a receber)
+        if (isCredito && !mostrarBoleto) {
+            const bloqueto = t.NUM_BLOQUETO !== undefined ? t.NUM_BLOQUETO : t.numBloqueto;
+            if (temNumeroBoleto(bloqueto)) return false;
+        }
+
+        if (q) {
+            const doc = (t.DOCUMENTO || '').toLowerCase();
+            const hist = (t.HISTORICO || '').toLowerCase();
+            const pessoa = (t.PESSOA || '').toLowerCase();
+            const val = (t.VALOR || '').toString();
+            if (!doc.includes(q) && !hist.includes(q) && !pessoa.includes(q) && !val.includes(q)) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    vincPaginationState.page = 1;
+    renderVincPage();
 }
 
 function renderVincPage() {
@@ -2204,7 +2542,8 @@ async function confirmarVinculo() {
                 type: currentVincSelectedTitle.TIPO_TITULO
             },
             diff: diff,
-            status: isExato ? 'matched' : 'partial'
+            status: isExato ? 'matched' : 'partial',
+            manuallyCorrected: true
         };
 
         if (isExato) {
@@ -2385,7 +2724,8 @@ async function confirmarVinculo() {
                 type: tipoTitulo
             },
             diff: diff,
-            status: isExato ? 'matched' : 'partial'
+            status: isExato ? 'matched' : 'partial',
+            manuallyCorrected: true
         };
 
         if (isExato) {
@@ -2402,6 +2742,7 @@ async function confirmarVinculo() {
     $('#modalVincular').modal('hide');
     atualizarResumos();
     renderizarTabelas();
+    salvarEstadoLocal();
 }
 
 /**
@@ -2592,7 +2933,8 @@ async function confirmarVinculoMultiploNovo() {
             type: tipoTitulo
         },
         diff: diff,
-        status: isExato ? 'matched' : 'partial'
+        status: isExato ? 'matched' : 'partial',
+        manuallyCorrected: true
     };
 
     if (isExato) {
@@ -2609,6 +2951,7 @@ async function confirmarVinculoMultiploNovo() {
     $('#modalVincular').modal('hide');
     atualizarResumos();
     renderizarTabelas();
+    salvarEstadoLocal();
     atualizarBotaoMultiplosUnmatched();
 }
 
@@ -2740,6 +3083,18 @@ async function openMultiplo(bankId) {
     $('#multiSumBanco').text(formatarMoeda(bankAmount));
     $('#multiBuscaInput').val('');
 
+    // Inicia campo de vencimento vazio conforme solicitado pelo usuário
+    $('#multiDataVencimento').val('');
+    $('#multiFiltroDias').val('mais_menos_3');
+    $('#multiFilterBoleto').prop('checked', true);
+
+    // O filtro de boletos aplica-se estritamente a Contas a Receber
+    if (isCredito) {
+        $('#multiFilterBoletoContainer').show();
+    } else {
+        $('#multiFilterBoletoContainer').hide();
+    }
+
     multiPaginationState.page = 1;
     multiPaginationState.allTitles = [];
     multiPaginationState.filteredTitles = [];
@@ -2759,24 +3114,75 @@ async function buscarTitulosMulti() {
     const isCredito = currentMultiItem.type === 'C' || currentMultiItem.amount >= 0;
     const tipo = isCredito ? 'receber' : 'pagar';
     const termo = $('#multiBuscaInput').val() || '';
+    const inputVenc = ($('#multiDataVencimento').val() || '').trim();
+    const filtroDias = $('#multiFiltroDias').val() || 'mais_menos_3';
+    // Se o filtro for 'todos', só considera a data se ela tiver sido explicitamente inserida no inputVenc.
+    // Para os demais filtros de dias, se inputVenc estiver vazio, utiliza a data do lançamento do OFX como base padrão.
+    const dataVenc = (filtroDias === 'todos') ? inputVenc : (inputVenc || (currentMultiItem ? currentMultiItem.date : ''));
+
+    const intervalo = calcularIntervaloDatas(dataVenc, filtroDias);
+
+    if (intervalo.texto && intervalo.texto !== 'Todas as datas') {
+        $('#multiFiltroInfo').show();
+        const origemData = inputVenc ? 'vencimento informado' : 'data do OFX';
+        $('#multiDataRefTexto').html(`Filtrando por <strong>${origemData}</strong>: <strong>${intervalo.texto}</strong>`);
+    } else {
+        $('#multiFiltroInfo').show();
+        $('#multiDataRefTexto').html('Buscando em <strong>todas as datas</strong> (sem restrição de período).');
+    }
+
+    const params = {
+        tipo: tipo,
+        busca: termo,
+        limit: 500
+    };
+
+    if (intervalo.dtInicio) {
+        params.dt_inicio = intervalo.dtInicio;
+    }
+    if (intervalo.dtFim) {
+        params.dt_fim = intervalo.dtFim;
+    }
 
     try {
-        const response = await api_get('/conciliacoes/ofx/titulos_abertos', {
-            tipo: tipo,
-            busca: termo,
-            limit: 500
-        });
+        const response = await api_get('/conciliacoes/ofx/titulos_abertos', params);
 
         const titulos = response.titulos || [];
         multiPaginationState.allTitles = titulos;
-        multiPaginationState.filteredTitles = titulos;
-        multiPaginationState.page = 1;
-
         openTitlesCache[tipo] = titulos;
-        renderMultiPage();
+        aplicarFiltrosMulti();
     } catch (e) {
         tbody.html('<tr><td colspan="6" class="text-center text-danger py-4">Erro ao carregar títulos.</td></tr>');
     }
+}
+
+function aplicarFiltrosMulti() {
+    const q = ($('#multiBuscaInput').val() || '').toLowerCase().trim();
+    const mostrarBoleto = $('#multiFilterBoleto').is(':checked');
+    const isCredito = currentMultiItem ? (currentMultiItem.type === 'C' || currentMultiItem.amount >= 0) : true;
+
+    multiPaginationState.filteredTitles = (multiPaginationState.allTitles || []).filter(t => {
+        // Se desmarcado: oculta títulos que possuam número de boleto preenchido (apenas para contas a receber)
+        if (isCredito && !mostrarBoleto) {
+            const bloqueto = t.NUM_BLOQUETO !== undefined ? t.NUM_BLOQUETO : t.numBloqueto;
+            if (temNumeroBoleto(bloqueto)) return false;
+        }
+
+        if (q) {
+            const doc = (t.DOCUMENTO || '').toLowerCase();
+            const hist = (t.HISTORICO || '').toLowerCase();
+            const pessoa = (t.PESSOA || '').toLowerCase();
+            const val = (t.VALOR || '').toString();
+            if (!doc.includes(q) && !hist.includes(q) && !pessoa.includes(q) && !val.includes(q)) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    multiPaginationState.page = 1;
+    renderMultiPage();
 }
 
 function renderMultiPage() {
@@ -2908,7 +3314,8 @@ function confirmarMultiplo() {
             rawAmount: sumTitulos
         },
         diff: isCredito ? (bankAmount - sumTitulos) : (sumTitulos - bankAmount),
-        status: isExato ? 'matched' : 'partial'
+        status: isExato ? 'matched' : 'partial',
+        manuallyCorrected: true
     };
 
     if (isExato) {
@@ -2924,6 +3331,7 @@ function confirmarMultiplo() {
     $('#modalMultiplo').modal('hide');
     atualizarResumos();
     renderizarTabelas();
+    salvarEstadoLocal();
 }
 
 // =========================================================================
@@ -2987,18 +3395,35 @@ $(document).ready(async function () {
         const status = $(this).data('status');
         viewState.currentFilterStatus = status;
         aplicarVisibilidadeSecoes();
+        salvarEstadoLocal();
     });
 
     // 4. Filtro por tipo (Crédito / Débito / Todos)
     $('#ofxFilterType').on('change', function () {
         viewState.currentTypeFilter = $(this).val();
         renderizarTabelas();
+        salvarEstadoLocal();
+    });
+
+    // 4.1 Filtro por situação de conciliação (Todos / Não Conciliados / Conciliados)
+    $('#ofxFilterConciliado').on('change', function () {
+        viewState.conciliadoFilter = $(this).val();
+        renderizarTabelas();
+        salvarEstadoLocal();
+    });
+
+    // 4.2 Filtro de boletos (Desmarcado = oculta títulos com boleto; Marcado = mostra todos)
+    $('#ofxFilterBoleto').on('change', function () {
+        viewState.mostrarBoletos = $(this).is(':checked');
+        renderizarTabelas();
+        salvarEstadoLocal();
     });
 
     // 5. Busca rápida por texto nas tabelas principais
     $('#ofxSearchInput').on('input', function () {
         viewState.searchTerm = $(this).val();
         renderizarTabelas();
+        salvarEstadoLocal();
     });
 
     // 5.1 Conciliar em lote lançamentos do bloco "Localizados" (bloqueia e protege documentos já conciliados)
@@ -3114,6 +3539,7 @@ $(document).ready(async function () {
 
                 // Re-renderiza a tabela para exibir os novos botões "Conciliado"
                 renderizarTabelas();
+                salvarEstadoLocal();
 
                 Swal.fire({
                     icon: 'success',
@@ -3468,23 +3894,29 @@ $(document).ready(async function () {
     });
 
     $('#vincBuscaInput').on('input', function () {
-        const q = $(this).val().toLowerCase().trim();
-        if (!q) {
-            vincPaginationState.filteredTitles = [...vincPaginationState.allTitles];
-        } else {
-            vincPaginationState.filteredTitles = vincPaginationState.allTitles.filter(t => {
-                const doc = (t.DOCUMENTO || '').toLowerCase();
-                const hist = (t.HISTORICO || '').toLowerCase();
-                const pessoa = (t.PESSOA || '').toLowerCase();
-                const val = (t.VALOR || '').toString();
-                return doc.includes(q) || hist.includes(q) || pessoa.includes(q) || val.includes(q);
-            });
-        }
-        vincPaginationState.page = 1;
-        renderVincPage();
+        aplicarFiltrosVinc();
+    });
+
+    $('#vincFilterBoleto').on('change', function () {
+        aplicarFiltrosVinc();
     });
 
     $('#vincBuscaInput').on('keyup', function (e) {
+        if (e.key === 'Enter') buscarTitulosVinc();
+    });
+
+    $('#vincFiltroDias').on('change', function () {
+        if ($(this).val() === 'todos') {
+            $('#vincDataVencimento').val('');
+        }
+        buscarTitulosVinc();
+    });
+
+    $('#vincDataVencimento').on('change', function () {
+        buscarTitulosVinc();
+    });
+
+    $('#vincDataVencimento').on('keyup', function (e) {
         if (e.key === 'Enter') buscarTitulosVinc();
     });
 
@@ -3625,23 +4057,29 @@ $(document).ready(async function () {
     });
 
     $('#multiBuscaInput').on('input', function () {
-        const q = $(this).val().toLowerCase().trim();
-        if (!q) {
-            multiPaginationState.filteredTitles = [...multiPaginationState.allTitles];
-        } else {
-            multiPaginationState.filteredTitles = multiPaginationState.allTitles.filter(t => {
-                const doc = (t.DOCUMENTO || '').toLowerCase();
-                const hist = (t.HISTORICO || '').toLowerCase();
-                const pessoa = (t.PESSOA || '').toLowerCase();
-                const val = (t.VALOR || '').toString();
-                return doc.includes(q) || hist.includes(q) || pessoa.includes(q) || val.includes(q);
-            });
-        }
-        multiPaginationState.page = 1;
-        renderMultiPage();
+        aplicarFiltrosMulti();
+    });
+
+    $('#multiFilterBoleto').on('change', function () {
+        aplicarFiltrosMulti();
     });
 
     $('#multiBuscaInput').on('keyup', function (e) {
+        if (e.key === 'Enter') buscarTitulosMulti();
+    });
+
+    $('#multiFiltroDias').on('change', function () {
+        if ($(this).val() === 'todos') {
+            $('#multiDataVencimento').val('');
+        }
+        buscarTitulosMulti();
+    });
+
+    $('#multiDataVencimento').on('change', function () {
+        buscarTitulosMulti();
+    });
+
+    $('#multiDataVencimento').on('keyup', function (e) {
         if (e.key === 'Enter') buscarTitulosMulti();
     });
 

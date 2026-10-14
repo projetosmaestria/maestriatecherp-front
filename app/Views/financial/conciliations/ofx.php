@@ -120,6 +120,27 @@
         background-color: #f8fafc !important;
         border-bottom: 1px solid #dee2e6 !important;
     }
+
+    /* Centralização vertical perfeita para checkboxes customizados com label e ícones */
+    .custom-checkbox-aligned {
+        display: inline-flex !important;
+        align-items: center !important;
+        min-height: 1.5rem;
+    }
+
+    .custom-checkbox-aligned .custom-control-label {
+        display: inline-flex !important;
+        align-items: center !important;
+        margin-bottom: 0 !important;
+        line-height: 1.2 !important;
+        cursor: pointer;
+    }
+
+    .custom-checkbox-aligned .custom-control-label::before,
+    .custom-checkbox-aligned .custom-control-label::after {
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+    }
 </style>
 
 <div class="content">
@@ -245,22 +266,37 @@
         <!-- Barra de Filtros e Busca Rápida -->
         <div class="card shadow-sm mb-4 border-0">
             <div class="card-body p-2 bg-light rounded">
-                <div class="d-flex justify-content-between align-items-center flex-wrap">
-                    <div class="d-flex align-items-center flex-wrap mb-1 mb-sm-0">
-                        <label class="mb-0 mr-2 small font-weight-bold text-muted"><i class="fas fa-filter mr-1"></i> Filtrar Tipo:</label>
-                        <select id="ofxFilterType" class="form-control form-control-sm mr-3" style="width: 190px;">
-                            <option value="all">Todos os Lançamentos</option>
+                <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
+                    <div class="input-group input-group-sm mr-2 my-1" style="width: 310px;">
+                        <input type="text" id="ofxSearchInput" class="form-control" placeholder="Buscar lançamento, pessoa ou documento...">
+                        <div class="input-group-append">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mr-3 my-1">
+                        <label class="mb-0 mr-2 small font-weight-bold text-muted"><i class="fas fa-filter mr-1"></i> Tipo:</label>
+                        <select id="ofxFilterType" class="form-control form-control-sm" style="width: 170px;">
+                            <option value="all">Todos os Tipos</option>
                             <option value="credit">Recebimentos (Crédito)</option>
                             <option value="debit">Pagamentos (Débito)</option>
                         </select>
                     </div>
-                    <div class="d-flex align-items-center">
-                        <div class="input-group input-group-sm" style="width: 320px;">
-                            <input type="text" id="ofxSearchInput" class="form-control" placeholder="Buscar lançamento, pessoa ou documento...">
-                            <div class="input-group-append">
-                                <span class="input-group-text"><i class="fas fa-search"></i></span>
-                            </div>
-                        </div>
+
+                    <div class="d-flex align-items-center mr-3 my-1">
+                        <label class="mb-0 mr-2 small font-weight-bold text-muted"><i class="fas fa-check-circle mr-1"></i> Situação:</label>
+                        <select id="ofxFilterConciliado" class="form-control form-control-sm" style="width: 175px;">
+                            <option value="all">Todas as Situações</option>
+                            <option value="nao_conciliado">Não Conciliados</option>
+                            <option value="conciliado">Apenas Conciliados</option>
+                        </select>
+                    </div>
+
+                    <div class="custom-control custom-checkbox custom-checkbox-aligned my-1">
+                        <input type="checkbox" class="custom-control-input" id="ofxFilterBoleto" checked>
+                        <label class="custom-control-label small font-weight-bold text-dark" for="ofxFilterBoleto" style="cursor: pointer;" title="Desmarque para ocultar recebimentos que possuem número de boleto vinculado.">
+                            <i class="fas fa-barcode mr-1 text-primary"></i> Mostrar Recebimentos com Boleto
+                        </label>
                     </div>
                 </div>
             </div>
@@ -487,7 +523,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
                 <button type="button" id="btnSalvarAjuste" class="btn btn-success font-weight-bold">
-                    <i class="fas fa-check mr-1"></i> Confirmar Ajuste e Conciliar
+                    <i class="fas fa-check mr-1"></i> Confirmar Ajuste
                 </button>
             </div>
         </div>
@@ -544,12 +580,50 @@
                 <div class="tab-content" id="vincTabsContent">
                     <!-- ABA 1: Buscar Título Existente -->
                     <div class="tab-pane fade show active" id="panel-vinc-existente" role="tabpanel">
-                        <div class="input-group input-group-sm mb-3">
-                            <input type="text" id="vincBuscaInput" class="form-control" placeholder="Buscar por descrição, pessoa, número de documento ou valor...">
-                            <div class="input-group-append">
-                                <button type="button" id="btnBuscarTitulosVinc" class="btn btn-primary font-weight-bold">
-                                    <i class="fas fa-search mr-1"></i> Buscar Títulos
-                                </button>
+                        <!-- Barra de Busca com Filtro por Vencimento e Dias -->
+                        <div class="card bg-light border p-2 mb-3 shadow-none">
+                            <div class="row align-items-center">
+                                <div class="col-lg-4 col-md-12 mb-2 mb-lg-0">
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                                        </div>
+                                        <input type="text" id="vincBuscaInput" class="form-control" placeholder="Descrição, pessoa, docto ou valor...">
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-sm-6 mb-2 mb-lg-0">
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-white text-muted" title="Data de Vencimento de Referência"><i class="far fa-calendar-alt mr-1"></i> Venc.</span>
+                                        </div>
+                                        <input type="date" id="vincDataVencimento" class="form-control" title="Data de Vencimento para busca de documentos">
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-sm-6 mb-2 mb-lg-0">
+                                    <select id="vincFiltroDias" class="form-control form-control-sm" title="Intervalo de dias em relação ao vencimento">
+                                        <option value="mais_menos_3">± 3 dias (3 antes e depois)</option>
+                                        <option value="mais_3">+3 dias para frente</option>
+                                        <option value="menos_3">-3 dias para trás</option>
+                                        <option value="exata">Na data atual</option>
+                                        <option value="todos">Todas as datas</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-12">
+                                    <button type="button" id="btnBuscarTitulosVinc" class="btn btn-sm btn-primary btn-block font-weight-bold">
+                                        <i class="fas fa-search mr-1"></i> Buscar
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-1 px-1 flex-wrap">
+                                <div class="small text-muted" id="vincFiltroInfo" style="display: none;">
+                                    <i class="fas fa-info-circle mr-1 text-primary"></i> <span id="vincDataRefTexto">-</span>
+                                </div>
+                                <div class="custom-control custom-checkbox custom-checkbox-aligned small ml-auto" id="vincFilterBoletoContainer">
+                                    <input type="checkbox" class="custom-control-input" id="vincFilterBoleto" checked>
+                                    <label class="custom-control-label font-weight-bold text-dark" for="vincFilterBoleto" style="cursor: pointer;" title="Desmarque para ocultar recebimentos que possuem número de boleto vinculado.">
+                                        <i class="fas fa-barcode mr-1 text-primary"></i> Mostrar Recebimentos com Boleto
+                                    </label>
+                                </div>
                             </div>
                         </div>
 
@@ -824,13 +898,50 @@
                     </div>
                 </div>
 
-                <!-- Campo de Busca de Títulos -->
-                <div class="input-group input-group-sm mb-3">
-                    <input type="text" id="multiBuscaInput" class="form-control" placeholder="Buscar títulos por descrição, pessoa, documento ou valor...">
-                    <div class="input-group-append">
-                        <button type="button" id="btnBuscarTitulosMulti" class="btn btn-primary font-weight-bold">
-                            <i class="fas fa-search mr-1"></i> Filtrar
-                        </button>
+                <!-- Campo de Busca de Títulos com Filtro de Data -->
+                <div class="card bg-light border p-2 mb-2 shadow-none">
+                    <div class="row align-items-center">
+                        <div class="col-lg-4 col-md-12 mb-2 mb-lg-0">
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                                </div>
+                                <input type="text" id="multiBuscaInput" class="form-control" placeholder="Descrição, pessoa, documento ou valor...">
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-sm-6 mb-2 mb-lg-0">
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white text-muted" title="Data de Vencimento de Referência"><i class="far fa-calendar-alt mr-1"></i> Venc.</span>
+                                </div>
+                                <input type="date" id="multiDataVencimento" class="form-control" title="Data de Vencimento para busca">
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-sm-6 mb-2 mb-lg-0">
+                            <select id="multiFiltroDias" class="form-control form-control-sm" title="Intervalo de dias em relação ao vencimento">
+                                <option value="mais_menos_3">± 3 dias (3 antes e depois)</option>
+                                <option value="mais_3">+3 dias para frente</option>
+                                <option value="menos_3">-3 dias para trás</option>
+                                <option value="exata">Na data atual</option>
+                                <option value="todos">Todas as datas</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-12">
+                            <button type="button" id="btnBuscarTitulosMulti" class="btn btn-sm btn-primary btn-block font-weight-bold">
+                                <i class="fas fa-search mr-1"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-1 px-1 flex-wrap">
+                        <div class="small text-muted" id="multiFiltroInfo" style="display: none;">
+                            <i class="fas fa-info-circle mr-1 text-primary"></i> <span id="multiDataRefTexto">-</span>
+                        </div>
+                        <div class="custom-control custom-checkbox custom-checkbox-aligned small ml-auto" id="multiFilterBoletoContainer">
+                            <input type="checkbox" class="custom-control-input" id="multiFilterBoleto" checked>
+                            <label class="custom-control-label font-weight-bold text-dark" for="multiFilterBoleto" style="cursor: pointer;" title="Desmarque para ocultar recebimentos que possuem número de boleto vinculado.">
+                                <i class="fas fa-barcode mr-1 text-primary"></i> Mostrar Recebimentos com Boleto
+                            </label>
+                        </div>
                     </div>
                 </div>
 

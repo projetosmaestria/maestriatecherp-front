@@ -479,7 +479,7 @@
               <?php if ($method == "create" || $method == "edit"): ?>
                 <button type="submit" class="btn btn-primary btnSave">Salvar</button>
               <?php endif ?>
-              <?php if ($method == "create" || $method == "edit"): ?>
+              <?php if (($method == "create" || $method == "edit") && has_permission('063.07')): ?>
                 <button type="submit" class="btn btn-success btnSave" id="finalizarLM">Salvar e Finalizar</button>
               <?php endif ?>
               <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
