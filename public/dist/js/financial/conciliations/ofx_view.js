@@ -122,44 +122,47 @@ function obterExtratoIdAtual() {
 }
 
 /**
- * Salva o estado atual da conciliação (itens corrigidos, ajustados e filtros ativos) em localStorage
+ * Salva apenas os filtros de interface selecionados, sem manter dados ou status de títulos em localStorage
  */
 function salvarEstadoLocal() {
     const extratoId = obterExtratoIdAtual();
-    if (!extratoId || !viewState.data) return;
+    if (!extratoId) return;
 
     try {
-        const statePayload = {
+        // Remove chave legada que mantinha itens e status em cache local
+        localStorage.removeItem(`ofx_state_extrato_${extratoId}`);
+
+        const filterPayload = {
             extratoId: extratoId,
             currentFilterStatus: viewState.currentFilterStatus || 'all',
             currentTypeFilter: viewState.currentTypeFilter || 'all',
             conciliadoFilter: viewState.conciliadoFilter || 'all',
             mostrarBoletos: Boolean(viewState.mostrarBoletos),
             searchTerm: viewState.searchTerm || '',
-            matched: viewState.data.matched || [],
-            partial: viewState.data.partial || [],
-            unmatched: viewState.data.unmatched || [],
             savedAt: Date.now()
         };
-        localStorage.setItem(`ofx_state_extrato_${extratoId}`, JSON.stringify(statePayload));
+        localStorage.setItem(`ofx_filters_extrato_${extratoId}`, JSON.stringify(filterPayload));
     } catch (e) {
-        console.warn('Erro ao salvar estado no localStorage:', e);
+        console.warn('Erro ao salvar filtros no localStorage:', e);
     }
 }
 
 /**
- * Restaura o estado salvo localmente para o extrato informado
+ * Restaura preferências visuais e garante a remoção de qualquer cache de lançamentos do localStorage
  */
 function restaurarEstadoLocal(extratoId, serverData) {
     if (!extratoId) return serverData;
     try {
-        const raw = localStorage.getItem(`ofx_state_extrato_${extratoId}`);
+        // Garante que nenhum dado defasado de lançamentos seja lido de localStorage
+        localStorage.removeItem(`ofx_state_extrato_${extratoId}`);
+
+        const raw = localStorage.getItem(`ofx_filters_extrato_${extratoId}`);
         if (!raw) return serverData;
 
         const saved = JSON.parse(raw);
         if (!saved || saved.extratoId.toString() !== extratoId.toString()) return serverData;
 
-        // Restaura filtros de navegação salvos
+        // Restaura apenas os filtros de interface
         if (saved.currentFilterStatus) {
             viewState.currentFilterStatus = saved.currentFilterStatus;
         }
@@ -183,36 +186,9 @@ function restaurarEstadoLocal(extratoId, serverData) {
             $('#ofxSearchInput').val(saved.searchTerm);
         }
 
-        // Se houver lançamentos salvos (corrigidos ou vinculados pelo usuário)
-        if (Array.isArray(saved.matched) && saved.matched.length > 0) {
-            serverData.matched = saved.matched;
-
-            const idsEmMatched = new Set();
-            serverData.matched.forEach(m => {
-                if (m.bankId !== undefined && m.bankId !== null) idsEmMatched.add(m.bankId.toString());
-                if (m.multiBank && Array.isArray(m.bankList)) {
-                    m.bankList.forEach(b => {
-                        if (b.bankId !== undefined && b.bankId !== null) idsEmMatched.add(b.bankId.toString());
-                    });
-                }
-            });
-
-            if (Array.isArray(saved.partial)) {
-                serverData.partial = saved.partial.filter(p => !idsEmMatched.has(p.bankId.toString()));
-            } else {
-                serverData.partial = (serverData.partial || []).filter(p => !idsEmMatched.has(p.bankId.toString()));
-            }
-
-            if (Array.isArray(saved.unmatched)) {
-                serverData.unmatched = saved.unmatched.filter(u => !idsEmMatched.has(u.bankId.toString()));
-            } else {
-                serverData.unmatched = (serverData.unmatched || []).filter(u => !idsEmMatched.has(u.bankId.toString()));
-            }
-        }
-
         return serverData;
     } catch (e) {
-        console.warn('Erro ao restaurar estado do localStorage:', e);
+        console.warn('Erro ao restaurar filtros do localStorage:', e);
         return serverData;
     }
 }
@@ -3526,26 +3502,26 @@ $(document).ready(async function () {
             }));
 
             if (response && response.success) {
-                // Atualiza o estado em memória dos itens pendentes para conciliado
-                pendentes.forEach(item => {
-                    item.statusDoc = 'conciliado';
-                    item.statusDocLabel = 'Conciliado';
-                    if (item.title) {
-                        item.title.isConciliado = true;
-                        item.title.statusDoc = 'conciliado';
-                        item.title.statusDocLabel = 'Conciliado';
-                    }
-                });
+                // Recarrega os dados diretamente do banco de dados via API para garantir
+                // que a interface só exiba como conciliado ou baixado o que de fato mudou no banco
+                let extratoAtualizado = null;
+                try {
+                    extratoAtualizado = await api_get(`/conciliacoes/ofx/${extratoId}`);
+                } catch (eReload) {
+                    console.warn('Erro ao recarregar extrato atualizado do banco de dados:', eReload);
+                }
 
-                // Re-renderiza a tabela para exibir os novos botões "Conciliado"
-                renderizarTabelas();
-                salvarEstadoLocal();
+                if (extratoAtualizado && (extratoAtualizado.success || extratoAtualizado.extrato)) {
+                    renderizarConciliacao(extratoAtualizado);
+                } else {
+                    renderizarTabelas();
+                }
 
                 Swal.fire({
                     icon: 'success',
                     title: 'Conciliação Concluída!',
                     html: `
-                        <p class="mb-1"><b>${response.conciliados || pendentes.length}</b> lançamento(s) conciliado(s) com sucesso!</p>
+                        <p class="mb-1"><b>${response.conciliados || 0}</b> lançamento(s) conciliado(s) com sucesso no banco de dados!</p>
                         ${jaConciliadosCount > 0 ? `<small class="text-muted">${jaConciliadosCount} documento(s) já estavam conciliados e foram preservados.</small>` : ''}
                     `
                 });
