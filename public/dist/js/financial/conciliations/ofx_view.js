@@ -915,7 +915,7 @@ function atualizarPainelSelecao() {
 // =========================================================================
 // FUNÇÃO: DESVINCULAR LANÇAMENTO (REMOÇÃO DE VÍNCULO)
 // =========================================================================
-function desvincular(bankId) {
+async function desvincular(bankId) {
     if (!viewState.data) return;
 
     const idStr = bankId.toString();
@@ -934,6 +934,23 @@ function desvincular(bankId) {
     }
 
     if (itemEncontrado) {
+        const extratoId = obterExtratoIdAtual();
+
+        // Notifica o backend para gravar a desvinculação permanente no banco de dados
+        try {
+            await api_post('/conciliacoes/ofx/desvincular', JSON.stringify({
+                extrato_id: extratoId,
+                bankId: itemEncontrado.bankId,
+                idRegistro: itemEncontrado.idRegistro,
+                titleId: itemEncontrado.title ? itemEncontrado.title.id : null,
+                tipoTitulo: itemEncontrado.title ? itemEncontrado.title.type : null,
+                titleList: itemEncontrado.titleList || [],
+                bankList: itemEncontrado.bankList || []
+            }));
+        } catch (errApi) {
+            console.warn('Erro ao registrar desvinculação no banco de dados:', errApi);
+        }
+
         viewState.data.unmatched = viewState.data.unmatched || [];
 
         if (itemEncontrado.multiBank && Array.isArray(itemEncontrado.bankList)) {
@@ -976,7 +993,13 @@ function desvincular(bankId) {
         renderizarTabelas();
         salvarEstadoLocal();
         atualizarPainelSelecao();
-        Swal.fire('Vínculo Removido', 'O vínculo foi removido com sucesso. Os lançamentos retornaram para Não Identificados.', 'success');
+        Swal.fire({
+            icon: 'success',
+            title: 'Vínculo Removido',
+            text: 'O vínculo foi desfeito com sucesso e não será mais sugerido automaticamente.',
+            timer: 2000,
+            showConfirmButton: false
+        });
     }
 }
 
@@ -3834,9 +3857,9 @@ $(document).ready(async function () {
     });
 
     // 8. Botão Desvincular
-    $(document).on('click', '.btn-desvincular-ofx', function () {
+    $(document).on('click', '.btn-desvincular-ofx', async function () {
         const id = $(this).data('id');
-        desvincular(id);
+        await desvincular(id);
     });
 
     // 8.1 Botão Ver Detalhes do Lançamento Localizado

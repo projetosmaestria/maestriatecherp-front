@@ -7,6 +7,7 @@ let separacoesPendentes = [];
 let separacaoAtiva = null;
 let itensSeparacaoAtiva = [];
 let modoLeituraAtivo = false;
+let ultimaDataBuscada = null;
 
 // Controle de Paginação (padrão 15 registros por página)
 let paginaAtual = 1;
@@ -18,6 +19,9 @@ let fotosAdicionar = [];
 let fotosRemover = [];
 
 $(document).ready(function () {
+    if (!$("#filtroDataCadastro").val()) {
+        $("#filtroDataCadastro").val(moment().format("YYYY-MM-DD"));
+    }
     carregarSeparacoesPendentes();
     configurarEventosFotos();
     configurarEventosFiltros();
@@ -45,16 +49,29 @@ function formatarBadgeSituacao(situacao, notaId) {
 
 // Verifica se há algum filtro preenchido pelo usuário
 function temFiltrosAtivos() {
+    const dataHoje = moment().format("YYYY-MM-DD");
+    const dataFiltro = ($("#filtroDataCadastro").val() || "").trim();
+    const dataDiferenteHoje = Boolean(dataFiltro && dataFiltro !== dataHoje);
+
     return Boolean(
         ($("#filtroCodigoPedido").val() || "").trim() ||
         ($("#filtroCliente").val() || "").trim() ||
         ($("#filtroVendedor").val() || "").trim() ||
-        ($("#filtroSituacao").val() || "").trim()
+        ($("#filtroSituacao").val() || "").trim() ||
+        dataDiferenteHoje
     );
 }
 
 // Aplica os filtros sobre os dados carregados
 function aplicarFiltrosSeparacoes() {
+    const dataCadastro = ($("#filtroDataCadastro").val() || "").trim();
+
+    // Se a data informada no filtro for diferente da data atualmente carregada da API, recarrega via API
+    if (ultimaDataBuscada !== null && dataCadastro !== ultimaDataBuscada) {
+        carregarSeparacoesPendentes();
+        return;
+    }
+
     const codPedido = ($("#filtroCodigoPedido").val() || "").trim().toLowerCase();
     const termoCliente = ($("#filtroCliente").val() || "").trim().toLowerCase();
     const termoVendedor = ($("#filtroVendedor").val() || "").trim().toLowerCase();
@@ -65,6 +82,19 @@ function aplicarFiltrosSeparacoes() {
         const situacoesIgnoradasPedido = ['CA', 'RE', 'FI', 'BM'];
         if (sep.pedido_situacao && situacoesIgnoradasPedido.includes(String(sep.pedido_situacao).trim().toUpperCase())) {
             return false;
+        }
+
+        // Filtro por Data Cadastro do Pedido
+        if (dataCadastro) {
+            const dataPed = sep.data_cadastro || sep.data_pedido;
+            if (dataPed) {
+                const dataPedFormatada = moment(dataPed).format("YYYY-MM-DD");
+                if (dataPedFormatada !== dataCadastro) {
+                    return false;
+                }
+            } else {
+                return false;
+            }
         }
 
         // Filtro por Código do Pedido (orçamento_id ou id_interna)
@@ -109,19 +139,20 @@ function aplicarFiltrosSeparacoes() {
     renderizarTabelaPendentes();
 }
 
-// Limpa todos os filtros e restaura a listagem completa
+// Limpa todos os filtros e restaura a listagem com a data atual padrão
 function limparFiltrosSeparacoes() {
     $("#filtroCodigoPedido").val("");
     $("#filtroCliente").val("");
     $("#filtroVendedor").val("");
     $("#filtroSituacao").val("");
-    aplicarFiltrosSeparacoes();
+    $("#filtroDataCadastro").val(moment().format("YYYY-MM-DD"));
+    carregarSeparacoesPendentes();
 }
 
 // Configura os ouvintes de eventos para os campos de filtro
 function configurarEventosFiltros() {
     // Filtrar ao pressionar Enter nos campos de filtro
-    $(document).on("keydown", "#filtroCodigoPedido, #filtroCliente, #filtroVendedor, #filtroSituacao", function (e) {
+    $(document).on("keydown", "#filtroDataCadastro, #filtroCodigoPedido, #filtroCliente, #filtroVendedor, #filtroSituacao", function (e) {
         if (e.key === "Enter" || e.keyCode === 13) {
             e.preventDefault();
             aplicarFiltrosSeparacoes();
@@ -132,6 +163,11 @@ function configurarEventosFiltros() {
     $(document).on("submit", "#formFiltrosSeparacoes", function (e) {
         e.preventDefault();
         aplicarFiltrosSeparacoes();
+    });
+
+    // Ao mudar a data, recarrega da API imediatamente
+    $(document).on("change", "#filtroDataCadastro", function () {
+        carregarSeparacoesPendentes();
     });
 
     // Botão Filtrar
@@ -145,7 +181,7 @@ function configurarEventosFiltros() {
     });
 }
 
-// 1. Carrega todas as separações
+// 1. Carrega todas as separações para a data filtrada
 function carregarSeparacoesPendentes() {
     paginaAtual = 1;
     const tbody = $("#tbodySeparacoesPendentes");
@@ -155,7 +191,15 @@ function carregarSeparacoesPendentes() {
     tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando separações...</td></tr>');
     containerCards.html(loadingHtml);
 
-    api_get("/movimento_pro_orca/pendentes", {})
+    const dataCadastro = ($("#filtroDataCadastro").val() || "").trim();
+    ultimaDataBuscada = dataCadastro;
+
+    const params = {};
+    if (dataCadastro) {
+        params.data_cadastro = dataCadastro;
+    }
+
+    api_get("/movimento_pro_orca/pendentes", params)
         .then((response) => {
             separacoesTodas = (response && response.data) ? response.data : (Array.isArray(response) ? response : []);
             aplicarFiltrosSeparacoes();
@@ -220,6 +264,7 @@ function renderizarTabelaPendentes() {
         const indexGlobal = inicio + idxRelativo;
         const orcamentoId = sep.orcamento_id;
         const sequencia = sep.sequencia;
+        const dataPedFormatada = (sep.data_cadastro || sep.data_pedido) ? moment(sep.data_cadastro || sep.data_pedido).format("DD/MM/YYYY") : "-";
         const dataReg = sep.data_registro ? moment(sep.data_registro).format("DD/MM/YYYY HH:mm") : "-";
         const cliente = sep.cliente_nome ? `${sep.cliente_codigo || ''} - ${sep.cliente_nome}` : "Cliente não informado";
         const vendedor = sep.vendedor_nome
@@ -233,7 +278,10 @@ function renderizarTabelaPendentes() {
         const tr = `
             <tr class="cursor-pointer linha-separacao-pendente" data-index="${indexGlobal}">
                 <td class="text-center font-weight-bold text-primary">${orcamentoId}</td>
-                <td class="text-center text-muted small">${dataReg}</td>
+                <td class="text-center small">
+                    <span class="font-weight-bold text-dark d-block" title="Data do Pedido (data_cadastro)"><i class="fas fa-calendar-alt text-primary mr-1"></i>${dataPedFormatada}</span>
+                    <span class="text-muted d-block" style="font-size: 0.8rem;" title="Data do Registro da Separação">Sep: ${dataReg}</span>
+                </td>
                 <td class="font-weight-bold text-dark">${cliente}</td>
                 <td class="text-secondary">${vendedor}</td>
                 <td class="text-center">
@@ -283,8 +331,8 @@ function renderizarTabelaPendentes() {
                             <strong class="text-dark text-truncate d-block">${vendedor}</strong>
                         </div>
                         <div class="col-5 pl-1 text-right">
-                            <i class="fas fa-calendar-alt text-secondary mr-1"></i> Data:<br>
-                            <span class="text-dark font-weight-bold">${dataReg}</span>
+                            <i class="fas fa-calendar-alt text-secondary mr-1"></i> Pedido:<br>
+                            <span class="text-dark font-weight-bold">${dataPedFormatada}</span>
                         </div>
                     </div>
                 </div>
@@ -718,6 +766,7 @@ function exibirTelaConferenciaEFotos(sep, itens, modoLeitura = false) {
     const vendTxt = sep.vendedor_nome ? (sep.vendedor_codigo ? `${sep.vendedor_codigo} - ${sep.vendedor_nome}` : sep.vendedor_nome) : '-';
     $("#detalhePedidoInfo").text(`Vendedor: ${vendTxt} | ID Interna: ${sep.id_interna || '-'}`);
     $("#detalheSeqNumero").text(sep.sequencia);
+    $("#detalheDataPedido").text((sep.data_cadastro || sep.data_pedido) ? moment(sep.data_cadastro || sep.data_pedido).format("DD/MM/YYYY") : "-");
     $("#detalheDataRegistro").text(sep.data_registro ? moment(sep.data_registro).format("DD/MM/YYYY HH:mm") : "-");
 
     // Ajusta visual conforme modo leitura ou edição

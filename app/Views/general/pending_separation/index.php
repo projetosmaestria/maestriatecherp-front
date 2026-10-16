@@ -306,6 +306,12 @@
                         <form id="formFiltrosSeparacoes" onsubmit="return false;">
                             <div class="row align-items-end">
                                 <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6 col-12 mb-2">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="filtroDataCadastro">
+                                        <i class="fas fa-calendar-alt mr-1 text-muted"></i>Data Cadastro:
+                                    </label>
+                                    <input type="date" class="form-control form-control-sm" id="filtroDataCadastro" value="<?= date('Y-m-d') ?>">
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6 col-12 mb-2">
                                     <label class="small font-weight-bold text-secondary mb-1" for="filtroCodigoPedido">
                                         <i class="fas fa-receipt mr-1 text-muted"></i>Cód. Pedido:
                                     </label>
@@ -317,24 +323,24 @@
                                     </label>
                                     <input type="text" class="form-control form-control-sm" id="filtroCliente" placeholder="Buscar por código ou nome..." autocomplete="off">
                                 </div>
-                                <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6 col-12 mb-2">
                                     <label class="small font-weight-bold text-secondary mb-1" for="filtroVendedor">
                                         <i class="fas fa-user-tie mr-1 text-muted"></i>Vendedor (Cód. ou Nome):
                                     </label>
                                     <input type="text" class="form-control form-control-sm" id="filtroVendedor" placeholder="Buscar por código ou nome..." autocomplete="off">
                                 </div>
-                                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-12 mb-2">
+                                <div class="col-xl-1 col-lg-1 col-md-4 col-sm-6 col-12 mb-2">
                                     <label class="small font-weight-bold text-secondary mb-1" for="filtroSituacao">
                                         <i class="fas fa-tasks mr-1 text-muted"></i>Situação:
                                     </label>
                                     <select class="custom-select custom-select-sm form-control form-control-sm" id="filtroSituacao">
-                                        <option value="">Todas as Situações</option>
+                                        <option value="">Todas</option>
                                         <option value="A">Aberto</option>
                                         <option value="AL">Aguardando Liberação</option>
                                         <option value="L">Liberado</option>
                                     </select>
                                 </div>
-                                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-12 mb-2 text-md-right text-left d-flex align-items-end justify-content-xl-end justify-content-md-end justify-content-start">
+                                <div class="col-xl-2 col-lg-2 col-md-8 col-sm-6 col-12 mb-2 text-md-right text-left d-flex align-items-end justify-content-xl-end justify-content-md-end justify-content-start">
                                     <button type="button" class="btn btn-sm btn-primary px-3 mr-2" id="btnFiltrarSeparacoes">
                                         <i class="fas fa-filter mr-1"></i> Filtrar
                                     </button>
@@ -370,8 +376,8 @@
                         <thead class="thead-light">
                             <tr>
                                 <th style="width: 10%;" class="text-center">Orçamento</th>
-                                <th style="width: 12%;" class="text-center">Data Registro</th>
-                                <th style="width: 28%;">Cliente</th>
+                                <th style="width: 14%;" class="text-center">Data Pedido / Reg.</th>
+                                <th style="width: 26%;">Cliente</th>
                                 <th style="width: 13%;">Vendedor</th>
                                 <th style="width: 9%;" class="text-center">Qtd. Itens</th>
                                 <th style="width: 13%;" class="text-center">Situação</th>
@@ -440,6 +446,7 @@
                         <div class="p-3 bg-light rounded border">
                             <h6 class="font-weight-bold text-secondary mb-2"><i class="fas fa-clipboard-check mr-1"></i> Status da Separação:</h6>
                             <div><strong>Sequência:</strong> <span id="detalheSeqNumero">1</span></div>
+                            <div><strong>Data do Pedido:</strong> <span id="detalheDataPedido">-</span></div>
                             <div><strong>Data do Registro:</strong> <span id="detalheDataRegistro">-</span></div>
                         </div>
                     </div>
