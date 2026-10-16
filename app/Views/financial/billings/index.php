@@ -290,10 +290,10 @@
                                     </a>
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-default">Outras Opções</button>
-                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window" aria-expanded="false">
                                             <span class="sr-only">Toggle Dropdown</span>
                                         </button>
-                                        <div class="dropdown-menu" role="menu" style="">
+                                        <div class="dropdown-menu dropdown-menu-right" role="menu" style="">
                                             <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
                                             <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
                                         </div>
@@ -446,6 +446,21 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Garante que todos os dropdowns abram para a esquerda sem ultrapassar a tela
+        $(document).on("show.bs.dropdown", function (e) {
+            var $dropdown = $(e.target);
+            var $menu = $dropdown.find(".dropdown-menu");
+            var $toggle = $dropdown.find('[data-toggle="dropdown"]');
+            $menu.addClass("dropdown-menu-right");
+            if (!$toggle.attr("data-boundary")) {
+                $toggle.attr("data-boundary", "window");
+            }
+        });
+    });
+</script>
 
 <?= $this->section('columns_content') ?>
 <div class="row">

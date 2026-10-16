@@ -253,10 +253,10 @@ function get_params_list() {
                               
                               let btn = '<div class="btn-group">'+
                                   '<a href="'+base_url+'/financial/billings/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
+                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window" aria-expanded="false">'+
                                     '<span class="sr-only">Toggle Dropdown</span>'+
                                   '</button>'+
-                                  '<div class="dropdown-menu" role="menu" style="">';
+                                  '<div class="dropdown-menu dropdown-menu-right" role="menu" style="">';
 
                               if(value.situacao_nfe == "N") {
                                     btn += '<a class="dropdown-item btn-transmitir-lista" href="javascript:void(0);" data-id="'+value.codigo+'" data-toggle="modal" data-target="#modal-transmitir">Transmitir</a>';
