@@ -70,6 +70,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 
     $routes->group('sales', ["namespace" => "App\Controllers\Sales"], function($routes) {
+        $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
     });
@@ -135,8 +136,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
-        $routes->get('financial/dashboard', 'Financial\Dashboard::index');
-        $routes->get('financial/dashboards/dashboard', 'Financial\Dashboard::index');
+        $routes->get('home', 'Dashboard::index');
+        $routes->get('dashboard', 'Dashboard::index');
+        $routes->get('financial/home', 'Dashboard::index');
+        $routes->get('financial/dashboard', 'Dashboard::index');
+        $routes->get('financial/dashboards/dashboard', 'Dashboard::index');
          // Dashboard competence
         $routes->get('financial/dashboard_competence', 'Financial\Dashboard_competence::index');
         $routes->get('financial/dashboards/dashboard_competence', 'Financial\Dashboard_competence::index');
@@ -163,6 +167,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {
+        $routes->get('home', 'Dashboard::index');
+        $routes->get('dashboard', 'Dashboard::index');
         $routes->get('departaments', 'Departaments::index');
         $routes->get('departaments/create', 'Departaments::create');
         $routes->get('departaments/edit/(:num)', 'Departaments::edit/$1');
@@ -201,6 +207,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
+        $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
@@ -212,6 +219,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->match(['get', 'post'], 'general/sales/ppcp/operations_panel/etiqueta_retalho', '\App\Controllers\Ppcp\OperationsPanel::etiquetaRetalho');
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
+        $routes->get('home', 'ProjectDashboard::index');
         $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
 

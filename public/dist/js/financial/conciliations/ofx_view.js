@@ -39,6 +39,88 @@ const multiPaginationState = {
     filteredTitles: []
 };
 
+/**
+ * Valida e identifica se a origem da conciliação bancária atual é Open Finance ou OFX
+ */
+function isOrigemOpenFinance() {
+    // 1. Verifica parâmetro na URL (?origem=open_finance)
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramUrl = (urlParams.get('origem') || '').toLowerCase();
+    if (paramUrl === 'open_finance') return true;
+    if (paramUrl === 'ofx') return false;
+
+    // 2. Verifica input hidden renderizado pelo controller PHP
+    const paramInput = ($('#origemParam').val() || '').toLowerCase();
+    if (paramInput === 'open_finance') return true;
+    if (paramInput === 'ofx') return false;
+
+    // 3. Valida pelo nome do arquivo do extrato retornado pelo backend
+    if (viewState && viewState.data && viewState.data.extrato && viewState.data.extrato.arquivo) {
+        const arq = String(viewState.data.extrato.arquivo).toUpperCase();
+        if (arq.includes('OPEN FINANCE') || arq.includes('OPENFINANCE')) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Retorna o prefixo adequado para identificadores de títulos criados automaticamente (OF ou OFX)
+ */
+function getPrefixoOrigem() {
+    return isOrigemOpenFinance() ? 'OF' : 'OFX';
+}
+
+/**
+ * Aplica dinamicamente as nomenclaturas, ícones e botões de ação na tela conforme a origem
+ */
+function aplicarNomenclaturaOrigem() {
+    const isOpenFinance = isOrigemOpenFinance();
+    const termo = isOpenFinance ? 'Open Finance' : 'OFX';
+
+    // 1. Título do Header H1 e ícone
+    $('#pageTitleIcon')
+        .removeClass('fa-university fa-file-invoice-dollar text-info text-primary')
+        .addClass(isOpenFinance ? 'fa-university text-info' : 'fa-file-invoice-dollar text-primary');
+    $('#pageTitleTermo').text(termo);
+
+    // 2. Breadcrumb
+    $('#breadcrumbActiveText').text(`Extrato ${termo}`);
+
+    // 3. Título da aba do navegador
+    document.title = `Conciliação Bancária ${termo} - SaxWeb`;
+
+    // 4. Cabeçalho das Tabelas de Lançamentos
+    $('.label-origem-extrato').each(function () {
+        if (isOpenFinance) {
+            $(this).html('<i class="fas fa-university mr-1"></i> Extrato Bancário (Open Finance)');
+        } else {
+            $(this).html('<i class="fas fa-file-invoice mr-1"></i> Extrato Bancário (Arquivo OFX)');
+        }
+    });
+
+    // 5. Modal de Detalhes do Lançamento Localizado
+    $('#detModalExtratoLabel').html(`
+        <i class="fas ${isOpenFinance ? 'fa-university' : 'fa-file-invoice'} mr-1"></i> Dados do Extrato (${termo})
+    `);
+
+    // 6. Label de Arquivo/Origem no topo
+    $('#labelHeaderArquivo').text(isOpenFinance ? 'Origem' : 'Arquivo');
+    $('#iconHeaderArquivo')
+        .removeClass('fa-file-alt fa-university')
+        .addClass(isOpenFinance ? 'fa-university' : 'fa-file-alt');
+
+    // 7. Botão do Header Bar: Importar OFX vs Sincronizar Open Finance
+    if (isOpenFinance) {
+        $('#btnImportarOfxHeader').hide();
+        $('#btnSincronizarOpenFinanceHeader').show();
+    } else {
+        $('#btnSincronizarOpenFinanceHeader').hide();
+        $('#btnImportarOfxHeader').show();
+    }
+}
+
 function formatarMoeda(val) {
     if (val === null || val === undefined || isNaN(val)) return 'R$\u00A00,00';
     const num = parseFloat(val);
@@ -479,7 +561,10 @@ function renderizarConciliacao(data) {
     if (extrato.conta) infoConta.push(`CC: ${extrato.conta}`);
     $('#ofxBankInfo').html(`<i class="fas fa-university mr-1"></i> ${infoConta.join(' | ') || 'Conta vinculada'}`);
     $('#ofxPeriodo').text(`${formatarData(extrato.data_inicio)} até ${formatarData(extrato.data_final)}`);
-    $('#ofxArquivoNome').text(extrato.arquivo || 'Arquivo OFX');
+    $('#ofxArquivoNome').text(extrato.arquivo || (isOrigemOpenFinance() ? 'Open Finance' : 'Arquivo OFX'));
+
+    // Atualiza dinamicamente as nomenclaturas na interface
+    aplicarNomenclaturaOrigem();
 
     // 2. Atualizar resumos e tabelas
     atualizarResumos();
@@ -1418,7 +1503,8 @@ async function openVincular(bankId) {
     $('#novoVencimento').val(item.date || dataHojeIso);
     $('#novoValor').val(bankAmount.toFixed(2));
     $('#novoHistorico').val(item.desc);
-    const docSugerido = item.checknum || item.refnum || (item.idRegistro ? `OFX-${item.idRegistro}` : `OFX-${item.bankId}`);
+    const prefixo = getPrefixoOrigem();
+    const docSugerido = item.checknum || item.refnum || (item.idRegistro ? `${prefixo}-${item.idRegistro}` : `${prefixo}-${item.bankId}`);
     $('#novoDocumento').val(docSugerido);
 
     // Resetar campos de seleção do ERP
@@ -2344,7 +2430,8 @@ async function buscarTitulosVinc() {
 
     if (intervalo.texto && intervalo.texto !== 'Todas as datas') {
         $('#vincFiltroInfo').show();
-        const origemData = inputVenc ? 'vencimento informado' : 'data do OFX';
+        const nomeOrigemData = isOrigemOpenFinance() ? 'Open Finance' : 'OFX';
+        const origemData = inputVenc ? 'vencimento informado' : `data do ${nomeOrigemData}`;
         $('#vincDataRefTexto').html(`Filtrando por <strong>${origemData}</strong>: <strong>${intervalo.texto}</strong>`);
     } else {
         $('#vincFiltroInfo').show();
@@ -2566,7 +2653,8 @@ async function confirmarVinculo() {
         const valor = parseFloat($('#novoValor').val());
         const historico = $('#novoHistorico').val().trim();
         const docDigitado = $('#novoDocumento').val().trim();
-        const docSugerido = currentVincItem.checknum || currentVincItem.refnum || (currentVincItem.idRegistro ? `OFX-${currentVincItem.idRegistro}` : `OFX-${currentVincItem.bankId}`);
+        const prefixo = getPrefixoOrigem();
+        const docSugerido = currentVincItem.checknum || currentVincItem.refnum || (currentVincItem.idRegistro ? `${prefixo}-${currentVincItem.idRegistro}` : `${prefixo}-${currentVincItem.bankId}`);
         const documento = docDigitado || docSugerido;
         const dataLancamento = $('#novoDataLancamento').val() || new Date().toISOString().substring(0, 10);
         const competencia = $('#novoCompetencia').val().trim() || `${String(new Date().getMonth() + 1).padStart(2, '0')}/${new Date().getFullYear()}`;
@@ -2764,7 +2852,7 @@ async function confirmarVinculoMultiploNovo() {
     const valor = parseFloat($('#novoValor').val());
     const historico = $('#novoHistorico').val().trim();
     const docDigitado = $('#novoDocumento').val().trim();
-    const docSugerido = `OFX-MULT-${items.length}`;
+    const docSugerido = `${getPrefixoOrigem()}-MULT-${items.length}`;
     const documento = docDigitado || docSugerido;
     const dataLancamento = $('#novoDataLancamento').val() || new Date().toISOString().substring(0, 10);
     const competencia = $('#novoCompetencia').val().trim() || `${String(new Date().getMonth() + 1).padStart(2, '0')}/${new Date().getFullYear()}`;
@@ -3008,7 +3096,7 @@ async function openVincularMultiplos(selectedItems) {
     const historicoSugerido = listaDescs.join(' / ').substring(0, 250);
     $('#novoHistorico').val(historicoSugerido);
 
-    const docSugerido = `OFX-MULT-${selectedItems.length}`;
+    const docSugerido = `${getPrefixoOrigem()}-MULT-${selectedItems.length}`;
     $('#novoDocumento').val(docSugerido);
 
     $('#novoPessoaId').val('');
@@ -3123,7 +3211,8 @@ async function buscarTitulosMulti() {
 
     if (intervalo.texto && intervalo.texto !== 'Todas as datas') {
         $('#multiFiltroInfo').show();
-        const origemData = inputVenc ? 'vencimento informado' : 'data do OFX';
+        const nomeOrigemData = isOrigemOpenFinance() ? 'Open Finance' : 'OFX';
+        const origemData = inputVenc ? 'vencimento informado' : `data do ${nomeOrigemData}`;
         $('#multiDataRefTexto').html(`Filtrando por <strong>${origemData}</strong>: <strong>${intervalo.texto}</strong>`);
     } else {
         $('#multiFiltroInfo').show();
@@ -3337,6 +3426,9 @@ function confirmarMultiplo() {
 // INICIALIZAÇÃO DA PÁGINA E OUVINTES DE EVENTOS
 // =========================================================================
 $(document).ready(async function () {
+    // 0. Inicializar nomenclatura de acordo com a origem (OFX ou Open Finance)
+    aplicarNomenclaturaOrigem();
+
     // 1. Carregar contas bancárias da empresa e filiais
     carregarContasBancariasEmpresa();
     carregarFiliaisNovo();
@@ -3374,19 +3466,38 @@ $(document).ready(async function () {
         try {
             const responseLista = await api_get('/conciliacoes/ofx/lista');
             if (responseLista && responseLista.extratos && responseLista.extratos.length > 0) {
-                const ultimoId = responseLista.extratos[0].CODIGO;
-                const ultResponse = await api_get(`/conciliacoes/ofx/${ultimoId}`);
-                if (ultResponse && ultResponse.success) {
-                    renderizarConciliacao(ultResponse);
-                    carregou = true;
+                // Se estiver no modo Open Finance, procura o último extrato de Open Finance
+                let targetExtrato = null;
+                if (isOrigemOpenFinance()) {
+                    targetExtrato = responseLista.extratos.find(e => (e.ARQUIVO || '').toLowerCase().includes('open finance'));
+                }
+                if (!targetExtrato) {
+                    targetExtrato = responseLista.extratos[0];
+                }
+
+                if (targetExtrato) {
+                    const ultResponse = await api_get(`/conciliacoes/ofx/${targetExtrato.CODIGO}`);
+                    if (ultResponse && ultResponse.success) {
+                        renderizarConciliacao(ultResponse);
+                        carregou = true;
+                    }
                 }
             }
         } catch (e) {}
     }
 
-    // Se não houver nenhum extrato, abrir modal para importar
+    // Se não houver nenhum extrato carregado e for modo OFX, abrir modal para importar
     if (!carregou) {
-        $('#modalImportarOfx').modal('show');
+        if (!isOrigemOpenFinance()) {
+            $('#modalImportarOfx').modal('show');
+        } else {
+            Swal.fire({
+                icon: 'info',
+                title: 'Open Finance',
+                text: 'Nenhum extrato sincronizado encontrado para esta conta. Clique no botão "Sincronizar Open Finance" para buscar os lançamentos bancários.',
+                confirmButtonText: 'Entendido'
+            });
+        }
     }
 
     // 3. Ouvintes de eventos nos Cards de Resumo (Filtros por status)
@@ -4158,7 +4269,7 @@ $(document).ready(async function () {
                     $('#modalImportarOfx').modal('hide');
                     Swal.fire('Importação Concluída', `Extrato ${file.name} importado com sucesso!`, 'success');
                     renderizarConciliacao(response);
-                    window.history.replaceState({}, '', `${base_url}/financial/conciliations/ofx/${response.extrato.id}`);
+                    window.history.replaceState({}, '', `${base_url}/financial/conciliations/ofx/${response.extrato.id}?origem=ofx`);
                 } else {
                     Swal.fire('Erro na Importação', response.message || 'Erro ao importar arquivo OFX.', 'error');
                 }
@@ -4194,5 +4305,75 @@ $(document).ready(async function () {
 
     $('#modalImportarOfx').on('shown.bs.modal', function () {
         carregarContasBancariasEmpresa();
+    });
+
+    // 13. Sincronização do Open Finance via botão do Header Bar
+    $('#btnSincronizarOpenFinanceHeader').on('click', async function (e) {
+        e.preventDefault();
+        const $btn = $(this);
+
+        const confirm = await Swal.fire({
+            title: 'Sincronizar Open Finance?',
+            text: 'Deseja consultar a API bancária para buscar os lançamentos mais recentes das contas habilitadas?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-sync-alt mr-1"></i> Sincronizar Agora',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#17a2b8'
+        });
+
+        if (!confirm.isConfirmed) return;
+
+        $btn.prop('disabled', true);
+        Swal.fire({
+            title: 'Sincronizando extratos...',
+            text: 'Consultando API do Open Finance e processando transações bancárias. Por favor, aguarde.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        try {
+            const res = await api_post('/conciliacoes/open_finance/sincronizar', JSON.stringify({}));
+            
+            // Recarrega o extrato atual se houver ID
+            const paramId = (viewState.data && viewState.data.extrato) ? viewState.data.extrato.id : $('#extratoIdParam').val();
+            if (paramId) {
+                const extratoAtualizado = await api_get(`/conciliacoes/ofx/${paramId}`);
+                if (extratoAtualizado && (extratoAtualizado.success || extratoAtualizado.extrato)) {
+                    renderizarConciliacao(extratoAtualizado);
+                }
+            } else {
+                // Se não tinha extrato selecionado, busca o último de Open Finance
+                const responseLista = await api_get('/conciliacoes/ofx/lista');
+                if (responseLista && responseLista.extratos && responseLista.extratos.length > 0) {
+                    const target = responseLista.extratos.find(e => (e.ARQUIVO || '').toLowerCase().includes('open finance')) || responseLista.extratos[0];
+                    if (target) {
+                        const ultResponse = await api_get(`/conciliacoes/ofx/${target.CODIGO}`);
+                        if (ultResponse && ultResponse.success) {
+                            renderizarConciliacao(ultResponse);
+                            window.history.replaceState({}, '', `${base_url}/financial/conciliations/ofx/${target.CODIGO}?origem=open_finance`);
+                        }
+                    }
+                }
+            }
+
+            Swal.fire({
+                title: 'Sincronização Concluída!',
+                text: res.message || 'Extrato Open Finance sincronizado com sucesso!',
+                icon: 'success'
+            });
+        } catch (error) {
+            console.error('Erro na sincronização manual Open Finance:', error);
+            Swal.fire({
+                title: 'Erro na Sincronização',
+                text: error.message || 'Ocorreu um erro ao comunicar com a API do Open Finance.',
+                icon: 'error'
+            });
+        } finally {
+            $btn.prop('disabled', false);
+        }
     });
 });

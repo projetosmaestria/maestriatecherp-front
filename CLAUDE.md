@@ -67,3 +67,9 @@ Views PHP renderizadas no servidor em `app/Views/`, organizadas por módulo (`fi
 ### Idioma
 
 Os textos de UI e a maioria dos nomes de campo de domínio estão em português (`pt-br`); `app/Language/en` e `app/Language/pt-br` existem para o i18n do CI4, mas a maior parte dos textos de negócio está fixa em português nas views/JS. Mantenha novos textos voltados ao usuário e nomes de parâmetros de API consistentes com a nomenclatura em português já existente (ex.: `situacao`, `data_cadastro`, `fornecedor`, `marca`).
+
+Ao finalizar qualquer alteração em arquivos, sempre inclua ao final da sua resposta uma tabela de resumo contendo:
+- Caminho do arquivo alterado
+- Quantidade estimada de linhas adicionadas (+)
+- Quantidade estimada de linhas removidas (-)
+- Breve sumário da modificação

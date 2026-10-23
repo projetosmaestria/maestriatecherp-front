@@ -11,11 +11,11 @@
 
 		<?php if (session()->get('modulo') == 1): // VENDA 
 		?>
-			<!-- Dashboard -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Sales\Dashboard") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('sales/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Dashboard") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>Dashboard</p>
+			<!-- Tela Inicial -->
+			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Sales\Dashboard", "\App\Controllers\Sales\Home"]) ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('sales/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Sales\Dashboard", "\App\Controllers\Sales\Home"]) ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
 				</a>
 			</li>
 
@@ -341,11 +341,11 @@
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
 
-			<!-- Dashboard -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Purchase\Dashboard") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('purchase/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Dashboard") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>Dashboard</p>
+			<!-- Tela Inicial -->
+			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Purchase\Dashboard", "\App\Controllers\Purchase\Home"]) ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('purchase/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Purchase\Dashboard", "\App\Controllers\Purchase\Home"]) ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
 				</a>
 			</li>			
 
@@ -438,11 +438,11 @@
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>	
-			<!-- Dashboard -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financial/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>Dashboard</p>
+			<!-- Tela Inicial -->
+			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Financial\Dashboard", "\App\Controllers\Financial\Home"]) ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financial/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Financial\Dashboard", "\App\Controllers\Financial\Home"]) ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
 				</a>
 			</li>
 
@@ -500,46 +500,30 @@
 			</li>
 
 
-			<!-- Financeiro -->
+			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\Financial\Receipts",
-				"\App\Controllers\Financial\Payments",
-				"\App\Controllers\Financial\Conciliations",
+				"\App\Controllers\Financial\Banks",
 				"\App\Controllers\Financial\Movement_accounts",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
-				"\App\Controllers\Financial\Payment_form",
 				"\App\Controllers\Financial\Receipt_type",
-				"\App\Controllers\Financial\Banks",
-				"\App\Controllers\Financial"
+				"\App\Controllers\Financial\Payment_form"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financeiro') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-hand-holding-usd"></i>
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-book-open"></i>
 					<p>
-						Financeiro
+						Cadastros
 						<i class="right fas fa-angle-left"></i>
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
-							<i class="fas fa-download nav-icon"></i>
-							<p>Recebimentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
-							<i class="fas fa-upload nav-icon"></i>
-							<p>Pagamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
-							<i class="fas fa-link nav-icon"></i>
-							<p>Conciliações</p>
+						<a href="<?= base_url('financial/banks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Banks") ? 'active' : '' ?>">
+							<i class="fas fa-landmark nav-icon"></i>
+							<p>Bancos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -572,10 +556,43 @@
 							<p>Forma de Pagamento</p>
 						</a>
 					</li>
+				</ul>
+			</li>
+
+			<!-- Financeiro -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Financial\Receipts",
+				"\App\Controllers\Financial\Payments",
+				"\App\Controllers\Financial\Conciliations",
+				"\App\Controllers\Financial"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('financeiro') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-hand-holding-usd"></i>
+					<p>
+						Financeiro
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('financial/banks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Banks") ? 'active' : '' ?>">
-							<i class="fas fa-landmark nav-icon"></i>
-							<p>Bancos</p>
+						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
+							<i class="fas fa-download nav-icon"></i>
+							<p>Recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
+							<i class="fas fa-upload nav-icon"></i>
+							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
+							<i class="fas fa-link nav-icon"></i>
+							<p>Conciliações</p>
 						</a>
 					</li>
 				</ul>
@@ -614,61 +631,30 @@
 
 		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
 		?>
-			<!-- Dashboards -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Project\ProjectDashboard"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>
-						Dashboards
-						<i class="right fas fa-angle-left"></i>
-					</p>
+			<!-- Tela Inicial -->
+			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Project\ProjectDashboard", "\App\Controllers\Project\Home"]) ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('project/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Project\ProjectDashboard", "\App\Controllers\Project\Home"]) ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
 				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('project/project_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Project\ProjectDashboard") ? 'active' : '' ?>">
-							<i class="fas fa-project-diagram nav-icon"></i>
-							<p>Dashboard de Projetos</p>
-						</a>
-					</li>
-				</ul>
 			</li>
 
 		<?php elseif (session()->get('modulo') == 9): // PPCP 
 		?>
-			<!-- Dashboards -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Ppcp\Dashboard",
-				"\App\Controllers\Ppcp\OperationsPanel"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>
-						Dashboards
-						<i class="right fas fa-angle-left"></i>
-					</p>
+			<!-- Tela Inicial -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('ppcp/home') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
 				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('ppcp/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
-							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Dashboard Geral</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
-							<i class="fas fa-th-large nav-icon"></i>
-							<p>Painel de Operações</p>
-						</a>
-					</li>
-				</ul>
+			</li>
+
+			<!-- Painel de Operações -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
+					<i class="fas fa-th-large nav-icon"></i>
+					<p>Painel de Operações</p>
+				</a>
 			</li>
 
 			<!-- Cadastros -->
@@ -800,8 +786,8 @@ document.addEventListener('DOMContentLoaded', function() {
             .catch((error) => {
                 Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
                 .then(() => {
-                    var dashUrl = typeof base_url !== 'undefined' ? base_url + 'financial/dashboard' : '/financial/dashboard';
-                    if (location.href.indexOf('financial/dashboard') === -1) {
+                    var dashUrl = typeof base_url !== 'undefined' ? base_url + 'financial/home' : '/financial/home';
+                    if (location.href.indexOf('financial/home') === -1) {
                         location.href = dashUrl;
                     }
                 });

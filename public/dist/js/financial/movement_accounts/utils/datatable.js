@@ -154,8 +154,8 @@ function get_params_list() {
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : $("input[name=qtxt]").val(), 
                         ativo : $("select[name=ativo]").val(), 
-                        data_inicial : (moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_inicial]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : "", 
-                        data_final : (moment($("input[name=data_final]").val(), 'DD/MM/YYYY').isValid()) ? moment($("input[name=data_final]").val(), 'DD/MM/YYYY').format('YYYY-MM-DD') : ""
+                        filial : $("select[name=filial]").val() || "",
+                        tipo_conta : $("select[name=tipo_conta]").val() || ""
                   };
 
                   api_get('/contas_movimento/', params_get).then(response => { 
@@ -172,8 +172,15 @@ function get_params_list() {
                               obj.push(value.banco);
                               obj.push(value.agencia);
                               obj.push(value.conta);
+                              let openFinanceAtivo = (value.open_finance === true || value.open_finance === 1 || value.open_finance === '1' || value.open_finance === 'S') ? '1' : '0';
                               obj.push('<div class="btn-group">'+
                                   '<a href="'+base_url+'/financial/movement_accounts/edit/'+value.codigo+'" class="btn btn-default">Editar</a>'+
+                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" data-boundary="window" aria-expanded="false">'+
+                                    '<span class="sr-only">Toggle Dropdown</span>'+
+                                  '</button>'+
+                                  '<div class="dropdown-menu dropdown-menu-right" role="menu">'+
+                                    '<a class="dropdown-item btn-open-finance" href="javascript:void(0);" data-codigo="'+value.codigo+'" data-tipo="'+value.tipo_conta+'" data-open-finance="'+openFinanceAtivo+'">Open Finance</a>'+
+                                  '</div>'+
                                 '</div>');
                               objs.push(obj);
                         });

@@ -26,7 +26,7 @@ class Dashboard extends BaseController
             '/plugins/moment/locale/pt-br.js'
         ];
         $this->context = [
-            'pagetitle' => "Dashboard",
+            'pagetitle' => "Tela Inicial",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,

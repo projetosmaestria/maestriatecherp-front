@@ -15,9 +15,17 @@
     <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="<?= base_url() ?>/plugins/select2/css/select2.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/styles.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.min.css">
+    <?php
+    if (isset($styles)) {
+        foreach ($styles as $style) {
+            echo '<link rel="stylesheet" href="' . base_url($style) . '">';
+        }
+    }
+    ?>
 
     <!-- Datatables -->
     <link rel="stylesheet" href="<?= base_url('plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') ?>">
@@ -362,7 +370,16 @@
 -->
 
 <?php $is_pag_unica = session()->get('user_data')['pag_unica'] ?? false; ?>
-<body class="hold-transition <?= $is_pag_unica ? 'layout-top-nav' : 'sidebar-mini sidebar-collapse layout-fixed' ?>">
+<body class="hold-transition <?= $is_pag_unica ? 'layout-top-nav' : 'sidebar-mini layout-fixed' ?>">
+    <script>
+        (function() {
+            try {
+                if (window.innerWidth >= 992 && localStorage.getItem('sidebar_collapsed') === 'true') {
+                    document.body.classList.add('sidebar-collapse');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <div class="wrapper">
         <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
@@ -699,16 +716,18 @@
         // Script para animação do menu hamburguer
         document.addEventListener('DOMContentLoaded', function() {
             const hamburgerButton = document.getElementById('hamburgerButton');
-            const hamburgerMenu = hamburgerButton.querySelector('.hamburger-menu');
+            const hamburgerMenu = hamburgerButton ? hamburgerButton.querySelector('.hamburger-menu') : null;
             const body = document.body;
 
             // Verificar estado inicial do sidebar
             function checkSidebarState() {
                 const isCollapsed = body.classList.contains('sidebar-collapse');
-                if (isCollapsed) {
-                    hamburgerMenu.classList.remove('active');
-                } else {
-                    hamburgerMenu.classList.add('active');
+                if (hamburgerMenu) {
+                    if (isCollapsed) {
+                        hamburgerMenu.classList.remove('active');
+                    } else {
+                        hamburgerMenu.classList.add('active');
+                    }
                 }
             }
 
@@ -728,6 +747,32 @@
             observer.observe(body, {
                 attributes: true,
                 attributeFilter: ['class']
+            });
+        });
+
+        // Persistência do estado do menu lateral pelo clique do usuário
+        $(document).ready(function() {
+            function saveSidebarState() {
+                if (window.innerWidth >= 992) {
+                    const isCollapsed = document.body.classList.contains('sidebar-collapse');
+                    try {
+                        localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
+                    } catch (e) {}
+                }
+            }
+
+            // Eventos nativos do AdminLTE PushMenu
+            $(document).on('collapsed.lte.pushmenu', function() {
+                saveSidebarState();
+            });
+
+            $(document).on('shown.lte.pushmenu', function() {
+                saveSidebarState();
+            });
+
+            // Listener direto no clique do botão pushmenu
+            $(document).on('click', '[data-widget="pushmenu"]', function() {
+                setTimeout(saveSidebarState, 150);
             });
         });
 
@@ -966,15 +1011,15 @@
     <?php
     if (!defined('VERSION')) define('VERSION', '0.0.4');
 
+    if (isset($scripts)) {
+        foreach ($scripts as $script) {
+            echo '<script src="' . $script . '?' . VERSION . '"></script>';
+        }
+    }
     if (isset($scripts_m)) {
         foreach ($scripts_m as $script_m) {
             $sep = (strpos($script_m, '?') !== false) ? '&' : '?';
             echo '<script src="' . $script_m . $sep . VERSION . '" type="module"></script>';
-        }
-    }
-    if (isset($scripts)) {
-        foreach ($scripts as $script) {
-            echo '<script src="' . $script . '?' . VERSION . '"></script>';
         }
     }
     ?>

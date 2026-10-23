@@ -16,7 +16,7 @@ class Dashboard extends BaseController
     {
         // Configura metadados para destaque na barra lateral
         $data = [
-            'pagetitle' => 'Dashboard PPCP',
+            'pagetitle' => 'Tela Inicial',
             'controller' => '\App\Controllers\Ppcp\Dashboard',
             'method' => 'index'
         ];

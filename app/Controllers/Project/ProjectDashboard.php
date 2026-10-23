@@ -16,7 +16,7 @@ class ProjectDashboard extends BaseController
     {
         // Define metadados e ativação do menu lateral com carregamento do Select2
         $data = [
-            'pagetitle' => 'Dashboard de Projetos',
+            'pagetitle' => 'Tela Inicial',
             'controller' => '\App\Controllers\Project\ProjectDashboard',
             'method' => 'index',
             'styles' => [

@@ -9,7 +9,7 @@ class Dashboard extends BaseController
 
     public function __construct() {
         $this->context = [
-            'pagetitle' => "Financeiro",
+            'pagetitle' => "Tela Inicial",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
         ];

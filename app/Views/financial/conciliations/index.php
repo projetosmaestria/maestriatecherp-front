@@ -20,6 +20,28 @@
 <!-- /.content-header -->
 
 <style>
+    /* Remove setas de reorganização/ordenação exclusivamente da coluna de checkbox */
+    #datatable-conciliations thead th:first-child::before,
+    #datatable-conciliations thead th:first-child::after,
+    #datatable-conciliations thead th.dt-checkboxes-cell::before,
+    #datatable-conciliations thead th.dt-checkboxes-cell::after,
+    #datatable-conciliations thead th.dt-checkboxes-select-all::before,
+    #datatable-conciliations thead th.dt-checkboxes-select-all::after,
+    #datatable-conciliations thead th.no-sort::before,
+    #datatable-conciliations thead th.no-sort::after {
+        display: none !important;
+        content: "" !important;
+    }
+
+    #datatable-conciliations thead th:first-child,
+    #datatable-conciliations thead th.dt-checkboxes-cell,
+    #datatable-conciliations thead th.dt-checkboxes-select-all,
+    #datatable-conciliations thead th.no-sort {
+        padding-right: 8px !important;
+        background-image: none !important;
+        cursor: default !important;
+    }
+
     /* Estilos para desktop/tablet */
     .table-container {
         position: relative;
@@ -304,16 +326,26 @@
                                 </div>
 
                                 <div class="d-flex align-items-center buttons-grade">
-                                    <!-- Botão de Importar OFX -->
-                                    <button type="button" id="btnImportarOfxModal" class="btn btn-primary mr-2" data-toggle="modal" data-target="#modalImportarOfx">
-                                        <i class="fas fa-file-upload"></i> <span class="desktop-only">Importar OFX</span>
-                                        <span class="mobile-only">OFX</span>
-                                    </button>
+                                    <!-- Botão Unificado OFX: Importar e Extratos Já Importados -->
+                                    <div class="btn-group mr-2">
+                                        <button type="button" id="btnImportarOfxModal" class="btn btn-primary" data-toggle="modal" data-target="#modalImportarOfx" title="Importar arquivo OFX">
+                                            <i class="fas fa-file-upload"></i> <span class="desktop-only">Importar OFX</span>
+                                            <span class="mobile-only">OFX</span>
+                                        </button>
+                                        <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Opções de OFX">
+                                            <span class="sr-only">Opções de OFX</span>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                                            <a class="dropdown-item" href="javascript:void(0)" id="btnExtratosOfxImportados" data-toggle="modal" data-target="#modalExtratosImportadosOfx">
+                                                <i class="fas fa-history mr-2 text-secondary"></i> Extratos OFX Importados
+                                            </a>
+                                        </div>
+                                    </div>
 
-                                    <!-- Botão para Selecionar Extrato OFX Já Importado -->
-                                    <button type="button" id="btnExtratosOfxImportados" class="btn btn-outline-primary mr-2" data-toggle="modal" data-target="#modalExtratosImportadosOfx" title="Continuar conciliação de um arquivo OFX já importado">
-                                        <i class="fas fa-folder-open"></i> <span class="desktop-only">Extratos Importados</span>
-                                        <span class="mobile-only">Extratos</span>
+                                    <!-- Botão Open Finance -->
+                                    <button type="button" id="btnOpenFinance" class="btn btn-info mr-2" disabled title="Open Finance">
+                                        <i class="fas fa-university"></i> <span class="desktop-only">Open Finance</span>
+                                        <span class="mobile-only">Open Finance</span>
                                     </button>
 
                                     <!-- Campo para data de conciliação -->
@@ -543,16 +575,16 @@
     </div>
 </div>
 
-<!-- Modal Extratos OFX Já Importados (Continuar conciliação de onde parou) -->
+<!-- Modal Extratos Já Importados (OFX) -->
 <div class="modal fade" id="modalExtratosImportadosOfx" tabindex="-1" role="dialog" aria-labelledby="modalExtratosImportadosOfxLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
         <div class="modal-content shadow-lg">
             <div class="modal-header bg-light py-2">
                 <div>
                     <h5 class="modal-title font-weight-bold text-primary mb-0" id="modalExtratosImportadosOfxLabel">
-                        <i class="fas fa-history mr-2"></i>Extratos OFX Já Importados
+                        <i class="fas fa-history mr-2"></i>Extratos OFX Importados
                     </h5>
-                    <small class="text-muted">Selecione um arquivo OFX previamente importado para continuar a conciliação de onde parou</small>
+                    <small class="text-muted">Selecione um arquivo OFX previamente importado para continuar a conciliação</small>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -560,8 +592,8 @@
             </div>
             <div class="modal-body p-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
-                    <div class="input-group input-group-sm" style="max-width: 420px;">
-                        <input type="text" id="buscaExtratoImportadoInput" class="form-control" placeholder="Buscar por arquivo, conta bancária, banco ou período...">
+                    <div class="input-group input-group-sm" style="max-width: 480px; flex: 1;">
+                        <input type="text" id="buscaExtratoImportadoInput" class="form-control" placeholder="Buscar por arquivo OFX, conta bancária, banco ou período...">
                         <div class="input-group-append">
                             <span class="input-group-text"><i class="fas fa-search"></i></span>
                         </div>
@@ -577,14 +609,14 @@
                     <table class="table table-hover table-striped table-sm mb-0" id="tabelaExtratosImportadosOfx">
                         <thead class="thead-light">
                             <tr>
-                                <th style="width: 60px;" class="text-center">ID</th>
+                                <th style="width: 55px;" class="text-center">ID</th>
                                 <th>Arquivo OFX</th>
                                 <th>Conta Bancária</th>
-                                <th style="width: 170px;">Período do Extrato</th>
-                                <th style="width: 140px;">Data Importação</th>
-                                <th style="width: 200px;">Lançamentos</th>
-                                <th style="width: 140px;" class="text-center">Situação</th>
-                                <th style="width: 120px;" class="text-center">Ação</th>
+                                <th style="width: 175px;">Período do Extrato</th>
+                                <th style="width: 155px;">Data Importação</th>
+                                <th style="width: 185px;">Lançamentos</th>
+                                <th style="width: 135px;" class="text-center">Situação</th>
+                                <th style="width: 110px;" class="text-center">Ação</th>
                             </tr>
                         </thead>
                         <tbody id="corpoExtratosImportadosOfx">
@@ -600,6 +632,81 @@
             <div class="modal-footer py-2 d-flex justify-content-between">
                 <span class="text-muted small" id="infoQtdExtratosImportados">0 extrato(s) importado(s)</span>
                 <button type="button" class="btn btn-secondary btn-sm font-weight-bold" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Contas Habilitadas no Open Finance -->
+<div class="modal fade" id="modalContasOpenFinance" tabindex="-1" role="dialog" aria-labelledby="modalContasOpenFinanceLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 980px; width: 95%;">
+        <div class="modal-content shadow-sm border-0">
+            <div class="modal-header bg-light py-2 px-3 border-bottom">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-university text-primary mr-2" style="font-size: 1.15rem;"></i>
+                    <div>
+                        <h5 class="modal-title font-weight-bold text-dark mb-0" id="modalContasOpenFinanceLabel" style="font-size: 1rem;">
+                            Contas Habilitadas no Open Finance
+                        </h5>
+                        <small class="text-muted">Movimentações bancárias e conciliação direta via Open Finance</small>
+                    </div>
+                </div>
+                <button type="button" class="close text-secondary" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <!-- Barra de ferramentas superior: Resumo e Ações -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 pb-2 border-bottom" style="gap: 10px;">
+                    <div class="d-flex align-items-center">
+                        <div class="d-inline-flex align-items-center bg-light border rounded px-3 py-1 mr-2">
+                            <i class="fas fa-clock text-warning mr-2"></i>
+                            <span class="text-muted mr-2 small font-weight-bold text-uppercase">Total Pendente:</span>
+                            <span class="badge badge-warning text-dark font-weight-bold px-2 py-1" id="totalGeralPendentesOpenFinance" style="font-size: 0.9rem;">
+                                0 pendentes
+                            </span>
+                        </div>
+                        <small class="text-muted d-none d-md-inline">Soma de lançamentos pendentes em todas as contas</small>
+                    </div>
+
+                    <div class="d-flex align-items-center" style="gap: 6px;">
+                        <button type="button" id="btnSincronizarOpenFinanceAgora" class="btn btn-sm btn-primary font-weight-bold shadow-none">
+                            <i class="fas fa-sync-alt mr-1" id="iconSyncOpenFinance"></i> Sincronizar Agora (Teste)
+                        </button>
+                        <button type="button" id="btnRecarregarContasOpenFinance" class="btn btn-sm btn-outline-secondary font-weight-bold shadow-none" title="Atualizar dados da tabela">
+                            <i class="fas fa-redo-alt mr-1"></i> Atualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabela de Contas Habilitadas -->
+                <div class="table-responsive border rounded" style="max-height: 420px;">
+                    <table class="table table-hover table-striped table-sm mb-0" id="tabelaContasOpenFinance">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 60px;" class="text-center">Código</th>
+                                <th style="min-width: 150px;">Empresa / Filial</th>
+                                <th style="min-width: 140px;">Conta Movimento</th>
+                                <th style="min-width: 160px;">Banco / Agência / Conta</th>
+                                <th style="width: 170px;" class="text-center">Lançamentos Pendentes</th>
+                                <th style="width: 140px;" class="text-center">Última Sincronização</th>
+                                <th style="width: 110px;" class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoContasOpenFinance">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <div class="spinner-border text-info spinner-border-sm mr-2" role="status"></div>
+                                    Carregando contas integradas...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-3 bg-light border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted" id="infoContasOpenFinance">0 conta(s) encontrada(s)</small>
+                <button type="button" class="btn btn-secondary btn-sm font-weight-bold px-3" data-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>

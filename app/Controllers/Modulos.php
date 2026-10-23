@@ -29,19 +29,19 @@ class Modulos extends BaseController
 
             //VENDA
             if($id == 1) {
-                return redirect()->to('/sales/dashboard');
+                return redirect()->to('/sales/home');
             }
             //COMPRA
             elseif($id == 2) {
-                return redirect()->to('/purchase/dashboard');
+                return redirect()->to('/purchase/home');
             }
             //FINANCEIRO
             elseif($id == 3) {
-                return redirect()->to('/financial/dashboard');
+                return redirect()->to('/financial/home');
             }
             //PPCP
             elseif($id == 9) {
-                return redirect()->to('/ppcp/dashboard');
+                return redirect()->to('/ppcp/home');
             }
             //PARAMETROS
             elseif($id == 11) {
@@ -49,7 +49,7 @@ class Modulos extends BaseController
             }
             //GERENCIAMENTO DE PROJETOS
             elseif($id == 7) {
-                return redirect()->to('/project/project_dashboard');
+                return redirect()->to('/project/home');
             }
             return redirect()->to('/modulos');
         } else {

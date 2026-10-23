@@ -2,6 +2,7 @@ import { datatable_html, datatable, atualizarSaldoAnterior } from "./utils/datat
 import { filters } from "../../helpers/filters.js";
 import { api_put } from "../../helpers/api/put.js"
 import { api_get } from "../../helpers/api/get.js";
+import { api_post } from "../../helpers/api/post.js";
 import { inicializarModuloOfx } from "./ofx.js";
 
 var dataTable;
@@ -674,6 +675,172 @@ async function carregarContas() {
     }
 }
 
+// Função para verificar se existe alguma conta com Open Finance habilitado
+async function verificarBotaoOpenFinance() {
+    try {
+        const response = await api_get('/contas_movimento/', {
+            ativa: 'S',
+            limit: -1
+        });
+        const contas = (response && response.data) ? response.data : [];
+        const temContaOpenFinance = contas.some(conta => {
+            return conta.open_finance === true || conta.open_finance === 1 || conta.open_finance === '1' || conta.open_finance === 'S';
+        });
+
+        if (temContaOpenFinance) {
+            $('#btnOpenFinance').prop('disabled', false).attr('title', 'Open Finance');
+        } else {
+            $('#btnOpenFinance').prop('disabled', true).attr('title', 'Nenhuma conta bancária habilitada no Open Finance');
+        }
+    } catch (error) {
+        console.warn('Erro ao verificar contas com Open Finance:', error);
+        $('#btnOpenFinance').prop('disabled', true);
+    }
+}
+
+// Formatação amigável de data DD/MM/AAAA
+function formatarDataSimples(dataStr) {
+    if (!dataStr) return '-';
+    const partes = String(dataStr).substring(0, 10).split('-');
+    if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+    return dataStr;
+}
+
+// Carrega as contas habilitadas e a contagem de pendências do Open Finance
+async function carregarResumoContasOpenFinance() {
+    const $tbody = $('#corpoContasOpenFinance');
+    const $total = $('#totalGeralPendentesOpenFinance');
+    const $info = $('#infoContasOpenFinance');
+
+    $tbody.html(`
+        <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+                <div class="spinner-border text-info spinner-border-sm mr-2" role="status"></div>
+                Carregando contas integradas...
+            </td>
+        </tr>
+    `);
+
+    try {
+        const response = await api_get('/conciliacoes/open_finance/contas');
+        if (!response || !response.success) {
+            throw new Error(response && response.message ? response.message : 'Falha ao buscar contas Open Finance');
+        }
+
+        const totalGeral = response.totalGeralPendentes || 0;
+        if (totalGeral > 0) {
+            $total.removeClass('badge-success badge-light').addClass('badge-warning text-dark').text(`${totalGeral} pendente(s)`);
+        } else {
+            $total.removeClass('badge-warning text-dark').addClass('badge-success text-white').text('0 pendentes');
+        }
+
+        const contas = response.contas || [];
+        $info.text(`${contas.length} conta(s) habilitada(s) encontrada(s)`);
+
+        if (contas.length === 0) {
+            $tbody.html(`
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle mr-1"></i> Nenhuma conta bancária habilitada no Open Finance foi encontrada.
+                    </td>
+                </tr>
+            `);
+            return;
+        }
+
+        let linhasHtml = '';
+        contas.forEach(c => {
+            const pendentes = parseInt(c.pendentes || 0, 10);
+            const totalLinhas = parseInt(c.totalLinhas || 0, 10);
+
+            // Badge de pendências
+            let pendentesBadge = '';
+            if (pendentes > 0) {
+                pendentesBadge = `
+                    <span class="badge badge-warning text-dark px-2 py-1 font-weight-bold" style="font-size: 0.85rem;">
+                        <i class="fas fa-clock mr-1"></i> ${pendentes} pendente(s)
+                    </span>
+                `;
+            } else if (totalLinhas > 0) {
+                pendentesBadge = `
+                    <span class="badge badge-success px-2 py-1 font-weight-bold" style="font-size: 0.82rem;">
+                        <i class="fas fa-check-circle mr-1"></i> Conciliado
+                    </span>
+                `;
+            } else {
+                pendentesBadge = `
+                    <span class="badge badge-light border text-muted px-2 py-1 font-weight-normal" style="font-size: 0.82rem;">
+                        <i class="fas fa-minus mr-1"></i> Sem transações
+                    </span>
+                `;
+            }
+
+            // Info de banco/agência/conta
+            const bancoInfo = `
+                <div class="font-weight-bold text-dark" style="font-size: 0.875rem;">${c.banco || '-'}</div>
+                <div class="text-muted small" style="font-size: 0.75rem;">Ag: ${c.agencia || '-'} | CC: ${c.conta || '-'}</div>
+            `;
+
+            // Data de última sincronização
+            let syncInfo = '';
+            if (c.dataImportacao) {
+                syncInfo = `<span class="font-weight-bold text-dark">${formatarDataSimples(c.dataImportacao)}</span>`;
+            } else {
+                syncInfo = `<span class="text-muted small">Nunca</span>`;
+            }
+
+            // Botão de conciliar
+            let btnAcao = '';
+            if (c.extratoId) {
+                btnAcao = `
+                    <a href="${base_url}/financial/conciliations/ofx/${c.extratoId}?origem=open_finance" 
+                       class="btn btn-xs btn-primary font-weight-bold px-2 py-1"
+                       title="Abrir tela de conciliação desta conta">
+                        <i class="fas fa-check-double mr-1"></i> Conciliar
+                    </a>
+                `;
+            } else {
+                btnAcao = `
+                    <button type="button" class="btn btn-xs btn-light border text-muted px-2 py-1" disabled title="Nenhum extrato sincronizado ainda">
+                        <i class="fas fa-ban mr-1"></i> Sem dados
+                    </button>
+                `;
+            }
+
+            linhasHtml += `
+                <tr>
+                    <td class="text-center font-weight-bold text-muted" style="vertical-align: middle; font-size: 0.85rem;">${c.codigo}</td>
+                    <td style="vertical-align: middle;">
+                        <div class="font-weight-bold text-dark" style="font-size: 0.875rem;">${c.filialNome || 'Filial ' + c.filial}</div>
+                        <div class="small text-muted" style="font-size: 0.75rem;">Filial ${c.filial}</div>
+                    </td>
+                    <td style="vertical-align: middle;">
+                        <span class="font-weight-bold text-dark" style="font-size: 0.875rem;">${c.nome || '-'}</span>
+                    </td>
+                    <td style="vertical-align: middle;">${bancoInfo}</td>
+                    <td class="text-center" style="vertical-align: middle;">${pendentesBadge}</td>
+                    <td class="text-center" style="vertical-align: middle; font-size: 0.85rem;">${syncInfo}</td>
+                    <td class="text-center" style="vertical-align: middle;">${btnAcao}</td>
+                </tr>
+            `;
+        });
+
+        $tbody.html(linhasHtml);
+    } catch (error) {
+        console.error('Erro ao carregar resumo de contas Open Finance:', error);
+        $tbody.html(`
+            <tr>
+                <td colspan="7" class="text-center text-danger py-4">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> Falha ao carregar contas Open Finance: ${error.message}
+                </td>
+            </tr>
+        `);
+        $total.removeClass('badge-warning').addClass('badge-light text-muted').text('0');
+    }
+}
+
 // Inicialização principal
 $(document).ready(function() {
     // Inicializar DataTable para desktop
@@ -682,6 +849,97 @@ $(document).ready(function() {
     
     // Inicializar módulo de conciliação OFX
     inicializarModuloOfx();
+
+    // Verificar se existe conta com Open Finance habilitado
+    verificarBotaoOpenFinance();
+
+    // Abertura do Modal de Contas Habilitadas no Open Finance
+    $('#btnOpenFinance').on('click', function(e) {
+        e.preventDefault();
+        $('#modalContasOpenFinance').modal('show');
+        carregarResumoContasOpenFinance();
+    });
+
+    // Botão de atualizar listagem de contas no modal
+    $('#btnRecarregarContasOpenFinance').on('click', function(e) {
+        e.preventDefault();
+        carregarResumoContasOpenFinance();
+    });
+
+    // Botão provisório de sincronização sob demanda para teste (ignora cron)
+    $('#btnSincronizarOpenFinanceAgora').on('click', async function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        const $icon = $('#iconSyncOpenFinance');
+
+        const confirm = await Swal.fire({
+            title: 'Sincronizar Extratos Open Finance?',
+            text: 'A rotina irá consultar a API bancária para todas as contas habilitadas e importar os lançamentos bancários.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-sync-alt mr-1"></i> Sincronizar Agora',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#17a2b8'
+        });
+
+        if (!confirm.isConfirmed) {
+            return;
+        }
+
+        try {
+            $btn.prop('disabled', true);
+            $icon.addClass('fa-spin');
+
+            Swal.fire({
+                title: 'Sincronizando extratos...',
+                text: 'Consultando API do Open Finance e processando transações bancárias. Por favor, aguarde.',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const res = await api_post('/conciliacoes/open_finance/sincronizar', JSON.stringify({}));
+
+            let msgComplementar = '';
+            if (res && res.resultados && res.resultados.length > 0) {
+                const totalNovas = res.resultados.reduce((acc, r) => acc + (r.novasTransacoes || r.novas || 0), 0);
+                const totalIgnoradas = res.resultados.reduce((acc, r) => acc + (r.transacoesIgnoradas || r.ignoradas || 0), 0);
+                const protocolosCriados = res.resultados.filter(r => r.status === 'protocolo_solicitado').length;
+                const protocolosProcessando = res.resultados.filter(r => r.status === 'protocolo_em_processamento').length;
+
+                let detalhes = [];
+                if (totalNovas > 0) detalhes.push(`<strong>Novas transações:</strong> ${totalNovas}`);
+                if (totalIgnoradas > 0) detalhes.push(`<strong>Já importadas:</strong> ${totalIgnoradas}`);
+                if (protocolosCriados > 0) detalhes.push(`<strong>Protocolos solicitados:</strong> ${protocolosCriados}`);
+                if (protocolosProcessando > 0) detalhes.push(`<strong>Em processamento bancário:</strong> ${protocolosProcessando}`);
+
+                if (detalhes.length > 0) {
+                    msgComplementar = `<div class="mt-2 text-left small text-muted border-top pt-2">${detalhes.join('<br>')}</div>`;
+                }
+            }
+
+            Swal.fire({
+                title: 'Sincronização Concluída!',
+                html: `<p class="mb-1">${res.message || 'Extratos sincronizados com sucesso!'}</p>${msgComplementar}`,
+                icon: 'success'
+            });
+
+            // Recarrega o resumo de contas no modal
+            await carregarResumoContasOpenFinance();
+        } catch (error) {
+            console.error('Erro na sincronização manual:', error);
+            Swal.fire({
+                title: 'Erro na Sincronização',
+                text: error.message || 'Ocorreu um erro ao comunicar com a API do Open Finance.',
+                icon: 'error'
+            });
+        } finally {
+            $btn.prop('disabled', false);
+            $icon.removeClass('fa-spin');
+        }
+    });
     
     // Inicializar visibilidade dos botões
     updateButtonVisibility();
@@ -864,3 +1122,4 @@ window.atualizarVisibilidadeColunaSaldo = atualizarVisibilidadeColunaSaldo;
 window.conciliarRegistros = conciliarRegistros;
 window.desconciliarRegistros = desconciliarRegistros;
 window.loadMobileData = loadMobileData;
+window.verificarBotaoOpenFinance = verificarBotaoOpenFinance;

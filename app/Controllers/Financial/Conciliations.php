@@ -68,7 +68,12 @@ class Conciliations extends BaseController
 
     public function ofx($id = null)
     {
-        $this->context['pagetitle'] = "Conciliação Bancária OFX";
+        $origem = $this->request->getGet('origem');
+        $isOpenFinance = ($origem === 'open_finance');
+
+        $this->context['origem'] = $origem;
+        $this->context['isOpenFinance'] = $isOpenFinance;
+        $this->context['pagetitle'] = $isOpenFinance ? "Conciliação Bancária Open Finance" : "Conciliação Bancária OFX";
         $this->scripts_m[] = '/dist/js/financial/conciliations/ofx_view.js';
         $this->context['extrato_id'] = $id;
 
@@ -78,5 +83,4 @@ class Conciliations extends BaseController
 
         return view('financial/conciliations/ofx', $this->context);
     }
-
 }

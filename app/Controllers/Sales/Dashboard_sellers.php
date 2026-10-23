@@ -31,7 +31,7 @@ class Dashboard_sellers extends BaseController
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
         ];
         $this->context = [
-            'pagetitle' => "Dashboard Vendedores",
+            'pagetitle' => "Dash. Vendedores",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'styles' => $this->styles,

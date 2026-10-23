@@ -86,7 +86,8 @@ function get_params_list() {
                         "responsivePriority": 1, 
                         "targets": 0, 
                         'checkboxes': {'selectRow': true}, 
-                        'orderable': false 
+                        'orderable': false,
+                        'className': 'no-sort dt-checkboxes-cell'
                   },
                   { "responsivePriority": 2, "targets": 1 },
                   { "responsivePriority": 3, "targets": 2 },
@@ -127,15 +128,13 @@ function get_params_list() {
                   }
             ],
             "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
-            "aaSorting": [ [3, 'asc'], [0, 'asc'] ],
+            "aaSorting": [ [3, 'asc'], [1, 'asc'] ],
             "ajax": async (data, callback) => {
                   var column_to_order = "DATA_MVTO";
                   var order_direction = "asc";
                   
                   // Se o usuário clicou para ordenar por outra coluna, respeita
                   if (data.order && data.order.length > 0) {
-                        if(data.order[0].column == 0)
-                              column_to_order = "CODIGO";
                         if(data.order[0].column == 1)
                               column_to_order = "CODIGO";
                         if(data.order[0].column == 2)
@@ -260,7 +259,7 @@ function get_params_list() {
                     table.state.clear();
                 }
 
-                table.order([3, 'asc'], [0, 'asc']).draw();
+                table.order([3, 'asc'], [1, 'asc']).draw();
             }
       };
       return params;
@@ -270,7 +269,7 @@ function get_html_list() {
     return '<table id="datatable-conciliations" class="table table-striped">'+
         '<thead>'+
             '<tr>'+
-                '<th></th>'+
+                '<th class="no-sort" style="width: 30px; text-align: center;"></th>'+
                 '<th>Cód.</th>' +
                 '<th>Documento</th>' +
                 '<th>Lançamento</th>' +
