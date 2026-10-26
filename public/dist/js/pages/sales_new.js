@@ -22,7 +22,7 @@ import { datatable as dtTipo } from "../general/order_types/utils/datatable.js";
 import { datatable as dtTipoOs } from "../general/type_os/utils/datatable.js";
 import { datatable as dtProdClie } from "../general/prod_clie/utils/datatable.js";
 import { datatable_brands as dtMarca } from "../general/brands/utils/datatable.js";
-import { Decimal, getDecimal, DecimalInterno, getSalesRedirectUrl } from "./sales_modules/helper.js";
+import { Decimal, getDecimal, DecimalInterno, DecimalToFloat, getSalesRedirectUrl } from "./sales_modules/helper.js";
 import {
   TotalGeral,
   ProdutoTotais,
@@ -133,7 +133,7 @@ function SetEmpresaDecimal(id) {
   });
 }
 
-function GetClienteId() {
+function GetClienteId(aplicarPadroes = true) {
   $("#cliente_spin").show();
   api_get("/cliente/" + $("#cliente_id").val(), { ativo: "S" }).then(
     (response) => {
@@ -146,6 +146,10 @@ function GetClienteId() {
         }
         $("#cliente").text(response.codigo + " / " + nome);
         $("#cliente_p").text("");
+
+        // Pedido já gravado: só exibe o nome, sem trocar vendedor, tabela, pagamento e itens
+        if (!aplicarPadroes) return;
+
         // vendedor
         if (response.vendedor != null) {
           $("#vendedor_id").val(response.vendedor.codigo);
@@ -281,9 +285,11 @@ function SetCliente(data) {
 }
 
 async function ClienteProdutoTabPreco(tabelas) {
+  if ($(".produtos_id").length === 0) return;
+
   var s =
-    '<div class="spinner-border mt-2"><span class="sr-only">Loading...</span></div>';
-  $("#datatable-produtos").append(
+    '<div class="spinner-border mt-2"><span class="sr-only">Carregando...</span></div>';
+  $("#campo_bloco_produtos .card-body").append(
     '<div class="overlay-spinner text-center">' + s + "</div>"
   );
 
@@ -317,10 +323,11 @@ async function ClienteProdutoTabPreco(tabelas) {
       text: "Os produtos que não possuem a mesma tabela de preços serão removidos",
       icon: "warning",
     });
-    remover.map((r) => {
-      $("#" + r).remove();
-      ProdutoTotais();
-    });
+    $(".produtos_id")
+      .filter((_, el) => remover.includes(el.value) || remover.includes(Number(el.value)))
+      .closest(".produto_tr")
+      .remove();
+    ProdutoTotais();
   }
 
   $(".overlay-spinner").remove();
@@ -412,7 +419,7 @@ function getEstoque() {
 
   $("#datatable-dt_setEstoque tbody").on("click", "tr", function () {
     let setorCodigo = this.childNodes[0].innerText.trim();
-    let setorNome = this.childNodes[1].innerText.trim();
+    let setorNome = this.childNodes[2].innerText.trim();
 
     $("#setor_id").val(setorCodigo);
     $("#setor").text(setorCodigo + " / " + setorNome);
@@ -610,9 +617,10 @@ function GetSerie() {
     api_get("/serie/", params_get).then((response) => {
       let html = '<option value="">Qualquer</option>';
       response.data.forEach((item) => {
-        html += "<option value='" + item.id + "'>" + item.nome + "</option>";
+        html += "<option value='" + item.codigo + "'>" + item.nome + "</option>";
       });
       $("#serie").html(html);
+      $("#serie").val($("#serie_selecionada").val() || "");
     });
   }
 }
@@ -769,83 +777,52 @@ function getMarca() {
 }
 
 function SalvarValidaCampos() {
-  let erro = false;
+  const pendencias = [];
 
   $(".form-control").removeClass("is-invalid");
 
-  if ($("#filial_id").val() == "") {
-    $("#filial_id").addClass("is-invalid");
-    erro = true;
-    Swal.fire({
-      title: "Selecione a filial",
-      text: "Nenhum filial selecionada!",
-      icon: "warning",
-    });
-  }
-  if ($("#cliente_id").val() == "") {
-    erro = true;
-    Swal.fire({
-      title: "Selecione o Cliente",
-      text: "Nenhum cliente selecionado! Por favor selecione um cliente.",
-      icon: "warning",
-    });
-  }
-  if ($("#vendedor_id").val() == "") {
-    erro = true;
-    Swal.fire({
-      title: "Selecione o Vendedor",
-      text: "Nenhum vendedor selecionado! Por favor selecione um vendedor.",
-      icon: "warning",
-    });
-  }
-  if ($("#setor_id").val() == "") {
-    erro = true;
-    Swal.fire({
-      title: "Selecione o Setor de Estoque",
-      text: "Nenhum setor de estoque selecionado! Por favor selecione um setor de estoque.",
-      icon: "warning",
-    });
-  }
+  const exigir = (idCampo, idTexto, mensagem) => {
+    if ($(idCampo).val() == "") {
+      $(idTexto).addClass("is-invalid");
+      pendencias.push({ mensagem, elemento: $(idTexto) });
+    }
+  };
+
+  exigir("#filial_id", "#filial", "Empresa");
+  exigir("#cliente_id", "#cliente", "Cliente");
+  exigir("#vendedor_id", "#vendedor", "Vendedor");
+  exigir("#setor_id", "#setor", "Setor de estoque");
+  exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
 
   if ($("#indicador_presenca").val() >= 2) {
-    if ($("#intermediador_marketplace_id").val() == "") {
-      $("#intermediador_marketplace").closest(".panel-collapse").show();
-      $("#intermediador_marketplace_id").addClass("is-invalid");
-      $("#intermediador_marketplace").addClass("is-invalid");
-      Swal.fire({
-        title: "Selecione o Marketplace",
-        text: "Nenhum marketplace selecionado! Por favor selecione um marketplace.",
-        icon: "warning",
-      });
-      erro = true;
-    }
-    if ($("#intermediador_pagamento_id").val() == "") {
-      $("#intermediador_pagamento_id").closest(".panel-collapse").show();
-      $("#intermediador_pagamento_id").addClass("is-invalid");
-      $("#intermediador_pagamento").addClass("is-invalid");
-      Swal.fire({
-        title: "Selecione o Intermediador de Pagamento",
-        text: "Nenhum intermediador de pagamento selecionado! Por favor selecione um intermediador de pagamento.",
-        icon: "warning",
-      });
-      erro = true;
-    }
+    exigir("#intermediador_marketplace_id", "#intermediador_marketplace", "Marketplace/Intermediador");
+    exigir("#intermediador_pagamento_id", "#intermediador_pagamento", "Intermediador de pagamentos");
   }
 
-  if ($("#forma_pagamento_id").val() == "") {
-    //$('#forma_pagamento').addClass('is-invalid')
-    $("#forma_pagamento_id").closest(".panel-collapse").show();
-    $("#forma_pagamento").addClass("is-invalid");
-    $("#forma_pagamento_id").addClass("is-invalid");
-    erro = true;
+  if (pendencias.length > 0) {
+    pendencias.forEach((p) => p.elemento.closest(".collapse").collapse("show"));
+    const primeiro = pendencias[0].elemento;
+
     Swal.fire({
-      title: "Selecione o Forma de Pagamento",
-      text: "Nenhum forma de pagamento selecionado! Por favor selecione um forma de pagamento.",
+      title: "Preencha os campos obrigatórios",
+      html: "<ul class='text-left mb-0'>" + pendencias.map((p) => "<li>" + p.mensagem + "</li>").join("") + "</ul>",
       icon: "warning",
+    }).then(() => {
+      if (primeiro.length) {
+        primeiro[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
   }
 
-  return erro;
+  return pendencias.length > 0;
+}
+
+function numero(seletor) {
+  return DecimalToFloat($(seletor).val()) || 0;
+}
+
+function numeroTexto(elemento) {
+  return DecimalToFloat(elemento.innerText) || 0;
 }
 
 function SalvarOSValidaCampos() {
@@ -1099,6 +1076,10 @@ async function Salvar(situacao = "EA") {
   );
 
   let erro = SalvarValidaCampos();
+  if (erro) {
+    RestaurarBotoesSalvar();
+    return;
+  }
 
   let prod_id = $(".produtos_id");
   let prod_seq = $(".produtos_seq");
@@ -1123,23 +1104,20 @@ async function Salvar(situacao = "EA") {
     }
   }
 
-  let total_produtos = 0;
   let produtos = [];
   for (let i = 0; i < prod_id.length; i++) {
-    var desc = prod_desc[i].innerText.replace(".", "").replace(",", ".");
-    var qtd = prod_qtd[i].innerText.replace(".", "").replace(",", ".");
-    var desc_qtd = desc * qtd;
+    let qtd = numeroTexto(prod_qtd[i]);
     let produto_item = {
       sequencia: prod_seq[i].value,
       produto: prod_id[i].value,
-      quantidade: prod_qtd[i].innerText.replace(".", "").replace(",", "."),
+      quantidade: qtd,
       qtde_separada: 0,
       qtd_separada: 0,
       qtde_faturada: 0,
       qtd_faturada: 0,
-      desconto: desc_qtd,
-      unitario: prod_preco[i].innerText.replace(".", "").replace(",", "."),
-      total_liq: prod_total[i].innerText.replace(".", "").replace(",", "."),
+      desconto: numeroTexto(prod_desc[i]) * qtd,
+      unitario: numeroTexto(prod_preco[i]),
+      total_liq: numeroTexto(prod_total[i]),
       tabela_preco: $("#tabela_id").val() || 0,
       grade: 0,
       padronizado: 0,
@@ -1240,13 +1218,11 @@ async function Salvar(situacao = "EA") {
 
     if (!itemCalculado) {
       erroImposto = true;
-      let nomeProd = prod_id[i].closest('tr') ? $(prod_id[i].closest('tr')).find('.produtos_desc, td:nth-child(2)').text().trim() : '';
+      let nomeProd = prod_id[i].closest('tr') ? $(prod_id[i].closest('tr')).find('td:nth-child(4)').text().trim() : '';
       produtosSemImposto.push(prod_id[i].value + (nomeProd ? ` (${nomeProd})` : ''));
     }
 
     produtos.push(produto_item);
-
-    total_produtos += prod_total[i].innerText.replace(",", ".");
   }
 
   let serv_id = $(".servicos_id");
@@ -1258,15 +1234,13 @@ async function Salvar(situacao = "EA") {
 
   let servicos = [];
   for (let i = 0; i < serv_id.length; i++) {
-    var desc = serv_desc[i].innerText.replace(".", "").replace(",", ".");
-    var qtd = serv_qtd[i].innerText.replace(".", "").replace(",", ".");
-    var desc_qtd = desc * qtd;
+    let qtd = numeroTexto(serv_qtd[i]);
     servicos.push({
       servico: serv_id[i].value,
       sequencia: serv_seq[i].value,
-      quantidade: serv_qtd[i].innerText.replace(".", "").replace(",", "."),
-      unitario: serv_preco[i].innerText.replace(".", "").replace(",", "."),
-      desconto: desc_qtd,
+      quantidade: qtd,
+      unitario: numeroTexto(serv_preco[i]),
+      desconto: numeroTexto(serv_desc[i]) * qtd,
       complemento: "",
     });
   }
@@ -1280,7 +1254,7 @@ async function Salvar(situacao = "EA") {
   for (let i = 0; i < parcelas_seq.length; i++) {
     parcelas.push({
       parcela: parcelas_seq[i].value,
-      valor: parcelas_valor[i].value.replace(".", "").replace(",", "."),
+      valor: DecimalToFloat(parcelas_valor[i].value) || 0,
       vencimento: parcelas_vencimento[i].value,
       tipo_receb: parcelas_tipo_recebimento[i].value,
       ordem_fatur: 0,
@@ -1311,7 +1285,7 @@ async function Salvar(situacao = "EA") {
       observacoes: $("#observacoes").val(),
       observacoes2: $("#observacoes2").val(),
       complemento: $("#complemento").val(),
-      serie_id: $("#serie_id").val(),
+      serie_id: $("#serie").val() || 0,
       indicador_presenca: $("#indicador_presenca").val(),
       intermediador_marketplace_id: $("#intermediador_marketplace_id").val(),
       intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
@@ -1324,8 +1298,8 @@ async function Salvar(situacao = "EA") {
       especie: $("#especie").val(),
       marca: $("#marca").val(),
       numero: $("#numero").val(),
-      valor_frete: $("#valor_frete").val().replace(".", "").replace(",", "."),
-      valor_seguro: $("#valor_seguro").val().replace(".", "").replace(",", "."),
+      valor_frete: numero("#valor_frete"),
+      valor_seguro: numero("#valor_seguro"),
 
       // VEÍCULO
       placa_veiculo: $("#placa_veiculo").val(),
@@ -1339,73 +1313,36 @@ async function Salvar(situacao = "EA") {
       rntc_reboque_2: $("#rntc_reboque_2").val(),
 
       // TOTAIS
-      tributos: $("#tributos").val() == "on" ? "S" : "N",
-      base_ipi: $("#base_ipi").val().replace(".", "").replace(",", "."),
-      total_ipi: $("#total_ipi").val().replace(".", "").replace(",", "."),
-      subtr_irff: $("#subtr_irff").val() == "on" ? "S" : "N",
-      irrf: $("#irrf").val().replace(".", "").replace(",", "."),
-      subtr_inss: $("#subtr_inss").val() == "on" ? "S" : "N",
-      inss: $("#inss").val().replace(".", "").replace(",", "."),
-      confins_dest: $("#confins_dest").val().replace(".", "").replace(",", "."),
-      pis_dest: $("#pis_dest").val().replace(".", "").replace(",", "."),
-      csll_dest: $("#csll_dest").val().replace(".", "").replace(",", "."),
-      base_icms_sub: $("#base_icms_sub")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      valor_icms_sub: $("#valor_icms_sub")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      valor_icms_rec: $("#valor_icms_rec")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      base_fcp: $("#base_fcp").val().replace(".", "").replace(",", "."),
-      valor_fcp: $("#valor_fcp").val().replace(".", "").replace(",", "."),
-      //valor_difal: $('#valor_difal').val().replace('.','').replace(',','.'),
-      base_issqn: $("#base_issqn").val().replace(".", "").replace(",", "."),
-      issqn: $("#issqn").val().replace(".", "").replace(",", "."),
-      issqn_retido: $("#issqn_retido").val().replace(".", "").replace(",", "."),
+      tributos: $("#tributos").is(":checked") ? "S" : "N",
+      base_ipi: numero("#base_ipi"),
+      total_ipi: numero("#total_ipi"),
+      subtr_irff: $("#subtr_irff").is(":checked") ? "S" : "N",
+      irrf: numero("#irrf"),
+      subtr_inss: $("#subtr_inss").is(":checked") ? "S" : "N",
+      inss: numero("#inss"),
+      confins_dest: numero("#confins_dest"),
+      pis_dest: numero("#pis_dest"),
+      csll_dest: numero("#csll_dest"),
+      base_icms_sub: numero("#base_icms_sub"),
+      valor_icms_sub: numero("#valor_icms_sub"),
+      valor_icms_rec: numero("#valor_icms_rec"),
+      base_fcp: numero("#base_fcp"),
+      valor_fcp: numero("#valor_fcp"),
+      base_issqn: numero("#base_issqn"),
+      issqn: numero("#issqn"),
+      issqn_retido: numero("#issqn_retido"),
 
-      frete_seguro: $("#frete_seguro").val().replace(".", "").replace(",", "."),
-      outras_despesas: $("#outras_despesas")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      qtde_produtos: $("#qtde_produtos")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      total_produtos: $("#total_produtos")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      per_desconto_produto: $("#per_desconto_produto")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      desconto_produto: $("#desconto_produto")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      qtde_servicos: $("#qtde_servicos")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      per_desconto_servico: $("#per_desconto_servico")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      desconto_servico: $("#desconto_servico")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      adic_financeiro: $("#adic_financeiro")
-        .val()
-        .replace(".", "")
-        .replace(",", "."),
-      total_geral: $("#total_geral").val().replace(".", "").replace(",", "."),
+      frete_seguro: numero("#frete_seguro"),
+      outras_despesas: numero("#outras_despesas"),
+      qtde_produtos: numero("#qtde_produtos"),
+      total_produtos: numero("#total_produtos"),
+      per_desconto_produto: numero("#per_desconto_produto"),
+      desconto_produto: numero("#desconto_produto"),
+      qtde_servicos: numero("#qtde_servicos"),
+      per_desconto_servico: numero("#per_desconto_servico"),
+      desconto_servico: numero("#desconto_servico"),
+      adic_financeiro: numero("#adic_financeiro"),
+      total_geral: numero("#total_geral"),
       data_cancelamento: null,
 
       destacar: "N",
@@ -1433,30 +1370,34 @@ async function Salvar(situacao = "EA") {
     let result = null;
     let json = JSON.stringify(pedido);
 
-    if (pedido.codigo == "") {
-      result = await api_post("/pedido", json);
-    } else {
-      result = await api_put("/pedido/", "", json);
+    try {
+      if (pedido.codigo == "") {
+        result = await api_post("/pedido", json);
+      } else {
+        result = await api_put("/pedido/", "", json);
+      }
+    } catch (e) {
+      result = null;
     }
 
-    $("#salvar_btn").html("Salvar");
-    $("#salvar_btn").attr("disabled", false);
-    $("#salvar_finalizar_btn").html("Salvar e Finalizar");
-    $("#salvar_finalizar_btn").attr("disabled", false);
-    console.log(json);
-    if (result && result.codigo) {
+    RestaurarBotoesSalvar();
+
+    if (!result || !result.codigo) {
+      Swal.fire({
+        icon: "error",
+        title: "Não foi possível salvar o orçamento",
+        text: "Os dados continuam na tela. Verifique a conexão e tente salvar novamente.",
+      });
+      return;
+    }
+
+    {
       toastr["success"](
-        "Orçamento #" + (result.codigo || $("#codigo").val()) + " salvo com sucesso.",
+        "Orçamento #" + result.codigo + " salvo com sucesso.",
         "Sucesso"
       );
-      if (!erro) {
-        if (
-          $("#tecnico_id").val() != undefined &&
-          $("#imprimir")[0].checked &&
-          $("#codigo").val()
-        ) {
-          window.open("../print_tec/" + $("#codigo").val(), "_blank");
-        }
+      if ($("#tecnico_id").val() != undefined && $("#imprimir").is(":checked")) {
+        window.open("../print_tec/" + result.codigo, "_blank");
       }
 
       if (erroImposto) {
@@ -1489,15 +1430,13 @@ async function Salvar(situacao = "EA") {
       } else {
         location.href = getSalesRedirectUrl("general/sales");
       }
-    } else {
-      location.href = getSalesRedirectUrl("general/sales");
     }
   }
+}
 
-  $("#salvar_btn").removeAttr("disabled");
-  $("#salvar_btn").html("Salvar");
-  $("#salvar_finalizar_btn").removeAttr("disabled");
-  $("#salvar_finalizar_btn").html("Salvar e Finalizar");
+function RestaurarBotoesSalvar() {
+  $("#salvar_btn").removeAttr("disabled").html('<i class="fas fa-save mr-1"></i> Salvar');
+  $("#salvar_finalizar_btn").removeAttr("disabled").html('<i class="fas fa-check mr-1"></i> Salvar e finalizar');
 }
 
 function SalvarNC() {
@@ -1657,6 +1596,13 @@ async function NextBtn() {
 }
 
 async function EnviarDetalhesCliente() {
+  if ($("#codigo").val() == "") {
+    Swal.fire({
+      title: "Salve o orçamento antes de enviar",
+      icon: "info",
+    });
+    return;
+  }
   if ($("#cliente_id").val() != "") {
     api_get("/cliente/" + $("#cliente_id").val(), { ativo: "S" }).then(
       (response) => {
@@ -1672,10 +1618,10 @@ async function EnviarDetalhesCliente() {
             api_post(
               "/pedido/enviar_email",
               JSON.stringify({
-                codigo: $("#cliente_id").val(),
+                codigo: $("#codigo").val(),
                 email: result.value,
               })
-            ).then((response) => {
+            ).catch(() => ({ status: false, mensagem: "Falha ao enviar o e-mail" })).then((response) => {
               if (response.status) {
                 Swal.fire({
                   title: "E-mail enviado com sucesso",
@@ -1705,6 +1651,10 @@ async function EnviarDetalhesCliente() {
 
 async function BuscarFotos() {
   let codigoPedido = $("#codigo").val();
+  if (!codigoPedido) {
+    $("#div_fotos").hide();
+    return;
+  }
 
   try {
     const response = await api_get("/pedido/" + codigoPedido);
@@ -1716,6 +1666,8 @@ async function BuscarFotos() {
       $("#div_fotos").hide();
       return;
     }
+
+    $("#div_fotos").show();
 
     if (!response.caminho_fotos || response.caminho_fotos.trim() === "") {
       $("#caminho_fotos").html(
@@ -1803,18 +1755,35 @@ function SalvarEditClie() {
     complemento: $('input[name="cliente_complemento"]').val() || "",
     bairro: $('input[name="cliente_bairro"]').val(),
     cidade: $('input[name="cliente_cidade"]').val(),
-    estado: $('input[name="cliente_estado"]').val(),
+    estado: $('[name="cliente_estado"]').val(),
     codigo_ibge: $('input[name="cliente_codibge"]').val(),
   };
 
-  api_put(`/cliente/`, codigo, JSON.stringify(body))
-    .then((response) => {
+  api_put(`/cliente/`, codigo, JSON.stringify(body)).then((response) => {
+    if (response && typeof response === "object") {
       toastr["success"]("Cliente #" + codigo + " salvo.", "Sucesso");
       $("#modal-edit_cliente").modal("hide");
-    })
-    .catch((error) => {
-      toastr["danger"]("Erro na comunicação com a API.");
-    });
+      GetClienteId(false);
+    } else {
+      toastr["error"]("Não foi possível salvar o cliente. Tente novamente.");
+    }
+  });
+}
+
+function BuscarCepCliente(cep) {
+  cep = String(cep || "").replace(/\D/g, "");
+  if (cep.length !== 8) return;
+
+  $.getJSON("https://viacep.com.br/ws/" + cep + "/json/").done((r) => {
+    if (r.erro) return;
+    const modal = $("#modal-edit_cliente");
+    modal.find('[name="cliente_endereco"]').val(r.logradouro);
+    modal.find('[name="cliente_bairro"]').val(r.bairro);
+    modal.find('[name="cliente_complemento"]').val(r.complemento);
+    modal.find('[name="cliente_cidade"]').val(r.localidade);
+    modal.find('[name="cliente_estado"]').val(r.uf);
+    modal.find('[name="cliente_codibge"]').val(r.ibge);
+  });
 }
 
 function EdicaoCliente(clienteId) {
@@ -2013,22 +1982,24 @@ $(document).ready(function () {
   GetParametros();
   BuscarFotos();
 
-  if ($("tipo_pedido_id").val() != "") {
+  const pedidoNovo = $("#codigo").val() == "";
+
+  if ($("#tipo_pedido_id").val() != "") {
     GetTipoPedidoId();
   }
   if ($("#cliente_id").val() != "") {
-    GetClienteId();
+    GetClienteId(pedidoNovo);
   }
   if ($("#centro_custo_id").val() != "") {
     GetCentroCustoId();
   }
   if ($("#vendedor_id").val() != "") {
-    GetVendedorId();
+    GetVendedorId(pedidoNovo);
   }
-  if ($("#tecnicoex_id").val() != "") {
+  if ($("#tecnicoex_id").val()) {
     GetTecnicoExId();
   }
-  if ($("#tecnicoos_id").val() != "") {
+  if ($("#tecnicoos_id").val()) {
     GetTecnicoOsId();
   }
 
@@ -2260,6 +2231,14 @@ $(document).ready(function () {
 
   $("#editClie_btn").on("click", () => {
     SalvarEditClie();
+  });
+
+  $('#modal-edit_cliente [name="cliente_cep"]').on("blur", function () {
+    BuscarCepCliente(this.value);
+  });
+
+  $(document).on("click", ".span_input[data-abre-busca]", function () {
+    $($(this).data("abre-busca")).trigger("click");
   });
 
   $("#next_btn").on("click", function () {
