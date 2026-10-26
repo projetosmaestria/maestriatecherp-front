@@ -12,6 +12,7 @@ import {
   GetTecnicoOsMobile,
 } from "./sales_modules/tecnicoos.js";
 import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
+import { criarBuscaCliente } from "./sales_modules/busca_cliente.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
 import { datatable as dtTecnicoEx } from "../general/collaborators/utils/datatable.js";
@@ -140,10 +141,7 @@ function GetClienteId(aplicarPadroes = true) {
       $("#cliente_spin").hide();
 
       if (response != null) {
-        let nome = response.nome;
-        if (response.apelido && response.apelido !== response.nome) {
-          nome = response.apelido + " / " + response.nome;
-        }
+        let nome = NomeCliente(response);
         $("#cliente").text(response.codigo + " / " + nome);
         $("#cliente_p").text("");
 
@@ -250,7 +248,32 @@ function GetClienteId(aplicarPadroes = true) {
   );
 }
 
+let buscaCliente = null;
+
+// Fantasia preenchida só com símbolos (ex.: "********") é ignorada
+function NomeCliente(cliente) {
+  const fantasia = /[\p{L}\p{N}]/u.test(cliente.apelido || "") ? cliente.apelido.trim() : "";
+  return fantasia && fantasia !== cliente.nome ? fantasia + " / " + cliente.nome : cliente.nome;
+}
+
+function SelecionarCliente(cliente) {
+  const nome = NomeCliente(cliente);
+  $("#cliente_id").val(cliente.codigo);
+  $("#cliente").text(cliente.codigo + " / " + nome);
+  $("#cliente").removeClass("is-invalid");
+  $("#pc_cliente_id").val(cliente.codigo);
+  $("#pc_cliente").text(cliente.codigo + " / " + nome);
+  GetClienteId();
+  GetTabelaPrecoId();
+}
+
 function getCliente() {
+  if ($("#lista_busca_cliente").length) {
+    buscaCliente = buscaCliente || criarBuscaCliente({ onSelecionar: SelecionarCliente });
+    buscaCliente.abrir();
+    return;
+  }
+
   $("#modal-cliente").modal("show");
   $("#datatable-cliente").DataTable().destroy();
   dtCliente(true, "#datatable-cliente");

@@ -60,6 +60,36 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     .campo-busca .span_input:empty::before { content: attr(data-placeholder); color: #9ca3af; }
     .campo-busca .span_input.is-invalid { border-color: #dc3545; }
 
+    /* Busca de cliente */
+    .modal-busca-cliente .modal-header { border-bottom: 0; padding-bottom: .5rem; }
+    .busca-cliente-campo { padding: 0 1rem .75rem; border-bottom: 1px solid #e5e7eb; }
+    .busca-cliente-input { position: relative; }
+    .busca-cliente-input > .fa-search { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
+    .busca-cliente-input .form-control { height: 2.75rem; padding-left: 2.5rem; padding-right: 2.5rem; font-size: 1rem; border-radius: .5rem; }
+    .busca-cliente-input .form-control::-webkit-search-cancel-button { display: none; }
+    .busca-cliente-input .btn-link { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); color: #9ca3af; }
+    .busca-cliente-campo small { display: block; margin-top: .4rem; min-height: 1.2em; }
+    .busca-cliente-lista { list-style: none; margin: 0; padding: 0; }
+    .busca-cliente-item { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; border-bottom: 1px solid #f0f1f3; cursor: pointer; min-height: 3.5rem; }
+    .busca-cliente-item:hover, .busca-cliente-item.ativo { background: #f0f7ff; }
+    .busca-cliente-item.ativo { box-shadow: inset 3px 0 0 #3b82f6; }
+    .busca-cliente-dados { flex: 1 1 auto; min-width: 0; }
+    .busca-cliente-titulo { font-weight: 600; color: #111827; line-height: 1.25; }
+    .busca-cliente-razao { font-size: .82rem; color: #4b5563; line-height: 1.25; }
+    .busca-cliente-detalhes { display: flex; flex-wrap: wrap; gap: .15rem .9rem; margin-top: .2rem; font-size: .8rem; color: #6b7280; }
+    .busca-cliente-detalhes i { width: 1em; text-align: center; color: #9ca3af; margin-right: .15rem; }
+    .busca-cliente-acoes { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; flex: 0 0 auto; }
+    .busca-cliente-codigo { font-size: .75rem; color: #6b7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .busca-cliente-acoes .btn-edit-cliente { width: 2.25rem; height: 2.25rem; padding: 0; color: #6b7280; }
+    .busca-cliente-status { padding: 2rem 1rem; text-align: center; color: #6b7280; }
+
+    @media (max-width: 575.98px) {
+        .modal-busca-cliente .modal-dialog { margin: 0; max-width: none; height: 100%; max-height: 100%; }
+        .modal-busca-cliente .modal-content { height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+        .modal-busca-cliente .modal-header { padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
+        .modal-busca-cliente .modal-body { padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+    }
+
     .overlay-spinner { position: absolute; top: 50%; left: 50%; margin: -1rem 0 0 -1rem; z-index: 10; }
     .parametro_campo { display: none; }
 
@@ -924,38 +954,30 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     </div>
 </div>
 
-<!-- Modal Cliente -->
-<div class="modal fade" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
+<!-- Busca de cliente: abre direto no campo de busca, lista em cartões, tela cheia no celular -->
+<div class="modal fade modal-busca-cliente" id="modal-cliente" tabindex="-1" role="dialog" aria-labelledby="titulo_busca_cliente" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Clientes</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <h5 class="modal-title" id="titulo_busca_cliente">Selecionar cliente</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <table id="datatable-cliente" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Tipo</th>
-                            <th id="teste_nome">Nome</th>
-                            <th>Documento</th>
-                            <th>Telefone</th>
-                            <th>Cidade</th>
-                            <th>Ativo</th>
-                            <th>Data Cadastro</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
+            <div class="busca-cliente-campo">
+                <div class="busca-cliente-input">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="search" id="busca_cliente_texto" class="form-control" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
+                        placeholder="Nome, CNPJ/CPF, cidade ou código" aria-label="Buscar cliente" aria-controls="lista_busca_cliente">
+                    <button type="button" id="busca_cliente_limpar" class="btn btn-link" aria-label="Limpar busca" hidden><i class="fas fa-times-circle"></i></button>
+                </div>
+                <small id="busca_cliente_info" class="text-muted" aria-live="polite"></small>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            <div class="modal-body p-0">
+                <ul id="lista_busca_cliente" class="busca-cliente-lista" role="listbox" aria-label="Clientes"></ul>
+                <div class="text-center p-3">
+                    <button type="button" id="busca_cliente_mais" class="btn btn-outline-secondary btn-sm" hidden>Carregar mais clientes</button>
+                </div>
             </div>
         </div>
     </div>
