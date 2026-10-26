@@ -164,6 +164,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipt_type/create', 'Receipt_type::create');
         $routes->get('receipt_type/edit/(:num)', 'Receipt_type::edit/$1');
         $routes->get('receipt_type/view/(:num)', 'Receipt_type::view/$1');
+
+        // DRE Gerencial
+        $routes->get('dre', 'Dre::index');
+
+        $routes->get('dre_models', 'Dre_models::index');
+        $routes->get('dre_models/create', 'Dre_models::create');
+        $routes->get('dre_models/edit/(:num)', 'Dre_models::edit/$1');
+        $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
+
+        $routes->get('dre_variables', 'Dre_variables::index');
+        $routes->get('dre_variables/create', 'Dre_variables::create');
+        $routes->get('dre_variables/edit/(:num)', 'Dre_variables::edit/$1');
+        $routes->get('dre_variables/view/(:num)', 'Dre_variables::view/$1');
     });
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {

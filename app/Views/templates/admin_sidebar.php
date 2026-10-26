@@ -508,7 +508,10 @@
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
-				"\App\Controllers\Financial\Payment_form"
+				"\App\Controllers\Financial\Payment_form",
+				"\App\Controllers\Financial\Dre",
+				"\App\Controllers\Financial\Dre_models",
+				"\App\Controllers\Financial\Dre_variables"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -554,6 +557,24 @@
 						<a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
 							<i class="fas fa-money-check-alt nav-icon"></i>
 							<p>Forma de Pagamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dre') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>DRE Gerencial</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dre_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_models") ? 'active' : '' ?>">
+							<i class="fas fa-sitemap nav-icon"></i>
+							<p>Modelos de DRE</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dre_variables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_variables") ? 'active' : '' ?>">
+							<i class="fas fa-cubes nav-icon"></i>
+							<p>Variáveis do DRE</p>
 						</a>
 					</li>
 				</ul>
