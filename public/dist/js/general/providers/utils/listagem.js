@@ -74,12 +74,8 @@ function criarListagem({ getFiltros, aoCarregar }) {
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         order: [[1, "desc"]],
         language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" },
-        sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p><'mt-2'B>",
-        buttons: [
-            { extend: "excelHtml5", text: "Excel", className: "btn-sm", exportOptions: { columns: [1, 2, 3, 4, 5, 6, 7] } },
-            { extend: "csvHtml5", text: "CSV", className: "btn-sm", exportOptions: { columns: [1, 2, 3, 4, 5, 6, 7] } },
-            { extend: "pdfHtml5", text: "PDF", className: "btn-sm", orientation: "landscape", exportOptions: { columns: [1, 2, 3, 4, 5, 6, 7] } },
-        ],
+        // Exportação fica no menu "Exportar" do cabeçalho (gerada no servidor com todos os registros filtrados)
+        sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
             { targets: 1, responsivePriority: 4, className: "text-nowrap" },
@@ -131,4 +127,4 @@ function criarListagem({ getFiltros, aoCarregar }) {
     });
 }
 
-export { criarListagem, ATIVIDADES };
+export { criarListagem, ATIVIDADES, ORDENACAO };
