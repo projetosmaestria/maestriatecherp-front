@@ -1,125 +1,90 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+
 <div class="content-header">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Veículos</h1>
-            </div><!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item">Veículos</li>
-                    <li class="breadcrumb-item active">Listar Veículos</li>
-                </ol>
-            </div><!-- /.col -->
-        </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-</div>
-<!-- /.content-header -->
-
-<!-- Main content -->
-<div class="content">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="mb-7">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap">
-                                <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <a href="<?= base_url('general/vehicles/create') ?>" class="btn btn-default mr-2">
-                                        <i class="fas fa-plus"></i> Novo
-                                    </a>
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-default">Outras Opções</button>
-                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                                            <span class="sr-only">Toggle Dropdown</span>
-                                        </button>
-                                        <div class="dropdown-menu" role="menu">
-                                            <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                                            <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center buttons-grade">
-                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                                        <i class="fas fa-filter"></i> Filtro (F8)
-                                    </button>
-                                </div>
-                            </div>
+        <div class="tela-cabecalho">
+            <h1>Veículos</h1>
+            <div class="tela-acoes">
+                <?php if ($permissoes['pode_excluir']): ?>
+                    <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                <?php endif ?>
+                <?php if ($permissoes['pode_relatorio']): ?>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-file-export mr-1"></i> Exportar
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                            <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                            <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                            <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                         </div>
                     </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <div class="datatable-container" id="datatable-list-vehicles"></div>
-                    </div>
-                    <!-- /.card-body -->
-                </div>
-                <!-- /.card -->
+                <?php endif ?>
+                <?php if ($permissoes['pode_novo']): ?>
+                    <a href="<?= base_url('general/vehicles/create') ?>" class="btn btn-primary">
+                        <i class="fas fa-plus mr-1"></i> Novo veículo
+                    </a>
+                <?php endif ?>
             </div>
-            <!-- /.col -->
-        </div>
-        <!-- /.row -->
-    </div>
-    <!-- /.container-fluid -->
-</div>
-<!-- /.container -->
-
-<?= $this->section('filters_content') ?>
-<div class="row">
-    <div class="form-group validated col-sm-12 col-lg-12">
-        <label class="col-form-label">Ativo</label>
-        <div class="">
-            <select name="ativo" class="form-control">
-                <option value="">Todas</option>
-                <option value="S" selected>Sim</option>
-                <option value="N">Não</option>
-            </select>
         </div>
     </div>
 </div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/filters_list') ?>
 
-<?= $this->section('columns_content') ?>
-<div class="row">
-    <div class="form-group">
-        <div class="form-check">
-            <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-            <label for="codigo" class="form-check-label">Código</label>
-        </div>
-        <div class="form-check">
-            <input id="placa" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-            <label for="placa" class="form-check-label">Placa</label>
-        </div>
-        <div class="form-check">
-            <input id="veiculo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-            <label for="veiculo" class="form-check-label">Veículo</label>
-        </div>
-        <div class="form-check">
-            <input id="frota" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-            <label for="frota" class="form-check-label">Frota</label>
-        </div>
-        <div class="form-check">
-            <input id="ano" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-            <label for="ano" class="form-check-label">Ano</label>
-        </div>
-        <div class="form-check">
-            <input id="cliente" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-            <label for="cliente" class="form-check-label">Cliente</label>
+<div class="content tela" data-pode-alterar="<?= $permissoes['pode_alterar'] ? 1 : 0 ?>" data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body pb-2">
+                <form id="filtros-veiculos" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Placa, modelo, cliente, frota ou código">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_marca">Marca</label>
+                        <select id="filtro_marca" class="form-control">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_combustivel">Combustível</label>
+                        <select id="filtro_combustivel" class="form-control">
+                            <option value="">Todos</option>
+                            <?php foreach ($combustiveis as $combustivel): ?>
+                                <option value="<?= esc($combustivel, 'attr') ?>"><?= esc(mb_convert_case($combustivel, MB_CASE_TITLE, 'UTF-8')) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+            </div>
+            <div class="card-body pt-0">
+                <div id="datatable-list-vehicles"></div>
+            </div>
         </div>
     </div>
 </div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/columns') ?>
 
-<?= $this->section('delete_content') ?>
-<div class="row col-sm-12">
-    <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/delete') ?>
+<?php if ($permissoes['pode_excluir']): ?>
+    <?= $this->section('delete_content') ?>
+    <div class="row col-sm-12">
+        <p class="mb-2">Remover definitivamente o(s) veículo(s) selecionado(s)?</p>
+        <p class="text-muted small mb-0">Veículos usados em pedidos, notas, CT-e, expedições, pesagens ou com observações não podem ser removidos. Os vínculos com motoristas saem junto.</p>
+    </div>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/delete') ?>
+<?php endif ?>
 
 <?= $this->endSection() ?>

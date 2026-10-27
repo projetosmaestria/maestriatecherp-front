@@ -158,12 +158,14 @@
 						</a>
 					</li>
 					<?php endif ?>
+					<?php if (has_permission('006.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
 							<i class="fas fa-car nav-icon"></i>
 							<p>Veículos</p>
 						</a>
 					</li>
+					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Transactions") ? 'active' : '' ?>">
 							<i class="fa fa-exchange-alt nav-icon"></i>
