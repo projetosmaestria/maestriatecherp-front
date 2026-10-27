@@ -2,15 +2,14 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_put } from "../../../helpers/api/put.js";
+import { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd } from "./outros_dados.js";
+import { CarregaBancos, SalvarBancos } from "./banco.js";
+import { CarregaIntegracao, SalvarIntegracao, TransportadoraMercosAdd, MarketplaceAdd } from "./integracoes.js";
 import {
-    CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd, ModalAtividades, ModalClientes, ModalTransportadoras,
-    ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos, ModalProjetoAtividades, ModalFormaPgtoCA, ModalTipoPgtoCA,
-} from "./outros_dados.js";
-import { CarregaBancos, SalvarBancos, ModalBancos } from "./banco.js";
-import {
-    ModalMarketplace, ModalTipoPgtoInt, ModalPlanoFinanceiroInt, ModalCentrosCustoInt, ModalProjetoInt, ModalAtividadeInt,
-    CarregaIntegracao, SalvarIntegracao, ModalFilial, TransportadoraMercosAdd, MarketplaceAdd,
-} from "./integracoes.js";
+    ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos,
+    ModalProjetoAtividades, ModalFormaPgtoCA, ModalTipoPgtoCA, ModalBancos, ModalMarketplace, ModalFilial, ModalTipoPgtoInt,
+    ModalPlanoFinanceiroInt, ModalCentrosCustoInt, ModalProjetoInt, ModalAtividadeInt,
+} from "./buscas.js";
 
 const MASCARA = {
     J: "99.999.999/9999-99",
@@ -369,16 +368,6 @@ async function carregar(view) {
 function vincularBuscas() {
     Object.entries(BUSCAS).forEach(([prefixo, abrir]) => {
         $(`#${prefixo}-texto, #${prefixo}-buscar`).on("click", () => abrir());
-    });
-
-    // Trocar o projeto invalida a atividade escolhida
-    $("#modal-listagem-datatable-projeto_id tbody").on("click", "tr", () => {
-        $("#atividade_id").val("");
-        $("#atividade-texto").text("");
-    });
-    $("#modal-listagem-datatable-projeto_split_id tbody").on("click", "tr", () => {
-        $("#atividade_split_id").val("");
-        $("#atividade_split-texto").text("");
     });
 
     $("#prazo_estado_btn").on("click", PrazoEntregaEstadoAdd);

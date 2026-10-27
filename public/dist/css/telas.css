@@ -70,6 +70,29 @@
     background: #fff; border-top: 1px solid #e5e7eb; box-shadow: 0 -4px 12px rgba(16, 24, 40, .06);
 }
 
+/* ---------- Modal de busca (public/dist/js/helpers/modal_busca.js) ---------- */
+.modal-busca .modal-header { border-bottom: 0; padding-bottom: .5rem; }
+.modal-busca-campo { padding: 0 1rem .75rem; border-bottom: 1px solid #e5e7eb; }
+.modal-busca-input { position: relative; }
+.modal-busca-input > .fa-search { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
+.modal-busca-input .form-control { height: 2.75rem; padding-left: 2.5rem; padding-right: 2.5rem; font-size: 1rem; border-radius: .5rem; }
+.modal-busca-input .form-control::-webkit-search-cancel-button { display: none; }
+.modal-busca-input .btn-link { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); color: #9ca3af; }
+.modal-busca-campo small { display: block; margin-top: .4rem; min-height: 1.2em; }
+.modal-busca-lista { list-style: none; margin: 0; padding: 0; }
+.modal-busca-item { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; border-bottom: 1px solid #e5e7eb; cursor: pointer; min-height: 3.25rem; }
+.modal-busca-item:nth-of-type(even) { background: #f8fafc; }
+.modal-busca-item:hover, .modal-busca-item.ativo { background: #eef5ff; }
+.modal-busca-item.ativo { box-shadow: inset 3px 0 0 #3b82f6; }
+.modal-busca-dados { flex: 1 1 auto; min-width: 0; }
+.modal-busca-titulo { font-weight: 600; color: #111827; line-height: 1.25; overflow-wrap: anywhere; }
+.modal-busca-subtitulo { font-size: .82rem; color: #4b5563; line-height: 1.25; }
+.modal-busca-detalhes { display: flex; flex-wrap: wrap; gap: .15rem .9rem; margin-top: .2rem; font-size: .8rem; color: #6b7280; }
+.modal-busca-detalhes i { width: 1em; text-align: center; color: #9ca3af; margin-right: .2rem; }
+.modal-busca-lateral { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; flex: 0 0 auto; }
+.modal-busca-codigo { font-size: .75rem; color: #6b7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.modal-busca-status { padding: 2rem 1rem; text-align: center; color: #6b7280; }
+
 /* ---------- Telas menores ---------- */
 @media (max-width: 991.98px) {
     .tela-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -83,4 +106,10 @@
     .tela-cabecalho .tela-acoes .btn { flex: 1 1 auto; }
     .barra-acoes { margin: 1rem -.5rem 0; }
     .barra-acoes .btn { flex: 1 1 40%; }
+
+    .modal-busca .modal-dialog { margin: 0; max-width: none; height: 100%; max-height: 100%; }
+    .modal-busca .modal-content { height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+    .modal-busca .modal-header { padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
+    .modal-busca .modal-footer { padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); }
+    .modal-busca-item { min-height: 3.5rem; }
 }
