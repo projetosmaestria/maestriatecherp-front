@@ -34,6 +34,7 @@ class UserLog extends BaseController
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
+        'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
     private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];

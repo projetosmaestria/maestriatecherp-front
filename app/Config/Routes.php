@@ -157,6 +157,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');
         $routes->get('financial_plan/view/(:num)', 'Financial_plan::view/$1');
+        $routes->get('financial_plan/exportar/(:alpha)', 'Financial_plan::exportar/$1');
 
         $routes->get('payment_form', 'Payment_form::index');
         $routes->get('payment_form/create', 'Payment_form::create');

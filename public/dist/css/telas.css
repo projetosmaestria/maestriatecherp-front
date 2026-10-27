@@ -187,6 +187,36 @@
 /* Menu recolhido: o campo só aparece quando o menu se expande ao passar o mouse */
 .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .menu-busca { display: none; }
 
+/* ---------- Plano financeiro: lista em hierarquia e árvore em cascata (financial/financial_plan) ---------- */
+.plano-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .6rem; }
+.plano-barra-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.plano-arvore-acoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.plano-chave { display: inline-flex; align-items: center; gap: .3rem; font-size: .9rem; user-select: none; }
+.plano-chave .custom-switch { margin: 0 0 0 .4rem; }
+.plano-chave-rotulo { color: #9ca3af; cursor: pointer; }
+.plano-chave-rotulo.ativo { color: #1f2937; font-weight: 600; }
+/* Lista: o recuo da célula mostra o nível; titulares em negrito */
+.plano-celula { display: block; }
+.plano-celula.titular .grid-titulo { font-weight: 700; }
+.plano-caminho { font-size: .75rem; color: #9ca3af; }
+/* Árvore: cada nível abre os filhos logo abaixo */
+.plano-arvore ul { list-style: none; margin: 0 0 0 .7rem; padding-left: 1rem; border-left: 1px dashed #d1d5db; }
+.plano-arvore > ul { margin-left: 0; padding-left: 0; border-left: 0; }
+.plano-no > ul { display: none; }
+.plano-no.aberto > ul { display: block; }
+.plano-no-linha { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem; border-radius: 6px; cursor: pointer; min-height: 2.5rem; }
+.plano-no-linha:hover { background: #eef5ff; }
+.plano-no-seta { flex: none; width: 1.5rem; height: 1.5rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: #6b7280; transition: transform .15s; }
+.plano-no.aberto > .plano-no-linha .plano-no-seta { transform: rotate(90deg); }
+.plano-no-seta.vazio { visibility: hidden; }
+.plano-no-codigo { flex: none; min-width: 6rem; color: #4b5563; }
+.plano-no-nome { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.plano-no.titular > .plano-no-linha .plano-no-nome { font-weight: 600; }
+.plano-no-qtd { flex: none; font-size: .75rem; color: #6b7280; white-space: nowrap; }
+.plano-no-acoes { flex: none; display: flex; gap: .25rem; }
+.plano-no.contexto > .plano-no-linha { opacity: .55; } /* superior mostrado só para situar um resultado do filtro */
+.plano-arvore mark, .plano-celula mark { padding: 0 .1rem; background: #fff3bf; }
+
 /* ---------- Telas menores ---------- */
 @media (max-width: 991.98px) {
     .tela-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -208,4 +238,11 @@
     .modal-busca-item { min-height: 3.5rem; }
     .arvore-permissoes .arvore-coluna { max-height: none; }
     .arvore-permissoes .arvore-coluna + .arvore-coluna { border-left: 0; border-top: 1px solid #dee2e6; }
+    .plano-barra, .plano-barra-acoes { width: 100%; }
+    .plano-barra-acoes { justify-content: space-between; }
+    .plano-arvore ul { margin-left: .35rem; padding-left: .6rem; }
+    .plano-no-linha { flex-wrap: wrap; row-gap: .15rem; }
+    .plano-no-codigo { min-width: 0; }
+    .plano-no-qtd { display: none; }
+    .plano-no-acoes { margin-left: 2rem; }
 }

@@ -1,273 +1,222 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Plano financeiro</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Plano financeiro</li>
-            <li class="breadcrumb-item active">Plano financeiro</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financeiro', 'view' => 'Plano financeiro'][$method] ?? 'Plano financeiro';
+?>
 
-  <!-- Main content -->
-  <div class="content">
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <?php if($method == "create" || $method == "edit"): ?>
-              <form method="post">
-            <?php endif ?>
-            <?php if($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
-            <?php endif ?>
-              <div class="card-body">
-                <div class="form-group">
-                  <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                </div>
-                <div class="row">
-                  <div class="col-sm-8">
-                    <label for="">Conta Titular: </label>
-                    <div class="card">
-                      <div class="card-body">
-                        <label for="">Selecione uma Conta Titular: </label>
-                        <div class="row">
-                          <div class="col-sm-2">
-                            <div class="input-group">
-                              <input type="text" class="form-control" id="cpf" name="cpf" placeholder="" value="">
-                              <div class="input-group-append">
-                                <button type="submit" class="btn btn-default">
-                                  <i class="fa fa-search"></i>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="col-sm-10">
-                            <div class="form-group">
-                              <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="row">
-                          <div class="col-sm-2">
-                            <div class="form-group">
-                              &nbsp;
-                            </div>
-                          </div>
-                          <div class="col-sm-10">
-                            <div class="form-group">
-                              <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-sm-8">
-                    <div class="form-group">
-                      <label for="cod_contabil">Informe o Código Contábil:</label>
-                      <input type="text" class="form-control" id="cod_contabil" name="cod_contabil" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="superior">Nível </label>
-                      <input type="text" class="form-control" id="superior" name="superior" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-sm-8">
-                    <div class="form-group">
-                      <label for="nome">Informe uma Descrição/Nome:</label>
-                      <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="tipo">Operacional/Titular: </label>
-                      <select id="tipo" name="tipo" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <option value="">Selecione</option>
-                        <option value="O">OPERACIONAL</option>
-                        <option value="T">TITULAR</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="tipo_conta">Tipo de Conta:</label>
-                      <select id="tipo_conta" name="tipo_conta" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <option value="">Selecione</option>
-                        <option value="A">ATIVO</option>
-                        <option value="P">PASSIVO</option>   
-                        <option value="R">RESULTADO</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="receita_despesa">Receita/Despesa: </label>
-                      <select id="receita_despesa" name="receita_despesa" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <option value="">Selecione</option>
-                        <option value="R">RECEITA</option>
-                        <option value="D">DESPESA</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="">Código Relacional:</label>
-                      <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <div class="form-check">
-                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="">
-                        <label class="form-check-label" for="acesso">Totalizar no Relatório de Previsão</label>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="plano_contas">Plano Contas: <span class="text-danger font-weight-bold"></span></label>
-                      <select id="plano_contas" name="plano_contas" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <option value="">Selecione</option>
-                        <option value="P">PADRÃO</option>
-                        <option value="A">ALTERNATIVO</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-12 col-sm-12">
-                    <div class="card card-primary card-outline card-outline-tabs">
-                      <div class="card-header p-0 border-bottom-0">
-                        <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
-                          <li class="nav-item">
-                            <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#plano_contabil" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Plano Contábil Receita Federal</a>
-                          </li>
-                          <li class="nav-item">
-                            <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#contabilidade" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Contabilidade</a>
-                          </li>
-                        </ul>
-                      </div>
-                      <div class="card-body">
-                        <div class="tab-content" id="custom-tabs-four-tabContent">
-                          <div class="tab-pane fade show active" id="plano_contabil" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
-                            <label for="">Conta Contábil Receita Federal: </label>
-                            <div class="row">
-                              <div class="col-sm-2">
-                                <div class="input-group">
-                                  <input type="text" class="form-control" id="receita_id" name="receita_id" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                  <div class="input-group-append">
-                                    <button type="submit" class="btn btn-default">
-                                      <i class="fa fa-search"></i>
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-sm-10">
-                                <div class="form-group">
-                                  <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                </div>
-                              </div>
-                            </div>
-                            <div class="row">
-                              <div class="col-sm-2">
-                                <div class="form-group">
-                                  &nbsp;
-                                </div>
-                              </div>
-                              <div class="col-sm-10">
-                                <div class="form-group">
-                                  <input type="text" class="form-control" id="" name="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                </div>
-                              </div>
-                            </div> 
-                          </div>
-                          <div class="tab-pane fade" id="contabilidade" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                            <div class="row">
-                              <div class="col-sm-12">
-                                <label for="">Conta Contábil: </label>
-                                <div class="card">
-                                  <div class="card-body">
-                                    <label for="">Selecione uma Conta Contábil: Ext: 0</label>
-                                    <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="input-group">
-                                          <input type="text" class="form-control" id="codigo" name="codigo" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                          <div class="input-group-append">
-                                            <button type="submit" class="btn btn-default">
-                                              <i class="fa fa-search"></i>
-                                            </button>
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <div class="col-sm-10">
-                                        <div class="form-group">
-                                          <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-sm-2">
-                                        <div class="form-group">
-                                          &nbsp;
-                                        </div>
-                                      </div>
-                                      <div class="col-sm-10">
-                                        <div class="form-group">
-                                          <input type="text" class="form-control" id="cod_contabil" name="cod_contabil" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- /.card -->
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-footer">
-                <?php if($method == "create" || $method == "edit"): ?>
-                  <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-                <?php endif ?>
-                <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-              </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              </form>
-            <?php endif ?>
-          </div>
-          <!-- /.card -->
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?> <small class="text-muted" id="titulo_codigo"></small></h1>
+            </div>
         </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+</div>
 
+<div class="content tela" <?= bloqueio_permissao('064.02', 'data-aviso-novo') ?>>
+    <div class="container-fluid">
+        <form id="form-plano" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Posição no plano</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-8">
+                            <div class="form-group">
+                                <label for="superior-buscar">Plano superior</label>
+                                <input type="hidden" id="superior_cod" name="superior_cod">
+                                <div class="input-group">
+                                    <span id="superior-texto" class="form-control" data-placeholder="Nenhum (primeiro nível)"></span>
+                                    <?php if ($method == 'create'): ?>
+                                        <div class="input-group-append">
+                                            <button type="button" id="superior-buscar" class="btn btn-outline-secondary" title="Escolher o plano superior">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    <?php endif ?>
+                                </div>
+                                <div class="ajuda">
+                                    <?= $method == 'create'
+                                        ? 'Escolha o plano titular onde este ficará. Sem plano superior, ele entra no primeiro nível.'
+                                        : 'Definido pelo código. Para mudar de lugar, use o utilitário Renumerar plano financeiro do SAX.' ?>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="form-group">
+                                <label for="cod_contabil" class="obrigatorio">Código</label>
+                                <input type="text" class="form-control" id="cod_contabil" name="cod_contabil" maxlength="50" autocomplete="off" placeholder="00.00.000" <?= $method == 'create' ? '' : 'disabled' ?>>
+                                <div class="ajuda" id="cod_ajuda"><?= $method == 'create' ? 'Sugerido pelo próximo da sequência; pode ser alterado.' : 'O código não muda depois de gravado.' ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-8">
+                            <div class="form-group">
+                                <label for="nome" class="obrigatorio">Descrição</label>
+                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Até 50 caracteres. É gravada em maiúsculas, como no SAX desktop.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="form-group">
+                                <label>Situação</label>
+                                <div class="custom-control custom-switch mt-1">
+                                    <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="ativo">Plano ativo</label>
+                                </div>
+                                <div class="ajuda">Inativo não aparece para escolha em lançamentos e cadastros.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="form-group">
+                                <label for="tipo" class="obrigatorio">Tipo</label>
+                                <select id="tipo" name="tipo" class="form-control" <?= $bloqueio ?>>
+                                    <option value="O">Operacional</option>
+                                    <option value="T">Titular</option>
+                                </select>
+                                <div class="ajuda">Titular agrupa outros planos; operacional recebe os lançamentos.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="form-group">
+                                <label for="tipo_conta" class="obrigatorio">Tipo de conta</label>
+                                <select id="tipo_conta" name="tipo_conta" class="form-control" <?= $bloqueio ?>>
+                                    <option value="A">Ativo</option>
+                                    <option value="P">Passivo</option>
+                                    <option value="R">Resultado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="form-group">
+                                <label for="receita_despesa">Receita / despesa</label>
+                                <select id="receita_despesa" name="receita_despesa" class="form-control" <?= $bloqueio ?>>
+                                    <option value="">Não se aplica</option>
+                                    <option value="R">Receita</option>
+                                    <option value="D">Despesa</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <?php if ($method != 'create'): ?>
+                <!-- Planos logo abaixo deste -->
+                <div class="card">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+                        <h2 class="card-title">Subplanos <small class="text-muted ml-1" id="resumo_subplanos"></small></h2>
+                        <a id="btn_novo_subplano" href="#" class="btn btn-sm btn-outline-primary ml-auto">
+                            <i class="fas fa-plus mr-1"></i> Novo plano abaixo
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <p class="ajuda mb-0" id="subplanos_status">Carregando...</p>
+                        <table class="table grid-padrao mb-0 d-none" id="tabela_subplanos">
+                            <thead><tr><th>Código</th><th>Plano</th><th>Situação</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            <?php endif ?>
+
+            <div class="secoes-recolhiveis">
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_outros" role="button" aria-expanded="false" aria-controls="secao_outros">
+                            <span>Outras informações <small class="d-none d-md-inline">· plano de contas, relatório de previsão, código relacional</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_outros" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <div class="col-12 col-sm-6 col-md-4">
+                                    <div class="form-group">
+                                        <label for="plano_contas">Plano de contas</label>
+                                        <select id="plano_contas" name="plano_contas" class="form-control" <?= $bloqueio ?>>
+                                            <option value="P">Padrão</option>
+                                            <option value="A">Alternativo</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-4">
+                                    <div class="form-group">
+                                        <label for="cod_relacional">Código relacional</label>
+                                        <input type="text" class="form-control" id="cod_relacional" name="cod_relacional" maxlength="20" autocomplete="off" <?= $bloqueio ?>>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label>Relatório de previsão</label>
+                                        <div class="custom-control custom-checkbox mt-1">
+                                            <input type="checkbox" class="custom-control-input" id="total_result" name="total_result" checked <?= $bloqueio ?>>
+                                            <label class="custom-control-label" for="total_result">Totalizar no relatório de previsão</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <?php if ($method != 'create'): ?>
+                    <div class="card">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_contabil" role="button" aria-expanded="false" aria-controls="secao_contabil">
+                                <span>Dados contábeis <small class="d-none d-md-inline">· conta do plano contábil e da Receita Federal</small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_contabil" class="collapse">
+                            <div class="card-body pb-1">
+                                <div class="row">
+                                    <div class="col-12 col-md-6">
+                                        <div class="form-group">
+                                            <label>Conta contábil</label>
+                                            <div class="form-control-plaintext" id="conta_contabil">—</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="form-group">
+                                            <label>Conta contábil da Receita Federal</label>
+                                            <div class="form-control-plaintext" id="conta_receita">—</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="ajuda">Vínculo mantido pelo SAX desktop (Plano de contas contábil); aqui é só consulta.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                <?php endif ?>
+            </div>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('financial/financial_plan') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('064.03') ?> href="<?= base_url('financial/financial_plan/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('financial/financial_plan') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
+    </div>
+</div>
 <?= $this->endSection() ?>

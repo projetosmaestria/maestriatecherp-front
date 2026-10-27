@@ -554,7 +554,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_plan") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('064.01') ?> href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_plan") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Plano Financeiro</p>
 						</a>

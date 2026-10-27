@@ -9,11 +9,20 @@
  * direto pela URL é barrado no controller com sem_permissao() / aviso_permissao().
  */
 
+/** Supervisor no cadastro do SAX: 'S' (aceita espaço e minúscula). */
+if (!function_exists('eh_supervisor')) {
+    function eh_supervisor($valor): bool
+    {
+        return strtoupper(trim((string) $valor)) === 'S';
+    }
+}
+
 /**
  * Permissões vigentes do usuário, consultadas na API (GET /auth/acesso) uma vez por requisição.
  * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
- * Se a API não responder, nada é liberado (exceto ao supervisor, conforme a própria API).
- * @return array{supervisor: string, permissoes: string[]}
+ * Supervisor e usuário de acesso restrito (login "Acesso restrito") têm acesso total.
+ * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[]}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -23,7 +32,14 @@ if (!function_exists('acesso_usuario')) {
             return $acesso;
         }
 
-        $acesso = ['supervisor' => 'N', 'permissoes' => []];
+        $usuario = session()->get('user_data') ?? [];
+        $restritoLogin = !empty($usuario['restrito']);
+        // Reserva: dados do login (vindos da API) caso a consulta abaixo falhe
+        $acesso = [
+            'supervisor' => $restritoLogin || eh_supervisor($usuario['supervisor'] ?? 'N') ? 'S' : 'N',
+            'restrito'   => $restritoLogin,
+            'permissoes' => array_map('strval', (array) ($usuario['permissoes'] ?? [])),
+        ];
         if (!session()->get('token')) {
             return $acesso;
         }
@@ -37,15 +53,17 @@ if (!function_exists('acesso_usuario')) {
             $dados = json_decode((string) $resposta->getBody(), true);
 
             if ($resposta->getStatusCode() === 200 && is_array($dados) && isset($dados['permissoes']) && is_array($dados['permissoes'])) {
+                $restrito = $restritoLogin || !empty($dados['restrito']);
                 $acesso = [
-                    'supervisor' => ($dados['supervisor'] ?? 'N') === 'S' ? 'S' : 'N',
+                    'supervisor' => $restrito || eh_supervisor($dados['supervisor'] ?? 'N') ? 'S' : 'N',
+                    'restrito'   => $restrito,
                     'permissoes' => array_map('strval', $dados['permissoes']),
                 ];
             } else {
-                log_message('error', 'Permissões: resposta inesperada de auth/acesso (HTTP ' . $resposta->getStatusCode() . ')');
+                log_message('error', 'Permissões: resposta inesperada de auth/acesso (HTTP ' . $resposta->getStatusCode() . '); usando os dados do login');
             }
         } catch (\Throwable $e) {
-            log_message('error', 'Permissões: falha ao consultar auth/acesso: ' . $e->getMessage());
+            log_message('error', 'Permissões: falha ao consultar auth/acesso (' . $e->getMessage() . '); usando os dados do login');
         }
 
         return $acesso;
@@ -66,8 +84,8 @@ if (!function_exists('has_permission')) {
 
         $acesso = acesso_usuario();
 
-        // Supervisor tem acesso total
-        if ($acesso['supervisor'] === 'S') {
+        // Supervisor e acesso restrito têm acesso total, mesmo sem as permissões vinculadas
+        if ($acesso['supervisor'] === 'S' || $acesso['restrito']) {
             return true;
         }
 
@@ -113,6 +131,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
                 'objeto' => 'lotes de montagem',
                 'funcoes' => ['07' => ['finalizar lotes de montagem', 'Finalizar lote']],
+            ],
+            // 064 não tem Excluir: a função 04 é Relatórios
+            '064' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 064 - Plano financeiro',
+                'objeto' => 'planos financeiros',
+                'funcoes' => ['04' => ['emitir relatórios de planos financeiros', 'Relatórios']],
             ],
             '065' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 065 - Monitoramento de usuários (LOG)',

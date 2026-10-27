@@ -76,6 +76,10 @@ class Auth extends BaseController
 
                 log_message('debug', 'PERMISSOES LOGIN: ' . print_r($permissoes, true));
 
+                // Login pelo "Acesso restrito" (modo admin, validado na Xkey): acesso total, como supervisor
+                $restrito = $this->request->getPost('modo') === 'admin' || !empty($body->usuario->restrito);
+                $supervisor = $restrito || eh_supervisor($body->usuario->supervisor ?? 'N') ? 'S' : 'N';
+
                 $session_user = [
                     'logged_in' => true,
                     'user_data' => [
@@ -83,7 +87,8 @@ class Auth extends BaseController
                         'nome' => $body->usuario->nome,
                         'tipo' => $body->usuario->tipo,
                         'cpf' => $body->usuario->cpf,
-                        'supervisor' => $body->usuario->supervisor,
+                        'supervisor' => $supervisor,
+                        'restrito' => $restrito,
                         'pag_unica' => $body->usuario->pag_unica ?? false,
                         'departamento_id' => $body->usuario->departamento_id ?? $body->usuario->centro_custo ?? null,
                         'permissoes' => $permissoes,
@@ -104,7 +109,7 @@ class Auth extends BaseController
                     $has_permission = true;
                     $error_message = null;
 
-                    if ($body->usuario->supervisor !== 'S') {
+                    if ($supervisor !== 'S') {
                         // Mapeamento de dashboards para validação na API de dashboard_permissoes
                         $dashboard_perm_map = [
                             '720.01' => 'financeiro',
