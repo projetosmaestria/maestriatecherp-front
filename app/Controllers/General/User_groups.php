@@ -92,6 +92,11 @@ class User_groups extends BaseController
         }
         $this->scripts_m[] = '/dist/js/general/user_groups/create.js';
         $this->context['permissoes'] = $this->permissoesTela();
+        // Duplicar (?origem=<código>): o novo cadastro vem preenchido com os dados e as permissões do grupo de origem
+        $origem = (string) $this->request->getGet('origem');
+        if ($origem !== '' && preg_match('/^[A-Za-z0-9]{1,40}$/', $origem) && $this->context['permissoes']['pode_permissoes']) {
+            $this->context['origem'] = $origem;
+        }
         return $this->tela('general/user_groups/form');
     }
 

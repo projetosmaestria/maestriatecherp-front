@@ -2,8 +2,9 @@ import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_put } from "../../../helpers/api/put.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { abrirBusca } from "../../../helpers/modal_busca.js";
 // Mesma árvore de Colaboradores > Permissões (markup em app/Views/includes/arvore_permissoes.php)
-import { render_permissoes, get_permissoes_selecionadas } from "../../collaborators/utils/permissions.js";
+import { render_permissoes, get_permissoes_selecionadas, atualizar_permissoes_iniciais } from "../../collaborators/utils/permissions.js";
 
 let alterado = false;
 
@@ -116,6 +117,86 @@ async function carregar() {
     return g;
 }
 
+// Duplicar: novo cadastro com a descrição "CÓPIA DE ..." e as permissões do grupo de origem (nada é gravado antes de Salvar)
+async function carregarOrigem() {
+    const g = await api_get_id("/grupo_usuario/", $("#origem").val());
+    if (!g || typeof g !== "object" || !g.descricao) {
+        toastr["warning"]("O grupo a duplicar não foi encontrado. Preencha o novo grupo normalmente.");
+        return { permissoes: [] };
+    }
+    $("#descricao").val(`CÓPIA DE ${g.descricao}`.slice(0, 100));
+    alterado = true;
+    toastr["info"](`Dados e permissões copiados de "${g.descricao}". Ajuste a descrição e salve para criar o novo grupo.`);
+    return { permissoes: g.permissoes || [] };
+}
+
+// O painel de funções é montado a partir das permissões marcadas: refaz o item aberto, ou volta à mensagem inicial
+function atualizarPainel() {
+    const $aberto = $("#modulos-content .perm-funcao-toggle.active");
+    if ($aberto.length) {
+        $aberto.trigger("click");
+        return;
+    }
+    $("#modulos-content .perm-tree-toggle").removeClass("active");
+    $("#painel-detalhe").html('<div class="perm-detalhe-vazio"><i class="fas fa-hand-pointer"></i><p class="mb-0">Escolha um item na árvore para ver as permissões</p></div>');
+}
+
+async function aplicarPermissoesDe(grupo) {
+    if (String(grupo.codigo) === String($("#id").val())) {
+        toastr["info"]("Escolha um grupo diferente do que está sendo editado.");
+        return;
+    }
+    const origem = await api_get_id("/grupo_usuario/", grupo.codigo);
+    const copiadas = origem && Array.isArray(origem.permissoes) ? origem.permissoes : null;
+    if (!copiadas) {
+        toastr["error"]("Não foi possível carregar as permissões do grupo escolhido.");
+        return;
+    }
+    if (!copiadas.length) {
+        toastr["info"](`O grupo "${grupo.descricao}" não tem permissões para copiar.`);
+        return;
+    }
+
+    const atuais = get_permissoes_selecionadas();
+    let novas = copiadas;
+    if (atuais.length) {
+        const escolha = await Swal.fire({
+            icon: "question",
+            title: "Copiar permissões",
+            html: `O grupo <b>${$("<div>").text(grupo.descricao).html()}</b> tem ${copiadas.length} permissão(ões) e este grupo tem ${atuais.length}.<br>Como deseja copiar?`,
+            showDenyButton: true,
+            showCancelButton: true,
+            confirmButtonText: "Substituir as atuais",
+            denyButtonText: "Somar às atuais",
+            cancelButtonText: "Cancelar",
+        });
+        if (escolha.isDismissed) return;
+        if (escolha.isDenied) novas = [...new Set([...atuais, ...copiadas])];
+    }
+
+    atualizar_permissoes_iniciais(novas);
+    atualizarPainel();
+    atualizarResumoPermissoes();
+    alterado = true;
+    toastr["success"](`Permissões copiadas de "${grupo.descricao}". Salve para gravar.`);
+}
+
+function abrirCopiaDePermissoes() {
+    abrirBusca({
+        titulo: "Copiar permissões de outro grupo",
+        endpoint: "/grupo_usuario/",
+        placeholder: "Descrição ou código do grupo",
+        ordem: { campo: "descricao", ordem: "asc" },
+        item: (g) => ({
+            codigo: g.codigo,
+            titulo: g.descricao,
+            subtitulo: `${Number(g.qtd_permissoes) || 0} permissão(ões) · ${Number(g.qtd_colaboradores) || 0} colaborador(es)`,
+            selo: g.ativo === "S" ? null : { texto: "Inativo", cor: "secondary" },
+        }),
+        aoSelecionar: (g) => aplicarPermissoesDe(g),
+    });
+}
+
 export function iniciarFormulario(modo) {
     $(async function () {
         if (!editaPermissoes()) bloquearPermissoes();
@@ -141,11 +222,16 @@ export function iniciarFormulario(modo) {
                 return "";
             });
             if (modo === "create") $("#descricao").trigger("focus");
+            $("#btn_copiar_permissoes").on("click", abrirCopiaDePermissoes);
         }
 
-        const grupo = modo === "create" ? { permissoes: [] } : await carregar();
+        let grupo;
+        if (modo !== "create") grupo = await carregar();
+        else grupo = $("#origem").length ? await carregarOrigem() : { permissoes: [] };
         if (!grupo) return;
+        // "Copiar de outro grupo" começa desabilitado na view e só é liberado depois que a árvore carrega
         await render_permissoes(grupo.permissoes || []);
+        $("#btn_copiar_permissoes").prop("disabled", false);
         atualizarResumoPermissoes();
     });
 }

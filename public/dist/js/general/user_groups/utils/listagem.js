@@ -22,10 +22,14 @@ function colunaAcoes(g) {
     // Sem a permissão Alterar (407.03) a view marca data-pode-alterar="0"
     const editar = $(".tela").data("pode-alterar") === 0 ? "" :
         `<a href="${base}/general/user_groups/edit/${g.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // Duplicar exige Novo (407.02) e Permissões de Acesso (407.06)
+    const duplicar = $(".tela").data("pode-duplicar") !== 1 ? "" :
+        `<a href="${base}/general/user_groups/create?origem=${encodeURIComponent(g.codigo)}" class="btn btn-sm btn-light border" title="Duplicar"><i class="fas fa-copy"></i></a>`;
     return `
         <div class="btn-group">
             <a href="${base}/general/user_groups/view/${g.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${duplicar}
         </div>`;
 }
 
