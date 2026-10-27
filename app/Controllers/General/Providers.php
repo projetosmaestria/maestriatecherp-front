@@ -57,17 +57,78 @@ class Providers extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 002 - Fornecedores
+    private const PERMISSAO_CONSULTAR = '002.01';
+    private const PERMISSAO_NOVO = '002.02';
+    private const PERMISSAO_ALTERAR = '002.03';
+    private const PERMISSAO_EXCLUIR = '002.04';
+    private const PERMISSAO_RELATORIOS = '002.05';
+    private const PERMISSAO_EXPORTACAO = '341.01'; // 341 - Exportação de dados - Fornecedores
+    // "Visual. forn. tipo ...": a API também aplica esta regra na listagem e na consulta
+    private const PERMISSOES_TIPO = [
+        'D' => '002.12', 'I' => '002.13', 'O' => '002.14', 'M' => '002.15', 'E' => '002.15', 'F' => '002.15',
+        'P' => '002.16', 'R' => '002.17', 'U' => '002.18',
+    ];
+
+    /**
+     * Redireciona com a mensagem padrão de permissão quando o colaborador não tem o código informado.
+     * Sem acesso à listagem, volta para a página anterior (ou para a escolha de módulos).
+     */
+    private function semPermissao(string $codigo, string $acao, string $funcao)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores &gt; Marcar ' . $funcao . '</small>');
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('general/providers'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'general/providers') === false ? $anterior : base_url('modulos'));
+    }
+
+    /** Ações e tipos de fornecedor liberados para o colaborador logado (usado pelas views). */
+    private function permissoesTela(): array
+    {
+        $tipos = [];
+        foreach (self::PERMISSOES_TIPO as $tipo => $codigo) {
+            if (has_permission($codigo)) {
+                $tipos[] = $tipo;
+            }
+        }
+
+        return [
+            'pode_novo'       => has_permission(self::PERMISSAO_NOVO),
+            'pode_alterar'    => has_permission(self::PERMISSAO_ALTERAR),
+            'pode_excluir'    => has_permission(self::PERMISSAO_EXCLUIR),
+            'pode_relatorio'  => has_permission(self::PERMISSAO_RELATORIOS),
+            'pode_exportar'   => has_permission(self::PERMISSAO_EXPORTACAO),
+            'tipos_visiveis'  => $tipos,
+        ];
+    }
+
     public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar fornecedores', 'Consultar (002.01)')) {
+            return $negado;
+        }
+
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] ='/dist/js/general/providers/index.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['permissoes'] = $this->permissoesTela();
         return view('general/providers/index', $this->context);
     }
 
     public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO, 'cadastrar fornecedores', 'Novo (002.02)')) {
+            return $negado;
+        }
+
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/general/providers/create.js';
         $this->context['scripts'] = $this->scripts;
@@ -77,6 +138,10 @@ class Providers extends BaseController
     }
 
     public function edit($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR, 'alterar fornecedores', 'Alterar (002.03)')) {
+            return $negado;
+        }
+
         $params = [];
         
         $client = $this->curl;
@@ -97,12 +162,17 @@ class Providers extends BaseController
     }
 
     public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar fornecedores', 'Consultar (002.01)')) {
+            return $negado;
+        }
+
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/general/providers/view.js';
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         $this->context['estados'] = get_uf();
+        $this->context['permissoes'] = $this->permissoesTela();
         return view('general/providers/form', $this->context);
     }
 
@@ -122,6 +192,12 @@ class Providers extends BaseController
         $formato = strtolower((string) $formato);
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
+        }
+        $negado = $formato === 'pdf'
+            ? $this->semPermissao(self::PERMISSAO_RELATORIOS, 'emitir relatórios de fornecedores', 'Relatórios (002.05)')
+            : $this->semPermissao(self::PERMISSAO_EXPORTACAO, 'exportar dados de fornecedores', 'Acessar em 341 - Exportação de dados - Fornecedores (341.01)');
+        if ($negado) {
+            return $negado;
         }
 
         $filtros = [

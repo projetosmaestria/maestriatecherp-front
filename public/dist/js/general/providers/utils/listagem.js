@@ -34,10 +34,12 @@ function colunaFornecedor(f) {
 
 function colunaAcoes(f) {
     const base = window.base_url || "";
+    // Sem a permissão Alterar (002.03) a view marca data-pode-alterar="0"
+    const podeAlterar = document.querySelector(".tela")?.dataset.podeAlterar !== "0";
     return `
         <div class="btn-group">
             <a href="${base}/general/providers/view/${f.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            <a href="${base}/general/providers/edit/${f.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${podeAlterar ? `<a href="${base}/general/providers/edit/${f.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>` : ""}
         </div>`;
 }
 
