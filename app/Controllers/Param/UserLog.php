@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Controllers\Param;
+use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+/**
+ * Parâmetros > Log de usuário: todas as alterações feitas pelo SAX Web nos cadastros
+ * (xlog.log_alteracao, gravado pela API em utils/auditoria.js).
+ */
+class UserLog extends BaseController
+{
+    protected $context = [];
+    protected $styles = [];
+    protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+
+    // Parâmetros > Colaboradores > Configurar Permissões > 065 - Monitoramento de usuários (LOG)
+    private const PERMISSAO_ACESSAR = '065.01';
+    private const PERMISSAO_RELATORIOS = '065.03';
+
+    // Cadastros auditados: nome exibido e tela do registro. Inclua aqui cada nova tela que gravar log.
+    public const CADASTROS = [
+        'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
+        'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
+    ];
+    private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
+    private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];
+
+    public function __construct() {
+        $this->styles = ['/plugins/toastr/toastr.min.css'];
+        $this->scripts = ['/plugins/toastr/toastr.min.js'];
+        $this->context = [
+            'pagetitle' => "Log de usuário",
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+        ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    private function semPermissao(string $codigo, string $acao, string $funcao)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+        session()->setFlashdata('error_permissao', 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; 065 - Monitoramento de usuários (LOG) &gt; Marcar ' . $funcao . '</small>');
+
+        if ($codigo !== self::PERMISSAO_ACESSAR && has_permission(self::PERMISSAO_ACESSAR)) {
+            return redirect()->to(base_url('param/user_log'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'param/user_log') === false ? $anterior : base_url('modulos'));
+    }
+
+    public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ACESSAR, 'consultar o log de usuários', 'Acessar (065.01)')) {
+            return $negado;
+        }
+
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+        );
+        $this->scripts_m[] = '/dist/js/param/user_log/index.js';
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['cadastros'] = self::CADASTROS;
+        $this->context['pode_exportar'] = has_permission(self::PERMISSAO_RELATORIOS);
+        return view('param/user_log/index', $this->context);
+    }
+
+    /**
+     * Exporta o log com os mesmos filtros e ordem da listagem.
+     * GET param/user_log/exportar/{csv|xlsx|pdf}?texto=&data_inicio=&data_fim=&usuario_id=&tabela=&acao=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS, 'emitir relatórios do log de usuários', 'Relatórios (065.03)')) {
+            return $negado;
+        }
+
+        $filtros = [
+            'texto'       => trim((string) $this->request->getGet('texto')),
+            'data_inicio' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->request->getGet('data_inicio')) ? $this->request->getGet('data_inicio') : '',
+            'data_fim'    => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->request->getGet('data_fim')) ? $this->request->getGet('data_fim') : '',
+            'usuario_id'  => (string) (int) $this->request->getGet('usuario_id'),
+            'usuario'     => trim((string) $this->request->getGet('usuario')),
+            'tabela'      => array_key_exists((string) $this->request->getGet('tabela'), self::CADASTROS) ? (string) $this->request->getGet('tabela') : '',
+            'acao'        => array_key_exists((string) $this->request->getGet('acao'), self::ACOES) ? (string) $this->request->getGet('acao') : '',
+        ];
+        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'data_hora';
+        $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $resposta = $this->curl->request('GET', 'log_alteracao/', [
+            'http_errors' => false,
+            'query' => [
+                'texto'       => $filtros['texto'],
+                'data_inicio' => $filtros['data_inicio'],
+                'data_fim'    => $filtros['data_fim'],
+                'usuario_id'  => $filtros['usuario_id'],
+                'tabela'      => $filtros['tabela'],
+                'acao'        => $filtros['acao'],
+                'offset'      => 0,
+                'limit'       => -1,
+                'ordem'       => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação do log agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'log-usuarios-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Data/hora', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Usuário', 'largura' => '11%'],
+                ['titulo' => 'Ação', 'largura' => '8%'],
+                ['titulo' => 'Cadastro', 'largura' => '20%'],
+                ['titulo' => 'O que mudou', 'largura' => '50%'],
+            ];
+            $linhas = array_map(fn($l) => [
+                self::dataHora($l->data_hora),
+                ['texto' => $l->apelido, 'sub' => $l->ip ? 'IP ' . $l->ip : ''],
+                self::ACOES[$l->acao] ?? $l->acao,
+                ['texto' => (self::CADASTROS[$l->tabela]['nome'] ?? $l->tabela) . ' nº ' . $l->registro_id, 'sub' => self::descricao($l->resumo)],
+                $this->textoAlteracoes($l),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Log de usuários', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilhas: uma linha por campo alterado, para filtrar e conferir no Excel
+        $linhas = [['Data/hora', 'Usuário', 'Código do usuário', 'IP', 'Ação', 'Cadastro', 'Código do registro', 'Descrição', 'Campo', 'Antes', 'Depois']];
+        foreach ($dados->data as $l) {
+            $base = [self::dataHora($l->data_hora), $l->apelido, $l->usuario_id, $l->ip, self::ACOES[$l->acao] ?? $l->acao,
+                self::CADASTROS[$l->tabela]['nome'] ?? $l->tabela, $l->registro_id, self::descricao($l->resumo)];
+            $alteracoes = $l->alteracoes ?: [(object) ['rotulo' => '', 'de' => '', 'para' => '']];
+            foreach ($alteracoes as $c) {
+                $linhas[] = array_merge($base, [$c->rotulo, $c->de, $c->para]);
+            }
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Log de usuários', $linhas, $descricaoFiltros, [4, 7, 10, 11], 'C2');
+    }
+
+    private function textoAlteracoes($l): string
+    {
+        $partes = [];
+        foreach ($l->alteracoes ?? [] as $c) {
+            if ($l->acao === 'A') {
+                $partes[] = $c->rotulo . ': ' . ($c->de !== '' ? $c->de : '(vazio)') . ' → ' . ($c->para !== '' ? $c->para : '(vazio)');
+            } else {
+                $partes[] = $c->rotulo . ': ' . ($l->acao === 'E' ? $c->de : $c->para);
+            }
+        }
+        return implode('; ', $partes);
+    }
+
+    private function descreverFiltros(array $filtros): string
+    {
+        $partes = [];
+        if ($filtros['data_inicio'] !== '' || $filtros['data_fim'] !== '') {
+            $partes[] = 'Período: ' . ($filtros['data_inicio'] !== '' ? date('d/m/Y', strtotime($filtros['data_inicio'])) : 'início')
+                . ' a ' . ($filtros['data_fim'] !== '' ? date('d/m/Y', strtotime($filtros['data_fim'])) : 'hoje');
+        }
+        if ($filtros['usuario_id'] !== '0') {
+            $partes[] = 'Usuário: ' . ($filtros['usuario'] !== '' ? $filtros['usuario'] : $filtros['usuario_id']);
+        }
+        if ($filtros['tabela'] !== '') {
+            $partes[] = 'Cadastro: ' . self::CADASTROS[$filtros['tabela']]['nome'];
+        }
+        if ($filtros['acao'] !== '') {
+            $partes[] = 'Ação: ' . self::ACOES[$filtros['acao']];
+        }
+        if ($filtros['texto'] !== '') {
+            $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        return implode(' · ', $partes);
+    }
+
+    // "Fornecedor 5 (MARINGA EPI) alterado: ..." → "MARINGA EPI"
+    private static function descricao(string $resumo): string
+    {
+        return preg_match('/^\S+ \S+ \((.*)\) (incluído|alterado|excluído)/u', $resumo, $m) ? $m[1] : '';
+    }
+
+    private static function dataHora(string $valor): string
+    {
+        return strtotime($valor) ? date('d/m/Y H:i:s', strtotime($valor)) : $valor;
+    }
+}
