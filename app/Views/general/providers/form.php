@@ -1,254 +1,243 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-<style>
-    span.form-control {
-        display: table;
-    }
-</style>
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Fornecedores</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="#">Home</a></li>
-                        <li class="breadcrumb-item">Fornecedores</li>
-                        <li class="breadcrumb-item active">Criar Fornecedores</li>
-                    </ol>
-                </div><!-- /.col -->
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo fornecedor', 'edit' => 'Editar fornecedor', 'view' => 'Fornecedor'][$method] ?? 'Fornecedor';
+$atividades = [
+    'D' => 'Distribuidora',
+    'I' => 'Indústria',
+    'R' => 'Revendedora',
+    'P' => 'Prestadora de serviços',
+    'O' => 'O.N.G.',
+    'M' => 'Órgão público municipal',
+    'E' => 'Órgão público estadual',
+    'F' => 'Órgão público federal',
+    'U' => 'Outro',
+];
+?>
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+                <small class="text-muted" id="fornecedor_subtitulo"><?= $method == 'create' ? 'Comece pelo CNPJ: os dados da Receita são preenchidos automaticamente.' : '' ?></small>
+            </div>
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                <label class="custom-control-label" for="ativo">Cadastro ativo</label>
+            </div>
+        </div>
     </div>
-    <!-- /.content-header -->
+</div>
 
-    <!-- Main content -->
-    <div class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex p-0">
-                                <ul class="nav nav-pills ml-center p-2"> 
-                                    <li class="nav-item"><a class="nav-link active" href="#tab_1" data-toggle="tab">Principais</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="#tab_2" data-toggle="tab">Endereços</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="#tab_3" data-toggle="tab">Outros Dados</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="#tab_4" data-toggle="tab">Bancárias</a></li>
-                                    
-                                    <!-- <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">Anexos</a></li> -->
-                                    <li class="nav-item"><a class="nav-link" href="#tab_6" data-toggle="tab">CT-e</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Integrações</a></li>
-                                </ul>
+<div class="content tela">
+    <div class="container-fluid">
+        <form id="form-fornecedor" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+
+            <!-- Identificação -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <div class="form-group">
+                                <label for="fis_jur" class="obrigatorio">Pessoa</label>
+                                <select id="fis_jur" name="fis_jur" class="form-control" <?= $bloqueio ?>>
+                                    <option value="J" selected>Jurídica</option>
+                                    <option value="F">Física</option>
+                                </select>
+                            </div>
                         </div>
-                        <?php if($method == "create" || $method == "edit"): ?>
-                            <form method="post">
-                        <?php endif ?>
-                        <?php if($method == "view" || $method == "edit"): ?>
-                            <input type="hidden" name="id" id="id" value="<?= $id ?>">
-                        <?php endif ?>
+                        <div class="col-12 col-md-8 col-xl-5">
+                            <div class="form-group">
+                                <label for="cnpj" class="obrigatorio" id="rotulo_documento">CNPJ</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="cnpj" name="cnpj" inputmode="numeric" autocomplete="off" <?= $bloqueio ?>>
+                                    <?php if (!$leitura): ?>
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-outline-secondary" id="btn_consultar_cnpj" title="Preencher com os dados da Receita">
+                                                <i class="fas fa-cloud-download-alt mr-1"></i><span class="d-none d-sm-inline">Buscar dados</span>
+                                            </button>
+                                        </div>
+                                    <?php endif ?>
+                                </div>
+                                <div id="alerta_documento" class="campo-alerta" aria-live="polite"></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div class="form-group">
+                                <label for="ativ_empr" class="obrigatorio">Atividade da empresa</label>
+                                <select id="ativ_empr" name="ativ_empr" class="form-control" <?= $bloqueio ?>>
+                                    <option value="">Selecione</option>
+                                    <?php foreach ($atividades as $codigo => $descricao): ?>
+                                        <option value="<?= $codigo ?>"><?= $descricao ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                            </div>
+                        </div>
 
-                            <div class="card-body">
-                                <div class="tab-content">
-                                    <div class="tab-pane active" id="tab_1">
-                                        <div class="form-group">
-                                            <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="fis_jur">Pessoa <span class="text-danger font-weight-bold"></span></label>
-                                                    <select id="fis_jur" name="fis_jur" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <option value="">Selecione</option>
-                                                        <option value="F">FÍSICA</option>
-                                                        <option value="J">JURÍDICA</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="regime_tribut">Regime Tributário <span class="text-danger font-weight-bold">*</span></label>
-                                                    <select id="regime_tribut" name="regime_tribut" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <option value="">Selecione</option>
-                                                        <option value="N">NORMAL</option>
-                                                        <option value="S">SIMPLES NACIONAL</option>
-                                                        <option value="SE">SIMPLES (EXCESSO DE SUBLIMITE)</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="ativ_empr">Atividade da Empresa <span class="text-danger font-weight-bold">*</span></label>
-                                                    <select id="ativ_empr" name="ativ_empr" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <option value="">Selecione</option>
-                                                        <option value="D">DISTRIBUIDORA</option>
-                                                        <option value="I">INDÚSTRIA</option>
-                                                        <option value="O">O.N.G</option>
-                                                        <option value="M">ÓRGÃO PÚBLICO MUNICIPAL</option>
-                                                        <option value="E">ÓRGÃO PÚBLICO ESTADUAL</option>
-                                                        <option value="F">ÓRGÃO PÚBLICO FEDERAL</option>
-                                                        <option value="P">PRESTADORA DE SERVIÇOS</option>
-                                                        <option value="R">REVENDEDORA</option>
-                                                        <option value="U">OUTRO</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <div class="form-check">
-                                                        <input class="form-check-input" id="contrib" type="checkbox" name="contrib" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <label class="form-check-label" for="contrib">Contribuinte do ICMS?</label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <div class="form-check">
-                                                        <input class="form-check-input" id="para_consumo" type="checkbox" name="para_consumo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <label class="form-check-label" for="para_consumo">Fornece produtos para consumo final?</label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <label for="cnpj">C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
-                                                <input type="text" class="form-control" id="cnpj" name="cnpj" value="" onblur="checkCNPJ(this.value)" required data-inputmask='"mask": "99.999.999/9999-99"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="inscricao">Inscrição Estadual <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="inscricao" name="inscricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="suframa">Suframa <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="suframa" name="suframa" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-12">
-                                                <div class="form-group">
-                                                    <label for="razao_social">Razão Social <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="razao_social" name="razao_social" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-10">
-                                                <div class="form-group">
-                                                        <label for="nome_fantasia">Nome Fantasia <span class="text-danger font-weight-bold">*</span></label>
-                                                        <input type="text" class="form-control" id="nome_fantasia" name="nome_fantasia" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="telefone" name="telefone" value=" " required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                        <div class="col-12 col-xl-6">
+                            <div class="form-group">
+                                <label for="razao_social" class="obrigatorio" id="rotulo_razao">Razão social</label>
+                                <input type="text" class="form-control" id="razao_social" name="razao_social" maxlength="100" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-6">
+                            <div class="form-group">
+                                <label for="nome_fantasia" class="obrigatorio">Nome fantasia</label>
+                                <input type="text" class="form-control" id="nome_fantasia" name="nome_fantasia" maxlength="100" <?= $bloqueio ?>>
+                                <div class="ajuda">Nome pelo qual o fornecedor é conhecido. Se não houver, repita a razão social.</div>
+                            </div>
+                        </div>
 
-                                    <div class="tab-pane" id="tab_2">
-                                        <div class="row">
-                                            <div class="col-sm-12">
-                                                <div class="form-group">
-                                                    <label for="">Correio Eletrônico (E-Mail) <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label for="cep">C.E.P. <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="cep" name="cep" value="" onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-10">
-                                                <div class="form-group">
-                                                    <label for="logradouro">Logradouro <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="logradouro" name="logradouro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="numero">Número <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="numero" name="numero" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="complemento">Complemento</label>
-                                                    <input type="text" class="form-control" id="complemento" name="complemento" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="bairro" name="bairro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-10">
-                                                <div class="form-group">
-                                                    <label for="cidade">Localidade <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="cidade" name="cidade" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2">
-                                                <div class="form-group">
-                                                    <label for="estado">Estado <span class="text-danger font-weight-bold"></span></label>
-                                                    <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <option value="">Selecione</option>
-                                                        <?php foreach($estados as $sigla => $nome): ?> 
-                                                            <option value="<?= $sigla ?>"><?= $nome ?></option>
-                                                        <?php endforeach ?>
-                                                    </select>
-                                                </div>
-                                            </div> 
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="pais">País <span class="text-danger font-weight-bold"></span></label>
-                                                    <select id="pais" name="pais" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                        <option value="">Selecione</option>
-                                                        <option value="1058" selected>BRASIL</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-3">
-                                                <div class="form-group">
-                                                    <label for="cod_cidade_ibge">Código IBGE do município <span class="text-danger font-weight-bold">*</span></label>
-                                                    <input type="text" class="form-control" id="cod_cidade_ibge" name="cod_cidade_ibge" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div> 
-                                        <div class="row">
-                                            <div class="col-sm-8">
-                                                <div class="form-group">
-                                                    <label for="">Site <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div class="form-group">
+                                <label for="inscricao" class="obrigatorio">Inscrição estadual</label>
+                                <input type="text" class="form-control" id="inscricao" name="inscricao" <?= $bloqueio ?>>
+                                <div class="ajuda">Sem inscrição? Informe ISENTO.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div class="form-group">
+                                <label for="regime_tribut" class="obrigatorio">Regime tributário</label>
+                                <select id="regime_tribut" name="regime_tribut" class="form-control" <?= $bloqueio ?>>
+                                    <option value="">Selecione</option>
+                                    <option value="N">Normal</option>
+                                    <option value="S">Simples Nacional</option>
+                                    <option value="SE">Simples (excesso de sublimite)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <div class="form-group">
+                                <label for="suframa">Suframa</label>
+                                <input type="text" class="form-control" id="suframa" name="suframa" <?= $bloqueio ?>>
+                            </div>
+                        </div>
 
-                                    <div class="tab-pane" id="tab_3">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input class="custom-control-input" id="contrib" type="checkbox" name="contrib" checked <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="contrib">Contribuinte do ICMS</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input class="custom-control-input" id="para_consumo" type="checkbox" name="para_consumo" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="para_consumo">Fornece produtos para consumo final</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contato e endereço -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Contato e endereço</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label for="telefone" class="obrigatorio">Telefone</label>
+                                <input type="tel" class="form-control" id="telefone" name="telefone" inputmode="tel" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label for="celular">Celular</label>
+                                <input type="tel" class="form-control" id="celular" name="celular" inputmode="tel" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label for="email" class="obrigatorio">E-mail</label>
+                                <input type="email" class="form-control" id="email" name="email" inputmode="email" autocomplete="off" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <div class="form-group">
+                                <label for="cep" class="obrigatorio">CEP</label>
+                                <input type="text" class="form-control" id="cep" name="cep" inputmode="numeric" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-9 col-xl-6 order-md-0">
+                            <div class="form-group">
+                                <label for="logradouro" class="obrigatorio">Logradouro</label>
+                                <input type="text" class="form-control" id="logradouro" name="logradouro" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <div class="form-group">
+                                <label for="numero">Número</label>
+                                <input type="text" class="form-control" id="numero" name="numero" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-9 col-xl-2">
+                            <div class="form-group">
+                                <label for="complemento">Complemento</label>
+                                <input type="text" class="form-control" id="complemento" name="complemento" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-5 col-xl-4">
+                            <div class="form-group">
+                                <label for="bairro" class="obrigatorio">Bairro</label>
+                                <input type="text" class="form-control" id="bairro" name="bairro" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-7 col-xl-4">
+                            <div class="form-group">
+                                <label for="cidade" class="obrigatorio">Cidade</label>
+                                <input type="text" class="form-control" id="cidade" name="cidade" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-xl-2">
+                            <div class="form-group">
+                                <label for="estado" class="obrigatorio">UF</label>
+                                <select id="estado" name="estado" class="form-control" <?= $bloqueio ?>>
+                                    <option value="">Selecione</option>
+                                    <?php foreach ($estados as $sigla => $nome): ?>
+                                        <option value="<?= $sigla ?>"><?= $sigla ?> - <?= $nome ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-xl-2">
+                            <div class="form-group">
+                                <label for="cod_cidade_ibge" class="obrigatorio">Cód. IBGE</label>
+                                <input type="text" class="form-control" id="cod_cidade_ibge" name="cod_cidade_ibge" inputmode="numeric" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ajuda mb-3">Informe o CEP para preencher o endereço e o código IBGE automaticamente.</div>
+                </div>
+            </div>
+
+            <!-- Seções complementares (recolhidas) -->
+            <div class="secoes-recolhiveis" id="secoes_fornecedor">
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_financeiro" role="button" aria-expanded="false" aria-controls="secao_financeiro">
+                            <span>Classificação e observações <small class="d-none d-md-inline">· conta financeira, centro de custo, projeto, transportadora</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_financeiro" class="collapse">
+                        <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-4">
                                                 <div class="form-group">
-                                                    <label for="cnae">Atividade <span class="text-danger font-weight-bold"></span></label>
+                                                    <label for="cnae">Atividade econômica (CNAE)</label>
                                                     <div class="input-group">
                                                         <input type="hidden" id="cnae" name="cnae">
                                                         <span id="cnae-texto" class="form-control"></span>
@@ -346,7 +335,7 @@
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group">
-                                                    <label for="atividade_id">Atividade <span class="text-danger font-weight-bold"></span></label>
+                                                    <label for="atividade_id">Atividade do projeto</label>
                                                     <div class="input-group">
                                                         <input type="hidden" id="atividade_id" name="atividade_id">
                                                         <span id="atividade-texto" class="form-control"></span>
@@ -368,7 +357,18 @@
                                             <label for="observacoes2">Observações 2 <span class="text-danger font-weight-bold"></span></label>
                                             <textarea id="observacoes2" name="observacoes2" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
                                         </div>
-
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_compras" role="button" aria-expanded="false" aria-controls="secao_compras">
+                            <span>Compra automática e prazos de entrega <small class="d-none d-md-inline">· e-mail, forma de pagamento, prazos por estado</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_compras" class="collapse">
+                        <div class="card-body">
                                         <div class="card">
                                             <div class="card-header">
                                                 Compra automática
@@ -435,7 +435,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody id="prazo_estado_tb"></tbody>
-                                                    <tfooter id="prazo_estado_tf">
+                                                    <tfoot id="prazo_estado_tf">
                                                         <tr>
                                                             <td>
                                                                 <select id="prazo_estado_uf" class="form-control form_tf">
@@ -482,13 +482,22 @@
                                                                 <button type="button" id="prazo_estado_btn" class="btn btn-success form_tf"><i class="fa fa-plus"></i></button>
                                                             </td>
                                                         </tr>
-                                                    </tfooter>
+                                                    </tfoot>
                                                 </table>
                                             </div> 
                                         </div> 
-                                    </div> 
-
-                                    <div class="tab-pane" id="tab_4">
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_bancos" role="button" aria-expanded="false" aria-controls="secao_bancos">
+                            <span>Dados bancários <small class="d-none d-md-inline">· banco, agência, conta e PIX</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_bancos" class="collapse">
+                        <div class="card-body">
                                         
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -530,34 +539,18 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-<!-- 
-                                    <div class="tab-pane" id="tab_5">
-                                        
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="">Informe a descrição do anexo <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="">Local do Documento <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="text" class="form-control" id="" name="" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label for="apelido">Tipo de Arquivo <span class="text-danger font-weight-bold"></span></label>
-                                                    <input type="file" class="form-control" id="apelido" name="apelido" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                                        -->
-                                    <div class="tab-pane" id="tab_6">
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_cte" role="button" aria-expanded="false" aria-controls="secao_cte">
+                            <span>CT-e <small class="d-none d-md-inline">· TAF e registro estadual</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_cte" class="collapse">
+                        <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
@@ -572,9 +565,18 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="tab-pane" id="tab_7">
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_integracoes" role="button" aria-expanded="false" aria-controls="secao_integracoes">
+                            <span>Integrações <small class="d-none d-md-inline">· marketplaces, Mercos e Banco do Brasil</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_integracoes" class="collapse">
+                        <div class="card-body">
 
                                         <div class="row">
                                             
@@ -671,7 +673,7 @@
                                                                                 </tr>
                                                                             </thead>
                                                                             <tbody id="marketplace_tb"></tbody>
-                                                                            <tfooter>
+                                                                            <tfoot>
                                                                                 <tr>
                                                                                     <td>
                                                                                         <div class="form-group form_tf">
@@ -695,7 +697,7 @@
                                                                                         <button type="button" id="marketplace-btn" class="btn btn-success form_tf"><i class="fa fa-plus"></i></button>
                                                                                     </td>
                                                                                 </tr>
-                                                                            </tfooter>
+                                                                            </tfoot>
                                                                         </table>
                                                                     </div>
                                                                 </div>
@@ -769,7 +771,7 @@
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody id="transportadora_mercos_filial_tb"></tbody>
-                                                                    <tfooter>
+                                                                    <tfoot>
                                                                         <tr>
                                                                             <td>
                                                                                 <div class="form-group form_tf">
@@ -798,7 +800,7 @@
                                                                                 <button type="button" id="transportadora_mercos_filial-btn" class="btn btn-success form_tf"><i class="fa fa-plus"></i></button>
                                                                             </td>
                                                                         </tr>
-                                                                    </tfooter>
+                                                                    </tfoot>
                                                                 </table>
                                                             </div>
                                                             <div class="tab-pane fade" id="tab_banco_brasil" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
@@ -909,30 +911,25 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                            </div>
                         </div>
-                            <div class="card-footer">
-                                <?php if($method == "create" || $method == "edit"): ?>
-                                    <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-                                <?php endif ?>
-                                <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-                            </div>
-                        <?php if($method == "create" || $method == "edit"): ?>
-                            </form>
-                        <?php endif ?>
                     </div>
-                    <!-- /.card -->
                 </div>
-                <!-- /.col -->
             </div>
-            <!-- /.row -->
-        </div>
-        <!-- /.container-fluid -->
-    </div>
-    <!-- /.container -->
 
-    
+            <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('general/providers') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a href="<?= base_url('general/providers/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('general/providers') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
+    </div>
+</div>
+
     <!-- Modal Atividade -->
     <div class="modal fade" id="modal-listagem-cnae" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl" role="document">
@@ -1087,34 +1084,6 @@
                 </div>
                 <div class="modal-body">
                     <table id="modal-listagem-datatable-centro_custo_id" class="table" style="cursor:pointer">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nome</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Projetos -->
-    <div class="modal fade" id="modal-listagem-projeto_id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Projetos</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <table id="modal-listagem-datatable-projeto_id" class="table" style="cursor:pointer">
                         <thead>
                             <tr>
                                 <th>Código</th>

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="<?= base_url() ?>/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/styles.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/dist/css/telas.css?<?= @filemtime(FCPATH . 'dist/css/telas.css') ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.min.css">
     <?php
     if (isset($styles)) {
