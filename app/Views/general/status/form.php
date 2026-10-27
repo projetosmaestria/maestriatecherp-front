@@ -1,117 +1,125 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Status</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Status</li>
-            <li class="breadcrumb-item active"><?= ($method == "create") ? 'Criar Status' : 'Editar Status' ?></li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo status', 'edit' => 'Editar status', 'view' => 'Status'][$method] ?? 'Status';
 
-  <!-- Main content -->
-  <div class="content">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card card-default">
-            <div class="card-header">
-              <h3 class="card-title"><?= ($method == "create_simple") ? 'Criando novo Status' : 'Editando Status' ?></h3>
-            </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              <form id="form-prod-simple" method="post">
-            <?php endif ?>
-            <?php if($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
-            <?php endif ?>
-            <div class="card-body">
-                <div class="row">
-                  <div class="col-sm-6">
-                    <div class="form-group">
-                      <input type="checkbox" name="situacao" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-6">
-                        <div class="form-group">
-                            <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="descricao" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                    <div class="col-sm-2">
-                        <div class="form-group">
-                            <label for="colorBox">Cor <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="color" class="form-control" id="colorBox" name="colorBox" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-4">
-                            <div class="form-group">
-                            <div class="form-check">
-                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <label class="form-check-label" for="acesso">Site</label>
-                            </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                            <div class="form-check">
-                                <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <label class="form-check-label" for="acesso">Aprovar Ordem de Serviço</label>
-                            </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <div class="card-footer">
-              <?php if($method == "create" || $method == "edit"): ?>
-                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-              <?php endif ?>
-              <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-            </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              </form>
-            <?php endif ?>
-            <!-- /.card-body -->
-            <div class="overlay d-none">
-              <i class="fas fa-2x fa-sync fa-spin"></i>
-            </div>
-          </div>
-          <!-- /.card -->
-        </div>
-      </div>
-    </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+/** Caixa de seleção padrão para os campos de uso (S/N ou True/False, conforme $valorMarcado). */
+$opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMarcado) use ($bloqueio) {
+    return '<div class="col-12 col-md-6 col-xl-4"><div class="form-group">'
+        . '<div class="custom-control custom-checkbox">'
+        . '<input type="checkbox" class="custom-control-input campo-uso" id="' . $campo . '" name="' . $campo . '" data-marcado="' . $valorMarcado . '" ' . $bloqueio . '>'
+        . '<label class="custom-control-label" for="' . $campo . '">' . esc($rotulo) . '</label>'
+        . '</div><div class="ajuda">' . esc($ajuda) . '</div></div></div>';
+};
+?>
 
-  <div class="modal fade" id="modal-msg-error" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title"></h5>
-          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+            </div>
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="situacao" name="situacao" checked <?= $bloqueio ?>>
+                <label class="custom-control-label" for="situacao">Status ativo</label>
+            </div>
         </div>
-        <div class="modal-body">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-default" data-bs-dismiss="modal">Fechar</button>
-        </div>
-      </div>
     </div>
-  </div>
+</div>
+
+<div class="content tela">
+    <div class="container-fluid">
+        <form id="form-status" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+
+            <!-- Identificação -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="descricao" class="obrigatorio">Descrição</label>
+                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Até 50 caracteres. É gravada em maiúsculas, como no SAX desktop.</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <div class="form-group">
+                                <label for="cor" class="obrigatorio">Cor</label>
+                                <input type="color" class="form-control p-1" id="cor" name="cor" value="#3d5170" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <div class="form-group">
+                                <label for="ordem">Ordem</label>
+                                <input type="number" class="form-control" id="ordem" name="ordem" min="0" max="99" step="1" inputmode="numeric" <?= $bloqueio ?>>
+                                <div class="ajuda">Posição nas listas; vazio vai para o fim.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-2">
+                            <div class="form-group">
+                                <label>Prévia</label>
+                                <div><span id="previa" class="badge" style="font-size:.9rem;padding:.45em .75em">STATUS</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onde aparece no SAX Web -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Onde o status aparece</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <?= $opcao('exibir_em_orcamentos', 'Orçamentos', 'Disponível para escolher em orçamentos.', 'S') ?>
+                        <?= $opcao('exibir_em_pedidos', 'Pedidos', 'Disponível para escolher em pedidos.', 'S') ?>
+                        <?= $opcao('aprovar_ordem_servico', 'Aprova ordem de serviço', 'Ao receber este status, a O.S. é considerada aprovada.', 'S') ?>
+                        <?= $opcao('site', 'Site', 'Usado na integração com o site.', 'S') ?>
+                        <?= $opcao('visivel_cliente_online', 'Visível ao cliente online', 'O cliente vê este status ao acompanhar o pedido.', 'S') ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Outros módulos (recolhível) -->
+            <div class="secoes-recolhiveis">
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_outros" role="button" aria-expanded="false" aria-controls="secao_outros">
+                            <span>Outros módulos <small class="d-none d-md-inline">· projetos, financeiro e CRM</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_outros" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <?= $opcao('status_projeto', 'Projetos', 'Situação de projetos.', 'True') ?>
+                                <?= $opcao('mostrar_financeiro', 'Financeiro', 'Usado no módulo financeiro.', 'True') ?>
+                                <?= $opcao('mostrar_fase', 'CRM: fase', 'Fase de estratégias e oportunidades.', 'True') ?>
+                                <?= $opcao('mostrar_lead', 'CRM: situação do lead', 'Situação dos leads.', 'True') ?>
+                                <?= $opcao('encerra_estrategia', 'CRM: encerra a estratégia', 'A fase encerra a estratégia.', 'True') ?>
+                            </div>
+                            <p class="ajuda mb-2">Os usos do módulo pedagógico e da editora continuam sendo configurados no SAX desktop e não são alterados por esta tela.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('general/status') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a href="<?= base_url('general/status/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('general/status') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
+    </div>
+</div>
 <?= $this->endSection() ?>

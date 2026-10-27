@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Libraries;
+
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+/**
+ * Exportação padrão das listagens (menu "Exportar": XLSX, CSV e relatório em PDF).
+ *
+ * $linhas é sempre uma lista de linhas com a primeira sendo o cabeçalho. O PDF usa
+ * app/Views/includes/relatorio_pdf.php (cabeçalho com logo e dados da empresa, filtros,
+ * tabela e numeração de páginas). Referência de uso: App\Controllers\General\Status::exportar().
+ */
+class Exportacao
+{
+    private $curl;
+
+    public function __construct($curl)
+    {
+        $this->curl = $curl;
+    }
+
+    public function csv(string $arquivo, array $linhas)
+    {
+        $saida = fopen('php://temp', 'r+');
+        fwrite($saida, "\xEF\xBB\xBF"); // BOM: o Excel abre os acentos corretamente
+        foreach ($linhas as $linha) {
+            fputcsv($saida, $linha, ';');
+        }
+        rewind($saida);
+        $conteudo = stream_get_contents($saida);
+        fclose($saida);
+
+        return service('response')->download($arquivo . '.csv', $conteudo)->setContentType('text/csv; charset=UTF-8');
+    }
+
+    /**
+     * @param int[] $colunasTexto colunas (a partir de 1) gravadas como texto, para não perder zeros à esquerda
+     */
+    public function xlsx(string $arquivo, string $titulo, array $linhas, string $filtros = '', array $colunasTexto = [], string $congelar = 'B2')
+    {
+        $planilha = new Spreadsheet();
+        $planilha->getProperties()->setTitle($titulo)->setDescription($filtros ? 'Filtros: ' . $filtros : '');
+        $aba = $planilha->getActiveSheet()->setTitle(mb_substr($titulo, 0, 31));
+
+        foreach ($linhas as $i => $linha) {
+            foreach (array_values($linha) as $j => $valor) {
+                $celula = [$j + 1, $i + 1];
+                if ($i > 0 && in_array($j + 1, $colunasTexto, true)) {
+                    $aba->setCellValueExplicit($celula, (string) $valor, DataType::TYPE_STRING);
+                } else {
+                    $aba->setCellValue($celula, $valor);
+                }
+            }
+        }
+
+        $ultimaColuna = $aba->getHighestColumn();
+        $aba->getStyle("A1:{$ultimaColuna}1")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
+        $aba->getStyle("A1:{$ultimaColuna}1")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('3D5170');
+        $aba->setAutoFilter("A1:{$ultimaColuna}" . max(count($linhas), 1));
+        $aba->freezePane($congelar);
+        foreach (range(1, count($linhas[0] ?? [1])) as $coluna) {
+            $aba->getColumnDimensionByColumn($coluna)->setAutoSize(true);
+        }
+
+        $saida = fopen('php://temp', 'r+');
+        (new Xlsx($planilha))->save($saida);
+        rewind($saida);
+        $conteudo = stream_get_contents($saida);
+        fclose($saida);
+
+        return service('response')->download($arquivo . '.xlsx', $conteudo)
+            ->setContentType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    /**
+     * Relatório em PDF no modelo padrão.
+     *
+     * $colunas: [['titulo' => 'Cód.', 'largura' => '8%', 'classe' => 'num'], ...]
+     * $linhas: valores de cada linha na ordem das colunas. Texto é escapado; uma célula pode ser
+     *          ['texto' => ..., 'cor' => '#rrggbb'] para virar um selo colorido, ou ['texto' => ..., 'sub' => ...]
+     *          para uma segunda linha menor.
+     */
+    public function pdf(string $arquivo, string $titulo, array $colunas, array $linhas, string $filtros, string $orientacao = 'portrait')
+    {
+        $empresa = $this->empresa();
+        $html = view('includes/relatorio_pdf', [
+            'titulo'   => $titulo,
+            'empresa'  => $empresa,
+            'logo'     => $empresa ? $this->logo($empresa->codigo) : null,
+            'colunas'  => $colunas,
+            'linhas'   => $linhas,
+            'filtros'  => $filtros,
+            'usuario'  => session()->get('user_data')['nome'] ?? '',
+            'emissao'  => date('d/m/Y H:i'),
+        ]);
+
+        $opcoes = new Options();
+        $opcoes->set('defaultFont', 'DejaVu Sans');
+        $opcoes->set('isRemoteEnabled', false);
+        $pdf = new Dompdf($opcoes);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4', $orientacao);
+        $pdf->render();
+
+        $canvas = $pdf->getCanvas();
+        $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
+
+        return service('response')->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $arquivo . '.pdf"')
+            ->setBody($pdf->output());
+    }
+
+    // Empresa do cabeçalho: a primeira empresa ativa do usuário (matriz para supervisores)
+    private function empresa()
+    {
+        $resposta = $this->curl->request('GET', 'empresa/', [
+            'http_errors' => false,
+            'query' => ['situacao' => 'A', 'limit' => 1, 'offset' => 0, 'ordem' => json_encode([['campo' => 'codigo', 'ordem' => 'asc']])],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        return $dados->data[0] ?? null;
+    }
+
+    // Logo gravada pelo SAX desktop; BMP é convertido para PNG porque o Dompdf não exibe BMP
+    private function logo($codigo): ?string
+    {
+        $resposta = $this->curl->request('GET', 'empresa/' . $codigo . '/logo', ['http_errors' => false]);
+        if ($resposta->getStatusCode() !== 200) {
+            return null;
+        }
+        $logo = json_decode((string) $resposta->getBody());
+        if (empty($logo->base64) || empty($logo->mime)) {
+            return null;
+        }
+
+        if ($logo->mime === 'image/bmp' && function_exists('imagecreatefrombmp')) {
+            $arquivoTemp = tempnam(sys_get_temp_dir(), 'logo');
+            file_put_contents($arquivoTemp, base64_decode($logo->base64));
+            $imagem = @imagecreatefrombmp($arquivoTemp);
+            unlink($arquivoTemp);
+            if (!$imagem) {
+                return null;
+            }
+            ob_start();
+            imagepng($imagem);
+            $png = ob_get_clean();
+            imagedestroy($imagem);
+            return 'data:image/png;base64,' . base64_encode($png);
+        }
+
+        return in_array($logo->mime, ['image/jpeg', 'image/png', 'image/gif'], true)
+            ? 'data:' . $logo->mime . ';base64,' . $logo->base64
+            : null;
+    }
+}
