@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { corParaHex, corDoTexto } from "./cores.js";
+import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 
 // Onde o status aparece no SAX Web (campos S/N de cad_status)
 const USOS = {
@@ -68,7 +69,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         order: [[4, "asc"]],
-        language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" },
+        language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },

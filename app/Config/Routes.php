@@ -105,11 +105,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('order_types/create', 'Order_types::create');
         $routes->get('order_types/edit/(:num)', 'Order_types::edit/$1');
         $routes->get('order_types/view/(:num)', 'Order_types::view/$1');
+        $routes->get('order_types/exportar/(:alpha)', 'Order_types::exportar/$1');
 
         $routes->get('user_groups', 'User_groups::index');
         $routes->get('user_groups/create', 'User_groups::create');
         $routes->get('user_groups/edit/(:num)', 'User_groups::edit/$1');
         $routes->get('user_groups/view/(:num)', 'User_groups::view/$1');
+        $routes->get('user_groups/exportar/(:alpha)', 'User_groups::exportar/$1');
 
         $routes->get('collaborators', 'Collaborators::index');
         $routes->get('collaborators/create', 'Collaborators::create');

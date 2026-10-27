@@ -98,18 +98,22 @@
 							<p>Status</p>
 						</a>
 					</li>
+					<?php if (has_permission('432.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
 							<i class="fa fa-clipboard nav-icon"></i>
-							<p>Tipos de Pedido</p>
+							<p>Tipos de pedido</p>
 						</a>
 					</li>
+					<?php endif ?>
+					<?php if (has_permission('407.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
 							<i class="fas fa-user-friends nav-icon"></i>
-							<p>Grupos de Usuário</p>
+							<p>Grupos de usuários</p>
 						</a>
 					</li>
+					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Boxes") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>

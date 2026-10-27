@@ -25,6 +25,8 @@ class UserLog extends BaseController
     public const CADASTROS = [
         'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
+        'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
+        'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
     private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];
@@ -195,10 +197,10 @@ class UserLog extends BaseController
         return implode(' · ', $partes);
     }
 
-    // "Fornecedor 5 (MARINGA EPI) alterado: ..." → "MARINGA EPI"
+    // "Fornecedor 5 (MARINGA EPI) alterado: ..." ou "Tipo de pedido 5 (VENDA) alterado" → nome entre parênteses
     private static function descricao(string $resumo): string
     {
-        return preg_match('/^\S+ \S+ \((.*)\) (incluído|alterado|excluído)/u', $resumo, $m) ? $m[1] : '';
+        return preg_match('/^[^(]+ \((.*)\) (incluído|alterado|excluído)/u', $resumo, $m) ? $m[1] : '';
     }
 
     private static function dataHora(string $valor): string

@@ -1,5 +1,6 @@
 import { api_get } from "../../helpers/api/get.js";
 import { renderizar, dataHora } from "../../helpers/historico.js";
+import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 
 const CHAVE_FILTROS = "log_usuario_filtros";
 const ACOES = { I: ["Inclusão", "success"], A: ["Alteração", "primary"], E: ["Exclusão", "danger"] };
@@ -59,9 +60,9 @@ function nomeCadastro(tabela) {
     return cadastros[tabela] ? cadastros[tabela].nome : tabela;
 }
 
-// "Fornecedor 5 (MARINGA EPI) alterado: ..." -> "MARINGA EPI"
+// "Fornecedor 5 (MARINGA EPI) alterado: ..." ou "Tipo de pedido 5 (VENDA) alterado" -> nome entre parênteses
 function descricao(resumo) {
-    const m = String(resumo || "").match(/^\S+ \S+ \((.*)\) (incluído|alterado|excluído)/);
+    const m = String(resumo || "").match(/^[^(]+ \((.*)\) (incluído|alterado|excluído)/);
     return m ? m[1] : "";
 }
 
@@ -105,7 +106,7 @@ function criarListagem() {
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         order: [[0, "desc"]],
-        language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" },
+        language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, responsivePriority: 2, className: "text-nowrap" },
