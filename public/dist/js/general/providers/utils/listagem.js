@@ -74,9 +74,21 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, "desc"]],
-        language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" },
-        // Exportação fica no menu "Exportar" do cabeçalho (gerada no servidor com todos os registros filtrados)
+        language: {
+            url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
+            lengthMenu: "Mostrar _MENU_ registros por página",
+            zeroRecords: "Nenhum fornecedor encontrado",
+            info: "Mostrando de _START_ até _END_ de _TOTAL_ registros",
+            infoEmpty: "Mostrando 0 até 0 de 0 registros",
+            infoFiltered: "(filtrado de _MAX_ registros no total)",
+            search: "Buscar:",
+            paginate: {
+                first: "Primeiro",
+                previous: "Anterior",
+                next: "Próximo",
+                last: "Último",
+            },
+        },
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },

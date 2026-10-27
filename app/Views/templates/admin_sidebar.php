@@ -456,6 +456,7 @@
 				"\App\Controllers\Financial\Annual_competent",
 				"\App\Controllers\Financial\Dashboard_cashier",
 				"\App\Controllers\Financial\Annual_cashier",
+				"\App\Controllers\Financial\Dre",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -498,6 +499,12 @@
 							<p>Caixas Anuais</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/dre') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>DRE Gerencial</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -511,7 +518,6 @@
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
 				"\App\Controllers\Financial\Payment_form",
-				"\App\Controllers\Financial\Dre",
 				"\App\Controllers\Financial\Dre_models",
 				"\App\Controllers\Financial\Dre_variables"
 			]);
@@ -559,12 +565,6 @@
 						<a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
 							<i class="fas fa-money-check-alt nav-icon"></i>
 							<p>Forma de Pagamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/dre') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>DRE Gerencial</p>
 						</a>
 					</li>
 					<li class="nav-item">

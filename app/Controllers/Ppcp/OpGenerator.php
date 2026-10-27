@@ -6,6 +6,8 @@ use App\Controllers\BaseController;
 
 class OpGenerator extends BaseController
 {
+    protected $scripts_m = [];
+
     public function index()
     {
         helper(['url', 'Form', 'Curl', 'Params']);

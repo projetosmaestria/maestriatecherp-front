@@ -1,82 +1,62 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Modelos de DRE</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">DRE Gerencial</li>
-            <li class="breadcrumb-item active">Modelos</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
 
-  <!-- Main content -->
-  <div class="content">
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <div class="mb-7">
-                <div class="d-flex align-items-center justify-content-between flex-wrap">
-                  <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('financial/dre_models/create') ?>" class="btn btn-default mr-2">
-                      <i class="fas fa-plus"></i> Novo Modelo
-                    </a>
-                    <a href="<?= base_url('financial/dre_variables') ?>" class="btn btn-default mr-2">
-                      <i class="fas fa-cubes"></i> Variáveis
-                    </a>
-                    <a href="<?= base_url('financial/dre') ?>" class="btn btn-default mr-2">
-                      <i class="fas fa-file-invoice-dollar"></i> Apurar DRE
-                    </a>
-                  </div>
-                  <div class="d-flex align-items-center buttons-grade">
-                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                      <i class="fas fa-filter"></i> Filtro (F8)
-                    </button>
-                  </div>
-                </div>
-              </div>
+        <div class="tela-cabecalho">
+            <div>
+                <h1>Modelos de DRE</h1>
+                <small class="text-muted">Estruturas de blocos, contas financeiras e fórmulas para cálculo de DRE</small>
             </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-              <div class="datatable-container" id="datatable-list-dre_models"></div>
+            <div class="tela-acoes">
+                <a href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-chart-line mr-1"></i> DRE Gerencial
+                </a>
+                <a href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-cubes mr-1"></i> Variáveis
+                </a>
+                <a href="<?= base_url('financial/dre_models/create') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Novo Modelo
+                </a>
             </div>
-            <!-- /.card-body -->
-          </div>
-          <!-- /.card -->
         </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+</div>
 
-  <?= $this->section('filters_content') ?>
-    <div class="row">
-      <div class="form-group validated col-sm-12 col-lg-12">
-        <label class="col-form-label">Situação</label>
-        <div class="">
-          <select name="ativo" class="form-control">
-            <option value="">Todas</option>
-            <option value="S" selected>Ativo</option>
-            <option value="N">Inativo</option>
-          </select>
+<div class="content tela">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body pb-2">
+                <form id="filtros-dre-modelos" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Buscar por código, nome do modelo ou descrição">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_ativo">Situação</label>
+                        <select id="filtro_ativo" class="form-control">
+                            <option value="S" selected>Ativos</option>
+                            <option value="N">Inativos</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+            </div>
+            <div class="card-body pt-0">
+                <div id="datatable-list-dre_models"></div>
+            </div>
         </div>
-      </div>
     </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/filters_list') ?>
+</div>
 
 <?= $this->endSection() ?>

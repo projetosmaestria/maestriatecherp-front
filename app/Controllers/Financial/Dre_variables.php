@@ -8,6 +8,7 @@ class Dre_variables extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
 
     public function __construct() {
         $this->styles = [
@@ -54,20 +55,11 @@ class Dre_variables extends BaseController
     }
 
     public function create() {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/financial/dre_variables/create.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('financial/dre_variables/form', $this->context);
+        return redirect()->to(base_url('financial/dre_variables'));
     }
 
     public function edit($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/financial/dre_variables/edit.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-        return view('financial/dre_variables/form', $this->context);
+        return redirect()->to(base_url('financial/dre_variables/view/' . $id));
     }
 
     public function view($id) {

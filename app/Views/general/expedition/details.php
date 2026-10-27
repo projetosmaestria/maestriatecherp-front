@@ -271,9 +271,19 @@
                                     <h3 class="card-title">Dados Gerais</h3>
                                 </div>
                                 <div class="card-body">
-                                    <div class="form-group">
-                                        <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
-                                        <input type="text" class="form-control" id="cliente" name="cliente" value="<?= isset($cliente) ? $cliente : '' ?>" required <?= ($method == "details") ? 'disabled' : '' ?>>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label for="cliente">Cliente <span class="text-danger font-weight-bold">*</span></label>
+                                                <input type="text" class="form-control" id="cliente" name="cliente" value="<?= isset($cliente) ? $cliente : '' ?>" required <?= ($method == "details") ? 'disabled' : '' ?>>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="pedido_vinculado"><i class="fas fa-receipt mr-1 text-primary"></i>Pedido / Orçamento:</label>
+                                                <input type="text" class="form-control font-weight-bold text-primary bg-light" id="pedido_vinculado" readonly value="-">
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="form-group">
                                         <label for="endereco">Endereço <span class="text-danger font-weight-bold">*</span></label>
@@ -455,22 +465,29 @@
                     <!-- Card Fotos -->
                     <div class="row">
                         <div class="col-12">
-                            <div class="card card-warning">
-                                <div class="card-header">
-                                    <h3 class="card-title">Fotos</h3>
+                            <div class="card card-warning shadow-sm">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h3 class="card-title font-weight-bold mb-0">
+                                        <i class="fas fa-camera mr-1"></i> Fotos da Expedição e Separação
+                                    </h3>
                                     <?php if ($method == "details"): ?>
-                                        <button type="button" class="btn btn-success btn-sm float-right" id="btn-adicionar-fotos">
-                                            <i class="fas fa-plus"></i> Adicionar Fotos
+                                        <button type="button" class="btn btn-success btn-sm ml-auto font-weight-bold" id="btn-adicionar-fotos">
+                                            <i class="fas fa-plus mr-1"></i> Adicionar Fotos
                                         </button>
                                     <?php endif ?>
                                 </div>
                                 <div class="card-body">
+                                    <div class="alert alert-info py-2 px-3 small mb-3">
+                                        <i class="fas fa-info-circle mr-1"></i>
+                                        As fotos registradas na conferência/separação deste pedido são carregadas automaticamente abaixo para consulta e auditoria. Novas fotos da expedição podem ser adicionadas e salvas a qualquer momento.
+                                    </div>
+
                                     <!-- Área de upload -->
                                     <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer"
                                         id="drop-area"
                                         style="border: 2px dashed #dee2e6; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer;">
                                         <i class="fas fa-camera fa-3x text-muted mb-3"></i>
-                                        <h5 class="text-muted">Adicionar Fotos</h5>
+                                        <h5 class="text-muted font-weight-bold">Adicionar Fotos da Expedição</h5>
                                         <p class="text-muted small mb-0">
                                             Clique aqui, use o botão "Adicionar Fotos" ou arraste as fotos para esta área
                                         </p>

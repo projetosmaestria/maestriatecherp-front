@@ -10,7 +10,7 @@ function get_params_list() {
             "language": {
                   "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
             },
-            "searching": true,
+            "searching": false,
             "processing": true,
             "serverSide": true,
             "columnDefs": [
@@ -23,6 +23,27 @@ function get_params_list() {
             ],
             "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
             "aaSorting": [ [0,'desc'] ],
+            "sDom": 'Brtipl',
+            "buttons": [
+                  {
+                        extend: 'excelHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'csvHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'pdfHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(-1))']
+                        }
+                  }
+            ],
             "ajax": async (data, callback) => {
                   var column_to_order = "";
                   if(data.order[0].column == 0) column_to_order = "codigo";
@@ -50,15 +71,7 @@ function get_params_list() {
                               obj.push(value.identificador);
                               obj.push((value.ativo == "S") ? "Sim" : "Não");
                               obj.push((moment(value.data_cadastro).isValid()) ? moment(value.data_cadastro).format('DD/MM/YYYY') : "");
-                              obj.push('<div class="btn-group">'+
-                                  '<a href="'+base_url+'/financial/dre_variables/view/'+value.codigo+'" class="btn btn-default">Ver</a>'+
-                                  '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">'+
-                                    '<span class="sr-only">Toggle Dropdown</span>'+
-                                  '</button>'+
-                                  '<div class="dropdown-menu" role="menu" style="">'+
-                                    '<a class="dropdown-item" href="'+base_url+'/financial/dre_variables/edit/'+value.codigo+'">Editar</a>'+
-                                  '</div>'+
-                                '</div>');
+                              obj.push('<a href="'+base_url+'/financial/dre_variables/view/'+value.codigo+'" class="btn btn-default btn-sm">Ver</a>');
                               objs.push(obj);
                         });
 

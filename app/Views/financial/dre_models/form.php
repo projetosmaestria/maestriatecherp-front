@@ -1,15 +1,24 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', 'view' => 'Modelo de DRE'][$method] ?? 'Modelo de DRE';
+?>
+
 <style>
     .bloco-card {
-        border: 1px solid #e9ecef;
+        border: 1px solid #e2e8f0;
         border-radius: 8px;
-        margin-bottom: 15px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        background: #ffffff;
     }
     .bloco-card .card-header {
-        background-color: #f8f9fa;
-        padding: 10px 15px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 10px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -18,14 +27,15 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
-        background-color: #516480;
-        color: #fff;
-        font-weight: 600;
-        font-size: 0.8rem;
-        margin-right: 10px;
+        background-color: #3b82f6;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.85rem;
+        margin-right: 12px;
+        flex-shrink: 0;
     }
     .bloco-acoes button {
         margin-left: 4px;
@@ -46,144 +56,155 @@
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Modelo de DRE</h1>
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+                <small class="text-muted">Defina a estrutura contábil, blocos e fórmulas de cálculo do resultado</small>
             </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item">DRE Gerencial</li>
-                    <li class="breadcrumb-item active">Modelos</li>
-                </ol>
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                <label class="custom-control-label" for="ativo">Cadastro ativo</label>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content">
+<div class="content tela">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <?php if($method == "create" || $method == "edit"): ?>
-                        <form method="post" id="formDreModelo">
-                    <?php endif ?>
-                    <?php if($method == "view" || $method == "edit"): ?>
-                        <input type="hidden" name="id" id="id" value="<?= $id ?>">
-                    <?php endif ?>
-                    <div class="card-body">
-                        <div class="form-group">
-                            <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-6">
+        <form method="post" id="formDreModelo" novalidate>
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+
+            <!-- Dados do Modelo -->
+            <div class="card mb-3">
+                <div class="card-header"><h2 class="card-title">Identificação do Modelo</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <?php if ($method == 'view' || $method == 'edit'): ?>
+                            <div class="col-12 col-md-3 col-xl-2">
                                 <div class="form-group">
-                                    <label for="nome">Nome do Modelo:</label>
-                                    <input type="text" class="form-control" id="nome" name="nome" placeholder="ex: DRE Gerencial Padrão" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
+                                    <label for="codigo">Código</label>
+                                    <input type="text" class="form-control" id="codigo" value="<?= esc($id) ?>" readonly disabled>
                                 </div>
                             </div>
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <label for="descricao">Descrição:</label>
-                                    <input type="text" class="form-control" id="descricao" name="descricao" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr>
-
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h5 class="m-0">Blocos do DRE</h5>
-                            <?php if($method != "view"): ?>
-                                <button type="button" id="btnAdicionarBloco" class="btn btn-default">
-                                    <i class="fas fa-plus"></i> Adicionar Bloco
-                                </button>
-                            <?php endif ?>
-                        </div>
-
-                        <p class="text-muted small">
-                            Monte o DRE combinando blocos como Faturamento, Receita Líquida, Lucro Bruto e Lucro Operacional.
-                            Cada bloco pode somar contas do Plano Financeiro, usar uma Variável cadastrada, ou calcular uma fórmula a partir de outros blocos já criados.
-                        </p>
-
-                        <div id="blocos-container"></div>
-
-                        <div id="blocos-vazio" class="text-center text-muted py-4" style="display:none;">
-                            Nenhum bloco adicionado. Clique em "Adicionar Bloco" para começar a montar o DRE.
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <?php if($method == "create" || $method == "edit"): ?>
-                            <button type="submit" class="btn btn-primary btnSave">Salvar</button>
                         <?php endif ?>
-                        <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+
+                        <div class="col-12 <?= ($method == 'view' || $method == 'edit') ? 'col-md-5 col-xl-5' : 'col-md-6 col-xl-6' ?>">
+                            <div class="form-group">
+                                <label for="nome" class="obrigatorio">Nome do Modelo</label>
+                                <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: DRE Gerencial Padrão" value="" required <?= $bloqueio ?>>
+                            </div>
+                        </div>
+
+                        <div class="col-12 <?= ($method == 'view' || $method == 'edit') ? 'col-md-4 col-xl-5' : 'col-md-6 col-xl-6' ?>">
+                            <div class="form-group">
+                                <label for="descricao">Descrição / Finalidade</label>
+                                <input type="text" class="form-control" id="descricao" name="descricao" placeholder="Descrição opcional para identificar o uso deste modelo" value="" <?= $bloqueio ?>>
+                            </div>
+                        </div>
                     </div>
-                    <?php if($method == "create" || $method == "edit"): ?>
-                        </form>
+                </div>
+            </div>
+
+            <!-- Blocos do DRE -->
+            <div class="card mb-3">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 class="card-title m-0">Estrutura e Blocos do DRE</h2>
+                    </div>
+                    <?php if (!$leitura): ?>
+                        <button type="button" id="btnAdicionarBloco" class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus mr-1"></i> Adicionar Bloco
+                        </button>
                     <?php endif ?>
                 </div>
-                <!-- /.card -->
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle mr-1"></i> Monte o DRE combinando blocos como Faturamento, Receita Líquida, Custos e Lucro Operacional.
+                        Cada bloco pode somar contas do Plano Financeiro, usar uma Variável cadastrada (ex: CMV), ou calcular uma fórmula combinando outros blocos.
+                    </p>
+
+                    <div id="blocos-container"></div>
+
+                    <div id="blocos-vazio" class="text-center text-muted py-5" style="display:none; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                        <i class="fas fa-cubes fa-2x mb-2 text-muted"></i>
+                        <div>Nenhum bloco adicionado até o momento.</div>
+                        <div class="small">Clique em <strong>"Adicionar Bloco"</strong> para começar a montar o DRE.</div>
+                    </div>
+                </div>
             </div>
-        </div>
+
+            <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a href="<?= base_url('financial/dre_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary btnSave" id="btnSalvar"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
     </div>
 </div>
 
+<!-- Template do Card de Bloco -->
 <script id="template-bloco-card" type="text/template">
     <div class="card bloco-card" data-block-key="__KEY__">
         <div class="card-header">
-            <div class="d-flex align-items-center flex-grow-1">
+            <div class="d-flex align-items-center flex-grow-1 mr-2">
                 <span class="bloco-ordem-badge">__ORDEM__</span>
-                <input type="text" class="form-control bloco-nome" placeholder="Nome do bloco (ex: Faturamento Bruto)" style="max-width: 320px;" __DISABLED__>
+                <input type="text" class="form-control bloco-nome font-weight-bold" placeholder="Nome do bloco (ex: Faturamento Bruto)" style="max-width: 380px;" __DISABLED__>
             </div>
             <div class="bloco-acoes">
-                <button type="button" class="btn btn-sm btn-outline-secondary btn-mover-up" title="Mover para cima" __DISABLED__><i class="fas fa-arrow-up"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary btn-mover-down" title="Mover para baixo" __DISABLED__><i class="fas fa-arrow-down"></i></button>
+                <button type="button" class="btn btn-sm btn-light border btn-mover-up" title="Mover para cima" __DISABLED__><i class="fas fa-arrow-up"></i></button>
+                <button type="button" class="btn btn-sm btn-light border btn-mover-down" title="Mover para baixo" __DISABLED__><i class="fas fa-arrow-down"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger btn-remover-bloco" title="Remover bloco" __DISABLED__><i class="fas fa-trash"></i></button>
             </div>
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="col-sm-4">
+                <div class="col-12 col-md-4">
                     <div class="form-group">
-                        <label>Tipo do Bloco</label>
+                        <label class="obrigatorio">Tipo do Bloco</label>
                         <select class="form-control bloco-tipo" __DISABLED__>
                             <option value="contas">Contas do Plano Financeiro</option>
-                            <option value="variavel">Variável</option>
+                            <option value="variavel">Variável do DRE</option>
                             <option value="formula">Fórmula (outros blocos)</option>
                         </select>
                     </div>
                 </div>
-                <div class="col-sm-4">
+                <div class="col-12 col-md-4">
                     <div class="form-group">
-                        <label>Sinal na Apuração</label>
+                        <label class="obrigatorio">Sinal na Apuração</label>
                         <select class="form-control bloco-sinal" __DISABLED__>
-                            <option value="+">+ Soma</option>
-                            <option value="-">- Subtrai</option>
+                            <option value="+">+ Soma (Entrada / Receita)</option>
+                            <option value="-">- Subtrai (Saída / Despesa)</option>
                         </select>
                     </div>
                 </div>
-                <div class="col-sm-4">
+                <div class="col-12 col-md-4">
                     <div class="form-group">
                         <label>&nbsp;</label>
-                        <div class="form-check mt-2">
-                            <input type="checkbox" class="form-check-input bloco-destaque" __DISABLED__>
-                            <label class="form-check-label">Exibir como subtotal/destaque</label>
+                        <div class="custom-control custom-switch mt-2">
+                            <input type="checkbox" class="custom-control-input bloco-destaque" id="destaque___KEY__" __DISABLED__>
+                            <label class="custom-control-label font-weight-normal" for="destaque___KEY__">Exibir como subtotal/destaque</label>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="bloco-tipo-contas">
-                <div class="form-group">
+                <div class="form-group mb-0">
                     <label>Contas do Plano Financeiro</label>
                     <select class="form-control select2-contas" multiple style="width: 100%;" __DISABLED__></select>
-                    <small class="text-muted">As contas filhas (subcontas) do código selecionado entram automaticamente na soma.</small>
+                    <div class="ajuda">As contas filhas (subcontas) do código selecionado entram automaticamente na soma.</div>
                 </div>
             </div>
 
             <div class="bloco-tipo-variavel">
-                <div class="form-group">
+                <div class="form-group mb-0">
                     <label>Variável</label>
                     <select class="form-control bloco-variavel" __DISABLED__></select>
                 </div>
@@ -193,21 +214,22 @@
                 <label>Combinação de Blocos</label>
                 <div class="formula-refs"></div>
                 <button type="button" class="btn btn-sm btn-outline-secondary btn-add-formula-ref" __DISABLED__>
-                    <i class="fas fa-plus"></i> Adicionar referência
+                    <i class="fas fa-plus mr-1"></i> Adicionar referência
                 </button>
             </div>
         </div>
     </div>
 </script>
 
+<!-- Template da Linha de Referência da Fórmula -->
 <script id="template-formula-ref" type="text/template">
     <div class="formula-ref-row">
-        <select class="form-control formula-ref-operador" __DISABLED__>
-            <option value="+">+</option>
-            <option value="-">-</option>
+        <select class="form-control formula-ref-operador" style="max-width: 90px;" __DISABLED__>
+            <option value="+">+ (Soma)</option>
+            <option value="-">- (Subtrai)</option>
         </select>
         <select class="form-control formula-ref-bloco" __DISABLED__></select>
-        <button type="button" class="btn btn-sm btn-outline-danger btn-remover-formula-ref" __DISABLED__><i class="fas fa-times"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-remover-formula-ref" title="Remover referência" __DISABLED__><i class="fas fa-times"></i></button>
     </div>
 </script>
 

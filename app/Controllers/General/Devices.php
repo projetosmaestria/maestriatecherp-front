@@ -8,6 +8,7 @@ class Devices extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
 
     public function __construct() {
         $this->styles = [

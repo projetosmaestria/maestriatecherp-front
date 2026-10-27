@@ -7,6 +7,8 @@ use App\Controllers\BaseController;
 
 class StructureImporter extends BaseController
 {
+    protected $scripts_m = [];
+
 
     public function index()
     {

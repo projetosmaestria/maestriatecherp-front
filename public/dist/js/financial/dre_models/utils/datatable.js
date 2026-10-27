@@ -10,7 +10,7 @@ function get_params_list() {
             "language": {
                   "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
             },
-            "searching": true,
+            "searching": false,
             "processing": true,
             "serverSide": true,
             "columnDefs": [
@@ -23,6 +23,27 @@ function get_params_list() {
             ],
             "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Todos"] ],
             "aaSorting": [ [0,'desc'] ],
+            "sDom": 'Brtipl',
+            "buttons": [
+                  {
+                        extend: 'excelHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'csvHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(-1))']
+                        }
+                  },
+                  {
+                        extend: 'pdfHtml5',
+                        exportOptions: {
+                          columns: [':visible:not(:eq(-1))']
+                        }
+                  }
+            ],
             "ajax": async (data, callback) => {
                   var column_to_order = "";
                   if(data.order[0].column == 0) column_to_order = "codigo";

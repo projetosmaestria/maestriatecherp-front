@@ -7,6 +7,7 @@ class Configs extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
     protected $curl;
 
     public function __construct() {
