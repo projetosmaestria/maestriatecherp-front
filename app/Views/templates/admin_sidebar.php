@@ -150,12 +150,14 @@
 						</a>
 					</li>
 					<?php endif ?>
+					<?php if (has_permission('008.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
 							<i class="fas fa-car-side nav-icon"></i>
-							<p>Modelo de Veículos</p>
+							<p>Modelos de veículos</p>
 						</a>
 					</li>
+					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
 							<i class="fas fa-car nav-icon"></i>
