@@ -306,7 +306,21 @@ async function salvar(modo) {
             resposta = await api_post("/fornecedor/", JSON.stringify(fornecedor));
         }
     } catch (e) {
-        resposta = e && e.status === 403 ? "HTTP error: 403" : null;
+        resposta = e && e.status === 403 ? "HTTP error: 403" : e && e.status === 422 ? e : null;
+    }
+
+    // 422: algum código de vínculo (CNAE, projeto, centro de custo...) não existe mais no cadastro de origem
+    if (resposta === "HTTP error: 422" || resposta instanceof Error) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        const detalhes = resposta instanceof Error ? resposta.message.split("; ") : [];
+        Swal.fire({
+            icon: "warning",
+            title: "Vínculos inválidos",
+            html: detalhes.length
+                ? `Revise os campos abaixo e selecione novamente pela lupa:<ul class="text-left mt-2 mb-0">${detalhes.map((d) => `<li>${$("<div>").text(d).html()}</li>`).join("")}</ul>`
+                : "Um dos códigos selecionados (CNAE, projeto, centro de custo, forma de pagamento etc.) não existe mais. Revise os campos e selecione novamente pela lupa.",
+        });
+        return;
     }
 
     if (resposta === "HTTP error: 403") {
