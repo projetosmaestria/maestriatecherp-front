@@ -25,6 +25,17 @@ $atividades = [
                 <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    </div>
+                </div>
                 <a href="<?= base_url('general/providers/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo fornecedor
                 </a>

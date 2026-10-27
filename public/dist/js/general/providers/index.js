@@ -1,4 +1,4 @@
-import { criarListagem, ATIVIDADES } from "./utils/listagem.js";
+import { criarListagem, ATIVIDADES, ORDENACAO } from "./utils/listagem.js";
 import { api_delete } from "../../helpers/api/delete.js";
 
 const CHAVE_FILTROS = "fornecedores_filtros";
@@ -95,6 +95,22 @@ $(function () {
         toastr["success"]("Fornecedor(es) removido(s).", "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
+    });
+
+    // Exporta todos os fornecedores com os filtros e a ordem atuais da grid
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
+        const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "nome_exibicao", direcao });
+        const url = `${window.base_url || ""}/general/providers/exportar/${formato}?${params}`;
+
+        if (formato === "pdf") {
+            window.open(url, "_blank");
+        } else {
+            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
+            location.href = url;
+        }
     });
 
     $("#filtro_texto").trigger("focus");
