@@ -4,7 +4,7 @@
 <?php
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
-$titulo = ['create' => 'Novo grupo de usuários', 'edit' => 'Editar grupo de usuários', 'view' => 'Grupo de usuários'][$method] ?? 'Grupo de usuários';
+$titulo = ['create' => empty($origem) ? 'Novo grupo de usuários' : 'Duplicar grupo de usuários', 'edit' => 'Editar grupo de usuários', 'view' => 'Grupo de usuários'][$method] ?? 'Grupo de usuários';
 // Sem a permissão "Permissões de Acesso" (407.06) a árvore fica só para consulta
 $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
 ?>
@@ -28,6 +28,10 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
         <form id="form-grupo" novalidate onsubmit="return false" data-edita-permissoes="<?= $editaPermissoes ? 1 : 0 ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+            <?php if (!empty($origem)): ?>
+                <!-- Duplicar: grupo cujos dados e permissões preenchem o novo cadastro -->
+                <input type="hidden" id="origem" value="<?= esc($origem) ?>">
             <?php endif ?>
 
             <!-- Identificação -->
@@ -56,13 +60,18 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
 
             <!-- Permissões de acesso -->
             <div class="card">
-                <div class="card-header">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
                     <h2 class="card-title">Permissões de acesso <small class="text-muted ml-1" id="resumo_permissoes"></small></h2>
+                    <?php if ($editaPermissoes): ?>
+                        <button type="button" id="btn_copiar_permissoes" class="btn btn-sm btn-outline-secondary ml-auto" disabled>
+                            <i class="fas fa-clone mr-1"></i> Copiar de outro grupo
+                        </button>
+                    <?php endif ?>
                 </div>
                 <div class="card-body pb-2">
                     <p class="ajuda mb-2">
                         <?php if ($editaPermissoes): ?>
-                            Escolha um item na árvore e marque o que o grupo pode fazer.
+                            Escolha um item na árvore e marque o que o grupo pode fazer, ou copie as permissões de outro grupo.
                         <?php elseif (!$leitura): ?>
                             Seu usuário não tem a permissão "Permissões de Acesso" (407.06): as permissões do grupo ficam só para consulta.
                         <?php else: ?>
@@ -82,6 +91,9 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/user_groups') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <?php if ($permissoes['pode_novo'] && $permissoes['pode_permissoes']): ?>
+                        <a href="<?= base_url('general/user_groups/create?origem=' . urlencode($id)) ?>" class="btn btn-outline-primary" title="Novo grupo com as mesmas permissões"><i class="fas fa-copy mr-1"></i> Duplicar</a>
+                    <?php endif ?>
                     <?php if ($permissoes['pode_alterar']): ?>
                         <a href="<?= base_url('general/user_groups/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                     <?php endif ?>
