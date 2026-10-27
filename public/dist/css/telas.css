@@ -105,6 +105,34 @@
 .historico-antes { color: #b91c1c; }
 .historico-depois { color: #047857; }
 
+/* ---------- Árvore de permissões (includes/arvore_permissoes.php) ---------- */
+/* Usada no cadastro de grupos de usuários com public/dist/js/general/collaborators/utils/permissions.js */
+.arvore-permissoes { border-top: 1px solid #e5e7eb; }
+.arvore-permissoes .perm-tree { list-style: none; padding-left: 0; margin: 0; }
+.arvore-permissoes .perm-tree-item { border-bottom: 1px solid #f4f4f4; }
+.arvore-permissoes .perm-tree-item:last-child { border-bottom: none; }
+.arvore-permissoes .perm-tree-toggle,
+.arvore-permissoes .perm-funcao-toggle { cursor: pointer; padding: .55rem .75rem; display: flex; align-items: center; user-select: none; }
+.arvore-permissoes .perm-tree-toggle:hover { background: #f8f9fa; }
+.arvore-permissoes .perm-funcao-toggle:hover { background: #fff3cd; }
+.arvore-permissoes .perm-tree-toggle.active { background: #e9ecef; font-weight: 600; }
+.arvore-permissoes .perm-funcao-toggle.active { background: #d4edda; font-weight: 600; }
+.arvore-permissoes .perm-icon { margin-right: .5rem; width: 20px; text-align: center; }
+.arvore-permissoes .perm-label { flex: 1; }
+.arvore-permissoes .perm-arrow { margin-left: .5rem; color: #adb5bd; transition: transform .2s; }
+.arvore-permissoes .perm-tree-toggle.collapsed .perm-arrow { transform: rotate(-90deg); }
+.arvore-permissoes .perm-tree-children { display: none; }
+.arvore-permissoes .perm-tree-children.show { display: block; }
+.arvore-permissoes .nav-modulos { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; }
+.arvore-permissoes .nav-modulos .nav-link.active { font-weight: 600; }
+.arvore-permissoes .arvore-coluna { max-height: 60vh; overflow-y: auto; }
+.arvore-permissoes .arvore-coluna + .arvore-coluna { border-left: 1px solid #dee2e6; }
+.arvore-permissoes .perm-detalhe-titulo { font-size: 1.05rem; font-weight: 600; margin-bottom: .75rem; }
+.arvore-permissoes .perm-detalhe-vazio { text-align: center; padding: 2.5rem 1rem; color: #adb5bd; }
+.arvore-permissoes .perm-detalhe-vazio i { font-size: 2.5rem; display: block; margin-bottom: .5rem; }
+.arvore-permissoes .perm-loading { text-align: center; padding: 3rem 1rem; color: #6c757d; }
+.arvore-permissoes.somente-leitura .chk_opcoes + .custom-control-label { pointer-events: none; opacity: .75; }
+
 /* ---------- Telas menores ---------- */
 @media (max-width: 991.98px) {
     .tela-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -124,4 +152,6 @@
     .modal-busca .modal-header { padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
     .modal-busca .modal-footer { padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); }
     .modal-busca-item { min-height: 3.5rem; }
+    .arvore-permissoes .arvore-coluna { max-height: none; }
+    .arvore-permissoes .arvore-coluna + .arvore-coluna { border-left: 0; border-top: 1px solid #dee2e6; }
 }

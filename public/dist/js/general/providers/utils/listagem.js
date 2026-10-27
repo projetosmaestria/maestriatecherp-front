@@ -1,4 +1,5 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 
 const ATIVIDADES = {
     D: "Distribuidora",
@@ -75,7 +76,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         order: [[1, "desc"]],
-        language: { url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json" },
+        language: IDIOMA_DATATABLE,
         // Exportação fica no menu "Exportar" do cabeçalho (gerada no servidor com todos os registros filtrados)
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
