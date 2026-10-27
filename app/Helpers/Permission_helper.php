@@ -109,6 +109,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
                 'funcoes' => ['01' => ['lançar notas de entrada', 'Acessar']],
             ],
+            '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
                 'objeto' => 'lotes de montagem',

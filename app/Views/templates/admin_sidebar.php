@@ -151,7 +151,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Transactions") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('035.01') ?> href="<?= base_url('general/transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Transactions") ? 'active' : '' ?>">
 							<i class="fa fa-exchange-alt nav-icon"></i>
 							<p>Transações</p>
 						</a>
