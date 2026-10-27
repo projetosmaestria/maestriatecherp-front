@@ -94,7 +94,24 @@ Comportamento esperado:
 
 Este padrão substitui o uso de abas e de formulários multi-etapa para cadastros novos; o padrão `steps/` descrito em "Views" continua valendo apenas para as telas que já o usam.
 
+### Revisão do banco de dados (obrigatória ao criar ou refazer telas)
+
+Toda tela nova ou refeita inclui a revisão das tabelas que ela usa, apresentada ao usuário **antes** de qualquer alteração no banco ou na API:
+
+- Levante a tabela principal e as tabelas de vínculo (model da API → tabela e banco `${DB_PREFIX}_principal`, `_publico` ou `_financeiro`) com `SHOW CREATE TABLE`.
+- Verifique chave primária, chaves estrangeiras e a regra `ON DELETE`, índices nas colunas de busca e de vínculo e unicidade que evite registros repetidos.
+- Meça, campo a campo, os vínculos preenchidos, zerados (`0`), nulos e órfãos (código que não existe na tabela de origem).
+- Confira se o que o front envia é o que a API grava (nome dos campos e das listas vinculadas).
+
+Cuidados:
+
+- O SAX desktop usa o mesmo banco e grava `0` para "sem vínculo": não crie chave estrangeira nesses campos. Valide os códigos na API ao gravar (resposta 422 com a lista dos problemas).
+- Mudanças de estrutura vão num script SQL na raiz da API, parametrizado com `${DB_PREFIX}` e com `USE` em cada seção (o MySQL 5.6 exige banco selecionado em `DELETE` com apelido). Exemplo: `script_vinculos_fornecedor.sql`.
+- Faça backup das tabelas antes de aplicar no banco local e avise o impacto no desktop.
+
 ### Idioma
+
+Responda sempre em português do Brasil: atualizações durante o trabalho, perguntas, resumos e tabelas finais, sem trechos em inglês.
 
 Os textos de UI e a maioria dos nomes de campo de domínio estão em português (`pt-br`); `app/Language/en` e `app/Language/pt-br` existem para o i18n do CI4, mas a maior parte dos textos de negócio está fixa em português nas views/JS. Mantenha novos textos voltados ao usuário e nomes de parâmetros de API consistentes com a nomenclatura em português já existente (ex.: `situacao`, `data_cadastro`, `fornecedor`, `marca`).
 
