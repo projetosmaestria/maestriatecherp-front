@@ -1,3 +1,13 @@
+<!-- Busca de menu -->
+<div class="menu-busca" role="search">
+	<div class="menu-busca-campo">
+		<i class="fas fa-search"></i>
+		<input type="text" id="menu_busca" class="form-control form-control-sm" placeholder="Buscar no menu..." autocomplete="off" aria-label="Buscar no menu">
+		<button type="button" class="menu-busca-limpar" title="Limpar busca" aria-label="Limpar busca" hidden><i class="fas fa-times"></i></button>
+	</div>
+	<p class="menu-busca-vazio" hidden>Nenhum menu encontrado.</p>
+</div>
+
 <!-- Sidebar Menu -->
 <nav class="mt-2">
 	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="false">
@@ -782,6 +792,7 @@
 	</ul>
 </nav>
 <!-- /.sidebar-menu -->
+<script src="<?= base_url() ?>/dist/js/helpers/busca_menu.js?<?= @filemtime(FCPATH . 'dist/js/helpers/busca_menu.js') ?>" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var checkPermLinks = document.querySelectorAll('.check-dashboard-perm');

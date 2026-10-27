@@ -428,6 +428,8 @@ $(document).ready(function () {
     tbody.empty();
 
     let totalGeral = 0;
+    let totalBruto = 0;
+    let totalDesconto = 0;
 
     window.produtosSelecionados.forEach((produto, index) => {
       const tr = $("<tr>").attr("data-index", index);
@@ -439,6 +441,8 @@ $(document).ready(function () {
 
       const total = produto.preco * produto.quantidade - desconto;
       totalGeral += total;
+      totalBruto += produto.preco * produto.quantidade;
+      totalDesconto += desconto;
 
       // Criar select de CFOP se houver mais de um CFOP disponível
       let cfopCell;
@@ -466,34 +470,36 @@ $(document).ready(function () {
         cfopCell = "-";
       }
 
-      tr.append(`<td class="text-center">${produto.codigo}</td>`);
+      tr.append(`<td class="grid-numero">${produto.codigo}</td>`);
       tr.append(`<td>${produto.descricao}</td>`);
       tr.append(`<td class="text-center">${cfopCell}</td>`);
       tr.append(
-        `<td class="text-right">${formatarNumero(produto.quantidade, 2)} ${produto.unidade}</td>`,
+        `<td class="text-right grid-numero">${formatarNumero(produto.quantidade, 2)} ${produto.unidade}</td>`,
       );
-      tr.append(`<td class="text-right">${formatarMoeda(produto.preco)}</td>`);
+      tr.append(`<td class="text-right grid-numero">${formatarMoeda(produto.preco)}</td>`);
       tr.append(
-        `<td class="text-center">${
+        `<td class="text-right grid-numero">${
           produto.descontoTipo === "porcentagem"
             ? produto.descontoValor + "%"
             : "-"
         }</td>`,
       );
-      tr.append(`<td class="text-right">${formatarMoeda(desconto)}</td>`);
-      tr.append(`<td class="text-right">${formatarMoeda(total)}</td>`);
+      tr.append(`<td class="text-right grid-numero">${formatarMoeda(desconto)}</td>`);
+      tr.append(`<td class="text-right grid-numero font-weight-bold">${formatarMoeda(total)}</td>`);
 
       const btnEditar = $("<button>")
-        .addClass("btn btn-sm btn-primary mr-1")
-        .html('<i class="fas fa-edit"></i>')
+        .attr({ type: "button", title: "Editar item" })
+        .addClass("btn btn-sm btn-light mr-1")
+        .html('<i class="fas fa-pen text-primary"></i>')
         .click(() => editarProduto(index));
 
       const btnRemover = $("<button>")
-        .addClass("btn btn-sm btn-danger")
-        .html('<i class="fas fa-trash"></i>')
+        .attr({ type: "button", title: "Remover item" })
+        .addClass("btn btn-sm btn-light")
+        .html('<i class="fas fa-trash text-danger"></i>')
         .click(() => removerProduto(index));
 
-      tr.append($("<td>").append(btnEditar).append(btnRemover));
+      tr.append($("<td>").addClass("text-right text-nowrap").append(btnEditar).append(btnRemover));
       tbody.append(tr);
     });
 
@@ -507,6 +513,12 @@ $(document).ready(function () {
     });
 
     $("#total_geral").val(getDecimal(totalGeral));
+
+    // Resumo lateral e barra de ações
+    $("#itens_count, #resumo_itens").text(window.produtosSelecionados.length);
+    $("#resumo_bruto").text(DecimalInterno(totalBruto, 2));
+    $("#resumo_desconto").text(DecimalInterno(totalDesconto, 2));
+    $("#total_geral_barra").text(DecimalInterno(totalGeral, 2));
   }
 
   function editarProduto(index) {
@@ -568,13 +580,11 @@ $(document).ready(function () {
     }
   };
 
+  // Função pública que será chamada pelo window.atualizarTabelaProdutos
+  window.atualizarTabelaProdutosHelper = atualizarTabelaProdutos;
+
   init();
 });
-
-// Função pública que será chamada pelo window.atualizarTabelaProdutos
-window.atualizarTabelaProdutosHelper = function() {
-  atualizarTabelaProdutos();
-};
 
 function GetTransacao() {
   const filialId = $("#filial_id").val();
@@ -1279,7 +1289,7 @@ function SalvarEntryNote() {
     })
     .finally(() => {
       $("#salvar_nota").attr("disabled", false);
-      $("#salvar_nota").html('<i class="fa fa-save"></i> Salvar Nota');
+      $("#salvar_nota").html('<i class="fas fa-save mr-1"></i> Salvar nota');
     });
 }
 

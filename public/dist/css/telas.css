@@ -170,6 +170,23 @@
 .arvore-permissoes .perm-loading { text-align: center; padding: 3rem 1rem; color: #6c757d; }
 .arvore-permissoes.somente-leitura .chk_opcoes + .custom-control-label { pointer-events: none; opacity: .75; }
 
+/* ---------- Busca do menu lateral (templates/admin_sidebar.php + helpers/busca_menu.js) ---------- */
+.menu-busca { position: sticky; top: 0; z-index: 2; background: #343a40; padding: .6rem .5rem .4rem; margin: 0 -.5rem; border-bottom: 1px solid #4b545c; }
+.menu-busca-campo { position: relative; }
+.menu-busca-campo > .fa-search { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: .8rem; pointer-events: none; }
+.menu-busca-campo > input.form-control { height: 34px; padding-left: 2rem; padding-right: 2rem; background: #3f474e; border: 1px solid #56606a; color: #fff; border-radius: 6px; }
+.menu-busca-campo > input.form-control::placeholder { color: #9ca3af; }
+.menu-busca-campo > input.form-control:focus { background: #454d55; box-shadow: none; }
+.menu-busca-limpar { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #9ca3af; padding: .25rem .45rem; line-height: 1; }
+.menu-busca-limpar:hover { color: #fff; }
+.menu-busca-vazio { margin: .5rem .25rem 0; font-size: .8rem; color: #adb5bd; }
+.nav-sidebar .menu-busca-oculto { display: none !important; }
+.nav-sidebar .menu-busca-aberto > .nav-treeview { display: block !important; }
+.nav-sidebar .menu-busca-aberto > .nav-link > p > .right { transform: rotate(-90deg); }
+.nav-sidebar.menu-buscando .nav-link:focus { outline: 2px solid #6E86A9; outline-offset: -2px; }
+/* Menu recolhido: o campo só aparece quando o menu se expande ao passar o mouse */
+.sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .menu-busca { display: none; }
+
 /* ---------- Telas menores ---------- */
 @media (max-width: 991.98px) {
     .tela-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }

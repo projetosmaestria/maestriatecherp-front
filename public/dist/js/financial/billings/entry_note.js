@@ -433,6 +433,11 @@ $(document).ready(function () {
     width: "100%",
   });
 
+  // Clique no texto do campo de busca abre a mesma busca da lupa
+  $(document).on("click", ".span_input[data-abre-busca]", function () {
+    $($(this).data("abre-busca")).trigger("click");
+  });
+
   $("#filial_btn").on("click", () => {
     getEmpresa();
   });
