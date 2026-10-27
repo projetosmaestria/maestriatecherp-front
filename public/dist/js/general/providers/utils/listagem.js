@@ -13,7 +13,7 @@ const ATIVIDADES = {
 };
 
 // Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "codigo", 2: "nome_fantasia", 3: "cnpj", 4: "cidade", 5: "telefone", 6: "ativ_empr", 7: "ativo" };
+const ORDENACAO = { 1: "codigo", 2: "nome_exibicao", 3: "cnpj", 4: "cidade", 5: "telefone", 6: "ativ_empr", 7: "ativo" };
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
