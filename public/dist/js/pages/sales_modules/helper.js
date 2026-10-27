@@ -59,7 +59,8 @@ function DecimalInterno(valor, decimal = 2){
 }
 
 function DecimalToFloat(valor) {
-    valor = valor.replace(".", "");
+    valor = String(valor ?? "").trim();
+    valor = valor.replace(/\./g, "");
     valor = valor.replace(",", ".");
     return parseFloat(valor);
 }
