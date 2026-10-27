@@ -55,6 +55,14 @@ if (!function_exists('permissoes_grupos')) {
         return [
             '001' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro', 'objeto' => 'clientes'],
             '002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores', 'objeto' => 'fornecedores'],
+            '006' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',
+                'objeto' => 'veículos',
+                'funcoes' => [
+                    '06' => ['consultar observações de veículos', 'Consultar observações'],
+                    '07' => ['excluir observações de veículos', 'Excluir observações'],
+                ],
+            ],
             '007' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 007 - Marcas', 'objeto' => 'marcas de veículos'],
             '008' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 008 - Modelos', 'objeto' => 'modelos de veículos'],
             '032' => [

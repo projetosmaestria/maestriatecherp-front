@@ -30,6 +30,7 @@ class UserLog extends BaseController
         'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
         'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
+        'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];

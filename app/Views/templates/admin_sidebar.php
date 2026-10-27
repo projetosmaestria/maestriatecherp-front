@@ -145,7 +145,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('006.01') ?> href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
 							<i class="fas fa-car nav-icon"></i>
 							<p>Veículos</p>
 						</a>
