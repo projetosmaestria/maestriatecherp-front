@@ -1,171 +1,125 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo motorista', 'edit' => 'Editar motorista', 'view' => 'Motorista'][$method] ?? 'Motorista';
+$categorias = ['A', 'B', 'C', 'D', 'E', 'AB', 'AC', 'AD', 'AE'];
+?>
+
 <div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">Motoristas</h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="#">Home</a></li>
-          <li class="breadcrumb-item">Motoristas</li>
-          <li class="breadcrumb-item active">Criar Motoristas</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+            </div>
+        </div>
+    </div>
 </div>
-<!-- /.content-header -->
 
-<!-- Main content -->
-<div class="content">
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-12">
-        <div class="card">
-          <?php if ($method == "create" || $method == "edit"): ?>
-            <form method="post">
+<div class="content tela">
+    <div class="container-fluid">
+        <form id="form-motorista" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
-            <?php if ($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
-            <?php endif ?>
-            <div class="card-body">
-              <div class="row">
-                <div class="col-md-2">
-                  <div class="form-group">
-                    <label for="cpf">CPF <span class="text-danger font-weight-bold">*</span></label>
-                    <input type="text" class="form-control" name="cpf" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                  </div>
-                </div>
-                <div class="col-md-2">
-                  <div class="form-group">
-                    <label for="cnh">CNH <span class="text-danger font-weight-bold">*</span></label>
-                    <input type="text" class="form-control" name="cnh" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                  </div>
-                </div>
-                <div class="col-md-8">
-                  <div class="form-group">
-                    <label for="nome">Nome <span class="text-danger font-weight-bold">*</span></label>
-                    <input type="text" class="form-control" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                  </div>
-                </div>
-              </div>
 
-              <div class="row">
-                <div class="col-md-4">
-                  <div class="form-group">
-                    <label for="categoria">Categoria <span class="text-danger font-weight-bold">*</span></label>
-                    <select id="categoria" name="categoria" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                      <option value="">Selecione um Categoria de CNH</option>
-                      <option value="A">A - Motos</option>
-                      <option value="B">B - Carros</option>
-                      <option value="C">C - Caminhões</option>
-                      <option value="D">D - Ônibus</option>
-                      <option value="E">E - Carretas</option>
-                      <option value="AB">AB - Motos e Carros</option>
-                      <option value="AC">AC - Motos e Caminhões</option>
-                      <option value="AD">AD - Motos e Ônibus</option>
-                      <option value="ACC">ACC - Ciclomotores (até 50cc)</option>
-                    </select>
-                  </div>
+            <!-- Identificação -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-8">
+                            <div class="form-group">
+                                <label for="nome" class="obrigatorio">Nome</label>
+                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="200" autocomplete="off" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label for="cpf" class="obrigatorio">CPF</label>
+                                <input type="text" class="form-control" id="cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" <?= $bloqueio ?>>
+                                <div class="campo-alerta d-none" id="alerta_cpf">CPF inválido.</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                  <div class="form-group">
-                    <label for="validade">Validade <span class="text-danger font-weight-bold">*</span></label>
-                    <input type="date" class="form-control" name="validade" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="form-group">
-                    <label for="data_cadastro">Data de Cadastro</label>
-                    <input type="date" class="form-control" name="data_cadastro" value="<?= (isset($venda)) ? $venda->data_cadastro : date('Y-m-d') ?>" required <?= ($method == "view") ? 'disabled' : '' ?> readonly>
-                  </div>
-                </div>
-              </div>
+            </div>
 
-              <!-- Tabela Veículos -->
-              <div class="card card-default parametro_campo" id="campo_bloco_veiculos">
-                <div class="card-header">
-                  Véiculos
+            <!-- CNH -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Carteira de habilitação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-5">
+                            <div class="form-group">
+                                <label for="cnh" class="obrigatorio">Número da CNH</label>
+                                <input type="text" class="form-control" id="cnh" name="cnh" maxlength="11" inputmode="numeric" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Número de registro, com 9 a 11 dígitos.</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="form-group">
+                                <label for="categoria" class="obrigatorio">Categoria</label>
+                                <select class="form-control" id="categoria" name="categoria" <?= $bloqueio ?>>
+                                    <option value="">Selecione</option>
+                                    <?php foreach ($categorias as $categoria): ?>
+                                        <option value="<?= $categoria ?>"><?= $categoria ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="form-group">
+                                <label for="validade" class="obrigatorio">Validade</label>
+                                <input type="date" class="form-control" id="validade" name="validade" <?= $bloqueio ?>>
+                                <div class="campo-alerta d-none" id="alerta_validade"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Veículos -->
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+                    <h2 class="card-title">Veículos que dirige <small class="text-muted ml-1" id="resumo_veiculos"></small></h2>
+                    <?php if (!$leitura): ?>
+                        <button type="button" id="btn_adicionar_veiculo" class="btn btn-sm btn-outline-primary ml-auto">
+                            <i class="fas fa-plus mr-1"></i> Adicionar veículo
+                        </button>
+                    <?php endif ?>
                 </div>
                 <div class="card-body">
-                  <div class="table-responsive">
-                    <table class="table table-sm table-bordered table-striped">
-                      <thead>
-                        <tr>
-                          <th>Sequência</th>
-                          <th>Código</th>
-                          <th>Placa</th>
-                          <th>Modelo</th>
-                          <th>Marca</th>
-                          <th>Ano</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody id="datatable-veiculos"></tbody>
-                      <tfoot></tfoot>
+                    <table class="table grid-padrao mb-0" id="tabela_veiculos">
+                        <thead>
+                            <tr><th>Placa</th><th>Marca / modelo</th><th>Ano</th><th>Frota</th><?= $leitura ? '' : '<th></th>' ?></tr>
+                        </thead>
+                        <tbody></tbody>
                     </table>
-                    <button type="button" id="btnModalVeiculo" class="btn btn-s btn-default mt-2" <?= ($method == "view") ? 'disabled' : '' ?>>
-                      <i class="fas fa-plus"></i> Adicionar Veiculo
-                    </button>
-                  </div>
+                    <p class="ajuda mb-0 mt-2" id="veiculos_vazio">Nenhum veículo vinculado.</p>
                 </div>
-              </div>
             </div>
-            <div class="card-footer">
-              <?php if ($method == "create" || $method == "edit"): ?>
-                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-              <?php endif ?>
-              <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
+
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('general/drivers') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <?php if ($permissoes['pode_alterar']): ?>
+                        <a href="<?= base_url('general/drivers/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                    <?php endif ?>
+                <?php else: ?>
+                    <a href="<?= base_url('general/drivers') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
             </div>
-            <?php if ($method == "create" || $method == "edit"): ?>
-            </form>
-          <?php endif ?>
-        </div>
-        <!-- /.card -->
-      </div>
-      <!-- /.col -->
+        </form>
     </div>
-    <!-- /.row -->
-  </div>
-  <!-- /.container-fluid -->
 </div>
-<!-- /.container -->
-
-<!-- Modal Veículos -->
-<div class="modal fade" id="modal-veiculo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-  aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Veículos</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <table id="datatable-veiculo" class="table" style="cursor:pointer">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Placa</th>
-              <th>Veículo</th>
-              <th>Frota</th>
-              <th>Ano</th>
-              <th>Cliente</th>
-            </tr>
-          </thead>
-          <tbody>
-          </tbody>
-        </table>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <?= $this->endSection() ?>

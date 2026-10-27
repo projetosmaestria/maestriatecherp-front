@@ -3,7 +3,7 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 
-class Vehicles_Models extends BaseController
+class Vehicles_models extends BaseController
 {
     protected $context = [];
     protected $styles = [];

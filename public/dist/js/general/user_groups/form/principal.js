@@ -70,12 +70,12 @@ async function salvar(modo) {
             ? await api_put("/grupo_usuario/", $("#id").val(), JSON.stringify(dados))
             : await api_post("/grupo_usuario/", JSON.stringify(dados));
     } catch (e) {
-        resposta = e && e.status === 422 ? e : null;
+        resposta = e && e.status ? e : null;
     }
 
     const restaurarBotao = () => $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
 
-    if (resposta === "HTTP error: 403") {
+    if (resposta === "HTTP error: 403" || (resposta instanceof Error && resposta.status === 403)) {
         restaurarBotao();
         Swal.fire({ icon: "error", title: "Sem permissão", text: `Seu usuário não tem a permissão ${modo === "edit" ? "Alterar (407.03)" : "Novo (407.02)"} ou "Permissões de Acesso" (407.06) em Grupos de Usuários.` });
         return;
