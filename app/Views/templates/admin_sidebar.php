@@ -717,7 +717,8 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\General\Collaborators",
-				"\App\Controllers\Param\Companies"
+				"\App\Controllers\Param\Companies",
+				"\App\Controllers\Param\UserLog"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -741,6 +742,14 @@
 							<p>Empresas</p>
 						</a>
 					</li>
+					<?php if (has_permission('065.01')): ?>
+					<li class="nav-item">
+						<a href="<?= base_url('param/user_log') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\UserLog") ? 'active' : '' ?>">
+							<i class="fas fa-history nav-icon"></i>
+							<p>Log de usuário</p>
+						</a>
+					</li>
+					<?php endif ?>
 				</ul>
 			</li>
 		<?php endif; ?>

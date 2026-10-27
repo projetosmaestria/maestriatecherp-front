@@ -19,7 +19,7 @@ function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function dataHora(texto) {
+export function dataHora(texto) {
     const [data, hora = ""] = String(texto || "").split(" ");
     const [a, m, d] = data.split("-");
     return d ? `${d}/${m}/${a} ${hora.slice(0, 5)}` : texto;
@@ -29,7 +29,8 @@ function valor(texto) {
     return texto === "" || texto === null || texto === undefined ? '<span class="text-muted">(vazio)</span>' : escapar(texto);
 }
 
-function renderizar(item) {
+// Uma entrada do histórico (cabeçalho com ação, data, usuário e IP + tabela Campo / Antes / Depois)
+export function renderizar(item) {
     const acao = ACOES[item.acao] || { texto: item.acao, cor: "secondary" };
     const linhas = (item.alteracoes || []).map((c) => {
         if (item.acao === "I") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.para)}</td></tr>`;
