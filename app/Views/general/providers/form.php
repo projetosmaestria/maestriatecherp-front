@@ -917,6 +917,12 @@ $atividades = [
             </div>
 
             <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis mt-3">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
+
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/providers') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>

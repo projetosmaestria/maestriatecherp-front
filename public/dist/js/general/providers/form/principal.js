@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_put } from "../../../helpers/api/put.js";
+import { iniciarHistorico } from "../../../helpers/historico.js";
 import { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd } from "./outros_dados.js";
 import { CarregaBancos, SalvarBancos } from "./banco.js";
 import { CarregaIntegracao, SalvarIntegracao, TransportadoraMercosAdd, MarketplaceAdd } from "./integracoes.js";
@@ -421,6 +422,8 @@ function modoLeitura() {
 export function iniciarFormulario(modo) {
     $(async function () {
         const view = modo === "view";
+
+        if (modo !== "create") iniciarHistorico({ tabela: "cad_forn", registroId: $("#id").val() });
 
         atualizarRotulosPessoa();
         aplicarMascaras();
