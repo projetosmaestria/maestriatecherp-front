@@ -1,6 +1,7 @@
 import { inicializarGrid, TIPOS_CONTA } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
+import { avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_STORAGE = "filtros_contas_movimento";
 
@@ -44,6 +45,8 @@ function closeWebchat() {
 
 let isVerificandoOpenFinance = false;
 let pendingVerificacaoOpenFinance = false;
+// Empresas com o Open Finance liberado: a grid só mostra o botão Open Finance nas contas delas
+const filiaisOpenFinance = new Set();
 
 async function verificarOpenFinance() {
     if (isVerificandoOpenFinance) {
@@ -93,6 +96,15 @@ async function verificarOpenFinance() {
             }
         }
 
+        // Atualiza as empresas liberadas e redesenha a grid se algo mudou (a verificação termina depois da 1ª carga)
+        const liberadas = empresasAtivas.map((item) => String(item.empresa.codigo));
+        const mudou = liberadas.length !== filiaisOpenFinance.size || liberadas.some((codigo) => !filiaisOpenFinance.has(codigo));
+        if (mudou) {
+            filiaisOpenFinance.clear();
+            liberadas.forEach((codigo) => filiaisOpenFinance.add(codigo));
+            if (dataTable) dataTable.ajax.reload(null, false);
+        }
+
         let alertsHtml = "";
 
         for (const item of empresasAtivas) {
@@ -116,7 +128,7 @@ async function verificarOpenFinance() {
                 alertsHtml += `
                     <div class="alert alert-info alert-dismissible fade show shadow-sm mb-3" role="alert" style="border-left: 5px solid #17a2b8; background-color: #d1ecf1; color: #0c5460;">
                         <i class="fas fa-info-circle mr-2"></i>
-                        <span>A empresa <strong>${nomeEmpresa}</strong> ainda pode habilitar ${textoContas} para o Open Finance. Clique em Ações > Conectar Open Finance para habilitar.</span>
+                        <span>A empresa <strong>${nomeEmpresa}</strong> ainda pode habilitar ${textoContas} para o Open Finance. Clique no botão <i class="fas fa-university"></i> ao lado de Editar, na conta bancária, para habilitar.</span>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="color: #0c5460;">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -266,7 +278,7 @@ function carregarFiliaisFiltro() {
 $(document).ready(function() {
     restaurarFiltros();
 
-    dataTable = inicializarGrid("#datatable-list-movement_accounts", lerFiltros, atualizarResumo);
+    dataTable = inicializarGrid("#datatable-list-movement_accounts", lerFiltros, atualizarResumo, () => filiaisOpenFinance);
 
     carregarFiliaisFiltro();
 
@@ -405,6 +417,11 @@ $(document).ready(function() {
             }
         } catch (error) {
             console.error("Erro ao processar Open Finance:", error);
+            // A API confere a permissão Alterar (122.03) e devolve o caminho para liberar
+            if (error.status === 403) {
+                avisarErroApi({ status: 403, mensagem: error.message }, "Open Finance");
+                return;
+            }
             let msg = error.response?.message || error.message || "Não foi possível conectar com o serviço do Open Finance.";
             if (typeof msg === "string" && (msg.trim().startsWith("<") || msg.includes("<html"))) {
                 msg = "Não foi possível conectar com o serviço da TecnoSpeed (HTTP 403 Forbidden). Verifique a liberação de IP na whitelist da TecnoSpeed.";
@@ -478,6 +495,11 @@ $(document).ready(function() {
             verificarOpenFinance();
         } catch (errConfirm) {
             console.error("Erro ao confirmar Open Finance:", errConfirm);
+            if (errConfirm.status === 403) {
+                $("#modalOpenFinanceConnector").modal("hide");
+                avisarErroApi({ status: 403, mensagem: errConfirm.message }, "Open Finance");
+                return;
+            }
             let msg = errConfirm.response?.message || errConfirm.message || "A habilitação do Open Finance não foi concluída. Conclua a autorização bancária antes de continuar.";
             if (typeof Swal !== "undefined") {
                 Swal.fire({

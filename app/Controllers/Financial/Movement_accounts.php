@@ -47,7 +47,28 @@ class Movement_accounts extends BaseController
         ];
     }
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 122 - Contas movimento
+    // (habilitar o Open Finance usa a permissão Alterar; a API confere de novo ao gravar)
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== '122.01' && has_permission('122.01')) {
+            return redirect()->to(base_url('financial/movement_accounts'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'financial/movement_accounts') === false ? $anterior : base_url('financial/home'));
+    }
+
     public function index() {
+        if ($negado = $this->semPermissao('122.01')) {
+            return $negado;
+        }
+
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] ='/dist/js/financial/movement_accounts/index.js';
@@ -59,6 +80,10 @@ class Movement_accounts extends BaseController
     }
 
     public function create() {
+        if ($negado = $this->semPermissao('122.02')) {
+            return $negado;
+        }
+
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/movement_accounts/create.js';
         $this->context['scripts'] = $this->scripts;
@@ -67,6 +92,10 @@ class Movement_accounts extends BaseController
     }
 
     public function edit($id) {
+        if ($negado = $this->semPermissao('122.03')) {
+            return $negado;
+        }
+
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/movement_accounts/edit.js';
         $this->context['scripts'] = $this->scripts;
@@ -76,6 +105,10 @@ class Movement_accounts extends BaseController
     }
 
     public function view($id) {
+        if ($negado = $this->semPermissao('122.01')) {
+            return $negado;
+        }
+
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/movement_accounts/view.js';
         $this->context['scripts'] = $this->scripts;

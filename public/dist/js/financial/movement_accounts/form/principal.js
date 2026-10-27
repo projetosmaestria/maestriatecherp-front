@@ -1,7 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
-import { api_post } from "../../../helpers/api/post.js";
-import { api_put } from "../../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { ModalFilial, ModalBancos } from "./buscas.js";
 
 const urlBase = () => window.base_url || "";
@@ -146,31 +145,23 @@ async function salvar(modo, id) {
         ativa: isAtivo
     };
 
-    try {
-        if (modo === "create") {
-            const res = await api_post("/contas_movimento/", JSON.stringify(payload));
-            if (typeof toastr !== "undefined") {
-                toastr.success(`Conta movimento #${res.codigo || ""} criada com sucesso!`);
-            }
-            window.location.href = `${urlBase()}/financial/movement_accounts`;
-        } else {
-            await api_put("/contas_movimento/", id, JSON.stringify(payload));
-            if (typeof toastr !== "undefined") {
-                toastr.success(`Conta movimento #${id} atualizada com sucesso!`);
-            }
-            window.location.href = `${urlBase()}/financial/movement_accounts`;
-        }
-    } catch (err) {
-        console.error("Erro ao salvar conta movimento:", err);
-        $btnSalvar.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+    // A API confere a permissão (Novo 122.02 / Alterar 122.03); em erro, os dados continuam na tela
+    const resultado = modo === "create"
+        ? await api_requisicao("POST", "/contas_movimento/", payload)
+        : await api_requisicao("PUT", "/contas_movimento/" + id, payload);
 
-        const msg = err.response?.message || err.message || "Erro ao salvar conta movimento.";
-        if (typeof toastr !== "undefined") {
-            toastr.error(msg, "Erro");
-        } else if (typeof Swal !== "undefined") {
-            Swal.fire({ icon: "error", title: "Erro", text: msg });
-        }
+    if (!resultado.ok) {
+        $btnSalvar.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        avisarErroApi(resultado, "Não foi possível salvar a conta movimento");
+        return;
     }
+
+    if (typeof toastr !== "undefined") {
+        toastr.success(modo === "create"
+            ? `Conta movimento #${(resultado.dados && resultado.dados.codigo) || ""} criada com sucesso!`
+            : `Conta movimento #${id} atualizada com sucesso!`);
+    }
+    window.location.href = `${urlBase()}/financial/movement_accounts`;
 }
 
 function iniciarFormulario(modo) {

@@ -10,28 +10,68 @@
  */
 
 /**
- * Verifica se o usuário logado possui uma determinada permissão.
+ * Permissões vigentes do usuário, consultadas na API (GET /auth/acesso) uma vez por requisição.
+ * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
+ * Se a API não responder, nada é liberado (exceto ao supervisor, conforme a própria API).
+ * @return array{supervisor: string, permissoes: string[]}
+ */
+if (!function_exists('acesso_usuario')) {
+    function acesso_usuario(): array
+    {
+        static $acesso = null;
+        if ($acesso !== null) {
+            return $acesso;
+        }
+
+        $acesso = ['supervisor' => 'N', 'permissoes' => []];
+        if (!session()->get('token')) {
+            return $acesso;
+        }
+
+        try {
+            helper('Curl');
+            $opcoes = curl_opts();
+            $opcoes['timeout'] = 10;
+            $opcoes['http_errors'] = false;
+            $resposta = \Config\Services::curlrequest($opcoes, null, null, false)->get('auth/acesso');
+            $dados = json_decode((string) $resposta->getBody(), true);
+
+            if ($resposta->getStatusCode() === 200 && is_array($dados) && isset($dados['permissoes']) && is_array($dados['permissoes'])) {
+                $acesso = [
+                    'supervisor' => ($dados['supervisor'] ?? 'N') === 'S' ? 'S' : 'N',
+                    'permissoes' => array_map('strval', $dados['permissoes']),
+                ];
+            } else {
+                log_message('error', 'Permissões: resposta inesperada de auth/acesso (HTTP ' . $resposta->getStatusCode() . ')');
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Permissões: falha ao consultar auth/acesso: ' . $e->getMessage());
+        }
+
+        return $acesso;
+    }
+}
+
+/**
+ * Verifica se o usuário logado possui uma determinada permissão (fonte: API, ver acesso_usuario()).
  * @param string $code Código da permissão (ex: '001.01')
  * @return bool
  */
 if (!function_exists('has_permission')) {
     function has_permission(string $code): bool
     {
-        $user_data = session()->get('user_data');
-
-        // Sem dados de sessão, nega acesso
-        if (!$user_data) {
+        if (!session()->get('user_data')) {
             return false;
         }
 
+        $acesso = acesso_usuario();
+
         // Supervisor tem acesso total
-        if (isset($user_data['supervisor']) && $user_data['supervisor'] === 'S') {
+        if ($acesso['supervisor'] === 'S') {
             return true;
         }
 
-        // Verifica se o código está no array de permissões
-        $permissoes = $user_data['permissoes'] ?? [];
-        return in_array($code, $permissoes, true);
+        return in_array($code, $acesso['permissoes'], true);
     }
 }
 
@@ -85,6 +125,8 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',
                 'funcoes' => ['01' => ['exportar dados de fornecedores', 'Acessar']],
             ],
+            '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
+            '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
             '407' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 407 - Grupos de Usuários',
                 'objeto' => 'grupos de usuários',

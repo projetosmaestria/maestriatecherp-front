@@ -32,6 +32,8 @@ class UserLog extends BaseController
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
+        'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
+        'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
     private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];

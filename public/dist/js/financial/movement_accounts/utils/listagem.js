@@ -1,4 +1,9 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
+
+function escaparAtributo(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 const TIPOS_CONTA = {
     B: "Bancária",
@@ -32,7 +37,8 @@ function montarTabelaHtml() {
     `;
 }
 
-function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
+// filiaisOpenFinance: função que devolve o Set de códigos de empresa com o Open Finance liberado
+function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo, filiaisOpenFinance) {
     const $container = $(seletorContainer);
     $container.html(montarTabelaHtml());
 
@@ -128,13 +134,26 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
 
                     const situacaoHtml = `<div>${badgeSituacao}${badgeOpenFinance}</div>`;
 
-                    const openFinanceAtivo = isOpenFinance ? "1" : "0";
-                    const isBancaria = item.tipo_conta === "B";
+                    // Open Finance: só para contas de empresas com o módulo liberado (verificado em index.js).
+                    // Usa a permissão Alterar (122.03): sem ela o clique mostra o aviso (a API confere de novo).
+                    const avisoAlterar = avisoPermissao("alterar");
+                    const empresaLiberadaOF = filiaisOpenFinance ? filiaisOpenFinance().has(String(item.filial)) : false;
+                    const botaoOpenFinance = empresaLiberadaOF ? `
+                        <button type="button" class="btn btn-sm ${isOpenFinance ? "btn-info" : "btn-outline-info"} btn-open-finance"
+                            data-codigo="${item.codigo}" data-tipo="${item.tipo_conta || ""}" data-open-finance="${isOpenFinance ? "1" : "0"}"
+                            ${avisoAlterar ? `data-sem-permissao="${escaparAtributo(avisoAlterar)}"` : ""}
+                            title="${isOpenFinance ? "Open Finance habilitado" : "Conectar Open Finance"}">
+                            <i class="fas fa-university"></i>
+                        </button>
+                    ` : "";
 
                     const acoesHtml = `
-                        <a href="${urlBase}/financial/movement_accounts/edit/${item.codigo}" class="btn btn-sm btn-outline-secondary" title="Editar" onclick="event.stopPropagation();">
-                            <i class="fas fa-edit"></i>
-                        </a>
+                        <div class="btn-group">
+                            <a ${linkPermitido(`${urlBase}/financial/movement_accounts/edit/${item.codigo}`, "alterar")} class="btn btn-sm btn-outline-secondary" title="Editar" onclick="event.stopPropagation();">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            ${botaoOpenFinance}
+                        </div>
                     `;
 
 
@@ -171,7 +190,7 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
         }
     });
 
-    // Clique na linha da grid para abrir a edição
+    // Clique na linha abre a edição; sem a permissão Alterar (122.03), abre a visualização
     $("#datatable-contas_movimento tbody").on("click", "tr", function (e) {
         if ($(e.target).closest("a, button, .dropdown-menu, .custom-control").length) {
             return;
@@ -179,7 +198,8 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
         const dataLinha = dt.row(this).data();
         if (dataLinha && dataLinha[0]) {
             const codigo = dataLinha[0];
-            window.location.href = `${urlBase}/financial/movement_accounts/edit/${codigo}`;
+            const destino = avisoPermissao("alterar") ? "view" : "edit";
+            window.location.href = `${urlBase}/financial/movement_accounts/${destino}/${codigo}`;
         }
     });
 

@@ -9,7 +9,7 @@
                 <h1>Contas Movimento</h1>
             </div>
             <div class="tela-acoes">
-                <a href="<?= base_url('financial/movement_accounts/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('122.02') ?> href="<?= base_url('financial/movement_accounts/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Nova conta movimento
                 </a>
             </div>
@@ -17,7 +17,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('122.03', 'data-aviso-alterar') ?>>
     <div class="container-fluid">
         <div id="openFinanceAlertContainer"></div>
         <div class="card">
