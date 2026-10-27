@@ -27,6 +27,9 @@ class UserLog extends BaseController
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
         'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
+        'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
+        'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
+        'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
     private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];

@@ -114,26 +114,32 @@
 						</a>
 					</li>
 					<?php endif ?>
+					<?php if (has_permission('1001.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Boxes") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
-							<p>Caixa / Carrinhos</p>
+							<p>Caixas / carrinhos</p>
 						</a>
 					</li>
+					<?php endif ?>
 
 					<!-- Veículos -->
+					<?php if (has_permission('1000.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
 							<p>Motoristas</p>
 						</a>
 					</li>
+					<?php endif ?>
+					<?php if (has_permission('007.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_brands") ? 'active' : '' ?>">
 							<i class="fas fa-car-alt nav-icon"></i>
-							<p>Marca de Veículos</p>
+							<p>Marcas de veículos</p>
 						</a>
 					</li>
+					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
 							<i class="fas fa-car-side nav-icon"></i>
