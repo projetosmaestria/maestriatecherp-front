@@ -2,6 +2,7 @@ import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_put } from "../../../helpers/api/put.js";
 import { corParaHex, hexParaCor, corDoTexto } from "../utils/cores.js";
+import { iniciarHistorico } from "../../../helpers/historico.js";
 
 let alterado = false;
 
@@ -119,7 +120,10 @@ export function iniciarFormulario(modo) {
         atualizarPrevia();
         $("#descricao, #cor").on("input change", atualizarPrevia);
 
-        if (modo !== "create") carregar();
+        if (modo !== "create") {
+            carregar();
+            iniciarHistorico({ tabela: "cad_status", registroId: $("#id").val() });
+        }
         if (modo === "view") return;
 
         $("#form-status").on("input change", () => (alterado = true));

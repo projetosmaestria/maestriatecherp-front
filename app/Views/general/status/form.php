@@ -110,6 +110,12 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                 </div>
             </div>
 
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis mt-3">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
+
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/status') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>

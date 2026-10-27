@@ -93,6 +93,18 @@
 .modal-busca-codigo { font-size: .75rem; color: #6b7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .modal-busca-status { padding: 2rem 1rem; text-align: center; color: #6b7280; }
 
+/* ---------- Histórico de alterações (public/dist/js/helpers/historico.js) ---------- */
+.historico-lista { list-style: none; margin: 0; padding: 0; }
+.historico-item { padding: .75rem 0; border-bottom: 1px solid #e5e7eb; }
+.historico-item:first-child { padding-top: 0; }
+.historico-cabecalho { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .4rem; font-size: .88rem; }
+.historico-tabela { font-size: .82rem; }
+.historico-tabela th { width: 30%; font-weight: 600; color: #4b5563; }
+.historico-tabela thead th { font-size: .72rem; text-transform: uppercase; color: #6b7280; border-top: 0; }
+.historico-tabela td { overflow-wrap: anywhere; }
+.historico-antes { color: #b91c1c; }
+.historico-depois { color: #047857; }
+
 /* ---------- Telas menores ---------- */
 @media (max-width: 991.98px) {
     .tela-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
