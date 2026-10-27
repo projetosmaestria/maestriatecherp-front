@@ -47,9 +47,8 @@ class Assembly_batch extends BaseController
     }
 
     public function index() {
-        if (!has_permission('063.01')) {
-            session()->setFlashdata('error_permissao', 'Você não tem permissão para consultar lotes de montagem.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Compras &gt; Lotes de produção &gt; Marcar Consultar (063.01)</small>');
-            return redirect()->to(base_url('purchase/dashboard'));
+        if ($negado = sem_permissao('063.01', 'purchase/dashboard')) {
+            return $negado;
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
@@ -63,9 +62,8 @@ class Assembly_batch extends BaseController
     }
 
     public function create() {
-        if (!has_permission('063.02')) {
-            session()->setFlashdata('error_permissao', 'Você não tem permissão para criar lote de montagem.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Compras &gt; Lotes de produção &gt; Marcar Novo (063.02)</small>');
-            return redirect()->to(base_url('purchase/dashboard'));
+        if ($negado = sem_permissao('063.02', 'purchase/dashboard')) {
+            return $negado;
         }
 
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
@@ -79,9 +77,8 @@ class Assembly_batch extends BaseController
     }
 
     public function edit($id) {
-        if (!has_permission('063.01')) {
-            session()->setFlashdata('error_permissao', 'Você não tem permissão para consultar lotes de montagem.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Compras &gt; Lotes de produção &gt; Marcar Consultar (063.01)</small>');
-            return redirect()->to(base_url('purchase/dashboard'));
+        if ($negado = sem_permissao('063.01', 'purchase/dashboard')) {
+            return $negado;
         }
 
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
@@ -93,9 +90,8 @@ class Assembly_batch extends BaseController
     }
 
     public function view($id) {
-        if (!has_permission('063.01')) {
-            session()->setFlashdata('error_permissao', 'Você não tem permissão para consultar lotes de montagem.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Compras &gt; Lotes de produção &gt; Marcar Consultar (063.01)</small>');
-            return redirect()->to(base_url('purchase/dashboard'));
+        if ($negado = sem_permissao('063.01', 'purchase/dashboard')) {
+            return $negado;
         }
 
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';

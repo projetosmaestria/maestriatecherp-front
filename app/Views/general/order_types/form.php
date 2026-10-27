@@ -109,9 +109,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $classe 
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/order_types') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <?php if ($permissoes['pode_alterar'] ?? true): ?>
-                        <a href="<?= base_url('general/order_types/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
-                    <?php endif ?>
+                    <a <?= bloqueio_permissao('432.03') ?> href="<?= base_url('general/order_types/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('general/order_types') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 // Índice da coluna na tabela -> campo de ordenação da API
 const ORDENACAO = { 1: "codigo", 2: "descricao", 3: "marca" };
@@ -16,9 +17,8 @@ async function carregarMarcas() {
 
 function colunaAcoes(m) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (008.03) a view marca data-pode-alterar="0"
-    const editar = $(".tela").data("pode-alterar") === 0 ? "" :
-        `<a href="${base}/general/vehicles_models/edit/${m.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // Sem a permissão Alterar (008.03) o clique mostra o aviso em vez de abrir a edição
+    const editar = `<a ${linkPermitido(`${base}/general/vehicles_models/edit/${m.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
     return `
         <div class="btn-group">
             <a href="${base}/general/vehicles_models/view/${m.codigo}" class="btn btn-sm btn-light border">Ver</a>

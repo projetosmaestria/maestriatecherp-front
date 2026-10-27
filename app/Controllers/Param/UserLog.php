@@ -48,12 +48,12 @@ class UserLog extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    private function semPermissao(string $codigo, string $acao, string $funcao)
+    private function semPermissao(string $codigo)
     {
         if (has_permission($codigo)) {
             return null;
         }
-        session()->setFlashdata('error_permissao', 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; 065 - Monitoramento de usuários (LOG) &gt; Marcar ' . $funcao . '</small>');
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_ACESSAR && has_permission(self::PERMISSAO_ACESSAR)) {
             return redirect()->to(base_url('param/user_log'));
@@ -63,7 +63,7 @@ class UserLog extends BaseController
     }
 
     public function index() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_ACESSAR, 'consultar o log de usuários', 'Acessar (065.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ACESSAR)) {
             return $negado;
         }
 
@@ -78,7 +78,6 @@ class UserLog extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['cadastros'] = self::CADASTROS;
-        $this->context['pode_exportar'] = has_permission(self::PERMISSAO_RELATORIOS);
         return view('param/user_log/index', $this->context);
     }
 
@@ -92,7 +91,7 @@ class UserLog extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS, 'emitir relatórios do log de usuários', 'Relatórios (065.03)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
             return $negado;
         }
 

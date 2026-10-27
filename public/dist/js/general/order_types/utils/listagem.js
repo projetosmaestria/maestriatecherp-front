@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 // Módulos em que o tipo vale (campos S/N de tipos_pedidos)
 const USOS = { vendas: "Vendas", compras: "Compras" };
@@ -27,9 +28,8 @@ function colunaUsos(t) {
 
 function colunaAcoes(t) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (432.03) a view marca data-pode-alterar="0"
-    const editar = $(".tela").data("pode-alterar") === 0 ? "" :
-        `<a href="${base}/general/order_types/edit/${t.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // Sem a permissão Alterar (432.03) o clique mostra o aviso em vez de abrir a edição
+    const editar = `<a ${linkPermitido(`${base}/general/order_types/edit/${t.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
     return `
         <div class="btn-group">
             <a href="${base}/general/order_types/view/${t.codigo}" class="btn btn-sm btn-light border">Ver</a>

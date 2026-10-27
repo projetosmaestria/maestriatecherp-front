@@ -74,13 +74,13 @@ class Providers extends BaseController
      * Redireciona com a mensagem padrão de permissão quando o colaborador não tem o código informado.
      * Sem acesso à listagem, volta para a página anterior (ou para a escolha de módulos).
      */
-    private function semPermissao(string $codigo, string $acao, string $funcao)
+    private function semPermissao(string $codigo)
     {
         if (has_permission($codigo)) {
             return null;
         }
 
-        session()->setFlashdata('error_permissao', 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores &gt; Marcar ' . $funcao . '</small>');
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('general/providers'));
@@ -100,17 +100,13 @@ class Providers extends BaseController
         }
 
         return [
-            'pode_novo'       => has_permission(self::PERMISSAO_NOVO),
-            'pode_alterar'    => has_permission(self::PERMISSAO_ALTERAR),
             'pode_excluir'    => has_permission(self::PERMISSAO_EXCLUIR),
-            'pode_relatorio'  => has_permission(self::PERMISSAO_RELATORIOS),
-            'pode_exportar'   => has_permission(self::PERMISSAO_EXPORTACAO),
             'tipos_visiveis'  => $tipos,
         ];
     }
 
     public function index() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar fornecedores', 'Consultar (002.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
 
@@ -125,7 +121,7 @@ class Providers extends BaseController
     }
 
     public function create() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO, 'cadastrar fornecedores', 'Novo (002.02)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
             return $negado;
         }
 
@@ -138,7 +134,7 @@ class Providers extends BaseController
     }
 
     public function edit($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR, 'alterar fornecedores', 'Alterar (002.03)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
             return $negado;
         }
 
@@ -162,7 +158,7 @@ class Providers extends BaseController
     }
 
     public function view($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar fornecedores', 'Consultar (002.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
 
@@ -194,8 +190,8 @@ class Providers extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
         $negado = $formato === 'pdf'
-            ? $this->semPermissao(self::PERMISSAO_RELATORIOS, 'emitir relatórios de fornecedores', 'Relatórios (002.05)')
-            : $this->semPermissao(self::PERMISSAO_EXPORTACAO, 'exportar dados de fornecedores', 'Acessar em 341 - Exportação de dados - Fornecedores (341.01)');
+            ? $this->semPermissao(self::PERMISSAO_RELATORIOS)
+            : $this->semPermissao(self::PERMISSAO_EXPORTACAO);
         if ($negado) {
             return $negado;
         }

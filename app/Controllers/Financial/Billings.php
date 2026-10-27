@@ -10,6 +10,8 @@ class Billings extends BaseController
     protected $scripts = [];
     protected $scripts_m = [];
 
+    private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Nota fiscal - entrada > Acessar
+
     public function __construct() {
         $this->styles = [
             '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
@@ -62,11 +64,16 @@ class Billings extends BaseController
 
     public function type_note()
     {
+        $this->context['bloqueio_nota_entrada'] = bloqueio_permissao(self::PERMISSAO_NOTA_ENTRADA);
         return view('financial/billings/type_note', $this->context);
     }
 
     public function entry_note(){
-        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
+        if ($negado = sem_permissao(self::PERMISSAO_NOTA_ENTRADA, 'financial/billings')) {
+            return $negado;
+        }
+
+        $this->styles[]= '/plugins/bs-stepper/css/bs-stepper.min.css';
         $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
 
         if(session()->get('mobile'))

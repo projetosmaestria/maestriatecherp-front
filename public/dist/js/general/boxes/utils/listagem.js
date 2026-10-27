@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 // Situação gravada em caixa_carrinho (L/U/M/AC) -> texto e cor do selo
 const SITUACOES = {
@@ -41,9 +42,8 @@ function colunaUso(c) {
 
 function colunaAcoes(c) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (1001.03) a view marca data-pode-alterar="0"
-    const editar = $(".tela").data("pode-alterar") === 0 ? "" :
-        `<a href="${base}/general/boxes/edit/${c.id}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // Sem a permissão Alterar (1001.03) o clique mostra o aviso em vez de abrir a edição
+    const editar = `<a ${linkPermitido(`${base}/general/boxes/edit/${c.id}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
     return `
         <div class="btn-group">
             <a href="${base}/general/boxes/view/${c.id}" class="btn btn-sm btn-light border">Ver</a>

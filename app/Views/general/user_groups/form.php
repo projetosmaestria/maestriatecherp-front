@@ -91,12 +91,8 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/user_groups') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <?php if ($permissoes['pode_novo'] && $permissoes['pode_permissoes']): ?>
-                        <a href="<?= base_url('general/user_groups/create?origem=' . urlencode($id)) ?>" class="btn btn-outline-primary" title="Novo grupo com as mesmas permissões"><i class="fas fa-copy mr-1"></i> Duplicar</a>
-                    <?php endif ?>
-                    <?php if ($permissoes['pode_alterar']): ?>
-                        <a href="<?= base_url('general/user_groups/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
-                    <?php endif ?>
+                    <a <?= bloqueio_permissao(['407.02', '407.06']) ?> href="<?= base_url('general/user_groups/create?origem=' . urlencode($id)) ?>" class="btn btn-outline-primary" title="Novo grupo com as mesmas permissões"><i class="fas fa-copy mr-1"></i> Duplicar</a>
+                    <a <?= bloqueio_permissao('407.03') ?> href="<?= base_url('general/user_groups/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('general/user_groups') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

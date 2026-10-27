@@ -70,9 +70,7 @@ $titulo = ['create' => 'Novo modelo de veículo', 'edit' => 'Editar modelo de ve
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/vehicles_models') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <?php if ($permissoes['pode_alterar']): ?>
-                        <a href="<?= base_url('general/vehicles_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
-                    <?php endif ?>
+                    <a <?= bloqueio_permissao('008.03') ?> href="<?= base_url('general/vehicles_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('general/vehicles_models') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

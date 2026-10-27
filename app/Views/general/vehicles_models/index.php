@@ -7,35 +7,29 @@
         <div class="tela-cabecalho">
             <h1>Modelos de veículos</h1>
             <div class="tela-acoes">
-                <?php if ($permissoes['pode_excluir']): ?>
-                    <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled>
-                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('008.04') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                </button>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('008.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
-                <?php endif ?>
-                <?php if ($permissoes['pode_relatorio']): ?>
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-file-export mr-1"></i> Exportar
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-right">
-                            <h6 class="dropdown-header">Com os filtros aplicados</h6>
-                            <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
-                            <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
-                            <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
-                        </div>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
-                <?php endif ?>
-                <?php if ($permissoes['pode_novo']): ?>
-                    <a href="<?= base_url('general/vehicles_models/create') ?>" class="btn btn-primary">
-                        <i class="fas fa-plus mr-1"></i> Novo modelo
-                    </a>
-                <?php endif ?>
+                </div>
+                <a <?= bloqueio_permissao('008.02') ?> href="<?= base_url('general/vehicles_models/create') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Novo modelo
+                </a>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela" data-pode-alterar="<?= $permissoes['pode_alterar'] ? 1 : 0 ?>" data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('008.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

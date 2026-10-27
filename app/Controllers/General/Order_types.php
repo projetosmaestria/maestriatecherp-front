@@ -41,13 +41,13 @@ class Order_types extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    private function semPermissao(string $codigo, string $acao, string $funcao)
+    private function semPermissao(string $codigo)
     {
         if (has_permission($codigo)) {
             return null;
         }
 
-        session()->setFlashdata('error_permissao', 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; 432 - Tipos de Pedidos &gt; Marcar ' . $funcao . '</small>');
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('general/order_types'));
@@ -59,14 +59,12 @@ class Order_types extends BaseController
     private function permissoesTela(): array
     {
         return [
-            'pode_novo'    => has_permission(self::PERMISSAO_NOVO),
-            'pode_alterar' => has_permission(self::PERMISSAO_ALTERAR),
             'pode_excluir' => has_permission(self::PERMISSAO_EXCLUIR),
         ];
     }
 
     public function index() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar tipos de pedido', 'Consultar (432.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
 
@@ -85,7 +83,7 @@ class Order_types extends BaseController
     }
 
     public function create() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO, 'cadastrar tipos de pedido', 'Novo (432.02)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/general/order_types/create.js';
@@ -93,7 +91,7 @@ class Order_types extends BaseController
     }
 
     public function edit($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR, 'alterar tipos de pedido', 'Alterar (432.03)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/general/order_types/edit.js';
@@ -102,7 +100,7 @@ class Order_types extends BaseController
     }
 
     public function view($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar tipos de pedido', 'Consultar (432.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/general/order_types/view.js';
@@ -121,7 +119,7 @@ class Order_types extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar tipos de pedido', 'Consultar (432.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
 

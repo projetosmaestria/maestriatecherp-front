@@ -797,6 +797,23 @@
             } catch (e) {}
         }
 
+        // Links/botões sem permissão (atributo data-sem-permissao, ver bloqueio_permissao()):
+        // continuam visíveis, mas o clique só informa a permissão que o supervisor precisa liberar.
+        // Fase de captura: roda antes de modal, dropdown, collapse, menu e envio de formulário.
+        document.addEventListener('click', function(e) {
+            var alvo = e.target.closest ? e.target.closest('[data-sem-permissao]') : null;
+            if (!alvo) return;
+            e.preventDefault();
+            e.stopPropagation();
+            Swal.fire({
+                icon: 'error',
+                title: 'Acesso Negado',
+                html: alvo.getAttribute('data-sem-permissao'),
+                confirmButtonColor: '#758da6',
+                confirmButtonText: 'Entendi'
+            });
+        }, true);
+
         function Logout() {
             localStorage.removeItem('x-access-token')
             location.href = '<?= base_url('auth/logout') ?>'

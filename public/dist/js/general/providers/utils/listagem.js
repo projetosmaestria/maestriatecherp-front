@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 const ATIVIDADES = {
     D: "Distribuidora",
@@ -35,12 +36,11 @@ function colunaFornecedor(f) {
 
 function colunaAcoes(f) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (002.03) a view marca data-pode-alterar="0"
-    const podeAlterar = document.querySelector(".tela")?.dataset.podeAlterar !== "0";
+    // Sem a permissão Alterar (002.03) o clique mostra o aviso em vez de abrir a edição
     return `
         <div class="btn-group">
             <a href="${base}/general/providers/view/${f.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${podeAlterar ? `<a href="${base}/general/providers/edit/${f.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>` : ""}
+            <a ${linkPermitido(`${base}/general/providers/edit/${f.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
         </div>`;
 }
 

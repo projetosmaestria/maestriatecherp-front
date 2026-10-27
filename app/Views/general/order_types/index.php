@@ -7,11 +7,9 @@
         <div class="tela-cabecalho">
             <h1>Tipos de pedido</h1>
             <div class="tela-acoes">
-                <?php if ($permissoes['pode_excluir']): ?>
-                    <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled>
-                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                    </button>
-                <?php endif ?>
+                <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('432.04') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                </button>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -23,17 +21,15 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <?php if ($permissoes['pode_novo']): ?>
-                    <a href="<?= base_url('general/order_types/create') ?>" class="btn btn-primary">
-                        <i class="fas fa-plus mr-1"></i> Novo tipo de pedido
-                    </a>
-                <?php endif ?>
+                <a <?= bloqueio_permissao('432.02') ?> href="<?= base_url('general/order_types/create') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Novo tipo de pedido
+                </a>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela" data-pode-alterar="<?= $permissoes['pode_alterar'] ? 1 : 0 ?>" data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('432.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

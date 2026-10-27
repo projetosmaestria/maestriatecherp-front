@@ -49,7 +49,7 @@
               </div>
               <div class="col-lg-6 col-6">
                 <!-- small box -->
-                <a href="<?= base_url("financial/billings/entry_note") ?>">
+                <a href="<?= base_url("financial/billings/entry_note") ?>" <?= $bloqueio_nota_entrada ?? '' ?>>
                   <div class="small-box bg-primary">
                     <div class="inner">
                       <h5>Nota de Entrada</h5>

@@ -45,7 +45,7 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('sales/dashboard_sellers') ?>" data-perm="vendedores" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Sales\Dashboard_sellers") ? 'active' : '' ?>">
+						<a href="<?= base_url('sales/dashboard_sellers') ?>" <?= bloqueio_permissao('721.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Sales\Dashboard_sellers") ? 'active' : '' ?>">
 							<i class="fas fa-users nav-icon"></i>
 							<p>Dashboard Vendedores</p>
 						</a>
@@ -80,14 +80,12 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<!-- Fornecedores e Dispositivos -->
-					<?php if (has_permission('002.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
 							<i class="fas fa-id-card-alt nav-icon"></i>
 							<p>Fornecedores</p>
 						</a>
 					</li>
-					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/devices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Devices") ? 'active' : '' ?>">
 							<i class="fas fa-mobile-alt nav-icon"></i>
@@ -108,56 +106,44 @@
 							<p>Status</p>
 						</a>
 					</li>
-					<?php if (has_permission('432.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('432.01') ?> href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
 							<i class="fa fa-clipboard nav-icon"></i>
 							<p>Tipos de pedido</p>
 						</a>
 					</li>
-					<?php endif ?>
-					<?php if (has_permission('407.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('407.01') ?> href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
 							<i class="fas fa-user-friends nav-icon"></i>
 							<p>Grupos de usuários</p>
 						</a>
 					</li>
-					<?php endif ?>
-					<?php if (has_permission('1001.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Boxes") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1001.01') ?> href="<?= base_url('general/boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Boxes") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Caixas / carrinhos</p>
 						</a>
 					</li>
-					<?php endif ?>
 
 					<!-- Veículos -->
-					<?php if (has_permission('1000.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1000.01') ?> href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
 							<p>Motoristas</p>
 						</a>
 					</li>
-					<?php endif ?>
-					<?php if (has_permission('007.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_brands") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('007.01') ?> href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_brands") ? 'active' : '' ?>">
 							<i class="fas fa-car-alt nav-icon"></i>
 							<p>Marcas de veículos</p>
 						</a>
 					</li>
-					<?php endif ?>
-					<?php if (has_permission('008.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('008.01') ?> href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
 							<i class="fas fa-car-side nav-icon"></i>
 							<p>Modelos de veículos</p>
 						</a>
 					</li>
-					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
 							<i class="fas fa-car nav-icon"></i>
@@ -175,7 +161,6 @@
 
 			<!-- Clientes -->
 			<?php
-			if (has_permission('001.01')):
 				$menu_open = in_array($controller, [
 					"\App\Controllers\General\Clients",
 					"\App\Controllers\General\Group_mesh",
@@ -192,26 +177,25 @@
 					</a>
 					<ul class="nav nav-treeview">
 						<li class="nav-item">
-							<a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
+							<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
 								<i class="fas fa-user-plus nav-icon"></i>
 								<p>Clientes</p>
 							</a>
 						</li>
 						<li class="nav-item">
-							<a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
+							<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
 								<i class="fas fa-network-wired nav-icon"></i>
 								<p>Rede e Grupos</p>
 							</a>
 						</li>
 						<li class="nav-item">
-							<a href="<?= base_url('general/Subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
+							<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/Subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
 								<i class="fas fa-map-marker-alt nav-icon"></i>
 								<p>Subregiões</p>
 							</a>
 						</li>
 					</ul>
 				</li>
-			<?php endif; ?>
 
 			<!-- Produtos -->
 			<?php
@@ -428,7 +412,6 @@
 			</li>
 
 			<!-- Montagem -->
-			<?php if (has_permission('063.01')): ?>
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Assembly_batch",
@@ -444,14 +427,13 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('purchase/assembly_batch') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_batch") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('063.01') ?> href="<?= base_url('purchase/assembly_batch') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_batch") ? 'active' : '' ?>">
 							<i class="fas fa-dolly-flatbed nav-icon"></i>
 							<p>Lote de Montagem</p>
 						</a>
 					</li>
 				</ul>
 			</li>
-			<?php endif; ?>
 
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
@@ -491,32 +473,32 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_financial') ?>" data-perm="financeiro" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_financial") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_financial') ?>" <?= bloqueio_permissao('720.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_financial") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Dashboard Financeiro</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_competence') ?>" data-perm="competencia" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_competence') ?>" <?= bloqueio_permissao('722.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
 							<p>Dahsboard Competência</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/annual_competent') ?>" data-perm="competencia_anual" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/annual_competent') ?>" <?= bloqueio_permissao('723.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-check nav-icon"></i>
 							<p>Competências Anuais</p>
 						</a>
 					</li>
 					<!-- Dashboard por Caixa (mês a mês) -->
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_cashier') ?>" data-perm="caixa" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/dashboard_cashier') ?>" <?= bloqueio_permissao('724.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-chart-bar nav-icon"></i>
 							<p>Dahsboard Caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/annual_cashier') ?>" data-perm="caixa_anual" class="check-dashboard-perm nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/annual_cashier') ?>" <?= bloqueio_permissao('725.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-cash-register nav-icon"></i>
 							<p>Caixas Anuais</p>
 						</a>
@@ -764,14 +746,12 @@
 							<p>Empresas</p>
 						</a>
 					</li>
-					<?php if (has_permission('065.01')): ?>
 					<li class="nav-item">
-						<a href="<?= base_url('param/user_log') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\UserLog") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/user_log') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\UserLog") ? 'active' : '' ?>">
 							<i class="fas fa-history nav-icon"></i>
 							<p>Log de usuário</p>
 						</a>
 					</li>
-					<?php endif ?>
 				</ul>
 			</li>
 		<?php endif; ?>
@@ -795,60 +775,4 @@
 </nav>
 <!-- /.sidebar-menu -->
 <script src="<?= base_url() ?>/dist/js/helpers/busca_menu.js?<?= @filemtime(FCPATH . 'dist/js/helpers/busca_menu.js') ?>" defer></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var checkPermLinks = document.querySelectorAll('.check-dashboard-perm');
-    checkPermLinks.forEach(function(link) {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            var targetHref = this.href;
-            var perm = this.getAttribute('data-perm');
-            
-            var fetchApiUrl = '';
-            try { fetchApiUrl = api_url; } catch(e) {}
-            var fetchHeaders = {};
-            try { fetchHeaders = headers; } catch(e) {}
-            var activeToken = (typeof session_token !== 'undefined' && session_token) || (typeof window !== 'undefined' && window.session_token) || localStorage.getItem("x-access-token");
-            if (activeToken && fetchHeaders) {
-                try { fetchHeaders["x-access-token"] = activeToken; } catch (e) {}
-            }
-            var requestHeaders = Object.assign({}, fetchHeaders || {}, {
-                'x-access-token': activeToken || (fetchHeaders && fetchHeaders['x-access-token']) || ''
-            });
-            
-            if(!fetchApiUrl) {
-                fetchApiUrl = location.origin + '/api';
-            }
-
-            Swal.fire({
-                title: 'Verificando...',
-                text: 'Aguarde enquanto verificamos sua permissão.',
-                allowOutsideClick: false,
-                didOpen: () => { Swal.showLoading(); }
-            });
-
-            fetch(fetchApiUrl + '/dashboard_permissoes/' + perm, { method: 'GET', headers: requestHeaders })
-            .then(async (response) => {
-                if (!response.ok) {
-                    const data = await response.json().catch(() => ({}));
-                    throw new Error(data.message || 'Sem permissão');
-                }
-                return response.json();
-            })
-            .then(() => {
-                location.href = targetHref;
-            })
-            .catch((error) => {
-                Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
-                .then(() => {
-                    var dashUrl = typeof base_url !== 'undefined' ? base_url + 'financial/home' : '/financial/home';
-                    if (location.href.indexOf('financial/home') === -1) {
-                        location.href = dashUrl;
-                    }
-                });
-            });
-        });
-    });
-});
-</script>
 

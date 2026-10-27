@@ -42,7 +42,11 @@ class Dashboard_sellers extends BaseController
     }
 
     public function index()
-    {   
+    {
+        if ($negado = sem_permissao('721.01', 'sales/home')) {
+            return $negado;
+        }
+
         if(session()->get('mobile'))
             $this->scripts_m[] = '/dist/js/financial/dashboards/m_dashboard_sellers.js';
         else

@@ -86,27 +86,25 @@ $titulo = ['create' => 'Novo caixa / carrinho', 'edit' => 'Editar caixa / carrin
                 </div>
 
                 <div class="secoes-recolhiveis">
-                    <?php if ($permissoes['pode_historico']): ?>
-                        <div class="card">
-                            <div class="card-header">
-                                <a data-toggle="collapse" href="#secao_uso" role="button" aria-expanded="false" aria-controls="secao_uso">
-                                    <span>Histórico de uso <small class="d-none d-md-inline">· quem usou, em que pedido e por quanto tempo</small></span>
-                                    <i class="fas fa-angle-down"></i>
-                                </a>
-                            </div>
-                            <div id="secao_uso" class="collapse">
-                                <div class="card-body">
-                                    <p class="text-muted mb-0" id="uso_status">Carregando...</p>
-                                    <div class="table-responsive">
-                                        <table class="table grid-padrao mb-0 d-none" id="tabela_uso">
-                                            <thead><tr><th>Usuário</th><th>Pedido / cliente</th><th>Início</th><th>Fim</th><th>Situação</th></tr></thead>
-                                            <tbody></tbody>
-                                        </table>
-                                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <a <?= bloqueio_permissao('1001.06') ?> data-toggle="collapse" href="#secao_uso" role="button" aria-expanded="false" aria-controls="secao_uso">
+                                <span>Histórico de uso <small class="d-none d-md-inline">· quem usou, em que pedido e por quanto tempo</small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_uso" class="collapse">
+                            <div class="card-body">
+                                <p class="text-muted mb-0" id="uso_status">Carregando...</p>
+                                <div class="table-responsive">
+                                    <table class="table grid-padrao mb-0 d-none" id="tabela_uso">
+                                        <thead><tr><th>Usuário</th><th>Pedido / cliente</th><th>Início</th><th>Fim</th><th>Situação</th></tr></thead>
+                                        <tbody></tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
-                    <?php endif ?>
+                    </div>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 </div>
             <?php endif ?>
@@ -114,9 +112,7 @@ $titulo = ['create' => 'Novo caixa / carrinho', 'edit' => 'Editar caixa / carrin
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/boxes') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <?php if ($permissoes['pode_alterar']): ?>
-                        <a href="<?= base_url('general/boxes/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
-                    <?php endif ?>
+                    <a <?= bloqueio_permissao('1001.03') ?> href="<?= base_url('general/boxes/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('general/boxes') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

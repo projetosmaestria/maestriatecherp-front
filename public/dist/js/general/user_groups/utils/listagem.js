@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 // Índice da coluna na tabela -> campo de ordenação da API
 const ORDENACAO = { 1: "codigo", 2: "descricao", 5: "ativo" };
@@ -19,12 +20,9 @@ function quantidade(qtd, singular, plural) {
 
 function colunaAcoes(g) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (407.03) a view marca data-pode-alterar="0"
-    const editar = $(".tela").data("pode-alterar") === 0 ? "" :
-        `<a href="${base}/general/user_groups/edit/${g.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
-    // Duplicar exige Novo (407.02) e Permissões de Acesso (407.06)
-    const duplicar = $(".tela").data("pode-duplicar") !== 1 ? "" :
-        `<a href="${base}/general/user_groups/create?origem=${encodeURIComponent(g.codigo)}" class="btn btn-sm btn-light border" title="Duplicar"><i class="fas fa-copy"></i></a>`;
+    // Sem Alterar (407.03) ou sem Novo (407.02) + Permissões de Acesso (407.06) o clique mostra o aviso
+    const editar = `<a ${linkPermitido(`${base}/general/user_groups/edit/${g.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    const duplicar = `<a ${linkPermitido(`${base}/general/user_groups/create?origem=${encodeURIComponent(g.codigo)}`, "duplicar")} class="btn btn-sm btn-light border" title="Duplicar"><i class="fas fa-copy"></i></a>`;
     return `
         <div class="btn-group">
             <a href="${base}/general/user_groups/view/${g.codigo}" class="btn btn-sm btn-light border">Ver</a>

@@ -41,13 +41,13 @@ class Vehicles_brands extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    private function semPermissao(string $codigo, string $acao, string $funcao)
+    private function semPermissao(string $codigo)
     {
         if (has_permission($codigo)) {
             return null;
         }
 
-        session()->setFlashdata('error_permissao', 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 007 - Marcas &gt; Marcar ' . $funcao . '</small>');
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('general/vehicles_brands'));
@@ -59,18 +59,14 @@ class Vehicles_brands extends BaseController
     private function permissoesTela(): array
     {
         return [
-            'pode_novo'      => has_permission(self::PERMISSAO_NOVO),
-            'pode_alterar'   => has_permission(self::PERMISSAO_ALTERAR),
             'pode_excluir'   => has_permission(self::PERMISSAO_EXCLUIR),
-            'pode_relatorio' => has_permission(self::PERMISSAO_RELATORIOS),
             // Modelos da marca (permissões de 008 - Modelos)
             'pode_ver_modelos'  => has_permission('008.01'),
-            'pode_novo_modelo'  => has_permission('008.02'),
         ];
     }
 
     public function index() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar marcas de veículos', 'Consultar (007.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
 
@@ -88,7 +84,7 @@ class Vehicles_brands extends BaseController
     }
 
     public function create() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO, 'cadastrar marcas de veículos', 'Novo (007.02)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/general/vehicles_brands/create.js';
@@ -97,7 +93,7 @@ class Vehicles_brands extends BaseController
     }
 
     public function edit($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR, 'alterar marcas de veículos', 'Alterar (007.03)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/general/vehicles_brands/edit.js';
@@ -107,7 +103,7 @@ class Vehicles_brands extends BaseController
     }
 
     public function view($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR, 'consultar marcas de veículos', 'Consultar (007.01)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/general/vehicles_brands/view.js';
@@ -126,7 +122,7 @@ class Vehicles_brands extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS, 'emitir relatórios de marcas de veículos', 'Relatórios (007.05)')) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
             return $negado;
         }
 

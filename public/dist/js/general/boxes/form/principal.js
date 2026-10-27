@@ -168,7 +168,8 @@ export function iniciarFormulario(modo) {
         if (modo !== "create") {
             await carregar();
             iniciarHistorico({ tabela: "caixa_carrinho", registroId: $("#id").val() });
-            if ($("#secao_uso").length) iniciarHistoricoUso();
+            // Sem Histórico de uso (1001.06) a seção aparece, mas o cabeçalho só mostra o aviso
+            if ($("#secao_uso").length && !$('[aria-controls="secao_uso"]').is("[data-sem-permissao]")) iniciarHistoricoUso();
         }
         if (modo === "view") return;
 
