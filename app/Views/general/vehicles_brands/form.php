@@ -47,6 +47,27 @@ $titulo = ['create' => 'Nova marca de veículo', 'edit' => 'Editar marca de veí
                 </div>
             </div>
 
+            <?php if ($method != 'create' && $permissoes['pode_ver_modelos']): ?>
+                <!-- Modelos desta marca -->
+                <div class="card">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+                        <h2 class="card-title">Modelos <small class="text-muted ml-1" id="resumo_modelos"></small></h2>
+                        <?php if ($permissoes['pode_novo_modelo']): ?>
+                            <a href="<?= base_url('general/vehicles_models/create?marca=' . urlencode($id)) ?>" class="btn btn-sm btn-outline-primary ml-auto">
+                                <i class="fas fa-plus mr-1"></i> Novo modelo
+                            </a>
+                        <?php endif ?>
+                    </div>
+                    <div class="card-body">
+                        <p class="ajuda mb-0" id="modelos_status">Carregando...</p>
+                        <table class="table grid-padrao mb-0 d-none" id="tabela_modelos">
+                            <thead><tr><th>Cód.</th><th>Modelo</th><th>Veículos</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            <?php endif ?>
+
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">
                     <?= $this->include('includes/historico_alteracoes') ?>

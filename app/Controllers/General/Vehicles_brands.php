@@ -63,6 +63,9 @@ class Vehicles_brands extends BaseController
             'pode_alterar'   => has_permission(self::PERMISSAO_ALTERAR),
             'pode_excluir'   => has_permission(self::PERMISSAO_EXCLUIR),
             'pode_relatorio' => has_permission(self::PERMISSAO_RELATORIOS),
+            // Modelos da marca (permissões de 008 - Modelos)
+            'pode_ver_modelos'  => has_permission('008.01'),
+            'pode_novo_modelo'  => has_permission('008.02'),
         ];
     }
 

@@ -2,6 +2,7 @@ import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_put } from "../../../helpers/api/put.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { api_get } from "../../../helpers/api/get.js";
 
 let alterado = false;
 
@@ -62,6 +63,30 @@ async function salvar(modo) {
     setTimeout(() => (location.href = urlBase() + "/general/vehicles_brands"), 600);
 }
 
+// Modelos da marca, com link para cada um (card só existe com a permissão Consultar de 008 - Modelos)
+async function carregarModelos() {
+    if (!$("#tabela_modelos").length) return;
+    const resposta = await api_get("/modelo_veic/", { marca_id: $("#id").val(), limit: -1, ordem: JSON.stringify([{ campo: "descricao", ordem: "asc" }]) }).catch(() => null);
+    const lista = resposta && Array.isArray(resposta.data) ? resposta.data : null;
+    if (!lista) {
+        $("#modelos_status").text("Não foi possível carregar os modelos.");
+        return;
+    }
+    $("#resumo_modelos").text(lista.length ? `· ${lista.length}` : "");
+    if (!lista.length) {
+        $("#modelos_status").text("Nenhum modelo cadastrado para esta marca.");
+        return;
+    }
+    const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    $("#modelos_status").addClass("d-none");
+    $("#tabela_modelos").removeClass("d-none").find("tbody").html(lista.map((m) => `
+        <tr>
+            <td class="grid-numero">${escapar(m.codigo)}</td>
+            <td><a href="${urlBase()}/general/vehicles_models/view/${m.codigo}" class="grid-titulo">${escapar(m.descricao)}</a></td>
+            <td class="grid-numero">${Number(m.qtd_veiculos) || 0}</td>
+        </tr>`).join(""));
+}
+
 async function carregar() {
     const m = await api_get_id("/marca_veic/", $("#id").val());
     if (!m || typeof m !== "object" || !m.descricao) {
@@ -75,6 +100,7 @@ export function iniciarFormulario(modo) {
     $(function () {
         if (modo !== "create") {
             carregar();
+            carregarModelos();
             iniciarHistorico({ tabela: "cad_marc", registroId: $("#id").val() });
         }
         if (modo === "view") return;
