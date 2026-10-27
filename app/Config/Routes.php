@@ -90,6 +90,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('clients/create', 'Clients::create');
         $routes->get('clients/edit/(:num)', 'Clients::edit/$1');
         $routes->get('clients/view/(:num)', 'Clients::view/$1');
+        $routes->get('clients/exportar/(:alpha)', 'Clients::exportar/$1');
 
         $routes->get('brands', 'Brands::index');
         $routes->get('brands/create', 'Brands::create');
