@@ -306,7 +306,18 @@ async function salvar(modo) {
             resposta = await api_post("/fornecedor/", JSON.stringify(fornecedor));
         }
     } catch (e) {
-        resposta = null;
+        resposta = e && e.status === 403 ? "HTTP error: 403" : null;
+    }
+
+    if (resposta === "HTTP error: 403") {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        Swal.fire({
+            icon: "warning",
+            title: "Sem permissão",
+            html: `Seu usuário não tem a permissão <b>${modo === "edit" ? "Alterar (002.03)" : "Novo (002.02)"}</b> em Fornecedores.<br><br>
+                <small>Solicite a um supervisor a liberação em Parâmetros &gt; Colaboradores &gt; Configurar Permissões &gt; Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores.</small>`,
+        });
+        return;
     }
 
     if (!resposta || typeof resposta !== "object") {

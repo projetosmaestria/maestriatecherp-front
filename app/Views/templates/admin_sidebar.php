@@ -70,12 +70,14 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<!-- Fornecedores e Dispositivos -->
+					<?php if (has_permission('002.01')): ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
 							<i class="fas fa-id-card-alt nav-icon"></i>
 							<p>Fornecedores</p>
 						</a>
 					</li>
+					<?php endif ?>
 					<li class="nav-item">
 						<a href="<?= base_url('general/devices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Devices") ? 'active' : '' ?>">
 							<i class="fas fa-mobile-alt nav-icon"></i>

@@ -88,6 +88,10 @@ $(function () {
         if (!ids) return;
 
         const resposta = await api_delete("/fornecedor/", ids);
+        if (resposta === "HTTP error: 403") {
+            toastr["error"]("Seu usuário não tem a permissão Excluir (002.04) em Fornecedores.", "Sem permissão");
+            return;
+        }
         if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
             toastr["error"]("Não foi possível remover. Fornecedores com movimentação devem ser inativados.", "Erro");
             return;
