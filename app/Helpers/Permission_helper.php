@@ -111,7 +111,18 @@ if (!function_exists('permissoes_grupos')) {
         };
 
         return [
-            '001' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro', 'objeto' => 'clientes'],
+            '001' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro',
+                'objeto' => 'clientes',
+                'funcoes' => [
+                    '06' => ['alterar os contatos de clientes', 'Contatos'],
+                    '14' => ['alterar o vendedor de clientes', 'Alterar vendedor'],
+                    '15' => ['alterar o CPF/CNPJ de clientes', 'Alterar CPF/CNPJ'],
+                    '18' => ['ver clientes de outros vendedores', 'Ver clientes de outros vendedores'],
+                    '22' => ['consultar detalhes de clientes de outros vendedores', 'Consultar detalhes de clientes de outros vendedores'],
+                    '35' => ['alterar a rede/grupo de clientes', 'Alterar/Atualizar Redes/Grupos'],
+                ],
+            ],
             '002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores', 'objeto' => 'fornecedores'],
             '006' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',

@@ -642,7 +642,7 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
 							<i class="fas fa-user-plus nav-icon"></i>
 							<p>Clientes</p>
 						</a>

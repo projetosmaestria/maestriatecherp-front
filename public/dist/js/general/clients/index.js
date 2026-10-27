@@ -1,206 +1,148 @@
-import { datatable_html, datatable } from "./utils/datatable.js";
-import { filters } from "../../helpers/filters.js";
+import { criarListagem, ORDENACAO } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
-import { api_put } from "../../helpers/api/put.js";
-import { api_post } from "../../helpers/api/post.js";
-import { BoxShow, BoxStart, ConverteData } from "../../helpers/box.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
-var dataTable;
+const CHAVE_FILTROS = "clientes_filtros";
+const SELECTS = ["#filtro_tipo", "#filtro_estado", "#filtro_vendedor_id", "#filtro_rede_grupo_id"];
 
-function Box(id) {
-  api_get("/cliente/" + id, {}).then((response) => {
-    console.log(response);
-    $("#box_codigo").text(response.codigo);
-    $("#box_nome").text(response.nome);
-    $("#box_tipo").text(response.tipo == "J" ? "CNPJ: " : "CPF: ");
-    $("#box_doc").text(response.doc);
-    $("#box_telefone").text(response.telefone);
-    $("#box_endereco").text(response.endereco);
-    $("#box_numero").text(response.numero);
-    $("#box_complemento").text(response.complemento);
-    $("#box_cep").text(response.cep);
-    $("#box_bairro").text(response.bairro);
-    $("#box_cidade").text(response.cidade + " - " + response.estado);
-    $("#box_rede_grupo").text(
-      response.rede_grupo
-        ? response.rede_grupo.codigo + " - " + response.rede_grupo.nome
-        : ""
-    );
-    $("#box_vendedor").text(
-      response.vendedor
-        ? response.vendedor.codigo + " - " + response.vendedor.nome
-        : ""
-    );
-    $("#box_data_cadastro").text(ConverteData(response.data_cadastro));
-    $("#box_ativo").text(response.ativo == "S" ? "Sim" : "Não");
-
-    BoxShow();
-  });
+function lerFiltros() {
+    return {
+        texto: $("#filtro_texto").val().trim(),
+        tipo: $("#filtro_tipo").val(),
+        estado: $("#filtro_estado").val(),
+        vendedor_id: $("#filtro_vendedor_id").val() || "",
+        rede_grupo_id: $("#filtro_rede_grupo_id").val() || "",
+        ativo: $("#filtro_ativo").val(),
+    };
 }
 
-function transferirParaEmpresa() {
-  // Verifica se o campo id_empresa_dest já está preenchido
-  if (dadosCliente.id_empresa_dest) {
-    toastr.error(
-      "O Cliente #" + dadosCliente.codigo + " já possui um cadastro de Empresa",
-      "Erro"
-    );
-    return;
-  }
+function guardarFiltros() {
+    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+}
 
-  var body = JSON.stringify({
-    razao_social: $("#nome").val(),
-    nome_fantasia: $("#apelido").val(),
-    cnpj: $("#doc").val(),
-    inscricao: $("#rg").val(),
-    telefone: $("#telefone").val(),
-    email: $("#email").val(),
-    endereco: $("#logradouro").val(),
-    numero: $("#numero").val(),
-    complemento: $("#complemento").val(),
-    cep: $("#cep").val(),
-    bairro: $("#bairro").val(),
-    cidade: $("#cidade").val(),
-    estado: $("#estado").val(),
-    pais: dadosCliente.pais,
-    ativo: dadosCliente.ativo,
-    id_cliente_origem: dadosCliente.codigo,
-    indicador_presenca: 0,
-    decimal_prod_unit_compras: 1,
-    decimal_prod_qtde_compras: 2,
-    decimal_prod_unit_vendas: 1,
-    decimal_prod_qtde_vendas: 2,
-    config_recibo: "",
-    config_holerite: "",
-    config_cabec: "",
-    assinatura_email: "",
-    local_arq_fin: "",
-    local_remessa_tef: "",
-    local_retorno_tef: "",
-    host_email_finan: "",
-    usuario_email_finan: "",
-    senha_email_finan: "",
-    correio_numero_contrato: "",
-    correio_numero_cartao_postagem: "",
-    correio_codigo_adm: "",
-    correio_senha: "",
-    correio_login: "",
-    ASSINATURA_EMAIL_BOLETO: "",
-  });
+function restaurarFiltros() {
+    try {
+        const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
+        if (!salvos) return;
+        $("#filtro_texto").val(salvos.texto || "");
+        $("#filtro_tipo").val(salvos.tipo || "");
+        $("#filtro_estado").val(salvos.estado || "");
+        if (!$("#filtro_vendedor_id").prop("disabled")) $("#filtro_vendedor_id").val(salvos.vendedor_id || "");
+        $("#filtro_rede_grupo_id").val(salvos.rede_grupo_id || "");
+        $("#filtro_ativo").val(salvos.ativo ?? "S");
+        // Opção que não existe mais na lista volta para "Todos"
+        SELECTS.forEach((s) => { if ($(s).val() === null) $(s).val(""); });
+    } catch (e) { /* armazenamento indisponível */ }
+}
 
-  api_post("/empresa/", body)
-    .then((response) => {
-      atualizarCadClie(response.codigo, response.id_cliente_origem);
-    })
-    .catch((error) => {
-      if (error.response && error.response.status === 400) {
-        toastr.error(
-          "O Cliente #" +
-            dadosCliente.codigo +
-            " já possui um cadastro de Empresa",
-          "Erro"
+function textoSelecionado(seletor) {
+    return $(seletor).val() ? $(`${seletor} option:selected`).text() : "";
+}
+
+function descreverFiltros(total) {
+    const f = lerFiltros();
+    const partes = [];
+    if (f.ativo === "S") partes.push("ativos");
+    if (f.ativo === "N") partes.push("inativos");
+    if (f.tipo) partes.push(f.tipo === "F" ? "pessoas físicas" : "pessoas jurídicas");
+    if (f.estado) partes.push(f.estado);
+    if (f.vendedor_id) partes.push(`vendedor ${textoSelecionado("#filtro_vendedor_id")}`);
+    if ($("#filtro_vendedor_id").prop("disabled")) partes.push("minha carteira");
+    if (f.rede_grupo_id) partes.push(`rede ${textoSelecionado("#filtro_rede_grupo_id")}`);
+    if (f.texto) partes.push(`"${f.texto}"`);
+    const qtd = total.toLocaleString("pt-BR");
+    const nome = total === 1 ? "cliente" : "clientes";
+    $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
+}
+
+async function carregarListasDosFiltros() {
+    const [vendedores, redes] = await Promise.all([
+        $("#filtro_vendedor_id").prop("disabled") ? null : api_get("/colaborador/", { ativo: "S", limit: -1, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }).catch(() => null),
+        api_get("/rede_grupo/", { limit: -1, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }).catch(() => null),
+    ]);
+    (vendedores && Array.isArray(vendedores.data) ? vendedores.data : [])
+        .forEach((v) => $("#filtro_vendedor_id").append(new Option(v.apelido || v.nome, v.codigo)));
+    (redes && Array.isArray(redes.data) ? redes.data : [])
+        .forEach((r) => $("#filtro_rede_grupo_id").append(new Option(r.nome, r.codigo)));
+}
+
+$(async function () {
+    await carregarListasDosFiltros();
+    restaurarFiltros();
+
+    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+
+    const recarregar = () => {
+        guardarFiltros();
+        tabela.ajax.reload();
+    };
+
+    let temporizador = null;
+    $("#filtro_texto").on("input", () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(recarregar, 350);
+    });
+    $([...SELECTS, "#filtro_ativo"].join(", ")).on("change", recarregar);
+
+    $("#btnLimparFiltros").on("click", () => {
+        $("#filtro_texto").val("");
+        $(SELECTS.join(", ")).val("");
+        $("#filtro_ativo").val("S");
+        recarregar();
+        $("#filtro_texto").trigger("focus");
+    });
+
+    // Clique na linha abre o cliente; caixa de seleção e botões mantêm o próprio comportamento
+    $("#datatable-clientes-lista tbody").on("click", "tr", function (e) {
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+        const dados = tabela.row(this).data();
+        if (dados) location.href = (window.base_url || "") + "/general/clients/view/" + dados[0];
+    });
+
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
         );
-      } else {
-        toastr.error("Erro ao criar empresa: " + error.message, "Erro");
-      }
-    });
-}
+    };
+    tabela.on("select deselect draw", atualizarBotaoRemover);
+    $("#datatable-clientes-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
-function atualizarCadClie(codigoEmpresa, codigoClie) {
-  var data = JSON.stringify({
-    codigo: codigoClie,
-    id_empresa_dest: codigoEmpresa,
-  });
+    $("#btnRemover").on("click", async () => {
+        const ids = tabela.column(0).checkboxes.selected().toArray();
+        if (!ids.length) return;
 
-  api_put(`/cliente/`, codigoClie, data)
-    .then(() => {
-      toastr["success"](
-        "Cliente #" + codigoClie + " transferido para empresa com sucesso.",
-        "Sucesso"
-      );
-    })
-    .catch((error) => {
-      Swal.fire({
-          title: "Atenção",
-          text: "Erro ao atualizar cadastro do cliente", error,
-          icon: "warning",
-        });
-    });
-}
-
-let dadosCliente = {};
-
-$(document).ready(function () {
-  $("#datatable-list-client").html(datatable_html());
-  dataTable = datatable();
-  filters(dataTable, "/cliente/");
-
-  $("#datatable tbody").on("click", "tr td:nth-child(4)", function () {
-    let codigo = $(this).closest("tr").find("td:nth-child(2)").text();
-    Box(codigo);
-  });
-
-  BoxStart();
-
-  $(document).on("click", "[data-target='#modal-transfCliente']", function () {
-    let codigo = $(this).data("id");
-    $("#modal-transfCliente").data("cliente-id", codigo);
-    api_get("/cliente/" + codigo, {})
-      .then((response) => {
-        $("#transf-codigo").val(response.codigo);
-        if (response.tipo === "F") {
-          $("#tipo_f").prop("checked", true);
-        } else if (response.tipo === "J") {
-          $("#tipo_j").prop("checked", true);
+        const resultado = await api_requisicao("DELETE", "/cliente/" + ids.join(","));
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
+            return;
         }
-        $("#doc").val(response.doc);
-        $("#nome").val(response.nome);
-        $("#apelido").val(response.apelido);
-        $("#telefone").val(response.telefone);
-        $("#email").val(response.email.split(";")[0]);
-        $("#rg").val(response.rg);
-        $("#cep").val(response.cep);
-        $("#logradouro").val(response.endereco);
-        $("#numero").val(response.numero);
-        $("#complemento").val(response.complemento);
-        $("#bairro").val(response.bairro);
-        $("#cidade").val(response.cidade);
-        $("#estado").val(response.estado);
-        $("#cod_cidade_ibge").val(response.codigo_ibge);
+        toastr["success"](ids.length === 1 ? "Cliente removido." : "Clientes removidos.", "Sucesso");
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+    });
 
-        dadosCliente = {
-          codigo: response.codigo,
-          tipo: response.tipo,
-          doc: response.doc,
-          nome: response.nome,
-          apelido: response.apelido,
-          telefone: response.telefone,
-          email: response.email,
-          rg: response.rg,
-          cep: response.cep,
-          endereco: response.endereco,
-          numero: response.numero,
-          complemento: response.complemento,
-          bairro: response.bairro,
-          cidade: response.cidade,
-          estado: response.estado,
-          codigo_ibge: response.codigo_ibge,
-          id_empresa_dest: response.id_empresa_dest, // Certifique-se de que isso vem da API
-          pais: response.pais, // Certifique-se de que isso vem da API
-          ativo: response.ativo, // Certifique-se de que isso vem da API
-        };
-      })
-      .catch((error) => {
-        Swal.fire({
-          title: "Atenção",
-          text: "Erro ao buscar dados do cliente + error",
-          icon: "warning",
+    // Exporta todos os clientes com os filtros e a ordem atuais da grid
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
+        const params = new URLSearchParams({
+            ...lerFiltros(),
+            vendedor: textoSelecionado("#filtro_vendedor_id"),
+            rede: textoSelecionado("#filtro_rede_grupo_id"),
+            ordem: ORDENACAO[coluna] || "codigo",
+            direcao,
         });
-      });
-  });
+        const url = `${window.base_url || ""}/general/clients/exportar/${formato}?${params}`;
 
-  $("#transfclie_btn").on("click", () => {
-    transferirParaEmpresa();
-    $("#modal-transfCliente").modal("hide");
-  });
+        if (formato === "pdf") {
+            window.open(url, "_blank");
+        } else {
+            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
+            location.href = url;
+        }
+    });
+
+    $("#filtro_texto").trigger("focus");
 });
