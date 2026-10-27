@@ -44,7 +44,7 @@ function ModalBancos(){
 async function CarregaBancos(fornecedor = null) {
     if (fornecedor != null)
     {
-        if (fornecedor.banco != '')
+        if (fornecedor.banco)
             api_get_id('/banco/', fornecedor.banco).then(response => {
                 if (response) {
                     $('#banco').val(response.codigo)

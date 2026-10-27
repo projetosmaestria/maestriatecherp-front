@@ -64,6 +64,33 @@ Os módulos mapeiam para IDs numéricos tratados em `app/Controllers/Modulos.php
 
 Views PHP renderizadas no servidor em `app/Views/`, organizadas por módulo (`financial/`, `general/`, `purchase/`, `sales/`, `ppcp/`, `param/`, `project/`). `app/Views/templates/`, `header.php`, `footer.php` fornecem o layout compartilhado; `app/Views/includes/modals/` contém partials de modal reutilizáveis. Formulários multi-etapa (ex.: criação/edição de produtos, ordens de serviço de vendas) usam um padrão de subpasta `steps/` com `contents/` e `labels/` separados por variante simples vs. configurável — veja `app/Views/products/steps/` e `app/Views/general/products/tabs/` como modelo a seguir ao construir UI multi-etapa semelhante.
 
+### Padrão visual de telas (obrigatório para telas novas e telas refeitas)
+
+Toda tela nova de listagem ou cadastro deve seguir o padrão de **Cadastros > Fornecedores**, que é a implementação de referência — copie a estrutura dela em vez de criar um layout novo:
+
+- Listagem: `app/Views/general/providers/index.php` + `public/dist/js/general/providers/index.js` + `public/dist/js/general/providers/utils/listagem.js`
+- Cadastro (criar/editar/visualizar): `app/Views/general/providers/form.php` + `public/dist/js/general/providers/form/principal.js` (os arquivos `create.js`, `edit.js` e `view.js` só chamam `iniciarFormulario(modo)`)
+
+O CSS do padrão fica em `public/dist/css/telas.css`, carregado por `admin_template.php` em todas as páginas. **Não crie `<style>` próprio** para cabeçalho, filtros, grid, formulário ou barra de ações; use as classes abaixo e só acrescente CSS específico quando a tela tiver algo realmente exclusivo.
+
+| Elemento | Classes / regra |
+|---|---|
+| Página | `<div class="content tela">` envolvendo o conteúdo |
+| Cabeçalho | `.tela-cabecalho` com `<h1>` e as ações principais em `.tela-acoes` (botão primário "Novo …" à direita) |
+| Filtros da listagem | Na própria tela (sem modal "Filtro F8"): `.tela-filtros` em grid; o campo de busca ocupa `.filtro-largo` com `.campo-busca-icone`; abaixo, `.tela-resumo` com a contagem e os filtros ativos |
+| Grid | `<table class="table grid-padrao">`: zebrado, borda entre registros, hover e seleção já prontos. Célula principal com `.grid-titulo` (nome em destaque) + `.grid-subtitulo` (informação secundária); documentos, códigos e valores com `.grid-numero` |
+| Formulário | Página única (sem abas): primeiro os cards dos dados essenciais; dados complementares em `.secoes-recolhiveis` (cards recolhíveis); obrigatórios com `label.obrigatorio`; dicas em `.ajuda`; mensagens de campo em `.campo-alerta` |
+| Ações | `.barra-acoes` fixa no rodapé: "Cancelar" + "Salvar" (criar/editar) ou "Voltar" + "Editar" (visualizar) |
+
+Comportamento esperado:
+
+- **Listagem**: filtros atualizam a grid ao digitar/trocar (com debounce), ficam salvos em `sessionStorage` ao voltar para a tela, e um botão "Limpar" restaura o padrão. Clique na linha abre o registro; exportação Excel/CSV/PDF e remoção dos selecionados ficam na grid. Exiba o que identifica o registro para o usuário (ex.: nome fantasia em destaque com a razão social abaixo, documento, cidade/UF, telefone, situação em badge); evite colunas técnicas ou fiscais na listagem. Oculte valores de preenchimento (telefones `(00)0000-0000`/`(  )    -`, nomes só com símbolos).
+- **Formulário**: um único módulo JS para os três modos; checkboxes lidos com `.is(":checked")` (nunca `.val()`); validação que lista todos os campos pendentes numa única mensagem e foca o primeiro; erro de API mantém os dados na tela; redirecionamentos com `window.base_url` (nunca caminho absoluto `/general/...`); aviso de alterações não salvas ao sair. Consultas externas (Receita, CEP) só preenchem campos vazios, exceto quando o usuário pede explicitamente.
+- **Celular**: tudo deve funcionar a partir de ~390px sem rolagem lateral — filtros em duas colunas, grid responsiva do DataTables, barra de ações com botões grandes. Teste nas larguras de desktop, tablet e celular antes de concluir.
+- **Componentes compartilhados**: `public/dist/js/general/<entidade>/utils/datatable.js` costuma ser reutilizado como modal de busca por outras telas; não altere sua versão de modal ao refazer a listagem — crie um módulo próprio (`utils/listagem.js`).
+
+Este padrão substitui o uso de abas e de formulários multi-etapa para cadastros novos; o padrão `steps/` descrito em "Views" continua valendo apenas para as telas que já o usam.
+
 ### Idioma
 
 Os textos de UI e a maioria dos nomes de campo de domínio estão em português (`pt-br`); `app/Language/en` e `app/Language/pt-br` existem para o i18n do CI4, mas a maior parte dos textos de negócio está fixa em português nas views/JS. Mantenha novos textos voltados ao usuário e nomes de parâmetros de API consistentes com a nomenclatura em português já existente (ex.: `situacao`, `data_cadastro`, `fornecedor`, `marca`).
