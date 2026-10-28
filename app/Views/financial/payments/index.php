@@ -103,6 +103,7 @@
                         </button>
                     </div>
                 </form>
+                <div class="alert alert-warning mt-2 mb-0 d-none" id="aviso_listagem" role="status"></div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center mt-2" style="gap:.5rem">
                     <div class="tela-resumo mt-0" id="resumo_filtros" aria-live="polite"></div>
                     <div class="btn-group btn-group-sm alternar-visao" role="group" aria-label="Forma de exibição">

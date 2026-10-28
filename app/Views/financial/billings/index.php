@@ -8,6 +8,9 @@
             <h1>Gerenciador de faturamentos</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-gerenciador-de-faturamentos', 'o gerenciador de faturamentos') ?>
+                <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('033.09') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Excluir selecionados
+                </button>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('033.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -27,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -92,5 +95,13 @@
 </div>
 
 <?= $this->include('includes/modals/transmitir') ?>
+
+<?= $this->section('delete_content') ?>
+<div class="row col-sm-12">
+    <p class="mb-2">Excluir definitivamente o(s) faturamento(s) selecionado(s)?</p>
+    <p class="text-muted small mb-0">Saem junto os itens (o estoque é devolvido), as fotos e as contas a pagar ou a receber em aberto geradas pela nota. Nota com NF-e transmitida, título pago ou outro movimento não é excluída: se alguma selecionada estiver nessa situação, nenhuma é excluída.</p>
+</div>
+<?= $this->endSection() ?>
+<?= $this->include('includes/modals/delete') ?>
 
 <?= $this->endSection() ?>

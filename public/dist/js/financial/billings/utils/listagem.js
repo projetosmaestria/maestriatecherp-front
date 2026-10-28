@@ -1,5 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
 
 /*
  * Grid do Gerenciador de faturamentos (Financeiro). A versão antiga (utils/datatable.js) continua
@@ -17,8 +18,8 @@ const SITUACOES_NFE = {
     C: { texto: "Cancelada", cor: "danger" },
 };
 
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 0: "numero_nf", 1: "dt_saida_entrada", 3: "cli_for_nome", 4: "total_nf", 5: "situacao_nfe" };
+// Índice da coluna na tabela (0 = seleção) -> campo de ordenação da API
+const ORDENACAO = { 1: "numero_nf", 2: "dt_saida_entrada", 4: "cli_for_nome", 5: "total_nf", 6: "situacao_nfe" };
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -67,8 +68,11 @@ function seloSituacao(codigo) {
 
 function colunaAcoes(f) {
     const base = window.base_url || "";
+    // Sem a permissão 033.20 o botão continua visível e o clique mostra o aviso (data-aviso-transmitir da .tela)
+    const aviso = avisoPermissao("transmitir");
+    const abrir = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-toggle="modal" data-target="#modal-transmitir"`;
     const transmitir = f.situacao_nfe === "N"
-        ? `<button type="button" class="btn btn-sm btn-light border btn-transmitir-lista" data-id="${f.codigo}" data-toggle="modal" data-target="#modal-transmitir" title="Transmitir NF-e"><i class="fas fa-paper-plane"></i></button>`
+        ? `<button type="button" class="btn btn-sm btn-light border btn-transmitir-lista" data-id="${f.codigo}" ${abrir} title="Transmitir NF-e"><i class="fas fa-paper-plane"></i></button>`
         : "";
     return `
         <div class="btn-group">
@@ -82,6 +86,7 @@ function htmlTabela() {
         <table id="datatable-faturamentos-lista" class="table grid-padrao">
             <thead>
                 <tr>
+                    <th></th>
                     <th>Nota</th>
                     <th>Data</th>
                     <th>Tipo</th>
@@ -106,20 +111,22 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, "desc"]],
+        order: [[2, "desc"]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, responsivePriority: 1, className: "text-nowrap" },
-            { targets: 1, responsivePriority: 4, className: "text-nowrap" },
-            { targets: 2, responsivePriority: 6, orderable: false },
-            { targets: 3, responsivePriority: 2 },
-            { targets: 4, responsivePriority: 3, className: "text-right" },
-            { targets: 5, responsivePriority: 5 },
-            { targets: 6, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+            { targets: 1, responsivePriority: 1, className: "text-nowrap" },
+            { targets: 2, responsivePriority: 4, className: "text-nowrap" },
+            { targets: 3, responsivePriority: 6, orderable: false },
+            { targets: 4, responsivePriority: 2 },
+            { targets: 5, responsivePriority: 3, className: "text-right" },
+            { targets: 6, responsivePriority: 5 },
+            { targets: 7, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
+        select: { style: "multi", selector: "td:first-child" },
         ajax: (dt, callback) => {
-            const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: 1, dir: "desc" };
+            const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: 2, dir: "desc" };
             const filtros = getFiltros();
             const params = { offset: dt.start, limit: dt.length, ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "codigo", ordem: ordem.dir }]) };
             Object.entries(filtros).forEach(([k, v]) => { if (v !== "") params[k] = v; });
@@ -135,6 +142,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         data: lista.map((f) => {
                             const p = pessoa(f);
                             const linha = [
+                                f.codigo,
                                 `<div class="grid-titulo grid-numero">Nº ${escapar(f.numero_nf)}</div><div class="grid-subtitulo">Série ${escapar(f.serie && f.serie.nome ? f.serie.nome : f.serie || "")} · Empresa ${escapar(f.filial)}</div>`,
                                 `<span class="grid-numero">${data(f.dt_saida_entrada)}</span>`,
                                 seloTipo(f),

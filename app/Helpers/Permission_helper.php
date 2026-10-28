@@ -178,8 +178,11 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 033 - Gerenciador de faturamentos',
                 'objeto' => 'faturamentos',
                 'funcoes' => [
+                    '04' => ['excluir faturamentos de saída', 'Excluir (Saída)'],
                     '05' => ['emitir relatórios de faturamentos', 'Relatórios'],
+                    '09' => ['excluir faturamentos de entrada', 'Excluir (Entrada)'],
                     '20' => ['transmitir a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
+                    '43' => ['excluir faturamentos lançados antes de um balanço', 'Excluir Faturamento Lançado Anterior Ao Balanço'],
                 ],
             ],
             // Pagamentos (contas a pagar)

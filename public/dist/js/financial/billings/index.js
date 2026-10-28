@@ -1,6 +1,7 @@
 import { criarListagem, ORDENACAO, SITUACOES_NFE } from "./utils/listagem.js";
 import { Transmitir } from "./transmitir.js";
 import { api_get } from "../../helpers/api/get.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
 const CAMPOS = ["texto", "ent_sai", "filial", "serie", "situacao_nfe", "data_inicial", "data_final"];
@@ -17,6 +18,26 @@ function guardarFiltros() {
 
 function filtrosSalvos() {
     try { return JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null") || {}; } catch (e) { return {}; }
+}
+
+function escapar(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/** Notas que impedem a exclusão (409 da API): nenhuma das selecionadas foi excluída. */
+function avisarBloqueados(bloqueados, mensagem, selecionados) {
+    const lista = (itens) => `<ul class="text-left small mb-2">${itens.map((i) => `<li>${escapar(i)}</li>`).join("")}</ul>`;
+    const html = (bloqueados.length
+            ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi excluído. Não podem ser excluídos:" : "Não pode ser excluído:"}</b></p>${lista(bloqueados)}`
+            : `<p>${escapar(mensagem)}</p>`)
+        + `<p class="text-left small mb-0">O SAX Web só exclui notas sem NF-e transmitida, com os títulos em aberto e sem outros movimentos. Desmarque essas notas e exclua as demais; as que têm NF-e autorizada devem ser canceladas, e as com outros movimentos, excluídas pelo SAX desktop.</p>`;
+    return Swal.fire({
+        icon: "warning",
+        title: "Faturamento não excluído",
+        html,
+        confirmButtonColor: "#758da6",
+        confirmButtonText: "Entendi",
+    });
 }
 
 function dataBr(d) {
@@ -87,11 +108,38 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o faturamento; botões mantêm o próprio comportamento
+    // Clique na linha abre o faturamento; caixa de seleção e botões mantêm o próprio comportamento
     $("#datatable-faturamentos-lista tbody").on("click", "tr", function (e) {
-        if ($(e.target).closest("a, button, .dtr-control").length) return;
+        if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
         const codigo = $(this).data("codigo");
         if (codigo) location.href = (window.base_url || "") + "/financial/billings/view/" + codigo;
+    });
+
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+    tabela.on("select deselect draw", atualizarBotaoRemover);
+    $("#datatable-faturamentos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    $("#btnRemover").on("click", async () => {
+        const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
+        if (!ids) return;
+
+        // Se alguma nota não puder ser excluída, a API não exclui nenhuma e responde 409 com os motivos
+        const resultado = await api_requisicao("DELETE", "/faturamentos/" + ids);
+        if (!resultado.ok) {
+            if (resultado.status === 409) {
+                return avisarBloqueados((resultado.dados && resultado.dados.bloqueados) || [], resultado.mensagem, ids.split(",").length);
+            }
+            return avisarErroApi(resultado, "Não foi possível excluir");
+        }
+
+        toastr["success"](resultado.mensagem || "Faturamento(s) excluído(s).", "Sucesso");
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
     });
 
     // Transmissão da NF-e (notas não transmitidas)
@@ -104,7 +152,7 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
+        const [coluna, direcao] = tabela.order()[0] || [2, "desc"];
         const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
         const url = `${window.base_url || ""}/financial/billings/exportar/${formato}?${params}`;
 

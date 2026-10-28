@@ -159,6 +159,7 @@ function criarGrade({ getFiltros, aoCarregar }) {
                 .then((resposta) => {
                     const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
                     const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
+                    mostrarAviso(resposta);
                     callback({
                         draw: dt.draw,
                         recordsTotal: total,
@@ -228,6 +229,12 @@ function card(t) {
         </article>`;
 }
 
+/** Aviso da API sobre o resultado (ex.: usuário sem empresa vinculada, por isso nenhum título aparece). */
+function mostrarAviso(resposta) {
+    const aviso = resposta && resposta.aviso ? String(resposta.aviso) : "";
+    $("#aviso_listagem").toggleClass("d-none", !aviso).text(aviso);
+}
+
 /** Cards em sequência, ordenados pelo vencimento, com "Carregar mais". */
 function criarCards({ getFiltros, aoCarregar }) {
     const POR_PAGINA = 24;
@@ -252,6 +259,7 @@ function criarCards({ getFiltros, aoCarregar }) {
             return;
         }
         total = parseInt(resposta.total, 10) || 0;
+        mostrarAviso(resposta);
         const html = resposta.data.map(card).join("");
         if (reiniciar) $("#lista_cards").html(html); else $("#lista_cards").append(html);
         carregados += resposta.data.length;
