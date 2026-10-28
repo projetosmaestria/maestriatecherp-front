@@ -644,7 +644,8 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Ppcp\Dashboard",
-				"\App\Controllers\Ppcp\OperationsPanel"
+				"\App\Controllers\Ppcp\OperationsPanel",
+				"\App\Controllers\Ppcp\OperationAppointment"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -666,6 +667,12 @@
 						<a href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
 							<i class="fas fa-th-large nav-icon"></i>
 							<p>Painel de Operações</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
+							<i class="fas fa-stopwatch nav-icon"></i>
+							<p>Apontamento de Produção</p>
 						</a>
 					</li>
 				</ul>

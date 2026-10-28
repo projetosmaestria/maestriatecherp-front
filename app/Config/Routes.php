@@ -206,6 +206,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('op_generator', 'OpGenerator::index');
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['get', 'post'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
+        $routes->get('operation_appointment', 'OperationAppointment::index');
     });
 
     // Alias defensivo caso venha com prefixo indevido de vendas por cache de navegador

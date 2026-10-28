@@ -12,7 +12,8 @@ let headers = {
   //"token-api-sax": "4EGyjc0N4x6kGcJBGujKwDOaZ.wy4u76m35dIRjfTZuI31xnOxq", // Aguia
   //'token-api-sax' : "17e721a855359a664c490ebac.69afb23afc3ffcf250bc463d3", // Tagliari
   //'token-api-sax': "W1acPEhnQt7XBmCqweRA2E24a.RFFeMvqFZZOC67tzhfKPkH6HX", // RJ Tubos
-  "token-api-sax": "MeTNqjBkQi4umebwGWxWDJOyY.HkFF8pDCsCtqy0TbqgCrhdW8l", // Amplisign Homologação
+  //'token-api-sax': "MeTNqjBkQi4umebwGWxWDJOyY.HkFF8pDCsCtqy0TbqgCrhdW8l", // Amplisign Homologação
+  "token-api-sax": "RHc7DYHQMu58q9nEvAHmybw1n.sljK5o86aV1d5bW5EFVHUiBRd", // zangraf (token cadastrado em parametro_api_sax neste banco)
   //"token-api-sax": "sbSWyGqkWpRa1gXyheRWEsrvr.jH3rKYmeduycckSTsAImftpA0", // dp
   get "x-access-token"() {
     var token = (typeof session_token !== "undefined" && session_token) ? session_token : null;
