@@ -96,6 +96,11 @@ $total = count($linhas);
 
     <div class="filtros"><strong>Filtros:</strong> <?= esc($filtros ?: 'Nenhum') ?></div>
 
+    <?php
+    // Tabelas de até 100 linhas: o Dompdf consome muita memória numa tabela única com milhares de linhas
+    $blocos = $linhas ? array_chunk($linhas, 100) : [[]];
+    ?>
+    <?php foreach ($blocos as $bloco): ?>
     <table class="lista">
         <thead>
             <tr>
@@ -105,7 +110,7 @@ $total = count($linhas);
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($linhas as $linha): ?>
+            <?php foreach ($bloco as $linha): ?>
                 <tr>
                     <?php foreach (array_values($linha) as $i => $celula): ?>
                         <td<?= !empty($colunas[$i]['classe']) ? ' class="' . esc($colunas[$i]['classe'], 'attr') . '"' : '' ?>>
@@ -125,5 +130,6 @@ $total = count($linhas);
             <?php endif ?>
         </tbody>
     </table>
+    <?php endforeach ?>
 </body>
 </html>
