@@ -85,6 +85,7 @@
         <div class="tela-cabecalho">
             <h1>Conciliações</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-conciliacao-bancaria', 'a conciliação bancária') ?>
                 <!-- Saldo Anterior (exibido apenas quando o filtro for Conciliados) -->
                 <div id="saldoAnteriorContainer" class="d-none align-items-center">
                     <span class="badge badge-light border px-2 py-1" style="font-size: .875rem;">

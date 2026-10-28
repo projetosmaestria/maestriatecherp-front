@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Plano financeiro</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-plano-financeiro', 'o plano financeiro') ?>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('064.04') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar

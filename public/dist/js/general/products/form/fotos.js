@@ -36,7 +36,7 @@ function desenhar() {
     $("#lista_fotos").html(fotos.length
         ? fotos.map((f, i) => `
             <figure class="foto-produto" data-codigo="${f.codigo}">
-                <a href="${urlFoto(f)}" target="_blank" rel="noopener"><img src="${urlFoto(f)}" alt="${escapar(f.descricao || "Foto do produto")}" loading="lazy"></a>
+                <a href="${urlFoto(f)}" target="_blank" rel="noopener"><img src="${urlFoto(f)}" alt="${escapar(f.descricao || "Foto do produto")}"></a>
                 <figcaption>
                     ${i === 0 ? '<span class="badge badge-primary">Principal</span>' : ""}
                     ${leitura ? "" : `

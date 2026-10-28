@@ -10,6 +10,7 @@
                 <small class="text-muted">Estruturas de blocos, contas financeiras e fórmulas para cálculo de DRE</small>
             </div>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-modelos-de-dre', 'o cadastro de modelos de DRE') ?>
                 <a href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-chart-line mr-1"></i> DRE Gerencial
                 </a>

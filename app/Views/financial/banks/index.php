@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Bancos</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-bancos', 'o cadastro de bancos') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('114.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Excluir selecionados
                 </button>

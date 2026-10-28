@@ -10,6 +10,7 @@
                 <small class="text-muted">Parâmetros e variáveis contábeis dinâmicas (ex: CMV) utilizadas nas fórmulas do DRE</small>
             </div>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-variaveis-do-dre', 'a consulta de variáveis do DRE') ?>
                 <a href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-chart-line mr-1"></i> DRE Gerencial
                 </a>

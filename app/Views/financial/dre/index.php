@@ -98,6 +98,7 @@
                 <small class="text-muted">Demonstração do Resultado do Exercício consolidada por competência contábil</small>
             </div>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-dre-gerencial', 'o DRE gerencial') ?>
                 <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-layer-group mr-1"></i> Modelos de DRE
                 </a>

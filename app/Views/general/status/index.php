@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Status</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-status', 'o cadastro de status') ?>
                 <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>

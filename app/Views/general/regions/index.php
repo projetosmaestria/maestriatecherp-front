@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Regiões</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-regioes', 'o cadastro de regiões') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('347.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
                 </button>

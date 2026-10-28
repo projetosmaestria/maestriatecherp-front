@@ -135,7 +135,7 @@ function criarLista(seletor) {
         </table>`);
 
     // Sem ordenação por coluna: a ordem é sempre a da hierarquia (pai seguido dos filhos)
-    return $("#datatable-plano-lista").DataTable({
+    const tabela = $("#datatable-plano-lista").DataTable({
         responsive: true,
         autoWidth: false,
         ordering: false,
@@ -153,6 +153,15 @@ function criarLista(seletor) {
         ],
         data: [],
     });
+    // As linhas entram depois da criação da grid: recalcula as colunas que cabem (no celular esconde as demais)
+    let ajustando = false;
+    tabela.on("draw", () => {
+        if (ajustando) return;
+        ajustando = true;
+        tabela.columns.adjust().responsive.recalc();
+        ajustando = false;
+    });
+    return tabela;
 }
 
 function preencherLista(tabela, hierarquia, filtrados, termo) {
@@ -165,8 +174,8 @@ function preencherLista(tabela, hierarquia, filtrados, termo) {
             const caminho = pai && !filtrados.resultados.has(pai.cod_contabil) ? `<div class="plano-caminho">em ${escapar(pai.cod_contabil)} · ${escapar(pai.nome)}</div>` : "";
             const qtdFilhos = (hierarquia.filhos.get(p.cod_contabil) || []).length;
             return [
-                `<span class="grid-numero" style="padding-left:${recuo}rem">${destacar(p.cod_contabil, termo && p.cod_contabil.startsWith(termo) ? termo : "")}</span>`,
-                `<div class="plano-celula ${p.tipo === "T" ? "titular" : ""}" style="padding-left:${recuo}rem">
+                `<span class="grid-numero">${destacar(p.cod_contabil, termo && p.cod_contabil.startsWith(termo) ? termo : "")}</span>`,
+                `<div class="plano-celula ${p.tipo === "T" ? "titular" : ""}" style="--recuo:${recuo}rem">
                     <div class="grid-titulo">${destacar(p.nome, termo)} ${selos(p)}</div>
                     <div class="grid-subtitulo">${escapar(TIPOS[p.tipo] || p.tipo)}${qtdFilhos ? ` · ${qtdFilhos} ${qtdFilhos === 1 ? "subplano" : "subplanos"}` : ""}</div>
                     ${caminho}

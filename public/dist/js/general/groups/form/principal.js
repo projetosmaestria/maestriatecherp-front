@@ -19,7 +19,18 @@ function coletar() {
         dados[campo] = valor.toUpperCase();
     });
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
+    dados.categoria_produto_id = Number($("#categoria_produto_id").val()) || 0;
     return dados;
+}
+
+// Categorias ativas (e a gravada no grupo, mesmo inativa)
+async function carregarCategorias(selecionada = 0) {
+    const resposta = await api_get("/categoria/", { limit: -1, ordem: JSON.stringify([{ campo: "descricao", ordem: "asc" }]) }).catch(() => null);
+    const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
+    $("#categoria_produto_id").append(lista
+        .filter((c) => c.ativo !== "N" || Number(c.codigo) === Number(selecionada))
+        .map((c) => `<option value="${c.codigo}">${escapar(c.descricao)}</option>`).join(""));
+    $("#categoria_produto_id").val(String(selecionada || 0));
 }
 
 function validar() {
@@ -91,6 +102,7 @@ async function carregar() {
     const r = resultado.dados;
     Object.keys(CAMPOS).forEach((campo) => $("#" + campo).val(r[campo] ?? ""));
     $("#ativo").prop("checked", r.ativo !== "N");
+    await carregarCategorias(r.categoria_produto_id);
     const produtos = Number(r.qtd_produtos) || 0;
     const subgrupos = Number(r.qtd_subgrupos) || 0;
     $("#uso").text(`${produtos.toLocaleString("pt-BR")} produto(s) · ${subgrupos} subgrupo(s)`);
@@ -103,6 +115,8 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             carregarSubgrupos();
             iniciarHistorico({ tabela: "cad_pgru", registroId: $("#id").val() });
+        } else {
+            await carregarCategorias(0);
         }
         if (modo === "view") return;
 

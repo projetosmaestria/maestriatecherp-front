@@ -196,8 +196,12 @@ const BUSCAS_CONFIG = {
 
 // ---------- Todas as configurações (somente leitura) ----------
 
-const legivel = (v) => {
+// Colunas de letra que não são Sim/Não (ex.: ENT_SAI = "S" é Saída); TIPO aparece como gravado
+const LETRAS = { ENT_SAI: { E: "Entrada", S: "Saída" }, CLI_FOR: { C: "Cliente", F: "Fornecedor" }, TIPO: {} };
+
+const legivel = (v, coluna) => {
     if (v === null || v === undefined || v === "") return '<span class="text-muted">—</span>';
+    if (LETRAS[coluna]) return escapar(LETRAS[coluna][v] ?? v);
     return escapar({ S: "Sim", N: "Não", True: "Sim", False: "Não" }[v] ?? v);
 };
 
@@ -220,7 +224,7 @@ async function carregarConfiguracoes() {
                 <tbody>${grupos[s].map((c) => `
                     <tr class="item-configuracao" data-busca="${escapar(`${c.rotulo} ${c.coluna} ${c.comentario}`.toLowerCase())}">
                         <td style="width:45%"><div class="grid-titulo">${escapar(c.rotulo)}</div><div class="grid-subtitulo">${escapar(c.coluna)}</div></td>
-                        <td><span class="grid-numero">${legivel(c.valor)}</span>${c.comentario ? `<div class="grid-subtitulo">${escapar(c.comentario)}</div>` : ""}</td>
+                        <td><span class="grid-numero">${legivel(c.valor, c.coluna)}</span>${c.comentario ? `<div class="grid-subtitulo">${escapar(c.comentario)}</div>` : ""}</td>
                     </tr>`).join("")}
                 </tbody>
             </table>

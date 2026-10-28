@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Caixas / carrinhos</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-caixas-e-carrinhos', 'o cadastro de caixas e carrinhos') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1001.04') ?>>
                     <i class="fas fa-ban mr-1"></i> Inativar selecionados
                 </button>

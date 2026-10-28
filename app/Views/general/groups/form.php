@@ -39,11 +39,19 @@ $titulo = ['create' => 'Novo grupo', 'edit' => 'Editar grupo', 'view' => 'Grupo 
                                 <div class="ajuda">Gravado em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-8">
+                        <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label for="nome_reduzido">Nome reduzido</label>
                                 <input type="text" class="form-control text-uppercase" id="nome_reduzido" name="nome_reduzido" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Usado em etiquetas e integrações.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label for="categoria_produto_id">Categoria</label>
+                                <select class="form-control" id="categoria_produto_id" name="categoria_produto_id" <?= $bloqueio ?>>
+                                    <option value="0">Sem categoria</option>
+                                </select>
+                                <div class="ajuda">Categoria de produtos ligada ao grupo.</div>
                             </div>
                         </div>
                         <?php if ($method != 'create'): ?>
