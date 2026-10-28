@@ -116,6 +116,9 @@
 .modal-busca-input .form-control::-webkit-search-cancel-button { display: none; }
 .modal-busca-input .btn-link { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); color: #9ca3af; }
 .modal-busca-campo small { display: block; margin-top: .4rem; min-height: 1.2em; }
+.modal-busca-filtros { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .6rem; }
+.modal-busca-filtro { display: flex; align-items: center; gap: .5rem; }
+.modal-busca-filtro-rotulo { font-size: .8rem; color: #6b7280; }
 .modal-busca-lista { list-style: none; margin: 0; padding: 0; }
 .modal-busca-item { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; border-bottom: 1px solid #e5e7eb; cursor: pointer; min-height: 3.25rem; }
 .modal-busca-item:nth-of-type(even) { background: #f8fafc; }
@@ -282,4 +285,66 @@
 .plano-celula { padding-left: var(--recuo, 0); }
 @media (max-width: 575.98px) {
     .plano-celula { padding-left: calc(var(--recuo, 0rem) / 3); }
+}
+
+/* ---------- Painel de indicadores (ex.: Compras > Movimentação de estoque) ---------- */
+/* Cartões com rótulo, número em destaque e detalhe; <button class="indicador"> filtra a grid ao clicar */
+.painel-titulo { font-size: 1.05rem; font-weight: 600; color: #111827; margin: 1rem 0 .5rem; }
+.painel-titulo small { font-size: .8rem; font-weight: 400; }
+/* 4 por linha ocupando toda a largura (2 no celular); conteúdo sempre a partir do topo, cartões da mesma altura */
+.painel-indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.indicador {
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; height: 100%; width: 100%;
+    text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem;
+    padding: .7rem .85rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+}
+button.indicador { cursor: pointer; }
+button.indicador:hover { border-color: #93c5fd; background: #f8fbff; }
+button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f6; }
+.indicador-rotulo { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: #6b7280; }
+.indicador-valor { margin-top: .15rem; font-size: 1.4rem; font-weight: 600; line-height: 1.2; color: #111827; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.indicador-detalhe { margin-top: .15rem; font-size: .76rem; color: #6b7280; }
+.grafico-area { position: relative; height: 260px; }
+/* Cartões lado a lado com a mesma altura: o gráfico ocupa a altura que sobrar (nunca menos que a mínima) */
+.painel-coluna { display: flex; flex-direction: column; }
+.painel-coluna > .card { flex: 1 1 auto; }
+.painel-grafico { display: flex; flex-direction: column; }
+.painel-grafico .grafico-area { flex: 1 1 auto; height: auto; min-height: 260px; }
+
+/* Lista com barras (ranking): rótulo e valores em texto, barras só como apoio visual */
+.barras-lista { list-style: none; margin: 0; padding: 0; }
+.barras-lista li { padding: .45rem 0; border-bottom: 1px solid #eef0f3; font-size: .85rem; }
+.barras-lista li:last-child { border-bottom: 0; }
+.barra-rotulo { display: flex; justify-content: space-between; gap: .5rem; }
+.barra-trilho { display: flex; gap: 2px; height: 8px; margin-top: .3rem; }
+.barra { height: 8px; min-width: 2px; border-radius: 4px; }
+.serie-entrada { background: #2a78d6; }
+.serie-saida { background: #eb6834; }
+.legenda-serie { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; vertical-align: middle; }
+
+/* Movimentação de estoque: 8 filtros em 4 colunas; fórmula do estoque real abaixo do resumo dos filtros;
+   no cabeçalho da grid, busca e situação à esquerda e a escolha da visão à direita */
+.tela-filtros-estoque { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.formula-estoque { margin-top: .35rem; font-size: .9rem; }
+.grid-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.grid-cabecalho::after { display: none; }
+.grid-filtros { display: flex; flex-wrap: wrap; gap: .5rem; }
+.grid-filtros .campo-busca-icone { width: 220px; }
+.grid-filtros select { width: 230px; }
+.grid-filtros select.filtro-ativo { width: 160px; }
+@media (max-width: 767.98px) {
+    .painel-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 991.98px) {
+    .tela-filtros-estoque { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tela-filtros-estoque .filtro-produto { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+    .painel-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .indicador-valor { font-size: 1.15rem; }
+    .grafico-area { height: 220px; }
+    .painel-grafico .grafico-area { min-height: 220px; }
+    .grid-filtros, .grid-filtros > *, .grid-filtros .campo-busca-icone, .grid-filtros select, .grid-filtros select.filtro-ativo { width: 100%; }
+    .grid-cabecalho .btn-group { width: 100%; }
+    .grid-cabecalho .btn-group .btn { flex: 1 1 50%; }
 }

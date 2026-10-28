@@ -15,6 +15,10 @@ import { api_get } from "./api/get.js";
  *   aoSelecionar: (registro) => { ... },
  *   aoLimpar: () => { ... },                 // opcional: mostra "Remover seleção" quando o campo já tem valor
  *   temValor: () => !!$("#campo").val(),     // opcional, junto com aoLimpar
+ *   filtros: [{                              // opcional: botões de filtro abaixo da busca (o valor vai nos parâmetros)
+ *     nome: "ativo", rotulo: "Situação", padrao: "S",
+ *     opcoes: [{ valor: "", texto: "Todos" }, { valor: "S", texto: "Ativos" }, { valor: "N", texto: "Inativos" }],
+ *   }],
  * })
  */
 
@@ -44,6 +48,7 @@ function criarModal() {
                                 enterkeyhint="search" aria-label="Buscar" aria-controls="modal_busca_lista">
                             <button type="button" id="modal_busca_limpar_texto" class="btn btn-link" aria-label="Limpar busca" hidden><i class="fas fa-times-circle"></i></button>
                         </div>
+                        <div id="modal_busca_filtros" class="modal-busca-filtros" hidden></div>
                         <small id="modal_busca_info" class="text-muted" aria-live="polite"></small>
                     </div>
                     <div class="modal-body p-0">
@@ -79,6 +84,14 @@ function criarModal() {
     $("#modal_busca_limpar_texto").on("click", () => $input.val("").trigger("input").trigger("focus"));
     $("#modal_busca_lista").on("click", ".modal-busca-item", function () { selecionar(parseInt($(this).data("indice"), 10)); });
     $("#modal_busca_mais").on("click", () => carregar(false));
+    $("#modal_busca_filtros").on("click", "button[data-filtro]", function () {
+        const $botao = $(this);
+        estado.filtros[$botao.data("filtro")] = String($botao.data("valor") ?? "");
+        $botao.siblings().removeClass("active").attr("aria-pressed", "false");
+        $botao.addClass("active").attr("aria-pressed", "true");
+        carregar(true);
+        $input.trigger("focus");
+    });
     $("#modal_busca_remover").on("click", () => {
         const config = estado.config;
         $modal.modal("hide");
@@ -144,6 +157,7 @@ async function carregar(reiniciar) {
             texto: termo,
             ...((termo && config.ordemBusca) || config.ordem ? { ordem: JSON.stringify([(termo && config.ordemBusca) || config.ordem]) } : {}),
             ...extras,
+            ...Object.fromEntries(Object.entries(estado.filtros).filter(([, v]) => v !== "")),
         });
     } catch (e) {
         resposta = null;
@@ -184,6 +198,21 @@ async function carregar(reiniciar) {
     if (reiniciar && estado.registros.length > 0) marcarAtivo(0);
 }
 
+/** Grupos de botões dos filtros (config.filtros), já com a opção padrão marcada. */
+function renderizarFiltros(filtros) {
+    filtros.forEach((f) => { estado.filtros[f.nome] = String(f.padrao ?? ""); });
+    $("#modal_busca_filtros").prop("hidden", filtros.length === 0).html(filtros.map((f) => `
+        <div class="modal-busca-filtro">
+            ${f.rotulo ? `<span class="modal-busca-filtro-rotulo">${escapar(f.rotulo)}</span>` : ""}
+            <div class="btn-group btn-group-sm" role="group" aria-label="${escapar(f.rotulo || f.nome)}">
+                ${f.opcoes.map((o) => {
+                    const ativo = String(o.valor ?? "") === estado.filtros[f.nome];
+                    return `<button type="button" class="btn btn-outline-secondary${ativo ? " active" : ""}" aria-pressed="${ativo}" data-filtro="${escapar(f.nome)}" data-valor="${escapar(o.valor ?? "")}">${escapar(o.texto)}</button>`;
+                }).join("")}
+            </div>
+        </div>`).join(""));
+}
+
 function selecionar(indice) {
     const registro = estado.registros[indice];
     if (!registro) return;
@@ -193,7 +222,8 @@ function selecionar(indice) {
 
 export function abrirBusca(config) {
     criarModal();
-    estado = { config, registros: [], total: 0, indiceAtivo: -1, ultimaRequisicao: 0 };
+    estado = { config, registros: [], total: 0, indiceAtivo: -1, ultimaRequisicao: 0, filtros: {} };
+    renderizarFiltros(config.filtros || []);
 
     $("#modal_busca_titulo").text(config.titulo || "Selecionar");
     $("#modal_busca_texto").val("").attr("placeholder", config.placeholder || "Buscar");
