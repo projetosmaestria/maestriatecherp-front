@@ -133,6 +133,15 @@ if (!function_exists('permissoes_grupos')) {
             '1002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1002 - Categorias', 'objeto' => 'categorias de produtos'],
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
+            '004' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 004 - Formas de pagamento',
+                'objeto' => 'formas de pagamento',
+                'funcoes' => [
+                    '06' => ['disponibilizar formas de pagamento no site', 'Incluir/atualizar forma de pagamento no site'],
+                    '07' => ['retirar formas de pagamento do site', 'Remover forma de pagamento do site'],
+                ],
+            ],
             '1005' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1005 - Modelos de DRE', 'objeto' => 'modelos de DRE'],
             '1006' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1006 - Variáveis de DRE', 'objeto' => 'variáveis de DRE'],
             // Função "DRE" do desktop, no item 149 - Análise financeira

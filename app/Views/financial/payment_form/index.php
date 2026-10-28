@@ -1,109 +1,92 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Forma de Pagamento</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Forma de Pagamento</li>
-            <li class="breadcrumb-item active">Listar Forma de Pagamento</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
 
-  <!-- Main content -->
-  <div class="content">
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <div class="mb-7">
-                <div class="d-flex align-items-center justify-content-between flex-wrap">
-                  <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('financial/payment_form/create') ?>" class="btn btn-default mr-2"> 
-                      <i class="fas fa-plus"></i> Novo
-                    </a>
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default">Outras Opções</button>
-                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                        <span class="sr-only">Toggle Dropdown</span>
-                      </button>
-                      <div class="dropdown-menu" role="menu" style=""> 
-                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="d-flex align-items-center buttons-grade">
-                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                      <i class="fas fa-filter"></i> Filtro (F8)
+        <div class="tela-cabecalho">
+            <h1>Formas de pagamento</h1>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-formas-de-pagamento', 'o cadastro de formas de pagamento') ?>
+                <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('004.04') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
+                </button>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('004.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
-                  </div>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    </div>
                 </div>
-              </div>
+                <a <?= bloqueio_permissao('004.02') ?> href="<?= base_url('financial/payment_form/create') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Nova forma de pagamento
+                </a>
             </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-              <div class="datatable-container" id="datatable-list-payment_form"></div>
+        </div>
+    </div>
+</div>
+
+<div class="content tela" <?= bloqueio_permissao('004.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body pb-2">
+                <form id="filtros-formas" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Descrição ou código (ex.: 30/60)">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_ativo">Situação</label>
+                        <select id="filtro_ativo" class="form-control">
+                            <option value="S" selected>Ativas</option>
+                            <option value="N">Inativas</option>
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_parcelamento">Parcelamento</label>
+                        <select id="filtro_parcelamento" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="V">À vista</option>
+                            <option value="P">Parceladas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_site">Site</label>
+                        <select id="filtro_site" class="form-control">
+                            <option value="">Todas</option>
+                            <option value="S">Disponíveis no site</option>
+                            <option value="N">Fora do site</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
-            <!-- /.card-body -->
-          </div>
-          <!-- /.card -->
+            <div class="card-body pt-0">
+                <div id="datatable-list-formas"></div>
+            </div>
         </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+</div>
 
-  <?= $this->section('filters_content') ?>
-    <div class="row">
-      <div class="form-group validated col-sm-12 col-lg-12">
-        <label class="col-form-label">Situação</label>
-        <div class="">
-          <select name="ativo" class="form-control">
-            <option value="">Todas</option>
-            <option value="S" selected>Ativo</option>
-            <option value="N">Inativo</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/filters_list') ?>
-
-  <?= $this->section('columns_content') ?>
-    <div class="row">
-      <div class="form-group">
-        <div class="form-check">
-          <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-          <label for="codigo" class="form-check-label">Código</label>
-        </div>
-        <div class="form-check">
-          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-          <label for="descricao" class="form-check-label">Descrição</label>
-        </div>
-        <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-          <label for="ativo" class="form-check-label">Ativo</label>
-        </div>
-        <div class="form-check">
-          <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-          <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
-        </div>
-      </div>
-    </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/columns') ?>
+<?= $this->section('delete_content') ?>
+<div class="row col-sm-12">
+    <p class="mb-2">Remover definitivamente a(s) forma(s) de pagamento selecionada(s)?</p>
+    <p class="text-muted small mb-0">Formas usadas em faturamentos, pedidos, compras, clientes, fornecedores ou integrações não podem ser removidas; nesses casos, inative o cadastro. Se alguma selecionada estiver em uso, nenhuma é removida.</p>
+</div>
+<?= $this->endSection() ?>
+<?= $this->include('includes/modals/delete') ?>
 
 <?= $this->endSection() ?>

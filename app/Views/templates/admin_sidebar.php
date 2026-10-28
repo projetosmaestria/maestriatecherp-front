@@ -583,7 +583,7 @@
 					<li class="nav-item">
 						<a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
 							<i class="fas fa-money-check-alt nav-icon"></i>
-							<p>Forma de Pagamento</p>
+							<p>Formas de pagamento</p>
 						</a>
 					</li>
 					<li class="nav-item">
