@@ -271,3 +271,15 @@
     .tabela-variacoes td[data-rotulo]::before { content: attr(data-rotulo); font-weight: 600; margin-right: .75rem; }
     .tabela-variacoes td select, .tabela-variacoes td input[type=text] { max-width: 60%; }
 }
+
+/* ---------- Paginação das grids no celular: só anterior, atual e próxima (sem rolagem lateral) ---------- */
+@media (max-width: 575.98px) {
+    .dataTables_paginate .pagination { flex-wrap: wrap; justify-content: flex-end; }
+    .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) { display: none; }
+}
+
+/* ---------- Plano financeiro (forma Lista): recuo por nível só na descrição, menor no celular ---------- */
+.plano-celula { padding-left: var(--recuo, 0); }
+@media (max-width: 575.98px) {
+    .plano-celula { padding-left: calc(var(--recuo, 0rem) / 3); }
+}

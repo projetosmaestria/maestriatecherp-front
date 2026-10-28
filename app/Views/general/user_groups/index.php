@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Grupos de usuários</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-grupos-de-usuarios', 'o cadastro de grupos de usuários') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('407.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>

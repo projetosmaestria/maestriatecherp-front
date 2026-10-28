@@ -9,6 +9,7 @@
                 <h1>Contas Movimento</h1>
             </div>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-contas-movimento', 'o cadastro de contas movimento') ?>
                 <a <?= bloqueio_permissao('122.02') ?> href="<?= base_url('financial/movement_accounts/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Nova conta movimento
                 </a>

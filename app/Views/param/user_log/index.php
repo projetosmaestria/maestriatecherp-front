@@ -10,6 +10,7 @@
                 <small class="text-muted">Inclusões, alterações e exclusões feitas pelo SAX Web nos cadastros.</small>
             </div>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-log-de-usuario', 'o log de usuário') ?>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('065.03') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar

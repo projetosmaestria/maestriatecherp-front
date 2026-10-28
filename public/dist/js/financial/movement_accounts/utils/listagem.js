@@ -89,7 +89,8 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo, fili
                 limit: data.length,
                 ordem: JSON.stringify([{ campo: campoOrdem, ordem: direcaoOrdem }]),
                 texto: filtros.texto || "",
-                ativo: filtros.ativo !== undefined ? filtros.ativo : "S",
+                // A API filtra a situação pelo parâmetro "ativa"
+                ativa: filtros.ativo !== undefined ? filtros.ativo : "S",
                 filial: filtros.filial || "",
                 tipo_conta: filtros.tipo_conta || ""
             };
@@ -98,24 +99,24 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo, fili
                 const response = await api_get("/contas_movimento/", params);
                 const linhas = (response.data || []).map((item) => {
                     const tipoDesc = TIPOS_CONTA[item.tipo_conta] || item.tipo_conta || "Não informada";
-                    const titularTxt = item.titular ? ` | Titular: ${item.titular}` : "";
+                    const titularTxt = item.titular ? ` | Titular: ${escaparAtributo(item.titular)}` : "";
                     
                     const descHtml = `
-                        <div class="grid-titulo">${item.nome || "(Sem descrição)"}</div>
-                        <div class="grid-subtitulo">Tipo: <strong>${tipoDesc}</strong>${titularTxt}</div>
+                        <div class="grid-titulo">${item.nome ? escaparAtributo(item.nome) : "(Sem descrição)"}</div>
+                        <div class="grid-subtitulo">Tipo: <strong>${escaparAtributo(tipoDesc)}</strong>${titularTxt}</div>
                     `;
 
                     let empresaTxt = item.filial ? `Filial ${item.filial}` : "-";
                     if (item.empresa_nome) {
-                        empresaTxt = `${item.filial} - ${item.empresa_nome}`;
+                        empresaTxt = `${item.filial} - ${escaparAtributo(item.empresa_nome)}`;
                     }
 
                     let dadosBancarios = "-";
                     if (item.banco || item.agencia || item.conta) {
                         const partes = [];
-                        if (item.banco) partes.push(`Banco: ${item.banco}`);
-                        if (item.agencia) partes.push(`Ag: ${item.agencia}`);
-                        if (item.conta) partes.push(`Cc: ${item.conta}`);
+                        if (item.banco) partes.push(`Banco: ${escaparAtributo(item.banco)}`);
+                        if (item.agencia) partes.push(`Ag: ${escaparAtributo(item.agencia)}`);
+                        if (item.conta) partes.push(`Cc: ${escaparAtributo(item.conta)}`);
                         dadosBancarios = `<span class="grid-numero">${partes.join(" | ")}</span>`;
                     }
 

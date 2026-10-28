@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Subgrupos de produtos</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-subgrupos-de-produtos', 'o cadastro de subgrupos de produtos') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('012.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
