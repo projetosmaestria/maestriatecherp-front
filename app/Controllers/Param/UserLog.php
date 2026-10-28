@@ -54,6 +54,10 @@ class UserLog extends BaseController
         'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação)', 'tela' => null],
         'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
+        // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
+        'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
+        // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)
+        'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];

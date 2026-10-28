@@ -165,9 +165,31 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '007' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 007 - Marcas', 'objeto' => 'marcas de veículos'],
             '008' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 008 - Modelos', 'objeto' => 'modelos de veículos'],
+            '031' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 031 - Saídas',
+                'funcoes' => ['01' => ['emitir notas de saída', 'Acessar']],
+            ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
-                'funcoes' => ['01' => ['lançar notas de entrada', 'Acessar']],
+                'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
+            ],
+            // Gerenciador de faturamentos (listagem e visualização das notas)
+            '033' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 033 - Gerenciador de faturamentos',
+                'objeto' => 'faturamentos',
+                'funcoes' => [
+                    '05' => ['emitir relatórios de faturamentos', 'Relatórios'],
+                    '20' => ['transmitir a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
+                ],
+            ],
+            // Pagamentos (contas a pagar)
+            '115' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 115 - Geral',
+                'objeto' => 'contas a pagar',
+                'funcoes' => [
+                    '16' => ['aprovar pagamentos', 'Aprovar pagamento'],
+                    '23' => ['ver pagamentos ainda não aprovados', 'Visualizar pagamento sem aprovação'],
+                ],
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
             '063' => [

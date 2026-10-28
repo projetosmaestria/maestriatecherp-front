@@ -203,6 +203,21 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipt_type/edit/(:num)', 'Receipt_type::edit/$1');
         $routes->get('receipt_type/view/(:num)', 'Receipt_type::view/$1');
 
+        // Gerenciador de faturamentos (listagem, visualização com fotos e lançamento de nota de entrada)
+        $routes->get('billings', 'Billings::index');
+        $routes->get('billings/view/(:num)', 'Billings::view/$1');
+        $routes->get('billings/exportar/(:alpha)', 'Billings::exportar/$1');
+        $routes->get('billings/type_note', 'Billings::type_note');
+        $routes->get('billings/entry_note', 'Billings::entry_note');
+        $routes->get('billings/exit_note', 'Billings::exit_note');
+
+        // Pagamentos (contas a pagar)
+        $routes->get('payments', 'Payments::index');
+        $routes->get('payments/create', 'Payments::create');
+        $routes->get('payments/edit/(:num)', 'Payments::edit/$1');
+        $routes->get('payments/view/(:num)', 'Payments::view/$1');
+        $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
+
         // DRE Gerencial
         $routes->get('dre', 'Dre::index');
 

@@ -2,13 +2,32 @@
 
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
+/**
+ * Financeiro > Pagamentos (contas a pagar): listagem em grade ou em cards (o essencial para pagar:
+ * vencimento, valor, chave PIX do fornecedor e aprovação) e formulário único de criar/editar/visualizar.
+ * Contrato da API: api/docs/faturamento_app_whatsapp.md (seção 2).
+ */
 class Payments extends BaseController
 {
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
     protected $scripts_m = [];
+    protected $curl;
+
+    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Pagamentos > Lançamentos/baixas > 115 - Geral
+    private const PERMISSAO_CONSULTAR = '115.01';
+    private const PERMISSAO_NOVO = '115.02';
+    private const PERMISSAO_ALTERAR = '115.03';
+    private const PERMISSAO_EXCLUIR = '115.04';
+    private const PERMISSAO_RELATORIOS = '115.05';
+    private const PERMISSAO_APROVAR = '115.16';
+
+    private const SITUACOES = ['pendentes' => 'A pagar', 'pagos' => 'Pagos', 'todos' => 'A pagar e pagos'];
+    private const ORDENACOES = ['codigo', 'documento', 'fornecedor', 'vencimento', 'valor', 'liberado_pagamento', 'filial'];
 
     public function __construct() {
         $this->styles = [
@@ -16,89 +35,269 @@ class Payments extends BaseController
         ];
 
         $this->scripts = [
-            '/plugins/datatables/jquery.dataTables.min.js',
-            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
-            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
-            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
-            '/plugins/jszip/jszip.min.js',
-            '/plugins/pdfmake/vfs_fonts.js',
-            '/plugins/datatables-buttons/js/buttons.html5.min.js',
-            '/plugins/datatables-buttons/js/buttons.print.min.js',
-            '/plugins/datatables-buttons/js/buttons.colVis.min.js',
-            '/plugins/datatables-buttons/js/pdfmake.min.js',
-            '/plugins/datatables-buttons/js/vfs_fonts.js',
-            '/plugins/moment/moment.min.js',
             '/plugins/inputmask/jquery.inputmask.min.js',
             '/plugins/toastr/toastr.min.js'
         ];
-
-        $this->scripts_m = [];
 
         $this->context = [
             'pagetitle' => "Pagamentos",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => $this->styles,
-            'scripts' => $this->scripts,
-            'scripts_m' => $this->scripts_m
         ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('financial/payments'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'financial/payments') === false ? $anterior : base_url('modulos'));
     }
 
     public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/financial/payments/index.js';
-        $this->scripts_m[] ='/dist/js/helpers/filters.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('financial/payments/index', $this->context);
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+        );
+        $this->scripts_m[] = '/dist/js/financial/payments/index.js';
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        return $this->tela('financial/payments/index');
     }
 
     public function create() {
-    $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-    
-        if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/financial/payments/m_create.js';
-        else
-            $this->scripts_m[] = '/dist/js/financial/payments/create.js';
-
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['estados'] = get_uf();
-        if (session()->get('mobile')) {
-            return view('financial/payments/m_form', $this->context);
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
         }
-        return view('financial/payments/form', $this->context);
+        $this->scripts_m[] = '/dist/js/financial/payments/create.js';
+        return $this->tela('financial/payments/form');
     }
 
     public function edit($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        
-        if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/financial/payments/m_edit.js';
-        else
-            $this->scripts_m[] = '/dist/js/financial/payments/edit.js';
-
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-        $this->context['estados'] = get_uf();
-        if (session()->get('mobile')) {
-            return view('financial/payments/m_form', $this->context);
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
         }
-        return view('financial/payments/form', $this->context);
+        $this->scripts_m[] = '/dist/js/financial/payments/edit.js';
+        $this->context['id'] = (int) $id;
+        return $this->tela('financial/payments/form');
     }
 
     public function view($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/financial/payments/view.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-        return view('financial/payments/form', $this->context);
+        $this->context['id'] = (int) $id;
+        return $this->tela('financial/payments/form');
     }
 
+    /**
+     * Exporta os títulos com os mesmos filtros e ordem da listagem.
+     * GET financial/payments/exportar/{csv|xlsx|pdf}?texto=&situacao=&aprovado=&filial=&data_inicial=&data_final=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $filtros = $this->filtros();
+        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'vencimento';
+        $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
+
+        $query = array_filter($filtros, fn($v) => $v !== '');
+        $query['situacao'] = $filtros['situacao'];
+        if ($filtros['data_inicial'] !== '' || $filtros['data_final'] !== '') {
+            $query['tipo_data'] = 'vencimento';
+        }
+        $resposta = $this->curl->request('GET', 'contas_pagar/', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => array_merge($query, [
+                'offset' => 0,
+                'limit'  => -1,
+                'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ]),
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação de pagamentos agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'pagamentos-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Cód.', 'largura' => '6%', 'classe' => 'num'],
+                ['titulo' => 'Fornecedor', 'largura' => '27%'],
+                ['titulo' => 'Documento', 'largura' => '13%'],
+                ['titulo' => 'Vencimento', 'largura' => '9%'],
+                ['titulo' => 'Valor', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Chave PIX', 'largura' => '15%'],
+                ['titulo' => 'Aprovação', 'largura' => '12%'],
+                ['titulo' => 'Situação', 'largura' => '8%'],
+            ];
+            $total = 0;
+            $linhas = array_map(function ($t) use (&$total) {
+                $total += (float) ($t->valor ?? 0);
+                [$nome, $razao] = $this->fornecedor($t);
+                return [
+                    $t->codigo,
+                    ['texto' => $nome, 'sub' => $razao !== $nome ? $razao : ''],
+                    ['texto' => (string) ($t->documento ?? ''), 'sub' => !empty($t->numero_nf) ? 'NF ' . $t->numero_nf : ''],
+                    self::data($t->vencimento ?? null),
+                    self::moeda($t->valor ?? 0),
+                    trim((string) ($t->chave_pix ?? '')),
+                    ['texto' => $this->aprovacao($t), 'sub' => !empty($t->aprovado) ? trim(($t->aprovador->nome ?? '') . ' ' . self::dataHora($t->data_aprovacao ?? null)) : ''],
+                    $this->situacao($t),
+                ];
+            }, $dados->data);
+            $descricaoFiltros .= ' · Total: ' . self::moeda($total);
+            return $exportacao->pdf($arquivo, 'Relação de pagamentos', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        $linhas = [[
+            'Código', 'Empresa', 'Fornecedor', 'Razão social', 'Chave PIX', 'Documento', 'Parcela', 'Faturamento (nº NF)',
+            'Lançamento', 'Vencimento', 'Valor', 'Valor pago', 'Data do pagamento', 'Situação', 'Aprovado', 'Aprovado por', 'Data da aprovação',
+            'Competência', 'Histórico',
+        ]];
+        foreach ($dados->data as $t) {
+            [$nome, $razao] = $this->fornecedor($t);
+            $linhas[] = [
+                $t->codigo,
+                is_object($t->filial ?? null) ? ($t->filial->codigo ?? '') : ($t->filial ?? ''),
+                $nome,
+                $razao,
+                trim((string) ($t->chave_pix ?? '')),
+                (string) ($t->documento ?? ''),
+                $t->parcela ?? '',
+                $t->numero_nf ?? '',
+                self::data($t->data_lancamento ?? null),
+                self::data($t->vencimento ?? null),
+                (float) ($t->valor ?? 0),
+                (float) ($t->valor_pago ?? 0),
+                self::data($t->data_pagamento ?? null),
+                $this->situacao($t),
+                !empty($t->aprovado) ? 'Sim' : 'Não',
+                $t->aprovador->nome ?? '',
+                self::dataHora($t->data_aprovacao ?? null),
+                (string) ($t->competencia ?? ''),
+                self::historico($t->historico ?? ''),
+            ];
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Pagamentos', $linhas, $descricaoFiltros, [5, 6], 'D2');
+    }
+
+    private function filtros(): array
+    {
+        $g = fn($nome) => trim((string) $this->request->getGet($nome));
+        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
+        return [
+            'texto'        => $g('texto'),
+            'situacao'     => array_key_exists($g('situacao'), self::SITUACOES) ? $g('situacao') : 'pendentes',
+            'aprovado'     => in_array($g('aprovado'), ['S', 'N'], true) ? $g('aprovado') : '',
+            'filial'       => ctype_digit($g('filial')) ? $g('filial') : '',
+            'data_inicial' => $data('data_inicial'),
+            'data_final'   => $data('data_final'),
+        ];
+    }
+
+    private function descreverFiltros(array $f): string
+    {
+        $partes = [self::SITUACOES[$f['situacao']]];
+        if ($f['aprovado'] !== '') $partes[] = $f['aprovado'] === 'S' ? 'Aprovados' : 'Aguardando aprovação';
+        if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
+        if ($f['data_inicial'] !== '' || $f['data_final'] !== '') {
+            $partes[] = 'Vencimento ' . trim(self::data($f['data_inicial']) . ' a ' . self::data($f['data_final']), ' a');
+        }
+        if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        return implode(' · ', $partes);
+    }
+
+    /** [nome em destaque, razão social] do fornecedor do título. */
+    private function fornecedor($t): array
+    {
+        $fantasia = self::textoValido($t->fornecedor_nome ?? ($t->fornecedor->nome_fantasia ?? ''));
+        $razao = self::textoValido($t->fornecedor_razao_social ?? ($t->fornecedor->razao_social ?? ''));
+        return [$fantasia ?: $razao, $razao];
+    }
+
+    private function aprovacao($t): string
+    {
+        return !empty($t->aprovado) ? 'Aprovado' : 'Aguardando';
+    }
+
+    private function situacao($t): string
+    {
+        if ((float) ($t->valor_pago ?? 0) > 0 || self::data($t->data_pagamento ?? null) !== '') {
+            return 'Pago';
+        }
+        $venc = substr((string) ($t->vencimento ?? ''), 0, 10);
+        if ($venc !== '' && $venc < date('Y-m-d')) return 'Vencido';
+        if ($venc === date('Y-m-d')) return 'Vence hoje';
+        return 'A vencer';
+    }
+
+    private static function historico($valor): string
+    {
+        if (is_object($valor) && isset($valor->data) && is_array($valor->data)) {
+            return trim(implode('', array_map('chr', $valor->data)));
+        }
+        return trim((string) $valor);
+    }
+
+    private static function textoValido($texto): string
+    {
+        $texto = trim((string) $texto);
+        return preg_match('/[\p{L}\p{N}]/u', $texto) ? $texto : '';
+    }
+
+    private static function data($data): string
+    {
+        $data = substr((string) $data, 0, 10);
+        return $data && $data > '1900-01-01' && strtotime($data) ? date('d/m/Y', strtotime($data)) : '';
+    }
+
+    private static function dataHora($data): string
+    {
+        return $data && strtotime($data) ? date('d/m/Y H:i', strtotime($data)) : '';
+    }
+
+    private static function moeda($valor): string
+    {
+        return 'R$ ' . number_format((float) $valor, 2, ',', '.');
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view($view, $this->context);
+    }
 }
