@@ -5,7 +5,8 @@ import { api_get } from "./api/get.js";
  *
  * Na view, use o bloco padrão (ver app/Views/includes/historico_alteracoes.php) e chame:
  *   iniciarHistorico({ tabela: "cad_forn", registroId: $("#id").val() });
- * A lista só é buscada quando o usuário abre a seção.
+ * A lista só é buscada quando o usuário abre a seção. Sem a permissão do Log de usuário (065.01)
+ * a view não inclui a seção e nada é feito aqui.
  */
 
 const POR_PAGINA = 20;
@@ -55,6 +56,7 @@ export function renderizar(item) {
 
 export function iniciarHistorico({ tabela, registroId, secao = "#secao_historico" }) {
     const $secao = $(secao);
+    if (!$secao.length) return;
     const $lista = $secao.find(".historico-lista");
     const $mais = $secao.find(".historico-mais");
     const $status = $secao.find(".historico-status");

@@ -1,10 +1,12 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
-import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { iniciarHistorico } from "../../helpers/historico.js";
 import { initBlocksEditor, renderBlocks, serializeBlocks } from "./utils/blocks.js";
 
 $(function () {
     const id = $("#id").val();
     if (!id) return;
+    iniciarHistorico({ tabela: "dre_modelo", registroId: id });
 
     Promise.all([
         initBlocksEditor({ readonly: false }),
@@ -32,23 +34,23 @@ $(function () {
             return;
         }
 
-        const body = JSON.stringify({
+        const body = {
             nome: nome,
             descricao: $("#descricao").val(),
             ativo: $("#ativo").is(":checked") ? "S" : "N",
             blocos: serializeBlocks()
-        });
+        };
 
-        api_put("/dre_modelo/", id, body).then(() => {
+        // 403 com o caminho da permissão e 422 com os blocos a corrigir vêm da API; os dados ficam na tela
+        api_requisicao("PUT", "/dre_modelo/" + id, body).then((resultado) => {
+            if (!resultado.ok) {
+                avisarErroApi(resultado, "Não foi possível salvar o modelo de DRE");
+                return;
+            }
             if (typeof toastr !== "undefined") {
                 toastr.success("Modelo de DRE #" + id + " editado com sucesso.", "Sucesso");
             }
             window.location.href = (window.base_url || "") + "/financial/dre_models";
-        }).catch((err) => {
-            console.error("Erro ao editar modelo de DRE:", err);
-            if (typeof toastr !== "undefined") {
-                toastr.error("Erro ao salvar as alterações do modelo.");
-            }
         });
     });
 });

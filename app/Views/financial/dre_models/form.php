@@ -135,11 +135,17 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                 </div>
             </div>
 
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis mt-3">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
+
             <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <a href="<?= base_url('financial/dre_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                    <a <?= bloqueio_permissao('1005.03') ?> href="<?= base_url('financial/dre_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="submit" class="btn btn-primary btnSave" id="btnSalvar"><i class="fas fa-save mr-1"></i> Salvar</button>

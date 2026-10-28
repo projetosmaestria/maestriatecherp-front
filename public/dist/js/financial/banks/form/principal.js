@@ -44,7 +44,7 @@ async function salvar(modo) {
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const dados = {
-        nome: $("#nome").val().trim().replace(/\s+/g, " ").toUpperCase(),
+        nome: $("#nome").val().trim().replace(/\s+/g, " "),
         ativo: $("#ativo").is(":checked") ? "S" : "N",
     };
     if (modo === "create") dados.codigo = $("#codigo").val().trim().toUpperCase();

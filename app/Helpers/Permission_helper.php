@@ -132,6 +132,26 @@ if (!function_exists('permissoes_grupos')) {
             '012' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 012 - Subgrupos', 'objeto' => 'subgrupos de produtos'],
             '1002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1002 - Categorias', 'objeto' => 'categorias de produtos'],
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
+            '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            '1005' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1005 - Modelos de DRE', 'objeto' => 'modelos de DRE'],
+            '1006' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1006 - Variáveis de DRE', 'objeto' => 'variáveis de DRE'],
+            // Função "DRE" do desktop, no item 149 - Análise financeira
+            '149' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
+                'funcoes' => ['01' => ['acessar o DRE Gerencial', 'Acessar']],
+            ],
+            '120' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 120 - Conciliação / Lançamentos',
+                'objeto' => 'lançamentos de conta',
+                'funcoes' => [
+                    '01' => ['consultar a conciliação bancária', 'Consultar'],
+                    '02' => ['importar extratos bancários (OFX / Open Finance)', 'Novo'],
+                    '06' => ['conciliar lançamentos', 'Conciliar'],
+                    '07' => ['desconciliar lançamentos', 'Desconciliar'],
+                    '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
+                    '12' => ['conciliar ou desconciliar em meses anteriores ao atual', 'Permitir conciliação em meses anteriores ao atual'],
+                ],
+            ],
             '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
             '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
             '351' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 351 - Redes/Grupos', 'objeto' => 'redes/grupos'],

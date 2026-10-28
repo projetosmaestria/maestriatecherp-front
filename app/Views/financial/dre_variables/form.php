@@ -63,6 +63,10 @@
                 </div>
             </div>
 
+            <div class="secoes-recolhiveis mt-3">
+                <?= $this->include('includes/historico_alteracoes') ?>
+            </div>
+
             <!-- Barra de ações: fixa no rodapé -->
             <div class="barra-acoes">
                 <a href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">

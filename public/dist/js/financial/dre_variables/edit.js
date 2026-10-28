@@ -1,5 +1,5 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
-import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 $(function () {
   api_get_id('/dre_variavel/', $("#id").val()).then(response => {
@@ -15,13 +15,18 @@ $(function () {
 
   $('form').on('submit', function(e){
     e.preventDefault();
-    var body = JSON.stringify({
+    var body = {
       nome: $('input[name="nome"]').val(),
       identificador: $('input[name="identificador"]').val(),
       descricao: $('textarea[name="descricao"]').val(),
       ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N'
-    });
-    api_put('/dre_variavel/', $("#id").val(), body).then(response => {
+    };
+    // 403 (permissão 1006.03) e 422 (dados) mostram a mensagem da API; os dados ficam na tela
+    api_requisicao('PUT', '/dre_variavel/' + $("#id").val(), body).then(resultado => {
+      if (!resultado.ok) {
+        avisarErroApi(resultado, "Não foi possível salvar a variável");
+        return;
+      }
       toastr["success"]("Variável #"+$("#id").val()+" editada.", "Sucesso");
       window.history.back();
     });

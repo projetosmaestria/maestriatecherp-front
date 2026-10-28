@@ -13,7 +13,6 @@ const marcarAlterado = () => (alterado = true);
 
 // Campos simples da tela (id = nome na API)
 const TEXTOS = ["descricao", "descr_reduz", "num_original", "outro_cod", "msg_produto", "observacoes", "descricao_ecommerce", "informacao_html"];
-const MAIUSCULOS = ["descricao", "descr_reduz", "num_original", "outro_cod"];
 const NUMEROS = { estoque_min: 3, estoque_max: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0 };
 const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "carac_descr"];
 const CHAVES = { ativo: "S", mov_saldo: "S", contr_lote_serie: "N", produto_sem_gtin: "N" };
@@ -221,7 +220,7 @@ function coletar(pendencias) {
     const dados = {};
     TEXTOS.forEach((campo) => {
         const valor = String($("#" + campo).val() ?? "").trim();
-        dados[campo] = MAIUSCULOS.includes(campo) ? valor.toUpperCase() : valor;
+        dados[campo] = valor;
     });
     Object.keys(NUMEROS).forEach((campo) => {
         dados[campo] = lerNumero($("#" + campo).val());

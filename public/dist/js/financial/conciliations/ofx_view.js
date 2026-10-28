@@ -1,6 +1,6 @@
 import { api_get } from "../../helpers/api/get.js";
-import { api_post } from "../../helpers/api/post.js";
-import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { gravarApi, avisarErroGravacao } from "./ofx.js";
 
 // Estado global da visualização da conciliação OFX
 const viewState = {
@@ -1006,35 +1006,35 @@ async function desvincular(bankId) {
     const idStr = bankId.toString();
     let itemEncontrado = null;
 
-    // Procura em matched
-    const idxMatched = (viewState.data.matched || []).findIndex(m => m.bankId.toString() === idStr);
-    if (idxMatched !== -1) {
-        itemEncontrado = viewState.data.matched.splice(idxMatched, 1)[0];
-    } else {
-        // Procura em partial
-        const idxPartial = (viewState.data.partial || []).findIndex(m => m.bankId.toString() === idStr);
-        if (idxPartial !== -1) {
-            itemEncontrado = viewState.data.partial.splice(idxPartial, 1)[0];
-        }
+    // Procura em matched e depois em partial (só retira da lista depois que a API gravar)
+    let listaOrigem = viewState.data.matched || [];
+    let idxItem = listaOrigem.findIndex(m => m.bankId.toString() === idStr);
+    if (idxItem === -1) {
+        listaOrigem = viewState.data.partial || [];
+        idxItem = listaOrigem.findIndex(m => m.bankId.toString() === idStr);
+    }
+    if (idxItem !== -1) {
+        itemEncontrado = listaOrigem[idxItem];
     }
 
     if (itemEncontrado) {
         const extratoId = obterExtratoIdAtual();
 
-        // Notifica o backend para gravar a desvinculação permanente no banco de dados
-        try {
-            await api_post('/conciliacoes/ofx/desvincular', JSON.stringify({
-                extrato_id: extratoId,
-                bankId: itemEncontrado.bankId,
-                idRegistro: itemEncontrado.idRegistro,
-                titleId: itemEncontrado.title ? itemEncontrado.title.id : null,
-                tipoTitulo: itemEncontrado.title ? itemEncontrado.title.type : null,
-                titleList: itemEncontrado.titleList || [],
-                bankList: itemEncontrado.bankList || []
-            }));
-        } catch (errApi) {
-            console.warn('Erro ao registrar desvinculação no banco de dados:', errApi);
+        // Grava a desvinculação permanente no banco; sem permissão (403) ou com erro, nada muda na tela
+        const resultado = await api_requisicao('POST', '/conciliacoes/ofx/desvincular', {
+            extrato_id: extratoId,
+            bankId: itemEncontrado.bankId,
+            idRegistro: itemEncontrado.idRegistro,
+            titleId: itemEncontrado.title ? itemEncontrado.title.id : null,
+            tipoTitulo: itemEncontrado.title ? itemEncontrado.title.type : null,
+            titleList: itemEncontrado.titleList || [],
+            bankList: itemEncontrado.bankList || []
+        });
+        if (!resultado.ok) {
+            avisarErroApi(resultado, 'Não foi possível desvincular o lançamento');
+            return;
         }
+        listaOrigem.splice(idxItem, 1);
 
         viewState.data.unmatched = viewState.data.unmatched || [];
 
@@ -1078,13 +1078,27 @@ async function desvincular(bankId) {
         renderizarTabelas();
         salvarEstadoLocal();
         atualizarPainelSelecao();
-        Swal.fire({
-            icon: 'success',
-            title: 'Vínculo Removido',
-            text: 'O vínculo foi desfeito com sucesso e não será mais sugerido automaticamente.',
-            timer: 2000,
-            showConfirmButton: false
-        });
+        // Baixa feita pela conciliação é desfeita junto: avisa o que voltou a ficar em aberto
+        const baixasDesfeitas = (resultado.dados && resultado.dados.baixasDesfeitas) || [];
+        if (baixasDesfeitas.length) {
+            const escapar = (t) => $('<div>').text(t).html();
+            Swal.fire({
+                icon: 'info',
+                title: 'Vínculo removido e baixa desfeita',
+                html: `<p class="text-left mb-1">O vínculo foi desfeito e não será mais sugerido automaticamente. A baixa feita pela conciliação também foi desfeita:</p>`
+                    + `<ul class="text-left small mb-0">${baixasDesfeitas.map((t) => `<li>${escapar(t)}</li>`).join('')}</ul>`,
+                confirmButtonColor: '#758da6',
+                confirmButtonText: 'Entendi'
+            });
+        } else {
+            Swal.fire({
+                icon: 'success',
+                title: 'Vínculo Removido',
+                text: 'O vínculo foi desfeito com sucesso e não será mais sugerido automaticamente.',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
     }
 }
 
@@ -1800,7 +1814,7 @@ async function salvarEdicaoFornecedor() {
     };
 
     try {
-        await api_put('/fornecedor/', codigo, JSON.stringify(body));
+        await gravarApi('PUT', '/fornecedor/' + codigo, body);
 
         // Define a seleção no formulário de novo lançamento
         $('#novoPessoaId').val(codigo);
@@ -1816,7 +1830,7 @@ async function salvarEdicaoFornecedor() {
         });
     } catch (err) {
         console.error('Erro ao salvar fornecedor:', err);
-        Swal.fire('Erro', err.message || 'Erro ao salvar alterações do fornecedor.', 'error');
+        avisarErroGravacao(err, 'Erro', 'Erro ao salvar alterações do fornecedor.');
     }
 }
 
@@ -1953,7 +1967,7 @@ async function salvarEdicaoCliente() {
     };
 
     try {
-        await api_put('/cliente/', codigo, JSON.stringify(body));
+        await gravarApi('PUT', '/cliente/' + codigo, body);
 
         // Define a seleção no formulário de novo lançamento
         $('#novoPessoaId').val(codigo);
@@ -1969,7 +1983,7 @@ async function salvarEdicaoCliente() {
         });
     } catch (err) {
         console.error('Erro ao salvar cliente:', err);
-        Swal.fire('Erro', err.message || 'Erro ao salvar alterações do cliente.', 'error');
+        avisarErroGravacao(err, 'Erro', 'Erro ao salvar alterações do cliente.');
     }
 }
 
@@ -2007,7 +2021,7 @@ async function salvarNovoFornecedorRapido() {
     };
 
     try {
-        const resp = await api_post('/fornecedor/', payload);
+        const resp = await gravarApi('POST', '/fornecedor/', payload);
         const novoId = resp.codigo || (resp.data && resp.data.codigo) || resp.id;
         const novoNome = resp.razao_social || resp.nome_fantasia || razao;
 
@@ -2017,7 +2031,7 @@ async function salvarNovoFornecedorRapido() {
         fecharModalAuxiliarEReabrirVinc('#modal-novo_fornecedor');
         Swal.fire('Fornecedor Cadastrado', `Fornecedor ${novoNome} cadastrado e selecionado com sucesso!`, 'success');
     } catch (e) {
-        Swal.fire('Erro ao Cadastrar', e.message || 'Não foi possível cadastrar o fornecedor.', 'error');
+        avisarErroGravacao(e, 'Erro ao Cadastrar', 'Não foi possível cadastrar o fornecedor.');
     }
 }
 
@@ -2054,7 +2068,7 @@ async function salvarNovoClienteRapido() {
     };
 
     try {
-        const resp = await api_post('/cliente/', payload);
+        const resp = await gravarApi('POST', '/cliente/', payload);
         const novoId = resp.codigo || (resp.data && resp.data.codigo) || resp.id;
         const novoNome = resp.nome || resp.apelido || nome;
 
@@ -2064,7 +2078,7 @@ async function salvarNovoClienteRapido() {
         fecharModalAuxiliarEReabrirVinc('#modal-novo_cliente');
         Swal.fire('Cliente Cadastrado', `Cliente ${novoNome} cadastrado e selecionado com sucesso!`, 'success');
     } catch (e) {
-        Swal.fire('Erro ao Cadastrar', e.message || 'Não foi possível cadastrar o cliente.', 'error');
+        avisarErroGravacao(e, 'Erro ao Cadastrar', 'Não foi possível cadastrar o cliente.');
     }
 }
 
@@ -2733,7 +2747,7 @@ async function confirmarVinculo() {
                     juros: 0,
                     agrup_destino: 0
                 };
-                const res = await api_post('/contas_pagar', JSON.stringify(payloadPagar));
+                const res = await gravarApi('POST', '/contas_pagar', payloadPagar);
                 tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
                 if (!tituloCriadoId) {
                     throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a pagar criado.');
@@ -2767,7 +2781,7 @@ async function confirmarVinculo() {
                     impresso: "N",
                     em_remessa: "N"
                 };
-                const res = await api_post('/contas_receber', JSON.stringify(payloadReceber));
+                const res = await gravarApi('POST', '/contas_receber', payloadReceber);
                 tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
                 if (!tituloCriadoId) {
                     throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a receber criado.');
@@ -2776,7 +2790,7 @@ async function confirmarVinculo() {
         } catch (e) {
             console.error('Erro ao gravar título na API:', e);
             btnConfirmar.html(txtOriginal).prop('disabled', false);
-            Swal.fire('Erro ao Gravar Título', e.message || 'Ocorreu um erro ao cadastrar o título financeiro no sistema.', 'error');
+            avisarErroGravacao(e, 'Erro ao Gravar Título', 'Ocorreu um erro ao cadastrar o título financeiro no sistema.');
             return;
         } finally {
             btnConfirmar.html(txtOriginal).prop('disabled', false);
@@ -2930,7 +2944,7 @@ async function confirmarVinculoMultiploNovo() {
                 juros: 0,
                 agrup_destino: 0
             };
-            const res = await api_post('/contas_pagar', JSON.stringify(payloadPagar));
+            const res = await gravarApi('POST', '/contas_pagar', payloadPagar);
             tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
             if (!tituloCriadoId) {
                 throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a pagar criado.');
@@ -2964,7 +2978,7 @@ async function confirmarVinculoMultiploNovo() {
                 impresso: "N",
                 em_remessa: "N"
             };
-            const res = await api_post('/contas_receber', JSON.stringify(payloadReceber));
+            const res = await gravarApi('POST', '/contas_receber', payloadReceber);
             tituloCriadoId = res && (res.codigo || (res.data && res.data.codigo) || res.id || (res.data && res.data.id));
             if (!tituloCriadoId) {
                 throw new Error(res && res.message ? res.message : 'A API não retornou o código do título de contas a receber criado.');
@@ -2973,7 +2987,7 @@ async function confirmarVinculoMultiploNovo() {
     } catch (e) {
         console.error('Erro ao gravar título na API:', e);
         btnConfirmar.html(txtOriginal).prop('disabled', false);
-        Swal.fire('Erro ao Gravar Título', e.message || 'Ocorreu um erro ao cadastrar o título financeiro no sistema.', 'error');
+        avisarErroGravacao(e, 'Erro ao Gravar Título', 'Ocorreu um erro ao cadastrar o título financeiro no sistema.');
         return;
     } finally {
         btnConfirmar.html(txtOriginal).prop('disabled', false);
@@ -3629,11 +3643,20 @@ $(document).ready(async function () {
                 }
             });
 
-            const response = await api_post('/conciliacoes/ofx/conciliar_lote', JSON.stringify({
+            // Data de hoje no fuso local (toISOString usa UTC e à noite gravaria o dia seguinte)
+            const agora = new Date();
+            const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+            const resultadoLote = await api_requisicao('POST', '/conciliacoes/ofx/conciliar_lote', {
                 extrato_id: extratoId,
-                data_conciliacao: new Date().toISOString().substring(0, 10),
+                data_conciliacao: hoje,
                 itens: itensPayload
-            }));
+            });
+            // 403 (permissão) e 409 (título já baixado: nada foi gravado) mostram a mensagem da API
+            if (!resultadoLote.ok && [403, 409, 422].includes(resultadoLote.status)) {
+                avisarErroApi(resultadoLote, 'Nada foi conciliado');
+                return;
+            }
+            const response = resultadoLote.dados || { success: false };
 
             if (response && response.success) {
                 // Recarrega os dados diretamente do banco de dados via API para garantir
@@ -4264,7 +4287,7 @@ $(document).ready(async function () {
                     conta_id: contaId || null
                 });
 
-                const response = await api_post('/conciliacoes/importar_ofx', payload);
+                const response = await gravarApi('POST', '/conciliacoes/importar_ofx', payload);
                 if (response && response.success) {
                     $('#modalImportarOfx').modal('hide');
                     Swal.fire('Importação Concluída', `Extrato ${file.name} importado com sucesso!`, 'success');
@@ -4275,6 +4298,7 @@ $(document).ready(async function () {
                 }
             } catch (err) {
                 console.error('Erro ao importar OFX:', err);
+                if (err.status === 403) { avisarErroApi({ status: 403, mensagem: err.message }); return; } // sem permissão: mensagem da API com o caminho
                 const isDuplicado = err.status === 409 || (err.response && err.response.duplicado);
                 if (isDuplicado) {
                     // Reseta o input do arquivo para que o usuário escolha outro arquivo
@@ -4336,7 +4360,7 @@ $(document).ready(async function () {
         });
 
         try {
-            const res = await api_post('/conciliacoes/open_finance/sincronizar', JSON.stringify({}));
+            const res = await gravarApi('POST', '/conciliacoes/open_finance/sincronizar', {});
             
             // Recarrega o extrato atual se houver ID
             const paramId = (viewState.data && viewState.data.extrato) ? viewState.data.extrato.id : $('#extratoIdParam').val();
@@ -4367,6 +4391,7 @@ $(document).ready(async function () {
             });
         } catch (error) {
             console.error('Erro na sincronização manual Open Finance:', error);
+            if (error.status === 403) { avisarErroApi({ status: 403, mensagem: error.message }); return; } // sem permissão: mensagem da API com o caminho
             Swal.fire({
                 title: 'Erro na Sincronização',
                 text: error.message || 'Ocorreu um erro ao comunicar com a API do Open Finance.',

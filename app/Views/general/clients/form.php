@@ -87,20 +87,20 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                         <div class="col-12 col-md-5">
                             <div class="form-group">
                                 <label for="rg"><span class="rotulo-pj">Inscrição estadual</span><span class="rotulo-pf d-none">RG</span></label>
-                                <input type="text" class="form-control text-uppercase" id="rg" name="rg" maxlength="20" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="rg" name="rg" maxlength="20" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda rotulo-pj">Deixe "ISENTO" quando o cliente não tiver inscrição.</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-7">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio"><span class="rotulo-pj">Razão social</span><span class="rotulo-pf d-none">Nome</span></label>
-                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-5">
                             <div class="form-group">
                                 <label for="apelido"><span class="rotulo-pj">Nome fantasia</span><span class="rotulo-pf d-none">Apelido</span></label>
-                                <input type="text" class="form-control text-uppercase" id="apelido" name="apelido" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="apelido" name="apelido" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                     </div>
@@ -174,31 +174,31 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                         <div class="col-12 col-md-7">
                             <div class="form-group">
                                 <label for="endereco">Endereço</label>
-                                <input type="text" class="form-control text-uppercase" id="endereco" name="endereco" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="endereco" name="endereco" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-4 col-md-2">
                             <div class="form-group">
                                 <label for="numero">Número</label>
-                                <input type="text" class="form-control text-uppercase" id="numero" name="numero" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="numero" name="numero" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-8 col-md-5">
                             <div class="form-group">
                                 <label for="complemento">Complemento</label>
-                                <input type="text" class="form-control text-uppercase" id="complemento" name="complemento" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="complemento" name="complemento" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-7">
                             <div class="form-group">
                                 <label for="bairro">Bairro</label>
-                                <input type="text" class="form-control text-uppercase" id="bairro" name="bairro" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="bairro" name="bairro" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-8 col-md-5">
                             <div class="form-group">
                                 <label for="cidade">Cidade</label>
-                                <input type="text" class="form-control text-uppercase" id="cidade" name="cidade" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="cidade" name="cidade" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-4 col-md-2">

@@ -35,7 +35,7 @@ $titulo = ['create' => 'Nova marca', 'edit' => 'Editar marca', 'view' => 'Marca'
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Gravada em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>

@@ -17,7 +17,7 @@ function definir(campo, valor, texto) {
 
 function coletar() {
     return {
-        nome: $("#nome").val().trim().toUpperCase(),
+        nome: $("#nome").val().trim(),
         email: $("#email").val().trim().toLowerCase(),
         centro_custo_id: Number($("#centro_custo_id").val()) || null,
         ativo: $("#ativo").is(":checked") ? "S" : "N",

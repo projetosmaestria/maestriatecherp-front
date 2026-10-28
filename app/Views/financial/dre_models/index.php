@@ -11,13 +11,13 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-modelos-de-dre', 'o cadastro de modelos de DRE') ?>
-                <a href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
+                <a <?= bloqueio_permissao('149.01') ?> href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-chart-line mr-1"></i> DRE Gerencial
                 </a>
-                <a href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">
+                <a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-cubes mr-1"></i> Variáveis
                 </a>
-                <a href="<?= base_url('financial/dre_models/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('1005.02') ?> href="<?= base_url('financial/dre_models/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo Modelo
                 </a>
             </div>
@@ -25,7 +25,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('1005.03', 'data-aviso-alterar') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

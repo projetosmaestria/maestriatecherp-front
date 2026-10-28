@@ -35,33 +35,33 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
                         <div class="col-6 col-md-3">
                             <div class="form-group">
                                 <label for="sigla" class="obrigatorio">Sigla</label>
-                                <input type="text" class="form-control text-uppercase" id="sigla" name="sigla" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="sigla" name="sigla" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Ex.: UN, KG, M2.</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-9">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="form-group">
                                 <label for="sigla_unidade_tributaria">Sigla tributária</label>
-                                <input type="text" class="form-control text-uppercase" id="sigla_unidade_tributaria" name="sigla_unidade_tributaria" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="sigla_unidade_tributaria" name="sigla_unidade_tributaria" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Unidade da NF-e (uTrib), quando diferente.</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-5">
                             <div class="form-group">
                                 <label for="descricao_unidade_tributaria">Descrição tributária</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao_unidade_tributaria" name="descricao_unidade_tributaria" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao_unidade_tributaria" name="descricao_unidade_tributaria" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label for="tipo_medida">Tipo de medida (CT-e)</label>
-                                <input type="text" class="form-control text-uppercase" id="tipo_medida" name="tipo_medida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="tipo_medida" name="tipo_medida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Ex.: PESO BRUTO, UNIDADE.</div>
                             </div>
                         </div>

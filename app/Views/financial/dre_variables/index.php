@@ -11,10 +11,10 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-variaveis-do-dre', 'a consulta de variáveis do DRE') ?>
-                <a href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
+                <a <?= bloqueio_permissao('149.01') ?> href="<?= base_url('financial/dre') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-chart-line mr-1"></i> DRE Gerencial
                 </a>
-                <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">
+                <a <?= bloqueio_permissao('1005.01') ?> href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-layer-group mr-1"></i> Modelos
                 </a>
             </div>

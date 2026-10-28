@@ -1,8 +1,7 @@
 import { criarListagem, formatarMoeda } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
-import { api_put } from "../../helpers/api/put.js";
-import { api_post } from "../../helpers/api/post.js";
-import { inicializarModuloOfx } from "./ofx.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { inicializarModuloOfx, gravarApi } from "./ofx.js";
 
 const CHAVE_FILTROS = "conciliacoes_filtros";
 let cacheContas = [];
@@ -91,7 +90,7 @@ function descreverFiltros(total) {
         partes.push("recebimentos");
     } else if (f.origem === "P") {
         partes.push("pagamentos");
-    } else if (f.origem === "") {
+    } else if (f.origem === "D") {
         partes.push("lanç. diretos");
     }
 
@@ -586,28 +585,36 @@ $(async function () {
 
         let sucesso = 0;
         let erros = 0;
+        const avisos = [];
 
         for (let i = 0; i < ids.length; i++) {
             const id = ids[i];
             Swal.update({ text: `Conciliando ${i + 1} de ${ids.length} lançamentos` });
-            try {
-                const body = JSON.stringify({
-                    data_conciliacao: dataConciliacao,
-                    conciliacao: "S",
-                });
-                const res = await api_put("/conciliacoes/conciliar/", id, body);
-                if (res && res.success !== false) {
-                    sucesso++;
-                } else {
-                    erros++;
-                }
-            } catch (err) {
-                console.error(`Erro ao conciliar ID ${id}:`, err);
+            const res = await api_requisicao("PUT", "/conciliacoes/conciliar/" + id, {
+                data_conciliacao: dataConciliacao,
+                conciliacao: "S",
+            });
+            // Sem permissão (Conciliar, data diferente de hoje ou mês anterior): para e mostra o caminho
+            if (res.status === 403) {
+                tabela.ajax.reload(null, false);
+                avisarErroApi(res, "Acesso Negado");
+                return;
+            }
+            if (res.ok) {
+                sucesso++;
+            } else {
                 erros++;
+                if (res.mensagem) avisos.push(res.mensagem);
             }
         }
 
-        if (erros === 0) {
+        if (avisos.length) {
+            Swal.fire({
+                title: sucesso ? "Concluído com avisos" : "Nenhum lançamento conciliado",
+                html: `Conciliados: <b>${sucesso}</b><br>Não conciliados: <b>${erros}</b><ul class="text-left small mt-2 mb-0">${avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>`,
+                icon: "warning",
+            });
+        } else if (erros === 0) {
             Swal.fire({
                 title: "Sucesso!",
                 html: `Todos os <b>${sucesso}</b> lançamento(s) foram conciliados com sucesso.`,
@@ -657,25 +664,33 @@ $(async function () {
 
         let sucesso = 0;
         let erros = 0;
+        const avisos = [];
 
         for (let i = 0; i < ids.length; i++) {
             const id = ids[i];
             Swal.update({ text: `Desconciliando ${i + 1} de ${ids.length} lançamentos` });
-            try {
-                const body = JSON.stringify({ desconciliar: true });
-                const res = await api_put("/conciliacoes/desconciliar/", id, body);
-                if (res && res.success === true) {
-                    sucesso++;
-                } else {
-                    erros++;
-                }
-            } catch (err) {
-                console.error(`Erro ao desconciliar ID ${id}:`, err);
+            const res = await api_requisicao("PUT", "/conciliacoes/desconciliar/" + id, { desconciliar: true });
+            // Sem permissão (Desconciliar ou mês anterior ao atual): para e mostra o caminho
+            if (res.status === 403) {
+                tabela.ajax.reload(null, false);
+                avisarErroApi(res, "Acesso Negado");
+                return;
+            }
+            if (res.ok) {
+                sucesso++;
+            } else {
                 erros++;
+                if (res.mensagem) avisos.push(res.mensagem);
             }
         }
 
-        if (erros === 0) {
+        if (avisos.length) {
+            Swal.fire({
+                title: sucesso ? "Concluído com avisos" : "Nenhum lançamento desconciliado",
+                html: `Desconciliados: <b>${sucesso}</b><br>Não desconciliados: <b>${erros}</b><ul class="text-left small mt-2 mb-0">${avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>`,
+                icon: "warning",
+            });
+        } else if (erros === 0) {
             Swal.fire({
                 title: "Sucesso!",
                 html: `Todos os <b>${sucesso}</b> lançamento(s) foram desconciliados com sucesso.`,
@@ -742,7 +757,7 @@ $(async function () {
                 didOpen: () => Swal.showLoading(),
             });
 
-            const res = await api_post("/conciliacoes/open_finance/sincronizar", JSON.stringify({}));
+            const res = await gravarApi("POST", "/conciliacoes/open_finance/sincronizar", {});
 
             let msgComplementar = "";
             if (res && res.resultados && res.resultados.length > 0) {
@@ -771,6 +786,7 @@ $(async function () {
             await carregarResumoContasOpenFinance();
         } catch (error) {
             console.error("Erro na sincronização manual:", error);
+            if (error.status === 403) { avisarErroApi({ status: 403, mensagem: error.message }); return; } // sem permissão: mensagem da API com o caminho
             Swal.fire({
                 title: "Erro na Sincronização",
                 text: error.message || "Ocorreu um erro ao comunicar com a API do Open Finance.",

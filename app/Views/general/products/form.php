@@ -68,7 +68,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="150" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="150" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Nome do produto como aparece em pedidos e notas fiscais.</div>
                             </div>
                         </div>
@@ -86,7 +86,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label for="descr_reduz">Descrição reduzida</label>
-                                <input type="text" class="form-control text-uppercase" id="descr_reduz" name="descr_reduz" maxlength="60" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descr_reduz" name="descr_reduz" maxlength="60" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Usada em cupons e etiquetas com pouco espaço.</div>
                             </div>
                         </div>
@@ -101,13 +101,13 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-6 col-md-2">
                             <div class="form-group">
                                 <label for="num_original">Referência</label>
-                                <input type="text" class="form-control text-uppercase" id="num_original" name="num_original" maxlength="80" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="num_original" name="num_original" maxlength="80" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="form-group">
                                 <label for="outro_cod">Outro código</label>
-                                <input type="text" class="form-control text-uppercase" id="outro_cod" name="outro_cod" maxlength="150" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="outro_cod" name="outro_cod" maxlength="150" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                     </div>
@@ -204,7 +204,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-6 col-md-3">
                             <div class="form-group">
                                 <label for="cbenef">Benefício fiscal (cBenef)</label>
-                                <input type="text" class="form-control text-uppercase" id="cbenef" name="cbenef" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="cbenef" name="cbenef" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-6">

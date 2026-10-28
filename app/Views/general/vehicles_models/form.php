@@ -45,7 +45,7 @@ $titulo = ['create' => 'Novo modelo de veículo', 'edit' => 'Editar modelo de ve
                         <div class="col-12 col-md-5">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Até 50 caracteres; não pode repetir na mesma marca.</div>
                             </div>
                         </div>

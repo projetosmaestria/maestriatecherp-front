@@ -8,11 +8,11 @@
             <h1>Status</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-status', 'o cadastro de status') ?>
-                <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled>
+                <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1004.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
                 <div class="btn-group">
-                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <button <?= bloqueio_permissao('1004.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
@@ -22,7 +22,7 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <a href="<?= base_url('general/status/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('1004.02') ?> href="<?= base_url('general/status/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo status
                 </a>
             </div>
@@ -30,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('1004.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

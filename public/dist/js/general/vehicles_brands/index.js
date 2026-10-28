@@ -1,5 +1,5 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "marcas_veiculos_filtros";
 
@@ -67,17 +67,10 @@ $(function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/marca_veic/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há marcas usadas em veículos ou modelos; elas não podem ser removidas.", "Não removido");
-            return;
-        }
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (007.04) em Marcas de veículos.", "Sem permissão");
-            return;
-        }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover as marcas selecionadas.", "Erro");
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/marca_veic/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
         toastr["success"]("Marca(s) removida(s).", "Sucesso");

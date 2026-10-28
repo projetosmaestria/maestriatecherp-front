@@ -60,7 +60,7 @@ async function buscarCidades() {
 
 function coletar() {
     return {
-        nome: $("#nome").val().trim().toUpperCase(),
+        nome: $("#nome").val().trim(),
         regiao_id: Number($("#regiao_id").val()) || 0,
         vendedor_id: Number($("#vendedor_id").val()) || 0,
         cidades: cidades.map((c) => ({ ibge: c.ibge })),

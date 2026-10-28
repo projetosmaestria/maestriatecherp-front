@@ -1,7 +1,25 @@
 import { criarListagem, ATIVIDADES, ORDENACAO } from "./utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "fornecedores_filtros";
+
+const escapar = (texto) => $("<div>").text(texto).html();
+
+/** Lista os fornecedores em uso que impediram a exclusão (nenhum dos selecionados é excluído). */
+function avisarBloqueados(bloqueados, mensagem, selecionados) {
+    const lista = (itens) => `<ul class="text-left small mb-2">${itens.map((i) => `<li>${escapar(i)}</li>`).join("")}</ul>`;
+    const html = (bloqueados.length
+            ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi excluído. Estão em uso:" : "Está em uso:"}</b></p>${lista(bloqueados)}`
+            : `<p>${escapar(mensagem)}</p>`)
+        + `<p class="text-left small mb-0">Fornecedor com movimento ou vínculo não pode ser excluído: desmarque-o e exclua os demais, ou abra o cadastro e marque a situação como inativo.</p>`;
+    return Swal.fire({
+        icon: "warning",
+        title: "Fornecedor em uso",
+        html,
+        confirmButtonColor: "#758da6",
+        confirmButtonText: "Entendi",
+    });
+}
 
 function lerFiltros() {
     return {
@@ -87,16 +105,16 @@ $(function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/fornecedor/", ids);
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (002.04) em Fornecedores.", "Sem permissão");
-            return;
+        // Se algum selecionado estiver em uso, a API não exclui nenhum e responde 409 com os que impedem
+        const resultado = await api_requisicao("DELETE", "/fornecedor/" + ids);
+        if (!resultado.ok) {
+            if (resultado.status === 409) {
+                return avisarBloqueados((resultado.dados && resultado.dados.bloqueados) || [], resultado.mensagem, ids.split(",").length);
+            }
+            return avisarErroApi(resultado, "Não foi possível remover");
         }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover. Fornecedores com movimentação devem ser inativados.", "Erro");
-            return;
-        }
-        toastr["success"]("Fornecedor(es) removido(s).", "Sucesso");
+
+        toastr["success"](resultado.mensagem || "Fornecedor(es) removido(s).", "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });

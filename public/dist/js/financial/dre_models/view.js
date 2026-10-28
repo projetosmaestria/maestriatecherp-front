@@ -1,9 +1,11 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { initBlocksEditor, renderBlocks } from "./utils/blocks.js";
+import { iniciarHistorico } from "../../helpers/historico.js";
 
 $(function () {
     const id = $("#id").val();
     if (!id) return;
+    iniciarHistorico({ tabela: "dre_modelo", registroId: id });
 
     Promise.all([
         initBlocksEditor({ readonly: true }),

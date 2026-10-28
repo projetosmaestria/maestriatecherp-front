@@ -46,7 +46,33 @@ class Dre_variables extends BaseController
         ];
     }
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1006 - Variáveis de DRE
+    // A tela é só de consulta (as variáveis são calculadas pela API); a gravação na API exige 1006.02/.03/.04.
+    private const PERMISSAO_CONSULTAR = '1006.01';
+
+    /**
+     * Redireciona com a mensagem padrão de permissão quando o colaborador não tem o código informado.
+     * Sem acesso à listagem, volta para a página anterior (ou para a escolha de módulos).
+     */
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('financial/dre_variables'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'financial/dre_variables') === false ? $anterior : base_url('modulos'));
+    }
+
     public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/financial/dre_variables/index.js';
         $this->scripts_m[] = '/dist/js/helpers/filters.js';
         $this->context['scripts'] = $this->scripts;
@@ -63,6 +89,9 @@ class Dre_variables extends BaseController
     }
 
     public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/dre_variables/view.js';
         $this->context['scripts'] = $this->scripts;

@@ -1,6 +1,6 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
 import { carregarEmpresas } from "../boxes/utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "transacoes_filtros";
 
@@ -91,17 +91,10 @@ $(async function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/transacoes/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há transações usadas em notas, pedidos, MDF-e, PDV, integrações ou SPED; elas não podem ser removidas. Inative-as.", "Não removido");
-            return;
-        }
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (035.04) em Transações.", "Sem permissão");
-            return;
-        }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover as transações selecionadas.", "Erro");
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/transacoes/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
         toastr["success"]("Transação(ões) removida(s).", "Sucesso");

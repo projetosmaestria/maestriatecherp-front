@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { corParaHex, corDoTexto } from "./cores.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 // Onde o status aparece no SAX Web (campos S/N de cad_status)
 const USOS = {
@@ -32,10 +33,11 @@ function colunaUsos(s) {
 
 function colunaAcoes(s) {
     const base = window.base_url || "";
+    // Sem a permissão Alterar (1004.03) o clique mostra o aviso em vez de abrir a tela
     return `
         <div class="btn-group">
             <a href="${base}/general/status/view/${s.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            <a href="${base}/general/status/edit/${s.codigo}" class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            <a ${linkPermitido(`${base}/general/status/edit/${s.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
         </div>`;
 }
 
@@ -59,6 +61,8 @@ function htmlTabela() {
 
 function criarListagem({ getFiltros, aoCarregar }) {
     $("#datatable-list-status").html(htmlTabela());
+    // Sem a permissão Excluir (1004.04) não há seleção na grid; o botão do cabeçalho mostra o aviso
+    const selecionavel = $(".tela").data("pode-excluir") !== 0;
 
     return $("#datatable-status-lista").DataTable({
         responsive: true,
@@ -72,7 +76,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
             { targets: 1, responsivePriority: 4, className: "text-nowrap" },
             { targets: 2, responsivePriority: 1 },
             { targets: 3, orderable: false, responsivePriority: 6 },

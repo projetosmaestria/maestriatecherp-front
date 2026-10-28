@@ -1,7 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
-import { api_post } from "../../../helpers/api/post.js";
-import { api_put } from "../../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { carregarEmpresas } from "../../boxes/utils/listagem.js";
@@ -65,8 +64,8 @@ function coletar() {
     const dados = {};
     CAMPOS.forEach((c) => (dados[c] = $("#" + c).val()));
     BUSCAS.forEach((c) => (dados[c] = $("#" + c).val() || 0));
-    dados.nome = String(dados.nome || "").trim().toUpperCase();
-    dados.natureza = String(dados.natureza || "").trim().toUpperCase();
+    dados.nome = String(dados.nome || "").trim();
+    dados.natureza = String(dados.natureza || "").trim();
     dados.ativa = $("#ativa").is(":checked") ? "S" : "N";
     if ($("#duplicar_de").length) dados.duplicar_de = $("#duplicar_de").val();
     return dados;
@@ -97,32 +96,17 @@ async function salvar(modo) {
     if (!validar(modo)) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const dados = JSON.stringify(coletar());
-    let resposta = null;
-
-    try {
-        resposta = modo === "edit" ? await api_put("/transacoes/", $("#id").val(), dados) : await api_post("/transacoes/", dados);
-    } catch (e) {
-        resposta = e && e.status ? e : null;
-    }
-
-    const restaurarBotao = () => $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
-
-    if (resposta === "HTTP error: 403" || (resposta instanceof Error && resposta.status === 403)) {
-        restaurarBotao();
-        Swal.fire({ icon: "error", title: "Sem permissão", text: `Seu usuário não tem a permissão ${modo === "edit" ? "Alterar (035.03)" : "Novo (035.02)"} em Transações.` });
+    const dados = coletar();
+    // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos); os dados ficam na tela
+    const resultado = modo === "edit"
+        ? await api_requisicao("PUT", "/transacoes/" + $("#id").val(), dados)
+        : await api_requisicao("POST", "/transacoes/", dados);
+    if (!resultado.ok) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        avisarErroApi(resultado, "Não foi possível salvar a transação");
         return;
     }
-    if (resposta === "HTTP error: 422" || resposta instanceof Error) {
-        restaurarBotao();
-        Swal.fire({ icon: "warning", title: "Não foi possível salvar", text: resposta instanceof Error ? resposta.message : "Há dados inválidos." });
-        return;
-    }
-    if (!resposta || typeof resposta !== "object") {
-        restaurarBotao();
-        Swal.fire({ icon: "error", title: "Não foi possível salvar a transação", text: "Os dados continuam na tela. Verifique a conexão e tente novamente." });
-        return;
-    }
+    const resposta = resultado.dados || {};
 
     alterado = false;
     toastr["success"](modo === "edit" ? "Transação atualizada." : `Transação ${resposta.codigo} cadastrada.`, "Sucesso");

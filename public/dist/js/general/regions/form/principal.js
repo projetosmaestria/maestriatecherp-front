@@ -22,7 +22,7 @@ async function salvar(modo) {
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const dados = { nome: $("#nome").val().trim().toUpperCase() };
+    const dados = { nome: $("#nome").val().trim() };
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/regiao/" + $("#id").val(), dados)
         : await api_requisicao("POST", "/regiao/", dados);

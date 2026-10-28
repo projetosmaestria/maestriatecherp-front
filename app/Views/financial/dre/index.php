@@ -99,10 +99,10 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-dre-gerencial', 'o DRE gerencial') ?>
-                <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">
+                <a <?= bloqueio_permissao('1005.01') ?> href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-layer-group mr-1"></i> Modelos de DRE
                 </a>
-                <a href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">
+                <a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-cubes mr-1"></i> Variáveis
                 </a>
                 <button class="btn btn-primary" id="btn-gerar">

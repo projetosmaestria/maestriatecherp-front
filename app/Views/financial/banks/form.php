@@ -43,7 +43,7 @@ $titulo = ['create' => 'Novo banco', 'edit' => 'Editar banco', 'view' => 'Banco'
                         <div class="col-12 col-sm-8 col-md-6">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome do banco</label>
-                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Até 100 caracteres. É gravado em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>

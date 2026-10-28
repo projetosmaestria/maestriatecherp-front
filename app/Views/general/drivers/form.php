@@ -33,7 +33,7 @@ $categorias = ['A', 'B', 'C', 'D', 'E', 'AB', 'AC', 'AD', 'AE'];
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
-                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="200" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="200" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-4">

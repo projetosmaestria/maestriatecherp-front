@@ -56,13 +56,13 @@ $titulo = ['create' => 'Novo subgrupo', 'edit' => 'Editar subgrupo', 'view' => '
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="descricao_reduzida">Descrição reduzida</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao_reduzida" name="descricao_reduzida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao_reduzida" name="descricao_reduzida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <?php if ($method != 'create'): ?>

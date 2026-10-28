@@ -1,5 +1,29 @@
 import { api_get } from "../../helpers/api/get.js";
-import { api_post } from "../../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+
+/**
+ * Gravação na API pela tela de conciliação: devolve os dados ou lança um erro com status, mensagem e
+ * o resultado da API (403 com o caminho da permissão, 409 com o motivo, 422 com os campos a corrigir).
+ */
+export async function gravarApi(metodo, endpoint, corpo = null) {
+    const resultado = await api_requisicao(metodo, endpoint, typeof corpo === 'string' ? JSON.parse(corpo) : corpo);
+    if (!resultado.ok) {
+        const erro = new Error(resultado.mensagem || `HTTP error: ${resultado.status}`);
+        erro.status = resultado.status;
+        erro.response = resultado.dados;
+        erro.resultado = resultado;
+        throw erro;
+    }
+    return resultado.dados;
+}
+
+/** Mostra o erro de gravarApi no padrão das telas; erros sem resposta da API usam a mensagem padrão. */
+export function avisarErroGravacao(erro, titulo, padrao) {
+    if (erro && erro.resultado && [403, 404, 409, 422].includes(erro.resultado.status)) {
+        return avisarErroApi(erro.resultado, titulo);
+    }
+    return Swal.fire(titulo, (erro && erro.message) || padrao, 'error');
+}
 
 /**
  * Carrega as contas bancárias ativas da empresa no select do modal
@@ -97,7 +121,7 @@ export function inicializarModuloOfx() {
                     conta_id: contaId || null
                 });
 
-                const response = await api_post('/conciliacoes/importar_ofx', payload);
+                const response = await gravarApi('POST', '/conciliacoes/importar_ofx', payload);
 
                 if (response && response.success) {
                     $('#modalImportarOfx').modal('hide');
@@ -123,6 +147,7 @@ export function inicializarModuloOfx() {
                 }
             } catch (err) {
                 console.error('Erro ao processar importação OFX:', err);
+                if (err.status === 403) { avisarErroApi({ status: 403, mensagem: err.message }); return; } // sem permissão: mensagem da API com o caminho
                 const isDuplicado = err.status === 409 || (err.response && err.response.duplicado);
                 const extratoIdDuplicado = err.extratoId || (err.response && err.response.extratoId);
 

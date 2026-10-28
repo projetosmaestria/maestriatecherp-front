@@ -49,7 +49,34 @@ class Dre_models extends BaseController
         ];
     }
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1005 - Modelos de DRE
+    private const PERMISSAO_CONSULTAR = '1005.01';
+    private const PERMISSAO_NOVO = '1005.02';
+    private const PERMISSAO_ALTERAR = '1005.03';
+
+    /**
+     * Redireciona com a mensagem padrão de permissão quando o colaborador não tem o código informado.
+     * Sem acesso à listagem, volta para a página anterior (ou para a escolha de módulos).
+     */
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('financial/dre_models'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'financial/dre_models') === false ? $anterior : base_url('modulos'));
+    }
+
     public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/financial/dre_models/index.js';
         $this->scripts_m[] = '/dist/js/helpers/filters.js';
         $this->context['scripts'] = $this->scripts;
@@ -58,6 +85,9 @@ class Dre_models extends BaseController
     }
 
     public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/dre_models/create.js';
         $this->context['scripts'] = $this->scripts;
@@ -66,6 +96,9 @@ class Dre_models extends BaseController
     }
 
     public function edit($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/dre_models/edit.js';
         $this->context['scripts'] = $this->scripts;
@@ -75,6 +108,9 @@ class Dre_models extends BaseController
     }
 
     public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/financial/dre_models/view.js';
         $this->context['scripts'] = $this->scripts;
