@@ -1,4 +1,4 @@
-import { api_post } from "../../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 async function Transmitir(nota_id) {
   //var nota_id = ($('#nota_id').val()) ? $('#nota_id').val() : $(this).attr('id');
@@ -10,8 +10,15 @@ async function Transmitir(nota_id) {
       pdf: false,
       email: ($('#email_sim').prop('checked')) ? true : false,
   };
-  api_post("/faturamentos/transmitir", JSON.stringify(body))
-      .then((response) => {
+  api_requisicao("POST", "/faturamentos/transmitir", body)
+      .then((resultado) => {
+        // Sem a permissão 033.20 a API responde 403 com o caminho da liberação
+        if (!resultado.ok) {
+          $("#modal-transmitir").find('.overlay').addClass('d-none');
+          $("#modal-transmitir").modal("hide");
+          return avisarErroApi(resultado, "Não foi possível transmitir a NF-e");
+        }
+        const response = resultado.dados || {};
         if(response.erro) {
           toastr.error(response.mensagem);
         } else {

@@ -147,7 +147,7 @@
 
         <div class="barra-acoes">
             <a href="<?= base_url('financial/billings') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-            <button type="button" class="btn btn-primary d-none" id="btn_transmitir" data-toggle="modal" data-target="#modal-transmitir">
+            <button type="button" class="btn btn-primary d-none" id="btn_transmitir" data-toggle="modal" data-target="#modal-transmitir" <?= bloqueio_permissao('033.20') ?>>
                 <i class="fas fa-paper-plane mr-1"></i> Transmitir NF-e
             </button>
         </div>

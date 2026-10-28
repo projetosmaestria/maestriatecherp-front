@@ -23,6 +23,8 @@ class Billings extends BaseController
     private const PERMISSAO_RELATORIOS = '033.05';  // 033 - Gerenciador de faturamentos > Relatórios
     private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Entradas > Acessar (lançar a nota e incluir/remover fotos)
     private const PERMISSAO_APROVAR = '115.16';     // 115 - Pagamentos > Aprovar pagamento
+    private const PERMISSAO_EXCLUIR_SAIDA = '033.04';   // 033 - Gerenciador de faturamentos > Excluir (Saída)
+    private const PERMISSAO_EXCLUIR_ENTRADA = '033.09'; // 033 - Gerenciador de faturamentos > Excluir (Entrada)
 
     private const SITUACOES_NFE = [
         'N' => 'Não transmitida', 'T' => 'Transmitida (aguardando Receita)', 'R' => 'Rejeitada', 'P' => 'Pendente',
@@ -75,8 +77,12 @@ class Billings extends BaseController
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
         );
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] = '/dist/js/financial/billings/index.js';
         $this->context['situacoes'] = self::SITUACOES_NFE;
+        // Entrada e saída têm permissões próprias: a API confere a de cada nota selecionada
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR_ENTRADA) || has_permission(self::PERMISSAO_EXCLUIR_SAIDA);
         return $this->tela('financial/billings/index');
     }
 
