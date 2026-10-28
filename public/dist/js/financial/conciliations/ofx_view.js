@@ -1368,6 +1368,13 @@ function calcularAjuste() {
     }
 }
 
+// Ajuste feito em "Ajustar" (desconto, juros e multa) no formato que a API grava no título
+function ajusteDoTitulo(titulo) {
+    const aj = titulo && titulo.ajuste;
+    if (!aj) return null;
+    return { desconto: parseFloat(aj.desconto) || 0, juros: parseFloat(aj.juros) || 0, multa: parseFloat(aj.multa) || 0, obs: aj.obs || '' };
+}
+
 function salvarAjuste() {
     if (!currentAjuste || !viewState.data) return;
 
@@ -3628,6 +3635,7 @@ $(document).ready(async function () {
                             titleId: item.title ? item.title.id : null,
                             tipoTitulo: item.title ? item.title.type : null,
                             amount: b.amount,
+                            ajuste: ajusteDoTitulo(item.title),
                             multi: false
                         });
                     });
@@ -3637,8 +3645,10 @@ $(document).ready(async function () {
                         titleId: item.title ? item.title.id : null,
                         tipoTitulo: item.title ? item.title.type : null,
                         amount: item.amount,
+                        // Juros/desconto/multa do "Ajustar" vão para o título na baixa
+                        ajuste: ajusteDoTitulo(item.title),
                         multi: item.multi === true,
-                        titleList: item.titleList || []
+                        titleList: (item.titleList || []).map(t => ({ ...t, ajuste: ajusteDoTitulo(t) }))
                     });
                 }
             });
