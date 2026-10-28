@@ -244,6 +244,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('departaments/view/(:num)', 'Departaments::view/$1');
         $routes->get('departaments/exportar/(:alpha)', 'Departaments::exportar/$1');
 
+        $routes->get('sectors', 'Sectors::index');
+        $routes->get('sectors/create', 'Sectors::create');
+        $routes->get('sectors/edit/(:num)', 'Sectors::edit/$1');
+        $routes->get('sectors/view/(:num)', 'Sectors::view/$1');
+        $routes->get('sectors/exportar/(:alpha)', 'Sectors::exportar/$1');
+
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
 

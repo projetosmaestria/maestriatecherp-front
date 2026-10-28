@@ -398,7 +398,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('050.01') ?> href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
 							<i class="fas fa-warehouse nav-icon"></i>
 							<p>Setores de Estoque</p>
 						</a>
