@@ -6,6 +6,7 @@ import {
   DecimalToFloat,
 } from "../../pages/sales_modules/helper.js";
 import { api_post } from "../../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { Transmitir } from "./transmitir.js";
 
 // Tornar produtosSelecionados global
@@ -629,6 +630,7 @@ function GetTransacao() {
               projeto_id: item.projeto_id || null,
               atividade_id: item.atividade_id || null,
               tipos_prod: item.tipos_prod || null,
+              gera_financeiro: item.gera_financeiro === "N" ? "N" : "S",
             };
 
             html += `<option value="${item.codigo}" 
@@ -639,7 +641,8 @@ function GetTransacao() {
                      data-setor='${JSON.stringify(dataAttributes.setor)}'
                      data-projeto='${JSON.stringify(dataAttributes.projeto_id)}'
                      data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
-                     data-tipos_prod='${dataAttributes.tipos_prod}'>
+                     data-tipos_prod='${dataAttributes.tipos_prod}'
+                     data-gera_financeiro='${dataAttributes.gera_financeiro}'>
                      ${item.nome}</option>`;
           });
         } else {
@@ -761,6 +764,8 @@ $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_b
   const selectedOption = $(this).find("option:selected");
   const seriesData = selectedOption.data("series");
   const permiteProdutos = selectedOption.data("produtos") === "S";
+  // Parcelas (contas a pagar) só quando a transação gera financeiro (transacoes.GERA_FINANCEIRO)
+  const geraFinanceiro = selectedOption.val() ? selectedOption.data("gera_financeiro") !== "N" : false;
 
   const produtosSection = $("#campo_bloco_produtos");
   const parcelasSection = $("#campo_bloco_parcelas");
@@ -768,12 +773,17 @@ $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_b
 
   if (permiteProdutos) {
     produtosSection.removeClass("disabled-section");
-    parcelasSection.removeClass("disabled-section");
     btnAddProduto.prop("disabled", false);
   } else {
     produtosSection.addClass("disabled-section");
-    parcelasSection.addClass("disabled-section");
     btnAddProduto.prop("disabled", true);
+  }
+  parcelasSection.toggleClass("disabled-section", !(permiteProdutos && geraFinanceiro));
+  parcelasSection.find(".aviso-sem-financeiro").remove();
+  if (selectedOption.val() && !geraFinanceiro) {
+    parcelasSection.find(".card-body").prepend(
+      '<div class="alert alert-light border aviso-sem-financeiro" style="pointer-events:auto;opacity:1"><i class="fas fa-info-circle mr-1"></i>Esta transação não gera financeiro: a nota é gravada sem parcelas a pagar.</div>',
+    );
   }
 
   let html = '<option value="">Selecione...</option>';
@@ -1072,7 +1082,8 @@ function SalvarEntryNote() {
     return;
   }
 
-  if (!$("#forma_pagamento_id").val()) {
+  const geraFinanceiro = $("#transacao option:selected").data("gera_financeiro") !== "N";
+  if (geraFinanceiro && !$("#forma_pagamento_id").val()) {
     toastr.error("Selecione uma forma de pagamento");
     return;
   }
@@ -1130,11 +1141,10 @@ function SalvarEntryNote() {
   const mesAtual = String(dataAtual.getMonth() + 1).padStart(2, "0");
   const diaAtual = String(dataAtual.getDate()).padStart(2, "0");
   const hojeFormatado = `${anoAtual}-${mesAtual}-${diaAtual}`;
-  const horaFormatada = `${String(dataAtual.getHours()).padStart(2, "0")}:${String(dataAtual.getMinutes()).padStart(2, "0")}:${String(dataAtual.getSeconds()).padStart(2, "0")}`;
   const competencia = `${mesAtual}/${anoAtual}`;
 
   let parcelas = [];
-  for (let i = 0; i < parcelas_seq.length; i++) {
+  for (let i = 0; geraFinanceiro && i < parcelas_seq.length; i++) {
     parcelas.push({
       filial: $("#filial_id").val(),
       documento: $("#serie option:selected").text() + "-",
@@ -1176,116 +1186,48 @@ function SalvarEntryNote() {
     val_prod_manip: totalProdutos - totalDescontos,
   };
 
-  api_post("/faturamentos/", JSON.stringify(notaData))
-    .then((response) => {
-      if (response && response.codigo) {
-        if (window.produtosSelecionados.length === 0) {
-          return response;
+  // Corpo único (api/docs/faturamento_app_whatsapp.md): cabeçalho, itens, tributos e contas a pagar gravados
+  // numa só transação pela API. Não chamar /prod_notas nem /mvto_tributo depois (duplicaria itens e estoque).
+  notaData.itens = window.produtosSelecionados.map((produto) => {
+    const desconto =
+      produto.descontoTipo === "porcentagem"
+        ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
+        : produto.descontoValor;
+    return {
+      produto_id: produto.id,
+      quantidade: produto.quantidade,
+      valor_unitario: produto.preco,
+      valor_desconto: desconto || 0,
+      total: produto.preco * produto.quantidade - (desconto || 0),
+      cfop: produto.cfop, // CFOP completo com prefixo (ex: "1.101")
+      unidade: produto.unidade || "UN",
+    };
+  });
+  notaData.tributos = {
+    indicador_presenca: $("#indicador_presenca").val(),
+    frete: $("#frete").val(),
+  };
+  if (!geraFinanceiro) delete notaData.contas_pagar;
+
+  api_requisicao("POST", "/faturamentos/", notaData)
+    .then((resultado) => {
+      // 403 com o caminho da permissão (032.01); 422 com a lista do que corrigir. Os dados continuam na tela.
+      if (!resultado.ok || !resultado.dados || !resultado.dados.codigo) {
+        if (resultado.status === 422) {
+          Swal.fire({ icon: "warning", title: "Não foi possível salvar a nota", html: resultado.mensagem || "Revise os dados e tente novamente." });
+        } else {
+          avisarErroApi(resultado, "Não foi possível salvar a nota");
         }
-
-        let produtosPromiseChain = Promise.resolve();
-        const resultadosProdutos = [];
-
-        window.produtosSelecionados.forEach(
-          (produto, index) => {
-            const desconto =
-              produto.descontoTipo === "porcentagem"
-                ? produto.preco *
-                  produto.quantidade *
-                  (produto.descontoValor / 100)
-                : produto.descontoValor;
-
-            const produtoData = {
-              codigo: "",
-              chave_mvto: response.codigo,
-              item: index + 1,
-              ent_sai: "E",
-              tipo: "F",
-              produto_id: produto.id,
-              quantidade: produto.quantidade,
-              valor_unitario: produto.preco,
-              valor_desconto: desconto || 0,
-              total: produto.preco * produto.quantidade - desconto,
-              setor: $("#setor_id").val(),
-              transacao: response.transacao,
-              data_mvto: hojeFormatado,
-              hora_mvto: horaFormatada,
-              cfop: produto.cfop, // Agora salva o CFOP completo com prefixo (ex: "1.101")
-            };
-
-            produtosPromiseChain = produtosPromiseChain.then(() => {
-              return api_post("/prod_notas/", JSON.stringify(produtoData))
-                .then(res => resultadosProdutos.push(res));
-            });
-          }
-        );
-
-        let tributosData = {
-          fornecedor_id: $("#fornecedor_id").val(),
-          filial_id: $("#filial_id").val(),
-          chave_mvto: response.codigo,
-          codigo_transacao: $("#transacao").val(),
-          indicador_presenca: $("#indicador_presenca").val(),
-          frete: $("#frete").val(),
-          produtos: [],
-        };
-
-        window.produtosSelecionados.forEach((produto, index) => {
-          const desconto =
-            produto.descontoTipo === "porcentagem"
-              ? produto.preco *
-                produto.quantidade *
-                (produto.descontoValor / 100)
-              : produto.descontoValor;
-
-          const produtoData = {
-            desconto: desconto || 0,
-            fator_quantidade: 1,
-            incidencia_lei_400_ipi: 0,
-            lei_400_ipi: false,
-            outras_despesas: 0,
-            produto_id: produto.id,
-            quantidade: produto.quantidade,
-            seguro: 0,
-            sequencia: index + 1,
-            valor_frete: 0,
-            valor_total_liquido: produto.preco * produto.quantidade - desconto,
-            valor_unitario: produto.preco,
-            cfop: produto.cfop, // Agora salva o CFOP completo com prefixo (ex: "1.101")
-          };
-
-          tributosData.produtos.push(produtoData);
-        });
-
-        const tributosPromises = api_post(
-          "/mvto_tributo/",
-          JSON.stringify(tributosData),
-        );
-
-        return Promise.all([
-          produtosPromiseChain,
-          tributosPromises,
-        ]).then(() => {
-          return response;
-        });
-      } else {
-        throw new Error("Resposta inválida da API");
+        return;
       }
-    })
-    .then((response) => {
+      const response = resultado.dados;
+      const semFinanceiro = response.financeiro_gerado === false ? " A transação não gera financeiro: nenhuma parcela foi lançada." : "";
       toastr.success(
-        `Nota de entrada #${response.numero_nf} salva com sucesso!`,
+        `Nota de entrada #${response.numero_nf} salva com sucesso!${semFinanceiro}`,
         "Sucesso",
       );
       $("#modal-transmitir").modal("show");
       $("#nota_id").val(response.codigo);
-    })
-    .catch((error) => {
-      console.error("Erro ao salvar nota de entrada:", error);
-      const mensagem = (error && error.message && !error.message.startsWith('HTTP error'))
-        ? error.message
-        : "Erro ao salvar nota de entrada. Por favor, tente novamente.";
-      toastr.error(mensagem, "Erro");
     })
     .finally(() => {
       $("#salvar_nota").attr("disabled", false);

@@ -1,6 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
 import { api_put } from "../../helpers/api/put.js";
+import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Sax Web
 const descricoesCampos = {
@@ -57,6 +58,7 @@ let statusSeparacaoGrid = [];
 
 $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
+    iniciarWhatsapp(empresaId);
 
     carregarStatusSistema().then(() => {
         carregarParametrosEmpresa(empresaId);
@@ -385,6 +387,8 @@ function carregarParametrosEmpresa(id) {
                 $("#status_finalizar_separacao").val("").trigger('change');
             }
 
+            preencherWhatsapp(params);
+
             statusSeparacaoGrid = Array.isArray(params.status_separacao) ? [...params.status_separacao] : [];
             renderizarGridStatusSeparacao();
         })
@@ -428,7 +432,8 @@ async function salvarParametrosCompletos(empresaId) {
             nomenclatura_caixa: $("#nomenclatura_caixa").val().trim() || 'Caixa',
             status_iniciar_separacao: $("#status_iniciar_separacao").val() || null,
             status_finalizar_separacao: $("#status_finalizar_separacao").val() || null,
-            status_separacao: statusSeparacaoGrid.map(s => parseInt(s.codigo || s.id || s.status_id, 10))
+            status_separacao: statusSeparacaoGrid.map(s => parseInt(s.codigo || s.id || s.status_id, 10)),
+            ...dadosWhatsapp()
         };
 
         const salvarAppPromise = api_post('/empresa_parametros', JSON.stringify(dadosApp));

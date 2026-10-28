@@ -300,6 +300,69 @@
                                             </div>
                                         </div>
 
+                                        <!-- Card: WhatsApp ao lançar faturamento de entrada pelo aplicativo (Helena) -->
+                                        <div class="col-12 mb-3 card-parametro-app" id="card_whatsapp_faturamento">
+                                            <div class="card border shadow-none">
+                                                <div class="card-header bg-light py-2">
+                                                    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap:.5rem">
+                                                        <h6 class="font-weight-bold text-dark mb-0">
+                                                            <i class="fab fa-whatsapp text-success mr-1"></i> WhatsApp do faturamento de entrada
+                                                        </h6>
+                                                        <span id="whatsapp_estado_helena"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2" style="gap:1rem">
+                                                        <div>
+                                                            <label class="font-weight-bold text-dark mb-1" for="whatsapp_faturamento_entrada">Enviar mensagem ao fornecedor ao lançar faturamento de entrada pelo aplicativo</label>
+                                                            <p class="text-muted small mb-0">
+                                                                Quando <b>habilitado</b>, cada nota de entrada lançada pelo aplicativo que gerar contas a pagar envia ao celular do fornecedor (cadastro do fornecedor) a mensagem abaixo pela integração Helena. Se o fornecedor responder <b>SIM</b>, os títulos da nota são aprovados para pagamento e a liberação fica anotada no histórico do título. Notas lançadas pelo SAX Web não enviam mensagem.
+                                                            </p>
+                                                        </div>
+                                                        <div class="custom-control custom-switch custom-switch-lg">
+                                                            <input type="checkbox" class="custom-control-input" id="whatsapp_faturamento_entrada" name="whatsapp_faturamento_entrada">
+                                                            <label class="custom-control-label" for="whatsapp_faturamento_entrada"></label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="alert alert-warning small py-2 d-none" id="whatsapp_aviso_helena" role="status"></div>
+
+                                                    <div class="row">
+                                                        <div class="col-lg-7 col-12">
+                                                            <div class="form-group mb-2">
+                                                                <label class="font-weight-bold small text-muted" for="mensagem_whatsapp_faturamento">Texto da mensagem</label>
+                                                                <textarea class="form-control" id="mensagem_whatsapp_faturamento" rows="10" maxlength="2000"></textarea>
+                                                                <div class="d-flex flex-wrap justify-content-between align-items-center mt-1" style="gap:.5rem">
+                                                                    <small class="text-muted" id="whatsapp_contador"></small>
+                                                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_whatsapp_restaurar">
+                                                                        <i class="fas fa-undo mr-1"></i> Restaurar texto padrão
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                            <label class="font-weight-bold small text-muted mb-1">Marcadores (clique para inserir no texto)</label>
+                                                            <div id="whatsapp_marcadores" class="d-flex flex-wrap" style="gap:.35rem"></div>
+                                                        </div>
+                                                        <div class="col-lg-5 col-12 mt-3 mt-lg-0">
+                                                            <label class="font-weight-bold small text-muted mb-1">Pré-visualização com dados de exemplo</label>
+                                                            <div class="border rounded p-2" style="background:#e7f7e3; white-space:pre-wrap; font-size:.9rem; min-height:8rem; overflow-wrap:anywhere" id="whatsapp_previa" aria-live="polite"></div>
+                                                        </div>
+                                                    </div>
+
+                                                    <hr>
+                                                    <label class="font-weight-bold small text-muted mb-1" for="whatsapp_webhook_url">Endereço do webhook para cadastrar no Helena</label>
+                                                    <div class="input-group">
+                                                        <input type="text" class="form-control" id="whatsapp_webhook_url" readonly>
+                                                        <div class="input-group-append">
+                                                            <button type="button" class="btn btn-outline-primary" id="btn_whatsapp_copiar"><i class="far fa-copy mr-1"></i> Copiar</button>
+                                                            <button type="button" class="btn btn-outline-secondary" id="btn_whatsapp_nova_chave" title="Gerar um novo endereço (o atual deixa de funcionar)"><i class="fas fa-sync-alt"></i><span class="d-none d-md-inline ml-1">Gerar novo</span></button>
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted d-block mt-1">
+                                                        No Helena, acesse Integrações &gt; Webhooks, cole este endereço e marque o evento <b>Mensagem recebida</b> (MESSAGE_RECEIVED). É por ele que a resposta do fornecedor chega ao SAX.
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <!-- Estado vazio quando nada for encontrado na busca -->
                                         <div id="empty_busca_parametros_app" class="col-12 text-center py-5 text-muted" style="display: none;">
                                             <i class="fas fa-search fa-3x mb-3 text-secondary" style="opacity: 0.35;"></i>
