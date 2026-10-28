@@ -2,6 +2,8 @@
 
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Products extends BaseController
 {
@@ -9,6 +11,34 @@ class Products extends BaseController
     protected $styles = [];
     protected $scripts = [];
     protected $scripts_m = [];
+    protected $curl;
+
+    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 009 - Cadastro
+    private const PERMISSAO_CONSULTAR = '009.01';
+    private const PERMISSAO_NOVO = '009.02';
+    private const PERMISSAO_ALTERAR = '009.03';
+    private const PERMISSAO_EXCLUIR = '009.04';
+    private const PERMISSAO_RELATORIOS = '009.05';
+    private const PERMISSAO_INATIVOS = '009.10';
+    private const PERMISSAO_CUSTOS = '009.11';
+
+    private const ORDENACOES = ['codigo', 'descricao', 'num_fabricante', 'grupo_nome', 'marca_nome', 'unidade', 'preco', 'estoque', 'ativo'];
+
+    // Tipo do produto (TIPO 0 a 11): só os confirmados têm descrição; os demais aparecem como "Tipo N"
+    public const TIPOS = [1 => 'Produto para revenda', 7 => 'Produto acabado'];
+
+    // Origem da mercadoria (NF-e)
+    public const ORIGENS = [
+        '0' => '0 - Nacional',
+        '1' => '1 - Estrangeira, importação direta',
+        '2' => '2 - Estrangeira, adquirida no mercado interno',
+        '3' => '3 - Nacional, conteúdo de importação acima de 40% e até 70%',
+        '4' => '4 - Nacional, produzida conforme processos produtivos básicos',
+        '5' => '5 - Nacional, conteúdo de importação de até 40%',
+        '6' => '6 - Estrangeira, importação direta sem similar nacional (CAMEX)',
+        '7' => '7 - Estrangeira, mercado interno sem similar nacional (CAMEX)',
+        '8' => '8 - Nacional, conteúdo de importação acima de 70%',
+    ];
 
     public function __construct() {
         $this->styles = [
@@ -16,165 +46,213 @@ class Products extends BaseController
         ];
 
         $this->scripts = [
-            '/plugins/datatables/jquery.dataTables.min.js',
-            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
-            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
-            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
-            '/plugins/jszip/jszip.min.js',
-            '/plugins/pdfmake/vfs_fonts.js',
-            '/plugins/datatables-buttons/js/buttons.html5.min.js',
-            '/plugins/datatables-buttons/js/buttons.print.min.js',
-            '/plugins/datatables-buttons/js/buttons.colVis.min.js',
-            '/plugins/datatables-buttons/js/pdfmake.min.js',
-            '/plugins/datatables-buttons/js/vfs_fonts.js',
-            '/plugins/moment/moment.min.js',
-            '/plugins/inputmask/jquery.inputmask.min.js',
             '/plugins/toastr/toastr.min.js'
         ];
-
-        $this->scripts_m = [];
 
         $this->context = [
             'pagetitle' => "Produtos",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => $this->styles,
-            'scripts' => $this->scripts,
-            'scripts_m' => $this->scripts_m
+            'tipos' => self::tiposProduto(),
+            'origens' => self::ORIGENS,
         ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    public function index_simple() {
+    /** Lista completa dos tipos (0 a 11) para filtros e formulário. */
+    public static function tiposProduto(): array
+    {
+        $tipos = [];
+        for ($i = 0; $i <= 11; $i++) {
+            $tipos[$i] = self::TIPOS[$i] ?? 'Tipo ' . $i;
+        }
+        return $tipos;
+    }
+
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('general/products'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'general/products') === false ? $anterior : base_url('modulos'));
+    }
+
+    public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/products/simple/index.js';
-        $this->scripts_m[] ='/dist/js/helpers/filters.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/products/index_simple', $this->context);
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+        );
+        $this->scripts_m[] = '/dist/js/general/products/index.js';
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        $this->context['ver_inativos'] = has_permission(self::PERMISSAO_INATIVOS);
+        return $this->tela('general/products/index');
+    }
+
+    // Endereços das telas antigas (menu, favoritos e links de outras telas)
+    public function index_simple() {
+        return redirect()->to(base_url('general/products'));
     }
 
     public function index_configurable() {
-        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/products/configurable/index.js';
-        $this->scripts_m[] ='/dist/js/helpers/filters.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/products/index_configurable', $this->context);
+        return redirect()->to(base_url('general/grades'));
     }
 
-    public function type()
-    {
-        return view('general/products/type', $this->context);
+    public function edit_simple($id) {
+        return redirect()->to(base_url('general/products/edit/' . $id));
     }
 
-    public function create_simple()
-    {
-        $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/create.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/1.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/2.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/3.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/4.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/5.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-
-        return view('general/products/form_simple', $this->context);
+    public function edit_configurable($id) {
+        return redirect()->to(base_url('general/grades/edit/' . $id));
     }
 
-    public function create_configurable()
-    {
-        $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/create.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/1.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/2.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/3.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/4.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/5.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/6.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-
-        return view('general/products/form_configurable', $this->context);
-    }
-
-    public function edit_simple($id)
-    {
-        $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/edit.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/1.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/2.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/3.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/4.js';
-        $this->scripts_m[] = '/dist/js/general/products/simple/5.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-
-        return view('general/products/form_simple', $this->context);
-    }
-
-    public function edit_configurable($id)
-    {
-        $this->styles[] = '/plugins/datatables-select/css/select.bootstrap4.min.css';
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts[] = '/plugins/datatables-select/js/dataTables.select.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/edit.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/1.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/2.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/3.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/4.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/5.js';
-        $this->scripts_m[] = '/dist/js/general/products/configurable/6.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-
-        return view('general/products/form_configurable', $this->context);
+    public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/general/products/create.js';
+        return $this->formulario();
     }
 
     public function edit($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/products/edit.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/products/form', $this->context);
+        return $this->formulario();
     }
 
     public function view($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/products/view.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/products/form', $this->context);
+        return $this->formulario();
     }
 
-    public function integrations($id, $type) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/general/products/integrations.js';
+    private function formulario() {
+        $this->context['ver_custos'] = has_permission(self::PERMISSAO_CUSTOS);
+        return $this->tela('general/products/form');
+    }
+
+    /**
+     * Exporta produtos com os mesmos filtros e ordem da listagem.
+     * GET general/products/exportar/{csv|xlsx|pdf}?texto=&ativo=&grupo=&subgrupo=&marca=&categoria=&tipo=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $ativo = in_array($g('ativo'), ['S', 'N', ''], true) ? $g('ativo') : 'S';
+        if (!has_permission(self::PERMISSAO_INATIVOS)) {
+            $ativo = 'S';
+        }
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'descricao';
+        $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
+        $filtros = [];
+        foreach (['grupo', 'subgrupo', 'marca', 'categoria', 'tipo'] as $campo) {
+            if ($g($campo) !== '' && ctype_digit($g($campo))) {
+                $filtros[$campo] = $g($campo);
+            }
+        }
+
+        $resposta = $this->curl->request('GET', 'produto/cadastro', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => [
+                'texto' => $g('texto'), 'ativo' => $ativo,
+                'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ] + $filtros,
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação de produtos agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'produtos-' . date('Ymd-Hi');
+        $partes = [['S' => 'Ativos', 'N' => 'Inativos'][$ativo] ?? 'Ativos e inativos'];
+        foreach (['grupo' => 'Grupo', 'subgrupo' => 'Subgrupo', 'marca' => 'Marca', 'categoria' => 'Categoria'] as $campo => $rotulo) {
+            if (isset($filtros[$campo])) {
+                $nome = trim($g($campo . '_nome'));
+                $partes[] = $rotulo . ': ' . ($nome !== '' ? $nome : $filtros[$campo]);
+            }
+        }
+        if (isset($filtros['tipo'])) {
+            $partes[] = 'Tipo: ' . (self::tiposProduto()[(int) $filtros['tipo']] ?? $filtros['tipo']);
+        }
+        if ($g('texto') !== '') {
+            $partes[] = 'Busca: "' . $g('texto') . '"';
+        }
+        $descricaoFiltros = implode(' · ', $partes);
+        $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
+        $numero = fn($v, $casas = 2) => number_format((float) $v, $casas, ',', '.');
+        $grupo = fn($r) => trim(($r->grupo_nome ?? '') . (!empty($r->subgrupo_nome) ? ' / ' . $r->subgrupo_nome : ''));
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Código', 'largura' => '7%', 'classe' => 'num'],
+                ['titulo' => 'Descrição', 'largura' => '33%'],
+                ['titulo' => 'Grupo / subgrupo', 'largura' => '20%'],
+                ['titulo' => 'Marca', 'largura' => '11%'],
+                ['titulo' => 'Unid.', 'largura' => '6%'],
+                ['titulo' => 'Preço', 'largura' => '9%', 'classe' => 'num'],
+                ['titulo' => 'Estoque', 'largura' => '8%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '6%'],
+            ];
+            $linhas = array_map(fn($r) => [
+                $r->codigo, $r->descricao, $grupo($r), $r->marca_nome ?? '', $r->unidade ?? '',
+                $numero($r->preco ?? 0), $numero($r->estoque ?? 0, 3), $situacao($r),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Relação de produtos', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        $tipos = self::tiposProduto();
+        $linhas = [['Código', 'Descrição', 'Descrição reduzida', 'Código de barras', 'Referência', 'Tipo', 'Grupo', 'Subgrupo', 'Marca', 'Categoria', 'Unidade', 'Preço (tabela padrão)', 'Estoque', 'Situação']];
+        foreach ($dados->data as $r) {
+            $linhas[] = [
+                $r->codigo, $r->descricao, $r->descr_reduz ?? '', $r->num_fabricante ?? '', $r->num_original ?? '',
+                $tipos[(int) ($r->tipo ?? 0)] ?? '', $r->grupo_nome ?? '', $r->subgrupo_nome ?? '', $r->marca_nome ?? '',
+                $r->categoria_nome ?? '', $r->unidade ?? '', (float) ($r->preco ?? 0), (float) ($r->estoque ?? 0), $situacao($r),
+            ];
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Produtos', $linhas, $descricaoFiltros, ['D', 'E'], 'C2');
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['type'] = $type;
-        $this->context['id'] = $id;
-        return view('general/products/integrations', $this->context);
+        return view($view, $this->context);
     }
 
 }

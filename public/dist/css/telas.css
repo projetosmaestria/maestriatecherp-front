@@ -246,3 +246,28 @@
     .plano-no-qtd { display: none; }
     .plano-no-acoes { margin-left: 2rem; }
 }
+
+/* ---------- Listas editáveis dentro do formulário (unidades, preços, variações) ---------- */
+.lista-editavel .item-editavel { border: 1px solid #e3e6ea; border-radius: .5rem; padding: .75rem .75rem 0; margin-bottom: .75rem; background: #fff; }
+.lista-editavel .item-editavel:nth-child(even) { background: #fafbfc; }
+.lista-editavel .item-editavel .form-group { margin-bottom: .75rem; }
+
+/* ---------- Fotos do cadastro ---------- */
+.fotos-produto { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .75rem; }
+.foto-produto { margin: 0; border: 1px solid #e3e6ea; border-radius: .5rem; padding: .5rem; background: #fff; text-align: center; }
+.foto-produto img { width: 100%; height: 120px; object-fit: contain; }
+.foto-produto figcaption { margin-top: .35rem; min-height: 1.5rem; font-size: .85rem; }
+@media (max-width: 575.98px) {
+    .fotos-produto { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Tabela de variações da grade: no celular cada variação vira um cartão ---------- */
+.tabela-variacoes td { vertical-align: middle; }
+.tabela-variacoes select, .tabela-variacoes input[type=text] { min-width: 7rem; }
+@media (max-width: 767.98px) {
+    .tabela-variacoes thead { display: none; }
+    .tabela-variacoes tr { display: block; border: 1px solid #e3e6ea; border-radius: .5rem; margin-bottom: .5rem; padding: .25rem .5rem; }
+    .tabela-variacoes td { display: flex; justify-content: space-between; align-items: center; border: 0; padding: .3rem 0; }
+    .tabela-variacoes td[data-rotulo]::before { content: attr(data-rotulo); font-weight: 600; margin-right: .75rem; }
+    .tabela-variacoes td select, .tabela-variacoes td input[type=text] { max-width: 60%; }
+}
