@@ -26,6 +26,7 @@ class UserLog extends BaseController
         'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
+        'departamento' => ['nome' => 'Departamentos', 'tela' => 'purchase/departaments/view/'],
         'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
         'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
         'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
