@@ -31,14 +31,14 @@ $titulo = ['create' => 'Nova característica de grade', 'edit' => 'Editar caract
                         <div class="col-12 col-md-6">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Ex.: COR, TAMANHO, VOLTAGEM.</div>
                             </div>
                         </div>
                         <div class="col-8 col-md-4">
                             <div class="form-group">
                                 <label for="descricao_reduzida">Descrição reduzida</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao_reduzida" name="descricao_reduzida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao_reduzida" name="descricao_reduzida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-4 col-md-2">

@@ -25,13 +25,13 @@ function desenhar() {
                 <div class="col-12 col-md-5">
                     <div class="form-group">
                         <label for="valor_${i}" class="obrigatorio">Valor</label>
-                        <input type="text" class="form-control text-uppercase vl-campo" data-campo="valor" id="valor_${i}" maxlength="40" value="${escapar(v.valor)}" ${dis}>
+                        <input type="text" class="form-control vl-campo" data-campo="valor" id="valor_${i}" maxlength="40" value="${escapar(v.valor)}" ${dis}>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="form-group">
                         <label for="valor_reduzido_${i}">Valor reduzido</label>
-                        <input type="text" class="form-control text-uppercase vl-campo" data-campo="valor_reduzido" id="valor_reduzido_${i}" maxlength="100" value="${escapar(v.valor_reduzido || "")}" ${dis}>
+                        <input type="text" class="form-control vl-campo" data-campo="valor_reduzido" id="valor_reduzido_${i}" maxlength="100" value="${escapar(v.valor_reduzido || "")}" ${dis}>
                     </div>
                 </div>
                 <div class="col-12 col-md-3">
@@ -57,10 +57,12 @@ function validar() {
     if (!valores.length) pendencias.push({ campo: "#btn_adicionar_valor", texto: "Ao menos um valor" });
     const vistos = [];
     valores.forEach((v, i) => {
-        const valor = String(v.valor || "").trim().toUpperCase();
+        // Repetição sem diferenciar maiúsculas de minúsculas, como a API confere
+        const valor = String(v.valor || "").trim();
+        const chave = valor.toUpperCase();
         if (!valor) pendencias.push({ campo: `#valor_${i}`, texto: `Valor ${i + 1}` });
-        else if (vistos.includes(valor)) pendencias.push({ campo: `#valor_${i}`, texto: `Valor repetido: ${valor}` });
-        vistos.push(valor);
+        else if (vistos.includes(chave)) pendencias.push({ campo: `#valor_${i}`, texto: `Valor repetido: ${valor}` });
+        vistos.push(chave);
     });
     if (!pendencias.length) return true;
     pendencias.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -74,10 +76,10 @@ function validar() {
 
 function coletar() {
     return {
-        descricao: $("#descricao").val().trim().toUpperCase(),
-        descricao_reduzida: $("#descricao_reduzida").val().trim().toUpperCase(),
+        descricao: $("#descricao").val().trim(),
+        descricao_reduzida: $("#descricao_reduzida").val().trim(),
         ordem: $("#ordem").val() === "" ? null : Number($("#ordem").val()),
-        valores: valores.map((v) => ({ codigo: v.codigo || 0, valor: String(v.valor || "").trim().toUpperCase(), valor_reduzido: String(v.valor_reduzido || "").trim().toUpperCase() })),
+        valores: valores.map((v) => ({ codigo: v.codigo || 0, valor: String(v.valor || "").trim(), valor_reduzido: String(v.valor_reduzido || "").trim() })),
     };
 }
 

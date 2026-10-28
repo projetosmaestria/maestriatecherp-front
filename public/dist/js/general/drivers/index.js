@@ -1,5 +1,5 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "motoristas_filtros";
 const SITUACOES_CNH = { vencida: "CNH vencida", a_vencer: "CNH vencendo em 30 dias", valida: "CNH válida" };
@@ -78,17 +78,10 @@ $(function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/motorista/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há motoristas usados em CT-e, pesagens ou lotes de pedidos; eles não podem ser removidos.", "Não removido");
-            return;
-        }
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (1000.04) em Motoristas.", "Sem permissão");
-            return;
-        }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover os motoristas selecionados.", "Erro");
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/motorista/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
         toastr["success"]("Motorista(s) removido(s).", "Sucesso");

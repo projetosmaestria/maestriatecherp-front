@@ -45,7 +45,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $classe 
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Até 100 caracteres. É gravada em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>

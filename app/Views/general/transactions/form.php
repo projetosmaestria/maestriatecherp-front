@@ -82,13 +82,13 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
-                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="form-group">
                                 <label for="natureza" class="obrigatorio">Natureza da operação</label>
-                                <input type="text" class="form-control text-uppercase" id="natureza" name="natureza" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="natureza" name="natureza" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Texto impresso na nota fiscal.</div>
                             </div>
                         </div>

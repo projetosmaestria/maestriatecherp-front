@@ -171,10 +171,10 @@ $isOpenFinance = ($origem === 'open_finance');
                         <a href="<?= base_url('financial/conciliations') ?>" class="btn btn-default mr-2">
                             <i class="fas fa-arrow-left mr-1"></i> Voltar para Lista
                         </a>
-                        <button type="button" class="btn btn-primary font-weight-bold" data-toggle="modal" data-target="#modalImportarOfx" id="btnImportarOfxHeader" style="<?= $isOpenFinance ? 'display: none;' : '' ?>">
+                        <button <?= bloqueio_permissao('120.02') ?> type="button" class="btn btn-primary font-weight-bold" data-toggle="modal" data-target="#modalImportarOfx" id="btnImportarOfxHeader" style="<?= $isOpenFinance ? 'display: none;' : '' ?>">
                             <i class="fas fa-file-upload mr-1"></i> Importar Novo OFX
                         </button>
-                        <button type="button" class="btn btn-info font-weight-bold" id="btnSincronizarOpenFinanceHeader" style="<?= $isOpenFinance ? '' : 'display: none;' ?>" title="Sincronizar lançamentos do Open Finance">
+                        <button <?= bloqueio_permissao('120.02') ?> type="button" class="btn btn-info font-weight-bold" id="btnSincronizarOpenFinanceHeader" style="<?= $isOpenFinance ? '' : 'display: none;' ?>" title="Sincronizar lançamentos do Open Finance">
                             <i class="fas fa-sync-alt mr-1"></i> Sincronizar Open Finance
                         </button>
                     </div>
@@ -321,7 +321,7 @@ $isOpenFinance = ($origem === 'open_finance');
                     <span class="badge badge-success px-2 py-1 ml-2" id="ofxBadgeMatched">0</span>
                 </div>
                 <div>
-                    <button type="button" class="btn btn-sm btn-success font-weight-bold shadow-sm" id="btnConciliarBloco" title="Conciliar em lote todos os lançamentos deste bloco">
+                    <button <?= bloqueio_permissao('120.06') ?> type="button" class="btn btn-sm btn-success font-weight-bold shadow-sm" id="btnConciliarBloco" title="Conciliar em lote todos os lançamentos deste bloco">
                         <i class="fas fa-check-double mr-1"></i> Conciliar
                     </button>
                 </div>

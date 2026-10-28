@@ -45,7 +45,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                         <div class="col-12 col-md-6">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Até 50 caracteres. É gravada em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>
@@ -119,7 +119,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/status') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <a href="<?= base_url('general/status/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                    <a <?= bloqueio_permissao('1004.03') ?> href="<?= base_url('general/status/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('general/status') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

@@ -1,5 +1,5 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "grupos_usuario_filtros";
 
@@ -79,17 +79,10 @@ $(function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/grupo_usuario/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há grupos com colaboradores. Inative-os ou retire os colaboradores do grupo antes de remover.", "Não removido");
-            return;
-        }
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (407.04) em Grupos de Usuários.", "Sem permissão");
-            return;
-        }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover os grupos selecionados.", "Erro");
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/grupo_usuario/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
         toastr["success"]("Grupo(s) removido(s).", "Sucesso");

@@ -1,5 +1,5 @@
 import { criarListagem, USOS, ORDENACAO } from "./utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "status_filtros";
 
@@ -82,16 +82,13 @@ $(function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/status/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há status em uso em orçamentos, pedidos, compras ou em outros módulos. Inative-os em vez de remover.", "Não removido");
+        // 403 com o caminho da permissão; 409 com os status em uso e onde (inativar em vez de remover)
+        const resultado = await api_requisicao("DELETE", "/status/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover os status selecionados.", "Erro");
-            return;
-        }
-        toastr["success"]("Status removido(s).", "Sucesso");
+        toastr["success"](resultado.mensagem || "Status removido(s).", "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });

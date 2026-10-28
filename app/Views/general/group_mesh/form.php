@@ -49,7 +49,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                         <div class="col-12 col-md-8">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
-                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Gravado em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>

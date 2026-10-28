@@ -75,7 +75,7 @@ function linha(u, i) {
                 ${tributaria ? `<div class="col-6 col-md-2">
                     <div class="form-group mb-md-1">
                         <label for="${id("sigla_unidade_tributaria")}">Unid. tributária</label>
-                        <input type="text" class="form-control text-uppercase un-campo" data-campo="sigla_unidade_tributaria" id="${id("sigla_unidade_tributaria")}" maxlength="10" value="${escapar(u.sigla_unidade_tributaria || "")}" ${dis}>
+                        <input type="text" class="form-control un-campo" data-campo="sigla_unidade_tributaria" id="${id("sigla_unidade_tributaria")}" maxlength="10" value="${escapar(u.sigla_unidade_tributaria || "")}" ${dis}>
                     </div>
                 </div>
                 <div class="col-6 col-md-2">
@@ -173,7 +173,7 @@ export function coletarUnidades(pendencias) {
     return unidades.map((u, i) => {
         const dados = { ...u };
         ["fator_qtde", "fator_val", "conversao_unidade_tributaria"].forEach((campo) => (dados[campo] = lerNumero(u[campo])));
-        dados.sigla_unidade_tributaria = String(u.sigla_unidade_tributaria || "").trim().toUpperCase();
+        dados.sigla_unidade_tributaria = String(u.sigla_unidade_tributaria || "").trim();
         dados.codigo_barras = String(u.codigo_barras || "").trim();
         const nome = u.sigla || `Unidade ${i + 1}`;
         if (!u.codunid) pendencias.push({ campo: `#un_unidade_${i}`, texto: `${nome}: escolha a unidade` });

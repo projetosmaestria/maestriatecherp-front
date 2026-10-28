@@ -1,7 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
-import { api_post } from "../../../helpers/api/post.js";
-import { api_put } from "../../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico, dataHora } from "../../../helpers/historico.js";
 import { carregarEmpresas, seloSituacao, SITUACOES } from "../utils/listagem.js";
 
@@ -77,41 +76,20 @@ function validar() {
     return false;
 }
 
-// Mensagem que a API devolve em { message } (422/409), lida pelo proxy em caso de erro
-async function mensagemDaApi(metodo, url, corpo) {
-    try {
-        const r = await fetch(api_url + url, { method: metodo, headers, body: corpo });
-        const json = await r.json().catch(() => ({}));
-        return { ok: r.ok, status: r.status, json };
-    } catch (e) {
-        return { ok: false, status: 0, json: {} };
-    }
-}
-
 async function salvar(modo) {
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const restaurarBotao = () => $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
-    const corpo = JSON.stringify(coletar());
+    const corpo = coletar();
 
+    // A API devolve o motivo (403 com o caminho da permissão, 409/422 com o que corrigir); os dados ficam na tela
     const r = modo === "edit"
-        ? await mensagemDaApi("PUT", `/caixa_carrinho/${$("#id").val()}`, corpo)
-        : await mensagemDaApi("POST", "/caixa_carrinho", corpo);
-
-    if (r.status === 403) {
-        restaurarBotao();
-        Swal.fire({ icon: "error", title: "Sem permissão", text: `Seu usuário não tem a permissão ${modo === "edit" ? "Alterar (1001.03)" : "Novo (1001.02)"} em Caixas / Carrinhos.` });
-        return;
-    }
-    if (r.status === 422 || r.status === 409 || r.status === 404) {
-        restaurarBotao();
-        Swal.fire({ icon: "warning", title: "Não foi possível salvar", text: r.json.message || "Verifique os dados informados." });
-        return;
-    }
+        ? await api_requisicao("PUT", `/caixa_carrinho/${$("#id").val()}`, corpo)
+        : await api_requisicao("POST", "/caixa_carrinho", corpo);
     if (!r.ok) {
         restaurarBotao();
-        Swal.fire({ icon: "error", title: "Não foi possível salvar o caixa/carrinho", text: "Os dados continuam na tela. Verifique a conexão e tente novamente." });
+        avisarErroApi(r, "Não foi possível salvar o caixa/carrinho");
         return;
     }
 

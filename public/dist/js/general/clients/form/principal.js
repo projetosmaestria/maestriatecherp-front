@@ -11,7 +11,6 @@ let subregioes = [];
 let contatos = [];
 
 const TEXTOS = ["nome", "apelido", "rg", "telefone", "celular", "telefone_res", "email", "email_fiscal", "site", "cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado", "codigo_ibge", "pais"];
-const MAIUSCULAS = ["nome", "apelido", "rg", "endereco", "numero", "complemento", "bairro", "cidade"];
 const DOC_CORINGA = ["999.999.999-99", "99999999999", "00000000000", "00000000000000"];
 
 function urlBase() {
@@ -127,19 +126,18 @@ async function consultarReceita(sobrescrever) {
         const e = r.estabelecimento || {};
         const uf = e.estado ? e.estado.sigla : "";
         const ie = (e.inscricoes_estaduais || []).find((i) => i.ativo && i.estado && i.estado.sigla === uf);
-        const maiusc = (v) => (v ? String(v).toUpperCase() : v);
 
-        preencherCampo("#nome", maiusc(r.razao_social), sobrescrever);
-        preencherCampo("#apelido", maiusc(e.nome_fantasia || r.razao_social), sobrescrever);
+        preencherCampo("#nome", r.razao_social, sobrescrever);
+        preencherCampo("#apelido", e.nome_fantasia || r.razao_social, sobrescrever);
         preencherCampo("#rg", ie ? ie.inscricao_estadual : "", sobrescrever);
         preencherCampo("#telefone", e.ddd1 && e.telefone1 ? mascararTelefone(`${e.ddd1}${e.telefone1}`) : "", sobrescrever);
         preencherCampo("#email", e.email ? String(e.email).toLowerCase() : "", sobrescrever);
         preencherCampo("#cep", e.cep ? String(e.cep).replace(/^(\d{5})(\d{3})$/, "$1-$2") : "", sobrescrever);
-        preencherCampo("#endereco", maiusc([e.tipo_logradouro, e.logradouro].filter(Boolean).join(" ")), sobrescrever);
-        preencherCampo("#numero", maiusc(e.numero), sobrescrever);
-        preencherCampo("#complemento", maiusc(e.complemento), sobrescrever);
-        preencherCampo("#bairro", maiusc(e.bairro), sobrescrever);
-        preencherCampo("#cidade", maiusc(e.cidade && e.cidade.nome), sobrescrever);
+        preencherCampo("#endereco", [e.tipo_logradouro, e.logradouro].filter(Boolean).join(" "), sobrescrever);
+        preencherCampo("#numero", e.numero, sobrescrever);
+        preencherCampo("#complemento", e.complemento, sobrescrever);
+        preencherCampo("#bairro", e.bairro, sobrescrever);
+        preencherCampo("#cidade", e.cidade && e.cidade.nome, sobrescrever);
         preencherCampo("#estado", uf, sobrescrever);
         preencherCampo("#codigo_ibge", e.cidade && e.cidade.ibge_id, sobrescrever);
         preencherCampo("#pais", "1058", false);
@@ -159,12 +157,12 @@ function consultarCep(sobrescrever) {
             toastr["warning"]("CEP não encontrado. Preencha o endereço manualmente.");
             return;
         }
-        preencherCampo("#endereco", String(r.logradouro || "").toUpperCase(), sobrescrever);
-        preencherCampo("#bairro", String(r.bairro || "").toUpperCase(), sobrescrever);
-        preencherCampo("#cidade", String(r.localidade || "").toUpperCase(), sobrescrever);
+        preencherCampo("#endereco", String(r.logradouro || ""), sobrescrever);
+        preencherCampo("#bairro", String(r.bairro || ""), sobrescrever);
+        preencherCampo("#cidade", String(r.localidade || ""), sobrescrever);
         preencherCampo("#estado", r.uf, sobrescrever);
         preencherCampo("#codigo_ibge", r.ibge, sobrescrever);
-        preencherCampo("#complemento", String(r.complemento || "").toUpperCase(), false);
+        preencherCampo("#complemento", String(r.complemento || ""), false);
         preencherCampo("#pais", "1058", false);
         if (!$("#numero").val()) $("#numero").trigger("focus");
     });
@@ -299,7 +297,7 @@ function coletar() {
     const dados = { tipo: pessoa(), doc: $("#doc").val().trim() };
     TEXTOS.forEach((campo) => {
         const valor = String($("#" + campo).val() ?? "").trim();
-        dados[campo] = MAIUSCULAS.includes(campo) ? valor.toUpperCase() : valor;
+        dados[campo] = valor;
     });
     ["email", "email_fiscal", "site"].forEach((campo) => (dados[campo] = dados[campo].toLowerCase()));
     dados.codigo_ibge = Number(somenteDigitos(dados.codigo_ibge)) || 0;
@@ -312,7 +310,7 @@ function coletar() {
     if (!cliente || vendedor !== (Number(cliente.vendedor_id) || 0)) dados.vendedor_id = vendedor;
     if (!cliente || rede !== (Number(cliente.rede_grupo_id) || 0)) dados.rede_grupo_id = rede;
     const lista = contatos.map((c) => ({
-        codigo: c.codigo, nome: String(c.nome || "").trim().toUpperCase(), setor: String(c.setor || "").trim().toUpperCase(),
+        codigo: c.codigo, nome: String(c.nome || "").trim(), setor: String(c.setor || "").trim(),
         telefone: String(c.telefone || "").trim(), celular: String(c.celular || "").trim(),
         email: String(c.email || "").trim().toLowerCase(), observacoes: String(c.observacoes || "").trim(),
     }));

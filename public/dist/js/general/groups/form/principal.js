@@ -16,7 +16,7 @@ function coletar() {
     const dados = {};
     Object.keys(CAMPOS).forEach((campo) => {
         const valor = String($("#" + campo).val() ?? "").trim();
-        dados[campo] = valor.toUpperCase();
+        dados[campo] = valor;
     });
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.categoria_produto_id = Number($("#categoria_produto_id").val()) || 0;

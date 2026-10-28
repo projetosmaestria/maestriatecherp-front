@@ -96,10 +96,10 @@
                 <!-- Ações de Conciliar / Desconciliar -->
                 <div class="d-flex align-items-center" style="gap: .35rem;">
                     <input type="date" id="dataConciliacao" class="form-control" style="width: 145px; height: 38px;" title="Data de Conciliação">
-                    <button type="button" id="btnConciliar" class="btn btn-success" disabled title="Conciliar lançamentos selecionados">
+                    <button <?= bloqueio_permissao('120.06') ?> type="button" id="btnConciliar" class="btn btn-success" disabled title="Conciliar lançamentos selecionados">
                         <i class="fas fa-check mr-1"></i> Conciliar
                     </button>
-                    <button type="button" id="btnDesconciliar" class="btn btn-warning" style="display: none;" disabled title="Desconciliar lançamentos selecionados">
+                    <button <?= bloqueio_permissao('120.07') ?> type="button" id="btnDesconciliar" class="btn btn-warning" style="display: none;" disabled title="Desconciliar lançamentos selecionados">
                         <i class="fas fa-undo mr-1"></i> Desconciliar
                     </button>
                 </div>
@@ -111,7 +111,7 @@
 
                 <!-- Botão Unificado OFX: Importar e Extratos Já Importados -->
                 <div class="btn-group">
-                    <button type="button" id="btnImportarOfxModal" class="btn btn-outline-primary" data-toggle="modal" data-target="#modalImportarOfx" title="Importar arquivo OFX">
+                    <button <?= bloqueio_permissao('120.02') ?> type="button" id="btnImportarOfxModal" class="btn btn-outline-primary" data-toggle="modal" data-target="#modalImportarOfx" title="Importar arquivo OFX">
                         <i class="fas fa-file-upload mr-1"></i> Importar OFX
                     </button>
                     <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Opções de OFX">
@@ -162,7 +162,7 @@
                             <option value="todas" selected>Todas as origens</option>
                             <option value="R">Recebimento</option>
                             <option value="P">Pagamento</option>
-                            <option value="">Lanç. Direto</option>
+                            <option value="D">Lanç. Direto</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -378,7 +378,7 @@
                     </div>
 
                     <div class="d-flex align-items-center" style="gap: 6px;">
-                        <button type="button" id="btnSincronizarOpenFinanceAgora" class="btn btn-sm btn-primary font-weight-bold shadow-none">
+                        <button <?= bloqueio_permissao('120.02') ?> type="button" id="btnSincronizarOpenFinanceAgora" class="btn btn-sm btn-primary font-weight-bold shadow-none">
                             <i class="fas fa-sync-alt mr-1" id="iconSyncOpenFinance"></i> Sincronizar Agora (Teste)
                         </button>
                         <button type="button" id="btnRecarregarContasOpenFinance" class="btn btn-sm btn-outline-secondary font-weight-bold shadow-none" title="Atualizar dados da tabela">

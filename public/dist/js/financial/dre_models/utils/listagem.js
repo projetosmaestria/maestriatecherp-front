@@ -1,4 +1,5 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 function montarTabelaHtml() {
     return `
@@ -86,7 +87,7 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
 
                     const acoesHtml = `
                         <div class="btn-group" onclick="event.stopPropagation();">
-                            <a href="${urlBase}/financial/dre_models/edit/${item.codigo}" class="btn btn-sm btn-outline-secondary" title="Editar">
+                            <a ${linkPermitido(`${urlBase}/financial/dre_models/edit/${item.codigo}`, "alterar")} class="btn btn-sm btn-outline-secondary" title="Editar">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <a href="${urlBase}/financial/dre_models/view/${item.codigo}" class="btn btn-sm btn-outline-secondary" title="Visualizar">
@@ -127,7 +128,7 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
         const dataLinha = dt.row(this).data();
         if (dataLinha && dataLinha[0]) {
             const codigo = dataLinha[0];
-            window.location.href = `${urlBase}/financial/dre_models/edit/${codigo}`;
+            window.location.href = `${urlBase}/financial/dre_models/view/${codigo}`;
         }
     });
 

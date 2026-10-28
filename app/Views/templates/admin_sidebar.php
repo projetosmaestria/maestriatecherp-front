@@ -101,7 +101,7 @@
 
 					<!-- Configurações -->
 					<li class="nav-item">
-						<a href="<?= base_url('general/status') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Status") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1004.01') ?> href="<?= base_url('general/status') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Status") ? 'active' : '' ?>">
 							<i class="nav-icon fas fa-grip-horizontal"></i>
 							<p>Status</p>
 						</a>
@@ -519,7 +519,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dre') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('149.01') ?> href="<?= base_url('financial/dre') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>DRE Gerencial</p>
 						</a>
@@ -587,13 +587,13 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dre_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_models") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1005.01') ?> href="<?= base_url('financial/dre_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_models") ? 'active' : '' ?>">
 							<i class="fas fa-sitemap nav-icon"></i>
 							<p>Modelos de DRE</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/dre_variables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_variables") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_variables") ? 'active' : '' ?>">
 							<i class="fas fa-cubes nav-icon"></i>
 							<p>Variáveis do DRE</p>
 						</a>
@@ -632,7 +632,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('120.01') ?> href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
 							<i class="fas fa-link nav-icon"></i>
 							<p>Conciliações</p>
 						</a>

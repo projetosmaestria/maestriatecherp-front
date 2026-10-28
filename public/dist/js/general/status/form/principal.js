@@ -1,6 +1,4 @@
-import { api_get_id } from "../../../helpers/api/get_id.js";
-import { api_post } from "../../../helpers/api/post.js";
-import { api_put } from "../../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { corParaHex, hexParaCor, corDoTexto } from "../utils/cores.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 
@@ -13,7 +11,7 @@ function urlBase() {
 // Selo de prévia com a descrição e a cor escolhidas
 function atualizarPrevia() {
     const fundo = $("#cor").val() || "#3d5170";
-    const texto = $("#descricao").val().trim().toUpperCase() || "STATUS";
+    const texto = $("#descricao").val().trim() || "Status";
     $("#previa").text(texto).css({ background: fundo, color: corDoTexto(fundo), border: "1px solid rgba(0,0,0,.15)" });
 }
 
@@ -32,7 +30,7 @@ function preencher(s) {
 
 function coletar() {
     const dados = {
-        descricao: $("#descricao").val().trim().toUpperCase(),
+        descricao: $("#descricao").val().trim(),
         cor: hexParaCor($("#cor").val()),
         ordem: $("#ordem").val() === "" ? "" : parseInt($("#ordem").val(), 10),
         situacao: $("#situacao").is(":checked") ? "True" : "False",
@@ -68,36 +66,14 @@ async function salvar(modo) {
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const dados = coletar();
-    let resposta = null;
+    const resultado = modo === "edit"
+        ? await api_requisicao("PUT", "/status/" + $("#id").val(), dados)
+        : await api_requisicao("POST", "/status/", dados);
+    $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
 
-    try {
-        resposta = modo === "edit"
-            ? await api_put("/status/", $("#id").val(), JSON.stringify(dados))
-            : await api_post("/status/", JSON.stringify(dados));
-    } catch (e) {
-        resposta = e && e.status === 422 ? e : null;
-    }
-
-    const restaurarBotao = () => $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
-
-    // 422: descrição + cor repetidas ou dado inválido (a mensagem vem da API no cadastro)
-    if (resposta === "HTTP error: 422" || resposta instanceof Error) {
-        restaurarBotao();
-        Swal.fire({
-            icon: "warning",
-            title: "Não foi possível salvar",
-            text: resposta instanceof Error ? resposta.message : "Já existe um status com esta descrição e esta cor, ou há dados inválidos.",
-        });
-        return;
-    }
-
-    if (!resposta || typeof resposta !== "object") {
-        restaurarBotao();
-        Swal.fire({
-            icon: "error",
-            title: "Não foi possível salvar o status",
-            text: "Os dados continuam na tela. Verifique a conexão e tente novamente.",
-        });
+    // 403 com o caminho da permissão; 422 com a descrição + cor repetidas ou o dado inválido (mensagens da API)
+    if (!resultado.ok) {
+        avisarErroApi(resultado, "Não foi possível salvar o status");
         return;
     }
 
@@ -107,12 +83,13 @@ async function salvar(modo) {
 }
 
 async function carregar() {
-    const s = await api_get_id("/status/", $("#id").val());
-    if (!s || typeof s !== "object" || !s.descricao) {
-        Swal.fire({ icon: "error", title: "Status não encontrado" }).then(() => (location.href = urlBase() + "/general/status"));
+    const resultado = await api_requisicao("GET", "/status/" + $("#id").val());
+    if (!resultado.ok || !resultado.dados || !resultado.dados.descricao) {
+        await avisarErroApi(resultado.status ? resultado : { status: 404, mensagem: "Status não encontrado." }, "Status não disponível");
+        location.href = urlBase() + "/general/status";
         return;
     }
-    preencher(s);
+    preencher(resultado.dados);
 }
 
 export function iniciarFormulario(modo) {

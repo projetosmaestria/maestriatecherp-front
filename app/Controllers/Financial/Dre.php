@@ -33,7 +33,13 @@ class Dre extends BaseController
         ];
     }
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 149 - Análise financeira (função DRE)
+    private const PERMISSAO_ACESSAR = '149.01';
+
     public function index() {
+        if ($negado = sem_permissao(self::PERMISSAO_ACESSAR, 'financial/home')) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/financial/dre/index.js';
 
         $this->context['styles'] = $this->styles;

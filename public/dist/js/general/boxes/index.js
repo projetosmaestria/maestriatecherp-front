@@ -1,5 +1,5 @@
 import { criarListagem, carregarEmpresas, SITUACOES, ORDENACAO } from "./utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "caixas_filtros";
 
@@ -87,18 +87,11 @@ $(async function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/caixa_carrinho/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há caixas em uso ou aguardando conferência; libere-os pela separação antes de inativar.", "Não inativado");
-            tabela.ajax.reload(null, false);
-            return;
-        }
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (1001.04) em Caixas / Carrinhos.", "Sem permissão");
-            return;
-        }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível inativar os caixas selecionados.", "Erro");
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/caixa_carrinho/" + ids);
+        if (!resultado.ok) {
+            if (resultado.status === 409) tabela.ajax.reload(null, false);
+            avisarErroApi(resultado, "Não foi possível inativar");
             return;
         }
         toastr["success"]("Caixa(s)/carrinho(s) inativado(s).", "Sucesso");

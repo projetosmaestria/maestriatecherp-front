@@ -1,6 +1,5 @@
 import { api_get_id } from "../../../helpers/api/get_id.js";
-import { api_post } from "../../../helpers/api/post.js";
-import { api_put } from "../../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { api_get } from "../../../helpers/api/get.js";
 
@@ -31,30 +30,14 @@ async function salvar(modo) {
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const dados = JSON.stringify({ descricao: $("#descricao").val().trim().toUpperCase() });
-    let resposta = null;
-
-    try {
-        resposta = modo === "edit" ? await api_put("/marca_veic/", $("#id").val(), dados) : await api_post("/marca_veic/", dados);
-    } catch (e) {
-        resposta = e && e.status ? e : null;
-    }
-
-    const restaurarBotao = () => $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
-
-    if (resposta === "HTTP error: 403" || (resposta instanceof Error && resposta.status === 403)) {
-        restaurarBotao();
-        Swal.fire({ icon: "error", title: "Sem permissão", text: `Seu usuário não tem a permissão ${modo === "edit" ? "Alterar (007.03)" : "Novo (007.02)"} em Marcas de veículos.` });
-        return;
-    }
-    if (resposta === "HTTP error: 422" || resposta instanceof Error) {
-        restaurarBotao();
-        Swal.fire({ icon: "warning", title: "Não foi possível salvar", text: resposta instanceof Error ? resposta.message : "Já existe uma marca com esta descrição." });
-        return;
-    }
-    if (!resposta || typeof resposta !== "object") {
-        restaurarBotao();
-        Swal.fire({ icon: "error", title: "Não foi possível salvar a marca", text: "Os dados continuam na tela. Verifique a conexão e tente novamente." });
+    const dados = { descricao: $("#descricao").val().trim() };
+    // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos); os dados ficam na tela
+    const resultado = modo === "edit"
+        ? await api_requisicao("PUT", "/marca_veic/" + $("#id").val(), dados)
+        : await api_requisicao("POST", "/marca_veic/", dados);
+    if (!resultado.ok) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        avisarErroApi(resultado, "Não foi possível salvar a marca");
         return;
     }
 

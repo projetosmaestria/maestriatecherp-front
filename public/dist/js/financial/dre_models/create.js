@@ -1,4 +1,4 @@
-import { api_post } from "../../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { initBlocksEditor, renderBlocks, serializeBlocks } from "./utils/blocks.js";
 
 $(function () {
@@ -17,23 +17,23 @@ $(function () {
             return;
         }
 
-        const body = JSON.stringify({
+        const body = {
             nome: nome,
             descricao: $("#descricao").val(),
             ativo: $("#ativo").is(":checked") ? "S" : "N",
             blocos: serializeBlocks()
-        });
+        };
 
-        api_post("/dre_modelo/", body).then((response) => {
+        // 403 com o caminho da permissão e 422 com os blocos a corrigir vêm da API; os dados ficam na tela
+        api_requisicao("POST", "/dre_modelo/", body).then((resultado) => {
+            if (!resultado.ok) {
+                avisarErroApi(resultado, "Não foi possível salvar o modelo de DRE");
+                return;
+            }
             if (typeof toastr !== "undefined") {
-                toastr.success("Modelo de DRE #" + response.codigo + " criado.", "Sucesso");
+                toastr.success("Modelo de DRE #" + resultado.dados.codigo + " criado.", "Sucesso");
             }
             window.location.href = (window.base_url || "") + "/financial/dre_models";
-        }).catch((err) => {
-            console.error("Erro ao criar modelo de DRE:", err);
-            if (typeof toastr !== "undefined") {
-                toastr.error("Erro ao criar o modelo de DRE.");
-            }
         });
     });
 });

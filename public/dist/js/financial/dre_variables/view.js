@@ -1,8 +1,10 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
+import { iniciarHistorico } from "../../helpers/historico.js";
 
 $(function () {
     const id = $("#id").val();
     if (!id) return;
+    iniciarHistorico({ tabela: "dre_variavel", registroId: id });
 
     api_get_id("/dre_variavel/", id).then((response) => {
         if (!response) return;

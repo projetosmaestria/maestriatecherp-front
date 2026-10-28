@@ -48,6 +48,13 @@ class UserLog extends BaseController
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
+        'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
+        'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],
+        // Conciliação bancária: conciliar/desconciliar, baixa de títulos e linhas do extrato (sem tela própria do registro)
+        'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação)', 'tela' => null],
+        'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
+        'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
+        'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
     private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];

@@ -31,6 +31,13 @@ class Status extends BaseController
     ];
     private const ORDENACOES = ['codigo', 'descricao', 'ordem', 'situacao'];
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 1004 - Status
+    private const PERMISSAO_CONSULTAR = '1004.01';
+    private const PERMISSAO_NOVO = '1004.02';
+    private const PERMISSAO_ALTERAR = '1004.03';
+    private const PERMISSAO_EXCLUIR = '1004.04';
+    private const PERMISSAO_RELATORIOS = '1004.05';
+
     public function __construct() {
         $this->styles = [
             '/plugins/toastr/toastr.min.css'
@@ -50,7 +57,29 @@ class Status extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    /**
+     * Redireciona com a mensagem padrão de permissão quando o colaborador não tem o código informado.
+     * Sem acesso à listagem, volta para a página anterior (ou para a escolha de módulos).
+     */
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('general/status'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'general/status') === false ? $anterior : base_url('modulos'));
+    }
+
     public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
@@ -61,21 +90,31 @@ class Status extends BaseController
         );
         $this->scripts_m[] = '/dist/js/general/status/index.js';
         $this->context['usos'] = self::USOS;
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
         return $this->tela('general/status/index');
     }
 
     public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/status/create.js';
         return $this->tela('general/status/form');
     }
 
     public function edit($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/status/edit.js';
         $this->context['id'] = $id;
         return $this->tela('general/status/form');
     }
 
     public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/status/view.js';
         $this->context['id'] = $id;
         return $this->tela('general/status/form');
@@ -90,6 +129,9 @@ class Status extends BaseController
         $formato = strtolower((string) $formato);
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
         }
 
         $filtros = [

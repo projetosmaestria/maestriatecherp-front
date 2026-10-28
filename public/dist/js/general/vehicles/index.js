@@ -1,6 +1,6 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
 import { carregarMarcas } from "../vehicles_models/utils/listagem.js";
-import { api_delete } from "../../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 const CHAVE_FILTROS = "veiculos_filtros";
 
@@ -82,17 +82,10 @@ $(async function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        const resposta = await api_delete("/veiculos/", ids);
-        if (resposta === "HTTP error: 409") {
-            toastr["warning"]("Há veículos em uso em pedidos, notas, CT-e, expedições, pesagens ou com observações; eles não podem ser removidos.", "Não removido");
-            return;
-        }
-        if (resposta === "HTTP error: 403") {
-            toastr["error"]("Seu usuário não tem a permissão Excluir (006.04) em Veículos.", "Sem permissão");
-            return;
-        }
-        if (typeof resposta === "string" && resposta.startsWith("HTTP error")) {
-            toastr["error"]("Não foi possível remover os veículos selecionados.", "Erro");
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/veiculos/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
         toastr["success"]("Veículo(s) removido(s).", "Sucesso");

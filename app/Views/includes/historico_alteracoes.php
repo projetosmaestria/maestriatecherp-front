@@ -3,7 +3,12 @@
  * Seção recolhível "Histórico de alterações" (auditoria em xlog.log_alteracao).
  * Inclua dentro de .secoes-recolhiveis nas telas de visualização/edição e inicie no JS com
  * iniciarHistorico({ tabela, registroId }) de public/dist/js/helpers/historico.js.
+ * Segue a permissão de Parâmetros > Log de usuário (065.01): sem ela, a seção não é exibida
+ * (a API também recusa a consulta).
  */
+if (! has_permission('065.01')) {
+    return;
+}
 ?>
 <div class="card">
     <div class="card-header">

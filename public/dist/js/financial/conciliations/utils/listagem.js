@@ -1,4 +1,5 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 
 // Mapeamento da coluna da tabela para o campo correspondente no banco/API
 const ORDENACAO = {
@@ -100,7 +101,7 @@ function criarListagem({ getFiltros, aoCarregar, aoAtualizarSaldo }) {
         ],
         order: [[3, "asc"], [1, "asc"]],
         language: {
-            url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
+            ...IDIOMA_DATATABLE,
             lengthMenu: "Mostrar _MENU_ registros por página",
             zeroRecords: "Nenhum lançamento encontrado",
             info: "Mostrando de _START_ até _END_ de _TOTAL_ registros",
