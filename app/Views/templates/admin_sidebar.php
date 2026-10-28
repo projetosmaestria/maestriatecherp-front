@@ -212,7 +212,9 @@
 				"\App\Controllers\General\Categories",
 				"\App\Controllers\General\Unit_measurement",
 				"\App\Controllers\General\Brands",
-				"\App\Controllers\General\Products"
+				"\App\Controllers\General\Products",
+				"\App\Controllers\General\Grades",
+				"\App\Controllers\General\Grade_characteristics"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -225,15 +227,21 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('general/products/index_simple') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products" && $method == "index_simple") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products") ? 'active' : '' ?>">
 							<i class="fas fa-box nav-icon"></i>
 							<p>Produtos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/products/index_configurable') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products" && $method == "index_configurable") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('300.01') ?> href="<?= base_url('general/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grades") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Grades</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
+							<i class="fas fa-swatchbook nav-icon"></i>
+							<p>Características de grade</p>
 						</a>
 					</li>
 					<li class="nav-item">

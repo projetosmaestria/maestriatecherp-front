@@ -57,12 +57,12 @@ Os módulos mapeiam para IDs numéricos tratados em `app/Controllers/Modulos.php
 ### Upload de arquivos e planilhas
 
 - `app/Controllers/Upload.php` + `app/Models/UploadModel.php` cuidam de upload de arquivos.
-- `phpoffice/phpspreadsheet` é usado para importação/exportação de Excel (ex.: upload/download em massa de produtos via `/products/download_planilha` e `/products/upload_planilha`); `app/Helpers/Excel_helper.php` dá suporte a isso. `modelo_planilha_emplacamento.XLSX` na raiz do repositório é uma planilha modelo.
+- `phpoffice/phpspreadsheet` é usado para importação/exportação de Excel (ex.: exportações das listagens via `App\Libraries\Exportacao`); `app/Helpers/Excel_helper.php` dá suporte a isso. `modelo_planilha_emplacamento.XLSX` na raiz do repositório é uma planilha modelo.
 - `dompdf/dompdf` está disponível para geração de PDF.
 
 ### Views
 
-Views PHP renderizadas no servidor em `app/Views/`, organizadas por módulo (`financial/`, `general/`, `purchase/`, `sales/`, `ppcp/`, `param/`, `project/`). `app/Views/templates/`, `header.php`, `footer.php` fornecem o layout compartilhado; `app/Views/includes/modals/` contém partials de modal reutilizáveis. Formulários multi-etapa (ex.: criação/edição de produtos, ordens de serviço de vendas) usam um padrão de subpasta `steps/` com `contents/` e `labels/` separados por variante simples vs. configurável — veja `app/Views/products/steps/` e `app/Views/general/products/tabs/` como modelo a seguir ao construir UI multi-etapa semelhante.
+Views PHP renderizadas no servidor em `app/Views/`, organizadas por módulo (`financial/`, `general/`, `purchase/`, `sales/`, `ppcp/`, `param/`, `project/`). `app/Views/templates/`, `header.php`, `footer.php` fornecem o layout compartilhado; `app/Views/includes/modals/` contém partials de modal reutilizáveis. Formulários multi-etapa antigos (ex.: ordens de serviço de vendas) usam um padrão de subpasta `steps/` com `contents/` e `labels/` — veja `app/Views/sales/steps/`.
 
 ### Padrão visual de telas (obrigatório para telas novas e telas refeitas)
 

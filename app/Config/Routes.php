@@ -38,24 +38,6 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
 });
 
 $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
-    $routes->group('products', function($routes) {
-        $routes->get('', 'Products::index');
-        $routes->get('type', 'Products::type');
-        $routes->get('create_simple', 'Products::create_simple');
-        $routes->get('create_configurable', 'Products::create_configurable');
-        $routes->post('api_get', 'Products::api_get');
-        $routes->post('api_get_subgrupos', 'Products::api_get_subgrupos');
-        $routes->post('api_get_caracgrade', 'Products::api_get_caracgrade');
-        $routes->post('api_get_foto', 'Products::api_get_foto');
-        $routes->post('api_post', 'Products::api_post');
-        $routes->post('upload_img', 'Products::upload_img');
-        $routes->post('delete_img', 'Products::delete_img');
-        $routes->get('edit_simple/(:num)', 'Products::edit_simple/$1');
-        $routes->get('edit_configurable/(:num)', 'Products::edit_configurable/$1');
-        $routes->get('mass', 'Products::mass');
-        $routes->get('download_planilha', 'Products::download_planilha');
-        $routes->post('upload_planilha', 'Products::upload_planilha');
-    });
     $routes->group('purchases', function($routes) {
         $routes->get('', 'Purchases::index');
         $routes->post('api_get', 'Purchases::api_get');
@@ -129,6 +111,29 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('unit_measurement/edit/(:num)', 'Unit_measurement::edit/$1');
         $routes->get('unit_measurement/view/(:num)', 'Unit_measurement::view/$1');
         $routes->get('unit_measurement/exportar/(:alpha)', 'Unit_measurement::exportar/$1');
+
+        $routes->get('products', 'Products::index');
+        $routes->get('products/create', 'Products::create');
+        $routes->get('products/edit/(:num)', 'Products::edit/$1');
+        $routes->get('products/view/(:num)', 'Products::view/$1');
+        $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
+        // Endereços das telas antigas de produtos e grades
+        $routes->get('products/index_simple', 'Products::index_simple');
+        $routes->get('products/index_configurable', 'Products::index_configurable');
+        $routes->get('products/edit_simple/(:num)', 'Products::edit_simple/$1');
+        $routes->get('products/edit_configurable/(:num)', 'Products::edit_configurable/$1');
+
+        $routes->get('grades', 'Grades::index');
+        $routes->get('grades/create', 'Grades::create');
+        $routes->get('grades/edit/(:num)', 'Grades::edit/$1');
+        $routes->get('grades/view/(:num)', 'Grades::view/$1');
+        $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
+
+        $routes->get('grade_characteristics', 'Grade_characteristics::index');
+        $routes->get('grade_characteristics/create', 'Grade_characteristics::create');
+        $routes->get('grade_characteristics/edit/(:num)', 'Grade_characteristics::edit/$1');
+        $routes->get('grade_characteristics/view/(:num)', 'Grade_characteristics::view/$1');
+        $routes->get('grade_characteristics/exportar/(:alpha)', 'Grade_characteristics::exportar/$1');
 
         $routes->get('order_types', 'Order_types::index');
         $routes->get('order_types/create', 'Order_types::create');
@@ -271,7 +276,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
         $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
-
 
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
