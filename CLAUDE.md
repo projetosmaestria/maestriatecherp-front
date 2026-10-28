@@ -98,6 +98,7 @@ Comportamento esperado:
   - prints reais das telas (listagem, filtros, menu Exportar, formulário, mensagens de validação e de bloqueio, visualização com histórico, celular), com texto alternativo e legenda, **sempre com dados fictícios gerados para o print — nunca com os dados da base de testes** (que são cópia de dados de clientes): capture no ambiente de demonstração (bancos `demo_*`, ver "Ambiente de demonstração para prints" abaixo), cadastrando nele o que a tela precisar mostrar; nada de dados pessoais reais, nem trocados no DOM;
   - texto em pt-BR para o usuário final, sem nomes técnicos de tabela, endpoint ou código-fonte;
   - confira que o que o post afirma é o comportamento real da tela e da API antes de publicar.
+  - o post precisa ficar **público**: a wiki usa o plugin WP-Members, que restringe por padrão os posts criados fora do editor (ex.: pela API REST) e mostra "You must be logged in". Marque "Unrestricted" no quadro "Post Restrito" ou use a ação em massa "Unrestrict" na lista de posts, e confira o post deslogado.
 - **Componentes compartilhados**: `public/dist/js/general/<entidade>/utils/datatable.js` costuma ser reutilizado como modal de busca por outras telas; não altere sua versão de modal ao refazer a listagem — crie um módulo próprio (`utils/listagem.js`).
 
 Este padrão substitui o uso de abas e de formulários multi-etapa para cadastros novos; o padrão `steps/` descrito em "Views" continua valendo apenas para as telas que já o usam.
