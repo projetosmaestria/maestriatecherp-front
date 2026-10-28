@@ -7,6 +7,7 @@
         <div class="tela-cabecalho">
             <h1>Unidades de medida</h1>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-unidades-de-medida', 'o cadastro de unidades de medida') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1003.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
                 </button>
