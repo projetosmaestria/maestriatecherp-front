@@ -8,7 +8,10 @@
  | make sure they don't make it to production. And save us hours of
  | painful debugging.
  */
-error_reporting(-1);
+// E_DEPRECATED fica de fora: no PHP 8.4+ a extensão session removeu ini settings
+// (ex.: session.sid_length) que o CodeIgniter 4.2 ainda tenta configurar, e o
+// errorHandler do framework converte deprecations em ErrorException fatal.
+error_reporting(-1 & ~E_DEPRECATED);
 ini_set('display_errors', '1');
 
 /*

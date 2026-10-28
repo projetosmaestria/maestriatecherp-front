@@ -699,6 +699,14 @@
 				</a>
 			</li>
 
+			<!-- Apontamento de Produção -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
+					<i class="fas fa-stopwatch nav-icon"></i>
+					<p>Apontamento de Produção</p>
+				</a>
+			</li>
+
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [

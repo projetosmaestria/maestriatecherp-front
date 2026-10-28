@@ -124,3 +124,6 @@ nb-configuration.xml
 /results/
 /phpunit*.xml
 /.phpunit.*.cache
+
+# Configuração local da API (contém tokens)
+/public/dist/js/api_config.js
