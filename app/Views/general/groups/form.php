@@ -36,7 +36,6 @@ $titulo = ['create' => 'Novo grupo', 'edit' => 'Editar grupo', 'view' => 'Grupo 
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
                                 <input type="text" class="form-control" id="nome" name="nome" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Gravado em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-4">

@@ -68,7 +68,7 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Descrição</label>
                                 <input type="text" class="form-control" id="nome" name="nome" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Até 50 caracteres. É gravada em maiúsculas, como no SAX desktop.</div>
+                                <div class="ajuda">Até 50 caracteres.</div>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-md-4">

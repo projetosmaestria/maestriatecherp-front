@@ -17,6 +17,17 @@
                 <a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-cubes mr-1"></i> Variáveis
                 </a>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('1005.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    </div>
+                </div>
                 <a <?= bloqueio_permissao('1005.02') ?> href="<?= base_url('financial/dre_models/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo Modelo
                 </a>

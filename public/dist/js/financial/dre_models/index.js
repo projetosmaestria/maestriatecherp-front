@@ -1,4 +1,4 @@
-import { inicializarGrid } from "./utils/listagem.js";
+import { inicializarGrid, COLUNAS_ORDEM } from "./utils/listagem.js";
 
 const CHAVE_STORAGE = "filtros_dre_modelos";
 let dataTable = null;
@@ -65,6 +65,22 @@ $(document).ready(function() {
 
     $("#filtro_ativo").on("change", function() {
         recarregarGrid();
+    });
+
+    // Exporta todos os registros com os filtros e a ordem atuais da grid (gerado no servidor)
+    $(".btn-exportar").on("click", function(e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = (dataTable && dataTable.order()[0]) || [0, "desc"];
+        const params = new URLSearchParams({ ...lerFiltros(), ordem: COLUNAS_ORDEM[coluna] || "codigo", direcao });
+        const url = `${window.base_url || ""}/financial/dre_models/exportar/${formato}?${params}`;
+
+        if (formato === "pdf") {
+            window.open(url, "_blank");
+        } else {
+            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
+            location.href = url;
+        }
     });
 
     $("#btnLimparFiltros").on("click", function() {

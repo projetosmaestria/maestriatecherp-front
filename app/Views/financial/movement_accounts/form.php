@@ -46,7 +46,7 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                         <div class="col-12 <?= ($method == 'view' || $method == 'edit') ? 'col-md-5 col-xl-6' : 'col-md-7 col-xl-8' ?>">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Descrição da conta</label>
-                                <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: Banco do Brasil - Conta Corrente" maxlength="100" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: Banco do Brasil - Conta Corrente" maxlength="50" <?= $bloqueio ?>>
                             </div>
                         </div>
 
@@ -119,14 +119,14 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                         <div class="col-12 col-md-3 col-xl-3">
                             <div class="form-group">
                                 <label for="agencia">Agência</label>
-                                <input type="text" class="form-control" id="agencia" name="agencia" placeholder="Ex: 1234-5" maxlength="20" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="agencia" name="agencia" placeholder="Ex: 1234-5" maxlength="10" <?= $bloqueio ?>>
                             </div>
                         </div>
 
                         <div class="col-12 col-md-3 col-xl-3">
                             <div class="form-group">
                                 <label for="conta">Conta Corrente</label>
-                                <input type="text" class="form-control" id="conta" name="conta" placeholder="Ex: 123456-7" maxlength="30" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="conta" name="conta" placeholder="Ex: 123456-7" maxlength="20" <?= $bloqueio ?>>
                             </div>
                         </div>
 
@@ -139,6 +139,12 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                     </div>
                 </div>
             </div>
+
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis mt-3">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
 
             <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
             <div class="barra-acoes">

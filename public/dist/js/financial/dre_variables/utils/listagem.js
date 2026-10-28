@@ -1,4 +1,8 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
+
+// Campo de ordenação de cada coluna da grid (também usado na exportação)
+const COLUNAS_ORDEM = ["codigo", "nome", "identificador", "descricao", "data_cadastro", "ativo", "codigo"];
 
 function montarTabelaHtml() {
     return `
@@ -38,7 +42,7 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
         dom: "rt<'row align-items-center mt-3'<'col-sm-12 col-md-5 d-flex align-items-center'li><'col-sm-12 col-md-7'p>>",
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         language: {
-            url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
+            ...IDIOMA_DATATABLE,
             lengthMenu: "Mostrar _MENU_ registros por página",
             zeroRecords: "Nenhuma variável do DRE encontrada",
             info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
@@ -60,7 +64,7 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
         ],
         ajax: async (data, callback) => {
             const filtros = obterFiltros ? obterFiltros() : {};
-            const colunasOrdem = ["codigo", "nome", "identificador", "descricao", "data_cadastro", "ativo", "codigo"];
+            const colunasOrdem = COLUNAS_ORDEM;
             const colunaIndex = data.order?.[0]?.column ?? 0;
             const campoOrdem = colunasOrdem[colunaIndex] || "codigo";
             const direcaoOrdem = data.order?.[0]?.dir || "desc";
@@ -131,4 +135,4 @@ function inicializarGrid(seletorContainer, obterFiltros, aoAtualizarResumo) {
     return dt;
 }
 
-export { inicializarGrid };
+export { inicializarGrid, COLUNAS_ORDEM };

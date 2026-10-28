@@ -2,6 +2,8 @@
 
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Dre_models extends BaseController
 {
@@ -9,6 +11,7 @@ class Dre_models extends BaseController
     protected $styles = [];
     protected $scripts = [];
     protected $scripts_m = [];
+    protected $curl;
 
     public function __construct() {
         $this->styles = [
@@ -47,10 +50,14 @@ class Dre_models extends BaseController
             'scripts' => $this->scripts,
             'scripts_m' => $this->scripts_m
         ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
     // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1005 - Modelos de DRE
     private const PERMISSAO_CONSULTAR = '1005.01';
+    private const PERMISSAO_RELATORIOS = '1005.05';
     private const PERMISSAO_NOVO = '1005.02';
     private const PERMISSAO_ALTERAR = '1005.03';
 
@@ -117,6 +124,96 @@ class Dre_models extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
         return view('financial/dre_models/form', $this->context);
+    }
+
+    /**
+     * Exporta os modelos de DRE com os mesmos filtros e ordem da listagem.
+     * GET financial/dre_models/exportar/{csv|xlsx|pdf}?texto=&ativo=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $ativo = (string) ($this->request->getGet('ativo') ?? 'S');
+        $filtros = [
+            'texto' => trim((string) $this->request->getGet('texto')),
+            'ativo' => in_array($ativo, ['S', 'N'], true) ? $ativo : '',
+        ];
+        $ordem = in_array($this->request->getGet('ordem'), ['codigo', 'nome', 'descricao', 'data_cadastro', 'ativo'], true) ? $this->request->getGet('ordem') : 'codigo';
+        $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $resposta = $this->curl->request('GET', 'dre_modelo/', [
+            'http_errors' => false,
+            'query' => [
+                'texto'  => $filtros['texto'],
+                'ativo'  => $filtros['ativo'],
+                'offset' => 0,
+                'limit'  => -1,
+                'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação de modelos de DRE agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'modelos-de-dre-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Cód.', 'largura' => '8%', 'classe' => 'num'],
+                ['titulo' => 'Modelo', 'largura' => '30%'],
+                ['titulo' => 'Descrição', 'largura' => '40%'],
+                ['titulo' => 'Cadastro', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '11%'],
+            ];
+            $linhas = array_map(fn($m) => [
+                $m->codigo,
+                $m->nome,
+                $m->descricao ?: '—',
+                self::data($m->data_cadastro ?? null) ?: '—',
+                self::situacao($m->ativo ?? ''),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Modelos de DRE', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        $linhas = [['Código', 'Nome do modelo', 'Descrição', 'Data de cadastro', 'Situação']];
+        foreach ($dados->data as $m) {
+            $linhas[] = [$m->codigo, $m->nome, $m->descricao ?? '', self::data($m->data_cadastro ?? null), self::situacao($m->ativo ?? '')];
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Modelos de DRE', $linhas, $descricaoFiltros);
+    }
+
+    private function descreverFiltros(array $filtros): string
+    {
+        $partes = [['S' => 'Ativos', 'N' => 'Inativos'][$filtros['ativo']] ?? 'Ativos e inativos'];
+        if ($filtros['texto'] !== '') {
+            $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        return implode(' · ', $partes);
+    }
+
+    private static function situacao($ativo, string $genero = 'o'): string
+    {
+        return $ativo === 'S' ? 'Ativ' . $genero : 'Inativ' . $genero;
+    }
+
+    // Datas "0000-00-00" ficam em branco
+    private static function data($data): string
+    {
+        return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime($data)) : '';
     }
 
 }
