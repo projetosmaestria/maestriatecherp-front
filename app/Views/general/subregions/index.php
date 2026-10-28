@@ -1,132 +1,92 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Subregiões</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="#">Home</a></li>
-                        <li class="breadcrumb-item">Subregiões</li>
-                        <li class="breadcrumb-item active">Listar Subregiões</li>
-                    </ol>
-                </div><!-- /.col -->
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </div>
-    <!-- /.content-header -->
 
-    <!-- Main content -->
-    <div class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="mb-7">
-                                <div class="d-flex align-items-center justify-content-between flex-wrap">
-                                    <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                        <a href="<?= base_url('general/microregions/create') ?>" class="btn btn-default mr-2">
-                                            <i class="fas fa-plus"></i> Novo
-                                        </a>
-                                        <div class="btn-group">
-                                            <button type="button" class="btn btn-default">Outras Opções</button>
-                                            <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                                                <span class="sr-only">Toggle Dropdown</span>
-                                            </button>
-                                            <div class="dropdown-menu" role="menu" style="">
-                                                <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                                                <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex align-items-center buttons-grade">
-                                        <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                                            <i class="fas fa-filter"></i> Filtro (F8)
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body">
-                            <!-- <table id="datatable-list-microregions" class="table table-bordered table-striped">
-                                <tbody></tbody>
-                            </table> -->
-                            <table id="datatable" class="table table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Cód.</th>
-                                        <th>Região</th>
-                                        <th>Subregião</th>
-                                        <th>Vendedor</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                        <!-- /.card-body -->
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <h1>Sub-regiões</h1>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-sub-regioes', 'o cadastro de sub-regiões') ?>
+                <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('348.04') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
+                </button>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('348.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
-                    <!-- /.card -->
-
                 </div>
-                <!-- /.col -->
+                <a <?= bloqueio_permissao('348.02') ?> href="<?= base_url('general/subregions/create') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Nova sub-região
+                </a>
             </div>
-            <!-- /.row -->
         </div>
-        <!-- /.container-fluid -->
     </div>
-    <!-- /.container -->
+</div>
 
-    <?= $this->section('filters_content') ?>
-        <div class="row">
-            <div class="form-group validated col-sm-12 col-lg-12">
-                <label class="col-form-label">Ativo</label>
-                <div class="">
-                    <select name="ativo" class="form-control">
-                        <option value="">Todas</option>
-                        <option value="S" selected>Sim</option>
-                        <option value="N">Não</option>
-                    </select>
-                </div>
+<div class="content tela" <?= bloqueio_permissao('348.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body pb-2">
+                <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Nome, cidade ou código">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_regiao_id">Região</label>
+                        <select id="filtro_regiao_id" class="form-control">
+                            <option value="">Todas</option>
+                            <option value="0">Sem região</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_vendedor_id">Vendedor</label>
+                        <select id="filtro_vendedor_id" class="form-control">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_uf">Cidades na UF</label>
+                        <select id="filtro_uf" class="form-control">
+                            <option value="">Todas</option>
+                            <?php foreach ($estados as $sigla => $nome): ?>
+                                <option value="<?= esc($sigla) ?>"><?= esc($sigla) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+            </div>
+            <div class="card-body pt-0">
+                <div id="grid-subregioes"></div>
             </div>
         </div>
-    <?= $this->endSection() ?>
-    <?= $this->include('includes/modals/filters_list') ?>
+    </div>
+</div>
 
-    <?= $this->section('columns_content') ?>
-        <div class="row">
-            <div class="form-group">
-                <div class="form-check">
-                    <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-                    <label for="codigo" class="form-check-label">Código</label>
-                </div>
-                <div class="form-check">
-                    <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-                    <label for="descricao" class="form-check-label">Descrição</label>
-                </div>
-                <div class="form-check">
-                    <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-                    <label for="ativo" class="form-check-label">Ativo</label>
-                </div>
-                <div class="form-check">
-                    <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-                    <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
-                </div>
-            </div>
-        </div>
-    <?= $this->endSection() ?>
-    <?= $this->include('includes/modals/columns') ?>
-
+<?php if ($pode_excluir): ?>
     <?= $this->section('delete_content') ?>
-        <div class="row col-sm-12">
-            <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-        </div>
+    <div class="row col-sm-12">
+        <p class="mb-2">Remover definitivamente a(s) sub-região(ões) selecionada(s)?</p>
+        <p class="text-muted small mb-0">Sub-regiões com clientes vinculados não podem ser removidas. As cidades da sub-região são removidas junto.</p>
+    </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>
+<?php endif ?>
 
 <?= $this->endSection() ?>

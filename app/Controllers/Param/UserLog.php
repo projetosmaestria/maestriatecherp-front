@@ -1,0 +1,241 @@
+<?php
+
+namespace App\Controllers\Param;
+use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+/**
+ * Parâmetros > Log de usuário: todas as alterações feitas pelo SAX Web nos cadastros
+ * (xlog.log_alteracao, gravado pela API em utils/auditoria.js).
+ */
+class UserLog extends BaseController
+{
+    protected $context = [];
+    protected $styles = [];
+    protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+
+    // Parâmetros > Colaboradores > Configurar Permissões > 065 - Monitoramento de usuários (LOG)
+    private const PERMISSAO_ACESSAR = '065.01';
+    private const PERMISSAO_RELATORIOS = '065.03';
+
+    // Cadastros auditados: nome exibido e tela do registro. Inclua aqui cada nova tela que gravar log.
+    public const CADASTROS = [
+        'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
+        'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
+        'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
+        'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
+        'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
+        'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
+        'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
+        'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
+        'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
+        'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
+        'redes_grupos' => ['nome' => 'Redes e grupos', 'tela' => 'general/group_mesh/view/'],
+        'regioes' => ['nome' => 'Regiões', 'tela' => 'general/regions/view/'],
+        'subregioes' => ['nome' => 'Sub-regiões', 'tela' => 'general/subregions/view/'],
+        'cad_pmar' => ['nome' => 'Marcas de produtos', 'tela' => 'general/brands/view/'],
+        'cad_pgru' => ['nome' => 'Grupos de produtos', 'tela' => 'general/groups/view/'],
+        'subgrupos' => ['nome' => 'Subgrupos de produtos', 'tela' => 'general/subgroups/view/'],
+        'cad_categ' => ['nome' => 'Categorias de produtos', 'tela' => 'general/categories/view/'],
+        'cad_unid' => ['nome' => 'Unidades de medida', 'tela' => 'general/unit_measurement/view/'],
+        'cad_prod' => ['nome' => 'Produtos', 'tela' => 'general/products/view/'],
+        'grades' => ['nome' => 'Grades de produtos', 'tela' => 'general/grades/view/'],
+        'carac_grade' => ['nome' => 'Características de grade', 'tela' => 'general/grade_characteristics/view/'],
+        'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
+        'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
+        'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
+        'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
+        'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
+        'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],
+        // Conciliação bancária: conciliar/desconciliar, baixa de títulos e linhas do extrato (sem tela própria do registro)
+        'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação)', 'tela' => null],
+        'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
+        'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
+        // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
+        'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
+        // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)
+        'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
+        'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
+    ];
+    private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
+    private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];
+
+    public function __construct() {
+        $this->styles = ['/plugins/toastr/toastr.min.css'];
+        $this->scripts = ['/plugins/toastr/toastr.min.js'];
+        $this->context = [
+            'pagetitle' => "Log de usuário",
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+        ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_ACESSAR && has_permission(self::PERMISSAO_ACESSAR)) {
+            return redirect()->to(base_url('param/user_log'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'param/user_log') === false ? $anterior : base_url('modulos'));
+    }
+
+    public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ACESSAR)) {
+            return $negado;
+        }
+
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+        );
+        $this->scripts_m[] = '/dist/js/param/user_log/index.js';
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['cadastros'] = self::CADASTROS;
+        return view('param/user_log/index', $this->context);
+    }
+
+    /**
+     * Exporta o log com os mesmos filtros e ordem da listagem.
+     * GET param/user_log/exportar/{csv|xlsx|pdf}?texto=&data_inicio=&data_fim=&usuario_id=&tabela=&acao=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $filtros = [
+            'texto'       => trim((string) $this->request->getGet('texto')),
+            'data_inicio' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->request->getGet('data_inicio')) ? $this->request->getGet('data_inicio') : '',
+            'data_fim'    => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->request->getGet('data_fim')) ? $this->request->getGet('data_fim') : '',
+            'usuario_id'  => (string) (int) $this->request->getGet('usuario_id'),
+            'usuario'     => trim((string) $this->request->getGet('usuario')),
+            'tabela'      => array_key_exists((string) $this->request->getGet('tabela'), self::CADASTROS) ? (string) $this->request->getGet('tabela') : '',
+            'acao'        => array_key_exists((string) $this->request->getGet('acao'), self::ACOES) ? (string) $this->request->getGet('acao') : '',
+        ];
+        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'data_hora';
+        $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $resposta = $this->curl->request('GET', 'log_alteracao/', [
+            'http_errors' => false,
+            'query' => [
+                'texto'       => $filtros['texto'],
+                'data_inicio' => $filtros['data_inicio'],
+                'data_fim'    => $filtros['data_fim'],
+                'usuario_id'  => $filtros['usuario_id'],
+                'tabela'      => $filtros['tabela'],
+                'acao'        => $filtros['acao'],
+                'offset'      => 0,
+                'limit'       => -1,
+                'ordem'       => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação do log agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'log-usuarios-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Data/hora', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Usuário', 'largura' => '11%'],
+                ['titulo' => 'Ação', 'largura' => '8%'],
+                ['titulo' => 'Cadastro', 'largura' => '20%'],
+                ['titulo' => 'O que mudou', 'largura' => '50%'],
+            ];
+            $linhas = array_map(fn($l) => [
+                self::dataHora($l->data_hora),
+                ['texto' => $l->apelido, 'sub' => $l->ip ? 'IP ' . $l->ip : ''],
+                self::ACOES[$l->acao] ?? $l->acao,
+                ['texto' => (self::CADASTROS[$l->tabela]['nome'] ?? $l->tabela) . ' nº ' . $l->registro_id, 'sub' => self::descricao($l->resumo)],
+                $this->textoAlteracoes($l),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Log de usuários', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilhas: uma linha por campo alterado, para filtrar e conferir no Excel
+        $linhas = [['Data/hora', 'Usuário', 'Código do usuário', 'IP', 'Ação', 'Cadastro', 'Código do registro', 'Descrição', 'Campo', 'Antes', 'Depois']];
+        foreach ($dados->data as $l) {
+            $base = [self::dataHora($l->data_hora), $l->apelido, $l->usuario_id, $l->ip, self::ACOES[$l->acao] ?? $l->acao,
+                self::CADASTROS[$l->tabela]['nome'] ?? $l->tabela, $l->registro_id, self::descricao($l->resumo)];
+            $alteracoes = $l->alteracoes ?: [(object) ['rotulo' => '', 'de' => '', 'para' => '']];
+            foreach ($alteracoes as $c) {
+                $linhas[] = array_merge($base, [$c->rotulo, $c->de, $c->para]);
+            }
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Log de usuários', $linhas, $descricaoFiltros, [4, 7, 10, 11], 'C2');
+    }
+
+    private function textoAlteracoes($l): string
+    {
+        $partes = [];
+        foreach ($l->alteracoes ?? [] as $c) {
+            if ($l->acao === 'A') {
+                $partes[] = $c->rotulo . ': ' . ($c->de !== '' ? $c->de : '(vazio)') . ' → ' . ($c->para !== '' ? $c->para : '(vazio)');
+            } else {
+                $partes[] = $c->rotulo . ': ' . ($l->acao === 'E' ? $c->de : $c->para);
+            }
+        }
+        return implode('; ', $partes);
+    }
+
+    private function descreverFiltros(array $filtros): string
+    {
+        $partes = [];
+        if ($filtros['data_inicio'] !== '' || $filtros['data_fim'] !== '') {
+            $partes[] = 'Período: ' . ($filtros['data_inicio'] !== '' ? date('d/m/Y', strtotime($filtros['data_inicio'])) : 'início')
+                . ' a ' . ($filtros['data_fim'] !== '' ? date('d/m/Y', strtotime($filtros['data_fim'])) : 'hoje');
+        }
+        if ($filtros['usuario_id'] !== '0') {
+            $partes[] = 'Usuário: ' . ($filtros['usuario'] !== '' ? $filtros['usuario'] : $filtros['usuario_id']);
+        }
+        if ($filtros['tabela'] !== '') {
+            $partes[] = 'Cadastro: ' . self::CADASTROS[$filtros['tabela']]['nome'];
+        }
+        if ($filtros['acao'] !== '') {
+            $partes[] = 'Ação: ' . self::ACOES[$filtros['acao']];
+        }
+        if ($filtros['texto'] !== '') {
+            $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        return implode(' · ', $partes);
+    }
+
+    // "Fornecedor 5 (MARINGA EPI) alterado: ..." ou "Tipo de pedido 5 (VENDA) alterado" → nome entre parênteses
+    private static function descricao(string $resumo): string
+    {
+        return preg_match('/^[^(]+ \((.*)\) (incluído|alterado|excluído)/u', $resumo, $m) ? $m[1] : '';
+    }
+
+    private static function dataHora(string $valor): string
+    {
+        return strtotime($valor) ? date('d/m/Y H:i:s', strtotime($valor)) : $valor;
+    }
+}

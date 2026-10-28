@@ -53,8 +53,16 @@ class Conciliations extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > Movimento de contas >
+    // 120 - Conciliação / Lançamentos (.01 Consultar; as ações são conferidas na API: .02 importar extratos,
+    // .06 Conciliar, .07 Desconciliar, .10 data diferente de hoje, .12 meses anteriores ao atual)
+    private const PERMISSAO_CONSULTAR = '120.01';
+
     public function index()
-    {   
+    {
+        if ($negado = sem_permissao(self::PERMISSAO_CONSULTAR, 'financial/home')) {
+            return $negado;
+        }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] = '/dist/js/financial/conciliations/index.js';
@@ -68,7 +76,15 @@ class Conciliations extends BaseController
 
     public function ofx($id = null)
     {
-        $this->context['pagetitle'] = "Conciliação Bancária OFX";
+        if ($negado = sem_permissao(self::PERMISSAO_CONSULTAR, 'financial/home')) {
+            return $negado;
+        }
+        $origem = $this->request->getGet('origem');
+        $isOpenFinance = ($origem === 'open_finance');
+
+        $this->context['origem'] = $origem;
+        $this->context['isOpenFinance'] = $isOpenFinance;
+        $this->context['pagetitle'] = $isOpenFinance ? "Conciliação Bancária Open Finance" : "Conciliação Bancária OFX";
         $this->scripts_m[] = '/dist/js/financial/conciliations/ofx_view.js';
         $this->context['extrato_id'] = $id;
 
@@ -78,5 +94,4 @@ class Conciliations extends BaseController
 
         return view('financial/conciliations/ofx', $this->context);
     }
-
 }

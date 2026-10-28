@@ -19,6 +19,7 @@ use Psr\Log\LoggerInterface;
  *
  * For security be sure to declare any new methods as protected or private.
  */
+#[\AllowDynamicProperties]
 class BaseController extends Controller
 {
     /**
@@ -36,6 +37,13 @@ class BaseController extends Controller
      * @var array
      */
     protected $helpers = ['Form', 'Curl', 'Permission'];
+
+    protected $context = [];
+    protected $styles = [];
+    protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+    protected $session;
 
     /**
      * Constructor.

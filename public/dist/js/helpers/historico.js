@@ -1,0 +1,94 @@
+import { api_get } from "./api/get.js";
+
+/*
+ * Histórico de alterações de um registro (auditoria gravada pela API em xlog.log_alteracao).
+ *
+ * Na view, use o bloco padrão (ver app/Views/includes/historico_alteracoes.php) e chame:
+ *   iniciarHistorico({ tabela: "cad_forn", registroId: $("#id").val() });
+ * A lista só é buscada quando o usuário abre a seção. Sem a permissão do Log de usuário (065.01)
+ * a view não inclui a seção e nada é feito aqui.
+ */
+
+const POR_PAGINA = 20;
+const ACOES = {
+    I: { texto: "Incluído", cor: "success" },
+    A: { texto: "Alterado", cor: "primary" },
+    E: { texto: "Excluído", cor: "danger" },
+};
+
+function escapar(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+export function dataHora(texto) {
+    const [data, hora = ""] = String(texto || "").split(" ");
+    const [a, m, d] = data.split("-");
+    return d ? `${d}/${m}/${a} ${hora.slice(0, 5)}` : texto;
+}
+
+function valor(texto) {
+    return texto === "" || texto === null || texto === undefined ? '<span class="text-muted">(vazio)</span>' : escapar(texto);
+}
+
+// Uma entrada do histórico (cabeçalho com ação, data, usuário e IP + tabela Campo / Antes / Depois)
+export function renderizar(item) {
+    const acao = ACOES[item.acao] || { texto: item.acao, cor: "secondary" };
+    const linhas = (item.alteracoes || []).map((c) => {
+        if (item.acao === "I") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.para)}</td></tr>`;
+        if (item.acao === "E") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.de)}</td></tr>`;
+        return `<tr><th>${escapar(c.rotulo)}</th><td class="historico-antes">${valor(c.de)}</td><td class="historico-depois">${valor(c.para)}</td></tr>`;
+    }).join("");
+    const cabecalhoTabela = item.acao === "A"
+        ? '<thead><tr><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead>'
+        : `<thead><tr><th>Campo</th><th colspan="2">${item.acao === "E" ? "Valor no momento da exclusão" : "Valor informado"}</th></tr></thead>`;
+
+    return `
+        <li class="historico-item">
+            <div class="historico-cabecalho">
+                <span class="badge badge-${acao.cor}">${acao.texto}</span>
+                <strong>${escapar(dataHora(item.data_hora))}</strong>
+                <span>por ${escapar(item.apelido || "usuário " + item.usuario_id)}</span>
+                ${item.ip ? `<small class="text-muted">IP ${escapar(item.ip)}</small>` : ""}
+            </div>
+            ${linhas ? `<div class="table-responsive"><table class="table table-sm historico-tabela mb-0">${cabecalhoTabela}<tbody>${linhas}</tbody></table></div>` : ""}
+        </li>`;
+}
+
+export function iniciarHistorico({ tabela, registroId, secao = "#secao_historico" }) {
+    const $secao = $(secao);
+    if (!$secao.length) return;
+    const $lista = $secao.find(".historico-lista");
+    const $mais = $secao.find(".historico-mais");
+    const $status = $secao.find(".historico-status");
+    let carregados = 0;
+    let iniciado = false;
+
+    async function carregar() {
+        $mais.prop("disabled", true);
+        const resposta = await api_get("/log_alteracao/", { tabela, registro_id: registroId, offset: carregados, limit: POR_PAGINA }).catch(() => null);
+        $mais.prop("disabled", false);
+
+        if (!resposta || !Array.isArray(resposta.data)) {
+            $status.text("Não foi possível carregar o histórico agora.").removeClass("d-none");
+            return;
+        }
+        if (carregados === 0 && resposta.data.length === 0) {
+            $status.text("Nenhuma alteração registrada pelo SAX Web para este registro.").removeClass("d-none");
+            return;
+        }
+
+        $status.addClass("d-none");
+        $lista.append(resposta.data.map(renderizar).join(""));
+        carregados += resposta.data.length;
+        $(".historico-total").text(`· ${resposta.total} ${resposta.total === 1 ? "registro" : "registros"}`);
+        
+        $mais.toggleClass("d-none", carregados >= resposta.total);
+    }
+
+    $secao.on("show.bs.collapse", () => {
+        if (iniciado) return;
+        iniciado = true;
+        carregar();
+    });
+    $mais.on("click", carregar);
+}

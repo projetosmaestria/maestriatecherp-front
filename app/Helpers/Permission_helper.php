@@ -1,27 +1,331 @@
 <?php
 
+/*
+ * Permissões do SAX Web (fonte única; app/Common.php inclui este arquivo).
+ *
+ * Regra das telas: a falta de permissão nunca oculta menu, card, atalho ou botão. O item continua
+ * visível e o clique mostra o aviso "Acesso Negado" com o caminho e o código que o supervisor
+ * precisa liberar (bloqueio_permissao() + tratamento em templates/admin_template.php). O acesso
+ * direto pela URL é barrado no controller com sem_permissao() / aviso_permissao().
+ */
+
+/** Supervisor no cadastro do SAX: 'S' (aceita espaço e minúscula). */
+if (!function_exists('eh_supervisor')) {
+    function eh_supervisor($valor): bool
+    {
+        return strtoupper(trim((string) $valor)) === 'S';
+    }
+}
+
 /**
- * Verifica se o usuário logado possui uma determinada permissão.
+ * Permissões vigentes do usuário, consultadas na API (GET /auth/acesso) uma vez por requisição.
+ * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
+ * Supervisor e usuário de acesso restrito (login "Acesso restrito") têm acesso total.
+ * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[]}
+ */
+if (!function_exists('acesso_usuario')) {
+    function acesso_usuario(): array
+    {
+        static $acesso = null;
+        if ($acesso !== null) {
+            return $acesso;
+        }
+
+        $usuario = session()->get('user_data') ?? [];
+        $restritoLogin = !empty($usuario['restrito']);
+        // Reserva: dados do login (vindos da API) caso a consulta abaixo falhe
+        $acesso = [
+            'supervisor' => $restritoLogin || eh_supervisor($usuario['supervisor'] ?? 'N') ? 'S' : 'N',
+            'restrito'   => $restritoLogin,
+            'permissoes' => array_map('strval', (array) ($usuario['permissoes'] ?? [])),
+        ];
+        if (!session()->get('token')) {
+            return $acesso;
+        }
+
+        try {
+            helper('Curl');
+            $opcoes = curl_opts();
+            $opcoes['timeout'] = 10;
+            $opcoes['http_errors'] = false;
+            $resposta = \Config\Services::curlrequest($opcoes, null, null, false)->get('auth/acesso');
+            $dados = json_decode((string) $resposta->getBody(), true);
+
+            if ($resposta->getStatusCode() === 200 && is_array($dados) && isset($dados['permissoes']) && is_array($dados['permissoes'])) {
+                $restrito = $restritoLogin || !empty($dados['restrito']);
+                $acesso = [
+                    'supervisor' => $restrito || eh_supervisor($dados['supervisor'] ?? 'N') ? 'S' : 'N',
+                    'restrito'   => $restrito,
+                    'permissoes' => array_map('strval', $dados['permissoes']),
+                ];
+            } else {
+                log_message('error', 'Permissões: resposta inesperada de auth/acesso (HTTP ' . $resposta->getStatusCode() . '); usando os dados do login');
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Permissões: falha ao consultar auth/acesso (' . $e->getMessage() . '); usando os dados do login');
+        }
+
+        return $acesso;
+    }
+}
+
+/**
+ * Verifica se o usuário logado possui uma determinada permissão (fonte: API, ver acesso_usuario()).
  * @param string $code Código da permissão (ex: '001.01')
  * @return bool
  */
 if (!function_exists('has_permission')) {
     function has_permission(string $code): bool
     {
-        $user_data = session()->get('user_data');
-
-        // Sem dados de sessão, nega acesso
-        if (!$user_data) {
+        if (!session()->get('user_data')) {
             return false;
         }
 
-        // Supervisor tem acesso total
-        if (isset($user_data['supervisor']) && $user_data['supervisor'] === 'S') {
+        $acesso = acesso_usuario();
+
+        // Supervisor e acesso restrito têm acesso total, mesmo sem as permissões vinculadas
+        if ($acesso['supervisor'] === 'S' || $acesso['restrito']) {
             return true;
         }
 
-        // Verifica se o código está no array de permissões
-        $permissoes = $user_data['permissoes'] ?? [];
-        return in_array($code, $permissoes, true);
+        return in_array($code, $acesso['permissoes'], true);
+    }
+}
+
+/**
+ * Grupos de permissão usados pelo SAX Web, com o caminho na tela Permissões de Acesso
+ * (conferido em permissoes_item/permissoes_funcoes). Ao proteger uma tela nova, cadastre o grupo aqui.
+ *  - caminho: a partir de "Permissões de Acesso"
+ *  - objeto:  complemento das funções padrão ("consultar <objeto>", "cadastrar <objeto>"...)
+ *  - funcoes: funções que fogem do padrão => [frase da ação, nome da função na tela]
+ */
+if (!function_exists('permissoes_grupos')) {
+    function permissoes_grupos(): array
+    {
+        $dashboard = function (string $codigo, string $nome) {
+            return [
+                'caminho' => 'Aba Financeiro &gt; Dashboard Gerencial &gt; ' . $codigo . ' - ' . $nome,
+                'funcoes' => ['01' => ['acessar o ' . $nome, 'Visualizar']],
+            ];
+        };
+
+        return [
+            '001' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro',
+                'objeto' => 'clientes',
+                'funcoes' => [
+                    '06' => ['alterar os contatos de clientes', 'Contatos'],
+                    '14' => ['alterar o vendedor de clientes', 'Alterar vendedor'],
+                    '15' => ['alterar o CPF/CNPJ de clientes', 'Alterar CPF/CNPJ'],
+                    '18' => ['ver clientes de outros vendedores', 'Ver clientes de outros vendedores'],
+                    '22' => ['consultar detalhes de clientes de outros vendedores', 'Consultar detalhes de clientes de outros vendedores'],
+                    '35' => ['alterar a rede/grupo de clientes', 'Alterar/Atualizar Redes/Grupos'],
+                ],
+            ],
+            '002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores', 'objeto' => 'fornecedores'],
+            '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto']]],
+            '300' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 300 - Cadastro', 'objeto' => 'grades de produtos'],
+            '057' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 057 - Características', 'objeto' => 'características de grade'],
+            '010' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 010 - Editoras / Marcas', 'objeto' => 'marcas de produtos'],
+            '011' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 011 - Grupos', 'objeto' => 'grupos de produtos'],
+            '012' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 012 - Subgrupos', 'objeto' => 'subgrupos de produtos'],
+            '1002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1002 - Categorias', 'objeto' => 'categorias de produtos'],
+            '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
+            '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            '1005' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1005 - Modelos de DRE', 'objeto' => 'modelos de DRE'],
+            '1006' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1006 - Variáveis de DRE', 'objeto' => 'variáveis de DRE'],
+            // Função "DRE" do desktop, no item 149 - Análise financeira
+            '149' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
+                'funcoes' => ['01' => ['acessar o DRE Gerencial', 'Acessar']],
+            ],
+            '120' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 120 - Conciliação / Lançamentos',
+                'objeto' => 'lançamentos de conta',
+                'funcoes' => [
+                    '01' => ['consultar a conciliação bancária', 'Consultar'],
+                    '02' => ['importar extratos bancários (OFX / Open Finance)', 'Novo'],
+                    '06' => ['conciliar lançamentos', 'Conciliar'],
+                    '07' => ['desconciliar lançamentos', 'Desconciliar'],
+                    '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
+                    '12' => ['conciliar ou desconciliar em meses anteriores ao atual', 'Permitir conciliação em meses anteriores ao atual'],
+                ],
+            ],
+            '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
+            '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
+            '351' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 351 - Redes/Grupos', 'objeto' => 'redes/grupos'],
+            '006' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',
+                'objeto' => 'veículos',
+                'funcoes' => [
+                    '06' => ['consultar observações de veículos', 'Consultar observações'],
+                    '07' => ['excluir observações de veículos', 'Excluir observações'],
+                ],
+            ],
+            '007' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 007 - Marcas', 'objeto' => 'marcas de veículos'],
+            '008' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 008 - Modelos', 'objeto' => 'modelos de veículos'],
+            '031' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 031 - Saídas',
+                'funcoes' => ['01' => ['emitir notas de saída', 'Acessar']],
+            ],
+            '032' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
+                'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
+            ],
+            // Gerenciador de faturamentos (listagem e visualização das notas)
+            '033' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 033 - Gerenciador de faturamentos',
+                'objeto' => 'faturamentos',
+                'funcoes' => [
+                    '04' => ['excluir faturamentos de saída', 'Excluir (Saída)'],
+                    '05' => ['emitir relatórios de faturamentos', 'Relatórios'],
+                    '09' => ['excluir faturamentos de entrada', 'Excluir (Entrada)'],
+                    '20' => ['transmitir a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
+                    '43' => ['excluir faturamentos lançados antes de um balanço', 'Excluir Faturamento Lançado Anterior Ao Balanço'],
+                ],
+            ],
+            // Pagamentos (contas a pagar)
+            '115' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 115 - Geral',
+                'objeto' => 'contas a pagar',
+                'funcoes' => [
+                    '16' => ['aprovar pagamentos', 'Aprovar pagamento'],
+                    '23' => ['ver pagamentos ainda não aprovados', 'Visualizar pagamento sem aprovação'],
+                ],
+            ],
+            '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
+            '063' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
+                'objeto' => 'lotes de montagem',
+                'funcoes' => ['07' => ['finalizar lotes de montagem', 'Finalizar lote']],
+            ],
+            // 064 não tem Excluir: a função 04 é Relatórios
+            '064' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 064 - Plano financeiro',
+                'objeto' => 'planos financeiros',
+                'funcoes' => ['04' => ['emitir relatórios de planos financeiros', 'Relatórios']],
+            ],
+            '065' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 065 - Monitoramento de usuários (LOG)',
+                'funcoes' => [
+                    '01' => ['consultar o log de usuários', 'Acessar'],
+                    '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
+                ],
+            ],
+            '341' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',
+                'funcoes' => ['01' => ['exportar dados de fornecedores', 'Acessar']],
+            ],
+            '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
+            '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '407' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 407 - Grupos de Usuários',
+                'objeto' => 'grupos de usuários',
+                'funcoes' => ['06' => ['configurar as permissões de acesso de grupos de usuários', 'Permissões de Acesso']],
+            ],
+            '432' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 432 - Tipos de Pedidos', 'objeto' => 'tipos de pedido'],
+            '720' => $dashboard('720', 'Dashboard Financeiro'),
+            '721' => $dashboard('721', 'Dashboard Vendedores'),
+            '722' => $dashboard('722', 'Dashboard Competência'),
+            '723' => $dashboard('723', 'Dashboard Competência Anual'),
+            '724' => $dashboard('724', 'Dashboard Caixa'),
+            '725' => $dashboard('725', 'Dashboard Caixa Anual'),
+            '1000' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 1000 - Motoristas', 'objeto' => 'motoristas'],
+            '1001' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Separação de Pedido &gt; 1001 - Caixas / Carrinhos',
+                'objeto' => 'caixas/carrinhos',
+                'funcoes' => [
+                    '04' => ['inativar caixas/carrinhos', 'Excluir'],
+                    '06' => ['consultar o histórico de uso de caixas/carrinhos', 'Histórico de uso'],
+                ],
+            ],
+        ];
+    }
+}
+
+/**
+ * Mensagem padrão de acesso negado, com o caminho para o supervisor liberar a permissão.
+ * @param string $acao    Ex.: 'lançar notas de entrada'
+ * @param string $caminho Caminho a partir de "Permissões de Acesso" (ex.: 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas')
+ * @param string $funcao  Ex.: 'Acessar (032.01)'
+ */
+if (!function_exists('mensagem_sem_permissao')) {
+    function mensagem_sem_permissao(string $acao, string $caminho, string $funcao): string
+    {
+        return 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . $caminho . ' &gt; Marcar ' . $funcao . '</small>';
+    }
+}
+
+/**
+ * Aviso de acesso negado de um código cadastrado em permissoes_grupos() (ex.: '002.03').
+ */
+if (!function_exists('aviso_permissao')) {
+    function aviso_permissao(string $code): string
+    {
+        [$grupo, $numero] = array_pad(explode('.', $code, 2), 2, '');
+        $dados = permissoes_grupos()[$grupo] ?? null;
+
+        if (!$dados) {
+            return 'Você não tem permissão para acessar esta funcionalidade.<br><br><b>Solicite a um supervisor a liberação da permissão ' . esc($code) . '.</b>';
+        }
+
+        $padrao = [
+            '01' => ['consultar', 'Consultar'],
+            '02' => ['cadastrar', 'Novo'],
+            '03' => ['alterar', 'Alterar'],
+            '04' => ['excluir', 'Excluir'],
+            '05' => ['emitir relatórios de', 'Relatórios'],
+        ];
+
+        if (isset($dados['funcoes'][$numero])) {
+            [$acao, $funcao] = $dados['funcoes'][$numero];
+        } elseif (isset($padrao[$numero])) {
+            [$verbo, $funcao] = $padrao[$numero];
+            $acao = $verbo . ' ' . ($dados['objeto'] ?? 'esta funcionalidade');
+        } else {
+            [$acao, $funcao] = ['acessar esta funcionalidade', 'a função ' . $numero];
+        }
+
+        return mensagem_sem_permissao($acao, $dados['caminho'], $funcao . ' (' . $code . ')');
+    }
+}
+
+/**
+ * Atributo para links/botões que continuam visíveis sem a permissão: o clique mostra o aviso
+ * em vez de executar a ação. Com vários códigos, avisa o primeiro que faltar.
+ * Uso: <a href="..." <?= bloqueio_permissao('032.01') ?>>
+ * Em grids montadas no JS, use outro atributo no container (ex.: 'data-aviso-alterar') e
+ * repasse o texto para o data-sem-permissao do botão.
+ */
+if (!function_exists('bloqueio_permissao')) {
+    function bloqueio_permissao($codes, string $atributo = 'data-sem-permissao'): string
+    {
+        foreach ((array) $codes as $code) {
+            if (!has_permission($code)) {
+                return $atributo . '="' . esc(aviso_permissao($code), 'attr') . '"';
+            }
+        }
+        return '';
+    }
+}
+
+/**
+ * Barra o acesso direto a uma tela: sem a permissão, grava o aviso (exibido pelo template) e
+ * volta para a página anterior ou, se ela for a própria tela, para $voltar.
+ * Uso no controller: if ($negado = sem_permissao('721.01', 'sales/home')) return $negado;
+ */
+if (!function_exists('sem_permissao')) {
+    function sem_permissao(string $code, string $voltar = 'modulos')
+    {
+        if (has_permission($code)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($code));
+
+        $atual = current_url();
+        $anterior = previous_url();
+        return redirect()->to($anterior && rtrim($anterior, '/') !== rtrim($atual, '/') ? $anterior : base_url($voltar));
     }
 }

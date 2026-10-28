@@ -1,11 +1,98 @@
-import { datatable_html_vehicles_brands, datatable } from "./utils/datatable.js";
-import { filters } from "../../helpers/filters.js";
+import { criarListagem, ORDENACAO } from "./utils/listagem.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
-var dataTable;
+const CHAVE_FILTROS = "marcas_veiculos_filtros";
 
-$(document).ready(function() {
-      $("#datatable-list-vehicles_brands").html(datatable_html_vehicles_brands());
-      dataTable = datatable(false, "#datatable-vehicles_brands");
+function lerFiltros() {
+    return { texto: $("#filtro_texto").val().trim() };
+}
 
-      filters(dataTable, '/marca_veic/');
+function guardarFiltros() {
+    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+}
+
+function restaurarFiltros() {
+    try {
+        const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
+        if (salvos) $("#filtro_texto").val(salvos.texto || "");
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function descreverFiltros(total) {
+    const f = lerFiltros();
+    const qtd = total.toLocaleString("pt-BR");
+    const nome = total === 1 ? "marca" : "marcas";
+    $("#resumo_filtros").text(f.texto ? `${qtd} ${nome} · "${f.texto}"` : `${qtd} ${nome}`);
+}
+
+$(function () {
+    restaurarFiltros();
+
+    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+
+    const recarregar = () => {
+        guardarFiltros();
+        tabela.ajax.reload();
+    };
+
+    let temporizador = null;
+    $("#filtro_texto").on("input", () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(recarregar, 350);
+    });
+
+    $("#btnLimparFiltros").on("click", () => {
+        $("#filtro_texto").val("");
+        recarregar();
+        $("#filtro_texto").trigger("focus");
+    });
+
+    // Clique na linha abre a marca; caixa de seleção e botões mantêm o próprio comportamento
+    $("#datatable-marcas-lista tbody").on("click", "tr", function (e) {
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+        const dados = tabela.row(this).data();
+        if (dados) location.href = (window.base_url || "") + "/general/vehicles_brands/view/" + dados[0];
+    });
+
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+    tabela.on("select deselect draw", atualizarBotaoRemover);
+    $("#datatable-marcas-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    $("#btnRemover").on("click", async () => {
+        const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
+        if (!ids) return;
+
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/marca_veic/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
+            return;
+        }
+        toastr["success"]("Marca(s) removida(s).", "Sucesso");
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+    });
+
+    // Exporta todas as marcas com os filtros e a ordem atuais da grid
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = tabela.order()[0] || [2, "asc"];
+        const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "descricao", direcao });
+        const url = `${window.base_url || ""}/general/vehicles_brands/exportar/${formato}?${params}`;
+
+        if (formato === "pdf") {
+            window.open(url, "_blank");
+        } else {
+            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
+            location.href = url;
+        }
+    });
+
+    $("#filtro_texto").trigger("focus");
 });

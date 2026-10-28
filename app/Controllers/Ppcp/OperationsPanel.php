@@ -11,6 +11,8 @@ use Dompdf\Options;
  */
 class OperationsPanel extends BaseController
 {
+    protected $scripts_m = [];
+
     /**
      * Carrega a página do Painel de Operações.
      */

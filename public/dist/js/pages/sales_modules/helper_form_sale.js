@@ -16,12 +16,13 @@ $('#btnModalPadronizado').on('click',()=>{ modalPadronizado() })
 $('#padronizado_id').on('blur', ()=>{ GetPadronizadoId() })
 $('#padronizado_btn').on('click',()=>{ getPadronizados() })
 $('#btnPadronizadoAdd').on('click',()=>{ modalPadronizadoSalvar() })
-$(document).on('click', '.editar_produto', function (event) {
-    let strct = event.target.id.split('_')
-    modalProduto(strct[strct.length-1])
+$(document).on('click', '.editar_produto', function () {
+    modalProduto($('.produto_tr').index($(this).closest('.produto_tr')))
 });
-$(document).on('click', '.remover_produto', function (event) {
-    produtoRemove(event.target.id)
+$(document).on('click', '.remover_produto', function () {
+    $(this).closest('.produto_tr').remove()
+    ProdutoTotais()
+    Impostos()
 });
 $('#btnModalServico').on('click',()=>{ modalServico() })
 $('#servico_id').on('blur', ()=>{ GetServicoId() })
@@ -67,7 +68,8 @@ $('#intermediador_pagamento_id').on('blur', ()=>{ GetInterPagamentoId() })
 $('#intermediador_pagamento').on('click',()=>{ GetInterPagamento() })
 $('#intermediador_pagamento_btn').on('click',()=>{ GetInterPagamento() })
 
-GetFormaPagamentoId()
+// Pedido já gravado: mantém as parcelas salvas em vez de regerá-las ao abrir a tela
+GetFormaPagamentoId($('.parcelas_seq').length === 0)
 
 $('#forma_pagamento_id').on('blur', ()=>{ GetFormaPagamentoId() })
 $('#forma_pagamento').on('click',()=>{ GetFormaPagamento() })
@@ -129,6 +131,17 @@ $('.decimalQtdeVendas').inputmask({
     'radixPoint': ','
 });
 
+// Valores monetários (totais, descontos, despesas, parcelas): sempre 2 casas, independente da precisão de preço unitário
+$('.decimalMoeda').inputmask({
+    'alias':          'decimal',
+    'groupSeparator': '.',
+    'autoGroup':      true,
+    'digits':         2,
+    'digitsOptional': false,
+    'placeholder':    '0,00',
+    'radixPoint':     ','
+});
+
 if ($("#frete_seguro").val() == "0,00") {
     SomaFreteSeguro();
 }
@@ -137,16 +150,8 @@ $(".frete_seguro").on("change", () => {
     SomaFreteSeguro();
 });
 
-function modalProduto(id = null){
-    if(id != null){
-        let pos = null
-        for(let i = 0; i < $('.produtos_id').length; i++){
-            if($('.produtos_id')[i].value == id){
-                pos = i
-                break
-            }
-        }
-
+function modalProduto(pos = null){
+    if(pos != null && pos >= 0){
         let prod_id = $('.produtos_id')[pos].value
         let prod_seq = $('.produtos_seq')[pos].value
         let prod_qtd = $('.produtos_qtd')[pos].innerText
@@ -157,8 +162,7 @@ function modalProduto(id = null){
         $('#produto_ref').text('')
         $('#preco_ref').text('')
         $('#produto_id').val(prod_id)
-        //$('#m_quantidade').val(parseFloat(prod_qtd).toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
-        $('#m_quantidade').val(parseInt(prod_qtd))
+        $('#m_quantidade').val(prod_qtd.trim())
         $('#m_preco').val(prod_preco)
         $('#m_per_desc').val(0)
         $('#m_desconto').val(prod_desc)
@@ -670,7 +674,7 @@ async function ProdutoSalvar(item){
                     html += '    <div class="dropdown-menu" role="menu">'
                     html += '        <a class="dropdown-item editar_produto text-primary" href="javascript:void(0)" id="editar_produto_'+response.codigo+'">Editar</a>'
                     html += '        <a class="dropdown-item impostos_produto text-primary" href="javascript:void(0)" id="impostos_produto_'+response.codigo+'">Impostos</a>'
-                    html += '        <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_'+response.codigo+'">Excluir</button>'
+                    html += '        <a class="dropdown-item remover_produto text-danger" href="javascript:void(0)" id="remover_produto_'+response.codigo+'">Excluir</a>'
                     html += '    </div>'
                     html += '</div>'
 
@@ -681,7 +685,7 @@ async function ProdutoSalvar(item){
                     tr.append('<td><span class="produtos_preco">'+item.preco+'</span>')
                     tr.append('<td><span class="produtos_p_desc">'+item.per_desc+'</span>')
                     tr.append('<td><span class="produtos_desc">'+item.desconto+'</span>')
-                    tr.append('<td><span class="produtos_total">'+item.total+'</span>')
+                    tr.append('<td><span class="produtos_total">'+DecimalInterno(DecimalToFloat(item.total) || 0, 2)+'</span></td>')
                     tr.append($('<td>').append(html))
 
                     $('#datatable-produtos').append(tr)
@@ -695,9 +699,9 @@ async function ProdutoSalvar(item){
                     $('.produtos_preco')[pos].innerText = item.preco
                     $('.produtos_p_desc')[pos].innerText = item.per_desc
                     $('.produtos_desc')[pos].innerText = item.desconto
-                    $('.produtos_total')[pos].innerText = item.total
+                    $('.produtos_total')[pos].innerText = DecimalInterno(DecimalToFloat(item.total) || 0, 2)
                     $('.editar_produto')[pos].id = "editar_produto_"+response.codigo
-                    $('.remover_produto')[pos].value = "remover_produto"+response.codigo
+                    $('.remover_produto')[pos].id = "remover_produto_"+response.codigo
                 }
             }
             
@@ -713,24 +717,13 @@ function ProdutoTotais(loadTotal = true){
     let quantidade = 0;
 
     let produtos_qtd = $('.produtos_qtd');
-    for(let i = 0; i < produtos_qtd.length; i++){
-        //quantidade += parseFloat(produtos_qtd[i].innerText.replace('.','').replace(',','.'))
-        quantidade += parseInt(produtos_qtd[i].innerText)
-    }
-    
     let produtos_preco = $('.produtos_preco');
-    for(let i = 0; i < produtos_preco.length; i++){
-        preco += parseFloat(
-            produtos_preco[i].innerText.replace('.','').replace(',','.') *
-            produtos_qtd[i].innerText.replace('.','').replace(',','.')
-        )
-    }
-
     let produtos_desc = $('.produtos_desc');
-    for(let i = 0; i < produtos_desc.length; i++){
-        desconto += parseFloat(produtos_desc[i].innerText.replace('.','').replace(',','.') *
-            produtos_qtd[i].innerText.replace('.','').replace(',','.')
-        )
+    for(let i = 0; i < produtos_qtd.length; i++){
+        let qtd = DecimalToFloat(produtos_qtd[i].innerText) || 0
+        quantidade += qtd
+        preco += (DecimalToFloat(produtos_preco[i].innerText) || 0) * qtd
+        desconto += (DecimalToFloat(produtos_desc[i].innerText) || 0) * qtd
     }
 
     let per_desconto_produto = 0
@@ -738,11 +731,11 @@ function ProdutoTotais(loadTotal = true){
         per_desconto_produto = desconto/preco*100
     }
     
-    $('#produtos_desc').text(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-    $('#produtos_total').text((preco - desconto).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    $('#produtos_desc').text(DecimalInterno(desconto, 2))
+    $('#produtos_total').text(DecimalInterno(preco - desconto, 2))
 
-    //$('#qtde_produtos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
-    $('#qtde_produtos').val(quantidade)
+    $('#qtde_produtos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','))
+    $('#itens_produtos_count').text(produtos_qtd.length)
     $('#total_produtos').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#desconto_produto').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
     $('#per_desconto_produto').val(per_desconto_produto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
@@ -753,27 +746,21 @@ function ProdutoTotais(loadTotal = true){
 }
 
 function TotalGeral(){
-    let ipi = $('#total_ipi').val().replace('.','').replace(',','.')
-    let valor_frete = $('#valor_frete').val().replace('.','').replace(',','.')
-    let valor_seguro = $('#valor_seguro').val().replace('.','').replace(',','.')
-    let outras_despesas = $('#outras_despesas').val().replace('.','').replace(',','.')
+    const valor = (seletor) => DecimalToFloat($(seletor).val()) || 0
 
-    let total_produtos = $('#total_produtos').val().replace('.','').replace(',','.') - $('#desconto_produto').val().replace('.','').replace(',','.')
-    let total_servicos = $('#total_servico').val().replace('.','').replace(',','.') - $('#desconto_servico').val().replace('.','').replace(',','.')
+    let total_produtos = valor('#total_produtos') - valor('#desconto_produto')
+    let total_servicos = valor('#total_servico') - valor('#desconto_servico')
 
-    let adic_financeiro = $('#adic_financeiro').val().replace('.','').replace(',','.')
+    let total = valor('#total_ipi') +
+        valor('#valor_frete') +
+        valor('#valor_seguro') +
+        valor('#outras_despesas') +
+        total_produtos +
+        total_servicos +
+        valor('#adic_financeiro')
 
-    $('#total_geral').val(
-        getDecimal(
-            parseFloat(ipi) +
-            parseFloat(valor_frete) + 
-            parseFloat(valor_seguro) + 
-            parseFloat(outras_despesas) + 
-            parseFloat(total_produtos) + 
-            parseFloat(total_servicos) + 
-            parseFloat(adic_financeiro)
-        )
-    )
+    $('#total_geral').val(getDecimal(total))
+    $('#total_geral_barra').text(DecimalInterno(total, 2))
 
     CalculaValorParcelas()
 }
@@ -824,28 +811,36 @@ function CalculaValorParcelas(start = 0) {
         }
 
         if (start < numParcelas) {
-            let valorParcela = parseFloat(total) / numParcelas;
+            // Parcela é valor monetário: sempre em centavos, independente da precisão de preço unitário da empresa
+            const casas = 2;
+            const fator = Math.pow(10, casas);
+            const arredonda = (v) => Math.round(v * fator) / fator;
+            const formata = (v) => v.toFixed(casas).replace('.', ',');
 
-            for (let i = 0; i < numParcelas; i++) {
-                let parcelaValor = (i === 0) ? valorParcela + primeira_parcela : valorParcela;
-                $('#valor_parcela_' + i).val(parcelaValor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.', ','));
-            }
+            // A última parcela absorve a diferença de arredondamento para a soma bater com o total
+            const distribuir = (valorTotal, inicio) => {
+                const quantidade = numParcelas - inicio;
+                const valorParcela = arredonda(valorTotal / quantidade);
+                let acumulado = 0;
+                for (let i = inicio; i < numParcelas; i++) {
+                    let parcelaValor = (i === numParcelas - 1) ? arredonda(valorTotal - acumulado) : valorParcela;
+                    acumulado += parcelaValor;
+                    $('#valor_parcela_' + i).val(formata(parcelaValor));
+                }
+            };
 
-            // Se for um cálculo a partir de um start diferente
             if (start > 0) {
                 let fixos = 0;
                 for (let i = 0; i < start; i++) {
-                    fixos += parseFloat($('#valor_parcela_' + i).val().replace(/\./g, '').replace(',', '.')) || 0;
+                    fixos += DecimalToFloat($('#valor_parcela_' + i).val()) || 0;
                 }
-
-                let valorRestante = parseFloat(total - fixos) / (numParcelas - start);
-                for (let i = start; i < numParcelas; i++) {
-                    $('#valor_parcela_' + i).val(valorRestante.toFixed($('#decimal_prod_unit_vendas').val()).replace('.', ','));
+                distribuir(total + primeira_parcela - fixos, start);
+            } else {
+                distribuir(total, 0);
+                if (primeira_parcela) {
+                    let primeira = (DecimalToFloat($('#valor_parcela_0').val()) || 0) + primeira_parcela;
+                    $('#valor_parcela_0').val(formata(arredonda(primeira)));
                 }
-
-                let ajuste = $('#valor_parcela_' + (start - 1)).val();
-                ajuste = parseFloat(ajuste.replace(/\./g, '').replace(',', '.')).toFixed($('#decimal_prod_unit_vendas').val()).replace('.', ',');
-                $('#valor_parcela_' + (start - 1)).val(ajuste);
             }
         }
     }).catch(error => {
@@ -1454,11 +1449,12 @@ function ServicoTotais(loadTotal = true){
         per_desconto_servico = desconto/preco*100;
     }
     
-    $('#servicos_desc').text(getDecimal(desconto));
-    $('#servicos_total').text(getDecimal(preco));
+    $('#servicos_desc').text(DecimalInterno(desconto, 2));
+    $('#servicos_total').text(DecimalInterno(preco - desconto, 2));
+    $('#itens_servicos_count').text(servicos_qtd.length);
 
     if ($('#total_servicos_lista').length > 0) {
-        $('#total_servicos_lista').html('R$ <span id="servicos_total">' + getDecimal(preco) + '</span>');
+        $('#total_servicos_lista').html('R$ <span id="servicos_total">' + getDecimal(preco - desconto) + '</span>');
     }
     if ($('#total_servicos_div').length > 0) {
         if ($('.servicos_seq').length > 0) {
@@ -1470,7 +1466,7 @@ function ServicoTotais(loadTotal = true){
 
     $('#qtde_servicos').val(quantidade.toFixed($('#decimal_prod_qtde_vendas').val()).replace('.',','));
     $('#total_servico').val(preco.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
-    $('#desconto_servico').val((preco - desconto).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
+    $('#desconto_servico').val(desconto.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
     $('#per_desconto_servico').val(per_desconto_servico.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','));
     
     if(loadTotal){
@@ -1691,7 +1687,7 @@ function GetInterPagamento() {
     });
 }
 
-function GetFormaPagamentoId(){
+function GetFormaPagamentoId(regerarParcelas = true){
     $('#forma_pagamento_spin').show()
     if($('#forma_pagamento_id').val() != ''){
         api_get('/forma_pagamento/'+$('#forma_pagamento_id').val(), {}).then(response => {
@@ -1705,7 +1701,9 @@ function GetFormaPagamentoId(){
                 $('#forma_pagamento').text('')
                 $('#forma_pagamento_p').text('Forma de pagamento não encontrado')
             }
-            SetParcelas()
+            if (regerarParcelas) {
+                SetParcelas()
+            }
         })
     }else{
         $('#forma_pagamento').text('')
@@ -1791,7 +1789,7 @@ function SetParcelas() {
             if (tabName === 'TBODY') {
                 el = $('<tr>');
                 el.append('<td><input type=hidden class="parcelas_seq" value=' + (i + 1) + '>' + (i + 1) + '</td>');
-                el.append('<td><input id=valor_parcela_' + i + ' class="form-control form-control-sm decimalUnitVendas parcelas_valor" value="' + valorParcela + '"></td>');
+                el.append('<td><input id=valor_parcela_' + i + ' class="form-control form-control-sm decimalMoeda parcelas_valor" value="' + valorParcela + '"></td>');
                 el.append('<td><input id=parcela_vencimento_' + i + ' type=date class="form-control form-control-sm parcelas_vencimento" value=' + FormatarData(data) + '></td>');
                 el.append('<td><span id=parcela_semana_' + i + '>' + semana[data.getDay()] + '</span></td>');
                 el.append('<td><span id=parcela_span_' + i + '>' + PrazoParcela(data) + '</span></td>');
@@ -1814,7 +1812,7 @@ function SetParcelas() {
                 html += '        <label class="small text-muted mb-1 font-weight-bold">Valor</label>';
                 html += '        <div class="input-group input-group-sm">';
                 html += '            <div class="input-group-prepend"><span class="input-group-text bg-light font-weight-bold">R$</span></div>';
-                html += '            <input id="valor_parcela_' + i + '" class="form-control form-control-sm decimalUnitVendas parcelas_valor font-weight-bold text-dark" value="' + valorParcela + '">';
+                html += '            <input id="valor_parcela_' + i + '" class="form-control form-control-sm decimalMoeda parcelas_valor font-weight-bold text-dark" value="' + valorParcela + '">';
                 html += '        </div>';
                 html += '    </div>';
                 html += '    <div class="col-6">';

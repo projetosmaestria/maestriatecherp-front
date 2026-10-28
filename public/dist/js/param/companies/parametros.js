@@ -1,6 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
 import { api_put } from "../../helpers/api/put.js";
+import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Sax Web
 const descricoesCampos = {
@@ -52,15 +53,43 @@ const descricoesCampos = {
 };
 
 let camposOriginais = [];
+let listaStatusGlobal = [];
+let statusSeparacaoGrid = [];
 
 $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
+    iniciarWhatsapp(empresaId);
 
+    carregarStatusSistema().then(() => {
+        carregarParametrosEmpresa(empresaId);
+    });
     carregarDadosEmpresa(empresaId);
-    carregarParametrosEmpresa(empresaId);
+
+    // Eventos do Grid de Status de Separação
+    $("#btnAdicionarStatusSeparacao").on("click", function () {
+        adicionarStatusAoGrid();
+    });
 
     $("#btnSalvarParametros").on("click", function () {
         salvarParametrosCompletos(empresaId);
+    });
+
+    // Eventos da Busca de Parâmetros do Aplicativo
+    $("#input_busca_parametros_app").on("input keyup", function () {
+        filtrarParametrosAplicativo($(this).val());
+    });
+
+    $("#btn_limpar_busca_app, #btn_reset_busca_app").on("click", function () {
+        $("#input_busca_parametros_app").val("").trigger("input").focus();
+    });
+
+    // Ao alternar para a aba de parâmetros do aplicativo, garante que o select2 redimensione
+    $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+        if ($(e.target).attr('href') === '#tab-aplicativo') {
+            inicializarSelect2Status("#status_iniciar_separacao");
+            inicializarSelect2Status("#status_finalizar_separacao");
+            inicializarSelect2Status("#select_adicionar_status_separacao");
+        }
     });
 });
 
@@ -154,6 +183,181 @@ function renderizarCamposSaxWeb(campos) {
     });
 }
 
+function bgrToHex(decimalColor) {
+    if (decimalColor === null || decimalColor === undefined || decimalColor === '' || isNaN(decimalColor)) {
+        return '#6c757d';
+    }
+    let num = parseInt(decimalColor);
+    let b = (num >> 16) & 0xFF;
+    let g = (num >> 8) & 0xFF;
+    let r = num & 0xFF;
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+
+function formatStatusOptionSelect2(state) {
+    if (!state.id) {
+        return state.text;
+    }
+    let color = '';
+    if (state.element) {
+        color = $(state.element).attr('data-color') || $(state.element).data('color');
+    }
+    if (!color) {
+        const item = listaStatusGlobal.find(s => String(s.codigo || s.id) === String(state.id));
+        if (item) {
+            color = bgrToHex(item.cor);
+        }
+    }
+    if (!color) {
+        color = '#6c757d';
+    }
+    return $(
+        '<span style="display:inline-flex;align-items:center;vertical-align:middle;">' +
+        '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background-color:' + color + ';border:1px solid rgba(0,0,0,0.25);flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.2);"></span>' +
+        '<span>' + state.text + '</span>' +
+        '</span>'
+    );
+}
+
+function inicializarSelect2Status(selector) {
+    if ($.fn.select2) {
+        if ($(selector).hasClass("select2-hidden-accessible")) {
+            $(selector).select2('destroy');
+        }
+        $(selector).select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            templateResult: formatStatusOptionSelect2,
+            templateSelection: formatStatusOptionSelect2,
+            escapeMarkup: function (m) { return m; },
+            language: {
+                noResults: function () { return "Nenhum status encontrado"; }
+            }
+        });
+    }
+}
+
+function carregarStatusSistema() {
+    return api_get('/status', {})
+        .then((response) => {
+            let lista = [];
+            if (response && Array.isArray(response.data)) {
+                lista = response.data;
+            } else if (Array.isArray(response)) {
+                lista = response;
+            }
+            listaStatusGlobal = lista;
+            popularSelectsStatus(lista);
+        })
+        .catch((error) => {
+            console.error("Erro ao carregar lista de status:", error);
+            toastr.error("Não foi possível carregar os status cadastrados.");
+        });
+}
+
+function popularSelectsStatus(statusList) {
+    const selIniciar = $("#status_iniciar_separacao");
+    const selFinalizar = $("#status_finalizar_separacao");
+    const selAdicionar = $("#select_adicionar_status_separacao");
+
+    selIniciar.find('option:not(:first)').remove();
+    selFinalizar.find('option:not(:first)').remove();
+    selAdicionar.find('option:not(:first)').remove();
+
+    statusList.forEach((st) => {
+        const cod = st.codigo || st.id;
+        const desc = st.descricao || `Status ${cod}`;
+        const hexColor = bgrToHex(st.cor);
+        const optionHtml = `<option value="${cod}" data-color="${hexColor}">${cod} - ${desc}</option>`;
+
+        selIniciar.append(optionHtml);
+        selFinalizar.append(optionHtml);
+        selAdicionar.append(optionHtml);
+    });
+
+    inicializarSelect2Status("#status_iniciar_separacao");
+    inicializarSelect2Status("#status_finalizar_separacao");
+    inicializarSelect2Status("#select_adicionar_status_separacao");
+}
+
+function renderizarGridStatusSeparacao() {
+    const tbody = $("#tbody_status_separacao");
+    tbody.empty();
+
+    const total = statusSeparacaoGrid.length;
+    $("#badge_total_status_separacao").text(`${total} configurado${total === 1 ? '' : 's'}`);
+
+    if (total === 0) {
+        tbody.html(`
+            <tr>
+                <td colspan="3" class="text-center text-muted py-3">
+                    <i class="fas fa-info-circle mr-1"></i> Nenhum status restritivo configurado. Todos os pedidos liberados serão exibidos.
+                </td>
+            </tr>
+        `);
+        return;
+    }
+
+    statusSeparacaoGrid.forEach((st, index) => {
+        const cod = st.codigo || st.id || st.status_id;
+        const stObj = listaStatusGlobal.find(item => String(item.codigo || item.id) === String(cod));
+        const desc = st.descricao || stObj?.descricao || `Status ${cod}`;
+        const cor = st.cor !== undefined && st.cor !== null ? st.cor : (stObj?.cor || 0);
+        const hexColor = bgrToHex(cor);
+
+        const tr = `
+            <tr>
+                <td class="text-center font-weight-bold">${cod}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background-color:${hexColor};border:1px solid rgba(0,0,0,0.25);margin-right:8px;box-shadow:0 1px 2px rgba(0,0,0,0.15);flex-shrink:0;"></span>
+                        <span class="font-weight-bold text-dark">${desc}</span>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-remover-status-separacao" data-index="${index}" title="Remover">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.append(tr);
+    });
+
+    tbody.find('.btn-remover-status-separacao').on('click', function () {
+        const idx = $(this).data('index');
+        statusSeparacaoGrid.splice(idx, 1);
+        renderizarGridStatusSeparacao();
+    });
+}
+
+function adicionarStatusAoGrid() {
+    const select = $("#select_adicionar_status_separacao");
+    const statusId = select.val();
+    if (!statusId) {
+        toastr.warning("Selecione um status para adicionar ao grid.");
+        return;
+    }
+
+    const jaExiste = statusSeparacaoGrid.some(s => String(s.codigo || s.id || s.status_id) === String(statusId));
+    if (jaExiste) {
+        toastr.info("Este status já está adicionado ao grid.");
+        return;
+    }
+
+    const stObj = listaStatusGlobal.find(s => String(s.codigo || s.id) === String(statusId));
+    statusSeparacaoGrid.push({
+        codigo: parseInt(statusId, 10),
+        id: parseInt(statusId, 10),
+        status_id: parseInt(statusId, 10),
+        descricao: stObj ? stObj.descricao : `Status ${statusId}`,
+        cor: stObj ? stObj.cor : 0
+    });
+
+    select.val("").trigger('change');
+    renderizarGridStatusSeparacao();
+}
+
 function carregarParametrosEmpresa(id) {
     if (!id) return;
 
@@ -170,6 +374,23 @@ function carregarParametrosEmpresa(id) {
             $("#permitir_encerrar_pendente").prop("checked", permitirPendente);
             $("#habilitar_separacao_caixa").prop("checked", habilitarCaixa);
             $("#nomenclatura_caixa").val(nomenclatura);
+
+            if (params.status_iniciar_separacao !== undefined && params.status_iniciar_separacao !== null) {
+                $("#status_iniciar_separacao").val(params.status_iniciar_separacao).trigger('change');
+            } else {
+                $("#status_iniciar_separacao").val("").trigger('change');
+            }
+
+            if (params.status_finalizar_separacao !== undefined && params.status_finalizar_separacao !== null) {
+                $("#status_finalizar_separacao").val(params.status_finalizar_separacao).trigger('change');
+            } else {
+                $("#status_finalizar_separacao").val("").trigger('change');
+            }
+
+            preencherWhatsapp(params);
+
+            statusSeparacaoGrid = Array.isArray(params.status_separacao) ? [...params.status_separacao] : [];
+            renderizarGridStatusSeparacao();
         })
         .catch((error) => {
             console.error("Erro ao carregar parâmetros do aplicativo:", error);
@@ -208,7 +429,11 @@ async function salvarParametrosCompletos(empresaId) {
             separacao_cegas: $("#separacao_cegas").is(":checked") ? 'S' : 'N',
             permitir_encerrar_pendente: $("#permitir_encerrar_pendente").is(":checked") ? 'S' : 'N',
             habilitar_separacao_caixa: $("#habilitar_separacao_caixa").is(":checked") ? 'S' : 'N',
-            nomenclatura_caixa: $("#nomenclatura_caixa").val().trim() || 'Caixa'
+            nomenclatura_caixa: $("#nomenclatura_caixa").val().trim() || 'Caixa',
+            status_iniciar_separacao: $("#status_iniciar_separacao").val() || null,
+            status_finalizar_separacao: $("#status_finalizar_separacao").val() || null,
+            status_separacao: statusSeparacaoGrid.map(s => parseInt(s.codigo || s.id || s.status_id, 10)),
+            ...dadosWhatsapp()
         };
 
         const salvarAppPromise = api_post('/empresa_parametros', JSON.stringify(dadosApp));
@@ -256,5 +481,55 @@ async function salvarParametrosCompletos(empresaId) {
             text: error.message || 'Erro ao salvar parâmetros da empresa.',
             icon: 'error'
         });
+    }
+}
+
+// Função para remover acentos e caracteres especiais para busca insensível
+function normalizarTextoBusca(txt) {
+    if (!txt) return "";
+    return txt.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+// Filtra os cards de parâmetros do aplicativo por título e descrição
+function filtrarParametrosAplicativo(termoBusca) {
+    const termo = normalizarTextoBusca(termoBusca);
+    const cards = $(".card-parametro-app");
+    const wrapperLimpar = $("#wrapper_btn_limpar_busca_app");
+    const infoBusca = $("#info_busca_parametros_app");
+    const emptyState = $("#empty_busca_parametros_app");
+    const total = cards.length;
+
+    if (!termo) {
+        cards.show();
+        wrapperLimpar.hide();
+        emptyState.hide();
+        infoBusca.html(`<i class="fas fa-sliders-h mr-1 text-primary"></i> ${total} parâmetros disponíveis`);
+        return;
+    }
+
+    wrapperLimpar.show();
+    let visiveis = 0;
+
+    cards.each(function () {
+        const card = $(this);
+        // Busca tanto no título (h6) quanto na descrição (p, small, badges)
+        const titulo = normalizarTextoBusca(card.find("h6").text());
+        const descricao = normalizarTextoBusca(card.find("p, small, .badge").text());
+        const textoCompleto = `${titulo} ${descricao}`;
+
+        if (textoCompleto.includes(termo)) {
+            card.show();
+            visiveis++;
+        } else {
+            card.hide();
+        }
+    });
+
+    if (visiveis === 0) {
+        emptyState.show();
+        infoBusca.html(`<span class="text-danger"><i class="fas fa-info-circle mr-1"></i>Nenhum parâmetro encontrado para "<b>${termoBusca}</b>"</span>`);
+    } else {
+        emptyState.hide();
+        infoBusca.html(`<i class="fas fa-filter mr-1 text-info"></i> Exibindo <b>${visiveis}</b> de <b>${total}</b> parâmetros`);
     }
 }

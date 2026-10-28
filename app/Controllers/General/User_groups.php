@@ -2,12 +2,26 @@
 
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class User_groups extends BaseController
 {
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+
+    // Parâmetros > Colaboradores > Configurar Permissões > 407 - Grupos de Usuários
+    private const PERMISSAO_CONSULTAR = '407.01';
+    private const PERMISSAO_NOVO = '407.02';
+    private const PERMISSAO_ALTERAR = '407.03';
+    private const PERMISSAO_EXCLUIR = '407.04';
+    private const PERMISSAO_RELATORIOS = '407.05';
+    private const PERMISSAO_PERMISSOES = '407.06';
+
+    private const ORDENACOES = ['codigo', 'descricao', 'ativo', 'data_cadastro'];
 
     public function __construct() {
         $this->styles = [
@@ -15,71 +29,192 @@ class User_groups extends BaseController
         ];
 
         $this->scripts = [
-            '/plugins/datatables/jquery.dataTables.min.js',
-            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
-            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
-            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
-            '/plugins/jszip/jszip.min.js',
-            '/plugins/pdfmake/vfs_fonts.js',
-            '/plugins/datatables-buttons/js/buttons.html5.min.js',
-            '/plugins/datatables-buttons/js/buttons.print.min.js',
-            '/plugins/datatables-buttons/js/buttons.colVis.min.js',
-            '/plugins/datatables-buttons/js/pdfmake.min.js',
-            '/plugins/datatables-buttons/js/vfs_fonts.js',
-            '/plugins/moment/moment.min.js',
-            '/plugins/inputmask/jquery.inputmask.min.js',
             '/plugins/toastr/toastr.min.js'
         ];
 
-        $this->scripts_m = [];
-
         $this->context = [
-            'pagetitle' => "Grupos de Usuário",
+            'pagetitle' => "Grupos de usuários",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => $this->styles,
-            'scripts' => $this->scripts,
-            'scripts_m' => $this->scripts_m
+        ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('general/user_groups'));
+        }
+        $anterior = previous_url();
+        return redirect()->to($anterior && strpos($anterior, 'general/user_groups') === false ? $anterior : base_url('modulos'));
+    }
+
+    private function permissoesTela(): array
+    {
+        return [
+            'pode_excluir'    => has_permission(self::PERMISSAO_EXCLUIR),
+            'pode_permissoes' => has_permission(self::PERMISSAO_PERMISSOES),
         ];
     }
 
     public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/user_groups/index.js';
-        $this->scripts_m[] ='/dist/js/helpers/filters.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/user_groups/index', $this->context);
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+        );
+        $this->scripts_m[] = '/dist/js/general/user_groups/index.js';
+        $this->context['permissoes'] = $this->permissoesTela();
+        return $this->tela('general/user_groups/index');
     }
 
     public function create() {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/user_groups/create.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/user_groups/form', $this->context);
+        $this->context['permissoes'] = $this->permissoesTela();
+        // Duplicar (?origem=<código>): o novo cadastro vem preenchido com os dados e as permissões do grupo de origem
+        $origem = (string) $this->request->getGet('origem');
+        if ($origem !== '' && preg_match('/^[A-Za-z0-9]{1,40}$/', $origem) && $this->context['permissoes']['pode_permissoes']) {
+            $this->context['origem'] = $origem;
+        }
+        return $this->tela('general/user_groups/form');
     }
 
     public function edit($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/user_groups/edit.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;
-        return view('general/user_groups/form', $this->context);
+        $this->context['permissoes'] = $this->permissoesTela();
+        return $this->tela('general/user_groups/form');
     }
 
     public function view($id) {
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
         $this->scripts_m[] = '/dist/js/general/user_groups/view.js';
+        $this->context['id'] = $id;
+        $this->context['permissoes'] = $this->permissoesTela();
+        return $this->tela('general/user_groups/form');
+    }
+
+    /**
+     * Exporta os grupos com os mesmos filtros e ordem da listagem.
+     * GET general/user_groups/exportar/{csv|xlsx|pdf}?texto=&ativo=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $filtros = [
+            'texto' => trim((string) $this->request->getGet('texto')),
+            'ativo' => in_array($this->request->getGet('ativo'), ['S', 'N', ''], true) ? (string) $this->request->getGet('ativo') : 'S',
+        ];
+        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'descricao';
+        $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
+
+        $resposta = $this->curl->request('GET', 'grupo_usuario/', [
+            'http_errors' => false,
+            'query' => [
+                'texto'  => $filtros['texto'],
+                'ativo'  => $filtros['ativo'],
+                'offset' => 0,
+                'limit'  => -1,
+                'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação de grupos de usuários agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'grupos-de-usuarios-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Cód.', 'largura' => '8%', 'classe' => 'num'],
+                ['titulo' => 'Grupo de usuários', 'largura' => '44%'],
+                ['titulo' => 'Permissões', 'largura' => '14%', 'classe' => 'num'],
+                ['titulo' => 'Colaboradores', 'largura' => '14%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '10%'],
+                ['titulo' => 'Cadastro', 'largura' => '10%', 'classe' => 'num'],
+            ];
+            $linhas = array_map(fn($g) => [
+                $g->codigo,
+                $g->descricao,
+                $g->qtd_permissoes ?? 0,
+                $g->qtd_colaboradores ?? 0,
+                ($g->ativo ?? '') === 'S' ? 'Ativo' : 'Inativo',
+                self::data($g->data_cadastro ?? null),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Relação de grupos de usuários', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        $linhas = [['Código', 'Descrição', 'Permissões concedidas', 'Colaboradores no grupo', 'Situação', 'Data de cadastro']];
+        foreach ($dados->data as $g) {
+            $linhas[] = [
+                $g->codigo,
+                $g->descricao,
+                $g->qtd_permissoes ?? 0,
+                $g->qtd_colaboradores ?? 0,
+                ($g->ativo ?? '') === 'S' ? 'Ativo' : 'Inativo',
+                self::data($g->data_cadastro ?? null),
+            ];
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Grupos de usuários', $linhas, $descricaoFiltros, [], 'C2');
+    }
+
+    private function descreverFiltros(array $filtros): string
+    {
+        $partes = [['S' => 'Ativos', 'N' => 'Inativos'][$filtros['ativo']] ?? 'Ativos e inativos'];
+        if ($filtros['texto'] !== '') {
+            $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        return implode(' · ', $partes);
+    }
+
+    // Datas "0000-00-00" do desktop ficam em branco
+    private static function data($data): string
+    {
+        return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime($data)) : '';
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-        return view('general/user_groups/form', $this->context);
+        return view($view, $this->context);
     }
 
 }

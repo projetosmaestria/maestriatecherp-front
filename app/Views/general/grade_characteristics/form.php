@@ -1,0 +1,94 @@
+<?= $this->extend('templates/admin_template') ?>
+
+<?= $this->section('content') ?>
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Nova característica de grade', 'edit' => 'Editar característica de grade', 'view' => 'Característica de grade'][$method] ?? '';
+?>
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content tela">
+    <div class="container-fluid">
+        <form id="form-cadastro" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="descricao" class="obrigatorio">Descrição</label>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Ex.: COR, TAMANHO, VOLTAGEM.</div>
+                            </div>
+                        </div>
+                        <div class="col-8 col-md-4">
+                            <div class="form-group">
+                                <label for="descricao_reduzida">Descrição reduzida</label>
+                                <input type="text" class="form-control" id="descricao_reduzida" name="descricao_reduzida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <div class="form-group">
+                                <label for="ordem">Ordem</label>
+                                <input type="number" min="0" step="1" class="form-control text-right" id="ordem" name="ordem" <?= $bloqueio ?>>
+                                <div class="ajuda">Posição na descrição.</div>
+                            </div>
+                        </div>
+                        <?php if ($method != 'create'): ?>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Em uso</label>
+                                    <div class="form-control-plaintext" id="uso">—</div>
+                                </div>
+                            </div>
+                        <?php endif ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex align-items-center">
+                    <h2 class="card-title">Valores <small class="text-muted ml-1" id="resumo_valores"></small></h2>
+                    <?php if (!$leitura): ?>
+                        <button type="button" id="btn_adicionar_valor" class="btn btn-sm btn-outline-primary ml-auto"><i class="fas fa-plus mr-1"></i> Adicionar valor</button>
+                    <?php endif ?>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda mt-0">Cada valor vira uma opção ao montar as variações de uma grade (ex.: AZUL, VERDE). A ordem da lista é a ordem das opções. Renomear um valor em uso atualiza as variações das grades.</p>
+                    <div id="lista_valores" class="lista-editavel"></div>
+                </div>
+            </div>
+
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('general/grade_characteristics') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('057.03') ?> href="<?= base_url('general/grade_characteristics/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('general/grade_characteristics') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
+    </div>
+</div>
+<?= $this->endSection() ?>

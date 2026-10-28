@@ -42,7 +42,11 @@ class Dashboard_financial extends BaseController
     }
 
     public function index()
-    {   
+    {
+        if ($negado = sem_permissao('720.01', 'financial/home')) {
+            return $negado;
+        }
+
         if(session()->get('mobile'))
             $this->scripts_m[] = '/dist/js/financial/dashboards/m_dashboard.js';
         else

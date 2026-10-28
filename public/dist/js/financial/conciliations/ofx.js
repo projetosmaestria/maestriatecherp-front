@@ -1,5 +1,29 @@
 import { api_get } from "../../helpers/api/get.js";
-import { api_post } from "../../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+
+/**
+ * Gravação na API pela tela de conciliação: devolve os dados ou lança um erro com status, mensagem e
+ * o resultado da API (403 com o caminho da permissão, 409 com o motivo, 422 com os campos a corrigir).
+ */
+export async function gravarApi(metodo, endpoint, corpo = null) {
+    const resultado = await api_requisicao(metodo, endpoint, typeof corpo === 'string' ? JSON.parse(corpo) : corpo);
+    if (!resultado.ok) {
+        const erro = new Error(resultado.mensagem || `HTTP error: ${resultado.status}`);
+        erro.status = resultado.status;
+        erro.response = resultado.dados;
+        erro.resultado = resultado;
+        throw erro;
+    }
+    return resultado.dados;
+}
+
+/** Mostra o erro de gravarApi no padrão das telas; erros sem resposta da API usam a mensagem padrão. */
+export function avisarErroGravacao(erro, titulo, padrao) {
+    if (erro && erro.resultado && [403, 404, 409, 422].includes(erro.resultado.status)) {
+        return avisarErroApi(erro.resultado, titulo);
+    }
+    return Swal.fire(titulo, (erro && erro.message) || padrao, 'error');
+}
 
 /**
  * Carrega as contas bancárias ativas da empresa no select do modal
@@ -97,7 +121,7 @@ export function inicializarModuloOfx() {
                     conta_id: contaId || null
                 });
 
-                const response = await api_post('/conciliacoes/importar_ofx', payload);
+                const response = await gravarApi('POST', '/conciliacoes/importar_ofx', payload);
 
                 if (response && response.success) {
                     $('#modalImportarOfx').modal('hide');
@@ -116,13 +140,14 @@ export function inicializarModuloOfx() {
 
                     const extratoId = response.extrato ? response.extrato.id : '';
                     setTimeout(() => {
-                        window.location.href = `${base_url}/financial/conciliations/ofx/${extratoId}`;
+                        window.location.href = `${base_url}/financial/conciliations/ofx/${extratoId}?origem=ofx`;
                     }, 1200);
                 } else {
                     Swal.fire('Erro na Importação', response.message || 'Erro ao importar arquivo OFX.', 'error');
                 }
             } catch (err) {
                 console.error('Erro ao processar importação OFX:', err);
+                if (err.status === 403) { avisarErroApi({ status: 403, mensagem: err.message }); return; } // sem permissão: mensagem da API com o caminho
                 const isDuplicado = err.status === 409 || (err.response && err.response.duplicado);
                 const extratoIdDuplicado = err.extratoId || (err.response && err.response.extratoId);
 
@@ -144,7 +169,7 @@ export function inicializarModuloOfx() {
                     }).then(res => {
                         if (res.isConfirmed && extratoIdDuplicado) {
                             $('#modalImportarOfx').modal('hide');
-                            window.location.href = `${base_url}/financial/conciliations/ofx/${extratoIdDuplicado}`;
+                            window.location.href = `${base_url}/financial/conciliations/ofx/${extratoIdDuplicado}?origem=ofx`;
                         }
                     });
                 } else {
@@ -193,7 +218,7 @@ export function inicializarModuloOfx() {
         const id = $(this).data('id');
         if (id) {
             $('#modalExtratosImportadosOfx').modal('hide');
-            window.location.href = `${base_url}/financial/conciliations/ofx/${id}`;
+            window.location.href = `${base_url}/financial/conciliations/ofx/${id}?origem=ofx`;
         }
     });
 
@@ -202,7 +227,7 @@ export function inicializarModuloOfx() {
         const id = $(this).data('id');
         if (id) {
             $('#modalExtratosImportadosOfx').modal('hide');
-            window.location.href = `${base_url}/financial/conciliations/ofx/${id}`;
+            window.location.href = `${base_url}/financial/conciliations/ofx/${id}?origem=ofx`;
         }
     });
 }
@@ -211,7 +236,7 @@ export function inicializarModuloOfx() {
 let cacheExtratosOfx = [];
 
 /**
- * Busca e carrega a lista de extratos OFX já importados via API
+ * Busca e carrega a lista de extratos OFX já importados via API (exclui Open Finance)
  */
 export async function carregarExtratosOfxImportados(filtro = '') {
     const tbody = $('#corpoExtratosImportadosOfx');
@@ -219,26 +244,31 @@ export async function carregarExtratosOfxImportados(filtro = '') {
 
     try {
         const resp = await api_get('/conciliacoes/ofx/lista');
-        const lista = resp.extratos || (Array.isArray(resp) ? resp : []);
-        cacheExtratosOfx = lista;
-        renderizarTabelaExtratosOfx(lista, filtro);
+        const listaBruta = resp.extratos || (Array.isArray(resp) ? resp : []);
+        // Filtra para exibir exclusivamente arquivos OFX, ignorando sincronizações do Open Finance
+        const listaOfx = listaBruta.filter(item => !((item.ARQUIVO || '').toLowerCase().includes('open finance')));
+        cacheExtratosOfx = listaOfx;
+        renderizarTabelaExtratosOfx(listaOfx, filtro);
     } catch (e) {
-        console.error('Erro ao carregar extratos OFX:', e);
+        console.error('Erro ao carregar extratos importados:', e);
         tbody.html('<tr><td colspan="8" class="text-center text-danger py-4"><i class="fas fa-exclamation-triangle mr-1"></i> Não foi possível carregar a lista de extratos importados.</td></tr>');
     }
 }
 
 /**
- * Renderiza a tabela de extratos OFX importados com indicadores de progresso
+ * Renderiza a tabela de extratos OFX importados
  */
 export function renderizarTabelaExtratosOfx(lista, filtro = '') {
     const tbody = $('#corpoExtratosImportadosOfx');
     tbody.empty();
 
     const termo = (filtro || '').toLowerCase().trim();
+
     const filtrados = lista.filter(item => {
-        if (!termo) return true;
         const arq = (item.ARQUIVO || '').toLowerCase();
+        if (arq.includes('open finance')) return false;
+
+        if (!termo) return true;
         const conta = (item.CONTA_NOME || '').toLowerCase();
         const banco = (item.BANCO || '').toLowerCase();
         const cod = (item.CODIGO || '').toString();
@@ -249,7 +279,7 @@ export function renderizarTabelaExtratosOfx(lista, filtro = '') {
     $('#infoQtdExtratosImportados').text(`${filtrados.length} de ${lista.length} extrato(s) exibido(s)`);
 
     if (filtrados.length === 0) {
-        tbody.html('<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-folder-open mr-1"></i> Nenhum extrato OFX importado encontrado com os termos informados.</td></tr>');
+        tbody.html('<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-folder-open mr-1"></i> Nenhum extrato OFX encontrado com os filtros informados.</td></tr>');
         return;
     }
 
@@ -284,30 +314,33 @@ export function renderizarTabelaExtratosOfx(lista, filtro = '') {
         }
 
         const tr = `
-            <tr class="extrato-ofx-row" data-id="${cod}" style="cursor: pointer;" title="Clique duplo para continuar a conciliação">
-                <td class="text-center font-weight-bold text-primary">#${cod}</td>
-                <td>
-                    <div class="font-weight-bold text-dark"><i class="fas fa-file-invoice-dollar text-primary mr-1"></i> ${arq}</div>
+            <tr class="extrato-ofx-row" data-id="${cod}" style="cursor: pointer;" title="Clique duplo para continuar a conciliação do extrato OFX">
+                <td class="text-center font-weight-bold text-muted" style="vertical-align: middle;">#${cod}</td>
+                <td style="vertical-align: middle;">
+                    <div class="font-weight-bold text-dark"><i class="fas fa-file-alt text-primary mr-1"></i> ${arq}</div>
                 </td>
-                <td>
+                <td style="vertical-align: middle;">
                     <div><strong>${contaNome}</strong></div>
                     ${detalhesConta ? `<small class="text-muted font-mono">${detalhesConta}</small>` : ''}
                 </td>
-                <td class="small font-mono">${periodo}</td>
-                <td class="small text-muted font-mono">${dataImportacao}</td>
-                <td>
+                <td class="small font-mono" style="vertical-align: middle;">${periodo}</td>
+                <td class="small font-mono" style="vertical-align: middle;">
+                    <div class="font-weight-bold text-dark">${dataImportacao}</div>
+                    <small class="text-muted d-block" style="font-size: 11px;"><i class="fas fa-upload mr-1 text-primary"></i>Importado</small>
+                </td>
+                <td style="vertical-align: middle;">
                     <div class="small">
-                        <span class="font-weight-bold">${totalLinhas}</span> transações
+                        <span class="font-weight-bold">${totalLinhas}</span> lançamentos
                         <div class="text-muted" style="font-size: 11px;">
                             <span class="text-success font-weight-bold">${conciliadas}</span> concil. • 
                             <span class="text-danger font-weight-bold">${pendentes}</span> pend.
                         </div>
                     </div>
                 </td>
-                <td class="text-center">${badgeStatus}</td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-xs btn-primary btn-abrir-ofx font-weight-bold px-2 py-1" data-id="${cod}" title="Continuar conciliação deste extrato">
-                        <i class="fas fa-arrow-right mr-1"></i> Continuar
+                <td class="text-center" style="vertical-align: middle;">${badgeStatus}</td>
+                <td class="text-center" style="vertical-align: middle;">
+                    <button type="button" class="btn btn-xs btn-primary btn-abrir-ofx font-weight-bold px-2 py-1" data-id="${cod}" title="Abrir conciliação deste extrato OFX">
+                        <i class="fas fa-arrow-right mr-1"></i> Conciliar
                     </button>
                 </td>
             </tr>

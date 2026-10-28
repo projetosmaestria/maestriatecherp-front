@@ -49,12 +49,11 @@ $(function () {
             // Buscar fotos da nota - filtrando por numero_nf E expedicao_id
             const fotosResponse = await api_get(`/fotos_exped?numero_nf=${nota.codigo}&expedicao_id=${expedicaoId}`);
             
-            // Filtrar para garantir que só fotos desta nota específica sejam contadas
+            // Filtrar para garantir que fotos desta nota específica (expedição ou separação) sejam contadas
             let quantidadeFotos = 0;
             if (fotosResponse && fotosResponse.data && Array.isArray(fotosResponse.data)) {
-              // Filtrar fotos que correspondem exatamente a esta nota E esta expedição
               const fotosDaNota = fotosResponse.data.filter(foto => 
-                foto.numero_nf == nota.codigo && foto.expedicao_id == expedicaoId
+                String(foto.numero_nf) === String(nota.codigo) && (String(foto.expedicao_id) === String(expedicaoId) || foto.origem === 'separacao' || !foto.expedicao_id)
               );
               quantidadeFotos = fotosDaNota.length;
             }

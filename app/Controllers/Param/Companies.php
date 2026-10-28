@@ -8,6 +8,7 @@ class Companies extends BaseController
     protected $context = [];
     protected $styles = [];
     protected $scripts = [];
+    protected $scripts_m = [];
 
     public function __construct() {
         $this->styles = [
@@ -30,7 +31,8 @@ class Companies extends BaseController
             '/plugins/datatables-buttons/js/vfs_fonts.js',
             '/plugins/moment/moment.min.js',
             '/plugins/inputmask/jquery.inputmask.min.js',
-            '/plugins/toastr/toastr.min.js'
+            '/plugins/toastr/toastr.min.js',
+            '/plugins/select2/js/select2.full.min.js'
         ];
 
         $this->scripts_m = [];
@@ -92,8 +94,10 @@ class Companies extends BaseController
     }
 
     public function parameters($id) {
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
         $this->scripts_m[] = '/dist/js/param/companies/parametros.js';
+        $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['id'] = $id;

@@ -52,7 +52,11 @@ class Annual_cashier extends BaseController
     }
 
     public function index()
-    {   
+    {
+        if ($negado = sem_permissao('725.01', 'financial/home')) {
+            return $negado;
+        }
+
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] = '/dist/js/financial/dashboards/annual_cashier.js';

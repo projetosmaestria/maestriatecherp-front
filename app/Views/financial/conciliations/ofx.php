@@ -1,19 +1,24 @@
 <?= $this->extend('templates/admin_template') ?>
 
+<?php
+$origem = $origem ?? service('request')->getGet('origem') ?? '';
+$isOpenFinance = ($origem === 'open_finance');
+?>
+
 <?= $this->section('content') ?>
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0 font-weight-bold">
-                    <i class="fas fa-file-invoice-dollar mr-2 text-primary"></i>Conciliação Bancária OFX
+                <h1 class="m-0 font-weight-bold" id="pageTitleText">
+                    <i class="fas <?= $isOpenFinance ? 'fa-university text-info' : 'fa-file-invoice-dollar text-primary' ?> mr-2" id="pageTitleIcon"></i>Conciliação Bancária <span id="pageTitleTermo"><?= $isOpenFinance ? 'Open Finance' : 'OFX' ?></span>
                 </h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="#">Home</a></li>
                     <li class="breadcrumb-item"><a href="<?= base_url('financial/conciliations') ?>">Conciliações</a></li>
-                    <li class="breadcrumb-item active">Extrato OFX</li>
+                    <li class="breadcrumb-item active" id="breadcrumbActiveText">Extrato <?= $isOpenFinance ? 'Open Finance' : 'OFX' ?></li>
                 </ol>
             </div>
         </div>
@@ -147,6 +152,8 @@
     <div class="container-fluid">
         <!-- Input oculto para carregar extrato por ID se informado -->
         <input type="hidden" id="extratoIdParam" value="<?= esc($extrato_id ?? '') ?>">
+        <!-- Input oculto para indicar a origem (ofx ou open_finance) -->
+        <input type="hidden" id="origemParam" value="<?= esc($origem ?? '') ?>">
 
         <!-- Header Bar com Ações Principais -->
         <div class="card card-outline card-primary shadow-sm mb-3">
@@ -157,15 +164,18 @@
                         <div class="text-muted small">
                             <span id="ofxBankInfo"><i class="fas fa-university mr-1"></i> Carregando dados da conta...</span> • 
                             <span><i class="far fa-calendar-alt mr-1"></i> Período: <strong id="ofxPeriodo">-</strong></span> • 
-                            <span><i class="fas fa-file-alt mr-1"></i> Arquivo: <strong id="ofxArquivoNome" class="badge badge-light border">-</strong></span>
+                            <span><i class="fas <?= $isOpenFinance ? 'fa-university' : 'fa-file-alt' ?> mr-1" id="iconHeaderArquivo"></i> <span id="labelHeaderArquivo"><?= $isOpenFinance ? 'Origem' : 'Arquivo' ?></span>: <strong id="ofxArquivoNome" class="badge badge-light border"><?= $isOpenFinance ? 'Open Finance' : '-' ?></strong></span>
                         </div>
                     </div>
                     <div class="mt-2 mt-sm-0">
                         <a href="<?= base_url('financial/conciliations') ?>" class="btn btn-default mr-2">
                             <i class="fas fa-arrow-left mr-1"></i> Voltar para Lista
                         </a>
-                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modalImportarOfx">
+                        <button <?= bloqueio_permissao('120.02') ?> type="button" class="btn btn-primary font-weight-bold" data-toggle="modal" data-target="#modalImportarOfx" id="btnImportarOfxHeader" style="<?= $isOpenFinance ? 'display: none;' : '' ?>">
                             <i class="fas fa-file-upload mr-1"></i> Importar Novo OFX
+                        </button>
+                        <button <?= bloqueio_permissao('120.02') ?> type="button" class="btn btn-info font-weight-bold" id="btnSincronizarOpenFinanceHeader" style="<?= $isOpenFinance ? '' : 'display: none;' ?>" title="Sincronizar lançamentos do Open Finance">
+                            <i class="fas fa-sync-alt mr-1"></i> Sincronizar Open Finance
                         </button>
                     </div>
                 </div>
@@ -311,7 +321,7 @@
                     <span class="badge badge-success px-2 py-1 ml-2" id="ofxBadgeMatched">0</span>
                 </div>
                 <div>
-                    <button type="button" class="btn btn-sm btn-success font-weight-bold shadow-sm" id="btnConciliarBloco" title="Conciliar em lote todos os lançamentos deste bloco">
+                    <button <?= bloqueio_permissao('120.06') ?> type="button" class="btn btn-sm btn-success font-weight-bold shadow-sm" id="btnConciliarBloco" title="Conciliar em lote todos os lançamentos deste bloco">
                         <i class="fas fa-check-double mr-1"></i> Conciliar
                     </button>
                 </div>
@@ -321,7 +331,7 @@
                     <thead class="thead-light">
                         <tr class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
                             <th colspan="3" class="text-center border-ofx-separator py-1 th-ofx-group font-weight-bold text-primary">
-                                <i class="fas fa-file-invoice mr-1"></i> Extrato Bancário (Arquivo OFX)
+                                <span class="label-origem-extrato"><i class="fas <?= $isOpenFinance ? 'fa-university' : 'fa-file-invoice' ?> mr-1"></i> Extrato Bancário (<?= $isOpenFinance ? 'Open Finance' : 'Arquivo OFX' ?>)</span>
                             </th>
                             <th colspan="3" class="text-center py-1 th-sistema-group font-weight-bold text-info">
                                 <i class="fas fa-database mr-1"></i> Título no Sistema
@@ -357,7 +367,7 @@
                     <thead class="thead-light">
                         <tr class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
                             <th colspan="3" class="text-center border-ofx-separator py-1 th-ofx-group font-weight-bold text-primary">
-                                <i class="fas fa-file-invoice mr-1"></i> Extrato Bancário (Arquivo OFX)
+                                <span class="label-origem-extrato"><i class="fas <?= $isOpenFinance ? 'fa-university' : 'fa-file-invoice' ?> mr-1"></i> Extrato Bancário (<?= $isOpenFinance ? 'Open Finance' : 'Arquivo OFX' ?>)</span>
                             </th>
                             <th colspan="4" class="text-center py-1 th-sistema-group font-weight-bold text-info">
                                 <i class="fas fa-database mr-1"></i> Título no Sistema
@@ -1020,7 +1030,7 @@
                         <div class="card card-outline card-primary shadow-none border h-100 mb-0">
                             <div class="card-header bg-light py-2 px-3">
                                 <h6 class="card-title font-weight-bold text-primary mb-0" style="font-size: 14px;">
-                                    <i class="fas fa-file-invoice mr-1"></i> Dados do Extrato (OFX)
+                                    <span id="detModalExtratoLabel"><i class="fas <?= $isOpenFinance ? 'fa-university' : 'fa-file-invoice' ?> mr-1"></i> Dados do Extrato (<?= $isOpenFinance ? 'Open Finance' : 'OFX' ?>)</span>
                                 </h6>
                             </div>
                             <div class="card-body p-3 small">

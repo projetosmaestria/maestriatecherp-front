@@ -1,0 +1,185 @@
+<?= $this->extend('templates/admin_template') ?>
+
+<?= $this->section('content') ?>
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div>
+                <h1>Faturamento <small class="text-muted" id="titulo_nota">nº …</small></h1>
+                <small class="text-muted" id="subtitulo_nota"></small>
+            </div>
+            <div class="tela-acoes" id="selos_nota"></div>
+        </div>
+    </div>
+</div>
+
+<div class="content tela"
+     data-tipo=""
+     <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
+     <?= bloqueio_permissao('032.01', 'data-aviso-fotos') ?>>
+    <div class="container-fluid">
+        <input type="hidden" id="id" value="<?= esc($id) ?>">
+
+        <div id="carregando_nota" class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando o faturamento...</div>
+
+        <div id="conteudo_nota" class="d-none">
+            <!-- Cabeçalho da nota -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Dados da nota</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-lg-6">
+                            <div class="form-group">
+                                <label id="rotulo_pessoa">Fornecedor</label>
+                                <div class="grid-titulo" id="pessoa_nome"></div>
+                                <div class="grid-subtitulo" id="pessoa_detalhes"></div>
+                                <div class="mt-1 d-none" id="pessoa_pix">
+                                    <span class="grid-subtitulo">Chave PIX:</span> <span class="grid-numero" id="pessoa_pix_texto"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="form-group"><label>Empresa</label><div id="nota_empresa"></div></div>
+                        </div>
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="form-group"><label>Série / número</label><div class="grid-numero" id="nota_serie"></div></div>
+                        </div>
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="form-group"><label>Data de entrada/saída</label><div class="grid-numero" id="nota_data"></div></div>
+                        </div>
+                        <div class="col-6 col-md-3 col-lg-3">
+                            <div class="form-group"><label>Transação</label><div id="nota_transacao"></div></div>
+                        </div>
+                        <div class="col-6 col-md-3 col-lg-3">
+                            <div class="form-group"><label>Emissão</label><div class="grid-numero" id="nota_emissao"></div></div>
+                        </div>
+                        <div class="col-6 col-md-3 col-lg-3">
+                            <div class="form-group"><label>Situação da NF-e</label><div id="nota_situacao"></div></div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="form-group"><label>Total da nota</label><div class="grid-titulo grid-numero" id="nota_total"></div></div>
+                        </div>
+                        <div class="col-12" id="bloco_observacoes">
+                            <div class="form-group"><label>Observações</label><div id="nota_observacoes" style="white-space: pre-wrap"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Itens -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Itens <small class="text-muted" id="itens_total"></small></h2></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table grid-padrao mb-0" id="tabela_itens">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Produto</th>
+                                    <th class="d-none d-md-table-cell">CFOP</th>
+                                    <th class="text-right">Qtde.</th>
+                                    <th class="text-right d-none d-sm-table-cell">Unitário</th>
+                                    <th class="text-right d-none d-md-table-cell">Desconto</th>
+                                    <th class="text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Tributos / resumo -->
+                <div class="col-12 col-lg-4">
+                    <div class="card">
+                        <div class="card-header"><h2 class="card-title">Resumo e tributos</h2></div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0" id="tabela_resumo"><tbody></tbody></table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parcelas -->
+                <div class="col-12 col-lg-8">
+                    <div class="card">
+                        <div class="card-header"><h2 class="card-title" id="titulo_parcelas">Parcelas</h2></div>
+                        <div class="card-body" id="lista_parcelas"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fotos enviadas pelo aplicativo -->
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+                    <h2 class="card-title mb-0">Fotos <small class="text-muted" id="fotos_total"></small></h2>
+                    <div class="ml-auto">
+                        <label class="btn btn-sm btn-outline-primary mb-0" id="btn_adicionar_fotos" for="arquivo_fotos">
+                            <i class="fas fa-camera mr-1"></i> Adicionar fotos
+                        </label>
+                        <input type="file" id="arquivo_fotos" accept="image/jpeg,image/png" multiple hidden>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda mt-0 mb-2">Fotos tiradas no aplicativo ao lançar a nota (nota, mercadoria, canhoto). Clique para ampliar. JPG ou PNG de até 10 MB.</p>
+                    <div class="fotos-produto" id="galeria_fotos"></div>
+                    <p class="text-muted mb-0 d-none" id="fotos_vazio">Nenhuma foto enviada para este faturamento.</p>
+                </div>
+            </div>
+
+            <div class="secoes-recolhiveis mt-3">
+                <!-- Confirmações por WhatsApp -->
+                <div class="card d-none" id="card_whatsapp">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_whatsapp" role="button" aria-expanded="false" aria-controls="secao_whatsapp">
+                            <span>Confirmação pelo WhatsApp <small class="d-none d-md-inline">· mensagens enviadas ao fornecedor e respostas</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_whatsapp" class="collapse">
+                        <div class="card-body" id="lista_whatsapp"></div>
+                    </div>
+                </div>
+                <?= $this->include('includes/historico_alteracoes') ?>
+            </div>
+        </div>
+
+        <div class="barra-acoes">
+            <a href="<?= base_url('financial/billings') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+            <button type="button" class="btn btn-primary d-none" id="btn_transmitir" data-toggle="modal" data-target="#modal-transmitir" <?= bloqueio_permissao('033.20') ?>>
+                <i class="fas fa-paper-plane mr-1"></i> Transmitir NF-e
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Foto ampliada -->
+<div class="modal fade" id="modal-foto" tabindex="-1" role="dialog" aria-labelledby="modal_foto_titulo" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-truncate" id="modal_foto_titulo">Foto</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body text-center p-2 bg-light">
+                <img id="modal_foto_imagem" src="" alt="" class="img-fluid" style="max-height: 75vh">
+                <div class="grid-subtitulo mt-2" id="modal_foto_detalhes"></div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    <button type="button" class="btn btn-outline-secondary" id="modal_foto_anterior" title="Foto anterior"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" id="modal_foto_proxima" title="Próxima foto"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-outline-danger" id="modal_foto_remover"><i class="fas fa-trash-alt mr-1"></i> Remover</button>
+                    <button type="button" class="btn btn-primary" id="modal_foto_baixar"><i class="fas fa-download mr-1"></i> Baixar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->include('includes/modals/transmitir') ?>
+
+<?= $this->endSection() ?>

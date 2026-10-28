@@ -123,12 +123,12 @@
   <div class="container-fluid">
     <div class="row mb-2">
       <div class="col-sm-6">
-        <h1 class="m-0">Financeiro</h1>
+        <h1 class="m-0">Tela Inicial</h1>
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="#">Home</a></li>
-          <li class="breadcrumb-item active">Financeiro</li>
+          <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
+          <li class="breadcrumb-item active">Tela Inicial</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -145,7 +145,7 @@
             
             <!-- Dashboard Financeiro -->
             <div class="col-lg-2-4 col-md-6 mb-4">
-              <a href="<?= base_url("financial/dashboard_financial") ?>" class="card-link check-dashboard-perm" data-perm="financeiro">
+              <a href="<?= base_url("financial/dashboard_financial") ?>" class="card-link" <?= bloqueio_permissao('720.01') ?>>
                 <div class="elegant-card bg-info-custom">
                   <div class="card-content">
                     <div class="inner">
@@ -164,7 +164,7 @@
 
             <!-- Dashboard Competência -->
             <div class="col-lg-2-4 col-md-6 mb-4">
-              <a href="<?= base_url("financial/dashboard_competence") ?>" class="card-link check-dashboard-perm" data-perm="competencia">
+              <a href="<?= base_url("financial/dashboard_competence") ?>" class="card-link" <?= bloqueio_permissao('722.01') ?>>
                 <div class="elegant-card" style="background: linear-gradient(135deg, #6f42c1 0%, #4e2e87 100%);">
                   <div class="card-content">
                     <div class="inner">
@@ -182,7 +182,7 @@
             
             <!-- Competências Anuais -->
             <div class="col-lg-2-4 col-md-6 mb-4">
-              <a href="<?= base_url("financial/annual_competent") ?>" class="card-link check-dashboard-perm" data-perm="competencia_anual">
+              <a href="<?= base_url("financial/annual_competent") ?>" class="card-link" <?= bloqueio_permissao('723.01') ?>>
                 <div class="elegant-card" style="background: linear-gradient(135deg, #8862cf 0%, #684a9e 100%);">
                   <div class="card-content">
                     <div class="inner">
@@ -200,7 +200,7 @@
 
             <!-- Dashboard Caixa -->
             <div class="col-lg-2-4 col-md-6 mb-4">
-              <a href="<?= base_url("financial/dashboard_cashier") ?>" class="card-link check-dashboard-perm" data-perm="caixa">
+              <a href="<?= base_url("financial/dashboard_cashier") ?>" class="card-link" <?= bloqueio_permissao('724.01') ?>>
                 <div class="elegant-card bg-create">
                   <div class="card-content">
                     <div class="inner">
@@ -218,7 +218,7 @@
             
             <!-- Caixas Anuais -->
             <div class="col-lg-2-4 col-md-6 mb-4">
-              <a href="<?= base_url("financial/annual_cashier") ?>" class="card-link check-dashboard-perm" data-perm="caixa_anual">
+              <a href="<?= base_url("financial/annual_cashier") ?>" class="card-link" <?= bloqueio_permissao('725.01') ?>>
                 <div class="elegant-card" style="background: linear-gradient(135deg, #34ce57 0%, #23943d 100%);">
                   <div class="card-content">
                     <div class="inner">

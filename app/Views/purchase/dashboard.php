@@ -112,12 +112,12 @@
   <div class="container-fluid">
     <div class="row mb-2">
       <div class="col-sm-6">
-        <h1 class="m-0">Dashboard</h1>
+        <h1 class="m-0">Tela Inicial</h1>
       </div><!-- /.col -->
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="#">Home</a></li>
-          <li class="breadcrumb-item active">Dashboard</li>
+          <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
+          <li class="breadcrumb-item active">Tela Inicial</li>
         </ol>
       </div><!-- /.col -->
     </div><!-- /.row -->
@@ -134,12 +134,8 @@
       <div class="row justify-content-center">
         <div class="col-lg-12">
           <div class="row">
-            <?php
-            $podeConsultar = has_permission('063.01');
-            $podeCriar = has_permission('063.02');
-            ?>
             <div class="col-lg-4 col-md-6 mb-4">
-              <a href="javascript:void(0);" class="card-link" onclick="return verificarAcessoDashboard(event, 'consultar', '<?= base_url("purchase/assembly_batch") ?>', <?= $podeConsultar ? 'true' : 'false' ?>);">
+              <a href="<?= base_url("purchase/assembly_batch") ?>" class="card-link" <?= bloqueio_permissao('063.01') ?>>
                 <div class="elegant-card bg-list">
                   <div class="card-content">
                     <div class="inner">
@@ -156,7 +152,7 @@
             </div>
 
             <div class="col-lg-4 col-md-6 mb-4">
-              <a href="javascript:void(0);" class="card-link" onclick="return verificarAcessoDashboard(event, 'novo', '<?= base_url("purchase/assembly_batch/create") ?>', <?= $podeCriar ? 'true' : 'false' ?>);">
+              <a href="<?= base_url("purchase/assembly_batch/create") ?>" class="card-link" <?= bloqueio_permissao('063.02') ?>>
                 <div class="elegant-card bg-create">
                   <div class="card-content">
                     <div class="inner">
@@ -181,67 +177,4 @@
 </div>
 <!-- /.content -->
 
-<script>
-function verificarAcessoDashboard(event, acao, url, temPermissaoFront) {
-    if (event) {
-        if (event.preventDefault) event.preventDefault();
-        if (event.stopPropagation) event.stopPropagation();
-    }
-
-    var mensagens = {
-        'consultar': 'Você não tem permissão para consultar lotes de montagem.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Compras &gt; Lotes de produção &gt; Marcar Consultar (063.01)</small>',
-        'novo': 'Você não tem permissão para criar lote de montagem.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Compras &gt; Lotes de produção &gt; Marcar Novo (063.02)</small>'
-    };
-
-    if (!temPermissaoFront) {
-        Swal.fire({
-            icon: 'error',
-            title: 'Acesso Negado',
-            html: mensagens[acao] || 'Você não tem permissão para acessar esta funcionalidade.',
-            confirmButtonColor: '#758da6',
-            confirmButtonText: 'Entendi'
-        });
-        return false;
-    }
-
-    Swal.fire({
-        title: 'Verificando...',
-        text: 'Aguarde enquanto verificamos sua permissão.',
-        allowOutsideClick: false,
-        didOpen: () => {
-            Swal.showLoading();
-        }
-    });
-
-    var apiUrlRequest = (typeof api_url !== 'undefined') ? api_url : 'http://localhost:3010';
-    var headersRequest = (typeof headers !== 'undefined') ? headers : { 'Content-Type': 'application/json' };
-
-    fetch(apiUrlRequest + '/lote_montagem/permissao/' + acao, {
-        method: 'GET',
-        headers: headersRequest
-    })
-    .then(async (response) => {
-        if (!response.ok) {
-            const data = await response.json().catch(() => ({}));
-            throw new Error(data.message || mensagens[acao] || 'Você não tem permissão para acessar esta funcionalidade.');
-        }
-        return response.json();
-    })
-    .then(() => {
-        Swal.close();
-        window.location.href = url;
-    })
-    .catch((error) => {
-        Swal.fire({
-            icon: 'error',
-            title: 'Acesso Negado',
-            html: error.message,
-            confirmButtonColor: '#758da6',
-            confirmButtonText: 'Entendi'
-        });
-    });
-
-    return false;
-}
-</script>
 <?= $this->endSection() ?>

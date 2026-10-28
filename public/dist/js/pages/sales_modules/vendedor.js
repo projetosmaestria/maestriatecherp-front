@@ -2,7 +2,7 @@ import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
-function GetVendedorId() {
+function GetVendedorId(aplicarPadroes = true) {
     let rawId = $('#vendedor_id').val();
     if (!rawId) return;
     rawId = String(rawId).trim();
@@ -18,6 +18,8 @@ function GetVendedorId() {
             $('#vendedor_id').val(response.codigo);
             $('#vendedor').text(response.codigo + " / " + response.nome);
             $('#vendedor_p').text('');
+
+            if (!aplicarPadroes) return;
 
             if (response.setores && response.setores.length > 0) {
                 $("#setor_id").val(response.setores[0].codigo);

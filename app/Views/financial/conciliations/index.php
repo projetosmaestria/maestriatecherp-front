@@ -1,494 +1,234 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Conciliações</h1>
-            </div><!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item">Conciliações</li>
-                    <li class="breadcrumb-item active">Lista Conciliações</li>
-                </ol>
-            </div><!-- /.col -->
-        </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-</div>
-<!-- /.content-header -->
 
 <style>
-    /* Estilos para desktop/tablet */
-    .table-container {
-        position: relative;
-        overflow: auto;
+    /* Grid harmônico para os filtros de conciliações */
+    #filtros-conciliacao {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+        gap: .75rem;
+        align-items: end;
     }
-
-    .table-container {
-        padding: 0 !important;
+    #filtros-conciliacao .filtro-busca {
+        grid-column: span 3;
     }
-
-    #tabelaContas {
-        margin-bottom: 0;
-        border-collapse: separate;
-        border-spacing: 0;
+    #filtros-conciliacao .filtro-conta {
+        grid-column: span 3;
     }
-
-    #tabelaContas thead {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        margin: 0;
-        padding: 0;
+    #filtros-conciliacao .filtro-data {
+        min-width: 0;
     }
-
-    #tabelaContas thead th {
-        background-color: #f8f9fa;
-        border-bottom: 2px solid #dee2e6;
-        vertical-align: middle;
-        font-weight: 600;
-        border-top: 0;
-        position: relative;
+    /* Alinhamento visual do Select2 Bootstrap 4 com os campos da tela */
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple {
+        min-height: 38px;
+        border: 1px solid #ced4da;
+        padding: .2rem .35rem;
     }
-
-    #tabelaContas {
-        border-top: 0;
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice {
+        background-color: #eef2f7;
+        border: 1px solid #d1d5db;
+        color: #1f2937;
+        font-size: .8rem;
+        padding: 2px 7px;
+        margin-top: .15rem;
+        margin-bottom: .15rem;
+        border-radius: 4px;
     }
-
-    #tabelaContas tbody tr:first-child td {
-        border-top: 0;
-    }
-
-    #tabelaContas thead tr {
-        margin: 0;
-        padding: 0;
-    }
-
-    #tabelaContas tbody td {
-        vertical-align: middle;
-    }
-
-    .mobile-card {
-        border: 1px solid #dee2e6;
-        border-radius: 0.25rem;
-        margin-bottom: 1rem;
-        background: white;
-        position: relative;
-        transition: all 0.2s;
-        overflow: hidden;
-        /* Adicionado para header */
-    }
-
-    .mobile-card.selected {
-        border-color: #007bff;
-        background-color: #f8faff;
-        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-    }
-
-    .mobile-card .card-header {
-        background-color: #f8f9fa;
-        padding: 10px 15px;
-        border-bottom: 1px solid #dee2e6;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .mobile-card .card-header-checkbox {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .mobile-card .card-body {
-        padding: 15px;
-        margin-left: 35px;
-        /* Espaço para o checkbox */
-    }
-
-    .mobile-card .card-row {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 8px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid #f0f0f0;
-    }
-
-    .mobile-card .card-row:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-    }
-
-    .mobile-card .card-label {
-        font-weight: 600;
-        color: #495057;
-        min-width: 130px;
-        font-size: 0.9rem;
-    }
-
-    .mobile-card .card-value {
-        text-align: right;
-        flex-grow: 1;
-        color: #212529;
-        font-size: 0.9rem;
-        word-break: break-word;
-        padding-left: 10px;
-    }
-
-    .mobile-card .entrada {
-        color: #28a745;
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove {
+        color: #6b7280;
+        margin-right: 5px;
         font-weight: bold;
     }
-
-    .mobile-card .saida {
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove:hover {
         color: #dc3545;
-        font-weight: bold;
+    }
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-search--inline .select2-search__field {
+        margin-top: 4px;
+        font-size: .875rem;
     }
 
-    .mobile-card .saldo {
-        color: #007bff;
-        font-weight: bold;
+    /* Painel de saldos das contas */
+    #painel-saldos-contas {
+        border-left: 4px solid #007bff;
+        transition: all .2s ease-in-out;
+    }
+    #tabela-saldos-contas thead th {
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        color: #6b7280;
+    }
+    #tabela-saldos-contas tbody td {
+        vertical-align: middle;
+        padding: .5rem .75rem;
+    }
+    #tabela-saldos-contas tfoot td {
+        vertical-align: middle;
+        padding: .6rem .75rem;
+        font-size: .875rem;
     }
 
-    /* Responsividade do header */
-    @media (max-width: 768px) {
-        .header-actions {
-            flex-direction: column !important;
-            align-items: stretch !important;
-            gap: 10px;
+    @media (max-width: 991.98px) {
+        #filtros-conciliacao {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-
-        .header-actions>div {
-            width: 100% !important;
-        }
-
-        .header-actions .buttons-grade {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 5px !important;
-        }
-
-        .header-actions .buttons-grade>* {
-            width: 100% !important;
-            margin-right: 0 !important;
-            margin-bottom: 5px;
-        }
-
-        .header-actions .input-group {
-            width: 100% !important;
-        }
-
-        .header-actions .btn-group {
-            width: 100%;
-        }
-
-        .header-actions .btn-group .btn {
-            flex: 1;
-        }
-
-        .saldo-info {
-            width: 100%;
-            justify-content: center;
-            margin-top: 5px;
-            text-align: center;
-            padding: 8px !important;
-        }
-
-        .dropdown-menu {
-            position: absolute !important;
-            z-index: 1000 !important;
-            width: 100%;
-        }
-    }
-
-    /* Paginação mobile */
-    .mobile-pagination {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 15px 0;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .mobile-pagination .page-info {
-        margin: 0 15px;
-        font-weight: 500;
-        text-align: center;
-        min-width: 120px;
-    }
-
-    /* Loader para mobile */
-    .mobile-loader {
-        text-align: center;
-        padding: 40px 20px;
-        color: #6c757d;
-    }
-
-    .mobile-loader .spinner-border {
-        width: 3rem;
-        height: 3rem;
-    }
-
-    /* Contador de selecionados mobile */
-    .selected-counter {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 1000;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        border-radius: 50px;
-        padding: 10px 20px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    /* Esconder elementos baseado na tela */
-    @media (max-width: 768px) {
-        .desktop-only {
-            display: none !important;
-        }
-    }
-
-    @media (min-width: 769px) {
-        .mobile-only {
-            display: none !important;
-        }
-    }
-
-    /* Ajustes gerais para mobile */
-    @media (max-width: 768px) {
-        .card-header {
-            padding: 0.75rem 1rem;
-        }
-
-        h1 {
-            font-size: 1.5rem;
+        #filtros-conciliacao .filtro-busca,
+        #filtros-conciliacao .filtro-conta {
+            grid-column: 1 / -1;
         }
     }
 </style>
 
-<!-- Main content -->
-<div class="content">
+<div class="content-header">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="mb-3">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap header-actions">
-                                <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-default">Outras Opções</button>
-                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                                            <span class="sr-only">Toggle Dropdown</span>
-                                        </button>
-                                        <div class="dropdown-menu" role="menu" style="">
-                                            <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div id="saldoAnteriorContainer" style="display: none;">
-                                    <div class="d-flex align-items-center justify-content-end">
-                                        <div class="saldo-info bg-light p-2 rounded border btn">
-                                            <strong>Saldo Anterior:</strong>
-                                            <span id="saldoAnteriorValor" class="ml-2 font-weight-bold text-primary">R$ 0,00</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="d-flex align-items-center buttons-grade">
-                                    <!-- Botão de Importar OFX -->
-                                    <button type="button" id="btnImportarOfxModal" class="btn btn-primary mr-2" data-toggle="modal" data-target="#modalImportarOfx">
-                                        <i class="fas fa-file-upload"></i> <span class="desktop-only">Importar OFX</span>
-                                        <span class="mobile-only">OFX</span>
-                                    </button>
-
-                                    <!-- Botão para Selecionar Extrato OFX Já Importado -->
-                                    <button type="button" id="btnExtratosOfxImportados" class="btn btn-outline-primary mr-2" data-toggle="modal" data-target="#modalExtratosImportadosOfx" title="Continuar conciliação de um arquivo OFX já importado">
-                                        <i class="fas fa-folder-open"></i> <span class="desktop-only">Extratos Importados</span>
-                                        <span class="mobile-only">Extratos</span>
-                                    </button>
-
-                                    <!-- Campo para data de conciliação -->
-                                    <div class="input-group mr-2" style="width: 180px;">
-                                        <input type="date" id="dataConciliacao" class="form-control" placeholder="Data conciliação">
-                                    </div>
-                                    <!-- Botão de Conciliar/Desconciliar -->
-                                    <button type="button" id="btnConciliar" class="btn btn-success mr-2" disabled>
-                                        <i class="fas fa-check"></i> <span class="desktop-only">Conciliar</span>
-                                        <span class="mobile-only">Conciliar</span>
-                                    </button>
-                                    <button type="button" id="btnDesconciliar" class="btn btn-warning mr-2" style="display: none;" disabled>
-                                        <i class="fas fa-times"></i> <span class="desktop-only">Desconciliar</span>
-                                        <span class="mobile-only">Desconciliar</span>
-                                    </button>
-
-                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                                        <i class="fas fa-filter"></i> <span class="desktop-only">Filtro (F8)</span>
-                                        <span class="mobile-only">Filtro</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <!-- Container para datatable (desktop) -->
-                        <div class="datatable-container desktop-only" id="datatable-list-conciliations"></div>
-
-                        <!-- Container para cards (mobile) -->
-                        <div id="mobile-cards-container" class="mobile-only">
-                            <div class="mobile-loader">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="sr-only">Carregando...</span>
-                                </div>
-                                <p class="mt-2">Carregando registros...</p>
-                            </div>
-                        </div>
-
-                        <!-- Paginação mobile -->
-                        <div id="mobile-pagination" class="mobile-only mobile-pagination" style="display: none;">
-                            <button id="prevPage" class="btn btn-outline-primary btn-sm" disabled>
-                                <i class="fas fa-chevron-left"></i> Anterior
-                            </button>
-                            <span class="page-info mx-3">
-                                Página <span id="currentPage">1</span> de <span id="totalPages">1</span>
-                            </span>
-                            <button id="nextPage" class="btn btn-outline-primary btn-sm" disabled>
-                                Próxima <i class="fas fa-chevron-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- /.card-body -->
+        <div class="tela-cabecalho">
+            <h1>Conciliações</h1>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-conciliacao-bancaria', 'a conciliação bancária') ?>
+                <!-- Saldo Anterior (exibido apenas quando o filtro for Conciliados) -->
+                <div id="saldoAnteriorContainer" class="d-none align-items-center">
+                    <span class="badge badge-light border px-2 py-1" style="font-size: .875rem;">
+                        Saldo Anterior: <strong id="saldoAnteriorValor" class="text-primary ml-1">R$ 0,00</strong>
+                    </span>
                 </div>
-                <!-- /.card -->
-            </div>
-            <!-- /.col -->
-        </div>
-        <!-- /.row -->
-    </div>
-    <!-- /.container-fluid -->
-</div>
-<!-- /.container -->
 
-<!-- Modal Filtro-->
-<div class="modal fade" id="modalFiltroList" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Filtro</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
+                <!-- Ações de Conciliar / Desconciliar -->
+                <div class="d-flex align-items-center" style="gap: .35rem;">
+                    <input type="date" id="dataConciliacao" class="form-control" style="width: 145px; height: 38px;" title="Data de Conciliação">
+                    <button <?= bloqueio_permissao('120.06') ?> type="button" id="btnConciliar" class="btn btn-success" disabled title="Conciliar lançamentos selecionados">
+                        <i class="fas fa-check mr-1"></i> Conciliar
+                    </button>
+                    <button <?= bloqueio_permissao('120.07') ?> type="button" id="btnDesconciliar" class="btn btn-warning" style="display: none;" disabled title="Desconciliar lançamentos selecionados">
+                        <i class="fas fa-undo mr-1"></i> Desconciliar
+                    </button>
+                </div>
+
+                <!-- Botão Open Finance -->
+                <button type="button" id="btnOpenFinance" class="btn btn-outline-info" disabled title="Open Finance">
+                    <i class="fas fa-university mr-1"></i> Open Finance
                 </button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-xl-12">
-                        <div class="kt-section kt-section--first">
-                            <div class="kt-section__body">
-                                <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
-                                        <label class="col-form-label">Buscar</label>
-                                        <div class="">
-                                            <input type="text" class="form-control" name="qtxt" value="">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="form-group col-sm-12 col-lg-6">
-                                        <label class="col-form-label">Data Conciliação Inicial</label>
-                                        <div class="">
-                                            <div class="input-group">
-                                                <input type="date" id="data_inicial" name="data_inicial" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <div class="form-group col-sm-12 col-lg-6">
-                                        <label class="col-form-label">Data Conciliação Final</label>
-                                        <div class="">
-                                            <div class="input-group">
-                                                <input type="date" id="data_final" name="data_final" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="form-group validated col-sm-4 col-lg-4">
-                                        <label class="col-form-label">Conciliado?</label>
-                                        <div class="">
-                                            <select id="conciliado" name="conciliado" class="form-control">
-                                                <option value="">Todos</option>
-                                                <option value="S">Sim</option>
-                                                <option value="N" selected>Não</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="form-group validated col-sm-4 col-lg-4">
-                                        <label class="col-form-label">Origem</label>
-                                        <div class="">
-                                            <select id="origem" name="origem" class="form-control">
-                                                <option value="todas" selected>Todas</option>
-                                                <option value="R">Recebimento</option>
-                                                <option value="P">Pagamento</option>
-                                                <option value="">Lanc. Direto</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="form-group validated col-sm-4 col-lg-4">
-                                        <label class="col-form-label">Tipo</label>
-                                        <div class="">
-                                            <select id="tipo" name="tipo" class="form-control">
-                                                <option value="" selected>Todos</option>
-                                                <option value="C">Entrada</option>
-                                                <option value="R">Saída</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="form-group validated col-sm-12 col-lg-12">
-                                        <label class="col-form-label">Contas</label>
-                                        <div class="border p-0 rounded table-container" style="max-height: 300px;">
-                                            <table id="tabelaContas" class="table table-sm table-hover mb-0">
-                                                <thead class="thead-light">
-                                                    <tr>
-                                                        <th style="width: 30px;"></th>
-                                                        <th>Filial</th>
-                                                        <th>Código</th>
-                                                        <th>Nome</th>
-                                                        <th>Titular</th>
-                                                        <th>Banco</th>
-                                                        <th>Agência</th>
-                                                        <th>Saldo Sistema</th>
-                                                        <th>Saldo Conciliado</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <!-- As contas serão carregadas aqui  -->
-                                                </tbody>
-                                            </table>
-                                            <input type="hidden" id="conta_id" name="conta_id" value="">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <!-- Botão Unificado OFX: Importar e Extratos Já Importados -->
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('120.02') ?> type="button" id="btnImportarOfxModal" class="btn btn-outline-primary" data-toggle="modal" data-target="#modalImportarOfx" title="Importar arquivo OFX">
+                        <i class="fas fa-file-upload mr-1"></i> Importar OFX
+                    </button>
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Opções de OFX">
+                        <span class="sr-only">Opções de OFX</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a class="dropdown-item" href="javascript:void(0)" id="btnExtratosOfxImportados" data-toggle="modal" data-target="#modalExtratosImportadosOfx">
+                            <i class="fas fa-history text-secondary mr-2"></i> Extratos OFX Importados
+                        </a>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" id="btnLimparBusca" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Limpar</button>
-                <button type="button" id="btnBuscar" class="btn btn-primary font-weight-bold" data-dismiss="modal">Buscar</button>
+        </div>
+    </div>
+</div>
+
+<div class="content tela">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body pb-2">
+                <form id="filtros-conciliacao" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-busca">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Documento, plano, cliente/fornecedor ou centro de custo">
+                        </div>
+                    </div>
+                    <div class="form-group filtro-conta">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label for="filtro_conta" class="mb-0">Contas Bancárias</label>
+                            <small class="text-muted">Multi-seleção permitida</small>
+                        </div>
+                        <select id="filtro_conta" class="form-control select2bs4" multiple="multiple" style="width: 100%;">
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_conciliado">Situação</label>
+                        <select id="filtro_conciliado" class="form-control">
+                            <option value="N" selected>Não conciliados</option>
+                            <option value="S">Conciliados</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_origem">Origem</label>
+                        <select id="filtro_origem" class="form-control">
+                            <option value="todas" selected>Todas as origens</option>
+                            <option value="R">Recebimento</option>
+                            <option value="P">Pagamento</option>
+                            <option value="D">Lanç. Direto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_tipo">Operação</label>
+                        <select id="filtro_tipo" class="form-control">
+                            <option value="" selected>Todas</option>
+                            <option value="C">Entrada (Crédito)</option>
+                            <option value="R">Saída (Débito)</option>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-data">
+                        <label for="filtro_data_inicial">Data Inicial</label>
+                        <input type="date" id="filtro_data_inicial" class="form-control">
+                    </div>
+                    <div class="form-group filtro-data">
+                        <label for="filtro_data_final">Data Final</label>
+                        <input type="date" id="filtro_data_final" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Resumo dos filtros e botão para ver tabela de saldos -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-2" style="gap: .5rem;">
+                    <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <button type="button" class="btn btn-sm btn-link text-primary p-0 font-weight-bold" id="btnToggleTabelaTodasContas">
+                        <i class="fas fa-table mr-1"></i> Ver saldos bancários (Sistema x Conciliado)
+                    </button>
+                </div>
+
+                <!-- Painel de Saldos das Contas Selecionadas / Todas -->
+                <div id="painel-saldos-contas" class="mt-3 p-3 bg-light border rounded shadow-sm" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h6 class="font-weight-bold text-dark mb-0" id="titulo-painel-saldos">
+                                <i class="fas fa-university text-primary mr-1"></i> Saldos das Contas Bancárias
+                            </h6>
+                            <small class="text-muted" id="subtitulo-painel-saldos">Comparativo entre o Saldo no Sistema e o Saldo Conciliado</small>
+                        </div>
+                        <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold px-2 py-1" id="btnFecharPainelSaldos" title="Fechar painel de saldos">
+                            <i class="fas fa-times mr-1"></i> Fechar
+                        </button>
+                    </div>
+                    <div class="table-responsive bg-white rounded border">
+                        <table class="table table-sm table-hover mb-0" id="tabela-saldos-contas">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Conta Bancária</th>
+                                    <th>Filial</th>
+                                    <th>Titular</th>
+                                    <th class="text-right">Saldo Sistema</th>
+                                    <th class="text-right">Saldo Conciliado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpo-saldos-contas"></tbody>
+                            <tfoot id="rodape-saldos-contas" class="bg-light font-weight-bold" style="display: none;"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <div id="datatable-list-conciliations"></div>
             </div>
         </div>
     </div>
@@ -497,7 +237,7 @@
 <!-- Modal Importar OFX -->
 <div class="modal fade" id="modalImportarOfx" tabindex="-1" role="dialog" aria-labelledby="modalImportarOfxLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
+        <div class="modal-content shadow-sm">
             <div class="modal-header">
                 <h5 class="modal-title font-weight-bold" id="modalImportarOfxLabel">
                     <i class="fas fa-file-invoice-dollar mr-2 text-primary"></i>Importar Extrato Bancário (OFX)
@@ -543,16 +283,16 @@
     </div>
 </div>
 
-<!-- Modal Extratos OFX Já Importados (Continuar conciliação de onde parou) -->
+<!-- Modal Extratos Já Importados (OFX) -->
 <div class="modal fade" id="modalExtratosImportadosOfx" tabindex="-1" role="dialog" aria-labelledby="modalExtratosImportadosOfxLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
         <div class="modal-content shadow-lg">
             <div class="modal-header bg-light py-2">
                 <div>
                     <h5 class="modal-title font-weight-bold text-primary mb-0" id="modalExtratosImportadosOfxLabel">
-                        <i class="fas fa-history mr-2"></i>Extratos OFX Já Importados
+                        <i class="fas fa-history mr-2"></i>Extratos OFX Importados
                     </h5>
-                    <small class="text-muted">Selecione um arquivo OFX previamente importado para continuar a conciliação de onde parou</small>
+                    <small class="text-muted">Selecione um arquivo OFX previamente importado para continuar a conciliação</small>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -560,8 +300,8 @@
             </div>
             <div class="modal-body p-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
-                    <div class="input-group input-group-sm" style="max-width: 420px;">
-                        <input type="text" id="buscaExtratoImportadoInput" class="form-control" placeholder="Buscar por arquivo, conta bancária, banco ou período...">
+                    <div class="input-group input-group-sm" style="max-width: 480px; flex: 1;">
+                        <input type="text" id="buscaExtratoImportadoInput" class="form-control" placeholder="Buscar por arquivo OFX, conta bancária, banco ou período...">
                         <div class="input-group-append">
                             <span class="input-group-text"><i class="fas fa-search"></i></span>
                         </div>
@@ -577,14 +317,14 @@
                     <table class="table table-hover table-striped table-sm mb-0" id="tabelaExtratosImportadosOfx">
                         <thead class="thead-light">
                             <tr>
-                                <th style="width: 60px;" class="text-center">ID</th>
+                                <th style="width: 55px;" class="text-center">ID</th>
                                 <th>Arquivo OFX</th>
                                 <th>Conta Bancária</th>
-                                <th style="width: 170px;">Período do Extrato</th>
-                                <th style="width: 140px;">Data Importação</th>
-                                <th style="width: 200px;">Lançamentos</th>
-                                <th style="width: 140px;" class="text-center">Situação</th>
-                                <th style="width: 120px;" class="text-center">Ação</th>
+                                <th style="width: 175px;">Período do Extrato</th>
+                                <th style="width: 155px;">Data Importação</th>
+                                <th style="width: 185px;">Lançamentos</th>
+                                <th style="width: 135px;" class="text-center">Situação</th>
+                                <th style="width: 110px;" class="text-center">Ação</th>
                             </tr>
                         </thead>
                         <tbody id="corpoExtratosImportadosOfx">
@@ -605,58 +345,79 @@
     </div>
 </div>
 
-<?= $this->include('includes/modals/filters_list') ?>
+<!-- Modal Contas Habilitadas no Open Finance -->
+<div class="modal fade" id="modalContasOpenFinance" tabindex="-1" role="dialog" aria-labelledby="modalContasOpenFinanceLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 980px; width: 95%;">
+        <div class="modal-content shadow-sm border-0">
+            <div class="modal-header bg-light py-2 px-3 border-bottom">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-university text-primary mr-2" style="font-size: 1.15rem;"></i>
+                    <div>
+                        <h5 class="modal-title font-weight-bold text-dark mb-0" id="modalContasOpenFinanceLabel" style="font-size: 1rem;">
+                            Contas Habilitadas no Open Finance
+                        </h5>
+                        <small class="text-muted">Movimentações bancárias e conciliação direta via Open Finance</small>
+                    </div>
+                </div>
+                <button type="button" class="close text-secondary" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-3">
+                <!-- Barra de ferramentas superior: Resumo e Ações -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 pb-2 border-bottom" style="gap: 10px;">
+                    <div class="d-flex align-items-center">
+                        <div class="d-inline-flex align-items-center bg-light border rounded px-3 py-1 mr-2">
+                            <i class="fas fa-clock text-warning mr-2"></i>
+                            <span class="text-muted mr-2 small font-weight-bold text-uppercase">Total Pendente:</span>
+                            <span class="badge badge-warning text-dark font-weight-bold px-2 py-1" id="totalGeralPendentesOpenFinance" style="font-size: 0.9rem;">
+                                0 pendentes
+                            </span>
+                        </div>
+                        <small class="text-muted d-none d-md-inline">Soma de lançamentos pendentes em todas as contas</small>
+                    </div>
 
-<?= $this->section('columns_content') ?>
-<div class="row">
-    <div class="form-group">
-        <div class="form-check">
-            <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="0" checked>
-            <label for="codigo" class="form-check-label">Código</label>
-        </div>
-        <div class="form-check">
-            <input id="documento" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-            <label for="documento" class="form-check-label">Documento</label>
-        </div>
-        <div class="form-check">
-            <input id="lancamento" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-            <label for="lancamento" class="form-check-label">Lançamento</label>
-        </div>
-        <div class="form-check">
-            <input id="conciliacao" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-            <label for="conciliacao" class="form-check-label">Conciliação</label>
-        </div>
-        <div class="form-check">
-            <input id="plano_financeiro" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-            <label for="plano_financeiro" class="form-check-label">Plano Financeiro</label>
-        </div>
-        <div class="form-check">
-            <input id="cliente" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
-            <label for="cliente" class="form-check-label">Cliente</label>
-        </div>
-        <div class="form-check">
-            <input id="origem" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
-            <label for="origem" class="form-check-label">Origem</label>
-        </div>
-        <div class="form-check">
-            <input id="entrada" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
-            <label for="entrada" class="form-check-label">Entrada</label>
-        </div>
-        <div class="form-check">
-            <input id="saida" class="form-check-input toggle-vis" type="checkbox" data-column="8" checked>
-            <label for="saida" class="form-check-label">Saída</label>
-        </div>
-        <div class="form-check">
-            <input id="saldo" class="form-check-input toggle-vis" type="checkbox" data-column="9" checked>
-            <label for="saldo" class="form-check-label">Saldo</label>
-        </div>
-        <div class="form-check">
-            <input id="centro_custo" class="form-check-input toggle-vis" type="checkbox" data-column="10" checked>
-            <label for="centro_custo" class="form-check-label">Centro de Custo</label>
+                    <div class="d-flex align-items-center" style="gap: 6px;">
+                        <button <?= bloqueio_permissao('120.02') ?> type="button" id="btnSincronizarOpenFinanceAgora" class="btn btn-sm btn-primary font-weight-bold shadow-none">
+                            <i class="fas fa-sync-alt mr-1" id="iconSyncOpenFinance"></i> Sincronizar Agora (Teste)
+                        </button>
+                        <button type="button" id="btnRecarregarContasOpenFinance" class="btn btn-sm btn-outline-secondary font-weight-bold shadow-none" title="Atualizar dados da tabela">
+                            <i class="fas fa-redo-alt mr-1"></i> Atualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabela de Contas Habilitadas -->
+                <div class="table-responsive border rounded" style="max-height: 420px;">
+                    <table class="table table-hover table-striped table-sm mb-0" id="tabelaContasOpenFinance">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 60px;" class="text-center">Código</th>
+                                <th style="min-width: 150px;">Empresa / Filial</th>
+                                <th style="min-width: 140px;">Conta Movimento</th>
+                                <th style="min-width: 160px;">Banco / Agência / Conta</th>
+                                <th style="width: 170px;" class="text-center">Lançamentos Pendentes</th>
+                                <th style="width: 140px;" class="text-center">Última Sincronização</th>
+                                <th style="width: 110px;" class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoContasOpenFinance">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <div class="spinner-border text-info spinner-border-sm mr-2" role="status"></div>
+                                    Carregando contas integradas...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-3 bg-light border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted" id="infoContasOpenFinance">0 conta(s) encontrada(s)</small>
+                <button type="button" class="btn btn-secondary btn-sm font-weight-bold px-3" data-dismiss="modal">Fechar</button>
+            </div>
         </div>
     </div>
 </div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/columns') ?>
 
 <?= $this->endSection() ?>

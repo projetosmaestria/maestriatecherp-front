@@ -48,15 +48,16 @@ $(function () {
       // Preencher os dados da nota fiscal na interface
       preencherDadosNotaFiscal(notaResponse);
 
-      // Armazenar o código da nota
+      // Armazenar o código da nota e do pedido vinculado
       codigoNotaFiscal = notaResponse.codigo || "";
+      window.codigoPedidoNota = notaResponse.pedido || "";
 
       // Agora buscamos produtos, histórico e fotos
       return Promise.all([
         buscarProdutosNota(notaCodigo),
         Promise.resolve(notaResponse),
         carregarHistorico(),
-        carregarFotosExistentes(),
+        carregarFotosExistentes(notaResponse),
       ]);
     })
     .then(([produtos, dadosNota]) => {
@@ -473,6 +474,15 @@ $(function () {
     // Preencher observações do cliente
     $("#observacoes").val(dadosNota.cliente?.observacoes || "");
 
+    // Preencher pedido vinculado (cad_nf.PEDIDO = cad_orca.CODIGO)
+    const pedidoNumero = dadosNota.pedido || window.codigoPedidoNota;
+    if (pedidoNumero && parseInt(pedidoNumero, 10) > 0) {
+      $("#pedido_vinculado").val(`Pedido #${pedidoNumero}`);
+      window.codigoPedidoNota = parseInt(pedidoNumero, 10);
+    } else {
+      $("#pedido_vinculado").val("Sem pedido vinculado");
+    }
+
     // Preencher código da NF no campo hidden
     if (dadosNota.codigo) {
       $("#numero_nf").val(dadosNota.codigo);
@@ -853,6 +863,7 @@ $(function () {
   // Função para remover foto (agora apenas LOCALMENTE)
   async function removerFoto(col, removeButton) {
     const fotoCodigo = col.getAttribute("data-foto-codigo");
+    const origem = col.getAttribute("data-origem") || "expedicao";
     const nomeArquivo = col.querySelector(".file-name")?.textContent || "arquivo";
 
     try {
@@ -872,7 +883,7 @@ $(function () {
 
       // Se a foto já existe no servidor, adicionar à lista de exclusão
       if (fotoCodigo) {
-        window.p_fotos_del.push({ codigo: fotoCodigo, nome: nomeArquivo });
+        window.p_fotos_del.push({ codigo: fotoCodigo, nome: nomeArquivo, origem: origem });
       } else {
         // Se era uma foto nova que ainda não foi salva, remover da lista de adição pendente
         window.p_fotos_add = window.p_fotos_add.filter(f => f.nome_arquivo !== nomeArquivo);
@@ -900,14 +911,15 @@ $(function () {
     });
   }
 
-  // Função para adicionar foto já existente no banco
+  // Função para adicionar foto já existente no banco (Expedição ou Separação de Pedidos)
   function adicionarFotoExistente(foto) {
     const col = document.createElement("div");
     col.className = "col-md-3 col-sm-4 col-6 mb-3";
-    col.setAttribute("data-foto-codigo", foto.codigo);
+    col.setAttribute("data-foto-codigo", foto.codigo || "");
+    col.setAttribute("data-origem", foto.origem || "expedicao");
 
     const card = document.createElement("div");
-    card.className = "card foto-preview-card";
+    card.className = "card foto-preview-card shadow-sm h-100 border";
 
     const img = document.createElement("img");
     if (foto.imagem_base64) {
@@ -918,43 +930,62 @@ $(function () {
 
     img.className = "card-img-top";
     img.style.height = "150px";
-    img.style.objectFit = "contain";
+    img.style.objectFit = "cover";
     img.style.backgroundColor = "#f8f9fa";
+    img.style.cursor = "pointer";
+    img.title = "Clique para ampliar a foto";
 
     const cardBody = document.createElement("div");
-    cardBody.className = "card-body p-2";
+    cardBody.className = "card-body p-2 d-flex flex-column justify-content-between";
 
     // Informações do arquivo
     const fileInfo = document.createElement("div");
-    fileInfo.className = "file-info";
+    fileInfo.className = "file-info mb-1";
 
     const fileNameElement = document.createElement("small");
-    fileNameElement.className = "file-name text-muted d-block text-truncate";
+    fileNameElement.className = "file-name text-muted d-block text-truncate font-weight-bold";
     fileNameElement.textContent = foto.nome_arquivo;
     fileNameElement.title = foto.nome_arquivo;
 
     const fileSizeElement = document.createElement("small");
     fileSizeElement.className = "file-size text-muted d-block";
-    fileSizeElement.textContent = formatFileSize(foto.tamanho_arquivo);
+    fileSizeElement.textContent = foto.tamanho_arquivo ? formatFileSize(foto.tamanho_arquivo) : "";
 
-    const statusElement = document.createElement("small");
-    statusElement.className = "text-success d-block";
-    statusElement.textContent = "✓ Carregada do servidor";
+    const statusElement = document.createElement("div");
+    if (foto.origem === 'separacao') {
+      const pedidoTxt = foto.orcamento_id ? ` (Pedido #${foto.orcamento_id})` : (window.codigoPedidoNota ? ` (Pedido #${window.codigoPedidoNota})` : '');
+      statusElement.innerHTML = `
+        <span class="badge badge-primary px-2 py-1 mb-1 d-inline-block font-weight-bold" title="Foto registrada durante a separação do pedido">
+          <i class="fas fa-dolly-flatbed mr-1"></i> Separação${pedidoTxt}
+        </span>
+        <small class="text-info d-block font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Carregada da Separação</small>
+      `;
+    } else {
+      statusElement.innerHTML = `
+        <span class="badge badge-success px-2 py-1 mb-1 d-inline-block font-weight-bold" title="Foto adicionada na expedição">
+          <i class="fas fa-truck mr-1"></i> Expedição
+        </span>
+        <small class="text-success d-block"><i class="fas fa-check-circle mr-1"></i> Salva no servidor</small>
+      `;
+    }
 
     fileInfo.appendChild(fileNameElement);
-    fileInfo.appendChild(fileSizeElement);
-    fileInfo.appendChild(statusElement);
+    if (foto.tamanho_arquivo) {
+      fileInfo.appendChild(fileSizeElement);
+    }
+
+    cardBody.appendChild(fileInfo);
+    cardBody.appendChild(statusElement);
 
     // Botão remover
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "btn btn-danger btn-sm btn-remove";
     removeButton.innerHTML = '<i class="fas fa-times"></i>';
+    removeButton.title = "Remover Foto";
     removeButton.addEventListener("click", async () => {
       await removerFoto(col, removeButton);
     });
-
-    cardBody.appendChild(fileInfo);
 
     card.appendChild(img);
     card.appendChild(cardBody);
@@ -973,30 +1004,75 @@ $(function () {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   }
 
-  async function carregarFotosExistentes() {
+  async function carregarFotosExistentes(dadosNota) {
     try {
       if (!notaCodigo) {
         console.warn("Número da nota não disponível");
         return;
       }
 
+      const fotosPreview = document.getElementById("fotos-preview");
+      if (fotosPreview) {
+        fotosPreview.innerHTML = '<div class="col-12 text-center py-3 text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando fotos...</div>';
+      }
+
       const response = await api_get(
         `/fotos_exped/expedicao/${expedicaoId}?numero_nf=${notaCodigo}`,
       );
 
-      if (response.success && response.data && Array.isArray(response.data)) {
+      if (fotosPreview) {
+        fotosPreview.innerHTML = "";
+      }
+
+      const fotosCarregadas = new Set();
+
+      if (response && response.success && response.data && Array.isArray(response.data)) {
         response.data.forEach((foto) => {
+          if (foto.nome_arquivo) {
+            fotosCarregadas.add(foto.nome_arquivo);
+          }
           // Alimentar o cache para a timeline
           if (foto.nome_arquivo && foto.imagem_base64) {
             window.fotosCache[foto.nome_arquivo] = foto.imagem_base64;
           }
           adicionarFotoExistente(foto);
         });
-      } else {
-        console.log("Nenhuma foto existente encontrada para esta nota");
+      }
+
+      // Redundância defensiva: se a nota tiver pedido vinculado e houver fotos da separação
+      const pedidoId = (dadosNota && dadosNota.pedido) || window.codigoPedidoNota;
+      if (pedidoId && parseInt(pedidoId, 10) > 0) {
+        try {
+          const respSep = await api_get(`/fotos_separacao?orcamento_id=${pedidoId}`);
+          if (respSep && respSep.success && Array.isArray(respSep.data)) {
+            respSep.data.forEach((fotoSep) => {
+              if (fotoSep.nome_arquivo && !fotosCarregadas.has(fotoSep.nome_arquivo)) {
+                fotosCarregadas.add(fotoSep.nome_arquivo);
+                if (fotoSep.imagem_base64) {
+                  window.fotosCache[fotoSep.nome_arquivo] = fotoSep.imagem_base64;
+                }
+                adicionarFotoExistente({
+                  ...fotoSep,
+                  origem: 'separacao',
+                  orcamento_id: pedidoId
+                });
+              }
+            });
+          }
+        } catch (errSep) {
+          console.warn("Aviso ao buscar fotos de separação adicionais:", errSep);
+        }
+      }
+
+      if (fotosCarregadas.size === 0 && fotosPreview) {
+        fotosPreview.innerHTML = '<div class="col-12 text-center py-3 text-muted">Nenhuma foto cadastrada até o momento.</div>';
       }
     } catch (error) {
       console.error("Erro ao carregar fotos existentes:", error);
+      const fotosPreview = document.getElementById("fotos-preview");
+      if (fotosPreview) {
+        fotosPreview.innerHTML = '<div class="col-12 text-center py-3 text-muted">Nenhuma foto encontrada.</div>';
+      }
     }
   }
 
@@ -1634,9 +1710,13 @@ $(function () {
           await api_post("/fotos_exped/", JSON.stringify(foto));
       }
 
-      // 3. Excluir Fotos Marcadas
+      // 3. Excluir Fotos Marcadas (Separação ou Expedição)
       for (const delObj of window.p_fotos_del) {
-          await api_delete(`/fotos_exped/${delObj.codigo}`);
+          if (delObj.origem === 'separacao') {
+              await api_delete(`/fotos_separacao/${delObj.codigo}`);
+          } else {
+              await api_delete(`/fotos_exped/${delObj.codigo}`);
+          }
       }
 
       // 4. Salvar Históricos

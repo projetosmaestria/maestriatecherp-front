@@ -1,122 +1,82 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo modelo de veículo', 'edit' => 'Editar modelo de veículo', 'view' => 'Modelo de veículo'][$method] ?? 'Modelo de veículo';
+?>
+
 <div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">Modelos de Veículos</h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="#">Home</a></li>
-          <li class="breadcrumb-item">Modelos de Veículos</li>
-          <li class="breadcrumb-item active">Criar Modelo</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+            </div>
+        </div>
+    </div>
 </div>
-<!-- /.content-header -->
 
-<!-- Main content -->
-<div class="content">
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-12">
-        <div class="card">
-          <?php if ($method == "create" || $method == "edit"): ?>
-            <form method="post">
+<div class="content tela">
+    <div class="container-fluid">
+        <form id="form-modelo" novalidate onsubmit="return false" data-marca-inicial="<?= esc($marca_inicial ?? '', 'attr') ?>">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
-            <?php if ($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
-            <?php endif ?>
-            <div class="card-body">
-              <div class="row">
-                <div class="col-sm-8">
-                  <div class="form-group">
-                    <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
-                    <input type="text" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                  </div>
-                </div>
-                <div class="col-sm-4">
-                  <div class="form-group has-error">
-                    <label for="marca">Marca <span class="text-danger font-weight-bold">*</span></label>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
                     <div class="row">
-                      <div class="col-sm-2" hidden>
-                        <div class="input-group">
-                          <input type="text" id="marca_id" class="form-control" name="marca_id" value="<?= (isset($venda->marca)) ? $venda->marca->codigo : '' ?>" required>
-                          <div id="marca_spin" class="input-group-append" style="display:none">
-                            <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                          </div>
+                        <div class="col-12 col-md-5">
+                            <div class="form-group">
+                                <label for="marca_texto" class="obrigatorio">Marca</label>
+                                <input type="hidden" id="marca_id" name="marca_id">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="marca_texto" readonly placeholder="Selecione a marca" <?= $bloqueio ?>>
+                                    <?php if (!$leitura): ?>
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-outline-secondary" id="btn_buscar_marca" title="Buscar marca"><i class="fas fa-search"></i></button>
+                                        </div>
+                                    <?php endif ?>
+                                </div>
+                            </div>
                         </div>
-                      </div>
-                      <div class="col-sm-12">
-                        <div class="input-group">
-                          <span class="form-control span_input" id="marca"><?= (isset($venda->marca)) ? $venda->marca->descricao : '' ?></span>
-                          <div class="input-group-append">
-                            <button type="button" id="marca_veic_btn" class="btn btn-default span_input">
-                              <i class="fa fa-search"></i>
-                            </button>
-                          </div>
+                        <div class="col-12 col-md-5">
+                            <div class="form-group">
+                                <label for="descricao" class="obrigatorio">Descrição</label>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Até 50 caracteres; não pode repetir na mesma marca.</div>
+                            </div>
                         </div>
-                      </div>
+                        <?php if ($method != 'create'): ?>
+                            <div class="col-12 col-md-2">
+                                <div class="form-group">
+                                    <label>Veículos</label>
+                                    <div class="form-control-plaintext" id="uso_modelo">—</div>
+                                </div>
+                            </div>
+                        <?php endif ?>
                     </div>
-                    <p id="marca_p" class="text-danger"></p>
-                    <div class="invalid-feedback">Por favor preencha o campo!</div>
-                  </div>
                 </div>
-              </div>
             </div>
-            <div class="card-footer">
-              <?php if ($method == "create" || $method == "edit"): ?>
-                <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-              <?php endif ?>
-              <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-            </div>
-            <?php if ($method == "create" || $method == "edit"): ?>
-            </form>
-          <?php endif ?>
-        </div>
-        <!-- /.card -->
-      </div>
-      <!-- /.col -->
-    </div>
-    <!-- /.row -->
-  </div>
-  <!-- /.container-fluid -->
-</div>
-<!-- /.container -->
 
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
+            <?php endif ?>
 
-<!-- Modal Marca Veículos -->
-<div class="modal fade" id="modal-marca_veic" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Marcas de Veículos</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('general/vehicles_models') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('008.03') ?> href="<?= base_url('general/vehicles_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('general/vehicles_models') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
             </div>
-            <div class="modal-body">
-                <table id="datatable-marca_veic" class="table" style="cursor:pointer">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Descrição</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
+        </form>
     </div>
 </div>
-
 <?= $this->endSection() ?>

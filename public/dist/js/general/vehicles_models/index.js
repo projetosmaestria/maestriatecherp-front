@@ -1,13 +1,110 @@
-import { datatable_html_vehicles_models, datatable } from "./utils/datatable.js";
-import { filters } from "../../helpers/filters.js";
+import { criarListagem, carregarMarcas, ORDENACAO } from "./utils/listagem.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
-var dataTable;
+const CHAVE_FILTROS = "modelos_veiculos_filtros";
 
-$(document).ready(function() {
+function lerFiltros() {
+    return {
+        texto: $("#filtro_texto").val().trim(),
+        marca_id: $("#filtro_marca").val(),
+    };
+}
 
-      $("#datatable-list-vehicles_models").html(datatable_html_vehicles_models());
-      dataTable = datatable(false, "#datatable-vehicles_models");
-      filters(dataTable, '/modelo_veic/');
-      
+function guardarFiltros() {
+    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+}
+
+function restaurarFiltros() {
+    try {
+        const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
+        if (!salvos) return;
+        $("#filtro_texto").val(salvos.texto || "");
+        $("#filtro_marca").val(salvos.marca_id || "");
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function descreverFiltros(total) {
+    const f = lerFiltros();
+    const partes = [];
+    if (f.marca_id) partes.push($("#filtro_marca option:selected").text());
+    if (f.texto) partes.push(`"${f.texto}"`);
+    const qtd = total.toLocaleString("pt-BR");
+    const nome = total === 1 ? "modelo" : "modelos";
+    $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
+}
+
+$(async function () {
+    (await carregarMarcas()).forEach((m) => $("#filtro_marca").append(new Option(m.descricao, m.codigo)));
+    restaurarFiltros();
+
+    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+
+    const recarregar = () => {
+        guardarFiltros();
+        tabela.ajax.reload();
+    };
+
+    let temporizador = null;
+    $("#filtro_texto").on("input", () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(recarregar, 350);
+    });
+    $("#filtro_marca").on("change", recarregar);
+
+    $("#btnLimparFiltros").on("click", () => {
+        $("#filtro_texto").val("");
+        $("#filtro_marca").val("");
+        recarregar();
+        $("#filtro_texto").trigger("focus");
+    });
+
+    // Clique na linha abre o modelo; caixa de seleção e botões mantêm o próprio comportamento
+    $("#datatable-modelos-lista tbody").on("click", "tr", function (e) {
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+        const dados = tabela.row(this).data();
+        if (dados) location.href = (window.base_url || "") + "/general/vehicles_models/view/" + dados[0];
+    });
+
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+    tabela.on("select deselect draw", atualizarBotaoRemover);
+    $("#datatable-modelos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    $("#btnRemover").on("click", async () => {
+        const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
+        if (!ids) return;
+
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        const resultado = await api_requisicao("DELETE", "/modelo_veic/" + ids);
+        if (!resultado.ok) {
+            avisarErroApi(resultado, "Não foi possível remover");
+            return;
+        }
+        toastr["success"]("Modelo(s) removido(s).", "Sucesso");
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+    });
+
+    // Exporta todos os modelos com os filtros e a ordem atuais da grid
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = tabela.order()[0] || [3, "asc"];
+        const marca = $("#filtro_marca").val() ? $("#filtro_marca option:selected").text() : "";
+        const params = new URLSearchParams({ ...lerFiltros(), marca, ordem: ORDENACAO[coluna] || "marca", direcao });
+        const url = `${window.base_url || ""}/general/vehicles_models/exportar/${formato}?${params}`;
+
+        if (formato === "pdf") {
+            window.open(url, "_blank");
+        } else {
+            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
+            location.href = url;
+        }
+    });
+
+    $("#filtro_texto").trigger("focus");
 });
-

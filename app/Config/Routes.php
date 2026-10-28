@@ -38,24 +38,6 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
 });
 
 $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
-    $routes->group('products', function($routes) {
-        $routes->get('', 'Products::index');
-        $routes->get('type', 'Products::type');
-        $routes->get('create_simple', 'Products::create_simple');
-        $routes->get('create_configurable', 'Products::create_configurable');
-        $routes->post('api_get', 'Products::api_get');
-        $routes->post('api_get_subgrupos', 'Products::api_get_subgrupos');
-        $routes->post('api_get_caracgrade', 'Products::api_get_caracgrade');
-        $routes->post('api_get_foto', 'Products::api_get_foto');
-        $routes->post('api_post', 'Products::api_post');
-        $routes->post('upload_img', 'Products::upload_img');
-        $routes->post('delete_img', 'Products::delete_img');
-        $routes->get('edit_simple/(:num)', 'Products::edit_simple/$1');
-        $routes->get('edit_configurable/(:num)', 'Products::edit_configurable/$1');
-        $routes->get('mass', 'Products::mass');
-        $routes->get('download_planilha', 'Products::download_planilha');
-        $routes->post('upload_planilha', 'Products::upload_planilha');
-    });
     $routes->group('purchases', function($routes) {
         $routes->get('', 'Purchases::index');
         $routes->post('api_get', 'Purchases::api_get');
@@ -70,6 +52,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 
     $routes->group('sales', ["namespace" => "App\Controllers\Sales"], function($routes) {
+        $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
     });
@@ -79,36 +62,90 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('groups/create', 'Groups::create');
         $routes->get('groups/edit/(:num)', 'Groups::edit/$1');
         $routes->get('groups/view/(:num)', 'Groups::view/$1');
+        $routes->get('groups/exportar/(:alpha)', 'Groups::exportar/$1');
         
         $routes->get('subgroups', 'Subgroups::index');
         $routes->get('subgroups/create', 'Subgroups::create');
         $routes->get('subgroups/edit/(:num)', 'Subgroups::edit/$1');
         $routes->get('subgroups/view/(:num)', 'Subgroups::view/$1');
+        $routes->get('subgroups/exportar/(:alpha)', 'Subgroups::exportar/$1');
 
         $routes->get('clients', 'Clients::index');
         $routes->get('clients/create', 'Clients::create');
         $routes->get('clients/edit/(:num)', 'Clients::edit/$1');
         $routes->get('clients/view/(:num)', 'Clients::view/$1');
+        $routes->get('clients/exportar/(:alpha)', 'Clients::exportar/$1');
+
+        $routes->get('regions', 'Regions::index');
+        $routes->get('regions/create', 'Regions::create');
+        $routes->get('regions/edit/(:num)', 'Regions::edit/$1');
+        $routes->get('regions/view/(:num)', 'Regions::view/$1');
+        $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
+
+        $routes->get('group_mesh', 'Group_mesh::index');
+        $routes->get('group_mesh/create', 'Group_mesh::create');
+        $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');
+        $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
+        $routes->get('group_mesh/exportar/(:alpha)', 'Group_mesh::exportar/$1');
+
+        $routes->get('subregions', 'Subregions::index');
+        $routes->get('subregions/create', 'Subregions::create');
+        $routes->get('subregions/edit/(:num)', 'Subregions::edit/$1');
+        $routes->get('subregions/view/(:num)', 'Subregions::view/$1');
+        $routes->get('subregions/exportar/(:alpha)', 'Subregions::exportar/$1');
 
         $routes->get('brands', 'Brands::index');
         $routes->get('brands/create', 'Brands::create');
         $routes->get('brands/edit/(:num)', 'Brands::edit/$1');
         $routes->get('brands/view/(:num)', 'Brands::view/$1');
+        $routes->get('brands/exportar/(:alpha)', 'Brands::exportar/$1');
 
         $routes->get('categories', 'Categories::index');
         $routes->get('categories/create', 'Categories::create');
         $routes->get('categories/edit/(:num)', 'Categories::edit/$1');
         $routes->get('categories/view/(:num)', 'Categories::view/$1');
+        $routes->get('categories/exportar/(:alpha)', 'Categories::exportar/$1');
+
+        $routes->get('unit_measurement', 'Unit_measurement::index');
+        $routes->get('unit_measurement/create', 'Unit_measurement::create');
+        $routes->get('unit_measurement/edit/(:num)', 'Unit_measurement::edit/$1');
+        $routes->get('unit_measurement/view/(:num)', 'Unit_measurement::view/$1');
+        $routes->get('unit_measurement/exportar/(:alpha)', 'Unit_measurement::exportar/$1');
+
+        $routes->get('products', 'Products::index');
+        $routes->get('products/create', 'Products::create');
+        $routes->get('products/edit/(:num)', 'Products::edit/$1');
+        $routes->get('products/view/(:num)', 'Products::view/$1');
+        $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
+        // Endereços das telas antigas de produtos e grades
+        $routes->get('products/index_simple', 'Products::index_simple');
+        $routes->get('products/index_configurable', 'Products::index_configurable');
+        $routes->get('products/edit_simple/(:num)', 'Products::edit_simple/$1');
+        $routes->get('products/edit_configurable/(:num)', 'Products::edit_configurable/$1');
+
+        $routes->get('grades', 'Grades::index');
+        $routes->get('grades/create', 'Grades::create');
+        $routes->get('grades/edit/(:num)', 'Grades::edit/$1');
+        $routes->get('grades/view/(:num)', 'Grades::view/$1');
+        $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
+
+        $routes->get('grade_characteristics', 'Grade_characteristics::index');
+        $routes->get('grade_characteristics/create', 'Grade_characteristics::create');
+        $routes->get('grade_characteristics/edit/(:num)', 'Grade_characteristics::edit/$1');
+        $routes->get('grade_characteristics/view/(:num)', 'Grade_characteristics::view/$1');
+        $routes->get('grade_characteristics/exportar/(:alpha)', 'Grade_characteristics::exportar/$1');
 
         $routes->get('order_types', 'Order_types::index');
         $routes->get('order_types/create', 'Order_types::create');
         $routes->get('order_types/edit/(:num)', 'Order_types::edit/$1');
         $routes->get('order_types/view/(:num)', 'Order_types::view/$1');
+        $routes->get('order_types/exportar/(:alpha)', 'Order_types::exportar/$1');
 
         $routes->get('user_groups', 'User_groups::index');
         $routes->get('user_groups/create', 'User_groups::create');
         $routes->get('user_groups/edit/(:num)', 'User_groups::edit/$1');
         $routes->get('user_groups/view/(:num)', 'User_groups::view/$1');
+        $routes->get('user_groups/exportar/(:alpha)', 'User_groups::exportar/$1');
 
         $routes->get('collaborators', 'Collaborators::index');
         $routes->get('collaborators/create', 'Collaborators::create');
@@ -132,11 +169,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/edit/(:num)', 'Boxes::edit/$1');
         $routes->get('boxes/view/(:num)', 'Boxes::view/$1');
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
+        $routes->get('boxes/exportar/(:alpha)', 'Boxes::exportar/$1');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
-        $routes->get('financial/dashboard', 'Financial\Dashboard::index');
-        $routes->get('financial/dashboards/dashboard', 'Financial\Dashboard::index');
+        $routes->get('home', 'Dashboard::index');
+        $routes->get('dashboard', 'Dashboard::index');
+        $routes->get('financial/home', 'Dashboard::index');
+        $routes->get('financial/dashboard', 'Dashboard::index');
+        $routes->get('financial/dashboards/dashboard', 'Dashboard::index');
          // Dashboard competence
         $routes->get('financial/dashboard_competence', 'Financial\Dashboard_competence::index');
         $routes->get('financial/dashboards/dashboard_competence', 'Financial\Dashboard_competence::index');
@@ -150,6 +191,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');
         $routes->get('financial_plan/view/(:num)', 'Financial_plan::view/$1');
+        $routes->get('financial_plan/exportar/(:alpha)', 'Financial_plan::exportar/$1');
 
         $routes->get('payment_form', 'Payment_form::index');
         $routes->get('payment_form/create', 'Payment_form::create');
@@ -160,9 +202,41 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipt_type/create', 'Receipt_type::create');
         $routes->get('receipt_type/edit/(:num)', 'Receipt_type::edit/$1');
         $routes->get('receipt_type/view/(:num)', 'Receipt_type::view/$1');
+
+        // Gerenciador de faturamentos (listagem, visualização com fotos e lançamento de nota de entrada)
+        $routes->get('billings', 'Billings::index');
+        $routes->get('billings/view/(:num)', 'Billings::view/$1');
+        $routes->get('billings/exportar/(:alpha)', 'Billings::exportar/$1');
+        $routes->get('billings/type_note', 'Billings::type_note');
+        $routes->get('billings/entry_note', 'Billings::entry_note');
+        $routes->get('billings/exit_note', 'Billings::exit_note');
+
+        // Pagamentos (contas a pagar)
+        $routes->get('payments', 'Payments::index');
+        $routes->get('payments/create', 'Payments::create');
+        $routes->get('payments/edit/(:num)', 'Payments::edit/$1');
+        $routes->get('payments/view/(:num)', 'Payments::view/$1');
+        $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
+
+        // DRE Gerencial
+        $routes->get('dre', 'Dre::index');
+
+        $routes->get('dre_models', 'Dre_models::index');
+        $routes->get('dre_models/create', 'Dre_models::create');
+        $routes->get('dre_models/edit/(:num)', 'Dre_models::edit/$1');
+        $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
+        $routes->get('dre_models/exportar/(:alpha)', 'Dre_models::exportar/$1');
+
+        $routes->get('dre_variables', 'Dre_variables::index');
+        $routes->get('dre_variables/create', 'Dre_variables::create');
+        $routes->get('dre_variables/edit/(:num)', 'Dre_variables::edit/$1');
+        $routes->get('dre_variables/view/(:num)', 'Dre_variables::view/$1');
+        $routes->get('dre_variables/exportar/(:alpha)', 'Dre_variables::exportar/$1');
     });
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {
+        $routes->get('home', 'Dashboard::index');
+        $routes->get('dashboard', 'Dashboard::index');
         $routes->get('departaments', 'Departaments::index');
         $routes->get('departaments/create', 'Departaments::create');
         $routes->get('departaments/edit/(:num)', 'Departaments::edit/$1');
@@ -198,9 +272,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/create', 'Boxes::create');
         $routes->get('boxes/edit/(:num)', 'Boxes::edit/$1');
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
+
+        $routes->get('user_log', 'UserLog::index');
+        $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
+        $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
@@ -213,9 +291,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->match(['get', 'post'], 'general/sales/ppcp/operations_panel/etiqueta_retalho', '\App\Controllers\Ppcp\OperationsPanel::etiquetaRetalho');
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
+        $routes->get('home', 'ProjectDashboard::index');
         $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
-
 
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
