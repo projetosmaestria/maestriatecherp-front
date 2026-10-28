@@ -80,11 +80,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('groups/create', 'Groups::create');
         $routes->get('groups/edit/(:num)', 'Groups::edit/$1');
         $routes->get('groups/view/(:num)', 'Groups::view/$1');
+        $routes->get('groups/exportar/(:alpha)', 'Groups::exportar/$1');
         
         $routes->get('subgroups', 'Subgroups::index');
         $routes->get('subgroups/create', 'Subgroups::create');
         $routes->get('subgroups/edit/(:num)', 'Subgroups::edit/$1');
         $routes->get('subgroups/view/(:num)', 'Subgroups::view/$1');
+        $routes->get('subgroups/exportar/(:alpha)', 'Subgroups::exportar/$1');
 
         $routes->get('clients', 'Clients::index');
         $routes->get('clients/create', 'Clients::create');
@@ -114,11 +116,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('brands/create', 'Brands::create');
         $routes->get('brands/edit/(:num)', 'Brands::edit/$1');
         $routes->get('brands/view/(:num)', 'Brands::view/$1');
+        $routes->get('brands/exportar/(:alpha)', 'Brands::exportar/$1');
 
         $routes->get('categories', 'Categories::index');
         $routes->get('categories/create', 'Categories::create');
         $routes->get('categories/edit/(:num)', 'Categories::edit/$1');
         $routes->get('categories/view/(:num)', 'Categories::view/$1');
+        $routes->get('categories/exportar/(:alpha)', 'Categories::exportar/$1');
+
+        $routes->get('unit_measurement', 'Unit_measurement::index');
+        $routes->get('unit_measurement/create', 'Unit_measurement::create');
+        $routes->get('unit_measurement/edit/(:num)', 'Unit_measurement::edit/$1');
+        $routes->get('unit_measurement/view/(:num)', 'Unit_measurement::view/$1');
+        $routes->get('unit_measurement/exportar/(:alpha)', 'Unit_measurement::exportar/$1');
 
         $routes->get('order_types', 'Order_types::index');
         $routes->get('order_types/create', 'Order_types::create');

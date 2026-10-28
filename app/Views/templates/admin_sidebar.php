@@ -237,33 +237,33 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('010.01') ?> href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
 							<i class="far fa-copyright nav-icon"></i>
 							<p>Marcas</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('011.01') ?> href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
 							<i class="fas fa-object-group nav-icon"></i>
 							<p>Grupos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('012.01') ?> href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
 							<i class="fas fa-object-ungroup nav-icon"></i>
 							<p>Subgrupos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Categories") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1002.01') ?> href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Categories") ? 'active' : '' ?>">
 							<i class="fas fa-tags nav-icon"></i>
 							<p>Categorias</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1003.01') ?> href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
 							<i class="fas fa-ruler-combined nav-icon"></i>
-							<p>Unidade de Medida</p>
+							<p>Unidades de medida</p>
 						</a>
 					</li>
 				</ul>
