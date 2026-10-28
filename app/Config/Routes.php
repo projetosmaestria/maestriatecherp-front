@@ -243,6 +243,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('departaments/edit/(:num)', 'Departaments::edit/$1');
         $routes->get('departaments/view/(:num)', 'Departaments::view/$1');
 
+        $routes->get('stock_movement', 'Stock_movement::index');
+        $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
+
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');
         $routes->get('addressing/edit/(:num)', 'Addressing::edit/$1');

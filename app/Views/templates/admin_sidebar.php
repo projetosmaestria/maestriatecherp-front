@@ -379,6 +379,7 @@
 				"\App\Controllers\Purchases\Dashboard",
 				"\App\Controllers\Purchase\Departaments",
 				"\App\Controllers\Purchase\Sectors",
+				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Addressing",
 				"\App\Controllers\Purchase\Addressing_area",
 				"\App\Controllers\Purchase\Addressing_sector",
@@ -403,6 +404,12 @@
 						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
 							<i class="fas fa-warehouse nav-icon"></i>
 							<p>Setores de Estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Movimentação de Estoque</p>
 						</a>
 					</li>
 					<li class="nav-item">
