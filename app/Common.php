@@ -17,3 +17,6 @@
 // Permissões (has_permission, bloqueio_permissao, sem_permissao...): fonte única no helper,
 // carregada aqui para valer em qualquer view, filtro ou controller.
 require_once __DIR__ . '/Helpers/Permission_helper.php';
+
+// Botão "Ajuda" das telas, com o link do post da wiki.
+require_once __DIR__ . '/Helpers/Ajuda_helper.php';
