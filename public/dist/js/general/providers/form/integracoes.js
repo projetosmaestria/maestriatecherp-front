@@ -1,36 +1,36 @@
 import { api_get } from "../../../helpers/api/get.js";
-import { api_get_id } from "../../../helpers/api/get_id.js";
+import { buscarVinculo } from "./outros_dados.js";
 
 async function CarregaIntegracao(fornecedor = null, view = true){
-    api_get_id('/tipo_recebimento/', fornecedor.tipo_pagamento_split_id).then(response => {
+    buscarVinculo('/tipo_recebimento/', fornecedor.tipo_pagamento_split_id).then(response => {
         if(response){
             $('#tipo_pagamento_split_id').val(response.codigo)
             $('#tipo_pagamento_split-texto').text(response.codigo + ' - ' + response.nome)
         }
     })
 
-    api_get_id('/plano_financeiro/', fornecedor.plano_financeiro_split_id).then(response => {
+    buscarVinculo('/plano_financeiro/', fornecedor.plano_financeiro_split_id).then(response => {
         if(response){
             $('#plano_financeiro_split_id').val(response.codigo)
             $('#plano_financeiro_split-texto').text(response.codigo + ' - ' + response.nome)
         }
     })
     
-    api_get_id('/centro_custo/', fornecedor.centro_custo_split_id).then(response => {
+    buscarVinculo('/centro_custo/', fornecedor.centro_custo_split_id).then(response => {
         if(response){
             $('#centro_custo_split_id').val(response.codigo)
             $('#centro_custo_split-texto').text(response.codigo + ' - ' + response.nome)
         }
     })
     
-    api_get_id('/projeto/', fornecedor.projeto_split_id).then(response => {
+    buscarVinculo('/projeto/', fornecedor.projeto_split_id).then(response => {
         if(response){
             $('#projeto_split_id').val(response.id_projeto)
             $('#projeto_split-texto').text(response.id_projeto + ' - ' + response.descricao)
         }
     })
     
-    api_get_id('/projeto_atividade/', fornecedor.atividade_split_id).then(response => {
+    buscarVinculo('/projeto_atividade/', fornecedor.atividade_split_id).then(response => {
         if(response){
             $('#atividade_split_id').val(response.id_atividade)
             $('#atividade_split-texto').text(response.id_atividade + ' - ' + response.descricao)
@@ -45,11 +45,11 @@ async function CarregaIntegracao(fornecedor = null, view = true){
     {
         let marketplace = fornecedor.marketplace[i]
 
-        let mktForn = await api_get_id('/fornecedor/', marketplace.marketplace_id)
+        let mktForn = await buscarVinculo('/fornecedor/', marketplace.marketplace_id)
         
         MarketplaceTb(
             marketplace.marketplace_id, 
-            mktForn.codigo + ' - ' + mktForn.razao_social, 
+            mktForn ? mktForn.codigo + ' - ' + mktForn.razao_social : marketplace.marketplace_id, 
             marketplace.marketplace,
             view
         )
@@ -60,11 +60,11 @@ async function CarregaIntegracao(fornecedor = null, view = true){
     {
         let mercos = fornecedor.transportadora_mercos[i]
 
-        let filial = await api_get_id('/empresa/', mercos.filial)
+        let filial = await buscarVinculo('/empresa/', mercos.filial)
         
         TransportadoraMercosTb(
             mercos.filial, 
-            filial.codigo + ' - ' + filial.razao_social, 
+            filial ? filial.codigo + ' - ' + filial.razao_social : mercos.filial, 
             mercos.mercos_id, 
             mercos.descricao,
             view

@@ -1,73 +1,87 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 
+// Vínculo vazio ou zerado (0 = "sem vínculo" no SAX desktop) não é consultado; resposta vazia ou
+// erro da API também não quebram a tela (o campo só fica em branco).
+async function buscarVinculo(endpoint, id) {
+    const codigo = id === undefined || id === null ? "" : String(id).trim();
+    if (codigo === "" || codigo === "0") return null;
+    try {
+        const resposta = await api_get_id(endpoint, codigo);
+        return resposta && typeof resposta === "object" ? resposta : null;
+    } catch (erro) {
+        console.warn("Não foi possível carregar " + endpoint + codigo, erro);
+        return null;
+    }
+}
+
 async function CarregaOutrosDados(fornecedor = null, view = true) {
     if (fornecedor != null)
     {
-        api_get_id('/atividade/', fornecedor.cnae).then(response => {
+        buscarVinculo('/atividade/', fornecedor.cnae).then(response => {
             if(response){
                 $('#cnae').val(response.codigo)
                 $('#cnae-texto').text(response.cnae + ' - ' + response.nome)
             }
         })
         
-        api_get_id('/cliente/', fornecedor.cliente_copia_id).then(response => {
+        buscarVinculo('/cliente/', fornecedor.cliente_copia_id).then(response => {
             if(response){
                 $('#cliente_copia_id').val(response.codigo)
                 $('#cliente_copia-texto').text(response.codigo + ' - ' + response.nome)
             }
         })
         
-        api_get_id('/fornecedor/', fornecedor.transportadora_id).then(response => {
+        buscarVinculo('/fornecedor/', fornecedor.transportadora_id).then(response => {
             if(response){
                 $('#transportadora_id').val(response.codigo)
                 $('#transportadora-texto').text(response.codigo + ' - ' + response.razao_social)
             }
         })
         
-        api_get_id('/rede_grupo/', fornecedor.rede_grupo_id).then(response => {
+        buscarVinculo('/rede_grupo/', fornecedor.rede_grupo_id).then(response => {
             if(response){
                 $('#rede_grupo_id').val(response.codigo)
                 $('#rede_grupo-texto').text(response.codigo + ' - ' + response.nome)
             }
         })
         
-        api_get_id('/centro_custo/', fornecedor.depart_id).then(response => {
+        buscarVinculo('/centro_custo/', fornecedor.depart_id).then(response => {
             if(response){
                 $('#depart_id').val(response.codigo)
                 $('#depart-texto').text(response.codigo + ' - ' + response.nome)
             }
         })
         
-        api_get_id('/plano_financeiro/', fornecedor.centro_custo_id).then(response => {
+        buscarVinculo('/plano_financeiro/', fornecedor.centro_custo_id).then(response => {
             if(response){
                 $('#centro_custo_id').val(response.codigo)
                 $('#centro_custo-texto').text(response.codigo + ' - ' + response.nome)
             }
         })
         
-        api_get_id('/projeto/', fornecedor.projeto_id).then(response => {
+        buscarVinculo('/projeto/', fornecedor.projeto_id).then(response => {
             if(response){
                 $('#projeto_id').val(response.id_projeto)
                 $('#projeto-texto').text(response.id_projeto + ' - ' + response.descricao)
             }
         })
         
-        api_get_id('/projeto_atividade/', fornecedor.atividade_id).then(response => {
+        buscarVinculo('/projeto_atividade/', fornecedor.atividade_id).then(response => {
             if(response){
                 $('#atividade_id').val(response.id_atividade)
                 $('#atividade-texto').text(response.id_atividade + ' - ' + response.descricao)
             }
         })
         
-        api_get_id('/forma_pagamento/', fornecedor.forma_pgto_compra_automatica_id).then(response => {
+        buscarVinculo('/forma_pagamento/', fornecedor.forma_pgto_compra_automatica_id).then(response => {
             if(response){
                 $('#forma_pgto_compra_automatica_id').val(response.codigo)
                 $('#forma_pgto_compra_automatica-texto').text(response.codigo + ' - ' + response.descricao)
             }
         })
 
-        api_get_id('/tipo_recebimento/', fornecedor.tipo_pgto_compra_automatica_id).then(response => {
+        buscarVinculo('/tipo_recebimento/', fornecedor.tipo_pgto_compra_automatica_id).then(response => {
             if(response){
                 $('#tipo_pgto_compra_automatica_id').val(response.codigo)
                 $('#tipo_pgto_compra_automatica-texto').text(response.codigo + ' - ' + response.nome)
@@ -179,4 +193,4 @@ function PrazoEntregaEstadoAdd(){
     }
 }
 
-export { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd }
+export { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd, buscarVinculo }

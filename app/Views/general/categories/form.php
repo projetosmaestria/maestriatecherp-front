@@ -36,7 +36,6 @@ $titulo = ['create' => 'Nova categoria', 'edit' => 'Editar categoria', 'view' =>
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
                                 <input type="text" class="form-control" id="descricao" name="descricao" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Gravada em maiúsculas, como no SAX desktop.</div>
                             </div>
                         </div>
                         <?php if ($method != 'create'): ?>

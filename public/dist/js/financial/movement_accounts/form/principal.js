@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { iniciarHistorico } from "../../../helpers/historico.js";
 import { ModalFilial, ModalBancos } from "./buscas.js";
 
 const urlBase = () => window.base_url || "";
@@ -184,6 +185,7 @@ function iniciarFormulario(modo) {
             atualizarVisibilidadeBancaria();
         } else {
             carregarDados(id, modo);
+            iniciarHistorico({ tabela: "ct_mvto", registroId: id });
         }
 
         $("#btn_salvar").on("click", function(e) {

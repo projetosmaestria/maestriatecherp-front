@@ -210,11 +210,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dre_models/create', 'Dre_models::create');
         $routes->get('dre_models/edit/(:num)', 'Dre_models::edit/$1');
         $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
+        $routes->get('dre_models/exportar/(:alpha)', 'Dre_models::exportar/$1');
 
         $routes->get('dre_variables', 'Dre_variables::index');
         $routes->get('dre_variables/create', 'Dre_variables::create');
         $routes->get('dre_variables/edit/(:num)', 'Dre_variables::edit/$1');
         $routes->get('dre_variables/view/(:num)', 'Dre_variables::view/$1');
+        $routes->get('dre_variables/exportar/(:alpha)', 'Dre_variables::exportar/$1');
     });
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {

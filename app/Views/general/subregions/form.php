@@ -46,7 +46,6 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
                                 <input type="text" class="form-control" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Gravado em maiúsculas.</div>
                             </div>
                         </div>
                         <?php if ($method != 'create'): ?>
