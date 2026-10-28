@@ -124,6 +124,9 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores', 'objeto' => 'fornecedores'],
+            '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
+            '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
+            '351' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 351 - Redes/Grupos', 'objeto' => 'redes/grupos'],
             '006' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',
                 'objeto' => 'veículos',

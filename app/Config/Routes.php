@@ -92,6 +92,24 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('clients/view/(:num)', 'Clients::view/$1');
         $routes->get('clients/exportar/(:alpha)', 'Clients::exportar/$1');
 
+        $routes->get('regions', 'Regions::index');
+        $routes->get('regions/create', 'Regions::create');
+        $routes->get('regions/edit/(:num)', 'Regions::edit/$1');
+        $routes->get('regions/view/(:num)', 'Regions::view/$1');
+        $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
+
+        $routes->get('group_mesh', 'Group_mesh::index');
+        $routes->get('group_mesh/create', 'Group_mesh::create');
+        $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');
+        $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
+        $routes->get('group_mesh/exportar/(:alpha)', 'Group_mesh::exportar/$1');
+
+        $routes->get('subregions', 'Subregions::index');
+        $routes->get('subregions/create', 'Subregions::create');
+        $routes->get('subregions/edit/(:num)', 'Subregions::edit/$1');
+        $routes->get('subregions/view/(:num)', 'Subregions::view/$1');
+        $routes->get('subregions/exportar/(:alpha)', 'Subregions::exportar/$1');
+
         $routes->get('brands', 'Brands::index');
         $routes->get('brands/create', 'Brands::create');
         $routes->get('brands/edit/(:num)', 'Brands::edit/$1');

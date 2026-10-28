@@ -164,7 +164,8 @@
 				$menu_open = in_array($controller, [
 					"\App\Controllers\General\Clients",
 					"\App\Controllers\General\Group_mesh",
-					"\App\Controllers\General\Subregions"
+					"\App\Controllers\General\Subregions",
+					"\App\Controllers\General\Regions"
 				]);
 				?>
 				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -183,15 +184,21 @@
 							</a>
 						</li>
 						<li class="nav-item">
-							<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
+							<a <?= bloqueio_permissao('351.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
 								<i class="fas fa-network-wired nav-icon"></i>
 								<p>Rede e Grupos</p>
 							</a>
 						</li>
 						<li class="nav-item">
-							<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/Subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
+							<a <?= bloqueio_permissao('348.01') ?> href="<?= base_url('general/subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
 								<i class="fas fa-map-marker-alt nav-icon"></i>
-								<p>Subregiões</p>
+								<p>Sub-regiões</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao('347.01') ?> href="<?= base_url('general/regions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Regions") ? 'active' : '' ?>">
+								<i class="fas fa-globe-americas nav-icon"></i>
+								<p>Regiões</p>
 							</a>
 						</li>
 					</ul>
@@ -648,7 +655,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('351.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
 							<i class="fas fa-network-wired nav-icon"></i>
 							<p>Rede e Grupos</p>
 						</a>
