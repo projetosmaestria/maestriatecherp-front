@@ -197,6 +197,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payment_form/create', 'Payment_form::create');
         $routes->get('payment_form/edit/(:num)', 'Payment_form::edit/$1');
         $routes->get('payment_form/view/(:num)', 'Payment_form::view/$1');
+        $routes->get('payment_form/exportar/(:alpha)', 'Payment_form::exportar/$1');
 
         $routes->get('receipt_type', 'Receipt_type::index');
         $routes->get('receipt_type/create', 'Receipt_type::create');

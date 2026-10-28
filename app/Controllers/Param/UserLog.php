@@ -53,6 +53,7 @@ class UserLog extends BaseController
         // Conciliação bancária: conciliar/desconciliar, baixa de títulos e linhas do extrato (sem tela própria do registro)
         'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação)', 'tela' => null],
         'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
+        'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
