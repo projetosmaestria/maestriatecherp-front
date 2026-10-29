@@ -195,6 +195,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('costs_center/create', 'Costs_center::create');
         $routes->get('costs_center/edit/(:num)', 'Costs_center::edit/$1');
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
+        $routes->get('costs_center/exportar/(:alpha)', 'Costs_center::exportar/$1');
 
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');

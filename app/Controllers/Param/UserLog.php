@@ -28,6 +28,7 @@ class UserLog extends BaseController
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
         'departamento' => ['nome' => 'Departamentos', 'tela' => 'purchase/departaments/view/'],
         'setores' => ['nome' => 'Setores de estoque', 'tela' => 'purchase/sectors/view/'],
+        'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
         'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
         'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
         'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
