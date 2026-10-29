@@ -160,6 +160,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('pending_separation', 'Pending_separation::index');
 
+        $routes->get('tax_class', 'Tax_class::index');
+        $routes->get('tax_class/create', 'Tax_class::create');
+        $routes->get('tax_class/edit/(:num)', 'Tax_class::edit/$1');
+        $routes->get('tax_class/view/(:num)', 'Tax_class::view/$1');
+        $routes->get('tax_class/exportar/(:alpha)', 'Tax_class::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');

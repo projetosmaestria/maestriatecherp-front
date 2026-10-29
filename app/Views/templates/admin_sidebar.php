@@ -288,9 +288,9 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('087.01') ?> href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Classificação Fiscal</p>
+							<p>Classificações Fiscais</p>
 						</a>
 					</li>
 				</ul>
