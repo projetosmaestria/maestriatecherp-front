@@ -261,6 +261,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_quotes/edit/(:num)', 'Purchase_quotes::edit/$1');
         $routes->get('purchase_quotes/view/(:num)', 'Purchase_quotes::view/$1');
         $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
+        $routes->get('purchase_quotes/analise', 'Purchase_quotes::analise');
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');

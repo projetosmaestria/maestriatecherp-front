@@ -84,18 +84,61 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o orçamento; os botões mantêm o próprio comportamento
+    // Clique na linha abre o orçamento; caixa de seleção e botões mantêm o próprio comportamento
     $("#datatable-orcamentos-lista tbody").on("click", "tr", function (e) {
-        if ($(e.target).closest("a, button, input, .dtr-control").length) return;
+        if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/purchase/purchase_quotes/view/" + dados.codigo;
+    });
+
+    const selecionados = () => tabela.column(0).checkboxes.selected().toArray();
+    const atualizarBotaoAnalise = () => {
+        const qtd = selecionados().length;
+        $("#qtd_analise").text(qtd ? `(${qtd})` : "");
+    };
+    tabela.on("select deselect draw", atualizarBotaoAnalise);
+    $("#datatable-orcamentos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoAnalise));
+
+    // Análise de compras: os selecionados (até o limite) ou, sem seleção, os primeiros dos filtros e da ordem da grid
+    $("#btnAnaliseCompras").on("click", async function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const limite = Number($(this).data("limite")) || 10;
+        const codigos = selecionados();
+        if (codigos.length > limite) {
+            Swal.fire({ icon: "warning", title: "Muitos orçamentos selecionados", html: `A análise de compras aceita até <b>${limite}</b> orçamentos por vez. Desmarque ${codigos.length - limite} e gere de novo.` });
+            return;
+        }
+        const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
+        let params;
+        if (codigos.length) {
+            params = new URLSearchParams({ codigos: codigos.join(",") });
+        } else {
+            const total = tabela.page.info().recordsDisplay;
+            if (!total) {
+                Swal.fire({ icon: "info", title: "Nenhum orçamento", text: "Não há orçamentos com os filtros aplicados." });
+                return;
+            }
+            if (total > limite) {
+                const resposta = await Swal.fire({
+                    icon: "question",
+                    title: "Análise de compras",
+                    html: `Nenhum orçamento selecionado. A análise vai trazer os <b>${limite} primeiros</b> dos ${total.toLocaleString("pt-BR")} filtrados, na ordem da grid.<br><br><small class="text-muted">Para escolher outros, marque até ${limite} na grid.</small>`,
+                    showCancelButton: true,
+                    confirmButtonText: "Gerar análise",
+                    cancelButtonText: "Cancelar",
+                });
+                if (!resposta.isConfirmed) return;
+            }
+            params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
+        }
+        window.open(`${window.base_url || ""}/purchase/purchase_quotes/analise?${params}`, "_blank");
     });
 
     // Exporta todos os orçamentos com os filtros e a ordem atuais da grid
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
+        const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
         const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
         const url = `${window.base_url || ""}/purchase/purchase_quotes/exportar/${formato}?${params}`;
 

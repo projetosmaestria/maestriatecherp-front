@@ -4,9 +4,12 @@ namespace App\Controllers\Purchase;
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 /**
- * Compras > Orçamentos: listagem, cadastro (criar/editar/visualizar), aprovação/reprovação e exportação.
+ * Compras > Orçamentos: listagem, cadastro (criar/editar/visualizar), aprovação/reprovação, exportação e
+ * relatório "Análise de compras".
  * Dados na API (/orcamentos_compra, tabelas cad_comp, pro_comp e par_comp do SAX desktop).
  */
 class Purchase_quotes extends BaseController
@@ -22,6 +25,9 @@ class Purchase_quotes extends BaseController
     private const PERMISSAO_NOVO = '027.02';
     private const PERMISSAO_ALTERAR = '027.03';
     private const PERMISSAO_RELATORIOS = '027.05';
+
+    // Análise de compras: no máximo 10 orçamentos por relatório, para não sobrecarregar o servidor
+    public const LIMITE_ANALISE = 10;
 
     private const ORDENACOES = ['codigo', 'data_cadastro', 'data_recebimento', 'fornecedor', 'comprador', 'total_geral', 'situacao', 'empresa'];
 
@@ -79,13 +85,16 @@ class Purchase_quotes extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
         );
         $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/index.js';
+        $this->context['limite_analise'] = self::LIMITE_ANALISE;
         return $this->tela('purchase/purchase_quotes/index');
     }
 
@@ -129,29 +138,9 @@ class Purchase_quotes extends BaseController
             return $negado;
         }
 
-        $g = fn($nome) => trim((string) $this->request->getGet($nome));
-        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
-        $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
-        $filtros = [
-            'texto'       => $g('texto'),
-            'situacao'    => $situacoes ? implode(',', $situacoes) : 'todas',
-            'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
-            'data_inicio' => $data('data_inicio'),
-            'data_fim'    => $data('data_fim'),
-        ];
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'codigo';
-        $direcao = $g('direcao') === 'asc' ? 'asc' : 'desc';
-
-        $resposta = $this->curl->request('GET', 'orcamentos_compra/', [
-            'http_errors' => false,
-            'query' => array_merge(array_filter($filtros, fn($v) => $v !== ''), [
-                'offset' => 0,
-                'limit'  => -1,
-                'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
-            ]),
-        ]);
-        $dados = json_decode((string) $resposta->getBody());
-        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+        [$filtros, $situacoes] = $this->filtrosDaListagem();
+        $dados = $this->listar($filtros, -1);
+        if (!isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de orçamentos de compra agora. Volte e tente novamente.');
         }
@@ -213,6 +202,103 @@ class Purchase_quotes extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Orçamentos de compra', $linhas, $descricaoFiltros, [6, 11], 'B2');
+    }
+
+    /**
+     * Relatório "Análise de compras" (PDF): preço e histórico de compras de cada item, com o giro.
+     * GET purchase/purchase_quotes/analise?codigos=1,2,3 (selecionados na grid, até 10) ou, sem códigos,
+     * os 10 primeiros orçamentos dos filtros e da ordem da listagem (mesmos parâmetros de exportar).
+     */
+    public function analise()
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $codigos = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $this->request->getGet('codigos'))))));
+        if (count($codigos) > self::LIMITE_ANALISE) {
+            return $this->response->setStatusCode(422)
+                ->setBody('A análise de compras aceita até ' . self::LIMITE_ANALISE . ' orçamentos por vez. Volte e selecione menos orçamentos.');
+        }
+        if (!$codigos) {
+            [$filtros] = $this->filtrosDaListagem();
+            $lista = $this->listar($filtros, self::LIMITE_ANALISE);
+            if (!isset($lista->data)) {
+                return $this->response->setStatusCode(502)
+                    ->setBody('Não foi possível gerar a análise de compras agora. Volte e tente novamente.');
+            }
+            $codigos = array_map(fn($o) => (int) $o->codigo, $lista->data);
+        }
+        if (!$codigos) {
+            return $this->response->setStatusCode(422)->setBody('Nenhum orçamento para analisar com os filtros aplicados.');
+        }
+
+        $resposta = $this->curl->request('GET', 'orcamentos_compra/analise', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => ['codigos' => implode(',', $codigos)],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode($resposta->getStatusCode() === 403 ? 403 : 502)
+                ->setBody(strip_tags(str_replace('<br>', "\n", $dados->message ?? 'Não foi possível gerar a análise de compras agora. Volte e tente novamente.')));
+        }
+
+        $html = view('purchase/purchase_quotes/analise_pdf', [
+            'orcamentos' => $dados->data,
+            'emissao'    => date('d/m/Y H:i'),
+            'usuario'    => session()->get('user_data')['nome'] ?? '',
+        ]);
+
+        $opcoes = new Options();
+        $opcoes->set('defaultFont', 'DejaVu Sans');
+        $opcoes->set('isRemoteEnabled', false);
+        $pdf = new Dompdf($opcoes);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4', 'portrait');
+        $pdf->render();
+
+        $canvas = $pdf->getCanvas();
+        $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
+
+        $nome = count($codigos) === 1 ? 'analise-de-compras-' . $codigos[0] : 'analise-de-compras-' . date('Ymd-Hi');
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $nome . '.pdf"')
+            ->setBody($pdf->output());
+    }
+
+    /** Filtros e ordem da listagem vindos da URL: [filtros para a API, situações escolhidas]. */
+    private function filtrosDaListagem(): array
+    {
+        $g = fn($nome) => trim((string) $this->request->getGet($nome));
+        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
+        $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
+        $filtros = [
+            'texto'       => $g('texto'),
+            'situacao'    => $situacoes ? implode(',', $situacoes) : 'todas',
+            'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
+            'data_inicio' => $data('data_inicio'),
+            'data_fim'    => $data('data_fim'),
+            'ordem'       => in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'codigo',
+            'direcao'     => $g('direcao') === 'asc' ? 'asc' : 'desc',
+        ];
+        return [$filtros, $situacoes];
+    }
+
+    /** Orçamentos da listagem da API com os filtros e a ordem informados (limit -1 = todos). */
+    private function listar(array $filtros, int $limite)
+    {
+        $consulta = array_diff_key($filtros, ['ordem' => 1, 'direcao' => 1]);
+        $resposta = $this->curl->request('GET', 'orcamentos_compra/', [
+            'http_errors' => false,
+            'query' => array_merge(array_filter($consulta, fn($v) => $v !== ''), [
+                'offset' => 0,
+                'limit'  => $limite,
+                'ordem'  => json_encode([['campo' => $filtros['ordem'], 'ordem' => $filtros['direcao']]]),
+            ]),
+        ]);
+        return $resposta->getStatusCode() === 200 ? json_decode((string) $resposta->getBody()) : null;
     }
 
     private function descreverFiltros(array $f, array $situacoes, $dados): string
