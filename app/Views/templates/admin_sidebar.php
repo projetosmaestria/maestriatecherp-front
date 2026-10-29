@@ -604,7 +604,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/receipt_type') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipt_type") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('101.01') ?> href="<?= base_url('financial/receipt_type') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipt_type") ? 'active' : '' ?>">
 							<i class="fas fa-donate nav-icon"></i>
 							<p>Tipo de Pag./Receb.</p>
 						</a>

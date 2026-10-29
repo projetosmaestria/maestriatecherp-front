@@ -332,6 +332,12 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 .grid-filtros .campo-busca-icone { width: 220px; }
 .grid-filtros select { width: 230px; }
 .grid-filtros select.filtro-ativo { width: 160px; }
+/* Posição por produto (11 colunas): cabeçalho em até duas linhas, espaçamento e números menores para caber
+   em 1366px com o menu aberto; o nome e as identificações do produto quebram linha */
+#tabela-estoque-produtos thead th { white-space: normal; vertical-align: bottom; line-height: 1.25; }
+#tabela-estoque-produtos th, #tabela-estoque-produtos td { padding-left: .45rem; padding-right: .45rem; }
+#tabela-estoque-produtos td { font-size: .875rem; }
+#tabela-estoque-produtos td:first-child { min-width: 210px; }
 @media (max-width: 767.98px) {
     .painel-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -213,6 +213,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipt_type/create', 'Receipt_type::create');
         $routes->get('receipt_type/edit/(:num)', 'Receipt_type::edit/$1');
         $routes->get('receipt_type/view/(:num)', 'Receipt_type::view/$1');
+        $routes->get('receipt_type/exportar/(:alpha)', 'Receipt_type::exportar/$1');
 
         // Gerenciador de faturamentos (listagem, visualização com fotos e lançamento de nota de entrada)
         $routes->get('billings', 'Billings::index');

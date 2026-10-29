@@ -9,7 +9,10 @@ import { escapar, quantidade, moeda, data, obter, acessoNegado } from "./formato
  */
 
 // Índice da coluna -> campo de ordenação da API
-const ORDENACAO_PRODUTOS = { 0: "descricao", 1: "saldo_inicial", 2: "entradas", 3: "saidas", 4: "estoque_atual", 5: "estoque_real", 6: "ultimo_movimento" };
+const ORDENACAO_PRODUTOS = {
+    0: "descricao", 1: "estoque_min", 2: "saldo_inicial", 3: "entradas", 4: "saidas", 5: "saldo_final", 6: "estoque_atual",
+    7: "estoque_real", 8: "custo_medio", 9: "custo_venda", 10: "ultimo_movimento",
+};
 const ORDENACAO_MOVIMENTOS = { 0: "data", 1: "tipo", 2: "produto", 4: "setor", 5: "quantidade" };
 
 const SDOM = "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>";
@@ -68,11 +71,15 @@ function criarGridProdutos({ getFiltros, aoCarregar }) {
             <thead>
                 <tr>
                     <th>Produto</th>
+                    <th class="text-right" title="Estoque mínimo do cadastro do produto">Estoque mín.</th>
                     <th class="text-right" title="Saldo no início do período, calculado a partir do estoque atual e das movimentações">Saldo inicial</th>
                     <th class="text-right">Entradas</th>
                     <th class="text-right">Saídas</th>
+                    <th class="text-right" title="Saldo inicial + entradas − saídas do período">Saldo atual</th>
                     <th class="text-right">Estoque atual</th>
                     <th class="text-right">Estoque real</th>
+                    <th class="text-right" title="Custo médio do cadastro do produto">Custo</th>
+                    <th class="text-right" title="Custo médio gravado nas vendas (faturamento) do período, ponderado pela quantidade vendida">Custo de venda</th>
                     <th>Dt. Últ. Movimento</th>
                 </tr>
             </thead>
@@ -92,15 +99,20 @@ function criarGridProdutos({ getFiltros, aoCarregar }) {
         sDom: SDOM,
         columnDefs: [
             { targets: 0, responsivePriority: 1 },
-            { targets: [1, 2, 3], responsivePriority: 5, className: "text-right" },
-            { targets: 4, responsivePriority: 2, className: "text-right" },
-            { targets: 5, responsivePriority: 3, className: "text-right" },
-            { targets: 6, responsivePriority: 4, className: "text-nowrap" },
+            { targets: [1, 2, 3, 4], responsivePriority: 7, className: "text-right" },
+            { targets: 5, responsivePriority: 5, className: "text-right" },
+            { targets: 6, responsivePriority: 2, className: "text-right" },
+            { targets: 7, responsivePriority: 3, className: "text-right" },
+            { targets: [8, 9], responsivePriority: 6, className: "text-right text-nowrap" },
+            { targets: 10, responsivePriority: 4, className: "text-nowrap" },
         ],
         ajax: (dt, callback) => {
             obter("/movimentacao_estoque/produtos", parametros(dt, getFiltros(), ORDENACAO_PRODUTOS, "descricao")).then((r) => {
                 if (!r.ok || !r.dados) return falha(callback, dt, r, "Não foi possível carregar a posição do estoque. Tente novamente.");
                 const formula = r.dados.formula || [];
+                // Custos só com a permissão 009.11; sem ela o cadeado explica o motivo
+                const custo = (valor) => (!r.dados.ver_custos ? cadeado()
+                    : valor === null || valor === undefined ? '<span class="text-muted">—</span>' : `<span class="grid-numero">${moeda(valor)}</span>`);
                 callback({
                     draw: dt.draw,
                     recordsTotal: r.dados.total,
@@ -108,11 +120,15 @@ function criarGridProdutos({ getFiltros, aoCarregar }) {
                     data: r.dados.data.map((p) => {
                         const linha = [
                             colunaProduto(p, [p.grupo_nome, p.unidade]),
+                            Number(p.estoque_min) > 0 ? numero(p.estoque_min) : '<span class="text-muted">—</span>',
                             numero(p.saldo_inicial),
                             numero(p.entradas),
                             numero(p.saidas),
+                            numero(p.saldo_final),
                             numero(p.estoque_atual, { destaque: true }),
                             `<span title="${escapar(composicao(p, formula))}">${numero(p.estoque_real, { destaque: true })}</span>`,
+                            custo(p.custo_medio),
+                            custo(p.custo_venda),
                             `<span class="grid-numero">${data(p.ultimo_movimento) || "—"}</span>`,
                         ];
                         linha.produto = p.produto;

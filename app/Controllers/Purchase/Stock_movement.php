@@ -40,7 +40,8 @@ class Stock_movement extends BaseController
         'todos'         => 'Todos os produtos dos setores',
     ];
     private const ORDENACOES = [
-        'produtos'   => ['produto', 'descricao', 'estoque_atual', 'estoque_real', 'entradas', 'saidas', 'saldo_inicial', 'valor_estoque', 'ultimo_movimento'],
+        'produtos'   => ['produto', 'descricao', 'estoque_atual', 'estoque_real', 'entradas', 'saidas', 'saldo_inicial', 'valor_estoque', 'ultimo_movimento',
+                         'estoque_min', 'saldo_final', 'custo_medio', 'custo_venda'],
         'movimentos' => ['data', 'produto', 'quantidade', 'tipo', 'setor'],
     ];
 
@@ -151,30 +152,42 @@ class Stock_movement extends BaseController
         $arquivo = 'posicao-estoque-' . date('Ymd-Hi');
 
         if ($formato === 'pdf') {
+            // Paisagem: com os custos a coluna do produto cede espaço para Custo, Custo de venda e Valor
+            $num = $custos ? '7%' : '8%';
             $colunas = [
-                ['titulo' => 'Produto', 'largura' => $custos ? '28%' : '34%'],
-                ['titulo' => 'Saldo inicial', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Entradas', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Saídas', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Estoque atual', 'largura' => '11%', 'classe' => 'num'],
-                ['titulo' => 'Estoque real', 'largura' => '11%', 'classe' => 'num'],
-                ['titulo' => 'Dt. Últ. Movimento', 'largura' => '9%'],
+                ['titulo' => 'Produto', 'largura' => $custos ? '22%' : '32%'],
+                ['titulo' => 'Estoque mín.', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Saldo inicial', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Entradas', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Saídas', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Saldo atual', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Estoque atual', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Estoque real', 'largura' => $num, 'classe' => 'num'],
+                ['titulo' => 'Dt. Últ. Movimento', 'largura' => '8%'],
             ];
             if ($custos) {
-                $colunas[] = ['titulo' => 'Valor (custo médio)', 'largura' => '11%', 'classe' => 'num'];
+                array_push($colunas,
+                    ['titulo' => 'Custo', 'largura' => '7%', 'classe' => 'num'],
+                    ['titulo' => 'Custo de venda', 'largura' => '7%', 'classe' => 'num'],
+                    ['titulo' => 'Valor (custo médio)', 'largura' => '7%', 'classe' => 'num']);
             }
             $linhas = array_map(function ($p) use ($custos) {
                 $linha = [
                     ['texto' => $p->produto . ' - ' . $p->descricao, 'sub' => implode(' · ', array_filter(array_merge(self::identificacoes($p), [$p->grupo_nome, $p->unidade])))],
+                    (float) ($p->estoque_min ?? 0) > 0 ? self::qtd($p->estoque_min) : '—',
                     self::qtd($p->saldo_inicial),
                     self::qtd($p->entradas),
                     self::qtd($p->saidas),
+                    self::qtd($p->saldo_final),
                     self::qtd($p->estoque_atual),
                     self::qtd($p->estoque_real),
                     self::data($p->ultimo_movimento),
                 ];
                 if ($custos) {
-                    $linha[] = self::moeda($p->valor_estoque ?? 0);
+                    array_push($linha,
+                        self::moeda($p->custo_medio ?? 0),
+                        isset($p->custo_venda) ? self::moeda($p->custo_venda) : '—',
+                        self::moeda($p->valor_estoque ?? 0));
                 }
                 return $linha;
             }, $dados->data);
@@ -182,7 +195,7 @@ class Stock_movement extends BaseController
         }
 
         $componentes = $dados->formula ?? [];
-        $cabecalho = ['Código', 'Produto', 'Código de barras', 'Identificação 1', 'Identificação 2', 'Grupo', 'Unidade', 'Situação', 'Estoque mínimo', 'Saldo inicial', 'Entradas', 'Saídas', 'Movimentos', 'Dt. Últ. Movimento', 'Estoque atual'];
+        $cabecalho = ['Código', 'Produto', 'Código de barras', 'Identificação 1', 'Identificação 2', 'Grupo', 'Unidade', 'Situação', 'Estoque mínimo', 'Saldo inicial', 'Entradas', 'Saídas', 'Saldo atual', 'Movimentos', 'Dt. Últ. Movimento', 'Estoque atual'];
         foreach ($componentes as $c) {
             if ($c->chave !== 'estoque_geral') {
                 $cabecalho[] = ($c->sinal < 0 ? '(-) ' : '(+) ') . $c->nome;
@@ -190,14 +203,14 @@ class Stock_movement extends BaseController
         }
         $cabecalho[] = 'Estoque real';
         if ($custos) {
-            array_push($cabecalho, 'Custo médio', 'Valor do estoque');
+            array_push($cabecalho, 'Custo médio', 'Custo de venda', 'Valor do estoque');
         }
 
         $linhas = [$cabecalho];
         foreach ($dados->data as $p) {
             $linha = [
                 $p->produto, $p->descricao, $p->codigo_barras ?? '', $p->referencia, $p->outro_cod ?? '', $p->grupo_nome, $p->unidade, ($p->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo',
-                (float) $p->estoque_min, (float) $p->saldo_inicial, (float) $p->entradas, (float) $p->saidas, (int) $p->movimentos,
+                (float) $p->estoque_min, (float) $p->saldo_inicial, (float) $p->entradas, (float) $p->saidas, (float) $p->saldo_final, (int) $p->movimentos,
                 self::data($p->ultimo_movimento), (float) $p->estoque_atual,
             ];
             foreach ($componentes as $c) {
@@ -207,7 +220,7 @@ class Stock_movement extends BaseController
             }
             $linha[] = (float) $p->estoque_real;
             if ($custos) {
-                array_push($linha, (float) ($p->custo_medio ?? 0), (float) ($p->valor_estoque ?? 0));
+                array_push($linha, (float) ($p->custo_medio ?? 0), isset($p->custo_venda) ? (float) $p->custo_venda : '', (float) ($p->valor_estoque ?? 0));
             }
             $linhas[] = $linha;
         }
