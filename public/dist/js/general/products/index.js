@@ -1,4 +1,5 @@
-import { criarListagem, ORDENACAO, escapar } from "./utils/listagem.js";
+import { criarListagem, escapar } from "./utils/listagem.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -87,6 +88,7 @@ function descreverFiltros(total) {
 
 $(async function () {
     let tabela = null;
+    let ordenacao = {};
     const recarregar = () => {
         guardarFiltros();
         if (tabela) tabela.ajax.reload();
@@ -107,9 +109,23 @@ $(async function () {
         aoAplicar: recarregar,
     });
 
-    await Promise.all([carregarListas(lerSalvos()), filtroAvancado.restaurar(lerAvancadoSalvo())]);
+    const [, , colunasGrid] = await Promise.all([carregarListas(lerSalvos()), filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("produtos")]);
 
-    tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+
+    // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "produtos", estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -132,20 +148,13 @@ $(async function () {
     });
 
     // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-produtos-lista tbody").on("click", "tr", function (e) {
+    $("#grid-lista").on("click", "#datatable-produtos-lista tbody tr", function (e) {
         if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/general/products/view/" + dados[0];
     });
 
-    const atualizarBotaoRemover = () => {
-        const qtd = tabela.column(0).checkboxes.selected().count();
-        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
-            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
-        );
-    };
-    tabela.on("select deselect draw", atualizarBotaoRemover);
-    $("#datatable-produtos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#grid-lista").on("change", "#datatable-produtos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray();
@@ -170,7 +179,9 @@ $(async function () {
         const nomes = {};
         ["grupo", "subgrupo", "marca"].forEach((campo) => { if (filtros[campo] !== "") nomes[campo + "_nome"] = textoOpcao(campo); });
         if (filtros.avancado) nomes.avancado_texto = filtroAvancado.descricao();
-        const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ORDENACAO[coluna] || "descricao", direcao });
+        // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+        nomes.colunas = colunasGrid.atuais.join(",");
+        const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ordenacao[coluna] || "descricao", direcao });
         const url = `${window.base_url || ""}/general/products/exportar/${formato}?${params}`;
 
         if (formato === "pdf") {
