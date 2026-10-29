@@ -2,61 +2,23 @@
 
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
+use App\Libraries\ListagemVendas;
 
+/**
+ * Vendas > Ordens de serviço: listagem no padrão de telas, comum a Pedidos, Orçamentos e OS (App\Libraries\ListagemVendas).
+ * Novo, editar e visualizar continuam nas telas antigas de Vendas.
+ */
 class Work_orders extends BaseController
 {
-    protected $context = [];
-    protected $styles = [];
-    protected $scripts = [];
-    protected $scripts_m = [];
-
     public function __construct() {
-        $this->styles = [
-            '/plugins/toastr/toastr.min.css'
-        ];
-
-        $this->scripts = [
-            '/plugins/datatables/jquery.dataTables.min.js',
-            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
-            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
-            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
-            '/plugins/jszip/jszip.min.js',
-            '/plugins/pdfmake/vfs_fonts.js',
-            '/plugins/datatables-buttons/js/buttons.html5.min.js',
-            '/plugins/datatables-buttons/js/buttons.print.min.js',
-            '/plugins/datatables-buttons/js/buttons.colVis.min.js',
-            '/plugins/datatables-buttons/js/pdfmake.min.js',
-            '/plugins/datatables-buttons/js/vfs_fonts.js',
-            '/plugins/moment/moment.min.js',
-            '/plugins/inputmask/jquery.inputmask.min.js',
-            '/plugins/toastr/toastr.min.js',
-            '/plugins/select2/js/select2.full.min.js',
-        ];
-
-        $this->scripts_m = [];
-
-        $this->context = [
-            'pagetitle' => "Ordens de Serviço",
-            'controller' => service('router')->controllerName(),
-            'method' => service('router')->methodName(),
-            'styles' => $this->styles,
-            'scripts' => $this->scripts,
-            'scripts_m' => $this->scripts_m
-        ];
-        helper(['url', 'Form', 'Curl', 'Params']);
+        helper(['url']);
     }
 
     public function index() {
-        $this->context['situacoes'] = get_situacoes_pedido();
-        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] = '/dist/js/general/work_orders/index.js';
-        $this->scripts_m[] = '/dist/js/helpers/filters.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/work_orders/index', $this->context);
+        return ListagemVendas::tela('os');
+    }
+
+    public function exportar($formato = 'xlsx') {
+        return ListagemVendas::exportar('os', (string) $formato, $this->request);
     }
 }

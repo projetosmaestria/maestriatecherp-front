@@ -205,6 +205,36 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
+            // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
+            '017' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',
+                'objeto' => 'orçamentos e ordens de serviço',
+                'funcoes' => [
+                    '03' => ['consultar orçamentos de venda', 'Consultar Orçamentos'],
+                    '04' => ['consultar ordens de serviço', 'Consultar Ordens de Serviços'],
+                    '05' => ['cadastrar orçamentos, ordens de serviço e pedidos', 'Novo(a)'],
+                    '06' => ['alterar orçamentos e ordens de serviço', 'Alterar'],
+                    '07' => ['excluir orçamentos e ordens de serviço', 'Excluir'],
+                    '08' => ['emitir relatórios de orçamentos e ordens de serviço', 'Relatórios'],
+                    '10' => ['reprovar orçamentos e ordens de serviço', 'Reprovar'],
+                    '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
+                    '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
+                ],
+            ],
+            // Vendas > Pedidos (cad_orca aprovados em diante)
+            '019' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 019 - Contratos (finalizados)/Pedidos',
+                'objeto' => 'pedidos de venda',
+                'funcoes' => [
+                    '03' => ['consultar pedidos de venda', 'Consultar Pedidos (orig. de Orçamentos)'],
+                    '04' => ['consultar pedidos originados de ordens de serviço', 'Consultar Pedidos (orig. de Ordens de Serviços)'],
+                    '05' => ['alterar pedidos de venda', 'Alterar'],
+                    '06' => ['estornar pedidos de venda', 'Estornar'],
+                    '07' => ['emitir relatórios de pedidos de venda', 'Relatórios'],
+                    '18' => ['separar produtos de pedidos', 'Separar produtos'],
+                    '25' => ['cancelar pedidos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
+                ],
+            ],
             // Compras > Movimentação de estoque (consulta e exportação)
             '027' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 027 - Orçamentos',
