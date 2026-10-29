@@ -16,6 +16,22 @@ $dataCadastro = $novo ? date('Y-m-d') : $venda->data_cadastro;
 $horaCadastro = $novo ? date('H:i:s') : $venda->hora_cadastro;
 $ocultoTecnico = $tecnico ? 'd-none' : '';
 
+// Visualização (Sales::details_view): mesmos campos, bloqueados, com situação, ações e históricos
+$ver = !empty($ver) && isset($registro);
+if ($ver) {
+    $situacoes = [
+        'EA' => ['Em aberto', 'warning'], 'RE' => ['Reprovado', 'danger'], 'AI' => ['Aprovado', 'success'], 'AP' => ['Aprovado parcial', 'success'],
+        'FP' => ['Faturado parcial', 'info'], 'FI' => ['Faturado', 'primary'], 'BM' => ['Baixado', 'secondary'], 'CA' => ['Cancelado', 'secondary'],
+    ];
+    [$situacaoNome, $situacaoCor] = $situacoes[$registro->situacao] ?? [$registro->situacao_nome, 'secondary'];
+    $dataBr = fn($d) => $d ? date('d/m/Y', strtotime($d)) : '';
+    // Cor do status do desktop (inteiro BGR) -> #rrggbb
+    $corStatus = fn($bgr) => sprintf('#%02x%02x%02x', $bgr & 0xff, ($bgr >> 8) & 0xff, ($bgr >> 16) & 0xff);
+    $aberto = $registro->situacao === 'EA';
+    $aprovado = in_array($registro->situacao, ['AI', 'AP'], true);
+    $rotaLista = ['pedidos' => 'general/sales', 'orcamentos' => 'general/quotes', 'os' => 'general/work_orders'][$tela];
+}
+
 // Campo de seleção por busca: código oculto + nome exibido + botão de lupa
 $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $opcoes = []) {
     $idCampo = $opcoes['id_campo'] ?? $nome . '_id';
@@ -133,6 +149,22 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     .pedido-acoes .pedido-total small { display: block; color: #6b7280; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
     .pedido-acoes .pedido-total strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 
+    /* Visualização: campos bloqueados, sem botões de inclusão, busca e ações dos itens */
+    fieldset.campos-pedido { min-width: 0; border: 0; padding: 0; margin: 0; }
+    .modo-ver #btnModalProduto, .modo-ver #btnModalPadronizado, .modo-ver #btnModalServico,
+    .modo-ver .campo-busca .input-group-append, .modo-ver .itens-card .card-header .btn-group,
+    .modo-ver #servicosComprasCliente, .modo-ver .tabela-itens td:last-child, .modo-ver .tabela-itens th:last-child { display: none !important; }
+    .modo-ver .campo-busca .span_input { cursor: default; background: #e9ecef; }
+    .modo-ver .campo-busca .span_input:empty::before { content: "—"; }
+    .modo-ver .parcelas-vazio { display: none; }
+    .modo-ver .itens-vazio { font-size: 0; }
+    .modo-ver .itens-vazio::after { content: "Nenhum item."; font-size: .9rem; }
+    .situacao-venda dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: 0; font-size: .875rem; }
+    .situacao-venda dt { color: #6b7280; font-weight: 600; }
+    .situacao-venda dd { margin: 0; text-align: right; }
+    .historico-status-lista { list-style: none; padding: 0; margin: 0; }
+    .historico-status-lista li { padding: .5rem 0; border-bottom: 1px solid #eef0f3; font-size: .875rem; }
+    .historico-status-lista li:last-child { border-bottom: 0; }
     .accordion-pedido .card-header a { display: flex; align-items: center; justify-content: space-between; color: #111827; font-weight: 600; text-decoration: none; }
 
     #caminho_fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
@@ -212,12 +244,26 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     <div class="container-fluid">
         <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: .5rem">
             <div>
-                <h1 class="m-0 h3"><?= $novo ? 'Novo orçamento' : 'Orçamento nº ' . esc($venda->codigo) ?></h1>
-                <small class="text-muted">
-                    Cadastro em <?= date('d/m/Y', strtotime($dataCadastro)) ?> às <?= substr((string) $horaCadastro, 0, 5) ?>
-                </small>
+                <?php if ($ver): ?>
+                    <h1 class="m-0 h3">
+                        <?= esc($registro->entidade) ?> nº <?= esc($registro->codigo) ?>
+                        <span class="badge badge-<?= $situacaoCor ?> align-middle ml-1" style="font-size: .8rem"><?= esc($situacaoNome) ?></span>
+                        <?php if ($tela === 'pedidos' && (string) $registro->tipo === '3'): ?><span class="badge badge-light border align-middle" style="font-size: .8rem">Origem OS</span><?php endif ?>
+                    </h1>
+                    <small class="text-muted">
+                        Cadastro em <?= $dataBr($registro->data_cadastro) ?> às <?= substr((string) $registro->hora_cadastro, 0, 5) ?>
+                        <?php if ($registro->status_nome): ?>
+                            · <i class="fas fa-circle" style="color: <?= $corStatus((int) $registro->status_cor) ?>" aria-hidden="true"></i> <?= esc($registro->status_nome) ?>
+                        <?php endif ?>
+                    </small>
+                <?php else: ?>
+                    <h1 class="m-0 h3"><?= $novo ? 'Novo orçamento' : 'Orçamento nº ' . esc($venda->codigo) ?></h1>
+                    <small class="text-muted">
+                        Cadastro em <?= date('d/m/Y', strtotime($dataCadastro)) ?> às <?= substr((string) $horaCadastro, 0, 5) ?>
+                    </small>
+                <?php endif ?>
             </div>
-            <?php if (!$novo && !$tecnico): ?>
+            <?php if (!$novo && !$tecnico && !$ver): ?>
                 <button type="button" id="btnEnviarDetalhes" class="btn btn-sm btn-outline-success">
                     <i class="fas fa-envelope mr-1"></i> Enviar ao cliente
                 </button>
@@ -226,9 +272,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     </div>
 </div>
 
-<div class="content pedido-page">
+<div class="content pedido-page<?= $ver ? ' modo-ver' : '' ?>">
     <div class="container-fluid">
         <form id="desc-form" class="needs-validation" onsubmit="return false" novalidate>
+            <fieldset class="campos-pedido" <?= $ver ? 'disabled' : '' ?>>
 
             <?php if ($tecnico): ?>
                 <input type="hidden" id="status" value="4">
@@ -252,7 +299,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     <!-- Dados do orçamento -->
                     <div class="card <?= $ocultoTecnico ?>">
                         <div class="card-header">
-                            <h2 class="card-title">Dados do orçamento</h2>
+                            <h2 class="card-title"><?= $ver ? ['pedidos' => 'Dados do pedido', 'orcamentos' => 'Dados do orçamento', 'os' => 'Dados da ordem de serviço'][$tela] : 'Dados do orçamento' ?></h2>
                         </div>
                         <div class="card-body pb-1">
                             <div class="row">
@@ -320,6 +367,34 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         </div>
                     </div>
 
+                    <?php if ($ver && (string) $registro->tipo === '3'): ?>
+                        <!-- Ordem de serviço -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Ordem de serviço</h2>
+                            </div>
+                            <div class="card-body pb-1">
+                                <div class="row">
+                                    <?php foreach ([
+                                        'Local' => ['E' => 'Externa (no cliente)', 'I' => 'Interna'][$registro->os_local] ?? '',
+                                        'Tipo de OS' => $registro->tipo_os_nome,
+                                        'Técnico do orçamento' => $registro->tecnico_orcamento_nome,
+                                        'Técnico da execução' => $registro->tecnico_execucao_nome,
+                                        'Início do serviço' => $dataBr($registro->data_inicio),
+                                        'Término do serviço' => $dataBr($registro->data_termino),
+                                    ] as $rotulo => $texto): ?>
+                                        <div class="col-6 col-md-4 col-xl-2">
+                                            <div class="form-group">
+                                                <label><?= $rotulo ?></label>
+                                                <div class="form-control-plaintext py-0"><?= $texto ? esc($texto) : '<span class="text-muted">—</span>' ?></div>
+                                            </div>
+                                        </div>
+                                    <?php endforeach ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif ?>
+
                     <!-- Produtos -->
                     <div class="card itens-card parametro_campo" id="campo_bloco_produtos">
                         <div class="card-header">
@@ -374,7 +449,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             $totalProdutos += $totalItem;
                                         ?>
                                         <tr class="produto_tr" id="<?= esc($codigoProduto) ?>">
-                                            <td><img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= esc($codigoProduto) ?>" alt=""></td>
+                                            <td><img class="produto_img" src="<?= $baseURI ?>/produto/foto/<?= esc($codigoProduto) ?>" alt="" onerror="this.onerror=null; this.src='<?= base_url('dist/img/no-image.png') ?>';"></td>
                                             <td class="produto_sequencia"><?= esc($produto->sequencia) ?></td>
                                             <td>
                                                 <input type="hidden" class="produtos_id" value="<?= esc($codigoProduto) ?>">
@@ -781,6 +856,61 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             </div>
                         </div>
 
+                        <?php if ($ver): ?>
+                            <div class="secoes-recolhiveis">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <a data-toggle="collapse" href="#secao_historico_status" role="button" aria-expanded="false" aria-controls="secao_historico_status">
+                                            <span>Histórico de status <small>· <?= count($registro->historico_status) ?> <?= count($registro->historico_status) === 1 ? 'alteração' : 'alterações' ?></small></span>
+                                            <i class="fas fa-angle-down"></i>
+                                        </a>
+                                    </div>
+                                    <div id="secao_historico_status" class="collapse">
+                                        <div class="card-body">
+                                            <?php if (!$registro->historico_status): ?>
+                                                <p class="text-muted mb-0">Nenhuma troca de status registrada.</p>
+                                            <?php else: ?>
+                                                <ul class="historico-status-lista">
+                                                    <?php foreach ($registro->historico_status as $h): ?>
+                                                        <li>
+                                                            <i class="fas fa-circle mr-1" style="color: <?= $corStatus((int) $h->status_cor) ?>" aria-hidden="true"></i>
+                                                            <strong><?= esc($h->status_nome ?: 'Status ' . $h->status_codigo) ?></strong>
+                                                            <span class="text-muted d-block d-md-inline ml-md-2">
+                                                                <?= $dataBr($h->data) ?> às <?= substr((string) $h->hora, 0, 5) ?> · <?= esc($h->usuario) ?><?= $h->computador ? ' · ' . esc($h->computador) : '' ?>
+                                                            </span>
+                                                        </li>
+                                                    <?php endforeach ?>
+                                                </ul>
+                                            <?php endif ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php if ($registro->observacoes_adicionais): ?>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <a data-toggle="collapse" href="#secao_motivos" role="button" aria-expanded="false" aria-controls="secao_motivos">
+                                                <span>Motivos e observações registrados <small>· reprovação, estorno, cancelamento</small></span>
+                                                <i class="fas fa-angle-down"></i>
+                                            </a>
+                                        </div>
+                                        <div id="secao_motivos" class="collapse">
+                                            <div class="card-body">
+                                                <ul class="historico-status-lista">
+                                                    <?php foreach ($registro->observacoes_adicionais as $o): ?>
+                                                        <li>
+                                                            <span class="text-muted d-block"><?= $dataBr($o->data) ?> às <?= substr((string) $o->hora, 0, 5) ?><?= $o->usuario ? ' · ' . esc($o->usuario) : '' ?></span>
+                                                            <?= nl2br(esc(trim((string) $o->texto))) ?>
+                                                        </li>
+                                                    <?php endforeach ?>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif ?>
+                                <?= $this->include('includes/historico_alteracoes') ?>
+                            </div>
+                        <?php endif ?>
+
                         <!-- Fotos (apenas ordens de serviço) -->
                         <div class="card" id="div_fotos" style="display:none">
                             <div class="card-header">
@@ -796,6 +926,32 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                 <!-- Resumo -->
                 <div class="col-lg-4 col-xl-3 <?= $ocultoTecnico ?>">
                     <div class="resumo-pedido">
+                        <?php if ($ver): ?>
+                            <div class="card situacao-venda">
+                                <div class="card-header">
+                                    <h2 class="card-title">Situação</h2>
+                                </div>
+                                <div class="card-body">
+                                    <dl>
+                                        <dt>Situação</dt><dd><span class="badge badge-<?= $situacaoCor ?>"><?= esc($situacaoNome) ?></span></dd>
+                                        <dt>Status</dt><dd><?= $registro->status_nome ? esc($registro->status_nome) : '<span class="text-muted">—</span>' ?></dd>
+                                        <?php if ($tela === 'pedidos'): ?>
+                                            <dt>Origem</dt><dd><?= (string) $registro->tipo === '3' ? 'Ordem de serviço' : 'Orçamento' ?></dd>
+                                        <?php endif ?>
+                                        <?php foreach ([
+                                            'Pedido em' => $registro->data_pedido, 'Validade' => $tela !== 'pedidos' ? $registro->data_validade : null,
+                                            'Previsão de entrega' => $registro->previsao_entrega, 'Cancelado em' => $registro->data_cancelamento,
+                                        ] as $rotulo => $data): ?>
+                                            <?php if ($data): ?><dt><?= $rotulo ?></dt><dd><?= $dataBr($data) ?></dd><?php endif ?>
+                                        <?php endforeach ?>
+                                        <?php if ($tela === 'pedidos'): ?>
+                                            <dt>Separação</dt><dd><?= ['N' => 'Não separado', 'P' => 'Parcial', 'I' => 'Separado'][$registro->separacao] ?? '—' ?></dd>
+                                            <dt>Faturamento</dt><dd><?= $registro->faturado ? 'Com itens faturados' : 'Nada faturado' ?></dd>
+                                        <?php endif ?>
+                                    </dl>
+                                </div>
+                            </div>
+                        <?php endif ?>
                         <div class="card">
                             <div class="card-header">
                                 <h2 class="card-title">Resumo</h2>
@@ -881,7 +1037,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 </div>
 
                                 <div class="form-group total-geral mb-0">
-                                    <label for="total_geral">Total do orçamento</label>
+                                    <label for="total_geral">Total<?= $ver && $tela !== 'orcamentos' ? '' : ' do orçamento' ?></label>
                                     <input type="text" class="form-control decimalMoeda" id="total_geral" value="<?= $novo ? '0,00' : $moeda($venda->total_geral) ?>" readonly>
                                 </div>
                             </div>
@@ -889,6 +1045,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     </div>
                 </div>
             </div>
+
+            </fieldset>
 
             <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
             <div class="pedido-acoes">
@@ -902,13 +1060,48 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <label for="imprimir" class="custom-control-label">Imprimir via</label>
                     </div>
                 <?php endif ?>
-                <button type="button" id="salvar_btn" class="btn <?= $tecnico ? 'btn-primary' : 'btn-outline-primary' ?>">
-                    <i class="fas fa-save mr-1"></i> Salvar
-                </button>
-                <?php if (!$tecnico): ?>
-                    <button type="button" id="salvar_finalizar_btn" class="btn btn-primary">
-                        <i class="fas fa-check mr-1"></i> Salvar e finalizar
+                <?php if ($ver): ?>
+                    <a href="<?= base_url($rotaLista) ?>" class="btn btn-light border"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <div class="btn-group dropup">
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-ellipsis-h mr-1"></i> Mais ações
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="#" id="btnImprimir"><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
+                            <a class="dropdown-item" href="#" id="btnEnviarEmail"><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
+                            <?php if ($registro->situacao !== 'CA'): ?>
+                                <a class="dropdown-item" href="#" data-acao="status" <?= bloqueio_permissao('017.53') ?>><i class="fas fa-tag fa-fw mr-2"></i>Alterar status</a>
+                            <?php endif ?>
+                            <?php if ($aberto): ?>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" href="#" data-acao="reprovar" <?= bloqueio_permissao('017.10') ?>><i class="fas fa-times fa-fw mr-2"></i>Reprovar</a>
+                            <?php endif ?>
+                            <?php if ($aprovado): ?>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-acao="estornar" <?= bloqueio_permissao('019.06') ?>><i class="fas fa-undo fa-fw mr-2"></i>Estornar (voltar a <?= (string) $registro->tipo === '3' ? 'OS' : 'orçamento' ?>)</a>
+                                <a class="dropdown-item text-danger" href="#" data-acao="cancelar" <?= bloqueio_permissao('019.25') ?>><i class="fas fa-ban fa-fw mr-2"></i>Cancelar pedido</a>
+                            <?php endif ?>
+                        </div>
+                    </div>
+                    <?php if ($aprovado): ?>
+                        <?php $semSeparar = bloqueio_permissao('019.18') ?>
+                        <button type="button" class="btn btn-outline-primary" <?= $semSeparar ?: 'data-toggle="modal" data-target="#modalSepProdutos" data-id="' . esc($registro->codigo) . '"' ?>>
+                            <i class="fas fa-boxes mr-1"></i> Separar produtos
+                        </button>
+                    <?php endif ?>
+                    <?php if ($aberto): ?>
+                        <a href="<?= base_url('sales/details/' . $registro->codigo) ?>" class="btn btn-outline-primary" <?= bloqueio_permissao('017.06') ?>><i class="fas fa-pen mr-1"></i> Editar</a>
+                        <button type="button" class="btn btn-success" data-acao="aprovar" <?= bloqueio_permissao('017.11') ?>><i class="fas fa-check mr-1"></i> Aprovar</button>
+                    <?php endif ?>
+                <?php else: ?>
+                    <button type="button" id="salvar_btn" class="btn <?= $tecnico ? 'btn-primary' : 'btn-outline-primary' ?>">
+                        <i class="fas fa-save mr-1"></i> Salvar
                     </button>
+                    <?php if (!$tecnico): ?>
+                        <button type="button" id="salvar_finalizar_btn" class="btn btn-primary">
+                            <i class="fas fa-check mr-1"></i> Salvar e finalizar
+                        </button>
+                    <?php endif ?>
                 <?php endif ?>
             </div>
         </form>
@@ -2209,6 +2402,16 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
 </div>
 
 <!-- <script type="module" src='/dist/js/pages/sales_new.js?v=0.1'></script> -->
+
+<?php if ($ver): ?>
+    <script type="application/json" id="dados_visualizacao"><?= json_encode([
+        'codigo' => $registro->codigo, 'tela' => $tela, 'tipo' => (string) $registro->tipo, 'entidade' => $registro->entidade,
+        'cliente_email' => $registro->cliente_email ?? '', 'lista' => $rotaLista,
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+    <?php if ($aprovado): ?>
+        <?= $this->include('includes/modals/separacao_pedido') ?>
+    <?php endif ?>
+<?php endif ?>
 
 <script>
     window.userId = <?= json_encode(session('user_data')['id'] ?? null) ?>;

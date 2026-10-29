@@ -4,6 +4,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor } from "../../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../../helpers/filtro_avancado.js";
+import { executarAcao, alterarStatus } from "./acoes_vendas.js";
 
 /*
  * Listagem comum de Vendas > Pedidos, Orçamentos e Ordens de serviço (API /pedidos_venda?tela=).
@@ -244,58 +245,6 @@ async function carregarOpcoes(c) {
     return daFase.filter((s) => s.situacao !== "False");
 }
 
-/* ---------- ações ---------- */
-
-const ACOES = {
-    aprovar: { titulo: "Aprovar", pergunta: (c, n) => (c.tela === "orcamentos" ? `Aprovar o orçamento ${n}? Ele passa a ser um pedido de venda.` : `Aprovar a ordem de serviço ${n}? Ela passa para Pedidos.`), botao: "Aprovar", cor: "#16a34a" },
-    reprovar: { titulo: "Reprovar", pergunta: (c, n) => `Reprovar ${c.tela === "os" ? "a ordem de serviço" : "o orçamento"} ${n}?`, botao: "Reprovar", cor: "#dc2626", motivo: true },
-    estornar: { titulo: "Estornar pedido", pergunta: (c, n) => `Estornar o pedido ${n}? Ele volta a ficar em aberto (orçamento ou OS).`, botao: "Estornar", cor: "#d97706", motivo: true },
-    cancelar: { titulo: "Cancelar pedido", pergunta: (c, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo SAX Web.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
-};
-
-async function executarAcao(acao, codigo, c, tabela) {
-    const a = ACOES[acao];
-    const resposta = await Swal.fire({
-        icon: "question",
-        title: a.titulo,
-        text: a.pergunta(c, codigo),
-        input: a.motivo ? "textarea" : undefined,
-        inputLabel: a.motivo ? "Motivo" : undefined,
-        inputPlaceholder: a.motivo ? "Explique o motivo (fica nas observações do registro)" : undefined,
-        inputAttributes: a.motivo ? { maxlength: 500 } : undefined,
-        inputValidator: a.motivo ? (v) => (!String(v || "").trim() ? "Informe o motivo." : undefined) : undefined,
-        showCancelButton: true,
-        confirmButtonText: a.botao,
-        confirmButtonColor: a.cor,
-        cancelButtonText: "Voltar",
-        focusCancel: !a.motivo,
-    });
-    if (!resposta.isConfirmed) return;
-    const resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/${acao}`, a.motivo ? { motivo: String(resposta.value).trim() } : {});
-    if (!resultado.ok) return avisarErroApi(resultado, `Não foi possível ${a.titulo.toLowerCase()}`);
-    toastr["success"](resultado.mensagem || "Feito.", "Sucesso");
-    tabela.ajax.reload(null, false);
-}
-
-async function alterarStatus(codigo, listaStatus, tabela) {
-    const opcoes = Object.fromEntries(listaStatus.map((s) => [s.codigo, s.descricao]));
-    const resposta = await Swal.fire({
-        title: `Status do registro ${codigo}`,
-        input: "select",
-        inputOptions: opcoes,
-        inputPlaceholder: "Escolha o status",
-        inputValidator: (v) => (!v ? "Escolha um status." : undefined),
-        showCancelButton: true,
-        confirmButtonText: "Alterar status",
-        cancelButtonText: "Voltar",
-    });
-    if (!resposta.isConfirmed) return;
-    const resultado = await api_requisicao("PUT", `/pedidos_venda/${codigo}/status`, { status: Number(resposta.value) });
-    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível alterar o status");
-    toastr["success"](resultado.mensagem || "Status alterado.", "Sucesso");
-    tabela.ajax.reload(null, false);
-}
-
 /** Lista os registros que impediram a exclusão (nenhum dos selecionados é excluído). */
 function avisarBloqueados(bloqueados, mensagem) {
     const lista = bloqueados.map((b) => `<li><b>${escapar(b.codigo)}</b>: ${escapar(b.motivo)}</li>`).join("");
@@ -457,8 +406,9 @@ export function iniciarListagemVendas() {
             e.preventDefault();
             const acao = $(this).data("acao");
             const codigo = $(this).data("codigo");
-            if (acao === "status") alterarStatus(codigo, listaStatus, tabela);
-            else executarAcao(acao, codigo, c, tabela);
+            const recarregar = () => tabela.ajax.reload(null, false);
+            if (acao === "status") alterarStatus(codigo, listaStatus, recarregar);
+            else executarAcao(acao, codigo, c.tela, recarregar);
         });
 
         // Remover selecionados (orçamentos e OS): tudo ou nada
