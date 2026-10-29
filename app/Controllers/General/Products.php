@@ -92,12 +92,17 @@ class Products extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/products/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -187,9 +192,13 @@ class Products extends BaseController
             'query' => [
                 'texto' => $g('texto'), 'ativo' => $ativo,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
-            ] + $filtros,
+            ] + $filtros + ($g('avancado') !== '' ? ['avancado' => $g('avancado')] : []),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de produtos agora. Volte e tente novamente.');
@@ -209,6 +218,9 @@ class Products extends BaseController
         }
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
+        }
+        if ($g('avancado') !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
         }
         $descricaoFiltros = implode(' · ', $partes);
         $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';

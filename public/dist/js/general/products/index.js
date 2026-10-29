@@ -1,13 +1,17 @@
 import { criarListagem, ORDENACAO, escapar } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 const CHAVE_FILTROS = "produtos_filtros";
+const CHAVE_AVANCADO = "produtos_filtro_avancado";
+let filtroAvancado = null;
 // Filtros de lista: id do campo -> valor padrão
 const FILTROS = { grupo: "", subgrupo: "", marca: "", tipo: "", ativo: "S" };
 const verInativos = () => $(".tela").data("ver-inativos") !== 0;
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     const filtros = { texto: $("#filtro_texto").val().trim() };
     Object.keys(FILTROS).forEach((campo) => (filtros[campo] = $("#filtro_" + campo).val() ?? ""));
     // Sem a permissão "Ver produtos inativos" (009.10) a lista mostra só os ativos
@@ -15,8 +19,22 @@ function lerFiltros() {
     return filtros;
 }
 
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
+}
+
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
 }
 
 function lerSalvos() {
@@ -61,20 +79,37 @@ function descreverFiltros(total) {
     if (f.ativo === "N") partes.push("inativos");
     ["grupo", "subgrupo", "marca", "tipo"].forEach((campo) => { if (f[campo] !== "") partes.push(textoOpcao(campo).toLowerCase()); });
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "produto" : "produtos";
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
 }
 
 $(async function () {
-    await carregarListas(lerSalvos());
-
-    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
-
+    let tabela = null;
     const recarregar = () => {
         guardarFiltros();
-        tabela.ajax.reload();
+        if (tabela) tabela.ajax.reload();
     };
+
+    // Filtro avançado: condições com qualquer campo do produto (inclusive fora da grid), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: "produtos",
+        catalogo: "/produto/cadastro/filtros",
+        nomeSingular: "produto",
+        nomePlural: "produtos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/produto/cadastro", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: recarregar,
+    });
+
+    await Promise.all([carregarListas(lerSalvos()), filtroAvancado.restaurar(lerAvancadoSalvo())]);
+
+    tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -88,6 +123,7 @@ $(async function () {
     ["subgrupo", "marca", "tipo", "ativo"].forEach((campo) => $("#filtro_" + campo).on("change", recarregar));
 
     $("#btnLimparFiltros").on("click", async () => {
+        filtroAvancado.limpar();
         $("#filtro_texto").val("");
         Object.entries(FILTROS).forEach(([campo, padrao]) => $("#filtro_" + campo).val(padrao));
         await carregarSubgrupos("");
@@ -133,6 +169,7 @@ $(async function () {
         const filtros = lerFiltros();
         const nomes = {};
         ["grupo", "subgrupo", "marca"].forEach((campo) => { if (filtros[campo] !== "") nomes[campo + "_nome"] = textoOpcao(campo); });
+        if (filtros.avancado) nomes.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ORDENACAO[coluna] || "descricao", direcao });
         const url = `${window.base_url || ""}/general/products/exportar/${formato}?${params}`;
 
