@@ -592,7 +592,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/costs_center') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Costs_center") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('146.01') ?> href="<?= base_url('financial/costs_center') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Costs_center") ? 'active' : '' ?>">
 							<i class="fas fa-piggy-bank nav-icon"></i>
 							<p>Centro de Custo</p>
 						</a>
