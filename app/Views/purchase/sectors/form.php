@@ -1,95 +1,120 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Setores</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Setor</li>
-            <li class="breadcrumb-item active">Criar Setor</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo setor de estoque', 'edit' => 'Editar setor de estoque', 'view' => 'Setor de estoque'][$method] ?? '';
+// Estoque atual e setores padrão pedem a função 06 (sem ela a chave continua visível e o clique mostra o aviso)
+$bloqueio06 = $leitura ? '' : bloqueio_permissao('050.06');
 
-  <!-- Main content -->
-  <div class="content">
+$chave = function (string $campo, string $rotulo, string $ajuda, bool $da06 = false) use ($bloqueio, $bloqueio06) {
+    $trava = $da06 ? $bloqueio06 : '';
+    return '<div class="form-group">'
+        . '<div class="custom-control custom-switch" ' . $trava . '>'
+        . '<input type="checkbox" class="custom-control-input" id="' . $campo . '" name="' . $campo . '" ' . $bloqueio . '>'
+        . '<label class="custom-control-label" for="' . $campo . '">' . esc($rotulo) . '</label>'
+        . '</div><div class="ajuda">' . esc($ajuda) . '</div></div>';
+};
+?>
+
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <?php if($method == "create" || $method == "edit"): ?>
-              <form method="post">
-            <?php endif ?>
-            <?php if($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
-            <?php endif ?>
-              <div class="card-body">
-                <div class="form-group">
-                  <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                </div>
-                <div class="form-group">
-                  <label for="filial">Filial <span class="text-danger font-weight-bold">*</span></label>
-                  <div class="input-group">
-                    <input type="hidden" name="filial_id" value="">
-                    <input type="search" class="form-control" id="filial" name="filial" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    <div class="input-group-append">
-                        <button type="button" class="btn btn-default" onclick="getFilial()">
-                            <i class="fa fa-search"></i>
-                        </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
-                  <input type="descricao" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                </div>
-                <div class="row">
-                  <div class="col-md-4">
-                    <label for="est_atual">Estoque Atual <span class="text-danger font-weight-bold"></span></label>
-                    <div class="form-group">
-                      <input type="checkbox" name="est_atual" checked data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <label for="estoque_real_vendas">Estoque Real p/ Vendas <span class="text-danger font-weight-bold"></span></label>
-                    <div class="form-group">
-                      <input type="checkbox" name="estoque_real_vendas" checked data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <label for="considerar_necessidade_compra">Considerar na Necessidade de Compra <span class="text-danger font-weight-bold"></span></label>
-                    <div class="form-group">
-                      <input type="checkbox" name="considerar_necessidade_compra" checked data-bootstrap-switch data-on-text="Sim" data-off-text="Não" <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-footer">
-                <?php if($method == "create" || $method == "edit"): ?>
-                  <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-                <?php endif ?>
-                <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-              </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              </form>
-            <?php endif ?>
-          </div>
-          <!-- /.card -->
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+            </div>
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                <label class="custom-control-label" for="ativo">Setor ativo</label>
+            </div>
         </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+</div>
 
+<div class="content tela">
+    <div class="container-fluid">
+        <form id="form-cadastro" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="nome" class="obrigatorio">Nome</label>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="20" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Até 20 caracteres. Não pode repetir o nome de outro setor.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="filial" class="obrigatorio">Empresa</label>
+                                <select class="form-control" id="filial" name="filial" <?= $bloqueio ?>>
+                                    <option value="">Selecione…</option>
+                                </select>
+                                <div class="ajuda" id="ajuda_filial">Empresa dona do estoque deste setor.</div>
+                            </div>
+                        </div>
+                        <?php if ($method != 'create'): ?>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label>Em uso</label>
+                                    <div class="form-control-plaintext" id="uso">—</div>
+                                </div>
+                            </div>
+                        <?php endif ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Estoque</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-4"><?= $chave('est_atual', 'Compõe o estoque atual', 'Marcação de setor de estoque atual, a mesma do SAX desktop.', true) ?></div>
+                        <div class="col-12 col-md-4"><?= $chave('estoque_real_vendas', 'Estoque real nas vendas', 'Marcação de estoque real para vendas, a mesma do SAX desktop.') ?></div>
+                        <div class="col-12 col-md-4"><?= $chave('considerar_necessidade_compra', 'Considerar na necessidade de compra', 'O setor entra na necessidade de compra do SAX desktop.') ?></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="secoes-recolhiveis">
+                <div class="card">
+                    <div class="card-header">
+                        <a href="#secao_padroes" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="secao_padroes">
+                            <span>Setor padrão <small>· vendas, compras e produção</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_padroes" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <div class="col-12 col-md-4"><?= $chave('padrao_venda', 'Setor padrão de vendas', 'Marcação do SAX desktop.', true) ?></div>
+                                <div class="col-12 col-md-4"><?= $chave('padrao_compra', 'Setor padrão de compras', 'Marcação do SAX desktop.', true) ?></div>
+                                <div class="col-12 col-md-4"><?= $chave('padrao_producao', 'Setor padrão de produção', 'Marcação do SAX desktop.', true) ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php if ($method != 'create'): ?>
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                <?php endif ?>
+            </div>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('purchase/sectors') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('050.03') ?> href="<?= base_url('purchase/sectors/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('purchase/sectors') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
+    </div>
+</div>
 <?= $this->endSection() ?>

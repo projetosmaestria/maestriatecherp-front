@@ -372,74 +372,41 @@
 				</a>
 			</li>			
 
-			<!-- Compras -->
+			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\Purchase\Purchase_quotes",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shopping-basket"></i>
-					<p>
-						Compras
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Orçamentos</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Estoque -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Purchases",
-				"\App\Controllers\Purchases\Dashboard",
 				"\App\Controllers\Purchase\Departaments",
 				"\App\Controllers\Purchase\Sectors",
-				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Addressing",
 				"\App\Controllers\Purchase\Addressing_area",
 				"\App\Controllers\Purchase\Addressing_sector",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('#') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-warehouse"></i>
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-book-open"></i>
 					<p>
-						Estoque
+						Cadastros
 						<i class="right fas fa-angle-left"></i>
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('409.01') ?> href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
 							<i class="fas fa-pallet nav-icon"></i>
 							<p>Departamentos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('050.01') ?> href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
 							<i class="fas fa-warehouse nav-icon"></i>
 							<p>Setores de Estoque</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Movimentação de Estoque</p>
-						</a>
-					</li>
-					<li class="nav-item">
 						<a href="<?= base_url('purchase/addressing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing") ? 'active' : '' ?>">
 							<i class="fas fa-map-marked-alt nav-icon"></i>
-							<p>Endereçamento</p>
+							<p>Endereçamentos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -452,6 +419,37 @@
 						<a href="<?= base_url('purchase/addressing_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_sector") ? 'active' : '' ?>">
 							<i class="fas fa-th nav-icon"></i>
 							<p>Setores de Endereçamento</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Compras -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchase\Purchase_quotes",
+				"\App\Controllers\Purchase\Stock_movement",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-hand-holding-usd"></i>
+					<p>
+						Compras
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Orçamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Movimentação de Estoque</p>
 						</a>
 					</li>
 				</ul>

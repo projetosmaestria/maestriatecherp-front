@@ -244,6 +244,12 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
+            '050' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
+                'objeto' => 'setores de estoque',
+                'funcoes' => ['06' => ['alterar os setores padrões e de estoque atual', 'Alterar setores padrões e de est. atual']],
+            ],
             '407' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 407 - Grupos de Usuários',
                 'objeto' => 'grupos de usuários',
