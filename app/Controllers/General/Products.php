@@ -177,7 +177,9 @@ class Products extends BaseController
         if (!has_permission(self::PERMISSAO_INATIVOS)) {
             $ativo = 'S';
         }
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'descricao';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunasGrid = preg_match('/^[a-z_,]+$/', $g('colunas')) ? explode(',', $g('colunas')) : [];
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), $colunasGrid, true) ? $g('ordem') : 'descricao';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
         $filtros = [];
         foreach (['grupo', 'subgrupo', 'marca', 'categoria', 'tipo'] as $campo) {
@@ -192,7 +194,8 @@ class Products extends BaseController
             'query' => [
                 'texto' => $g('texto'), 'ativo' => $ativo,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
-            ] + $filtros + ($g('avancado') !== '' ? ['avancado' => $g('avancado')] : []),
+            ] + $filtros + ($g('avancado') !== '' ? ['avancado' => $g('avancado')] : [])
+              + (preg_match('/^[a-z_,]+$/', $g('colunas')) ? ['colunas' => $g('colunas')] : []),
         ]);
         $dados = json_decode((string) $resposta->getBody());
         // Filtro avançado inválido: a API explica o problema
@@ -245,6 +248,16 @@ class Products extends BaseController
             return $exportacao->pdf($arquivo, 'Relação de produtos', $colunas, $linhas, $descricaoFiltros, 'landscape');
         }
 
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($formato !== 'pdf' && preg_match('/^[a-z_,]+$/', $g('colunas'))) {
+            $linhas = $this->linhasDasColunas(explode(',', $g('colunas')), $dados->data, $colunasTexto);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Produtos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
+        }
+
         $tipos = self::tiposProduto();
         $linhas = [['Código', 'Descrição', 'Descrição reduzida', 'Código de barras', 'Referência', 'Tipo', 'Grupo', 'Subgrupo', 'Marca', 'Categoria', 'Unidade', 'Preço (tabela padrão)', 'Estoque', 'Situação']];
         foreach ($dados->data as $r) {
@@ -258,6 +271,69 @@ class Products extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Produtos', $linhas, $descricaoFiltros, ['D', 'E'], 'C2');
+    }
+
+    /**
+     * Linhas da exportação pelas colunas escolhidas na grid (catálogo em GET /grid_preferencia/produtos).
+     * "Produto" sai como Código + Descrição e "Grupo" como Grupo + Subgrupo. Vazio se o catálogo não carregar.
+     */
+    private function linhasDasColunas(array $chaves, array $registros, ?array &$colunasTexto): array
+    {
+        $colunasTexto = [];
+        $resposta = $this->curl->request('GET', 'grid_preferencia/produtos', ['http_errors' => false]);
+        $catalogo = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($catalogo->colunas)) {
+            return [];
+        }
+        $porChave = [];
+        foreach ($catalogo->colunas as $c) {
+            $porChave[$c->coluna] = $c;
+        }
+
+        // Cada coluna: [[cabeçalho, função que extrai o valor, texto?], ...]
+        $saida = [];
+        foreach ($chaves as $chave) {
+            $c = $porChave[$chave] ?? null;
+            if (!$c) continue;
+            $campo = $c->dado;
+            switch ($c->tipo) {
+                case 'produto':
+                    $saida[] = ['Código', fn($r) => $r->codigo, false];
+                    $saida[] = ['Descrição', fn($r) => $r->descricao ?? '', false];
+                    break;
+                case 'grupo':
+                    $saida[] = ['Grupo', fn($r) => $r->grupo_nome ?? '', false];
+                    $saida[] = ['Subgrupo', fn($r) => $r->subgrupo_nome ?? '', false];
+                    break;
+                case 'situacao':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? 'S') === 'N' ? 'Inativo' : 'Ativo', false];
+                    break;
+                case 'sn':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? '') === 'S' ? 'Sim' : 'Não', false];
+                    break;
+                case 'data':
+                    $saida[] = [$c->rotulo, fn($r) => !empty($r->$campo) && substr($r->$campo, 0, 4) > '1900' ? date('d/m/Y', strtotime($r->$campo)) : '', false];
+                    break;
+                case 'moeda':
+                case 'quantidade':
+                case 'numero':
+                    $saida[] = [$c->rotulo, fn($r) => (float) ($r->$campo ?? 0), false];
+                    break;
+                default:
+                    // Códigos (barras, NCM, referência) como texto, para não perder zeros nem virar notação científica
+                    $saida[] = [$c->rotulo, fn($r) => (string) ($r->$campo ?? ''), true];
+            }
+        }
+        if (!$saida) return [];
+
+        foreach ($saida as $i => $s) {
+            if ($s[2]) $colunasTexto[] = $i + 1;
+        }
+        $linhas = [array_column($saida, 0)];
+        foreach ($registros as $r) {
+            $linhas[] = array_map(fn($s) => ($s[1])($r), $saida);
+        }
+        return $linhas;
     }
 
     private function tela(string $view) {

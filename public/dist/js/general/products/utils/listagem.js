@@ -1,9 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "descricao", 2: "num_fabricante", 3: "grupo_nome", 4: "marca_nome", 5: "unidade", 6: "preco", 7: "estoque", 8: "ativo" };
+import { formatarValor } from "../../../helpers/colunas_grid.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -38,20 +36,28 @@ function colunaGrupo(r) {
     return `<div>${escapar(r.grupo_nome)}</div>${subgrupo}`;
 }
 
-function htmlTabela() {
+// Desenho das colunas próprias da tela; as demais usam formatarValor() pelo tipo do catálogo
+const DESENHOS = {
+    produto: colunaProduto,
+    grupo: colunaGrupo,
+    num_fabricante: (r) => (r.num_fabricante ? `<span class="grid-numero">${escapar(r.num_fabricante)}</span>` : "—"),
+    marca: (r) => escapar(r.marca_nome) || "—",
+    unidade: (r) => escapar(r.unidade) || '<span class="text-warning" title="Produto sem unidade de medida">—</span>',
+    preco: (r) => `<span class="grid-numero">${moeda(r.preco)}</span>`,
+    estoque: (r) => `<span class="grid-numero${Number(r.estoque) < 0 ? " text-danger" : ""}">${quantidade(r.estoque)}</span>`,
+    ativo: (r) => (r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { produto: 1, preco: 4, estoque: 5, grupo: 6, num_fabricante: 7, unidade: 8, marca: 9, ativo: 10 };
+const DIREITA = new Set(["moeda", "quantidade", "numero"]);
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-produtos-lista" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Produto</th>
-                    <th>Cód. barras</th>
-                    <th>Grupo</th>
-                    <th>Marca</th>
-                    <th>Unid.</th>
-                    <th class="text-right">Preço</th>
-                    <th class="text-right">Estoque</th>
-                    <th>Situação</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -59,11 +65,18 @@ function htmlTabela() {
         </table>`;
 }
 
-function criarListagem({ getFiltros, aoCarregar }) {
-    $("#grid-lista").html(htmlTabela());
+/**
+ * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/produtos, na ordem).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ */
+function criarListagem({ getFiltros, aoCarregar, colunas }) {
+    $("#grid-lista").html(htmlTabela(colunas));
     const selecionavel = $(".tela").data("pode-excluir") !== 0;
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
 
-    return $("#datatable-produtos-lista").DataTable({
+    const tabela = $("#datatable-produtos-lista").DataTable({
         responsive: true,
         autoWidth: false,
         processing: true,
@@ -76,15 +89,13 @@ function criarListagem({ getFiltros, aoCarregar }) {
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 1 },
-            { targets: 2, responsivePriority: 7 },
-            { targets: 3, responsivePriority: 6 },
-            { targets: 4, responsivePriority: 9 },
-            { targets: 5, responsivePriority: 8 },
-            { targets: 6, responsivePriority: 4, className: "text-right" },
-            { targets: 7, responsivePriority: 5, className: "text-right" },
-            { targets: 8, responsivePriority: 10 },
-            { targets: 9, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                className: DIREITA.has(c.tipo) ? "text-right" : c.tipo === "data" ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
@@ -92,7 +103,8 @@ function criarListagem({ getFiltros, aoCarregar }) {
             const params = {
                 offset: data.start,
                 limit: data.length,
-                ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "descricao", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "descricao", ordem: ordem.dir }]),
+                colunas: colunas.map((c) => c.coluna).join(","),
                 ...getFiltros(),
             };
 
@@ -106,14 +118,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         recordsFiltered: total,
                         data: lista.map((r) => [
                             r.codigo,
-                            colunaProduto(r),
-                            r.num_fabricante ? `<span class="grid-numero">${escapar(r.num_fabricante)}</span>` : "—",
-                            colunaGrupo(r),
-                            escapar(r.marca_nome) || "—",
-                            escapar(r.unidade) || '<span class="text-warning" title="Produto sem unidade de medida">—</span>',
-                            `<span class="grid-numero">${moeda(r.preco)}</span>`,
-                            `<span class="grid-numero${Number(r.estoque) < 0 ? " text-danger" : ""}">${quantidade(r.estoque)}</span>`,
-                            r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>',
+                            ...colunas.map((c) => (DESENHOS[c.coluna] ? DESENHOS[c.coluna](r) : formatarValor(c, r[c.dado]))),
                             colunaAcoes(r),
                         ]),
                     });
@@ -125,6 +130,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                 });
         },
     });
+    return { tabela, ordenacao };
 }
 
-export { criarListagem, ORDENACAO, escapar, moeda, quantidade };
+export { criarListagem, escapar, moeda, quantidade };
