@@ -59,6 +59,7 @@ class UserLog extends BaseController
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
         'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
+        'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],

@@ -2,6 +2,7 @@
 
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
+use App\Libraries\ListagemVendas;
 
 class Sales extends BaseController
 {
@@ -48,17 +49,13 @@ class Sales extends BaseController
         helper(['url', 'Form', 'Curl', 'Params']);
     }
 
+    // Listagem no padrão de telas (App\Libraries\ListagemVendas); os formulários abaixo continuam os antigos
     public function index() {
-        $this->context['situacoes'] = get_situacoes_pedido();
-        $this->context['tipos'] = get_tipos_pedido();
-        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
-        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
-        $this->scripts_m[] ='/dist/js/general/sales/index.js';
-        $this->scripts_m[] ='/dist/js/helpers/filters.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('general/sales/index', $this->context);
+        return ListagemVendas::tela('pedidos');
+    }
+
+    public function exportar($formato = 'xlsx') {
+        return ListagemVendas::exportar('pedidos', (string) $formato, $this->request);
     }
 
     public function type()

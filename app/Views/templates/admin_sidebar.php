@@ -317,21 +317,21 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
+						<a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
 							<i class="fas fa-shopping-cart nav-icon"></i>
 							<p>Pedidos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Quotes") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('017.03') ?> href="<?= base_url('general/quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Quotes") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Orçamentos</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/work_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Work_orders") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('017.04') ?> href="<?= base_url('general/work_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Work_orders") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-list nav-icon"></i>
-							<p>Ordens Serviço</p>
+							<p>Ordens de serviço</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -169,6 +169,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
+        $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
+        $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
+        $routes->get('work_orders/exportar/(:alpha)', 'Work_orders::exportar/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
