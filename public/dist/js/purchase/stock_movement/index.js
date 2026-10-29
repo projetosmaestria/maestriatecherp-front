@@ -262,10 +262,28 @@ $(async function () {
         if ($("#filtro_ent_sai").val() === "X" && visao !== "movimentos") mostrarVisao("movimentos", false);
         recarregar();
     });
-    $("#filtro_data_inicial, #filtro_data_final").on("change", function () {
-        if (!$(this).val()) $(this).val(this.id === "filtro_data_inicial" ? inicioMes() : hoje());
-        recarregar();
-    });
+    // Período digitado: o input date dispara change a cada parte (dia, mês, cada dígito do ano) e fica vazio
+    // enquanto a data está incompleta. Só aplica a data completa com ano plausível, com espera, e nunca mexe
+    // no campo durante a digitação; ao sair com a data incompleta/apagada, volta ao último período aplicado.
+    const dataCompleta = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= "1900-01-01" && v <= "2100-12-31";
+    const periodoAplicado = { filtro_data_inicial: $("#filtro_data_inicial").val(), filtro_data_final: $("#filtro_data_final").val() };
+    let esperaPeriodo = null;
+    $("#filtro_data_inicial, #filtro_data_final")
+        .on("input change", function () {
+            clearTimeout(esperaPeriodo);
+            if (!dataCompleta($(this).val())) return;
+            esperaPeriodo = setTimeout(() => {
+                const atual = { filtro_data_inicial: $("#filtro_data_inicial").val(), filtro_data_final: $("#filtro_data_final").val() };
+                if (!dataCompleta(atual.filtro_data_inicial) || !dataCompleta(atual.filtro_data_final)) return;
+                if (atual.filtro_data_inicial === periodoAplicado.filtro_data_inicial && atual.filtro_data_final === periodoAplicado.filtro_data_final) return;
+                Object.assign(periodoAplicado, atual);
+                recarregar();
+            }, 700);
+        })
+        .on("blur", function () {
+            if (dataCompleta($(this).val())) return;
+            $(this).val(periodoAplicado[this.id] || (this.id === "filtro_data_inicial" ? inicioMes() : hoje()));
+        });
     $("#filtro_filial").on("change", async () => {
         await carregarSetores($("#filtro_filial").val(), $("#filtro_setor").val());
         recarregar();
@@ -288,8 +306,10 @@ $(async function () {
         CAMPOS.forEach((c) => $("#filtro_" + c).val(""));
         $("#filtro_ativo").val(ATIVO_PADRAO);
         definirProduto("", "");
+        clearTimeout(esperaPeriodo);
         $("#filtro_data_inicial").val(inicioMes());
         $("#filtro_data_final").val(hoje());
+        Object.assign(periodoAplicado, { filtro_data_inicial: inicioMes(), filtro_data_final: hoje() });
         await carregarSetores("", "");
         marcarSituacao("");
         recarregar();

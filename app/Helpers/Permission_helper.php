@@ -277,6 +277,7 @@ if (!function_exists('permissoes_grupos')) {
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
+            '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
                 'objeto' => 'setores de estoque',
