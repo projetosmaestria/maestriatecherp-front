@@ -8,6 +8,10 @@
             <h1>Orçamentos de compra</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-orcamentos-de-compra', 'os orçamentos de compra') ?>
+                <button <?= bloqueio_permissao('027.05') ?> type="button" id="btnAnaliseCompras" class="btn btn-outline-secondary" data-limite="<?= $limite_analise ?>"
+                    title="Preço e histórico de compras de cada item dos orçamentos selecionados (ou dos primeiros filtrados), até <?= $limite_analise ?> por vez">
+                    <i class="fas fa-chart-line mr-1"></i> Análise de compras <span id="qtd_analise"></span>
+                </button>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('027.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar

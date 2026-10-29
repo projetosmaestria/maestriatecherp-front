@@ -4,8 +4,8 @@ import { linkPermitido } from "../../../helpers/permissao.js";
 
 /* Grid da listagem de Compras > Orçamentos (API /orcamentos_compra). */
 
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 0: "codigo", 1: "fornecedor", 2: "comprador", 3: "data_recebimento", 5: "total_geral", 6: "situacao" };
+// Índice da coluna na tabela -> campo de ordenação da API (a coluna 0 é a caixa de seleção)
+const ORDENACAO = { 1: "codigo", 2: "fornecedor", 3: "comprador", 4: "data_recebimento", 6: "total_geral", 7: "situacao" };
 
 const SITUACOES = {
     EA: ["Em aberto", "warning"],
@@ -75,6 +75,7 @@ function htmlTabela() {
         <table id="datatable-orcamentos-lista" class="table grid-padrao">
             <thead>
                 <tr>
+                    <th></th>
                     <th>Nº / data</th>
                     <th>Fornecedor</th>
                     <th>Comprador</th>
@@ -101,22 +102,24 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[0, "desc"]],
+        order: [[1, "desc"]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 1 },
-            { targets: 2, responsivePriority: 6 },
-            { targets: 3, responsivePriority: 7, className: "text-nowrap" },
-            { targets: 4, orderable: false, responsivePriority: 8, className: "text-right" },
-            { targets: 5, responsivePriority: 4, className: "text-right text-nowrap" },
-            { targets: 6, responsivePriority: 5 },
-            { targets: 7, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+            { targets: 1, responsivePriority: 4 },
+            { targets: 2, responsivePriority: 1 },
+            { targets: 3, responsivePriority: 7 },
+            { targets: 4, responsivePriority: 8, className: "text-nowrap" },
+            { targets: 5, orderable: false, responsivePriority: 9, className: "text-right" },
+            { targets: 6, responsivePriority: 5, className: "text-right text-nowrap" },
+            { targets: 7, responsivePriority: 6 },
+            { targets: 8, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
+        select: { style: "multi", selector: "td:first-child" },
         createdRow: (linha, dados) => $(linha).attr("data-codigo", dados.codigo),
         ajax: (data, callback) => {
-            const ordem = data.order && data.order[0] ? data.order[0] : { column: 0, dir: "desc" };
+            const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
             const filtros = getFiltros();
             const params = {
                 offset: data.start,
@@ -137,14 +140,15 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         recordsFiltered: total,
                         data: lista.map((o) => ({
                             codigo: o.codigo,
-                            0: colunaNumero(o),
-                            1: colunaFornecedor(o),
-                            2: `<span class="text-nowrap">${escapar(textoValido(o.comprador_nome))}</span>`,
-                            3: dataBr(o.data_recebimento) || '<span class="grid-subtitulo">—</span>',
-                            4: `<span class="grid-numero">${escapar(o.itens)}</span>`,
-                            5: `<span class="grid-numero">${moeda(o.total_geral)}</span>`,
-                            6: seloSituacao(o),
-                            7: colunaAcoes(o),
+                            0: o.codigo,
+                            1: colunaNumero(o),
+                            2: colunaFornecedor(o),
+                            3: `<span class="text-nowrap">${escapar(textoValido(o.comprador_nome))}</span>`,
+                            4: dataBr(o.data_recebimento) || '<span class="grid-subtitulo">—</span>',
+                            5: `<span class="grid-numero">${escapar(o.itens)}</span>`,
+                            6: `<span class="grid-numero">${moeda(o.total_geral)}</span>`,
+                            7: seloSituacao(o),
+                            8: colunaAcoes(o),
                         })),
                     });
                 })
