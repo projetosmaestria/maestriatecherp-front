@@ -143,41 +143,35 @@ class Sales extends BaseController
         }
     }
 
+    /**
+     * Visualização de um pedido, orçamento ou ordem de serviço: o formulário refeito (sales/budget) com os campos
+     * bloqueados, a situação, a barra de ações (API /pedidos_venda), o histórico de status e o de alterações.
+     * Os dados do formulário vêm de GET /pedido/:id; a situação, as permissões e os históricos de GET /pedidos_venda/:id
+     * (que também confere a permissão de consulta da tela em que o registro aparece).
+     */
     public function details_view($id)
     {
-        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
-        $this->scripts[] = '/plugins/toastr/toastr.min.js';
-        $this->scripts_m[] = '/dist/js/api_config.js';
-        $this->context['estados'] = get_uf();
-        if (session()->get('mobile') == 'mobile')
-            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
-        else
-            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
-
-        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-
-        $can_view = false;
-        $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
-        $params = [];
-
-        $client = $this->curl;
-        $response = $client->request('GET', 'pedido/' . $id, ['form_params' => $params]);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
-        $body = $response->getBody();
-
-        $body = json_decode($body);
-        $this->context['venda'] = $body;
-        $this->context['baseURI'] = curl_opts()['baseURI'];
-
-        if (session()->get('mobile') == 'mobile') {
-            return view('sales/m_budget', $this->context); // mobile doesn't have details_view yet
-        } else {
-            return view('sales/details_view', $this->context);
+        $resposta = $this->curl->request('GET', 'pedidos_venda/' . (int) $id, ['http_errors' => false]);
+        $registro = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($registro->codigo)) {
+            session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
+            return redirect()->to(base_url('general/sales'));
         }
+        $tela = $registro->entidade === 'Pedido de venda' ? 'pedidos' : ((string) $registro->tipo === '3' ? 'os' : 'orcamentos');
+
+        $response = $this->curl->request('GET', 'pedido/' . (int) $id, ['http_errors' => false]);
+        $this->context['venda'] = json_decode((string) $response->getBody());
+        $this->context['registro'] = $registro;
+        $this->context['tela'] = $tela;
+        $this->context['ver'] = true;
+        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['estados'] = get_uf();
+        $this->context['pagetitle'] = $registro->entidade . ' nº ' . $registro->codigo;
+        $this->context['styles'] = array_merge($this->styles, ['/plugins/toastr/toastr.min.css']);
+        $this->context['scripts'] = array_merge($this->scripts, ['/plugins/toastr/toastr.min.js']);
+        $this->context['scripts_m'] = ['/dist/js/general/sales/visualizar.js'];
+
+        return view('sales/budget', $this->context);
     }
 
     public function checklist($id)
