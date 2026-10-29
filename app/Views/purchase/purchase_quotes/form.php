@@ -72,7 +72,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
                         <div class="col-12 col-md-6 col-xl-4">
                             <?= $busca('comprador', 'Comprador', true) ?>
                         </div>
-                        <div class="col-12 col-md-6 col-xl-4">
+                        <div class="col-12 col-md-6 col-xl-3">
                             <div class="form-group">
                                 <label for="setor" class="obrigatorio">Setor de estoque</label>
                                 <select id="setor" class="form-control" <?= $bloqueio ?>>
@@ -87,7 +87,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
                                 <input type="date" id="data_recebimento" class="form-control" <?= $bloqueio ?>>
                             </div>
                         </div>
-                        <div class="col-6 col-md-6 col-xl-2">
+                        <div class="col-6 col-md-6 col-xl-3">
                             <div class="form-group">
                                 <label for="status">Status</label>
                                 <select id="status" class="form-control" <?= $bloqueio ?>>
