@@ -17,15 +17,18 @@ const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? String(d).sl
  * A descrição oficial vem do capítulo ao item: os níveis são separados por ".; " (o capítulo e a posição têm
  * ponto e vírgula no próprio texto) e os subitens finais por "; " com traços ("- Outros; Tintas").
  */
+// A descrição oficial traz marcação HTML (ex.: <i>Portland</i>): na grid fica só o texto
+const semTags = (t) => String(t || "").replace(/<[^>]*>/g, "");
+
 function ultimoTrecho(descricao) {
-    const texto = String(descricao || "");
+    const texto = semTags(descricao);
     const resto = texto.split(".; ").pop();
     const partes = resto.split(/;\s*/).map((t) => t.replace(/^[-\s]+/, "").replace(/:$/, "").trim()).filter(Boolean);
     return partes.length ? partes[partes.length - 1] : texto;
 }
 
 function capitulo(descricao) {
-    const texto = String(descricao || "");
+    const texto = semTags(descricao);
     return texto.includes(".; ") ? texto.split(".; ")[0] : "";
 }
 
@@ -84,10 +87,10 @@ function criarListagem({ getFiltros, aoCarregar }) {
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
             { targets: 1, responsivePriority: 1, className: "text-nowrap" },
-            { targets: 2, responsivePriority: 4 },
+            { targets: 2, responsivePriority: 2 },
             { targets: 3, responsivePriority: 5, className: "text-right" },
             { targets: 4, responsivePriority: 6, className: "text-nowrap" },
-            { targets: 5, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            { targets: 5, orderable: false, responsivePriority: 4, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {

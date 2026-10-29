@@ -181,7 +181,7 @@ class Tax_class extends BaseController
                 $c->ncm,
                 $c->ex,
                 self::ultimoTrecho($c->descricao),
-                $c->descricao,
+                strip_tags($c->descricao),
                 (int) ($c->produtos ?? 0),
                 self::data($c->data_inicio ?? null),
                 self::data($c->data_fim ?? null),
@@ -207,14 +207,14 @@ class Tax_class extends BaseController
     // A descrição oficial vem do capítulo ao item: níveis separados por ".; " e subitens finais por "; " com traços
     private static function ultimoTrecho($descricao): string
     {
-        $partes = explode('.; ', (string) $descricao);
+        $partes = explode('.; ', strip_tags((string) $descricao));
         $itens = array_values(array_filter(array_map(fn($t) => rtrim(ltrim(trim($t), '- '), ':'), preg_split('/;\s*/', (string) end($partes))), fn($t) => $t !== ''));
         return $itens ? (string) end($itens) : (string) $descricao;
     }
 
     private static function capitulo($descricao): string
     {
-        $partes = explode('.; ', (string) $descricao);
+        $partes = explode('.; ', strip_tags((string) $descricao));
         return count($partes) > 1 ? mb_strimwidth($partes[0], 0, 140, '…') : '';
     }
 
