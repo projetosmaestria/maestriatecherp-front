@@ -352,6 +352,19 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 /* ---------- Filtro avançado das listagens (public/dist/js/helpers/filtro_avancado.js) ---------- */
 .tela-filtros .filtro-botoes { display: flex; flex-wrap: wrap; gap: .5rem; grid-column: span 2; }
 .tela-filtros .filtro-botoes .btn { white-space: nowrap; }
+
+/* Vendas (Pedidos, Orçamentos e OS): busca e listas na 1ª linha; período, datas e botões (à direita) na 2ª */
+.tela-filtros-vendas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tela-filtros-vendas .filtro-largo { grid-column: span 2; }
+.tela-filtros-vendas .filtro-periodo { grid-column-start: 1; }
+.tela-filtros-vendas .filtro-botoes { grid-column: 4 / -1; justify-content: flex-end; }
+@media (max-width: 991.98px) {
+    .tela-filtros-vendas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tela-filtros-vendas .filtro-largo, .tela-filtros-vendas .filtro-botoes { grid-column: 1 / -1; }
+    .tela-filtros-vendas .filtro-botoes { justify-content: flex-start; }
+    .tela-filtros-vendas .filtro-periodo { grid-column-start: auto; }
+    .tela-filtros-vendas .filtro-de { grid-column-start: 1; } /* De e até sempre lado a lado */
+}
 .filtro-avancado { border: 1px solid #c7d2fe; background: #f8faff; border-radius: .5rem; padding: .75rem 1rem; margin-top: .75rem; }
 .fa-painel-cabecalho { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
 .fa-titulo { font-size: 1rem; font-weight: 600; margin: 0; }

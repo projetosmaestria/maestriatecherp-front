@@ -29,8 +29,10 @@ class Exportacao
     {
         $saida = fopen('php://temp', 'r+');
         fwrite($saida, "\xEF\xBB\xBF"); // BOM: o Excel abre os acentos corretamente
+        // Separador ";" e decimal com vírgula, como o Excel em português espera
+        $decimal = fn($v) => is_float($v) ? rtrim(rtrim(number_format($v, 7, ',', ''), '0'), ',') : $v;
         foreach ($linhas as $linha) {
-            fputcsv($saida, $linha, ';');
+            fputcsv($saida, array_map($decimal, $linha), ';');
         }
         rewind($saida);
         $conteudo = stream_get_contents($saida);
