@@ -243,6 +243,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('departaments/edit/(:num)', 'Departaments::edit/$1');
         $routes->get('departaments/view/(:num)', 'Departaments::view/$1');
 
+        $routes->get('purchase_quotes', 'Purchase_quotes::index');
+        $routes->get('purchase_quotes/create', 'Purchase_quotes::create');
+        $routes->get('purchase_quotes/edit/(:num)', 'Purchase_quotes::edit/$1');
+        $routes->get('purchase_quotes/view/(:num)', 'Purchase_quotes::view/$1');
+        $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
+
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
 

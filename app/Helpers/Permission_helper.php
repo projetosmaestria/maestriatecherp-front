@@ -205,6 +205,14 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
             // Compras > Movimentação de estoque (consulta e exportação)
+            '027' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 027 - Orçamentos',
+                'objeto' => 'orçamentos de compra',
+                'funcoes' => [
+                    '07' => ['reprovar orçamentos de compra', 'Reprovar'],
+                    '10' => ['aprovar orçamentos de compra', 'Aprovar'],
+                ],
+            ],
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
