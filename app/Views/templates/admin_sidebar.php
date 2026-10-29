@@ -375,6 +375,30 @@
 			<!-- Compras -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchase\Purchase_quotes",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shopping-basket"></i>
+					<p>
+						Compras
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Orçamentos</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Estoque -->
+			<?php
+			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchases",
 				"\App\Controllers\Purchases\Dashboard",
 				"\App\Controllers\Purchase\Departaments",
@@ -387,9 +411,9 @@
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('#') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-hand-holding-usd"></i>
+					<i class="nav-icon fas fa-warehouse"></i>
 					<p>
-						Compras
+						Estoque
 						<i class="right fas fa-angle-left"></i>
 					</p>
 				</a>

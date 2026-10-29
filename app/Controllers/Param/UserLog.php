@@ -55,7 +55,7 @@ class UserLog extends BaseController
         'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
-        'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => null],
+        'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
