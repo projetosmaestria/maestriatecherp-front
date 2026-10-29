@@ -266,7 +266,7 @@ async function selecionarProduto(p, indice) {
 }
 
 function totalItem(i) {
-    return arred(arred((Number(i.quantidade) || 0) * (Number(i.unitario) || 0)) - (Number(i.desconto) || 0));
+    return Math.max(0, arred(arred((Number(i.quantidade) || 0) * (Number(i.unitario) || 0)) - (Number(i.desconto) || 0)));
 }
 
 function desenharItens() {
@@ -314,7 +314,7 @@ function desenharItens() {
                 <div class="col-6 col-lg-1 text-right">
                     <div class="form-group">
                         <label>Total</label>
-                        <div class="item-total">${moeda(totalItem(i))}</div>
+                        <div class="item-total text-nowrap">${moeda(totalItem(i))}</div>
                     </div>
                 </div>
             </div>
@@ -695,7 +695,7 @@ function validar() {
     if (!itens.length) pendentes.push({ campo: "#btn_adicionar_item", texto: "Ao menos um produto" });
     itens.forEach((i, n) => {
         if (!(Number(i.quantidade) > 0)) pendentes.push({ campo: `#item_quantidade_${n}`, texto: `Quantidade do produto ${n + 1} (${i.nome})` });
-        if (!(Number(i.unitario) >= 0)) pendentes.push({ campo: `#item_unitario_${n}`, texto: `Preço unitário do produto ${n + 1} (${i.nome})` });
+        if (!(Number(i.unitario) > 0)) pendentes.push({ campo: `#item_unitario_${n}`, texto: `Preço unitário do produto ${n + 1} (${i.nome})` });
         if (Number(i.desconto) < 0 || Number(i.desconto) > arred(i.quantidade * i.unitario)) {
             pendentes.push({ campo: `#item_desconto_${n}`, texto: `Desconto do produto ${n + 1} (entre zero e o valor do item)` });
         }
