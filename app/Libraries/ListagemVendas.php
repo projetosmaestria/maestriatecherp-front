@@ -109,9 +109,12 @@ class ListagemVendas
             return self::negar($t['consultar'][0], $t['rota']);
         }
 
+        // Filtro avançado: escolha de campos e valores com busca (select2)
         $styles = [
             '/plugins/toastr/toastr.min.css',
             '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css',
+            '/plugins/select2/css/select2.min.css',
+            '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
         ];
         $scripts = [
             '/plugins/datatables/jquery.dataTables.min.js',
@@ -120,6 +123,8 @@ class ListagemVendas
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
             '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
             '/plugins/toastr/toastr.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js',
         ];
         if ($tela === 'pedidos') {
             // Separação de produtos (modal extraído da listagem antiga)
@@ -148,6 +153,7 @@ class ListagemVendas
     /**
      * Exporta todos os registros dos filtros e da ordem da listagem.
      * GET <rota>/exportar/{csv|xlsx|pdf}?texto=&situacao=&status=&filial=&origem=&data_tipo=&data_inicio=&data_fim=&ordem=&direcao=
+     *     &avancado=<JSON>&avancado_texto=&colunas=a,b,c (XLSX e CSV seguem as colunas da grid do usuário)
      */
     public static function exportar(string $tela, string $formato, $request)
     {
@@ -181,7 +187,9 @@ class ListagemVendas
             'data_inicio' => $data('data_inicio'),
             'data_fim'    => $data('data_fim'),
         ];
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'codigo';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunasGrid = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunasGrid), true) ? $g('ordem') : 'codigo';
         $direcao = $g('direcao') === 'asc' ? 'asc' : 'desc';
 
         $resposta = $curl->request('GET', 'pedidos_venda/', [
@@ -191,9 +199,14 @@ class ListagemVendas
                 'offset' => 0,
                 'limit'  => -1,
                 'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
-            ]),
+            ], array_filter(['avancado' => $g('avancado'), 'colunas' => $colunasGrid], fn($v) => $v !== '')),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return service('response')->setStatusCode(422)
+                ->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return service('response')->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de ' . $t['plural'] . ' agora. Volte e tente novamente.');
@@ -201,7 +214,7 @@ class ListagemVendas
 
         $exportacao = new Exportacao($curl);
         $arquivo = $t['arquivo'] . '-' . date('Ymd-Hi');
-        $descricaoFiltros = self::descreverFiltros($t, $filtros, $dados);
+        $descricaoFiltros = self::descreverFiltros($t, $filtros, $dados, $g('avancado') !== '' ? $g('avancado_texto') : '');
 
         if ($formato === 'pdf') {
             $colunas = [
@@ -225,6 +238,16 @@ class ListagemVendas
                 $r->status_nome ?? '',
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de ' . $t['plural'], $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunasGrid !== '') {
+            $linhas = self::linhasDasColunas($curl, $tela, explode(',', $colunasGrid), $dados->data, $colunasTexto);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, $t['titulo'], $linhas, $descricaoFiltros, $colunasTexto, 'B2');
+            }
         }
 
         $linhas = [[
@@ -270,7 +293,74 @@ class ListagemVendas
         return $r->previsao_entrega ?? null;
     }
 
-    private static function descreverFiltros(array $t, array $f, $dados): string
+    /**
+     * Linhas da exportação pelas colunas escolhidas na grid (catálogo em GET /grid_preferencia/vendas_<tela>).
+     * "Nº / data" sai como Número + Data e "Cliente" como Cliente + CPF/CNPJ. Vazio se o catálogo não carregar.
+     */
+    private static function linhasDasColunas($curl, string $tela, array $chaves, array $registros, ?array &$colunasTexto): array
+    {
+        $colunasTexto = [];
+        $resposta = $curl->request('GET', 'grid_preferencia/vendas_' . $tela, ['http_errors' => false]);
+        $catalogo = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($catalogo->colunas)) {
+            return [];
+        }
+        $porChave = [];
+        foreach ($catalogo->colunas as $c) {
+            $porChave[$c->coluna] = $c;
+        }
+
+        // Cada coluna: [cabeçalho, função que extrai o valor, texto?]
+        $saida = [];
+        foreach ($chaves as $chave) {
+            $c = $porChave[$chave] ?? null;
+            if (!$c) continue;
+            $campo = $c->dado;
+            switch ($c->tipo) {
+                case 'numero_venda':
+                    $saida[] = ['Número', fn($r) => $r->codigo, false];
+                    $saida[] = ['Data', fn($r) => self::data($tela === 'pedidos' && !empty($r->data_pedido) ? $r->data_pedido : ($r->data_cadastro ?? null)), false];
+                    break;
+                case 'cliente':
+                    $saida[] = ['Cliente', fn($r) => self::nomeCliente($r), false];
+                    $saida[] = ['CPF/CNPJ', fn($r) => $r->cliente_documento ?? '', true];
+                    break;
+                case 'situacao':
+                    $saida[] = [$c->rotulo, fn($r) => self::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao, false];
+                    break;
+                case 'telefone':
+                    $saida[] = [$c->rotulo, fn($r) => self::telefone($r), true];
+                    break;
+                case 'data':
+                    $saida[] = [$c->rotulo, fn($r) => self::data($r->$campo ?? null), false];
+                    break;
+                case 'sn':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? '') === 'S' ? 'Sim' : 'Não', false];
+                    break;
+                case 'total':
+                case 'moeda':
+                case 'quantidade':
+                case 'numero':
+                    $saida[] = [$c->rotulo, fn($r) => isset($r->$campo) && $r->$campo !== null ? (float) $r->$campo : '', false];
+                    break;
+                default:
+                    // Documentos e identificações como texto, para não perder zeros
+                    $saida[] = [$c->rotulo, fn($r) => (string) ($r->$campo ?? ''), $c->tipo === 'texto' && in_array($chave, ['cliente_documento', 'id_interna'], true)];
+            }
+        }
+        if (!$saida) return [];
+
+        foreach ($saida as $i => $s) {
+            if ($s[2]) $colunasTexto[] = $i + 1;
+        }
+        $linhas = [array_column($saida, 0)];
+        foreach ($registros as $r) {
+            $linhas[] = array_map(fn($s) => ($s[1])($r), $saida);
+        }
+        return $linhas;
+    }
+
+    private static function descreverFiltros(array $t, array $f, $dados, string $avancado = ''): string
     {
         $partes = [$t['situacoes'][$f['situacao']] ?? $f['situacao']];
         if ($f['origem'] !== '') $partes[] = $f['origem'] === 'os' ? 'Origem: ordens de serviço' : 'Origem: orçamentos';
@@ -283,6 +373,7 @@ class ListagemVendas
                 . ($f['data_fim'] !== '' ? 'até ' . self::data($f['data_fim']) : '');
         }
         if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($avancado !== '') $partes[] = 'Filtro avançado: ' . mb_strimwidth($avancado, 0, 400, '…');
         $partes[] = 'Valor total: ' . self::moeda($dados->valor_total ?? 0);
         return implode(' · ', $partes);
     }

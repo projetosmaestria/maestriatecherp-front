@@ -2,11 +2,15 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor } from "../../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../../helpers/filtro_avancado.js";
 
 /*
  * Listagem comum de Vendas > Pedidos, Orçamentos e Ordens de serviço (API /pedidos_venda?tela=).
  * A view (general/sales/listagem_vendas.php) informa a tela e os avisos de permissão no container .tela;
  * as ações (aprovar, reprovar, estornar, cancelar, status) gravam pela API e recarregam a grid.
+ * A grid é montada com as colunas escolhidas pelo usuário (GET /grid_preferencia/vendas_<tela>) e o filtro
+ * avançado usa o catálogo de GET /pedidos_venda/filtros/<tela>.
  */
 
 const SITUACOES = {
@@ -19,9 +23,6 @@ const SITUACOES = {
     BM: ["Baixado", "secondary"],
     CA: ["Cancelado", "secondary"],
 };
-
-// Índice da coluna -> campo de ordenação da API (0 é a caixa de seleção)
-const ORDENACAO = { 1: "codigo", 2: "cliente", 3: "vendedor", 4: "previsao_entrega", 5: "total_geral", 6: "situacao" };
 
 const base = () => window.base_url || "";
 const moeda = (v) => (parseFloat(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -73,14 +74,26 @@ function colunaTotal(r) {
     return `<div class="grid-numero">${moeda(r.total_geral)}</div>${partes.length ? `<div class="grid-subtitulo">${partes.join(" · ")}</div>` : ""}`;
 }
 
-function colunaSituacao(r) {
+function colunaStatus(r) {
+    if (!r.status_nome) return '<span class="grid-subtitulo">—</span>';
+    const c = corStatus(r.status_cor);
+    return `${c ? `<i class="fas fa-circle mr-1" style="color:${c}" aria-hidden="true"></i>` : ""}${escapar(r.status_nome)}`;
+}
+
+// Com a coluna Status na grid, a situação não repete o status embaixo
+function colunaSituacao(r, comStatus = true) {
     const [nome, cor] = SITUACOES[r.situacao] || [r.situacao_nome || r.situacao, "secondary"];
-    let html = `<span class="badge badge-${cor}">${escapar(nome)}</span>`;
-    if (r.status_nome) {
-        const c = corStatus(r.status_cor);
-        html += `<div class="grid-subtitulo mt-1">${c ? `<i class="fas fa-circle mr-1" style="color:${c}" aria-hidden="true"></i>` : ""}${escapar(r.status_nome)}</div>`;
-    }
-    return html;
+    const html = `<span class="badge badge-${cor}">${escapar(nome)}</span>`;
+    return comStatus && r.status_nome ? `${html}<div class="grid-subtitulo mt-1">${colunaStatus(r)}</div>` : html;
+}
+
+// Telefones de preenchimento do desktop ("(00)0000-0000", "(  )    -") ficam em branco
+function colunaTelefone(r) {
+    const fone = [r.cliente_celular, r.cliente_telefone].find((f) => {
+        const digitos = String(f || "").replace(/\D/g, "");
+        return digitos.length >= 8 && /[1-9]/.test(digitos);
+    });
+    return fone ? `<span class="text-nowrap">${escapar(fone)}</span>` : '<span class="grid-subtitulo">—</span>';
 }
 
 /** Item do menu de ações: sem a permissão continua visível e o clique mostra o aviso. */
@@ -120,19 +133,32 @@ function colunaAcoes(r, tela) {
         </div>`;
 }
 
-function htmlTabela(c) {
-    const data = { orcamentos: "Validade", os: "Previsão", pedidos: "Entrega" }[c.tela];
+// Desenho das colunas próprias da tela (por tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    numero_venda: (r, tela) => colunaNumero(r, tela),
+    cliente: (r) => colunaCliente(r),
+    total: (r) => colunaTotal(r),
+    situacao: (r, tela, chaves) => colunaSituacao(r, !chaves.includes("status")),
+    status: (r) => colunaStatus(r),
+    telefone: (r) => colunaTelefone(r),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { cliente: 1, numero: 4, total_geral: 5, situacao: 6, vendedor: 7, previsao_entrega: 8, data_validade: 8 };
+const DIREITA = new Set(["moeda", "quantidade", "numero", "total"]);
+
+function desenharCelula(coluna, r, tela, chaves) {
+    if (DESENHOS[coluna.tipo]) return DESENHOS[coluna.tipo](r, tela, chaves);
+    if (coluna.coluna === "vendedor") return `<span class="text-nowrap">${escapar(textoValido(r.vendedor_nome))}</span>`;
+    return formatarValor(coluna, r[coluna.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-vendas" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Nº / data</th>
-                    <th>Cliente</th>
-                    <th>Vendedor</th>
-                    <th>${data}</th>
-                    <th>Total</th>
-                    <th>Situação</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -142,7 +168,10 @@ function htmlTabela(c) {
 
 /* ---------- filtros ---------- */
 
-function lerFiltros() {
+let filtroAvancado = null;
+
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
         situacao: $("#filtro_situacao").val(),
@@ -153,6 +182,21 @@ function lerFiltros() {
         data_inicio: $("#filtro_data_inicio").val(),
         data_fim: $("#filtro_data_fim").val(),
     };
+}
+
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
+}
+
+/** Parâmetros da API /pedidos_venda com os filtros da tela (só os preenchidos). */
+function parametrosApi(c, f) {
+    const params = { tela: c.tela, situacao: f.situacao };
+    ["texto", "status", "origem", "filial", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (f[k]) params[k] = f[k]; });
+    if (f.data_inicio || f.data_fim) params.data_tipo = f.data_tipo;
+    return params;
 }
 
 function aplicarFiltros(f, c) {
@@ -177,6 +221,7 @@ function descreverFiltros(c, total, valorTotal) {
         partes.push(`${rotulo} ${f.data_inicio ? "de " + dataBr(f.data_inicio) : ""}${f.data_inicio && f.data_fim ? " " : ""}${f.data_fim ? "até " + dataBr(f.data_fim) : ""}`);
     }
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
     const nome = total === 1 ? c.singular : c.plural;
     const valor = total ? ` · ${moeda(valorTotal)}` : "";
     $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${nome}${valor} · ${partes.join(" · ")}`);
@@ -267,85 +312,126 @@ export function iniciarListagemVendas() {
     $(async function () {
         const c = config();
         const CHAVE_FILTROS = `vendas_${c.tela}_filtros`;
-        const listaStatus = await carregarOpcoes(c);
-        try {
-            const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
-            if (salvos) aplicarFiltros(salvos, c);
-        } catch (e) { /* armazenamento indisponível */ }
-
-        $("#datatable-list-vendas").html(htmlTabela(c));
+        const CHAVE_AVANCADO = `vendas_${c.tela}_filtro_avancado`;
+        const TELA_GRID = `vendas_${c.tela}`;
+        let tabela = null;
+        let ordenacao = {};
         let valorTotal = 0;
-        const tabela = $("#datatable-vendas").DataTable({
-            responsive: true,
-            autoWidth: false,
-            processing: true,
-            serverSide: true,
-            searching: false,
-            pageLength: 25,
-            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-            order: [[1, "desc"]],
-            language: { ...IDIOMA_DATATABLE, emptyTable: `Nenhum ${c.singular} encontrado`, zeroRecords: `Nenhum ${c.singular} encontrado` },
-            sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
-            columnDefs: [
-                { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
-                { targets: 1, responsivePriority: 4 },
-                { targets: 2, responsivePriority: 1 },
-                { targets: 3, responsivePriority: 7 },
-                { targets: 4, orderable: c.tela !== "orcamentos", responsivePriority: 8, className: "text-nowrap" },
-                { targets: 5, responsivePriority: 5, className: "text-right text-nowrap" },
-                { targets: 6, responsivePriority: 6 },
-                { targets: 7, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
-            ],
-            select: { style: "multi", selector: "td:first-child" },
-            ajax: (data, callback) => {
-                const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
-                const f = lerFiltros();
-                const params = {
-                    tela: c.tela,
-                    offset: data.start,
-                    limit: data.length,
-                    ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "codigo", ordem: ordem.dir }]),
-                    situacao: f.situacao,
-                };
-                ["texto", "status", "origem", "filial", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
-                if (f.data_inicio || f.data_fim) params.data_tipo = f.data_tipo;
 
-                api_get("/pedidos_venda/", params)
-                    .then((resposta) => {
-                        const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
-                        const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
-                        valorTotal = resposta ? parseFloat(resposta.valor_total) || 0 : 0;
-                        callback({
-                            draw: data.draw,
-                            recordsTotal: total,
-                            recordsFiltered: total,
-                            data: lista.map((r) => ({
-                                codigo: r.codigo,
-                                0: r.codigo,
-                                1: colunaNumero(r, c.tela),
-                                2: colunaCliente(r),
-                                3: `<span class="text-nowrap">${escapar(textoValido(r.vendedor_nome))}</span>`,
-                                4: dataBr(c.tela === "orcamentos" ? r.data_validade : r.previsao_entrega) || '<span class="grid-subtitulo">—</span>',
-                                5: colunaTotal(r),
-                                6: colunaSituacao(r),
-                                7: colunaAcoes(r, c.tela),
-                            })),
-                        });
-                    })
-                    .catch(() => {
-                        callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
-                        toastr["error"](`Não foi possível carregar os ${c.plural}. Tente novamente.`);
-                    });
-            },
-        });
-        // A separação de produtos recarrega a grid global "table" ao salvar
-        window.table = tabela;
-        tabela.on("draw", () => descreverFiltros(c, tabela.page.info().recordsDisplay, valorTotal));
-
-        const recarregar = () => {
-            try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
-            tabela.ajax.reload();
+        const guardarFiltros = () => {
+            try {
+                sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+                sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+            } catch (e) { /* armazenamento indisponível */ }
         };
+        const recarregar = () => {
+            guardarFiltros();
+            if (tabela) tabela.ajax.reload();
+        };
+        const lerSessao = (chave) => {
+            try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; }
+        };
+
+        // Filtro avançado: condições com qualquer campo do registro (inclusive fora da grid), salvas por usuário ou para todos
+        filtroAvancado = criarFiltroAvancado({
+            tela: TELA_GRID,
+            catalogo: `/pedidos_venda/filtros/${c.tela}`,
+            nomeSingular: c.singular,
+            nomePlural: c.plural,
+            painel: "#painel_filtro_avancado",
+            botao: "#btnFiltroAvancado",
+            menuSalvos: "#menu_filtros_salvos",
+            etiquetas: "#etiquetas_filtro_avancado",
+            contar: (definicao) => api_get("/pedidos_venda/", { ...parametrosApi(c, lerFiltrosRapidos()), avancado: JSON.stringify(definicao), somente_total: 1 })
+                .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+            aoAplicar: recarregar,
+        });
+
+        const [listaStatus, , colunasGrid] = await Promise.all([
+            carregarOpcoes(c),
+            filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)),
+            carregarColunasGrid(TELA_GRID),
+        ]);
+        const salvos = lerSessao(CHAVE_FILTROS);
+        if (salvos) aplicarFiltros(salvos, c);
+
+        const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray() : []);
+        const atualizarRemover = () => {
+            const qtd = selecionados().length;
+            $("#btnRemover:not([data-sem-permissao])").prop("disabled", qtd === 0);
+            $("#btnRemover").html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+        };
+
+        // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+        const montarGrid = () => {
+            if (tabela) tabela.destroy();
+            const colunas = colunasEscolhidas(colunasGrid);
+            const chaves = colunas.map((col) => col.coluna);
+            ordenacao = {};
+            colunas.forEach((col, i) => { if (col.ordem) ordenacao[i + 1] = col.ordem; });
+            $("#datatable-list-vendas").html(htmlTabela(colunas));
+
+            tabela = $("#datatable-vendas").DataTable({
+                responsive: true,
+                autoWidth: false,
+                processing: true,
+                serverSide: true,
+                searching: false,
+                pageLength: 25,
+                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                order: [[1, "desc"]],
+                language: { ...IDIOMA_DATATABLE, emptyTable: `Nenhum ${c.singular} encontrado`, zeroRecords: `Nenhum ${c.singular} encontrado` },
+                sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
+                columnDefs: [
+                    { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+                    ...colunas.map((col, i) => ({
+                        targets: i + 1,
+                        orderable: !!col.ordem,
+                        responsivePriority: PRIORIDADE[col.coluna] || 20 + i,
+                        className: DIREITA.has(col.tipo) ? "text-right text-nowrap" : col.tipo === "data" ? "text-nowrap" : "",
+                    })),
+                    { targets: colunas.length + 1, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+                ],
+                select: { style: "multi", selector: "td:first-child" },
+                ajax: (data, callback) => {
+                    const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
+                    const params = {
+                        ...parametrosApi(c, lerFiltros()),
+                        offset: data.start,
+                        limit: data.length,
+                        ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "codigo", ordem: ordem.dir }]),
+                        colunas: chaves.join(","),
+                    };
+
+                    api_get("/pedidos_venda/", params)
+                        .then((resposta) => {
+                            const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
+                            const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
+                            valorTotal = resposta ? parseFloat(resposta.valor_total) || 0 : 0;
+                            callback({
+                                draw: data.draw,
+                                recordsTotal: total,
+                                recordsFiltered: total,
+                                data: lista.map((r) => Object.assign(
+                                    [r.codigo, ...colunas.map((col) => desenharCelula(col, r, c.tela, chaves)), colunaAcoes(r, c.tela)],
+                                    { codigo: r.codigo },
+                                )),
+                            });
+                        })
+                        .catch(() => {
+                            callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+                            toastr["error"](`Não foi possível carregar os ${c.plural}. Tente novamente.`);
+                        });
+                },
+            });
+            // A separação de produtos recarrega a grid global "table" ao salvar
+            window.table = tabela;
+            tabela.on("draw", () => descreverFiltros(c, tabela.page.info().recordsDisplay, valorTotal));
+            tabela.on("select deselect draw", atualizarRemover);
+        };
+        montarGrid();
+        $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA_GRID, estado: colunasGrid, aoAplicar: montarGrid }));
+
         let temporizador = null;
         $("#filtro_texto").on("input", () => {
             clearTimeout(temporizador);
@@ -354,13 +440,14 @@ export function iniciarListagemVendas() {
         $("#filtro_situacao, #filtro_status, #filtro_origem, #filtro_filial, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
         $("#filtro_data_tipo").on("change", () => { if ($("#filtro_data_inicio").val() || $("#filtro_data_fim").val()) recarregar(); });
         $("#btnLimparFiltros").on("click", () => {
+            filtroAvancado.limpar();
             aplicarFiltros({}, c);
             recarregar();
             $("#filtro_texto").trigger("focus");
         });
 
         // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
-        $("#datatable-vendas tbody").on("click", "tr", function (e) {
+        $("#datatable-list-vendas").on("click", "#datatable-vendas tbody tr", function (e) {
             if ($(e.target).closest("td:first-child, a, button, input, .dtr-control, .dropdown-menu").length) return;
             const dados = tabela.row(this).data();
             if (dados) location.href = `${base()}/sales/details_view/${dados.codigo}`;
@@ -375,14 +462,7 @@ export function iniciarListagemVendas() {
         });
 
         // Remover selecionados (orçamentos e OS): tudo ou nada
-        const selecionados = () => tabela.column(0).checkboxes.selected().toArray();
-        const atualizarRemover = () => {
-            const qtd = selecionados().length;
-            $("#btnRemover:not([data-sem-permissao])").prop("disabled", qtd === 0);
-            $("#btnRemover").html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
-        };
-        tabela.on("select deselect draw", atualizarRemover);
-        $("#datatable-vendas").on("change", "input[type=checkbox]", () => setTimeout(atualizarRemover));
+        $("#datatable-list-vendas").on("change", "#datatable-vendas input[type=checkbox]", () => setTimeout(atualizarRemover));
         $("#btnRemover[data-sem-permissao]").prop("disabled", false);
         $("#btnRemover").on("click", async function () {
             if ($(this).is("[data-sem-permissao]")) return;
@@ -414,7 +494,12 @@ export function iniciarListagemVendas() {
             e.preventDefault();
             const formato = $(this).data("formato");
             const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
-            const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
+            const filtros = lerFiltros();
+            const extras = {};
+            if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+            // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+            extras.colunas = colunasGrid.atuais.join(",");
+            const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
             const url = `${base()}/${c.rota}/exportar/${formato}?${params}`;
             if (formato === "pdf") {
                 window.open(url, "_blank");
