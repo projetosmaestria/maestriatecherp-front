@@ -768,6 +768,26 @@
 				</ul>
 			</li>
 
+			<!-- Compras e Estoque -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Stock_evolution"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-warehouse"></i>
+					<p>
+						Compras e Estoque
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('crm/stock_evolution') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Stock_evolution") ? 'active' : '' ?>">
+							<i class="fas fa-chart-area nav-icon"></i>
+							<p>Evolução do estoque</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
 		?>
 			<!-- Tela Inicial -->
