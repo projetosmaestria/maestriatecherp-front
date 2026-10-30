@@ -989,6 +989,10 @@
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script>
+        // URL da API com a empresa logada e token-api-sax (lidos por dist/js/api_config.js; ver Empresa_helper.php)
+        window.SAX_API = <?= json_encode(['url' => api_url_empresa(true), 'token' => api_token(), 'empresa' => empresa_cnpj()]) ?>;
+    </script>
     <script src="/dist/js/api_config.js"></script>
     <script type="module" src="/dist/js/helpers/api/get.js"></script>
     <script type="module" src="/dist/js/pages/modulos.js"></script>

@@ -336,6 +336,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
 $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth', 'Auth::index');
+    // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)
+    $routes->post('auth/empresa', 'Auth::empresa');
+    $routes->get('auth/trocar_empresa', 'Auth::trocarEmpresa');
 });
 
 /*

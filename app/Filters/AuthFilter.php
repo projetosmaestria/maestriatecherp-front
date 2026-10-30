@@ -14,6 +14,12 @@ class AuthFilter implements FilterInterface
         if(!session()->has('logged_in')) {
             return redirect()->to(base_url('auth'));
         }
+
+        // Com várias empresas, a sessão precisa saber a empresa (sessões de antes da mudança fazem login de novo)
+        if (multi_empresa() && empty(session()->get('empresa')['cnpj'])) {
+            session()->remove(['logged_in', 'user_data', 'token']);
+            return redirect()->to(base_url('auth'))->with('error', 'Faça login novamente.');
+        }
     }
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)

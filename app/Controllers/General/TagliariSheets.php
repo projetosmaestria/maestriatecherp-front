@@ -12,6 +12,11 @@ class TagliariSheets extends BaseController
     protected $curl = null;
 
     public function __construct() {
+        // Tela feita só para a Tagliari (app/Config/Empresas.php): nas demais empresas a rota não existe
+        if (!empresa_recurso('planilhas_tagliari')) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
         $this->styles = [
             '/plugins/toastr/toastr.min.css'
         ];
@@ -95,13 +100,14 @@ class TagliariSheets extends BaseController
     public function upload() {
         $curlFile = new \CURLFile($_FILES['planilha']['tmp_name'], $_FILES['planilha']['type'], $_FILES['planilha']['name']);
 
-        $ch = curl_init(curl_opts()["baseURI"] . '/tagliari_planilha/planilha');
+        $ch = curl_init(api_url_empresa() . '/tagliari_planilha/planilha');
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, [
             'planilha' => $curlFile,
         ]);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'token-api-sax: ' . curl_opts()["headers"]["token-api-sax"],
+            'x-empresa: ' . empresa_cnpj(),
             'x-access-token: ' . curl_opts()["headers"]["x-access-token"]
         ]);
         

@@ -18,7 +18,8 @@ class Upload extends BaseController
 
     public function do_upload()
     {
-        $uploadDir = WRITEPATH . 'uploads/';
+        // Uma subpasta por empresa quando a instalação atende várias (ver empresa_pasta())
+        $uploadDir = WRITEPATH . 'uploads/' . empresa_pasta();
 
 
         $allowedTypes = ['image/jpeg', 'image/png'];
@@ -55,7 +56,7 @@ class Upload extends BaseController
         }
 
         if ($file->move($uploadDir, $fileName)) {
-            $fileUrl = base_url('writable/uploads/' . $fileName);
+            $fileUrl = base_url('writable/uploads/' . empresa_pasta() . $fileName);
 
             return $this->response->setJSON([
                 'status'  => 'success',

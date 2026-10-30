@@ -18,6 +18,15 @@ Uma aplicação CodeIgniter 4 (PHP) que funciona como **frontend web / BFF (back
 Copie `.env-example` para `.env`. Configurações principais:
 - `API_URL` — URL base da API REST externa para a qual esta aplicação faz proxy de quase tudo (ex.: `http://localhost:3000`).
 - `API_TOKEN` — valor estático do header `token-api-sax` enviado em toda requisição repassada (além do token de sessão de cada usuário).
+- Uma só instalação atende todas as empresas (padrão): o login começa pelo CNPJ e `API_TOKEN` não é enviado. `MULTI_EMPRESA = N` volta ao banco único (legado, será removido). `API_URL_PUBLICA` — endereço da API visto pelo navegador, quando diferente de `API_URL`.
+
+### Várias empresas na mesma instalação
+
+`app/Helpers/Empresa_helper.php` (carregado por `app/Common.php`) concentra a empresa do login: o CNPJ é conferido na API (`Auth::empresa` → `POST /auth/empresa`) e guardado no navegador (cookie `saxweb_empresa`, com "Trocar empresa" na tela de login); depois do login a empresa fica na sessão (`empresa`: cnpj, nome, prefixo) e o `AuthFilter` exige que ela exista. Regras:
+- URL da API sempre por `api_url_empresa()` (servidor) ou `api_url_empresa(true)` (navegador) — ela já leva `/cnpj/<cnpj>`, que a API usa para saber a empresa (vale para `<img src>` de fotos e links). Nunca `getenv('API_URL')` direto nem URL fixa no JS: o JS usa `api_url`/`headers` de `public/dist/js/api_config.js`, preenchidos por `window.SAX_API` (injetado em `admin_template.php` e `modulos/index.php`).
+- Recurso feito para uma empresa: `empresa_recurso('nome')` com a lista em `app/Config/Empresas.php` (nunca `getenv('SCHEMA') == '...'`).
+- Arquivos gravados pelo front: subpasta `empresa_pasta()` (ex.: `writable/uploads/<prefixo>/`).
+- Rotas novas de `auth/*` acessadas sem login entram nas exceções dos filtros globais `auth` e `modulo` em `app/Config/Filters.php`.
 
 ## Arquitetura
 
