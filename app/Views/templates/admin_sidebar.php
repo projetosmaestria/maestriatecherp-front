@@ -769,7 +769,7 @@
 			</li>
 
 			<!-- Compras e Estoque -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Stock_evolution"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Stock_evolution", "\App\Controllers\Crm\Purchase_orders"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-warehouse"></i>
@@ -783,6 +783,12 @@
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('crm/stock_evolution') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Stock_evolution") ? 'active' : '' ?>">
 							<i class="fas fa-chart-area nav-icon"></i>
 							<p>Evolução do estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('crm/purchase_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Purchase_orders") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Pedidos de compra</p>
 						</a>
 					</li>
 				</ul>
