@@ -67,7 +67,7 @@ class App extends BaseConfig
                     'css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel',
                     'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general',
                     'admin', 'api', 'financial', 'purchase', 'purchases', 'products', 'costs_center',
-                    'users', 'param', 'sales', 'ppcp', 'project', 'configs', 'clientes', 'dashboard',
+                    'users', 'param', 'sales', 'ppcp', 'project', 'crm', 'configs', 'clientes', 'dashboard',
                     'upload', 'index.php', 'favicon.ico', 'robots.txt'
                 ];
                 $uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';

@@ -328,6 +328,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
 
+    $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
+        $routes->get('home', 'Sales_dashboard::index');
+        $routes->get('sales_dashboard', 'Sales_dashboard::index');
+    });
+
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
         $routes->post('request', 'API::request');
