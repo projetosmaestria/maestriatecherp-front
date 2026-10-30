@@ -334,6 +334,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');
         $routes->get('customers', 'Customers::index');
+        $routes->get('products', 'Products::index');
+        $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
