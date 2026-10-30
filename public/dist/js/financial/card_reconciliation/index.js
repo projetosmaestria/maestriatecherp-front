@@ -3,10 +3,12 @@ import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 
 /*
- * Financeiro > Movimentação > Conciliação de cartões (Conciliadora) — prévia, somente leitura.
+ * Financeiro > Movimentação > Conciliação de cartões (Conciliadora).
  * A API consulta a Conciliadora e localiza cada pagamento nos lançamentos de cartão (GET /conciliacao_cartao/previa);
  * a grid filtra por grupo e busca na própria tela, sem nova consulta. Fase 3: no detalhe do pagamento, o vínculo
  * manual a um lançamento (candidato ou buscado) e a remoção do vínculo (POST/DELETE /conciliacao_cartao/vinculo).
+ * Fase 4: "Conciliar selecionados" (só os prontos sem pendência; POST /conciliacao_cartao/conciliar) e
+ * "Conciliações feitas" (lotes, itens e estorno: /conciliacao_cartao/conciliacoes).
  */
 
 const CHAVE_FILTROS = "conciliacao_cartoes_filtros";
@@ -298,6 +300,129 @@ function buscarLancamento(i) {
     });
 }
 
+// ---------- Fase 4: conciliar e estornar ----------
+
+const podeConciliar = (i) => i && i.grupo === "prontos" && !i.pendencias;
+
+function selecionados() {
+    if (!previa || !tabela) return [];
+    const ids = new Set(tabela.column(0).checkboxes.selected().toArray().map(String));
+    return previa.itens.filter((i) => ids.has(String(i.id)));
+}
+
+function atualizarBotaoConciliar() {
+    const aptos = selecionados().filter(podeConciliar).length;
+    $("#btnConciliar").prop("disabled", aptos === 0)
+        .html(`<i class="fas fa-check-double mr-1"></i> Conciliar${aptos ? ` (${aptos})` : " selecionados"}`);
+}
+
+async function conciliarSelecionados() {
+    const marcados = selecionados();
+    const aptos = marcados.filter(podeConciliar);
+    if (!aptos.length) return;
+    const soma = (campo) => aptos.reduce((t, i) => t + (Number(i[campo]) || 0), 0);
+    const ignorados = marcados.length - aptos.length;
+    const ok = await Swal.fire({
+        icon: "question",
+        title: `Conciliar ${aptos.length} pagamento(s)?`,
+        html: `<p class="text-left small mb-2">Para cada pagamento: crédito do valor bruto na conta movimento (já conciliado na data do pagamento), contas a pagar da taxa e da antecipação já baixadas, e a baixa do lançamento de cartão — como a conciliação do SAX desktop.</p>
+            <table class="table table-sm small mb-2"><tbody>
+                <tr><th class="text-left">Valor bruto</th><td class="text-right">${reais(soma("valor_bruto"))}</td></tr>
+                <tr><th class="text-left">Taxas</th><td class="text-right">${reais(soma("valor_taxa"))}</td></tr>
+                <tr><th class="text-left">Antecipação</th><td class="text-right">${reais(soma("valor_antecipacao"))}</td></tr>
+                <tr><th class="text-left">Valor líquido</th><td class="text-right"><b>${reais(soma("valor_liquido"))}</b></td></tr>
+            </tbody></table>
+            ${ignorados ? `<p class="text-left small text-warning mb-0"><i class="fas fa-exclamation-triangle mr-1"></i>${ignorados} selecionado(s) não estão prontos ou têm pendência e ficam de fora.</p>` : ""}`,
+        showCancelButton: true,
+        confirmButtonText: "Conciliar",
+        cancelButtonText: "Voltar",
+        confirmButtonColor: "#16a34a",
+    });
+    if (!ok.isConfirmed) return;
+    const r = await api_requisicao("POST", "/conciliacao_cartao/conciliar", {
+        empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, ids: aptos.map((i) => i.id),
+    });
+    if (!r.ok) {
+        if (r.status === 409 || r.status === 422) {
+            await Swal.fire({ icon: "warning", title: "Nada foi conciliado", text: r.mensagem });
+            return consultar(true);
+        }
+        return avisarErroApi(r, "Não foi possível conciliar");
+    }
+    await Swal.fire({ icon: "success", title: "Conciliação gravada", text: r.mensagem, confirmButtonColor: "#758da6" });
+    consultar(true);
+}
+
+const SITUACAO_LOTE = { PROCESSADO: ["Processado", "success"], ESTORNADO: ["Estornado", "secondary"] };
+
+async function abrirConciliacoes() {
+    const empresa = $("#filtro_empresa").val();
+    if (!empresa) return;
+    const r = await api_requisicao("GET", `/conciliacao_cartao/conciliacoes?empresa=${encodeURIComponent(empresa)}`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível listar as conciliações");
+    const lotes = r.dados.data || [];
+    const linhas = lotes.map((l) => {
+        const [rotulo, cor] = SITUACAO_LOTE[l.status] || [l.status, "secondary"];
+        return `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-2" style="gap:.5rem">
+            <span class="text-left"><b>Lote ${l.id}</b> <span class="badge badge-${cor}">${rotulo}</span><br>
+                <small class="text-muted">Pagamentos de ${data(l.data_inicial)} a ${data(l.data_final)} · gravado em ${escapar(l.processado_em.split(" ")[0].split("-").reverse().join("/"))} ${escapar(l.processado_em.split(" ")[1] || "")} · ${l.itens} item(ns) · ${reais(l.valor_bruto)}</small></span>
+            <span><button type="button" class="btn btn-sm btn-outline-secondary conc-lote-itens" data-lote="${l.id}">Ver itens</button>
+            ${l.status === "PROCESSADO" ? `<button type="button" class="btn btn-sm btn-outline-danger conc-lote-estornar" data-lote="${l.id}"><i class="fas fa-undo mr-1"></i>Estornar</button>` : ""}</span>
+        </li>`;
+    });
+    Swal.fire({
+        title: "Conciliações feitas",
+        html: lotes.length
+            ? `<p class="small text-left text-muted mb-2">Lotes gravados nesta empresa (na web ou no SAX desktop), dos mais recentes para os mais antigos.</p><ul class="list-unstyled mb-0" style="max-height:60vh;overflow:auto">${linhas.join("")}</ul>`
+            : '<p class="text-muted mb-0">Nenhuma conciliação gravada para esta empresa.</p>',
+        width: 760,
+        confirmButtonColor: "#758da6",
+        confirmButtonText: "Fechar",
+        didOpen: (janela) => {
+            $(janela).on("click", ".conc-lote-itens", function () { verItensLote(Number($(this).data("lote"))); });
+            $(janela).on("click", ".conc-lote-estornar", function () { estornarLote(Number($(this).data("lote"))); });
+        },
+    });
+}
+
+async function verItensLote(lote) {
+    const r = await api_requisicao("GET", `/conciliacao_cartao/conciliacoes/${lote}`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível listar os itens");
+    const itens = r.dados.data || [];
+    await Swal.fire({
+        title: `Lote ${lote}`,
+        html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
+            <b>${escapar(i.documento || `Lançamento ${i.movimento_cartao_id}`)}</b> · ${escapar(i.conta)} · ${escapar(i.cartao)} · parcela ${i.parcela}<br>
+            Bruto ${reais(i.valor_bruto)} · líquido ${reais(i.valor_liquido)} · taxa ${moeda(i.taxa)}%${i.valor_antecipacao ? ` · antecipação ${reais(i.valor_antecipacao)}` : ""}
+            ${i.baixado ? "" : ' <span class="badge badge-secondary">não baixado</span>'} <span class="text-muted">· Conciliadora ${escapar(i.registro)}</span></li>`).join("")}</ul>`,
+        width: 760,
+        confirmButtonColor: "#758da6",
+        confirmButtonText: "Voltar",
+    });
+    abrirConciliacoes();
+}
+
+async function estornarLote(lote) {
+    const aviso = $(".tela").attr("data-aviso-estornar");
+    if (aviso) {
+        return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    }
+    const ok = await Swal.fire({
+        icon: "warning",
+        title: `Estornar o lote ${lote}?`,
+        html: `<p class="text-left small mb-0">Apaga os lançamentos do valor bruto, da taxa e da antecipação na conta movimento (acertando os saldos), as contas a pagar da taxa e da antecipação, e desfaz a baixa dos lançamentos de cartão. O lote fica como estornado.</p>`,
+        showCancelButton: true,
+        confirmButtonText: "Estornar",
+        cancelButtonText: "Voltar",
+        confirmButtonColor: "#dc3545",
+    });
+    if (!ok.isConfirmed) return abrirConciliacoes();
+    const r = await api_requisicao("POST", `/conciliacao_cartao/conciliacoes/${lote}/estornar`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível estornar");
+    await Swal.fire({ icon: "success", title: "Estorno gravado", text: r.mensagem, confirmButtonColor: "#758da6" });
+    if (previa) consultar(true);
+}
+
 function filtrarGrid() {
     const texto = $("#filtro_texto").val().trim().toLowerCase();
     const itens = (previa ? previa.itens : []).filter((i) => (!grupoAtual || i.grupo === grupoAtual) && (!texto || textoBusca(i).includes(texto)));
@@ -325,7 +450,7 @@ function mostrarGrupos() {
         const g = $(this).data("grupo");
         const dados = g ? r[g] : r.total;
         $(this).find(".conc-grupo-qtd").text(dados.quantidade.toLocaleString("pt-BR"));
-        $(this).find(".conc-grupo-valor").text(reais(dados.valor_bruto));
+        $(this).find(".conc-grupo-valor").text(reais(dados.valor_bruto) + (g === "prontos" && dados.com_pendencia ? ` · ${dados.com_pendencia} com pendência` : ""));
     });
     const avisos = [];
     if (r.prontos.com_pendencia) {
@@ -343,6 +468,7 @@ function limparPrevia(mensagem) {
     $(".conc-grupo-qtd").text("–");
     $(".conc-grupo-valor").html("&nbsp;");
     $("#btnExportar").prop("disabled", true);
+    atualizarBotaoConciliar();
     $("#resumo_filtros").text(mensagem || "");
     $("#aviso_previa").addClass("d-none");
 }
@@ -381,6 +507,7 @@ async function consultar(atualizar = false) {
     }
     previa = r.dados;
     $("#btnExportar").prop("disabled", false);
+    atualizarBotaoConciliar();
     mostrarGrupos();
     filtrarGrid();
 }
@@ -427,6 +554,10 @@ $(async function () {
         filtrarGrid();
     });
     $("#btnAtualizar").on("click", () => consultar(true));
+    $("#btnConciliar").on("click", conciliarSelecionados);
+    $("#btnConciliacoes").on("click", abrirConciliacoes);
+    tabela.on("select deselect draw", atualizarBotaoConciliar);
+    $("#tabela-conciliacao").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoConciliar));
     $("#btnLimparFiltros").on("click", () => {
         $("#filtro_texto").val("");
         $("#filtro_data_inicial").val(inicioDoMesISO());
