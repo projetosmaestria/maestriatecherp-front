@@ -713,7 +713,7 @@
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Products"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Products", "\App\Controllers\Crm\Regions"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-line"></i>
@@ -751,6 +751,12 @@
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Products") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Segmentação de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/regions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Regions") ? 'active' : '' ?>">
+							<i class="fas fa-map-marked-alt nav-icon"></i>
+							<p>Vendas por região</p>
 						</a>
 					</li>
 				</ul>
