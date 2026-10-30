@@ -178,4 +178,9 @@ function painelCarregando() {
     $("#indicadores_periodo").html(esqueleto.repeat(4));
 }
 
-export { renderPainel, painelCarregando, marcarSituacao };
+/** Ajusta o gráfico ao tamanho atual (desenhado com a área recolhida, ele fica com largura zero). */
+function redimensionarGrafico() {
+    if (grafico) grafico.resize();
+}
+
+export { renderPainel, painelCarregando, marcarSituacao, redimensionarGrafico };
