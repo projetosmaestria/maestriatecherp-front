@@ -36,9 +36,15 @@ class Dashboard extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    /**
+     * Tela inicial de Vendas: atalhos e o painel "Visão comercial" (GET /painel_vendas; permissões 394 - Dashboard de
+     * Vendas). Os atalhos aparecem sempre; sem permissão, o clique mostra o aviso.
+     */
     public function index()
     {
-        $this->scripts_m[] ='/dist/js/sales/dashboard.js';
+        $this->scripts[] = '/plugins/chart.js/Chart.min.js';
+        $this->scripts_m[] = '/dist/js/sales/painel_vendas.js';
+        $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         return view('sales/dashboard', $this->context);
     }
