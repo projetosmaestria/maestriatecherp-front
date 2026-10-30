@@ -40,7 +40,7 @@ class ListagemVendas
             'plural'     => 'ordens de serviço',
             'arquivo'    => 'ordens-de-servico',
             'ajuda'      => ['saxweb-ordens-de-servico', 'as ordens de serviço'],
-            'novo'       => ['general/sales/work_order', 'Nova OS', '017.05'],
+            'novo'       => ['sales/budget?tipo=3', 'Nova OS', '017.05'],
             'consultar'  => ['017.04'],
             'relatorios' => '017.08',
             'situacoes'  => self::SITUACOES_ABERTAS,

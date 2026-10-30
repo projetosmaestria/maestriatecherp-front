@@ -115,6 +115,9 @@ function colunaAcoes(r, tela) {
         itens.push(itemAcao("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
     }
     if (aprovado) {
+        // Pedido aprovado: editar só os dados gerais (019.05, aviso "alterar" da tela de pedidos)
+        const avisoEditar = avisoPermissao("alterar");
+        itens.push(`<a class="dropdown-item" ${avisoEditar ? `href="#" data-sem-permissao="${escapar(avisoEditar)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar dados gerais</a>`);
         itens.push(`<a class="dropdown-item" href="javascript:void(0);" ${avisoPermissao("separar")
             ? `data-sem-permissao="${escapar(avisoPermissao("separar"))}"`
             : `data-toggle="modal" data-target="#modalSepProdutos" data-id="${escapar(r.codigo)}"`}><i class="fas fa-boxes fa-fw mr-2"></i>Separar produtos</a>`);
