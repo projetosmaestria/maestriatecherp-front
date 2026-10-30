@@ -292,6 +292,11 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],
                 ],
             ],
+            // CRM e BI > Financeiro > Fluxo de caixa realizado
+            '150' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
+                'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
+            ],
             '158' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
                 'funcoes' => ['03' => ['estornar conciliações de cartão', 'Estornar']],
