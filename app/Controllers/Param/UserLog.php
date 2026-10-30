@@ -71,6 +71,7 @@ class UserLog extends BaseController
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/companies/parameters/'],
         // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
+        'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];

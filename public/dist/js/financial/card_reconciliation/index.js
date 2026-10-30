@@ -1,10 +1,12 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
+import { abrirBusca } from "../../helpers/modal_busca.js";
 
 /*
  * Financeiro > Movimentação > Conciliação de cartões (Conciliadora) — prévia, somente leitura.
  * A API consulta a Conciliadora e localiza cada pagamento nos lançamentos de cartão (GET /conciliacao_cartao/previa);
- * a grid filtra por grupo e busca na própria tela, sem nova consulta.
+ * a grid filtra por grupo e busca na própria tela, sem nova consulta. Fase 3: no detalhe do pagamento, o vínculo
+ * manual a um lançamento (candidato ou buscado) e a remoção do vínculo (POST/DELETE /conciliacao_cartao/vinculo).
  */
 
 const CHAVE_FILTROS = "conciliacao_cartoes_filtros";
@@ -27,7 +29,7 @@ const REGRAS = {
     nsu_ou_autorizacao: "NSU (ou autorização, sem NSU no lançamento) e parcela",
     nsu_ou_autorizacao_valor: "NSU (ou autorização), parcela e valor",
     pix_valor: "PIX: data, autorização e valor",
-    manual: "vínculo manual feito no SAX desktop",
+    manual: "vínculo manual",
 };
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -75,7 +77,10 @@ function textoBusca(i) {
 function seloSituacao(i) {
     const g = GRUPOS[i.grupo] || GRUPOS.nao_localizados;
     let detalhe = "";
-    if (i.grupo === "prontos" && i.pendencias) detalhe = '<div class="grid-subtitulo text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>Com pendência para a baixa</div>';
+    if (i.vinculo_manual && i.lancamento) {
+        detalhe = `<div class="grid-subtitulo"><i class="fas fa-link mr-1"></i>Vínculo manual${i.diferenca_aceita ? ` · diferença aceita de ${reais(Math.abs(i.diferenca))}` : ""}</div>`;
+        if (i.pendencias) detalhe += '<div class="grid-subtitulo text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>Com pendência para a baixa</div>';
+    } else if (i.grupo === "prontos" && i.pendencias) detalhe = '<div class="grid-subtitulo text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>Com pendência para a baixa</div>';
     else if (i.motivo === "varios_lancamentos") detalhe = `<div class="grid-subtitulo">${i.ocorrencias} lançamentos possíveis</div>`;
     else if (i.motivo === "diferenca_valor") detalhe = `<div class="grid-subtitulo">Diferença de ${reais(Math.abs(i.diferenca))}</div>`;
     else if (i.motivo === "sem_lancamento") detalhe = '<div class="grid-subtitulo">Sem lançamento com este NSU</div>';
@@ -186,34 +191,110 @@ function tabelaComparacao(i, l) {
         </table>`;
 }
 
+const botaoVincular = (l) => (l.baixado ? "" : `<button type="button" class="btn btn-sm btn-outline-primary ml-2 conc-vincular" data-mov="${l.id}"><i class="fas fa-link mr-1"></i>Vincular a este lançamento</button>`);
+
 function mostrarDetalhe(i) {
     const g = GRUPOS[i.grupo];
     const partes = [];
     const totais = `<p class="small text-left mb-2">Taxa ${moeda(i.taxa)}% = <b>${reais(i.valor_taxa)}</b>${i.outras_despesas ? ` · outras despesas ${reais(i.outras_despesas)}` : ""}${i.valor_antecipacao ? ` · antecipação ${reais(i.valor_antecipacao)}` : ""} · líquido <b>${reais(i.valor_liquido)}</b></p>`;
+    const acoes = [];
     if (i.lancamento) {
         partes.push(`<p class="text-left small mb-2">Localizado por ${escapar(REGRAS[i.regra] || i.regra || "vínculo já gravado")}${i.conciliacao_id ? ` (conciliado no lote ${i.conciliacao_id})` : ""}.</p>`);
+        if (i.diferenca_aceita) {
+            partes.push(`<div class="alert alert-info small text-left py-2">A diferença de <b>${reais(Math.abs(i.diferenca))}</b> no valor bruto, acima da margem da integração, foi aceita ao fazer o vínculo manual.</div>`);
+        }
         partes.push(tabelaComparacao(i, i.lancamento));
         if (i.pendencias) {
             const conta = i.lancamento.conta_id;
             const itens = i.pendencias.map((p) => `<li>${escapar(PENDENCIAS[p] || p)}${p.startsWith("conta_") ? ` — <a href="${base()}/financial/movement_accounts/edit/${conta}#conciliadora" target="_blank">configurar a conta ${conta}</a>` : ""}</li>`);
             partes.push(`<div class="alert alert-warning small text-left py-2"><b>Para conciliar este pagamento:</b><ul class="mb-0 pl-3">${itens.join("")}</ul></div>`);
         }
-    } else if (i.motivo === "sem_lancamento") {
-        partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este NSU (ou, nos lançamentos sem NSU, esta autorização) com a mesma parcela. Confira se a venda foi lançada no SAX e se o NSU e a autorização foram digitados como no comprovante.</p>');
-        partes.push(tabelaComparacao(i, null));
-    } else if (i.motivo === "diferenca_valor") {
-        partes.push(`<p class="text-left small">Há um lançamento com o mesmo NSU e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita na integração. Confira o valor lançado no SAX.</p>`);
-        partes.push(tabelaComparacao(i, i.candidatos[0]));
-    } else if (i.motivo === "varios_lancamentos") {
-        partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm este NSU (ou autorização) e parcela, e o valor não decide entre eles. Os primeiros:</p>`);
-        partes.push(`<ul class="text-left small pl-3">${(i.candidatos || []).map((l) => `<li>${escapar(documento(l))} · ${escapar(l.conta)} · ${escapar(l.cartao)} · aut. ${escapar(l.autorizacao || "—")} · ${reais(l.valor_bruto)}${l.baixado ? " · baixado" : ""}</li>`).join("")}</ul>`);
+        if (i.vinculo_manual && !i.ja_baixado) {
+            acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Trocar lançamento</button>');
+            acoes.push('<button type="button" class="btn btn-sm btn-outline-danger conc-desvincular"><i class="fas fa-unlink mr-1"></i>Remover vínculo manual</button>');
+        }
+    } else {
+        if (i.motivo === "sem_lancamento") {
+            partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este NSU (ou, nos lançamentos sem NSU, esta autorização) com a mesma parcela. Confira se a venda foi lançada no SAX e se o NSU e a autorização foram digitados como no comprovante, ou busque o lançamento e faça o vínculo.</p>');
+            partes.push(tabelaComparacao(i, null));
+        } else if (i.motivo === "diferenca_valor") {
+            const l = i.candidatos[0];
+            partes.push(`<p class="text-left small">Há um lançamento com o mesmo NSU e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita na integração. Confira o valor lançado no SAX. Se ele estiver certo, vincule para aceitar a diferença.</p>`);
+            partes.push(tabelaComparacao(i, l));
+            if (!l.baixado) acoes.push(`<button type="button" class="btn btn-sm btn-primary conc-vincular" data-mov="${l.id}"><i class="fas fa-check mr-1"></i>Aceitar a diferença e vincular</button>`);
+        } else if (i.motivo === "varios_lancamentos") {
+            partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm este NSU (ou autorização) e parcela, e o valor não decide entre eles. Escolha o certo:</p>`);
+            partes.push(`<ul class="list-unstyled text-left small mb-2">${(i.candidatos || []).map((l) => `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-1"><span>${escapar(documento(l))} · ${escapar(l.conta)} · ${escapar(l.cartao)} · aut. ${escapar(l.autorizacao || "—")} · parcela ${l.parcela} · <b>${reais(l.valor_bruto)}</b> · lançado em ${data(l.data_lancamento)}${l.baixado ? " · baixado" : ""}</span>${botaoVincular(l)}</li>`).join("")}</ul>`);
+        }
+        acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Buscar outro lançamento</button>');
     }
+    const blocoAcoes = acoes.length ? `<div class="d-flex flex-wrap justify-content-end mb-2" style="gap:.5rem">${acoes.join("")}</div>` : "";
     Swal.fire({
         title: `<span class="conc-selo" style="background:${g.cor};font-size:.9rem">${g.rotulo}</span>`,
-        html: totais + partes.join("") + `<p class="text-muted small text-left mb-0">ID na Conciliadora: ${escapar(i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}</p>`,
-        width: 720,
+        html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">ID na Conciliadora: ${escapar(i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}</p>`,
+        width: 760,
         confirmButtonColor: "#758da6",
         confirmButtonText: "Fechar",
+        didOpen: (janela) => {
+            $(janela).on("click", ".conc-vincular", function () { vincular(i, Number($(this).data("mov"))); });
+            $(janela).on("click", ".conc-buscar", () => buscarLancamento(i));
+            $(janela).on("click", ".conc-desvincular", () => desvincular(i));
+        },
+    });
+}
+
+/** Troca o item na prévia da tela pelo devolvido pela API, atualiza grupos e grid e reabre o detalhe. */
+function aplicarItem(r, mensagem) {
+    const pos = previa.itens.findIndex((x) => x.id === r.dados.item.id);
+    if (pos >= 0) previa.itens[pos] = r.dados.item;
+    previa.resumo = r.dados.resumo;
+    mostrarGrupos();
+    filtrarGrid();
+    toastr.success(mensagem);
+    mostrarDetalhe(r.dados.item);
+}
+
+async function vincular(i, movimento) {
+    const r = await api_requisicao("POST", "/conciliacao_cartao/vinculo", { empresa: previa.empresa, id: i.id, movimento_cartao_id: movimento });
+    if (!r.ok) return avisarErroApi(r, "Não foi possível vincular");
+    aplicarItem(r, "Vínculo gravado.");
+}
+
+async function desvincular(i) {
+    const ok = await Swal.fire({
+        icon: "question", title: "Remover o vínculo manual?",
+        text: "O pagamento volta a ser localizado pelas regras automáticas (NSU, autorização, parcela e valor).",
+        showCancelButton: true, confirmButtonText: "Remover vínculo", cancelButtonText: "Voltar", confirmButtonColor: "#dc3545",
+    });
+    if (!ok.isConfirmed) return mostrarDetalhe(i);
+    const r = await api_requisicao("DELETE", `/conciliacao_cartao/vinculo?${new URLSearchParams({ empresa: previa.empresa, id: i.id })}`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível remover o vínculo");
+    aplicarItem(r, "Vínculo removido.");
+}
+
+function buscarLancamento(i) {
+    Swal.close();
+    abrirBusca({
+        titulo: `Lançamento do pagamento de ${reais(i.valor_bruto)} (NSU ${i.nsu || "—"}, parcela ${parcela(i)})`,
+        endpoint: "/conciliacao_cartao/candidatos",
+        params: { empresa: previa.empresa, id: i.id },
+        placeholder: "NSU, autorização, documento ou valor (ex.: 150,00)",
+        filtros: [{
+            nome: "escopo", rotulo: "Empresas", padrao: "empresa",
+            opcoes: [{ valor: "empresa", texto: "Desta empresa" }, { valor: "todas", texto: "Todas as minhas" }],
+        }],
+        item: (l) => ({
+            codigo: l.id,
+            titulo: `${documento(l)} · ${reais(l.valor_bruto)}`,
+            subtitulo: `${l.conta} · ${l.cartao}`,
+            detalhes: [
+                { icone: "fa-hashtag", texto: `NSU ${l.nsu || "—"} · aut. ${l.autorizacao || "—"} · parcela ${l.parcela}` },
+                { icone: "fa-calendar", texto: `Lançado em ${data(l.data_lancamento)} · crédito ${data(l.data_credito)}` },
+            ],
+            selo: l.em_uso ? { texto: l.em_uso === "vinculo_manual" ? "Vinculado a outro pagamento" : "Localizado para outro pagamento", cor: "warning" }
+                : Math.round(l.valor_bruto * 100) === Math.round(i.valor_bruto * 100) ? { texto: "Mesmo valor", cor: "success" } : null,
+        }),
+        aoSelecionar: (l) => vincular(i, l.id),
     });
 }
 

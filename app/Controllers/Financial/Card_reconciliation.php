@@ -41,6 +41,7 @@ class Card_reconciliation extends BaseController
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
             '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/inputmask/jquery.inputmask.min.js',
             '/plugins/toastr/toastr.min.js',
         ];
 
