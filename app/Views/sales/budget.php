@@ -182,6 +182,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     #caminho_fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
     #caminho_fotos .grid-item { border-radius: 8px; overflow: hidden; background: #f5f5f5; aspect-ratio: 1; }
     #caminho_fotos .grid-item img { width: 100%; height: 100%; object-fit: contain; }
+    #caminho_fotos .grid-item { position: relative; }
+    #caminho_fotos .foto-os-remover { position: absolute; top: 4px; right: 4px; padding: .1rem .4rem; line-height: 1.2; }
+    .modo-ver #btn_fotos_os, .modo-ver #fotos_os_ajuda, .modo-ver .foto-os-remover,
+    .modo-dados-gerais #btn_fotos_os, .modo-dados-gerais #fotos_os_ajuda, .modo-dados-gerais .foto-os-remover { display: none !important; }
 
     @media (max-width: 767.98px) {
         .content-header { padding: .75rem .5rem .25rem; }
@@ -996,10 +1000,15 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
 
                         <!-- Fotos (apenas ordens de serviço) -->
                         <div class="card" id="div_fotos" style="display:none">
-                            <div class="card-header">
+                            <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                                 <h2 class="card-title">Fotos da ordem de serviço</h2>
+                                <label class="btn btn-outline-primary btn-sm mb-0 ml-auto" id="btn_fotos_os">
+                                    <i class="fas fa-camera mr-1"></i> Adicionar fotos
+                                    <input type="file" id="fotos_os_arquivos" accept="image/jpeg,image/png" multiple hidden>
+                                </label>
                             </div>
                             <div class="card-body">
+                                <p class="ajuda mb-2" id="fotos_os_ajuda">Fotos em JPEG ou PNG (no celular, abre a câmera). Elas são gravadas junto com a OS ao clicar em Salvar.</p>
                                 <div id="caminho_fotos"></div>
                             </div>
                         </div>

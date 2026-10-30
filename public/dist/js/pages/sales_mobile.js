@@ -1,5 +1,6 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 import { api_put } from "../helpers/api/put.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js";
@@ -307,13 +308,33 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
     if ($("#tecnico_id").val() != undefined)
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
+    // Grava pela API nova (/pedidos_venda: transação, permissões, usuário logado e auditoria), só com o que esta
+    // tela edita. Sem as listas de produtos, serviços e parcelas (ausentes = ficam como estão; vazias apagariam) e
+    // sem frete e impostos (que esta tela não mostra e zeraria).
+    const EDITADOS = [
+      "id_interna", "filial_id", "cliente_id", "vendedor_id", "previsao_entrega", "contato", "setor_id", "centro_custo_id",
+      "tipo_pedido_id", "data_inicio", "hora_inicio", "data_termino", "hora_termino", "tecnico_execucao_os_id",
+      "tecnico_orcamento_os_id", "cod_prod_os", "caminho_fotos", "observacoes", "observacoes2", "serie_id", "indicador_presenca",
+      "intermediador_marketplace_id", "intermediador_pagamento_id",
+    ];
+    const corpo = Object.fromEntries(EDITADOS.filter((c) => pedido[c] !== undefined).map((c) => [c, pedido[c]]));
+    corpo.tipo_os = pedido.tipos_os || 0;
+    if (!corpo.data_termino) delete corpo.data_termino;
     let result = null;
-    let json = JSON.stringify(pedido);
-
-    if (pedido.codigo == "") {
-      result = await api_post("/pedido", json);
-    } else {
-      result = await api_put("/pedido/", "", json);
+    const resposta = pedido.codigo == ""
+      ? await api_requisicao("POST", "/pedidos_venda", { ...corpo, tipo })
+      : await api_requisicao("PUT", `/pedidos_venda/${pedido.codigo}`, corpo);
+    if (!resposta.ok) {
+      $("#salvar_os_btn").removeAttr("disabled");
+      $("#salvar_os_btn").html("Salvar");
+      return avisarErroApi(resposta, "Não foi possível salvar a Ordem de Serviço");
+    }
+    result = { codigo: resposta.dados.codigo || pedido.codigo };
+    // Status (campo da tela, como o código antigo gravava a cada salvamento): endpoint próprio, que registra o
+    // histórico de status e não muda nada quando já é o mesmo
+    if (pedido.status !== undefined && pedido.status !== "") {
+      const st = await api_requisicao("PUT", `/pedidos_venda/${result.codigo}/status`, { status: pedido.status });
+      if (!st.ok) await avisarErroApi(st, "A OS foi salva, mas o status não foi alterado");
     }
 
     if (result && result.codigo) {
@@ -475,7 +496,8 @@ async function BuscarFotos() {
     const fotoResponse = await fetch(
       `${api_url}/searchFotos?files=${encodeURIComponent(
         JSON.stringify(fileNames)
-      )}`
+      )}`,
+      { headers }
     );
     const fotosData = await fotoResponse.json();
 

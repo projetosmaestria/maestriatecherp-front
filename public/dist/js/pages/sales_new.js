@@ -1672,6 +1672,8 @@ async function EnviarDetalhesCliente() {
 }
 
 async function BuscarFotos() {
+  // Formulário refeito (general/sales/formulario_venda.js): fotos com adicionar e remover
+  if (typeof window.carregarFotosOs === "function") return window.carregarFotosOs($("#codigo").val());
   let codigoPedido = $("#codigo").val();
   if (!codigoPedido) {
     $("#div_fotos").hide();
@@ -1718,7 +1720,8 @@ async function BuscarFotos() {
     const fotoResponse = await fetch(
       `${api_url}/searchFotos?files=${encodeURIComponent(
         JSON.stringify(fileNames)
-      )}`
+      )}`,
+      { headers }
     );
     const fotosData = await fotoResponse.json();
 

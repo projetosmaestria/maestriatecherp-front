@@ -63,9 +63,12 @@ function sendToApi($url, $base64Image, $mimeType) {
 
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    // A API exige o token da aplicação e o do usuário logado (como as demais chamadas)
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Content-Type: application/json',
-        'Content-Length: ' . strlen($data)
+        'Content-Length: ' . strlen($data),
+        'token-api-sax: ' . getenv('API_TOKEN'),
+        'x-access-token: ' . session()->get('token'),
     ]);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data);

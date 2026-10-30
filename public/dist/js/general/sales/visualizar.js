@@ -88,7 +88,7 @@ async function carregarFotos() {
     if (!Array.isArray(fotos) || !fotos.length) return;
     $("#div_fotos").show();
     const $grade = $("#caminho_fotos").html('<p class="text-muted mb-0">Carregando fotos…</p>');
-    const resposta = await fetch(`${api_url}/searchFotos?files=${encodeURIComponent(JSON.stringify(fotos.map((f) => f.name)))}`).then((r) => r.json()).catch(() => null);
+    const resposta = await fetch(`${api_url}/searchFotos?files=${encodeURIComponent(JSON.stringify(fotos.map((f) => f.name)))}`, { headers }).then((r) => r.json()).catch(() => null);
     if (!Array.isArray(resposta)) return $grade.html('<p class="text-danger mb-0">Não foi possível carregar as fotos.</p>');
     $grade.html(resposta.map((f) => (f.status === "success"
         ? `<div class="grid-item"><img src="${escapar(f.image)}" alt="${escapar(f.file_name)}" class="img-thumbnail foto-os" style="cursor: pointer" data-src="${escapar(f.image)}"></div>`

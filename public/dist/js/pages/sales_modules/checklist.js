@@ -1,4 +1,5 @@
 import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { Impostos, GetImpostos } from "./impostos.js"
 import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas } from "./helper_form_sale.js";
 
@@ -119,7 +120,7 @@ async function Salvar(){
             unidade: 'UND',
             item_unid: 1,
             frete: 0,
-            peso: 0
+            peso: 0,
             // Valores padrão de imposto
             regra_pis_cofins: 0,
             aliquota_pis: 0,
@@ -303,24 +304,32 @@ async function Salvar(){
         	pedido.itens_historico = true;
         }
 
-        let result = null
-        let json = JSON.stringify(pedido)
-
-        if(pedido.codigo == ''){
-            result = await api_post('/pedido', json)
-        }else{
-            result = await api_put('/pedido/', '', json)
+        // Grava pela API nova (/pedidos_venda: transação, permissões, usuário logado e auditoria — a auditoria guarda
+        // os itens de antes e de depois). Lista vazia não vai (na API nova apagaria os itens; o /pedido antigo também
+        // não apagava). Os totais são recalculados pela API; o status vai pelo endpoint próprio (histórico de status).
+        const CABECALHO = [
+            'observacoes', 'observacoes2', 'tecnico_execucao_os_id', 'outras_despesas', 'adic_financeiro', 'per_desconto_produto',
+            'per_desconto_servico', 'desconto_produto', 'desconto_servico', 'tributos', 'subtr_irff', 'subtr_inss', 'base_ipi',
+            'total_ipi', 'irrf', 'inss', 'confins_dest', 'pis_dest', 'csll_dest', 'base_icms_sub', 'valor_icms_sub', 'valor_icms_rec',
+            'base_fcp', 'valor_fcp', 'base_issqn', 'issqn', 'issqn_retido',
+        ]
+        const corpo = Object.fromEntries(CABECALHO.filter((c) => pedido[c] !== undefined && pedido[c] !== '').map((c) => [c, pedido[c]]))
+        for (const lista of ['produtos', 'servicos', 'parcelas']) {
+            if (Array.isArray(pedido[lista]) && pedido[lista].length) corpo[lista] = pedido[lista]
+        }
+        const resposta = await api_requisicao('PUT', `/pedidos_venda/${pedido.codigo}`, corpo)
+        if (resposta.ok) {
+            const st = await api_requisicao('PUT', `/pedidos_venda/${pedido.codigo}/status`, { status: pedido.status })
+            if (!st.ok) await avisarErroApi(st, 'O checklist foi salvo, mas o status não foi alterado')
         }
 
 		$("#salvar_btn").html('Salvar')
 		$("#salvar_btn").attr('disabled', false)
 
-        if(result.codigo) {
-            //location.href = '/sales'
+        if (resposta.ok) {
             window.history.back();
         } else {
-            console.log(result)
-            alert('Erro')
+            avisarErroApi(resposta, 'Não foi possível salvar o checklist')
         }
     }
 }
