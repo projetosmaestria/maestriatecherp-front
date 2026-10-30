@@ -358,6 +358,8 @@
                 localStorage.setItem("x-access-token", session_token);
             } catch (e) {}
         }
+        // URL da API com a empresa logada e token-api-sax (lidos por dist/js/api_config.js; ver Empresa_helper.php)
+        window.SAX_API = <?= json_encode(['url' => api_url_empresa(true), 'token' => api_token(), 'empresa' => empresa_cnpj()]) ?>;
     </script>
 </head>
 <!--

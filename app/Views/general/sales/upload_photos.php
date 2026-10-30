@@ -1,8 +1,7 @@
 <?php
 
-$apiUrl = (function_exists('env') && env('API_URL'))
-    ? env('API_URL') . "/uploadsFotos"
-    : (getenv('API_URL') ? getenv('API_URL') . "/uploadsFotos" : (($_ENV['API_URL'] ?? 'http://localhost:3010') . "/uploadsFotos"));
+// API_URL com a empresa da sessão (cada empresa grava as fotos na pasta dela)
+$apiUrl = api_url_empresa() . "/uploadsFotos";
 
 $allowedTypes = ['image/jpeg', 'image/png'];
 

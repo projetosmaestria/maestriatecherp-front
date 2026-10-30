@@ -134,7 +134,7 @@ class Sales extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['estados'] = get_uf();
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
         $this->context['tipoVenda'] = $tipo;
         $this->context['edicao'] = $edicao;
         if ($registro) {
@@ -170,7 +170,7 @@ class Sales extends BaseController
         $this->context['registro'] = $registro;
         $this->context['tela'] = $tela;
         $this->context['ver'] = true;
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
         $this->context['estados'] = get_uf();
         $this->context['pagetitle'] = $registro->entidade . ' nº ' . $registro->codigo;
         $this->context['styles'] = array_merge($this->styles, ['/plugins/toastr/toastr.min.css']);
@@ -196,7 +196,7 @@ class Sales extends BaseController
 
         $body = json_decode($body);
         $this->context['venda'] = $body;
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
 
         return view('sales/checklist', $this->context);
     }
@@ -312,7 +312,7 @@ class Sales extends BaseController
         $this->context['venda'] = $venda;
         $this->context['produtos'] = json_decode($produtos);
         $this->context['lista_status'] = json_decode($lista_status);
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
 
         if (!isset($venda->expirado)) {
             return view('sales/view', $this->context);
@@ -343,7 +343,7 @@ class Sales extends BaseController
 
         $this->context['venda'] = $body;
         $this->context['produtos'] = json_decode($produtos);
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
 
         return view('sales/note', $this->context);
     }

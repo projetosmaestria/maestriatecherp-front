@@ -253,7 +253,7 @@
                                         if(substr(strtolower($foto->descricao),0,11) == 'equipamento'){
                                             ?>
                                         <div class="fotoLaudoImg">
-                                            <a href="javascript:void(0)" onclick="ModalFoto('<?=curl_opts()['baseURI']?>/pedido/foto/<?=$foto->foto?>')"><img src="<?=curl_opts()['baseURI']?>pedido/foto/<?=$foto->foto?>"></a>
+                                            <a href="javascript:void(0)" onclick="ModalFoto('<?= api_url_empresa(true) ?>/pedido/foto/<?=$foto->foto?>')"><img src="<?= api_url_empresa(true) ?>/pedido/foto/<?=$foto->foto?>"></a>
                                         </div>
                                     <?php }} ?>
                                 </div>
@@ -264,7 +264,7 @@
                                         if(substr(strtolower($foto->descricao),0,11) != 'equipamento'){
                                             ?>
                                         <div class="fotoLaudoImg">
-                                            <a href="javascript:void(0)" onclick="ModalFoto('<?=curl_opts()['baseURI']?>/pedido/foto/<?=$foto->foto?>')"><img src="<?=curl_opts()['baseURI']?>/pedido/foto/<?=$foto->foto?>"></a>
+                                            <a href="javascript:void(0)" onclick="ModalFoto('<?= api_url_empresa(true) ?>/pedido/foto/<?=$foto->foto?>')"><img src="<?= api_url_empresa(true) ?>/pedido/foto/<?=$foto->foto?>"></a>
                                         </div>
                                     <?php }} ?>
                                 </div>

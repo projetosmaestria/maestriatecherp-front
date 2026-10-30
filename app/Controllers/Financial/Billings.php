@@ -119,7 +119,7 @@ class Billings extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['estados'] = get_uf();
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
 
         if (session()->get('mobile')) {
             return view('financial/billings/m_entry_note', $this->context);
@@ -139,7 +139,7 @@ class Billings extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['estados'] = get_uf();
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
 
         if (session()->get('mobile')) {
             return view('financial/billings/m_exit_note', $this->context);

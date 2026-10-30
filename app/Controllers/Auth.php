@@ -8,6 +8,9 @@ class Auth extends BaseController
 {
     protected $curl;
 
+    /** Dados da empresa na consulta do CNPJ feita no login (ver consultarEmpresa) */
+    protected $dadosEmpresa = null;
+
     public function __construct()
     {
         helper(['url', 'Form', 'Curl']);
@@ -16,11 +19,95 @@ class Auth extends BaseController
 
     public function index()
     {
-        return view('auth/login');
+        // Com várias empresas na instalação, o login começa pelo CNPJ (guardado no navegador para o próximo login)
+        return view('auth/login', [
+            'multi_empresa' => multi_empresa(),
+            'empresa' => multi_empresa() ? empresa_salva() : null,
+        ]);
+    }
+
+    /* POST auth/empresa: primeiro passo do login com várias empresas — confere o CNPJ na API */
+    public function empresa()
+    {
+        $cnpj = empresa_normalizar_cnpj($this->request->getPost('cnpj'));
+        if (strlen($cnpj) !== 14) {
+            session()->setFlashdata('error', 'Informe o CNPJ da empresa com 14 caracteres.');
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+
+        [$dados, $erro] = $this->consultarEmpresa($cnpj);
+        if ($erro) {
+            session()->setFlashdata('error', $erro);
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+
+        $this->salvarEmpresa($dados);
+        return redirect()->to(base_url('auth'));
+    }
+
+    /**
+     * Consulta o CNPJ na API padrão (API_URL): [dados, null] ou [null, mensagem para o usuário].
+     * Cliente com servidor próprio (url_node) vem com 'api' e 'token' da API dele.
+     */
+    private function consultarEmpresa(string $cnpj): array
+    {
+        try {
+            // Sempre a API padrão, sem o /cnpj/ nem a API própria de um cliente (instância nova do CURLRequest)
+            $client = \Config\Services::curlrequest([
+                'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
+                'timeout' => 15,
+                'connect_timeout' => 5,
+                'verify' => false,
+            ], null, null, false);
+            $response = $client->request('POST', 'auth/empresa', [
+                'json' => ['cnpj' => $cnpj],
+                'headers' => ['Accept' => 'application/json'],
+                'http_errors' => false, // 404/422 trazem a mensagem para o usuário
+            ]);
+            $body = json_decode($response->getBody());
+
+            if ($response->getStatusCode() !== 200 || empty($body->cnpj)) {
+                return [null, $body->message ?? 'Não foi possível consultar a empresa. Tente novamente ou entre em contato com o suporte.'];
+            }
+            return [$body, null];
+        } catch (\Exception $e) {
+            log_message('error', 'Erro ao consultar a empresa na API: ' . $e->getMessage());
+            return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
+        }
+    }
+
+    private function salvarEmpresa(object $dados): void
+    {
+        salvar_empresa($dados->cnpj, (string) ($dados->nome ?? ''), (string) ($dados->api ?? ''), (string) ($dados->token ?? ''));
+    }
+
+    /* GET auth/trocar_empresa: esquece o CNPJ guardado e volta ao primeiro passo do login */
+    public function trocarEmpresa()
+    {
+        esquecer_empresa();
+        return redirect()->to(base_url('auth'));
     }
 
     public function check()
     {
+        if (multi_empresa() && !empresa_salva()) {
+            session()->setFlashdata('error', 'Informe o CNPJ da empresa.');
+            return redirect()->to(base_url('auth'));
+        }
+
+        if (multi_empresa()) {
+            // Consulta a empresa de novo a cada login: o servidor dela pode ter mudado (ex.: cliente com
+            // servidor próprio migrado para o servidor central)
+            [$dados, $erro] = $this->consultarEmpresa(empresa_salva()['cnpj']);
+            if ($erro) {
+                session()->setFlashdata('error', $erro);
+                return redirect()->to(base_url('auth'))->withInput();
+            }
+            $this->salvarEmpresa($dados);
+            $this->dadosEmpresa = $dados;
+            $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
+        }
+
         $validation = $this->validate([
             'login' => [
                 'rules' => 'required',
@@ -61,8 +148,8 @@ class Auth extends BaseController
                     $body = json_decode($body);
                 }
 
-                if ($body->auth == false) {
-                    session()->setFlashdata('error', $body->mensagem);
+                if (empty($body->auth)) {
+                    session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Login inválido!');
                     return redirect()->to(base_url('auth'))->withInput();
                 }
 
@@ -97,6 +184,18 @@ class Auth extends BaseController
 
                 session()->set($session_user);
                 session()->set('token', $body->token);
+                if (multi_empresa()) {
+                    // Empresa do login: vai em toda chamada à API (Empresa_helper.php) e separa arquivos e recursos
+                    $salva = empresa_salva();
+                    session()->set('empresa', [
+                        'cnpj' => $salva['cnpj'],
+                        'nome' => $salva['nome'],
+                        // A API própria de um cliente (url_node) pode ser anterior e não devolver a empresa
+                        'prefixo' => $body->empresa->prefixo ?? $this->dadosEmpresa->prefixo ?? '',
+                        'api' => $salva['api'],
+                        'token' => $salva['token'],
+                    ]);
+                }
                 session()->set('mobile', $this->request->getPost('mobile'));
 
                 $pag_inicial = (!empty($body->usuario->pag_inicial) && $body->usuario->pag_inicial != 0) ? $body->usuario->pag_inicial : null;
@@ -245,7 +344,8 @@ class Auth extends BaseController
     public function logout()
     {
         if (session()->has('logged_in')) {
-            $array_items = ['logged_in', 'user_data'];
+            // O CNPJ guardado no navegador continua para o próximo login
+            $array_items = ['logged_in', 'user_data', 'empresa', 'token'];
             session()->remove($array_items);
             return redirect()->to(base_url('auth?access=out'))->with('error', 'Você foi deslogado.');
         }
