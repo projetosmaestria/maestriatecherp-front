@@ -2,7 +2,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
-import { ModalFilial, ModalBancos } from "./buscas.js";
+import { ModalFilial, ModalBancos, ModalConciliadora } from "./buscas.js";
+import { preencherConciliadora, dadosConciliadora, carregarCartoes, pendenciasCartoes, salvarCartoes } from "./conciliadora.js";
 
 const urlBase = () => window.base_url || "";
 
@@ -58,6 +59,10 @@ async function carregarDados(id, modo) {
         $("#conta").val(conta.conta || "");
         $("#titular").val(conta.titular || "");
 
+        preencherConciliadora(conta);
+        const filialCodigo = conta.filial && typeof conta.filial === "object" ? conta.filial.codigo : conta.filial;
+        carregarCartoes(id, filialCodigo, modo === "view");
+
         if (modo === "view") {
             $("input, select, textarea").prop("disabled", true);
             $(".input-group-append button").prop("disabled", true);
@@ -108,8 +113,11 @@ function validar() {
         }
     }
 
+    for (const p of pendenciasCartoes()) pendencias.push(p);
+
     if (pendencias.length > 0) {
         const primeiro = pendencias[0];
+        if ($("#" + primeiro.id).closest("#secao_conciliadora").length) $("#secao_conciliadora").collapse("show");
         $("#" + primeiro.id).trigger("focus");
 
         const msgHtml = pendencias.map(p => p.mensagem).join("<br>");
@@ -143,7 +151,8 @@ async function salvar(modo, id) {
         conta: ($("#conta").val() || "").trim(),
         titular: ($("#titular").val() || "").trim(),
         ativo: isAtivo,
-        ativa: isAtivo
+        ativa: isAtivo,
+        ...dadosConciliadora()
     };
 
     // A API confere a permissão (Novo 122.02 / Alterar 122.03); em erro, os dados continuam na tela
@@ -154,6 +163,11 @@ async function salvar(modo, id) {
     if (!resultado.ok) {
         $btnSalvar.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         avisarErroApi(resultado, "Não foi possível salvar a conta movimento");
+        return;
+    }
+
+    if (modo !== "create" && !(await salvarCartoes(id))) {
+        $btnSalvar.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         return;
     }
 
@@ -179,6 +193,16 @@ function iniciarFormulario(modo) {
         $("#banco-buscar, #banco-texto").on("click", function() {
             if (modo !== "view") ModalBancos();
         });
+
+        $(".btn-busca-conciliadora, .campo-conciliadora").on("click", function() {
+            if (modo !== "view") ModalConciliadora($(this).data("campo"));
+        });
+
+        // Link do checklist "Falta configurar" (Parâm. da Empresa) abre a seção já aberta
+        if (location.hash === "#conciliadora") {
+            $("#secao_conciliadora").collapse("show");
+            setTimeout(() => document.getElementById("card_conciliadora").scrollIntoView({ behavior: "smooth" }), 300);
+        }
 
         if (modo === "create") {
             preCarregarEmpresaPadrao();

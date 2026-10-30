@@ -275,6 +275,11 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '315' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 315 - Cadastro/parâmetros de empresas',
+                'objeto' => 'empresas',
+                'funcoes' => ['02' => ['cadastrar empresas', 'Nova'], '03' => ['alterar empresas e seus parâmetros (inclusive integrações)', 'Alterar']],
+            ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
             '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],

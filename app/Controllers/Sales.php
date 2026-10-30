@@ -80,67 +80,73 @@ class Sales extends BaseController
         return view('sales/create', $this->context);
     }
 
+    /**
+     * Novo orçamento ou, com ?tipo=3, nova ordem de serviço, no formulário único (sales/budget).
+     * Grava por POST /pedidos_venda (017.05; "Salvar e finalizar" também 017.11).
+     */
     public function budget()
     {
-        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
-        //$this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
-        $this->scripts_m[] = '/dist/js/api_config.js'; 
-
-        if (session()->get('mobile')) {
-            $this->scripts[] = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.18.6/umd/index.min.js';
-            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
+        if ($negado = sem_permissao('017.05', 'general/quotes')) {
+            return $negado;
         }
-        else
-            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
-
-        $this->scripts_m[] = '/dist/js/pages/sales.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['styles'] = $this->styles;
-        $this->context['estados'] = get_uf();
-        $this->context['baseURI'] = curl_opts()['baseURI'];
-
-        if (session()->get('mobile')) {
-            return view('sales/m_budget', $this->context);
-        }
-        return view('sales/budget', $this->context);
+        return $this->formulario(null, null, $this->request->getGet('tipo') === '3' ? '3' : '1');
     }
 
+    /**
+     * Edição no formulário único: em aberto (EA) com 017.06 edita tudo; pedido aprovado (AI/AP) com 019.05 só os
+     * dados gerais (itens e pagamento ficam bloqueados; para mudar, estorna). Nas demais situações abre a visualização.
+     */
     public function details($id)
     {
-        $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
-        $this->scripts[] = '/plugins/toastr/toastr.min.js';
-        $this->scripts_m[] = '/dist/js/api_config.js';
-        $this->context['estados'] = get_uf();
-        if (session()->get('mobile') == 'mobile')
-            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
-        else
-            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+        $resposta = $this->curl->request('GET', 'pedidos_venda/' . (int) $id, ['http_errors' => false]);
+        $registro = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($registro->codigo)) {
+            session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
+            return redirect()->to(base_url('general/sales'));
+        }
+        $aprovado = in_array($registro->situacao, ['AI', 'AP'], true);
+        if (!$aprovado && $registro->situacao !== 'EA') {
+            session()->setFlashdata('error_permissao', 'Este registro está ' . mb_strtolower($registro->situacao_nome) . ' e não pode ser alterado.');
+            return redirect()->to(base_url('sales/details_view/' . (int) $id));
+        }
+        if ($negado = sem_permissao($aprovado ? '019.05' : '017.06', 'sales/details_view/' . (int) $id)) {
+            return $negado;
+        }
+        return $this->formulario((int) $id, $registro, (string) $registro->tipo === '3' ? '3' : '1', $aprovado ? 'dados_gerais' : 'completo');
+    }
 
-        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+    /** Monta o formulário sales/budget (novo ou edição). */
+    private function formulario(?int $id, $registro, string $tipo, string $edicao = 'completo')
+    {
+        $this->scripts[] = '/plugins/toastr/toastr.min.js';
+        $this->styles[] = '/plugins/toastr/toastr.min.css';
+        $this->scripts_m[] = '/dist/js/api_config.js';
+        $mobile = session()->get('mobile') == 'mobile';
+        if ($mobile) {
+            $this->scripts[] = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.18.6/umd/index.min.js';
+            $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
+        } else {
+            $this->scripts_m[] = '/dist/js/pages/sales_new.js';
+            $this->scripts_m[] = '/dist/js/general/sales/formulario_venda.js';
+        }
+        $this->scripts_m[] = $id ? '/dist/js/pages/sales_modules/helper_form_sale.js' : '/dist/js/pages/sales.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-
-        $can_view = false;
-        $params = ['offset' => 0, 'limit' => 1, 'id' => $id, 'historico' => 1];
-        $params = [];
-
-        $client = $this->curl;
-        $response = $client->request('GET', 'pedido/' . $id, ['form_params' => $params]);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
-        $body = $response->getBody();
-
-        $body = json_decode($body);
-        $this->context['venda'] = $body;
+        $this->context['estados'] = get_uf();
         $this->context['baseURI'] = curl_opts()['baseURI'];
-
-        if (session()->get('mobile') == 'mobile') {
-            return view('sales/m_budget', $this->context);
-        } else {
-            return view('sales/budget', $this->context);
+        $this->context['tipoVenda'] = $tipo;
+        $this->context['edicao'] = $edicao;
+        if ($registro) {
+            $this->context['registro'] = $registro;
         }
+        if ($id) {
+            $response = $this->curl->request('GET', 'pedido/' . $id, ['http_errors' => false]);
+            $this->context['venda'] = json_decode((string) $response->getBody());
+        }
+        $this->context['pagetitle'] = $id ? ($registro->entidade . ' nº ' . $id) : ($tipo === '3' ? 'Nova ordem de serviço' : 'Novo orçamento');
+
+        return view($mobile ? 'sales/m_budget' : 'sales/budget', $this->context);
     }
 
     /**

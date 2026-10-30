@@ -18,6 +18,13 @@ $ocultoTecnico = $tecnico ? 'd-none' : '';
 
 // Visualização (Sales::details_view): mesmos campos, bloqueados, com situação, ações e históricos
 $ver = !empty($ver) && isset($registro);
+// Formulário único: orçamento (1) ou ordem de serviço (3); pedido aprovado edita só os dados gerais
+$tipoVenda = isset($registro) ? ((string) $registro->tipo === '3' ? '3' : '1') : ($tipoVenda ?? '1');
+$ehOs = $tipoVenda === '3';
+$edicao = $edicao ?? 'completo';
+$soDadosGerais = !$ver && $edicao === 'dados_gerais';
+$nomeNovo = $ehOs ? 'Nova ordem de serviço' : 'Novo orçamento';
+$nomeRegistro = isset($registro) ? $registro->entidade . ' nº ' . $registro->codigo : ($novo ? $nomeNovo : 'Orçamento nº ' . ($venda->codigo ?? ''));
 if ($ver) {
     $situacoes = [
         'EA' => ['Em aberto', 'warning'], 'RE' => ['Reprovado', 'danger'], 'AI' => ['Aprovado', 'success'], 'AP' => ['Aprovado parcial', 'success'],
@@ -159,6 +166,11 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     .modo-ver .parcelas-vazio { display: none; }
     .modo-ver .itens-vazio { font-size: 0; }
     .modo-ver .itens-vazio::after { content: "Nenhum item."; font-size: .9rem; }
+    /* Pedido aprovado (019.05): só os dados gerais; itens, pagamento e buscas bloqueados */
+    .modo-dados-gerais #btnModalProduto, .modo-dados-gerais #btnModalPadronizado, .modo-dados-gerais #btnModalServico,
+    .modo-dados-gerais .tabela-itens td:last-child, .modo-dados-gerais .tabela-itens th:last-child,
+    .modo-dados-gerais .campo-bloqueado .input-group-append { display: none !important; }
+    .modo-dados-gerais .campo-bloqueado .span_input { pointer-events: none; background: #e9ecef; }
     .situacao-venda dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: 0; font-size: .875rem; }
     .situacao-venda dt { color: #6b7280; font-weight: 600; }
     .situacao-venda dd { margin: 0; text-align: right; }
@@ -257,7 +269,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <?php endif ?>
                     </small>
                 <?php else: ?>
-                    <h1 class="m-0 h3"><?= $novo ? 'Novo orçamento' : 'Orçamento nº ' . esc($venda->codigo) ?></h1>
+                    <h1 class="m-0 h3"><?= esc($nomeRegistro) ?></h1>
                     <small class="text-muted">
                         Cadastro em <?= date('d/m/Y', strtotime($dataCadastro)) ?> às <?= substr((string) $horaCadastro, 0, 5) ?>
                     </small>
@@ -272,7 +284,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     </div>
 </div>
 
-<div class="content pedido-page<?= $ver ? ' modo-ver' : '' ?>">
+<div class="content pedido-page<?= $ver ? ' modo-ver' : '' ?><?= $soDadosGerais ? ' modo-dados-gerais' : '' ?>">
     <div class="container-fluid">
         <form id="desc-form" class="needs-validation" onsubmit="return false" novalidate>
             <fieldset class="campos-pedido" <?= $ver ? 'disabled' : '' ?>>
@@ -283,6 +295,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
             <?php endif ?>
 
             <input type="hidden" id="codigo" name="codigo" value="<?= $novo ? '' : esc($venda->codigo) ?>">
+            <input type="hidden" id="tipo_venda" value="<?= $tipoVenda ?>">
+            <input type="hidden" id="modo_edicao" value="<?= $soDadosGerais ? 'dados_gerais' : 'completo' ?>">
             <input type="hidden" id="data_cadastro" name="data_cadastro" value="<?= esc($dataCadastro) ?>">
             <input type="hidden" id="hora_cadastro" name="hora_cadastro" value="<?= esc($horaCadastro) ?>">
             <input type="hidden" id="decimal_prod_unit" value="<?= $filial ? $filial->decimal_prod_unit : '2' ?>">
@@ -299,7 +313,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     <!-- Dados do orçamento -->
                     <div class="card <?= $ocultoTecnico ?>">
                         <div class="card-header">
-                            <h2 class="card-title"><?= $ver ? ['pedidos' => 'Dados do pedido', 'orcamentos' => 'Dados do orçamento', 'os' => 'Dados da ordem de serviço'][$tela] : 'Dados do orçamento' ?></h2>
+                            <h2 class="card-title"><?= $ver ? ['pedidos' => 'Dados do pedido', 'orcamentos' => 'Dados do orçamento', 'os' => 'Dados da ordem de serviço'][$tela] : ($ehOs ? 'Dados da ordem de serviço' : 'Dados do orçamento') ?></h2>
+                            <?php if ($soDadosGerais): ?>
+                                <p class="ajuda mb-0">Pedido aprovado: só os dados gerais (contato, previsão de entrega, observações, frete e transporte) podem ser alterados. Para mudar itens ou pagamento, estorne o pedido.</p>
+                            <?php endif ?>
                         </div>
                         <div class="card-body pb-1">
                             <div class="row">
@@ -334,7 +351,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div class="col-6 col-md-6 col-xl-4">
                                     <div class="form-group">
                                         <label for="previsao_entrega">Previsão de entrega</label>
-                                        <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= $novo ? '' : esc($venda->previsao_entrega) ?>">
+                                        <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= !$novo && ($venda->previsao_entrega ?? '') > '1900-01-01' ? esc($venda->previsao_entrega) : '' ?>">
                                     </div>
                                 </div>
                                 <div class="col-6 col-md-6 col-xl-4">
@@ -390,6 +407,72 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             </div>
                                         </div>
                                     <?php endforeach ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif ?>
+
+                    <?php if (!$ver && $ehOs):
+                        $r = $registro ?? null;
+                        $local = $r->os_local ?? 'I';
+                    ?>
+                        <!-- Ordem de serviço (editável) -->
+                        <div class="card" id="secao_os">
+                            <div class="card-header">
+                                <h2 class="card-title">Ordem de serviço</h2>
+                            </div>
+                            <div class="card-body pb-1">
+                                <div class="row">
+                                    <div class="col-12 col-md-4">
+                                        <div class="form-group">
+                                            <label class="d-block">Atendimento</label>
+                                            <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
+                                                <label class="btn btn-outline-secondary <?= $local === 'I' ? 'active' : '' ?>">
+                                                    <input type="radio" name="os_ext_int" value="I" <?= $local === 'I' ? 'checked' : '' ?>> Interno
+                                                </label>
+                                                <label class="btn btn-outline-secondary <?= $local === 'E' ? 'active' : '' ?>">
+                                                    <input type="radio" name="os_ext_int" value="E" <?= $local === 'E' ? 'checked' : '' ?>> Externo (no cliente)
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-8">
+                                        <?php $campoBusca('os_tipo', 'Tipo de OS', $r->tipo_os_codigo ?? '', ($r->tipo_os_codigo ?? 0) ? $r->tipo_os_codigo . ' / ' . $r->tipo_os_nome : '') ?>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <?php $campoBusca('os_tecnico_orcamento', 'Técnico do orçamento', $r->tecnico_orcamento_codigo ?? '', ($r->tecnico_orcamento_codigo ?? 0) ? $r->tecnico_orcamento_codigo . ' / ' . $r->tecnico_orcamento_nome : '') ?>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <?php $campoBusca('os_tecnico_execucao', 'Técnico da execução', $r->tecnico_execucao_codigo ?? '', ($r->tecnico_execucao_codigo ?? 0) ? $r->tecnico_execucao_codigo . ' / ' . $r->tecnico_execucao_nome : '') ?>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <?php $campoBusca('os_produto_cliente', 'Produto do cliente', $venda->cod_prod_os ?? '', !empty($venda->prod_clie) ? $venda->prod_clie->codigo . ' / ' . $venda->prod_clie->descricao : '') ?>
+                                        <p class="ajuda mt-n2">Equipamento do cliente atendido (cadastro de produtos do cliente).</p>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-group">
+                                            <label for="os_data_inicio">Início do serviço</label>
+                                            <input type="date" class="form-control" id="os_data_inicio" value="<?= esc($r->data_inicio ?? date('Y-m-d')) ?>">
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-group">
+                                            <label for="os_hora_inicio">Hora</label>
+                                            <input type="time" class="form-control" id="os_hora_inicio" value="<?= esc(substr((string) ($venda->hora_inicio ?? date('H:i')), 0, 5)) ?>">
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3 offset-md-6">
+                                        <div class="form-group">
+                                            <label for="os_data_termino">Término do serviço</label>
+                                            <input type="date" class="form-control" id="os_data_termino" value="<?= esc($r->data_termino ?? '') ?>">
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-group">
+                                            <label for="os_hora_termino">Hora</label>
+                                            <input type="time" class="form-control" id="os_hora_termino" value="<?= esc(($r->data_termino ?? null) ? substr((string) ($venda->hora_termino ?? ''), 0, 5) : '') ?>">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1084,6 +1167,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         </div>
                     </div>
                     <?php if ($aprovado): ?>
+                        <a href="<?= base_url('sales/details/' . $registro->codigo) ?>" class="btn btn-outline-primary" <?= bloqueio_permissao('019.05') ?> title="Pedido aprovado: altera só os dados gerais"><i class="fas fa-pen mr-1"></i> Editar</a>
                         <?php $semSeparar = bloqueio_permissao('019.18') ?>
                         <button type="button" class="btn btn-outline-primary" <?= $semSeparar ?: 'data-toggle="modal" data-target="#modalSepProdutos" data-id="' . esc($registro->codigo) . '"' ?>>
                             <i class="fas fa-boxes mr-1"></i> Separar produtos
@@ -1094,11 +1178,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <button type="button" class="btn btn-success" data-acao="aprovar" <?= bloqueio_permissao('017.11') ?>><i class="fas fa-check mr-1"></i> Aprovar</button>
                     <?php endif ?>
                 <?php else: ?>
-                    <button type="button" id="salvar_btn" class="btn <?= $tecnico ? 'btn-primary' : 'btn-outline-primary' ?>">
+                    <a href="<?= $novo ? base_url($ehOs ? 'general/work_orders' : 'general/quotes') : base_url('sales/details_view/' . $venda->codigo) ?>" class="btn btn-light border" id="cancelar_btn">
+                        <i class="fas fa-times mr-1"></i> Cancelar
+                    </a>
+                    <button type="button" id="salvar_btn" class="btn <?= $tecnico || $soDadosGerais ? 'btn-primary' : 'btn-outline-primary' ?>">
                         <i class="fas fa-save mr-1"></i> Salvar
                     </button>
-                    <?php if (!$tecnico): ?>
-                        <button type="button" id="salvar_finalizar_btn" class="btn btn-primary">
+                    <?php if (!$tecnico && !$soDadosGerais): ?>
+                        <button type="button" id="salvar_finalizar_btn" class="btn btn-primary" <?= bloqueio_permissao('017.11') ?>>
                             <i class="fas fa-check mr-1"></i> Salvar e finalizar
                         </button>
                     <?php endif ?>

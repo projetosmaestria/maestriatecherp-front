@@ -1,6 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
 import {
@@ -815,7 +816,8 @@ function SalvarValidaCampos() {
   exigir("#cliente_id", "#cliente", "Cliente");
   exigir("#vendedor_id", "#vendedor", "Vendedor");
   exigir("#setor_id", "#setor", "Setor de estoque");
-  exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
+  // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
+  if ($("#tipo_venda").val() !== "3") exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
 
   if ($("#indicador_presenca").val() >= 2) {
     exigir("#intermediador_marketplace_id", "#intermediador_marketplace", "Marketplace/Intermediador");
@@ -1089,6 +1091,9 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
 }
 
 async function Salvar(situacao = "EA") {
+  // Pedido aprovado: só os dados gerais, gravados por general/sales/formulario_venda.js
+  if ($("#modo_edicao").val() === "dados_gerais") return;
+  if (situacao === "AI" && $("#salvar_finalizar_btn").is("[data-sem-permissao]")) return;
   $("#salvar_btn").attr("disabled", true);
   $("#salvar_btn").html(
     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...'
@@ -1302,7 +1307,6 @@ async function Salvar(situacao = "EA") {
       tabela_id: $("#tabela_id").val(),
       tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
       forma_pagamento_id: $("#forma_pagamento_id").val(),
-      lig_id_usuario: 1,
 
       // OBSERVAÇÕES
       observacoes: $("#observacoes").val(),
@@ -1380,7 +1384,10 @@ async function Salvar(situacao = "EA") {
       ultima_atualizacao:
         $("#data_cadastro").val() + " " + $("#hora_cadastro").val(),
       data_atualizacao_integracao: "1899-12-30 00:00:00",
-      situacao: situacao,
+      // A API grava o usuário logado e a situação (em aberto, ou aprovado com "Salvar e finalizar")
+      tipo: $("#tipo_venda").val() || "1",
+      finalizar: situacao === "AI",
+      ...(typeof window.camposOrdemServico === "function" ? window.camposOrdemServico() : {}),
 
       produtos,
       servicos,
@@ -1390,35 +1397,27 @@ async function Salvar(situacao = "EA") {
     if ($("#tecnico_id").val() != undefined)
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
-    let result = null;
-    let json = JSON.stringify(pedido);
-
-    try {
-      if (pedido.codigo == "") {
-        result = await api_post("/pedido", json);
-      } else {
-        result = await api_put("/pedido/", "", json);
-      }
-    } catch (e) {
-      result = null;
-    }
-
+    // Gravação pela API /pedidos_venda (transação, permissões, auditoria e totais conferidos na API)
+    const resposta = pedido.codigo == ""
+      ? await api_requisicao("POST", "/pedidos_venda", pedido)
+      : await api_requisicao("PUT", "/pedidos_venda/" + pedido.codigo, pedido);
     RestaurarBotoesSalvar();
 
-    if (!result || !result.codigo) {
-      Swal.fire({
-        icon: "error",
-        title: "Não foi possível salvar o orçamento",
-        text: "Os dados continuam na tela. Verifique a conexão e tente salvar novamente.",
-      });
+    if (!resposta.ok) {
+      const erros = resposta.dados && Array.isArray(resposta.dados.erros) ? resposta.dados.erros : null;
+      if (resposta.status === 422 && erros) {
+        const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        Swal.fire({ icon: "warning", title: "Corrija antes de salvar", html: "<ul class='text-left mb-0'>" + erros.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>" });
+      } else {
+        avisarErroApi(resposta, "Não foi possível salvar");
+      }
       return;
     }
+    window.formularioVendaSalvo = true;
+    const result = resposta.dados;
 
     {
-      toastr["success"](
-        "Orçamento #" + result.codigo + " salvo com sucesso.",
-        "Sucesso"
-      );
+      toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
       if ($("#tecnico_id").val() != undefined && $("#imprimir").is(":checked")) {
         window.open("../print_tec/" + result.codigo, "_blank");
       }
@@ -1438,7 +1437,7 @@ async function Salvar(situacao = "EA") {
             confirmButtonText: "Entendido",
             confirmButtonColor: "#3085d6"
           }).then(() => {
-            location.href = getSalesRedirectUrl("general/sales");
+            location.href = getSalesRedirectUrl("sales/details_view/" + result.codigo);
           });
         } else {
           toastr["warning"](
@@ -1447,11 +1446,11 @@ async function Salvar(situacao = "EA") {
             { timeOut: 12000, closeButton: true }
           );
           setTimeout(() => {
-            location.href = getSalesRedirectUrl("general/sales");
+            location.href = getSalesRedirectUrl("sales/details_view/" + result.codigo);
           }, 3500);
         }
       } else {
-        location.href = getSalesRedirectUrl("general/sales");
+        location.href = getSalesRedirectUrl("sales/details_view/" + result.codigo);
       }
     }
   }

@@ -96,7 +96,11 @@ class Sales extends BaseController
         return view('general/sales/form', $this->context);
     }
 
+    // Nova OS: no desktop usa o formulário único (Sales::budget com tipo 3); no celular continua a tela própria
     public function work_order(){
+        if (!session()->get('mobile')) {
+            return redirect()->to(base_url('sales/budget?tipo=3'));
+        }
         $this->styles[] = '/plugins/bs-stepper/css/bs-stepper.min.css';
         //$this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
 

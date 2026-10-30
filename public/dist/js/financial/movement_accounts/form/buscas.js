@@ -81,4 +81,63 @@ function ModalBancos() {
     });
 }
 
-export { ModalFilial, ModalBancos };
+const itemPlano = (r) => ({
+    codigo: r.codigo,
+    titulo: r.nome,
+    subtitulo: r.cod_contabil || "",
+    selo: r.receita_despesa === "R" ? { texto: "Receita", cor: "success" } : r.receita_despesa === "D" ? { texto: "Despesa", cor: "danger" } : null,
+});
+
+const itemFornecedor = (r) => {
+    const fantasia = textoValido(r.nome_fantasia);
+    const razao = textoValido(r.razao_social);
+    return {
+        codigo: r.codigo,
+        titulo: fantasia || razao || `Fornecedor ${r.codigo}`,
+        subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
+        detalhes: [
+            { icone: "fa-id-card", texto: documento(r.cnpj) },
+            { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") },
+        ],
+    };
+};
+
+// Buscas da seção Conciliadora (texto "código - nome", o mesmo formato devolvido pela API ao carregar)
+const BUSCAS_CONCILIADORA = {
+    fornecedor: {
+        titulo: "Fornecedor da taxa", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ, cidade ou código",
+        ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" }, item: itemFornecedor,
+        nome: (r) => textoValido(r.nome_fantasia) || textoValido(r.razao_social),
+    },
+    plano: {
+        titulo: "Plano financeiro", endpoint: "/plano_financeiro/", params: { ativo: "S" }, placeholder: "Nome ou código",
+        ordem: { campo: "nome", ordem: "asc" }, item: itemPlano, nome: (r) => r.nome,
+    },
+    centro: {
+        titulo: "Centro de custo", endpoint: "/centro_custo/", params: { ativo: "S" }, placeholder: "Nome ou código",
+        ordem: { campo: "nome", ordem: "asc" }, item: (r) => ({ codigo: r.codigo, titulo: r.nome }), nome: (r) => r.nome,
+    },
+    tipo: {
+        titulo: "Tipo de pagamento", endpoint: "/tipo_recebimento/", params: { ativo: "S" }, placeholder: "Nome ou código",
+        ordem: { campo: "nome", ordem: "asc" }, item: (r) => ({ codigo: r.codigo, titulo: r.nome }), nome: (r) => r.nome,
+    },
+};
+
+function buscaDoCampo(campo) {
+    if (campo.startsWith("fornecedor")) return BUSCAS_CONCILIADORA.fornecedor;
+    if (campo.startsWith("plano")) return BUSCAS_CONCILIADORA.plano;
+    if (campo.startsWith("centro")) return BUSCAS_CONCILIADORA.centro;
+    return BUSCAS_CONCILIADORA.tipo;
+}
+
+function ModalConciliadora(campoId) {
+    const { nome, ...busca } = buscaDoCampo(campoId);
+    abrirBusca({
+        ...busca,
+        ...campo(campoId, campoId + "-texto", {
+            formatar: (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${textoValido(nome(r)) || "(sem nome)"}` }),
+        }),
+    });
+}
+
+export { ModalFilial, ModalBancos, ModalConciliadora };
