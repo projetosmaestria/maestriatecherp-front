@@ -9,16 +9,6 @@
     .pv-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; }
     .pv-filtros .form-group { margin-bottom: 0; flex: 1 1 170px; }
     .pv-filtros .pv-escopo { flex: 2 1 330px; }
-    .pv-pilulas { display: flex; flex-wrap: wrap; gap: .4rem; }
-    .pv-pilulas .btn { border-radius: 2rem; min-height: 42px; font-weight: 600; }
-    .pv-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: .75rem; }
-    .pv-kpi { background: #fff; border: 1px solid #e2e7ee; border-radius: .6rem; padding: .8rem 1rem; min-width: 0; }
-    .pv-kpi-topo { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; }
-    .pv-kpi-icone { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #3d5170; color: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; }
-    .pv-kpi-titulo { font-size: .8rem; font-weight: 600; color: #4b5563; line-height: 1.2; }
-    .pv-kpi-valor { font-size: 1.35rem; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .pv-kpi-var { font-size: .8rem; font-weight: 600; }
-    .pv-sobe { color: #15803d; } .pv-desce { color: #b91c1c; } .pv-neutro { color: #4b5563; }
     .pv-linha { display: flex; flex-wrap: wrap; gap: 1rem; }
     .pv-linha > .card { margin-bottom: 0; min-width: 0; }
     .pv-grafico { position: relative; height: 270px; }
@@ -29,10 +19,6 @@
     .pv-tabela td, .pv-tabela th { white-space: nowrap; }
     .pv-tabela td:first-child { white-space: normal; }
     @media (max-width: 576px) {
-        .pv-kpis { grid-template-columns: 1fr 1fr; gap: .5rem; }
-        .pv-kpi { padding: .65rem .7rem; }
-        .pv-kpi-valor { font-size: 1.05rem; }
-        .pv-kpi-var { font-size: .72rem; }
         .pv-grafico { height: 230px; }
     }
 </style>
@@ -90,7 +76,7 @@
                     </div>
                     <div class="form-group pv-escopo">
                         <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
-                        <div class="pv-pilulas" role="group" aria-label="Escopo das vendas">
+                        <div class="pilulas" role="group" aria-label="Escopo das vendas">
                             <button type="button" class="btn btn-outline-secondary pv-escopo-btn" data-escopo="minhas">Minhas vendas</button>
                             <button type="button" class="btn btn-outline-secondary pv-escopo-btn" data-escopo="departamento" <?= bloqueio_permissao(['394.02'], 'data-aviso') ?>>Meu departamento</button>
                             <button type="button" class="btn btn-outline-secondary pv-escopo-btn" data-escopo="todos" <?= bloqueio_permissao('394.03', 'data-aviso') ?>>Todos os vendedores</button>
@@ -105,13 +91,13 @@
         <div id="pv_sem_acesso" class="alert alert-warning d-none" role="alert"></div>
 
         <div id="pv_painel">
-            <div class="pv-kpis mb-3" id="pv_kpis"></div>
+            <div class="kpis mb-3" id="pv_kpis"></div>
 
             <div class="pv-linha mb-3">
                 <div class="card" style="flex: 3 1 560px">
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                         <h2 class="card-title">Evolução do faturamento</h2>
-                        <div class="pv-pilulas" role="group" aria-label="Agrupar por">
+                        <div class="pilulas" role="group" aria-label="Agrupar por">
                             <button type="button" class="btn btn-outline-secondary btn-sm pv-agrupar" data-agrupar="meses" aria-pressed="true">Ano</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm pv-agrupar" data-agrupar="dias" aria-pressed="false">Mês</button>
                         </div>

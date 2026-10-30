@@ -58,26 +58,26 @@ function periodo() {
 // ---------- Indicadores ----------
 
 function variacao(ind, { pontos = false, inverso = false } = {}) {
-    if (!ind) return { texto: "", classe: "pv-neutro" };
+    if (!ind) return { texto: "", classe: "kpi-neutro" };
     const v = pontos ? ind.pontos : ind.variacao;
-    if (v === null || v === undefined) return { texto: "sem base no mês anterior", classe: "pv-neutro" };
+    if (v === null || v === undefined) return { texto: "sem base no mês anterior", classe: "kpi-neutro" };
     const bom = inverso ? v < 0 : v >= 0;
     const valor = Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-    return { texto: `${v >= 0 ? "▲" : "▼"} ${valor}${pontos ? " p.p." : "%"} vs. mês ant.`, classe: v === 0 ? "pv-neutro" : bom ? "pv-sobe" : "pv-desce" };
+    return { texto: `${v >= 0 ? "▲" : "▼"} ${valor}${pontos ? " p.p." : "%"} vs. mês ant.`, classe: v === 0 ? "kpi-neutro" : bom ? "kpi-sobe" : "kpi-desce" };
 }
 
 function cartao(icone, titulo, valor, v, dica = "") {
-    return `<div class="pv-kpi"${dica ? ` title="${escapar(dica)}"` : ""}>
-        <div class="pv-kpi-topo"><span class="pv-kpi-icone" aria-hidden="true"><i class="fas ${icone}"></i></span><span class="pv-kpi-titulo">${escapar(titulo)}</span></div>
-        <div class="pv-kpi-valor">${valor}</div>
-        <div class="pv-kpi-var ${v.classe}">${escapar(v.texto)}</div>
+    return `<div class="kpi"${dica ? ` title="${escapar(dica)}"` : ""}>
+        <div class="kpi-topo"><span class="kpi-icone" aria-hidden="true"><i class="fas ${icone}"></i></span><span class="kpi-titulo">${escapar(titulo)}</span></div>
+        <div class="kpi-valor">${valor}</div>
+        <div class="kpi-var ${v.classe}">${escapar(v.texto)}</div>
     </div>`;
 }
 
 function desenharIndicadores(d) {
     const i = d.indicadores;
-    const semPermissao = (titulo, icone) => `<div class="pv-kpi">
-        <div class="pv-kpi-topo"><span class="pv-kpi-icone" aria-hidden="true" style="background:#9aa5b4"><i class="fas ${icone}"></i></span><span class="pv-kpi-titulo">${titulo}</span></div>
+    const semPermissao = (titulo, icone) => `<div class="kpi">
+        <div class="kpi-topo"><span class="kpi-icone" aria-hidden="true" style="background:#9aa5b4"><i class="fas ${icone}"></i></span><span class="kpi-titulo">${titulo}</span></div>
         <button type="button" class="btn btn-link p-0 pv-aviso-financeiro" style="font-size:.9rem">Sem permissão para ver</button></div>`;
     const html = [
         cartao("fa-dollar-sign", "Faturado", brl(i.faturado.valor), variacao(i.faturado)),
@@ -91,7 +91,7 @@ function desenharIndicadores(d) {
         cartao("fa-user-plus", "Clientes novos", inteiro(i.novos.valor), variacao(i.novos), "Primeira nota faturada no período"),
         cartao("fa-user-check", "Clientes recorrentes", inteiro(i.recorrentes.valor), variacao(i.recorrentes)),
         cartao("fa-file-alt", "Orçamentos em aberto", brl(i.orcamentos_abertos.valor),
-            { texto: `${inteiro(i.orcamentos_abertos.quantidade)} orçamentos`, classe: "pv-neutro" }),
+            { texto: `${inteiro(i.orcamentos_abertos.quantidade)} orçamentos`, classe: "kpi-neutro" }),
     ];
     $("#pv_kpis").html(html.join(""));
 }

@@ -426,3 +426,23 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 .lista-colunas-grid .custom-control-label small { margin-left: .25rem; }
 .lista-colunas-grid .custom-control-label small.d-block { margin-left: 0; }
 .lista-colunas-setas { display: flex; gap: .25rem; flex-shrink: 0; }
+
+/* ---------- Painéis de indicadores (tela inicial de Vendas, CRM e BI) ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: .75rem; }
+.kpi { background: #fff; border: 1px solid #e2e7ee; border-radius: .6rem; padding: .8rem 1rem; min-width: 0; }
+.kpi-topo { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; }
+.kpi-icone { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #3d5170; color: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; }
+.kpi-titulo { font-size: .8rem; font-weight: 600; color: #4b5563; line-height: 1.2; }
+.kpi-valor { font-size: 1.35rem; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi-var { font-size: .8rem; font-weight: 600; }
+.kpi-sobe { color: #15803d; } .kpi-desce { color: #b91c1c; } .kpi-neutro { color: #4b5563; }
+/* Grupo de botões arredondados de escolha única (escopo, visão, agrupamento) */
+.pilulas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pilulas .btn { border-radius: 2rem; min-height: 42px; font-weight: 600; }
+.pilulas .btn-sm { min-height: 34px; }
+@media (max-width: 576px) {
+    .kpis { grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .kpi { padding: .65rem .7rem; }
+    .kpi-valor { font-size: 1.05rem; }
+    .kpi-var { font-size: .72rem; }
+}
