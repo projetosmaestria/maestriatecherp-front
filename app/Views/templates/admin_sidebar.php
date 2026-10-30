@@ -794,6 +794,26 @@
 				</ul>
 			</li>
 
+			<!-- Financeiro -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Cash_flow"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-coins"></i>
+					<p>
+						Financeiro
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('crm/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Cash_flow") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Fluxo de caixa realizado</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
 		?>
 			<!-- Tela Inicial -->
