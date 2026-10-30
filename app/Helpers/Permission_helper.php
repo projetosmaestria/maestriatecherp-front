@@ -292,6 +292,11 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],
                 ],
             ],
+            // Recebimentos (CRM e BI > Financeiro > Contas a receber; a tela de Contas a receber confere na API)
+            '102' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
+                'funcoes' => ['01' => ['consultar o contas a receber', 'Consultar'], '05' => ['emitir relatórios do contas a receber', 'Relatórios']],
+            ],
             // CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
