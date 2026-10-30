@@ -347,6 +347,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_orders/exportar/(:alpha)', 'Purchase_orders::exportar/$1');
         $routes->get('cash_flow', 'Cash_flow::index');
         $routes->get('cash_flow/exportar/(:alpha)', 'Cash_flow::exportar/$1');
+        $routes->get('receivables', 'Receivables::index');
+        $routes->get('receivables/exportar/(:alpha)', 'Receivables::exportar/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
