@@ -14,7 +14,7 @@
     .lv-ref { display: flex; align-items: center; gap: .5rem; }
     .lv-ref input[type=number] { max-width: 6.5rem; }
     #lv_kpis { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-    @media (max-width: 576px) { #lv_kpis { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 576px) { #lv_kpis { grid-template-columns: 1fr 1fr; } #lv_tabela .lv-largo, #lv_tabela .lv-medio { min-width: 0; } }
 </style>
 
 <div class="content-header">

@@ -343,6 +343,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cross_sell/exportar/(:alpha)', 'Cross_sell::exportar/$1');
         $routes->get('stock_evolution', 'Stock_evolution::index');
         $routes->get('stock_evolution/exportar/(:alpha)', 'Stock_evolution::exportar/$1');
+        $routes->get('purchase_orders', 'Purchase_orders::index');
+        $routes->get('purchase_orders/exportar/(:alpha)', 'Purchase_orders::exportar/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 

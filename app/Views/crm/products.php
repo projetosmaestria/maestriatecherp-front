@@ -16,6 +16,7 @@
     .sp-barra span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #3d5170; }
     #sp_tabela tbody tr { cursor: pointer; }
     #sp_tabela .sp-largo { min-width: 240px; }
+    @media (max-width: 576px) { #sp_tabela .sp-largo { min-width: 0; } }
     #sp_tabela tbody tr.sp-escolhido td { background: #eef5ff !important; }
     .sp-produto { border-left: 4px solid #3d5170; }
     .sp-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: #e8eef7; color: #1f2937; font-size: .85rem; font-weight: 600; }
