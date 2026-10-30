@@ -55,6 +55,7 @@ $total = count($linhas);
         table.lista thead { display: table-header-group; }
         table.lista tr { page-break-inside: avoid; }
         .num { white-space: nowrap; }
+        .direita, table.lista th.direita { text-align: right; }
         .sub { color: #6b7280; font-size: 7pt; }
         .selo { padding: 2px 6px; border: 1px solid #c4c9d0; font-weight: bold; font-size: 7pt; }
 
@@ -105,7 +106,7 @@ $total = count($linhas);
         <thead>
             <tr>
                 <?php foreach ($colunas as $coluna): ?>
-                    <th<?= !empty($coluna['largura']) ? ' style="width: ' . esc($coluna['largura'], 'attr') . '"' : '' ?>><?= esc($coluna['titulo']) ?></th>
+                    <th<?= !empty($coluna['largura']) ? ' style="width: ' . esc($coluna['largura'], 'attr') . '"' : '' ?><?= !empty($coluna['classe']) ? ' class="' . esc($coluna['classe'], 'attr') . '"' : '' ?>><?= esc($coluna['titulo']) ?></th>
                 <?php endforeach ?>
             </tr>
         </thead>

@@ -331,6 +331,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
+        $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
+        $routes->get('profitability', 'Profitability::index');
+        $routes->get('customers', 'Customers::index');
+        $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
+        $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
     $routes->group('api', function($routes) {

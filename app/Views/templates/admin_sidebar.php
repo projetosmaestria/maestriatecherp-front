@@ -713,7 +713,7 @@
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-line"></i>
@@ -727,6 +727,24 @@
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/sales_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Sales_dashboard") ? 'active' : '' ?>">
 							<i class="fas fa-tachometer-alt nav-icon"></i>
 							<p>Dashboard de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('721.01') ?> href="<?= base_url('crm/sellers_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Sellers_dashboard") ? 'active' : '' ?>">
+							<i class="fas fa-users nav-icon"></i>
+							<p>Dashboard de vendedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao(['394.01', '394.04']) ?> href="<?= base_url('crm/profitability') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Profitability") ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Lucratividade de pedidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/customers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Customers") ? 'active' : '' ?>">
+							<i class="fas fa-user-tag nav-icon"></i>
+							<p>Segmentação de clientes</p>
 						</a>
 					</li>
 				</ul>

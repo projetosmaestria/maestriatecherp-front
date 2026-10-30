@@ -281,15 +281,15 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['02' => ['cadastrar empresas', 'Nova'], '03' => ['alterar empresas e seus parâmetros (inclusive integrações)', 'Alterar']],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
-            // Tela inicial de Vendas (painel "Visão comercial")
+            // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
             '394' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 394 - Dashboard de Vendas',
                 'funcoes' => [
-                    '01' => ['ver o painel de vendas', 'Acessar'],
+                    '01' => ['acessar o painel e a lucratividade de vendas', 'Acessar'],
                     '02' => ['ver as vendas de outros vendedores do departamento', 'Visualizar outros vendedores'],
                     '03' => ['ver as vendas de todos os departamentos', 'Visualizar outros departamentos'],
-                    '04' => ['ver lucro e margem no painel de vendas', 'Visualizar valores financeiros'],
-                    '05' => ['filtrar o período do painel de vendas', 'Filtrar período'],
+                    '04' => ['ver custos, lucro e margem das vendas', 'Visualizar valores financeiros'],
+                    '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],
                 ],
             ],
             '158' => [
