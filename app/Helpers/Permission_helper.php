@@ -247,8 +247,8 @@ if (!function_exists('permissoes_grupos')) {
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
-                    '01' => ['consultar a movimentação de estoque', 'Consultar'],
-                    '02' => ['exportar a movimentação de estoque', 'Relatórios'],
+                    '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
+                    '02' => ['exportar a movimentação e a evolução do estoque', 'Relatórios'],
                 ],
             ],
             '063' => [
