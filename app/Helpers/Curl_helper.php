@@ -1,13 +1,15 @@
 <?php
 	function curl_opts() {
 		return [
-			'baseURI' => getenv('API_URL'),
+			// Com várias empresas: API_URL/cnpj/<cnpj>/ (ver Empresa_helper.php). A barra final mantém
+			// o /cnpj/<cnpj> ao resolver caminhos relativos como 'auth'
+			'baseURI' => api_url_empresa() . '/',
 	        'timeout' => 60,
 	        'verify' => false,
 	        'headers' => [
 		        'Accept' => 'application/json',
-				'token-api-sax' => getenv('API_TOKEN'),
-				// 'token-api-sax' => ('gt0W04sF5JqnroR4phCIcNImR.iUClM0xXbh3yZV3dMNcOqoaGn'),
+				'token-api-sax' => api_token(),
+				'x-empresa' => empresa_cnpj(),
 				'x-access-token' => session()->get('token')
 		    ],
 		];

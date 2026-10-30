@@ -113,7 +113,7 @@ class Sales extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['styles'] = $this->styles;
         $this->context['estados'] = get_uf();
-        $this->context['baseURI'] = curl_opts()['baseURI'];
+        $this->context['baseURI'] = api_url_empresa(true);
         
         if (session()->get('mobile')) {
             return view('general/sales/m_work_order', $this->context);

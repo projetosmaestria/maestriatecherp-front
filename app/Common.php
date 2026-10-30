@@ -20,3 +20,6 @@ require_once __DIR__ . '/Helpers/Permission_helper.php';
 
 // Botão "Ajuda" das telas, com o link do post da wiki.
 require_once __DIR__ . '/Helpers/Ajuda_helper.php';
+
+// Empresa (cliente) quando a instalação atende várias empresas: CNPJ do login, URL da API, recursos por empresa.
+require_once __DIR__ . '/Helpers/Empresa_helper.php';

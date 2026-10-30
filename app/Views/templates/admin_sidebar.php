@@ -864,7 +864,7 @@
 			</li>
 		<?php endif; ?>
 
-		<?php if (getenv('SCHEMA') == 'tagliari'): ?>
+		<?php if (empresa_recurso('planilhas_tagliari')): ?>
 			<!-- Tagliari -->
 			<?php
 			$menu_open = in_array($controller, [

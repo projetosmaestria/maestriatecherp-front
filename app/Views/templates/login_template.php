@@ -499,6 +499,86 @@
             opacity: 1;
             visibility: visible;
         }
+
+        /* Empresa em que o usuário está entrando (instalação com várias empresas) */
+        .empresa-login {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            margin-bottom: 1.5rem;
+            background: #eef3f7;
+            border: 1px solid #d5e1ea;
+            border-left: 4px solid #375265;
+            border-radius: 0.6rem;
+        }
+
+        .empresa-login-icone {
+            flex: 0 0 auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #375265;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .empresa-login-dados {
+            flex: 1 1 0;
+            min-width: 0;
+            line-height: 1.3;
+        }
+
+        .empresa-login-rotulo {
+            display: block;
+            font-size: 0.8rem;
+            color: #5c7184;
+        }
+
+        .empresa-login-nome {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1f2d3a;
+            overflow-wrap: anywhere;
+        }
+
+        .empresa-login-cnpj {
+            display: block;
+            font-size: 0.8rem;
+            color: #5c7184;
+        }
+
+        .empresa-login-trocar {
+            flex: 0 0 auto;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #375265;
+            border: 1px solid #375265;
+            border-radius: 0.45rem;
+            padding: 6px 10px;
+            white-space: nowrap;
+        }
+
+        .empresa-login-trocar:hover {
+            background: #375265;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        @media (max-width: 575px) {
+            .empresa-login {
+                flex-wrap: wrap;
+            }
+
+            .empresa-login-trocar {
+                width: 100%;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 
@@ -552,6 +632,33 @@
                 <!-- logo end -->
                 <!-- login body start -->
                 <div class="d-flex flex-column-fluid flex-column">
+                    <?php if (!empty($multi_empresa) && empty($empresa)) : ?>
+                    <!-- Várias empresas na instalação: primeiro o CNPJ, guardado no navegador para o próximo login -->
+                    <div class="login-form login-signin py-11">
+                        <form action="<?= base_url('auth/empresa') ?>" method="post" id="formEmpresa">
+                            <?= csrf_field() ?>
+                            <div class="pb-8">
+                                <h2 id="headForm" class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest">Seja bem vindo</h2>
+                                <p class="text-dark font-size-base">Informe o CNPJ da empresa para acessar</p>
+                            </div>
+                            <?php if (!empty(session()->getFlashdata('error'))) : ?>
+                                <div class="alert alert-danger alert-dismissible form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50">
+                                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                    <?= esc(session()->getFlashdata('error')) ?>
+                                </div>
+                            <?php endif; ?>
+                            <div class="form-group">
+                                <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50" id="cnpj" name="cnpj"
+                                    placeholder="CNPJ da empresa" value="<?= esc(empresa_formatar_cnpj((string) old('cnpj'))) ?>"
+                                    autocapitalize="characters" autocomplete="off" inputmode="text" maxlength="18" required>
+                                <small id="avisoCnpj" class="form-text text-muted" style="display: none">Informe primeiro o CNPJ da empresa; depois escolha o acesso restrito.</small>
+                            </div>
+                            <div class="text-center pt-2">
+                                <button type="submit" class="btn-entrar btn btn-block font-weight-bolder font-size-h6 px-8 py-4 my-3 w-lg-50">Continuar</button>
+                            </div>
+                        </form>
+                    </div>
+                    <?php else : ?>
                     <div class="login-form login-signin py-11">
                         <form action="<?= base_url('auth/check') ?>" method="post">
                             <?= csrf_field() ?>
@@ -565,6 +672,19 @@
                                 <div class="alert alert-danger alert-dismissible form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50">
                                     <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
                                     <?= session()->getFlashdata('error') ?>
+                                </div>
+                            <?php endif; ?>
+                            <?php if (!empty($empresa)) : ?>
+                                <div class="empresa-login w-lg-50" role="status">
+                                    <span class="empresa-login-icone" aria-hidden="true"><i class="la la-building"></i></span>
+                                    <div class="empresa-login-dados">
+                                        <span class="empresa-login-rotulo">Você está entrando em</span>
+                                        <strong class="empresa-login-nome"><?= esc($empresa['nome'] ?: empresa_formatar_cnpj($empresa['cnpj'])) ?></strong>
+                                        <span class="empresa-login-cnpj">CNPJ <?= esc(empresa_formatar_cnpj($empresa['cnpj'])) ?></span>
+                                    </div>
+                                    <a class="empresa-login-trocar" href="<?= base_url('auth/trocar_empresa') ?>" title="Entrar em outra empresa">
+                                        <i class="la la-exchange-alt"></i> Trocar empresa
+                                    </a>
                                 </div>
                             <?php endif; ?>
                             <input type="hidden" value="{{session('uri')}}" name="uri">
@@ -598,6 +718,8 @@
                             </div>
                         </form>
                     </div>
+                    <?php endif; ?>
+                    <?php if (empty($multi_empresa) || !empty($empresa)) : ?>
                     <form class="form" method="post" action="/recuperarSenha">
                         <button id="btn-esqueci" type="button" class="btn btn-outline-danger btn-block w-lg-50">
                             <i class="la la-refresh"></i>
@@ -612,6 +734,7 @@
                             </div>
                         </div>
                     </form>
+                    <?php endif; ?>
                 </div>
                 <!-- login body end -->
                 <!-- footer info start -->
@@ -628,6 +751,12 @@
     </div>
     <script>
         function ChangeAdmin() {
+            // Várias empresas: o acesso restrito também precisa da empresa, informada antes
+            if (!document.getElementById('modo')) {
+                document.getElementById('avisoCnpj').style.display = '';
+                document.getElementById('cnpj').focus();
+                return;
+            }
             const imgElement = document.querySelector('.restrito img');
             const headForm = document.getElementById('headForm');
             const loginField = document.getElementById('login');
@@ -730,9 +859,27 @@
             }
         }
 
+        // Máscara 00.000.000/0000-00 (aceita letras nas 12 primeiras posições: CNPJ alfanumérico)
+        function mascararCnpj(valor) {
+            const c = valor.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+            const partes = [c.slice(0, 2), c.slice(2, 5), c.slice(5, 8), c.slice(8, 12), c.slice(12, 14)];
+            let texto = partes[0];
+            if (partes[1]) texto += '.' + partes[1];
+            if (partes[2]) texto += '.' + partes[2];
+            if (partes[3]) texto += '/' + partes[3];
+            if (partes[4]) texto += '-' + partes[4];
+            return texto;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             WindowSize();
-            
+
+            const cnpjInput = document.getElementById('cnpj');
+            if (cnpjInput) {
+                cnpjInput.addEventListener('input', () => { cnpjInput.value = mascararCnpj(cnpjInput.value); });
+                setTimeout(() => cnpjInput.focus(), 300);
+            }
+
             // Adicionar evento ao botão de mostrar/ocultar senha
             const toggleButton = document.getElementById('togglePassword');
             const passwordInput = document.getElementById('password');
