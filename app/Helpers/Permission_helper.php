@@ -281,6 +281,14 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['02' => ['cadastrar empresas', 'Nova'], '03' => ['alterar empresas e seus parâmetros (inclusive integrações)', 'Alterar']],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
+            // Integrações do desktop: só as funções da Conciliadora (Financeiro > Conciliação de cartões)
+            '433' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
+                'funcoes' => [
+                    '87' => ['consultar e conciliar os pagamentos de cartão da Conciliadora', 'Conciliar Dados XKEY Conciliação'],
+                    '88' => ['estornar conciliações de cartão da Conciliadora', 'Estornar Dados XKEY Conciliação'],
+                ],
+            ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
             '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
             '050' => [

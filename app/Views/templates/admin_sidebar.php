@@ -636,6 +636,7 @@
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Conciliations",
+				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial"
 			]);
 			?>
@@ -664,6 +665,12 @@
 						<a <?= bloqueio_permissao('120.01') ?> href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
 							<i class="fas fa-link nav-icon"></i>
 							<p>Conciliações</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.87') ?> href="<?= base_url('financial/card_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_reconciliation") ? 'active' : '' ?>">
+							<i class="fas fa-credit-card nav-icon"></i>
+							<p>Conciliação de cartões</p>
 						</a>
 					</li>
 				</ul>
