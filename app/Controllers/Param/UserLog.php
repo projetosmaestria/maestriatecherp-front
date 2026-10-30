@@ -67,6 +67,10 @@ class UserLog extends BaseController
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
         // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)
         'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
+        // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
+        'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/companies/parameters/'],
+        // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
+        'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
     ];
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];

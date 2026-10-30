@@ -53,6 +53,11 @@
                                     <i class="fas fa-mobile-alt mr-1"></i> Parâmetros Aplicativo
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="tab-integracoes-tab" data-toggle="pill" href="#tab-integracoes" role="tab" aria-controls="tab-integracoes" aria-selected="false">
+                                    <i class="fas fa-plug mr-1"></i> Integrações
+                                </a>
+                            </li>
                         </ul>
                     </div>
                     <div class="card-body">
@@ -72,6 +77,114 @@
                                                 <div class="text-center py-4 text-muted">
                                                     <i class="fas fa-spinner fa-spin mr-1"></i> Carregando campos parametrizáveis...
                                                 </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ABA 3: INTEGRAÇÕES -->
+                                <div class="tab-pane fade" id="tab-integracoes" role="tabpanel" aria-labelledby="tab-integracoes-tab">
+                                    <!-- Card: Conciliadora (XKEY Conciliação) — salvo à parte, pelo botão do próprio card -->
+                                    <div class="card border shadow-none mb-3" id="card_conciliadora">
+                                        <div class="card-header bg-light py-2">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap:.5rem">
+                                                <h6 class="font-weight-bold text-dark mb-0">
+                                                    <i class="fas fa-credit-card text-primary mr-1"></i> Conciliadora (cartões)
+                                                </h6>
+                                                <div class="d-flex flex-wrap align-items-center" style="gap:.5rem">
+                                                    <span id="conciliadora_estado"></span>
+                                                    <?= botao_ajuda('saxweb-integracao-conciliadora', 'a integração com a Conciliadora') ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="text-muted small mb-2">
+                                                Liga a empresa à Conciliadora para conferir e conciliar os recebimentos de cartão. Esta configuração é gravada pelo botão <b>Salvar integração</b> deste quadro (o botão do rodapé salva só os demais parâmetros).
+                                                O envio das vendas de cartão à Conciliadora continua sendo feito pelo SAX desktop.
+                                            </p>
+                                            <p class="text-muted small mb-3" id="conciliadora_ultima"></p>
+
+                                            <div class="d-flex justify-content-between align-items-start mb-3" style="gap:1rem">
+                                                <div>
+                                                    <label class="font-weight-bold text-dark mb-1" for="conciliadora_ativo">Integração ativa</label>
+                                                    <p class="text-muted small mb-0">Desligada, a empresa não aparece na conciliação de cartões.</p>
+                                                </div>
+                                                <div class="custom-control custom-switch custom-switch-lg">
+                                                    <input type="checkbox" class="custom-control-input campo-conciliadora" id="conciliadora_ativo">
+                                                    <label class="custom-control-label" for="conciliadora_ativo"></label>
+                                                </div>
+                                            </div>
+
+                                            <h6 class="font-weight-bold small text-muted mb-2">Conexão</h6>
+                                            <div class="row">
+                                                <div class="col-lg-6 col-12 form-group">
+                                                    <label class="small font-weight-bold" for="conciliadora_url">URL da API</label>
+                                                    <input type="url" class="form-control campo-conciliadora" id="conciliadora_url" maxlength="255" autocomplete="off">
+                                                    <small class="text-muted">Padrão: <span id="conciliadora_url_padrao">https://api.conciliadora.com.br/api</span></small>
+                                                </div>
+                                                <div class="col-lg-3 col-sm-6 col-12 form-group">
+                                                    <label class="small font-weight-bold" for="conciliadora_token">Token</label>
+                                                    <input type="password" class="form-control campo-conciliadora" id="conciliadora_token" maxlength="255" autocomplete="new-password">
+                                                    <small class="text-muted" id="conciliadora_token_ajuda"></small>
+                                                </div>
+                                                <div class="col-lg-3 col-sm-6 col-12 form-group">
+                                                    <label class="small font-weight-bold" for="conciliadora_senha">Senha do envio de vendas</label>
+                                                    <input type="password" class="form-control campo-conciliadora" id="conciliadora_senha" maxlength="255" autocomplete="new-password">
+                                                    <small class="text-muted" id="conciliadora_senha_ajuda"></small>
+                                                </div>
+                                            </div>
+
+                                            <h6 class="font-weight-bold small text-muted mb-2">Identificação na Conciliadora</h6>
+                                            <div class="row">
+                                                <div class="col-lg-3 col-sm-6 col-12 form-group">
+                                                    <label class="small font-weight-bold" for="conciliadora_id_empresa">ID da empresa (RefoId)</label>
+                                                    <input type="text" class="form-control campo-conciliadora" id="conciliadora_id_empresa" inputmode="numeric" maxlength="20" autocomplete="off">
+                                                </div>
+                                                <div class="col-lg-5 col-sm-6 col-12 form-group">
+                                                    <label class="small font-weight-bold" for="conciliadora_estabelecimento">Estabelecimento <small class="text-muted">(opcional)</small></label>
+                                                    <input type="text" class="form-control campo-conciliadora" id="conciliadora_estabelecimento" maxlength="255" autocomplete="off">
+                                                    <small class="text-muted">Como aparece na Conciliadora. Vazio, consulta todos os estabelecimentos do ID.</small>
+                                                </div>
+                                                <div class="col-lg-4 col-sm-6 col-12 form-group">
+                                                    <label class="small font-weight-bold" for="conciliadora_valor_margem">Margem de diferença aceita (R$)</label>
+                                                    <input type="text" class="form-control campo-conciliadora" id="conciliadora_valor_margem" inputmode="decimal" maxlength="15" autocomplete="off">
+                                                    <small class="text-muted">Diferença de valor até a qual o lançamento do SAX é considerado igual ao da Conciliadora.</small>
+                                                </div>
+                                            </div>
+
+                                            <a class="small font-weight-bold d-inline-block mb-2" data-toggle="collapse" href="#conciliadora_secao_pix" role="button" aria-expanded="false" aria-controls="conciliadora_secao_pix">
+                                                <i class="fas fa-angle-down mr-1"></i> PIX (opcional)
+                                            </a>
+                                            <div class="collapse" id="conciliadora_secao_pix">
+                                                <p class="text-muted small mb-2">Preencha os dois quando os recebimentos PIX ficam em outro cadastro na Conciliadora.</p>
+                                                <div class="row">
+                                                    <div class="col-lg-3 col-sm-6 col-12 form-group">
+                                                        <label class="small font-weight-bold" for="conciliadora_id_empresa_pix">ID da empresa PIX</label>
+                                                        <input type="text" class="form-control campo-conciliadora" id="conciliadora_id_empresa_pix" inputmode="numeric" maxlength="20" autocomplete="off">
+                                                    </div>
+                                                    <div class="col-lg-5 col-sm-6 col-12 form-group">
+                                                        <label class="small font-weight-bold" for="conciliadora_estabelecimento_pix">Estabelecimento PIX</label>
+                                                        <input type="text" class="form-control campo-conciliadora" id="conciliadora_estabelecimento_pix" maxlength="255" autocomplete="off">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <p class="text-muted small mb-2 d-none" id="conciliadora_automatica"></p>
+
+                                            <div class="alert small py-2 d-none" id="conciliadora_resultado_teste" role="status" aria-live="polite"></div>
+
+                                            <div class="d-flex flex-wrap justify-content-end mb-3" style="gap:.5rem">
+                                                <button type="button" class="btn btn-outline-primary" id="btn_conciliadora_testar" <?= bloqueio_permissao('315.03') ?>>
+                                                    <i class="fas fa-plug mr-1"></i> Testar conexão
+                                                </button>
+                                                <button type="button" class="btn btn-primary" id="btn_conciliadora_salvar" <?= bloqueio_permissao('315.03') ?>>
+                                                    <i class="fas fa-save mr-1"></i> Salvar integração
+                                                </button>
+                                            </div>
+
+                                            <div class="border rounded p-3" id="conciliadora_prontidao">
+                                                <h6 class="font-weight-bold mb-2" id="conciliadora_prontidao_titulo">O que falta configurar</h6>
+                                                <ul class="small mb-0 pl-3" id="conciliadora_pendencias"><li class="text-muted">Carregando...</li></ul>
                                             </div>
                                         </div>
                                     </div>

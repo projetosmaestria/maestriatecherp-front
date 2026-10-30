@@ -140,11 +140,57 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                 </div>
             </div>
 
-            <?php if ($method != 'create'): ?>
-                <div class="secoes-recolhiveis mt-3">
-                    <?= $this->include('includes/historico_alteracoes') ?>
+            <div class="secoes-recolhiveis mt-3">
+                <!-- Conciliadora (XKEY Conciliação): contas da baixa dos cartões e cartões integrados -->
+                <div class="card" id="card_conciliadora">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_conciliadora" role="button" aria-expanded="false" aria-controls="secao_conciliadora">
+                            <span>Conciliadora (cartões) <small class="d-none d-md-inline">· taxa, antecipação e cartões integrados <span id="conciliadora_resumo"></span></small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_conciliadora" class="collapse">
+                        <div class="card-body pb-1">
+                            <p class="ajuda mb-3">Usado na conciliação de cartões pela Conciliadora: ao baixar um recebimento de cartão desta conta, a taxa da administradora e a antecipação viram contas a pagar já baixadas, com o fornecedor, o plano financeiro e o tipo de pagamento abaixo.</p>
+                            <?php
+                            $buscaConciliadora = function (string $campo, string $rotulo, string $titulo) use ($bloqueio) {
+                                return '<div class="form-group"><label for="' . $campo . '-buscar">' . $rotulo . '</label><div class="input-group">'
+                                    . '<input type="hidden" id="' . $campo . '" name="' . $campo . '">'
+                                    . '<span id="' . $campo . '-texto" class="form-control span_input campo-conciliadora" data-campo="' . $campo . '" style="cursor: pointer;" title="Clique para selecionar"></span>'
+                                    . '<div class="input-group-append"><button type="button" id="' . $campo . '-buscar" class="btn btn-default btn-busca-conciliadora" data-campo="' . $campo . '" title="Buscar ' . $titulo . '" ' . $bloqueio . '><i class="fa fa-search"></i></button></div>'
+                                    . '</div></div>';
+                            };
+                            ?>
+                            <h3 class="h6 font-weight-bold mb-2">Taxa da administradora</h3>
+                            <div class="row">
+                                <div class="col-12 col-md-6"><?= $buscaConciliadora('fornecedor_conciliadora_id', 'Fornecedor', 'fornecedor') ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaConciliadora('tipo_pagamento_conciliadora_id', 'Tipo de pagamento', 'tipo de pagamento') ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaConciliadora('plano_financeiro_conciliadora_id', 'Plano financeiro', 'plano financeiro') ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaConciliadora('centro_custo_conciliadora_id', 'Centro de custo <small class="text-muted">(opcional)</small>', 'centro de custo') ?></div>
+                            </div>
+                            <h3 class="h6 font-weight-bold mb-2 mt-2">Antecipação</h3>
+                            <p class="ajuda mb-2">Usa o mesmo fornecedor e tipo de pagamento da taxa.</p>
+                            <div class="row">
+                                <div class="col-12 col-md-6"><?= $buscaConciliadora('plano_antecipacao_conciliadora_id', 'Plano financeiro', 'plano financeiro da antecipação') ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaConciliadora('centro_antecipacao_conciliadora_id', 'Centro de custo <small class="text-muted">(opcional)</small>', 'centro de custo da antecipação') ?></div>
+                            </div>
+
+                            <?php if ($method != 'create'): ?>
+                                <h3 class="h6 font-weight-bold mb-2 mt-2">Cartões da conta</h3>
+                                <p class="ajuda mb-2">Marque os cartões que a Conciliadora acompanha e escolha o produto e o meio de captura de cada um, como estão cadastrados na Conciliadora.</p>
+                                <div class="alert alert-warning small py-2 d-none" id="conciliadora_aviso_listas" role="status"></div>
+                                <div id="conciliadora_cartoes"><p class="text-muted">Carregando...</p></div>
+                            <?php else: ?>
+                                <p class="ajuda">Os cartões da conta são cadastrados no SAX desktop; depois de salvar a conta, a integração de cada cartão aparece aqui.</p>
+                            <?php endif ?>
+                        </div>
+                    </div>
                 </div>
-            <?php endif ?>
+
+                <?php if ($method != 'create'): ?>
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                <?php endif ?>
+            </div>
 
             <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->
             <div class="barra-acoes">

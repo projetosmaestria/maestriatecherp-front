@@ -2,6 +2,7 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
 import { api_put } from "../../helpers/api/put.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
+import { iniciarConciliadora } from "./conciliadora.js";
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Sax Web
 const descricoesCampos = {
@@ -59,6 +60,7 @@ let statusSeparacaoGrid = [];
 $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
     iniciarWhatsapp(empresaId);
+    iniciarConciliadora(empresaId);
 
     carregarStatusSistema().then(() => {
         carregarParametrosEmpresa(empresaId);
