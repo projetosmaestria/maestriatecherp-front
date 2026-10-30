@@ -8,6 +8,8 @@
  * fica na sessão (cnpj, nome e prefixo do banco) e vai em toda chamada à API:
  *   - na URL: API_URL/cnpj/<cnpj>/rota (vale também para imagens e links da API no navegador);
  *   - no header x-empresa (curl_opts() em Curl_helper.php).
+ * Cliente com servidor próprio (url_node na Xkey, temporário até migrar): a API e o token-api-sax dele vêm
+ * da consulta do CNPJ, e todas as chamadas vão para a API dele, sem o /cnpj/<cnpj>.
  * Com MULTI_EMPRESA = N (banco único, legado) tudo funciona como numa instalação por cliente.
  */
 
@@ -33,19 +35,28 @@ function empresa_formatar_cnpj(string $cnpj): string
     return substr($cnpj, 0, 2) . '.' . substr($cnpj, 2, 3) . '.' . substr($cnpj, 5, 3) . '/' . substr($cnpj, 8, 4) . '-' . substr($cnpj, 12, 2);
 }
 
-/** Empresa guardada neste navegador no último login: ['cnpj' => ..., 'nome' => ...] ou null */
+/**
+ * Empresa guardada neste navegador no último login: ['cnpj', 'nome', 'api', 'token'] ou null
+ * ('api' e 'token' só para cliente com servidor próprio)
+ */
 function empresa_salva(): ?array
 {
     $dados = json_decode($_COOKIE[EMPRESA_COOKIE] ?? '', true);
     if (!is_array($dados) || !preg_match('/^[A-Z0-9]{14}$/', $dados['cnpj'] ?? '')) {
         return null;
     }
-    return ['cnpj' => $dados['cnpj'], 'nome' => (string) ($dados['nome'] ?? '')];
+    $api = (string) ($dados['api'] ?? '');
+    return [
+        'cnpj' => $dados['cnpj'],
+        'nome' => (string) ($dados['nome'] ?? ''),
+        'api' => preg_match('#^https?://#i', $api) ? rtrim($api, '/') : '',
+        'token' => (string) ($dados['token'] ?? ''),
+    ];
 }
 
-function salvar_empresa(string $cnpj, string $nome): void
+function salvar_empresa(string $cnpj, string $nome, string $api = '', string $token = ''): void
 {
-    $valor = json_encode(['cnpj' => empresa_normalizar_cnpj($cnpj), 'nome' => $nome]);
+    $valor = json_encode(['cnpj' => empresa_normalizar_cnpj($cnpj), 'nome' => $nome, 'api' => $api, 'token' => $token]);
     setcookie(EMPRESA_COOKIE, $valor, empresa_opcoes_cookie(time() + 365 * 24 * 3600));
     $_COOKIE[EMPRESA_COOKIE] = $valor;
 }
@@ -87,9 +98,14 @@ function empresa_cnpj(): string
 /**
  * URL da API com a empresa: api_url_empresa() para o servidor (API_URL) e api_url_empresa(true)
  * para o navegador (API_URL_PUBLICA, quando o endereço visto pelo navegador é outro).
+ * Cliente com servidor próprio: a URL da API dele (url_node), igual para o servidor e o navegador.
  */
 function api_url_empresa(bool $navegador = false): string
 {
+    $empresa = multi_empresa() ? empresa_atual() : null;
+    if (!empty($empresa['api'])) {
+        return $empresa['api'];
+    }
     $base = $navegador ? (getenv('API_URL_PUBLICA') ?: getenv('API_URL')) : getenv('API_URL');
     $base = rtrim((string) $base, '/');
     $cnpj = empresa_cnpj();
@@ -99,10 +115,15 @@ function api_url_empresa(bool $navegador = false): string
 /**
  * token-api-sax enviado à API. Com várias empresas não vai nenhum: o token fica no banco de cada cliente
  * e o JWT do login já identifica a empresa (um token de um cliente seria recusado nas outras).
+ * Cliente com servidor próprio: o token dele, que a API própria exige (como no api_config.js de antes).
  */
 function api_token(): string
 {
-    return multi_empresa() ? '' : (string) getenv('API_TOKEN');
+    if (!multi_empresa()) {
+        return (string) getenv('API_TOKEN');
+    }
+    $empresa = empresa_atual();
+    return !empty($empresa['api']) ? (string) ($empresa['token'] ?? '') : '';
 }
 
 /**

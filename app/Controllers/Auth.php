@@ -8,6 +8,9 @@ class Auth extends BaseController
 {
     protected $curl;
 
+    /** Dados da empresa na consulta do CNPJ feita no login (ver consultarEmpresa) */
+    protected $dadosEmpresa = null;
+
     public function __construct()
     {
         helper(['url', 'Form', 'Curl']);
@@ -32,14 +35,30 @@ class Auth extends BaseController
             return redirect()->to(base_url('auth'))->withInput();
         }
 
+        [$dados, $erro] = $this->consultarEmpresa($cnpj);
+        if ($erro) {
+            session()->setFlashdata('error', $erro);
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+
+        $this->salvarEmpresa($dados);
+        return redirect()->to(base_url('auth'));
+    }
+
+    /**
+     * Consulta o CNPJ na API padrão (API_URL): [dados, null] ou [null, mensagem para o usuário].
+     * Cliente com servidor próprio (url_node) vem com 'api' e 'token' da API dele.
+     */
+    private function consultarEmpresa(string $cnpj): array
+    {
         try {
-            // Sem o /cnpj/ da URL: o CNPJ ainda não foi aceito
+            // Sempre a API padrão, sem o /cnpj/ nem a API própria de um cliente (instância nova do CURLRequest)
             $client = \Config\Services::curlrequest([
                 'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
                 'timeout' => 15,
                 'connect_timeout' => 5,
                 'verify' => false,
-            ]);
+            ], null, null, false);
             $response = $client->request('POST', 'auth/empresa', [
                 'json' => ['cnpj' => $cnpj],
                 'headers' => ['Accept' => 'application/json'],
@@ -48,17 +67,18 @@ class Auth extends BaseController
             $body = json_decode($response->getBody());
 
             if ($response->getStatusCode() !== 200 || empty($body->cnpj)) {
-                session()->setFlashdata('error', $body->message ?? 'Não foi possível consultar a empresa. Tente novamente ou entre em contato com o suporte.');
-                return redirect()->to(base_url('auth'))->withInput();
+                return [null, $body->message ?? 'Não foi possível consultar a empresa. Tente novamente ou entre em contato com o suporte.'];
             }
-
-            salvar_empresa($body->cnpj, (string) ($body->nome ?? ''));
-            return redirect()->to(base_url('auth'));
+            return [$body, null];
         } catch (\Exception $e) {
             log_message('error', 'Erro ao consultar a empresa na API: ' . $e->getMessage());
-            session()->setFlashdata('error', 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.');
-            return redirect()->to(base_url('auth'))->withInput();
+            return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
         }
+    }
+
+    private function salvarEmpresa(object $dados): void
+    {
+        salvar_empresa($dados->cnpj, (string) ($dados->nome ?? ''), (string) ($dados->api ?? ''), (string) ($dados->token ?? ''));
     }
 
     /* GET auth/trocar_empresa: esquece o CNPJ guardado e volta ao primeiro passo do login */
@@ -73,6 +93,19 @@ class Auth extends BaseController
         if (multi_empresa() && !empresa_salva()) {
             session()->setFlashdata('error', 'Informe o CNPJ da empresa.');
             return redirect()->to(base_url('auth'));
+        }
+
+        if (multi_empresa()) {
+            // Consulta a empresa de novo a cada login: o servidor dela pode ter mudado (ex.: cliente com
+            // servidor próprio migrado para o servidor central)
+            [$dados, $erro] = $this->consultarEmpresa(empresa_salva()['cnpj']);
+            if ($erro) {
+                session()->setFlashdata('error', $erro);
+                return redirect()->to(base_url('auth'))->withInput();
+            }
+            $this->salvarEmpresa($dados);
+            $this->dadosEmpresa = $dados;
+            $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
         }
 
         $validation = $this->validate([
@@ -157,7 +190,10 @@ class Auth extends BaseController
                     session()->set('empresa', [
                         'cnpj' => $salva['cnpj'],
                         'nome' => $salva['nome'],
-                        'prefixo' => $body->empresa->prefixo ?? '',
+                        // A API própria de um cliente (url_node) pode ser anterior e não devolver a empresa
+                        'prefixo' => $body->empresa->prefixo ?? $this->dadosEmpresa->prefixo ?? '',
+                        'api' => $salva['api'],
+                        'token' => $salva['token'],
                     ]);
                 }
                 session()->set('mobile', $this->request->getPost('mobile'));
