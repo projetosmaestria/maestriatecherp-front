@@ -339,6 +339,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
+        $routes->get('cross_sell', 'Cross_sell::index');
+        $routes->get('cross_sell/exportar/(:alpha)', 'Cross_sell::exportar/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
