@@ -24,7 +24,7 @@
         <div class="tela-cabecalho">
             <div>
                 <h1>Conciliação de cartões</h1>
-                <small class="text-muted">Prévia: pagamentos informados pela Conciliadora e o lançamento de cartão do SAX de cada um. A baixa ainda é feita no SAX desktop.</small>
+                <small class="text-muted">Pagamentos informados pela Conciliadora e o lançamento de cartão do SAX de cada um. Marque os prontos e concilie.</small>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-conciliacao-de-cartoes', 'a conciliação de cartões') ?>
@@ -39,15 +39,21 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <button type="button" id="btnAtualizar" class="btn btn-primary" title="Consultar a Conciliadora de novo">
+                <button type="button" id="btnConciliacoes" class="btn btn-outline-secondary" title="Conciliações já gravadas (estorno)">
+                    <i class="fas fa-history mr-1"></i> Conciliações feitas
+                </button>
+                <button type="button" id="btnAtualizar" class="btn btn-outline-primary" title="Consultar a Conciliadora de novo">
                     <i class="fas fa-sync-alt mr-1"></i> Consultar de novo
+                </button>
+                <button type="button" id="btnConciliar" class="btn btn-primary" disabled>
+                    <i class="fas fa-check-double mr-1"></i> Conciliar selecionados
                 </button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao(['433.88', '158.03'], 'data-aviso-estornar') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

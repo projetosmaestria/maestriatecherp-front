@@ -670,8 +670,11 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('433.87') ?> href="<?= base_url('financial/card_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_reconciliation") ? 'active' : '' ?>">
 							<i class="fas fa-credit-card nav-icon"></i>
-							<p>Conciliação de cartões</p>
+							<p>Conciliação de cartões <span class="badge badge-success right d-none" id="aviso_conciliadora"></span></p>
 						</a>
+						<?php if (has_permission('433.87')): ?>
+							<script type="module" src="<?= base_url() ?>/dist/js/financial/card_reconciliation/aviso_menu.js"></script>
+						<?php endif ?>
 					</li>
 				</ul>
 			</li>
