@@ -114,6 +114,14 @@
             </div>
         </div>
 
+        <!-- Indicadores e gráficos: abertos por padrão; recolher deixa a tabela logo abaixo dos filtros (escolha lembrada na aba) -->
+        <div class="painel-alternar">
+            <button type="button" class="btn btn-sm btn-light border" id="btnAlternarPainel" data-toggle="collapse" data-target="#painel_estoque" aria-expanded="true" aria-controls="painel_estoque">
+                <i class="fas fa-chevron-up mr-1" aria-hidden="true"></i><span>Ocultar indicadores e gráficos</span>
+            </button>
+        </div>
+        <div class="collapse show" id="painel_estoque">
+
         <!-- Posição atual do estoque -->
         <h2 class="painel-titulo">Posição do estoque <small class="text-muted">hoje, nos setores filtrados</small></h2>
         <div class="painel-indicadores" id="indicadores_posicao" aria-live="polite"></div>
@@ -141,6 +149,8 @@
                 </div>
             </div>
         </div>
+
+        </div><!-- /#painel_estoque -->
 
         <!-- Detalhe: posição por produto ou movimentações -->
         <div class="card">

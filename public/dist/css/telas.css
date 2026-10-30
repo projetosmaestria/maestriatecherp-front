@@ -291,6 +291,9 @@
 /* Cartões com rótulo, número em destaque e detalhe; <button class="indicador"> filtra a grid ao clicar */
 .painel-titulo { font-size: 1.05rem; font-weight: 600; color: #111827; margin: 1rem 0 .5rem; }
 .painel-titulo small { font-size: .8rem; font-weight: 400; }
+/* Botão que recolhe/expande os indicadores e gráficos (à direita, entre os filtros e a grid) */
+.painel-alternar { display: flex; justify-content: flex-end; margin: .75rem 0; }
+#painel_estoque > .painel-titulo:first-of-type { margin-top: 0; }
 /* 4 por linha ocupando toda a largura (2 no celular); conteúdo sempre a partir do topo, cartões da mesma altura */
 .painel-indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
 .indicador {

@@ -1,7 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { escapar, quantidade, data, obter, acessoNegado } from "./utils/formato.js";
-import { renderPainel, painelCarregando, marcarSituacao } from "./utils/painel.js";
+import { renderPainel, painelCarregando, marcarSituacao, redimensionarGrafico } from "./utils/painel.js";
 import { criarGridProdutos, criarGridMovimentos, ORDENACAO_PRODUTOS, ORDENACAO_MOVIMENTOS } from "./utils/grids.js";
 
 /*
@@ -10,6 +10,7 @@ import { criarGridProdutos, criarGridMovimentos, ORDENACAO_PRODUTOS, ORDENACAO_M
  */
 
 const CHAVE_FILTROS = "estoque_movimentacao_filtros";
+const CHAVE_PAINEL = "estoque_movimentacao_painel"; // "fechado" quando o usuário recolheu indicadores e gráficos
 const CAMPOS = ["filial", "setor", "produto", "tipo", "ent_sai", "data_inicial", "data_final", "texto", "situacao", "ativo"];
 const ATIVO_PADRAO = "S"; // posição por produto: só produtos ativos, salvo escolha do usuário
 
@@ -241,7 +242,32 @@ function exportar(visaoExportada, formato) {
     }
 }
 
+/** Indicadores e gráficos recolhíveis: abertos por padrão, com a escolha do usuário guardada na aba. */
+function iniciarAlternarPainel() {
+    const $painel = $("#painel_estoque");
+    const $botao = $("#btnAlternarPainel");
+    const mostrarBotao = (aberto) => {
+        $botao.attr("aria-expanded", aberto ? "true" : "false");
+        $botao.find("i").toggleClass("fa-chevron-up", aberto).toggleClass("fa-chevron-down", !aberto);
+        $botao.find("span").text(aberto ? "Ocultar indicadores e gráficos" : "Mostrar indicadores e gráficos");
+    };
+    let fechado = false;
+    try { fechado = sessionStorage.getItem(CHAVE_PAINEL) === "fechado"; } catch (e) { /* sem sessionStorage: abre */ }
+    if (fechado) $painel.removeClass("show");
+    mostrarBotao(!fechado);
+
+    $painel.on("show.bs.collapse", () => mostrarBotao(true));
+    $painel.on("hide.bs.collapse", () => mostrarBotao(false));
+    $painel.on("shown.bs.collapse hidden.bs.collapse", (e) => {
+        if (e.target !== $painel[0]) return;
+        const aberto = e.type === "shown";
+        try { sessionStorage.setItem(CHAVE_PAINEL, aberto ? "aberto" : "fechado"); } catch (x) { /* só não lembra */ }
+        if (aberto) redimensionarGrafico();
+    });
+}
+
 $(async function () {
+    iniciarAlternarPainel();
     const salvos = filtrosSalvos();
     $("#filtro_data_inicial").val(salvos.data_inicial || inicioMes());
     $("#filtro_data_final").val(salvos.data_final || hoje());
