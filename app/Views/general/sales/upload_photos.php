@@ -66,7 +66,8 @@ function sendToApi($url, $base64Image, $mimeType) {
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Content-Type: application/json',
         'Content-Length: ' . strlen($data),
-        'token-api-sax: ' . getenv('API_TOKEN'),
+        'token-api-sax: ' . api_token(),
+        'x-empresa: ' . empresa_cnpj(),
         'x-access-token: ' . session()->get('token'),
     ]);
     curl_setopt($ch, CURLOPT_POST, true);
