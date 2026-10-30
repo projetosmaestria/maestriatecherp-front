@@ -239,6 +239,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
         $routes->get('dre_models/exportar/(:alpha)', 'Dre_models::exportar/$1');
 
+        // Conciliacao de cartoes (Conciliadora) - previa
+        $routes->get('card_reconciliation', 'Card_reconciliation::index');
+        $routes->get('card_reconciliation/exportar/(:alpha)', 'Card_reconciliation::exportar/$1');
+
         $routes->get('dre_variables', 'Dre_variables::index');
         $routes->get('dre_variables/create', 'Dre_variables::create');
         $routes->get('dre_variables/edit/(:num)', 'Dre_variables::edit/$1');
