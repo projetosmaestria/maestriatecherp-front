@@ -47,6 +47,10 @@ class Modulos extends BaseController
             elseif($id == 11) {
                 return redirect()->to('/param/companies');
             }
+            //CRM E BI
+            elseif($id == 6) {
+                return redirect()->to('/crm/home');
+            }
             //GERENCIAMENTO DE PROJETOS
             elseif($id == 7) {
                 return redirect()->to('/project/home');

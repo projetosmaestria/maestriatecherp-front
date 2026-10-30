@@ -41,13 +41,14 @@
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div>
-                <h1>Vendas</h1>
+                <h1><?= empty($crm) ? 'Vendas' : 'Dashboard de vendas' ?></h1>
                 <small class="text-muted">Visão comercial · faturamento das notas emitidas</small>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-tela-inicial-de-vendas', 'a tela inicial de Vendas') ?>
             </div>
         </div>
+        <?php if (empty($crm)): // No CRM e BI só o painel, sem os atalhos de cadastro de vendas ?>
         <nav class="pv-atalhos mt-3" aria-label="Atalhos de vendas">
             <a <?= bloqueio_permissao('017.05') ?> href="<?= base_url('sales/budget') ?>" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>Novo orçamento</a>
             <a <?= bloqueio_permissao('017.05') ?> href="<?= base_url('sales/budget?tipo=3') ?>" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>Nova OS</a>
@@ -58,6 +59,7 @@
             <a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/clients') ?>" class="btn btn-outline-secondary bg-white">Clientes</a>
             <a <?= bloqueio_permissao('721.01') ?> href="<?= base_url('sales/dashboard_sellers') ?>" class="btn btn-outline-secondary bg-white">Dashboard vendedores</a>
         </nav>
+        <?php endif ?>
     </div>
 </div>
 
