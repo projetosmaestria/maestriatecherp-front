@@ -24,8 +24,41 @@ async function api_requisicao(metodo, endpoint, corpo = null) {
     }
 }
 
-/** Exibe o erro devolvido por api_requisicao no padrão das telas (Swal). */
+const escaparTexto = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const detalheTecnico = (resultado) => (resultado.mensagem
+    ? `<p class="text-muted small mb-0 mt-2">Detalhe: ${escaparTexto(resultado.mensagem)} (HTTP ${resultado.status})</p>`
+    : `<p class="text-muted small mb-0 mt-2">HTTP ${resultado.status}</p>`);
+
+/**
+ * Exibe o erro devolvido por api_requisicao no padrão das telas (Swal).
+ * 403/409/422 mostram o texto da API (já escrito para o usuário: caminho da permissão, vínculos, campos;
+ * só o 403 como HTML, os demais como texto, pois podem trazer nomes digitados pelo usuário);
+ * os demais usam mensagens amigáveis, com o detalhe técnico pequeno embaixo quando houver.
+ */
 function avisarErroApi(resultado, titulo) {
+    const codigo = resultado.dados && resultado.dados.codigo;
+    if (resultado.status === 401 && codigo === "aplicacao_nao_autorizada") {
+        return Swal.fire({
+            icon: "error",
+            title: "Acesso ao servidor não liberado",
+            html: "Este acesso ao SAX Web não está liberado no servidor. Avise o suporte." + detalheTecnico(resultado),
+            confirmButtonColor: "#758da6",
+            confirmButtonText: "Entendi",
+        });
+    }
+    if (resultado.status === 401) {
+        return Swal.fire({
+            icon: "warning",
+            title: "Sessão expirada",
+            text: "Sua sessão expirou. Entre novamente para continuar.",
+            confirmButtonColor: "#758da6",
+            confirmButtonText: "Entrar novamente",
+            showCancelButton: true,
+            cancelButtonText: "Agora não",
+        }).then((r) => {
+            if (r.isConfirmed) location.href = (window.base_url || "") + "/auth/logout";
+        });
+    }
     if (resultado.status === 403) {
         return Swal.fire({
             icon: "error",
@@ -35,10 +68,23 @@ function avisarErroApi(resultado, titulo) {
             confirmButtonText: "Entendi",
         });
     }
-    if (resultado.status === 409 || resultado.status === 422 || resultado.status === 404) {
+    if (resultado.status === 409 || resultado.status === 422) {
         return Swal.fire({ icon: "warning", title: titulo, text: resultado.mensagem || "Revise os dados e tente novamente." });
     }
-    return Swal.fire({ icon: "error", title: titulo, text: "Os dados continuam na tela. Verifique a conexão e tente novamente." });
+    if (resultado.status === 404) {
+        return Swal.fire({ icon: "warning", title: titulo, text: resultado.mensagem || "Registro não encontrado. Ele pode ter sido excluído por outra pessoa." });
+    }
+    if (resultado.status === 502) {
+        return Swal.fire({ icon: "error", title: titulo, text: resultado.mensagem || "Um serviço externo não respondeu. Tente novamente em instantes." });
+    }
+    if (resultado.status === 0) {
+        return Swal.fire({ icon: "error", title: titulo, text: "Não foi possível falar com o servidor. Os dados continuam na tela; verifique a conexão e tente novamente." });
+    }
+    return Swal.fire({
+        icon: "error",
+        title: titulo,
+        html: "Ocorreu um erro no servidor. Os dados continuam na tela; tente novamente e, se repetir, avise o suporte." + detalheTecnico(resultado),
+    });
 }
 
 export { api_requisicao, avisarErroApi };
