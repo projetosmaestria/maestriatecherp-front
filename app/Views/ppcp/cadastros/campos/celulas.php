@@ -1,0 +1,100 @@
+<?php /* Células de trabalho (celulas_trab): campos do formulário de app/Views/ppcp/cadastros/form.php */ ?>
+<div class="card">
+    <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+    <div class="card-body pb-1">
+        <div class="row">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="nome" class="obrigatorio">Nome</label>
+                    <input type="text" class="form-control" id="nome" maxlength="100" autocomplete="off" placeholder="Ex.: Corte e dobra" <?= $bloqueio ?>>
+                    <div class="ajuda">Não pode repetir o nome de outra célula.</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="tipo" class="obrigatorio">Tipo</label>
+                    <select id="tipo" class="form-control" <?= $bloqueio ?>>
+                        <option value="I">Interna</option>
+                        <option value="E">Externa (terceirizada)</option>
+                    </select>
+                    <div class="ajuda">Externa: etapa feita fora da empresa (ex.: pintura terceirizada).</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2 class="card-title">Tempo e apontamento</h2></div>
+    <div class="card-body pb-1">
+        <div class="row">
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="form-group">
+                    <label for="calendario" class="obrigatorio">Calendário</label>
+                    <select id="calendario" class="form-control" <?= $bloqueio ?>><option value="">Selecione...</option></select>
+                    <div class="ajuda">Horário de trabalho da célula (cadastrado no SAX desktop).</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+                <div class="form-group">
+                    <label for="tempo_celula">Tempo da célula</label>
+                    <input type="text" class="form-control" id="tempo_celula" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="HH:MM" <?= $bloqueio ?>>
+                    <div class="ajuda">Horas:minutos.</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 col-xl-2">
+                <div class="form-group">
+                    <label for="tipo_tempo" class="obrigatorio">Contagem</label>
+                    <select id="tipo_tempo" class="form-control" <?= $bloqueio ?>>
+                        <option value="CONTINUO">Contínuo</option>
+                        <option value="UTIL">Horas úteis</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-12 col-xl-4">
+                <div class="form-group pt-xl-4">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="informar_perda" <?= $bloqueio ?>>
+                        <label class="custom-control-label" for="informar_perda">Informar perda no apontamento</label>
+                    </div>
+                    <div class="ajuda">Pede a perda ao finalizar a operação nesta célula.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2 class="card-title">Dispositivo conectado</h2></div>
+    <div class="card-body pb-1">
+        <div class="form-group">
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="dispositivo" <?= $bloqueio ?>>
+                <label class="custom-control-label" for="dispositivo">A célula tem um dispositivo conectado (ex.: impressora ou coletor)</label>
+            </div>
+        </div>
+        <div class="row d-none" id="grupo_dispositivo">
+            <div class="col-12 col-md-4">
+                <div class="form-group">
+                    <label for="dispositivo_tipo">Conexão</label>
+                    <select id="dispositivo_tipo" class="form-control" <?= $bloqueio ?>>
+                        <option value="IP">Rede (IP)</option>
+                        <option value="SERIAL">Serial</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-12 col-md-5">
+                <div class="form-group">
+                    <label for="dispositivo_endereco" class="obrigatorio">Endereço</label>
+                    <input type="text" class="form-control" id="dispositivo_endereco" maxlength="50" autocomplete="off" placeholder="Ex.: 192.168.0.50 ou COM1" <?= $bloqueio ?>>
+                </div>
+            </div>
+            <div class="col-12 col-md-3" id="grupo_porta">
+                <div class="form-group">
+                    <label for="dispositivo_porta">Porta</label>
+                    <input type="text" class="form-control" id="dispositivo_porta" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="Ex.: 9100" <?= $bloqueio ?>>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

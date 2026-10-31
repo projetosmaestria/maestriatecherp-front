@@ -327,8 +327,26 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
         $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
+        $routes->get('home/exportar/(:alpha)', 'Dashboard::exportar/$1');
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
+        // Cadastros auxiliares (células, máquinas, recursos, ferramentas, conjuntos, motivos de perda e operadores)
+        $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
+        $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
+        $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
+        $routes->get('cadastros/(:segment)/view/(:num)', 'Cadastros::view/$1/$2');
+        $routes->get('cadastros/(:segment)/exportar/(:alpha)', 'Cadastros::exportar/$1/$2');
+        // Cadastros > Roteiros de produção
+        $routes->get('routings', 'Routings::index');
+        $routes->get('routings/create', 'Routings::create');
+        $routes->get('routings/edit/(:num)', 'Routings::edit/$1');
+        $routes->get('routings/view/(:num)', 'Routings::view/$1');
+        $routes->get('routings/exportar/(:alpha)', 'Routings::exportar/$1');
+        $routes->get('production_orders', 'ProductionOrders::index');
+        $routes->get('production_orders/view/(:num)', 'ProductionOrders::view/$1');
+        $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
+        $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
+        $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['get', 'post'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
         $routes->get('operation_appointment', 'OperationAppointment::index');
@@ -368,6 +386,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cards', 'Cards::index');
         $routes->get('cards/exportar/(:alpha)', 'Cards::exportar/$1');
         $routes->get('cards/lancamentos/exportar/(:alpha)', 'Cards::exportarLancamentos/$1');
+        $routes->get('production_orders', 'Production_orders::index');
+        $routes->get('production_orders/exportar/(:alpha)', 'Production_orders::exportar/$1');
+        $routes->get('production_orders/lista/exportar/(:alpha)', 'Production_orders::exportarLista/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
