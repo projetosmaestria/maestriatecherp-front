@@ -30,7 +30,14 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?>>
+<?php
+// Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
+$avisosAcoes = [
+    'transmitir' => '033.20', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+];
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+?>
+<div class="content tela" <?= $atributosAvisos ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

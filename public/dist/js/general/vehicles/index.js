@@ -4,6 +4,10 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesVeiculo } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "veiculos_filtros";
 const CHAVE_AVANCADO = "veiculos_filtro_avancado";
@@ -115,11 +119,12 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o veículo; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-list-vehicles").on("click", "#datatable-veiculos-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/general/vehicles/view/" + dados[0];
+    // Prévia do veículo: o clique na linha abre o painel lateral; duplo clique ou Enter abre o cadastro
+    ligarAcoesVeiculo();
+    const painel = criarPainelDetalhe({ chave: "veiculos", carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel, container: "#datatable-list-vehicles", grid: "#datatable-veiculos-lista", tabela: () => tabela,
+        abrir: (codigo) => { location.href = (window.base_url || "") + "/general/vehicles/view/" + codigo; },
     });
 
     $("#datatable-list-vehicles").on("change", "#datatable-veiculos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
@@ -152,12 +157,7 @@ $(async function () {
         const params = new URLSearchParams({ ...filtros, ...extras, marca, ordem: ordenacao[coluna] || "placa", direcao });
         const url = `${window.base_url || ""}/general/vehicles/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

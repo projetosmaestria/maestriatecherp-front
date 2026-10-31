@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 /*
  * Financeiro > Movimentação > Conciliação de cartões (Conciliadora).
@@ -573,12 +574,7 @@ $(async function () {
         const f = lerFiltros();
         const params = new URLSearchParams({ empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, grupo: f.grupo, texto: f.texto });
         const url = `${base()}/financial/card_reconciliation/exportar/${formato}?${params}`;
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     if (await carregarEmpresas(salvos)) consultar(false);

@@ -795,7 +795,7 @@
 			</li>
 
 			<!-- Financeiro -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Cash_flow", "\App\Controllers\Crm\Receivables"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Cash_flow", "\App\Controllers\Crm\Receivables", "\App\Controllers\Crm\Payables"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-coins"></i>
@@ -815,6 +815,12 @@
 						<a <?= bloqueio_permissao('102.01') ?> href="<?= base_url('crm/receivables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Receivables") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Contas a receber</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('115.01') ?> href="<?= base_url('crm/payables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Payables") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Contas a pagar</p>
 						</a>
 					</li>
 				</ul>

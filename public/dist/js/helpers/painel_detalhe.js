@@ -90,6 +90,7 @@ export function criarPainelDetalhe({ chave, carregar, desenhar, aoFechar }) {
         $painel.removeClass("aberto").attr("aria-hidden", "true");
         $("body").removeClass("com-painel-detalhe");
         avisarLayout();
+        $painel.trigger("painel:fechado");
         if (aoFechar) aoFechar();
     }
 
@@ -100,4 +101,62 @@ export function criarPainelDetalhe({ chave, carregar, desenhar, aoFechar }) {
     }
 
     return { abrir, fechar, aberto: () => idAtual !== null, atual: () => idAtual, salvo, elemento: $painel };
+}
+
+/**
+ * Liga a prévia à grid da listagem (padrão das telas com prévia): clique na linha abre a prévia, duplo clique ou
+ * Enter abre o registro, ↑/↓ percorre os registros (troca de página nas pontas), Esc fecha, a linha da prévia fica
+ * em destaque e, ao voltar para a tela, a prévia reabre no último registro visto.
+ *
+ * ligarPreviaGrid({ painel, container: "#datatable-list-x", grid: "#datatable-x", tabela: () => tabela, abrir: (codigo) => {...} })
+ */
+export function ligarPreviaGrid({ painel, container, grid, tabela, abrir }) {
+    const destacar = (codigo) => {
+        $(`${grid} tbody tr`).removeClass("linha-ativa");
+        if (codigo === null || !tabela()) return;
+        tabela().rows({ page: "current" }).every(function () {
+            if (String(this.data()[0]) === String(codigo)) $(this.node()).addClass("linha-ativa");
+        });
+    };
+    const mostrar = (codigo) => { destacar(codigo); painel.abrir(codigo); };
+    painel.elemento.on("painel:fechado", () => destacar(null));
+    const linhaDoEvento = (e, el) => ($(e.target).closest("td.dt-checkboxes-cell, td:first-child, a, button, input, .dtr-control, .dropdown-menu").length ? null : tabela().row(el).data());
+
+    $(container).on("click", `${grid} tbody tr`, function (e) {
+        const dados = linhaDoEvento(e, this);
+        if (!dados) return;
+        mostrar(dados[0]);
+        painel.elemento[0].focus({ preventScroll: true });
+    });
+    $(container).on("dblclick", `${grid} tbody tr`, function (e) {
+        const dados = linhaDoEvento(e, this);
+        if (dados) abrir(dados[0]);
+    });
+
+    let irPara = null;
+    $(container).on("draw.dt", grid, () => {
+        destacar(painel.atual());
+        if (!irPara) return;
+        const codigos = tabela().rows({ page: "current" }).data().toArray().map((d) => String(d[0]));
+        if (codigos.length) mostrar(irPara === "primeiro" ? codigos[0] : codigos[codigos.length - 1]);
+        irPara = null;
+    });
+    $(document).on("keydown", (e) => {
+        if (!painel.aberto() || $(e.target).closest(".modal, .swal2-container, .select2-container").length) return;
+        if (e.key === "Escape") return painel.fechar();
+        if ($(e.target).closest("input, textarea, select").length) return;
+        if (e.key === "Enter") return abrir(painel.atual());
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const t = tabela();
+        const codigos = t.rows({ page: "current" }).data().toArray().map((d) => String(d[0]));
+        const i = codigos.indexOf(String(painel.atual()));
+        const proximo = e.key === "ArrowDown" ? i + 1 : i - 1;
+        if (proximo >= 0 && proximo < codigos.length) return mostrar(codigos[proximo]);
+        const info = t.page.info();
+        if (e.key === "ArrowDown" && info.page < info.pages - 1) { irPara = "primeiro"; t.page("next").draw("page"); }
+        if (e.key === "ArrowUp" && info.page > 0) { irPara = "ultimo"; t.page("previous").draw("page"); }
+    });
+    if (painel.salvo()) mostrar(painel.salvo());
+    return { mostrar, destacar };
 }

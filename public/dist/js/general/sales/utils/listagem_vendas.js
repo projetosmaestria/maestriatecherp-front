@@ -1,10 +1,14 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
-import { avisoPermissao } from "../../../helpers/permissao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor } from "../../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../../helpers/filtro_avancado.js";
 import { executarAcao, alterarStatus } from "./acoes_vendas.js";
+import { abrirExportacao } from "../../../helpers/exportacao.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
+import { menuVenda, ligarAcoesVenda } from "./mais_acoes_vendas.js";
+import { carregarResumo, desenharResumo, definirTela } from "./detalhe_vendas.js";
 
 /*
  * Listagem comum de Vendas > Pedidos, Orçamentos e Ordens de serviço (API /pedidos_venda?tela=).
@@ -97,43 +101,12 @@ function colunaTelefone(r) {
     return fone ? `<span class="text-nowrap">${escapar(fone)}</span>` : '<span class="grid-subtitulo">—</span>';
 }
 
-/** Item do menu de ações: sem a permissão continua visível e o clique mostra o aviso. */
-function itemAcao(acao, permissao, icone, texto, r, classe = "") {
-    const aviso = avisoPermissao(permissao);
-    const extra = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao="${acao}" data-codigo="${escapar(r.codigo)}"`;
-    return `<a class="dropdown-item ${classe}" href="#" ${extra}><i class="fas ${icone} fa-fw mr-2"></i>${texto}</a>`;
-}
-
+/** Ver + menu "Mais ações" (ações de situação e as do menu do desktop, utils/mais_acoes_vendas.js). */
 function colunaAcoes(r, tela) {
-    const itens = [];
-    const aberto = r.situacao === "EA";
-    const aprovado = ["AI", "AP"].includes(r.situacao);
-    if (aberto) {
-        const aviso = avisoPermissao("alterar");
-        itens.push(`<a class="dropdown-item" ${aviso ? `href="#" data-sem-permissao="${escapar(aviso)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar</a>`);
-        itens.push(itemAcao("aprovar", "aprovar", "fa-check", tela === "orcamentos" ? "Aprovar (virar pedido)" : "Aprovar", r, "text-success"));
-        itens.push(itemAcao("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
-    }
-    if (aprovado) {
-        // Pedido aprovado: editar só os dados gerais (019.05, aviso "alterar" da tela de pedidos)
-        const avisoEditar = avisoPermissao("alterar");
-        itens.push(`<a class="dropdown-item" ${avisoEditar ? `href="#" data-sem-permissao="${escapar(avisoEditar)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar dados gerais</a>`);
-        itens.push(`<a class="dropdown-item" href="javascript:void(0);" ${avisoPermissao("separar")
-            ? `data-sem-permissao="${escapar(avisoPermissao("separar"))}"`
-            : `data-toggle="modal" data-target="#modalSepProdutos" data-id="${escapar(r.codigo)}"`}><i class="fas fa-boxes fa-fw mr-2"></i>Separar produtos</a>`);
-        itens.push(itemAcao("estornar", "estornar", "fa-undo", "Estornar (voltar a orçamento)", r));
-        itens.push(itemAcao("cancelar", "cancelar", "fa-ban", "Cancelar pedido", r, "text-danger"));
-    }
-    if (r.situacao !== "CA") itens.push(itemAcao("status", "status", "fa-tag", "Alterar status", r));
-
     return `
         <div class="btn-group">
             <a href="${base()}/sales/details_view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${itens.length ? `
-            <button type="button" class="btn btn-sm btn-light border dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" data-boundary="window" aria-expanded="false" title="Mais ações">
-                <span class="sr-only">Mais ações</span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-right">${itens.join("")}</div>` : ""}
+            ${botaoMaisAcoes(menuVenda(r, tela))}
         </div>`;
 }
 
@@ -269,6 +242,11 @@ export function iniciarListagemVendas() {
         let tabela = null;
         let ordenacao = {};
         let valorTotal = 0;
+        const registros = new Map();
+        definirTela(c.tela);
+        // Parâmetros do sistema que a tela usa (motivo obrigatório na exclusão/reprovação, duplicar desativado)
+        let regras = { motivo_exclusao_reprovacao: false, motivo_minimo: 1, duplicar_desabilitado: false };
+        api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) regras = r.dados; });
 
         const guardarFiltros = () => {
             try {
@@ -364,7 +342,7 @@ export function iniciarListagemVendas() {
                                 draw: data.draw,
                                 recordsTotal: total,
                                 recordsFiltered: total,
-                                data: lista.map((r) => Object.assign(
+                                data: lista.map((r) => registros.set(String(r.codigo), r) && Object.assign(
                                     [r.codigo, ...colunas.map((col) => desenharCelula(col, r, c.tela, chaves)), colunaAcoes(r, c.tela)],
                                     { codigo: r.codigo },
                                 )),
@@ -398,20 +376,25 @@ export function iniciarListagemVendas() {
             $("#filtro_texto").trigger("focus");
         });
 
-        // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
-        $("#datatable-list-vendas").on("click", "#datatable-vendas tbody tr", function (e) {
-            if ($(e.target).closest("td:first-child, a, button, input, .dtr-control, .dropdown-menu").length) return;
-            const dados = tabela.row(this).data();
-            if (dados) location.href = `${base()}/sales/details_view/${dados.codigo}`;
+        // Prévia: o clique na linha abre o painel lateral; duplo clique, Enter ou "Abrir" abre o registro
+        const painel = criarPainelDetalhe({ chave: `vendas_${c.tela}`, carregar: carregarResumo, desenhar: desenharResumo });
+        ligarPreviaGrid({
+            painel, container: "#datatable-list-vendas", grid: "#datatable-vendas", tabela: () => tabela,
+            abrir: (codigo) => { location.href = `${base()}/sales/details_view/${codigo}`; },
         });
+        // Depois de uma ação: recarrega a grid e a prévia aberta
+        const aposAcao = () => {
+            tabela.ajax.reload(null, false);
+            if (painel.aberto()) painel.abrir(painel.atual());
+        };
+        ligarAcoesVenda({ tela: c.tela, regras: () => regras, registro: (codigo) => registros.get(String(codigo)) || null, aoConcluir: aposAcao });
 
-        $(document).on("click", "#datatable-vendas [data-acao], .dtr-details [data-acao]", function (e) {
+        $(document).on("click", "#datatable-vendas [data-acao], .dtr-details [data-acao], .painel-detalhe [data-acao]", function (e) {
             e.preventDefault();
             const acao = $(this).data("acao");
             const codigo = $(this).data("codigo");
-            const recarregar = () => tabela.ajax.reload(null, false);
-            if (acao === "status") alterarStatus(codigo, listaStatus, recarregar);
-            else executarAcao(acao, codigo, c.tela, recarregar);
+            if (acao === "status") alterarStatus(codigo, listaStatus, aposAcao);
+            else executarAcao(acao, codigo, c.tela, aposAcao, regras);
         });
 
         // Remover selecionados (orçamentos e OS): tudo ou nada
@@ -430,9 +413,16 @@ export function iniciarListagemVendas() {
                 confirmButtonColor: "#dc2626",
                 cancelButtonText: "Voltar",
                 focusCancel: true,
+                // MOTIVO_EXCLUIR_REPROVAR_ORC: a exclusão pede o motivo (pelo menos 10 caracteres), gravado no log
+                ...(regras.motivo_exclusao_reprovacao ? {
+                    input: "textarea", inputLabel: "Motivo da exclusão", inputPlaceholder: "Explique o motivo (pelo menos 10 caracteres)",
+                    inputAttributes: { maxlength: 500 },
+                    inputValidator: (v) => (String(v || "").trim().length < 10 ? "Informe o motivo da exclusão, com pelo menos 10 caracteres." : undefined),
+                } : {}),
             });
             if (!confirmar.isConfirmed) return;
-            const resultado = await api_requisicao("DELETE", `/pedidos_venda/${ids.join(",")}`);
+            const motivo = regras.motivo_exclusao_reprovacao ? String(confirmar.value || "").trim() : "";
+            const resultado = await api_requisicao("DELETE", `/pedidos_venda/${ids.join(",")}`, motivo ? { motivo } : null);
             if (!resultado.ok) {
                 if (resultado.status === 409) return avisarBloqueados((resultado.dados && resultado.dados.bloqueados) || [], resultado.mensagem);
                 return avisarErroApi(resultado, "Não foi possível remover");
@@ -454,12 +444,7 @@ export function iniciarListagemVendas() {
             extras.colunas = colunasGrid.atuais.join(",");
             const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
             const url = `${base()}/${c.rota}/exportar/${formato}?${params}`;
-            if (formato === "pdf") {
-                window.open(url, "_blank");
-            } else {
-                toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-                location.href = url;
-            }
+            abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
         });
 
         $("#filtro_texto").trigger("focus");

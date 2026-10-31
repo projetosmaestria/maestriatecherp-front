@@ -2,6 +2,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 
 /* Grid da listagem de Compras > Orçamentos (API /orcamentos_compra), com as colunas escolhidas pelo usuário. */
 
@@ -52,12 +54,13 @@ function colunaFornecedor(o) {
 
 function colunaNumero(o) {
     const dias = o.situacao === "EA" && o.dias_em_aberto > 0 ? ` · há ${o.dias_em_aberto} ${o.dias_em_aberto === 1 ? "dia" : "dias"}` : "";
-    return `<div class="grid-titulo grid-numero">${escapar(o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data_cadastro)}${dias}</div>`;
+    const destaque = o.destacar === "S" ? ' <i class="fas fa-star text-warning" title="Destacado"></i>' : "";
+    return `<div class="grid-titulo grid-numero">${escapar(o.codigo)}${destaque}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data_cadastro)}${dias}</div>`;
 }
 
 function colunaAcoes(o) {
     const base = window.base_url || "";
-    // Só orçamento em aberto pode ser editado; sem a permissão Alterar (027.03) o clique mostra o aviso
+    // Só orçamento em aberto pode ser editado; sem a permissão Alterar (027.03) o clique mostra o aviso; ▾ = "Mais ações" (utils/acoes.js)
     const editar = o.situacao === "EA"
         ? `<a ${linkPermitido(`${base}/purchase/purchase_quotes/edit/${o.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`
         : "";
@@ -65,6 +68,7 @@ function colunaAcoes(o) {
         <div class="btn-group">
             <a href="${base}/purchase/purchase_quotes/view/${o.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${botaoMaisAcoes(itensMenu(o))}
         </div>`;
 }
 

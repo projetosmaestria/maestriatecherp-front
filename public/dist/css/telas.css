@@ -487,8 +487,8 @@ table.grid-padrao tbody tr.linha-ativa > td:first-child { box-shadow: inset 3px 
     .painel-detalhe-rodape .btn { min-height: 44px; }
 }
 /* Menu "Mais ações" do cliente: longo, rola dentro da janela */
-.menu-acoes-cliente { max-height: min(70vh, 560px); overflow-y: auto; }
-.menu-acoes-cliente .dropdown-header { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.menu-acoes-cliente, .menu-acoes-registro { max-height: min(70vh, 560px); overflow-y: auto; }
+.menu-acoes-cliente .dropdown-header, .menu-acoes-registro .dropdown-header { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
 .painel-detalhe-rodape .btn-group.dropup { flex: 1 1 100%; }
 
 /* ---------- Sino de notificações (barra superior; public/dist/js/helpers/notificacoes.js) ---------- */

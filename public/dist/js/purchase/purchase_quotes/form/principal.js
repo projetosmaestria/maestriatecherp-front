@@ -19,6 +19,9 @@ let parcelas = [];            // [{ vencimento, valor }]
 let parcelasManuais = false;  // parcelas gravadas ou mexidas pelo usuário: não regerar sozinho
 let ajusteManual = false;     // o usuário editou vencimento ou valor de alguma parcela
 let dataBase = hoje();        // data do orçamento, base dos vencimentos
+// Parâmetros do desktop (GET /orcamentos_compra/padroes): base dos vencimentos (DATA_PARCELAS_PEDIDO_COMPRA), unitário
+// zerado (UNIT_ZERADO), produto inativo (VER_INATIVO) e repetido (VER_REPETIDO / AGRUPA_PRODUTOS_VENDA). A API confere de novo.
+let regras = { data_parcelas: "DATA_CADASTRO", permitir_unitario_zero: false, bloquear_inativo: false, bloquear_repetido: false, agrupar_repetidos: false };
 let setores = [];
 let formas = [];
 
@@ -239,6 +242,10 @@ async function selecionarProduto(p, indice) {
         Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são lançados no orçamento pelo SAX desktop.", confirmButtonColor: "#758da6" });
         return;
     }
+    if (regras.bloquear_inativo && dados.ativo === "N") {
+        Swal.fire({ icon: "info", title: "Produto inativo", text: "Este produto está inativo!", confirmButtonColor: "#758da6" });
+        return;
+    }
     const fornecedor = $("#fornecedor_id").val();
     const ultima = (fornecedor && dados.ultima_compra_fornecedor) || dados.ultima_compra;
     const padrao = dados.unidades.find((u) => u.padrao_entrada) || dados.unidades[0];
@@ -254,6 +261,19 @@ async function selecionarProduto(p, indice) {
         complemento: "",
         info: infoProduto(dados, fornecedor),
     };
+    const repetido = indice === undefined ? itens.findIndex((i) => String(i.produto) === String(item.produto) && Number(i.item_unidade) === Number(item.item_unidade)) : -1;
+    if (repetido >= 0 && regras.agrupar_repetidos) {
+        // AGRUPA_PRODUTOS_VENDA: soma a quantidade na linha que já tem o produto
+        itens[repetido].quantidade = (Number(itens[repetido].quantidade) || 0) + 1;
+        alterado = true;
+        desenharItens();
+        $(`#lista_itens .item-orcamento[data-indice="${repetido}"] .item-quantidade`).trigger("focus").trigger("select");
+        return;
+    }
+    if (repetido >= 0 && regras.bloquear_repetido) {
+        Swal.fire({ icon: "info", title: "Produto incluso", text: `Este Produto já está incluso: Item ${String(repetido + 1).padStart(3, "0")}`, confirmButtonColor: "#758da6" });
+        return;
+    }
     if (indice === undefined) {
         itens.push(item);
     } else {
@@ -355,8 +375,11 @@ function gerarParcelas() {
     const primeiro = Math.max(parseInt($("#primeiro_pgto").val(), 10) || 0, 0);
     const intervalo = Math.max(parseInt($("#intervalo_pgto").val(), 10) || 0, 0);
     const valor = Math.floor((total / n) * 100) / 100;
+    // DATA_PARCELAS_PEDIDO_COMPRA: os vencimentos contam da data do orçamento ou da previsão de entrega
+    const previsao = dataIso($("#data_recebimento").val());
+    const baseVencimentos = regras.data_parcelas === "DATA_PREVISAO_ENTREGA" && previsao ? previsao : dataBase;
     parcelas = total > 0 ? Array.from({ length: n }, (_, i) => ({
-        vencimento: somarDias(dataBase, primeiro + intervalo * i),
+        vencimento: somarDias(baseVencimentos, primeiro + intervalo * i),
         valor: i === n - 1 ? arred(total - valor * (n - 1)) : valor,
     })) : [];
     desenharParcelas();
@@ -646,10 +669,15 @@ async function carregar() {
     desenharItens();
 }
 
-async function carregarPadroes() {
-    const resultado = await api_requisicao("GET", "/orcamentos_compra/padroes");
+async function carregarPadroes(aplicar = true) {
+    const resultado = await api_requisicao("GET", `/orcamentos_compra/padroes${$("#filial").val() ? `?filial=${encodeURIComponent($("#filial").val())}` : ""}`);
     if (!resultado.ok || !resultado.dados) return;
     const p = resultado.dados;
+    if (p.regras) regras = { ...regras, ...p.regras };
+    if (!aplicar) return;
+    // Empresa > Parâmetros: observações e frete do orçamento novo
+    if (p.observacoes_padrao && !$("#observacoes").val().trim()) $("#observacoes").val(p.observacoes_padrao);
+    if (p.tipo_frete_padrao && $(`#tipo_frete option[value="${p.tipo_frete_padrao}"]`).length) $("#tipo_frete").val(p.tipo_frete_padrao);
     if (p.filial && !$("#filial").val() && $(`#filial option[value="${p.filial}"]`).length) $("#filial").val(p.filial);
     preencherSetores(p.setor_codigo ? String(p.setor_codigo) : "");
     if (p.comprador_codigo) campoBusca("comprador", { valor: p.comprador_codigo, texto: `${p.comprador_codigo} - ${p.comprador_nome}` });
@@ -695,7 +723,7 @@ function validar() {
     if (!itens.length) pendentes.push({ campo: "#btn_adicionar_item", texto: "Ao menos um produto" });
     itens.forEach((i, n) => {
         if (!(Number(i.quantidade) > 0)) pendentes.push({ campo: `#item_quantidade_${n}`, texto: `Quantidade do produto ${n + 1} (${i.nome})` });
-        if (!(Number(i.unitario) > 0)) pendentes.push({ campo: `#item_unitario_${n}`, texto: `Preço unitário do produto ${n + 1} (${i.nome})` });
+        if (!(Number(i.unitario) > 0 || (regras.permitir_unitario_zero && Number(i.unitario) === 0))) pendentes.push({ campo: `#item_unitario_${n}`, texto: `Preço unitário do produto ${n + 1} (${i.nome})` });
         if (Number(i.desconto) < 0 || Number(i.desconto) > arred(i.quantidade * i.unitario)) {
             pendentes.push({ campo: `#item_desconto_${n}`, texto: `Desconto do produto ${n + 1} (entre zero e o valor do item)` });
         }
@@ -796,6 +824,9 @@ function ligarEventos() {
     $lista.on("blur", ".item-unitario", function () { $(this).val(valorTexto(itens[indice(this)].unitario, 4)); });
     $lista.on("blur", ".item-desconto", function () { $(this).val(valorTexto(itens[indice(this)].desconto)); });
 
+    $("#data_recebimento").on("change", () => {
+        if (regras.data_parcelas === "DATA_PREVISAO_ENTREGA" && !parcelasManuais) gerarParcelas();
+    });
     $(".campo-total").on("input change", () => {
         $("#valor_frete").prop("disabled", $("#tipo_frete").val() === "S");
         parcelasManuais = false;
@@ -857,6 +888,7 @@ export function iniciarFormulario(modoTela) {
         if (modo === "edit") {
             iniciarHistorico({ tabela: "cad_comp", registroId: $("#id").val() });
             await carregar();
+            await carregarPadroes(false);
         } else {
             await carregarPadroes();
             gerarParcelas();

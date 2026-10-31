@@ -1,3 +1,5 @@
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
@@ -19,6 +21,7 @@ function colunaAcoes(v) {
         <div class="btn-group">
             <a href="${base}/general/vehicles/view/${v.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${botaoMaisAcoes(itensMenu(v))}
         </div>`;
 }
 

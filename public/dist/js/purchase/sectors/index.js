@@ -1,6 +1,7 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
 import { carregarEmpresas } from "./utils/empresas.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 const CHAVE_FILTROS = "setores_filtros";
 // Filtros de lista: id do campo -> valor padrão
@@ -102,12 +103,7 @@ $(async function () {
         const params = new URLSearchParams({ ...f, ordem: ORDENACAO[coluna] || "nome", direcao, filial_nome: f.filial ? $("#filtro_filial option:selected").text().trim() : "" });
         const url = `${window.base_url || ""}/purchase/sectors/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");
