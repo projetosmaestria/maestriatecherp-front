@@ -110,6 +110,20 @@ if (!function_exists('permissoes_grupos')) {
             ];
         };
 
+        // Cadastros do PPCP no desktop: .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .05 Filtrar, .06 Relatórios
+        $cadastroPpcp = function (string $item, string $objeto) {
+            return [
+                'caminho' => 'Aba PPCP &gt; Cadastro &gt; ' . $item,
+                'objeto' => $objeto,
+                'funcoes' => [
+                    '01' => ['consultar ' . $objeto, 'Visualizar'],
+                    '02' => ['cadastrar ' . $objeto, 'Inserir'],
+                    '05' => ['filtrar ' . $objeto, 'Filtrar'],
+                    '06' => ['emitir relatórios de ' . $objeto, 'Relatórios'],
+                ],
+            ];
+        };
+
         return [
             '001' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro',
@@ -159,6 +173,44 @@ if (!function_exists('permissoes_grupos')) {
             '012' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 012 - Subgrupos', 'objeto' => 'subgrupos de produtos'],
             '1002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1002 - Categorias', 'objeto' => 'categorias de produtos'],
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
+            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010)
+            '400' => [
+                'caminho' => 'Aba PPCP &gt; Cadastro &gt; 400 - Lista de Operações',
+                'funcoes' => [
+                    '01' => ['consultar as operações e os apontamentos de produção', 'Consultar'],
+                    '06' => ['alterar o recurso da operação', 'Alterar Recurso'],
+                    '07' => ['alterar a célula de trabalho da operação', 'Alterar Célula'],
+                    '08' => ['imprimir etiquetas de operações', 'Imprimir Etiquetas'],
+                    '09' => ['excluir entradas, apontamentos e pausas', 'Excluir Entradas/Apontamentos/Pausas'],
+                    '10' => ['iniciar e finalizar apontamentos', 'Iniciar/Finalizar'],
+                    '12' => ['ver as ordens de produção de todos os usuários', 'Visualiza Todas as Produções'],
+                ],
+            ],
+            '424' => [
+                'caminho' => 'Aba PPCP &gt; Cadastro &gt; 424 - Ordem de Produção',
+                'objeto' => 'ordens de produção',
+                'funcoes' => [
+                    '02' => ['criar ordens de produção', 'Inserir'],
+                    '04' => ['emitir relatórios de ordens de produção', 'Relatórios'],
+                    '05' => ['separar estoque para a produção', 'Separar Estoque'],
+                    '06' => ['encerrar ordens de produção', 'Encerrar'],
+                    '07' => ['estornar ordens de produção', 'Estornar'],
+                    '08' => ['fazer o encerramento parcial de ordens de produção', 'Encerramento Parcial'],
+                    '09' => ['estornar o encerramento parcial', 'Estornar Encerramento Parcial'],
+                    '10' => ['reimprimir relatórios de ordens de produção', 'Reimprimir Relatórios'],
+                    '11' => ['excluir ordens de produção', 'Excluir'],
+                ],
+            ],
+            '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
+            '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
+            '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),
+            '430' => $cadastroPpcp('430 - Recursos', 'recursos'),
+            '431' => $cadastroPpcp('431 - Células', 'células de trabalho'),
+            '703' => ['caminho' => 'Aba PPCP &gt; Producao &gt; 703 - Imprimir quantidade superior de etiquetas', 'funcoes' => ['01' => ['imprimir mais etiquetas que a quantidade da produção', 'Imprimir']]],
+            '1007' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1007 - Roteiros de produção', 'objeto' => 'roteiros de produção'],
+            '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
+            '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
+            '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
             // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
@@ -372,7 +424,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '158' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
-                'funcoes' => ['03' => ['estornar conciliações de cartão', 'Estornar']],
+                'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
             ],
             // Integrações do desktop: só as funções da Conciliadora (Financeiro > Conciliação de cartões)
             '433' => [

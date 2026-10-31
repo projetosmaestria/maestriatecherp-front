@@ -15,6 +15,9 @@ class OperationAppointment extends BaseController
      */
     public function index()
     {
+        if ($negado = sem_permissao('400.01', 'ppcp/home')) {
+            return $negado;
+        }
         helper(['url', 'Form']);
 
         $data = [

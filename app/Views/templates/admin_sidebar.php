@@ -795,7 +795,7 @@
 			</li>
 
 			<!-- Financeiro -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Cash_flow", "\App\Controllers\Crm\Receivables", "\App\Controllers\Crm\Payables"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Cash_flow", "\App\Controllers\Crm\Receivables", "\App\Controllers\Crm\Payables", "\App\Controllers\Crm\Cards"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-coins"></i>
@@ -823,6 +823,12 @@
 							<p>Contas a pagar</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('158.01') ?> href="<?= base_url('crm/cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Cards") ? 'active' : '' ?>">
+							<i class="fas fa-credit-card nav-icon"></i>
+							<p>Cartões</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -848,7 +854,7 @@
 
 			<!-- Painel de Operações -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
+				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
 					<i class="fas fa-th-large nav-icon"></i>
 					<p>Painel de Operações</p>
 				</a>
@@ -856,7 +862,7 @@
 
 			<!-- Apontamento de Produção -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
+				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
 					<i class="fas fa-stopwatch nav-icon"></i>
 					<p>Apontamento de Produção</p>
 				</a>
@@ -879,13 +885,13 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('ppcp/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
 							<i class="fas fa-file-import nav-icon"></i>
 							<p>Importador de Estruturas</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('ppcp/op_generator') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OpGenerator") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/op_generator') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OpGenerator") ? 'active' : '' ?>">
 							<i class="fas fa-industry nav-icon"></i>
 							<p>Gerador de OPs</p>
 						</a>

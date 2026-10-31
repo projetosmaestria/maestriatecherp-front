@@ -10,6 +10,9 @@ class OpGenerator extends BaseController
 
     public function index()
     {
+        if ($negado = sem_permissao('424.02', 'ppcp/home')) {
+            return $negado;
+        }
         helper(['url', 'Form', 'Curl', 'Params']);
 
         $data = [
