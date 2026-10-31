@@ -713,7 +713,7 @@
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Products", "\App\Controllers\Crm\Regions", "\App\Controllers\Crm\Cross_sell"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Products", "\App\Controllers\Crm\Regions", "\App\Controllers\Crm\Cross_sell", "\App\Controllers\Crm\Services"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-line"></i>
@@ -763,6 +763,12 @@
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/cross_sell') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Cross_sell") ? 'active' : '' ?>">
 							<i class="fas fa-shopping-basket nav-icon"></i>
 							<p>Cross-sell</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/services') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Services") ? 'active' : '' ?>">
+							<i class="fas fa-tools nav-icon"></i>
+							<p>Serviços</p>
 						</a>
 					</li>
 				</ul>

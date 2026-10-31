@@ -3,8 +3,10 @@ import { api_get } from "../helpers/api/get.js";
 
 /*
  * Tela inicial de Vendas — painel "Visão comercial" (GET /painel_vendas).
- * Filtros (período, empresa, escopo) ficam na sessão do navegador; o escopo e o período respeitam as permissões
- * 394 (a API confere de novo). Sem permissão, nada some: o clique mostra o aviso.
+ * Filtros (período, empresa, escopo, base "Tudo"/"Só produtos") ficam na sessão do navegador; o escopo e o período
+ * respeitam as permissões 394 (a API confere de novo). Sem permissão, nada some: o clique mostra o aviso.
+ * Indicadores comparados com o mês anterior e o ano anterior; evolução por dia, mês ou ano (faturamento e notas em
+ * dois gráficos alinhados, sem eixo duplo) e faturamento mês a mês × ano anterior.
  */
 
 const CHAVE = "painel_vendas_filtros";
@@ -24,10 +26,13 @@ const iso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())
 const dataBr = (v) => (v ? v.slice(0, 10).split("-").reverse().join("/") : "");
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+// Paleta categórica validada (azul, laranja) e cinza neutro para o ano anterior
+const COR = { atual: "#2a78d6", notas: "#eb6834", anterior: "#a3acb9", grade: "rgba(0,0,0,.06)", texto: "#4b5563" };
 
 let painel = null;
 let agrupar = "meses";
 let escopo = null;
+let baseIndicadores = "tudo";
 const graficos = {};
 
 function lerSalvos() {
@@ -37,7 +42,7 @@ function guardar() {
     try {
         sessionStorage.setItem(CHAVE, JSON.stringify({
             periodo: $("#pv_periodo").val(), ini: $("#pv_data_inicial").val(), fim: $("#pv_data_final").val(),
-            filial: $("#pv_filial").val(), escopo, agrupar,
+            filial: $("#pv_filial").val(), escopo, agrupar, base: baseIndicadores,
         }));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -57,20 +62,27 @@ function periodo() {
 
 // ---------- Indicadores ----------
 
+/** Comparações do indicador: com o mês anterior e com o ano anterior (valores em %, percentuais em pontos). */
 function variacao(ind, { pontos = false, inverso = false } = {}) {
-    if (!ind) return { texto: "", classe: "kpi-neutro" };
-    const v = pontos ? ind.pontos : ind.variacao;
-    if (v === null || v === undefined) return { texto: "sem base no mês anterior", classe: "kpi-neutro" };
-    const bom = inverso ? v < 0 : v >= 0;
-    const valor = Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-    return { texto: `${v >= 0 ? "▲" : "▼"} ${valor}${pontos ? " p.p." : "%"} vs. mês ant.`, classe: v === 0 ? "kpi-neutro" : bom ? "kpi-sobe" : "kpi-desce" };
+    if (!ind) return [];
+    const linha = (v, rotulo) => {
+        if (v === null || v === undefined) return { texto: `sem base no ${rotulo}`, classe: "kpi-neutro" };
+        const bom = inverso ? v < 0 : v >= 0;
+        const valor = Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+        return { texto: `${v > 0 ? "▲" : v < 0 ? "▼" : "■"} ${valor}${pontos ? " p.p." : "%"} vs. ${rotulo}`, classe: v === 0 ? "kpi-neutro" : bom ? "kpi-sobe" : "kpi-desce" };
+    };
+    return [
+        linha(pontos ? ind.pontos : ind.variacao, "mês anterior"),
+        linha(pontos ? (ind.ano_anterior === undefined ? null : ind.pontos_ano) : ind.variacao_ano, "ano anterior"),
+    ];
 }
 
 function cartao(icone, titulo, valor, v, dica = "") {
+    const linhas = Array.isArray(v) ? v : [v];
     return `<div class="kpi"${dica ? ` title="${escapar(dica)}"` : ""}>
         <div class="kpi-topo"><span class="kpi-icone" aria-hidden="true"><i class="fas ${icone}"></i></span><span class="kpi-titulo">${escapar(titulo)}</span></div>
         <div class="kpi-valor">${valor}</div>
-        <div class="kpi-var ${v.classe}">${escapar(v.texto)}</div>
+        ${linhas.map((l) => `<div class="kpi-var ${l.classe}">${escapar(l.texto)}</div>`).join("")}
     </div>`;
 }
 
@@ -79,12 +91,14 @@ function desenharIndicadores(d) {
     const semPermissao = (titulo, icone) => `<div class="kpi">
         <div class="kpi-topo"><span class="kpi-icone" aria-hidden="true" style="background:#9aa5b4"><i class="fas ${icone}"></i></span><span class="kpi-titulo">${titulo}</span></div>
         <button type="button" class="btn btn-link p-0 pv-aviso-financeiro" style="font-size:.9rem">Sem permissão para ver</button></div>`;
+    const produtos = d.base === "produtos";
     const html = [
-        cartao("fa-dollar-sign", "Faturado", brl(i.faturado.valor), variacao(i.faturado)),
+        cartao("fa-dollar-sign", produtos ? "Faturado (só produtos)" : "Faturado", brl(i.faturado.valor), variacao(i.faturado),
+            produtos ? "Valor dos itens de produto das notas menos o desconto, sem serviços, frete e impostos" : "Total das notas (produtos, serviços, frete e impostos)"),
         i.lucro ? cartao("fa-chart-line", "Lucro (custo médio)", brl(i.lucro.valor), variacao(i.lucro)) : semPermissao("Lucro (custo médio)", "fa-chart-line"),
         i.margem ? cartao("fa-percent", "Margem", pct(i.margem.valor), variacao(i.margem, { pontos: true })) : semPermissao("Margem", "fa-percent"),
         cartao("fa-receipt", "Ticket médio", brl(i.ticket.valor), variacao(i.ticket)),
-        cartao("fa-file-invoice", "Notas faturadas", inteiro(i.notas.valor), variacao(i.notas)),
+        cartao("fa-file-invoice", produtos ? "Notas com produto" : "Notas faturadas", inteiro(i.notas.valor), variacao(i.notas)),
         cartao("fa-exchange-alt", "Conversão orç. → pedido", pct(i.conversao.valor), variacao(i.conversao, { pontos: true }),
             `${inteiro(i.orcamentos.valor)} orçamentos cadastrados no período`),
         cartao("fa-redo", "% Recompra", pct(i.recompra.valor), variacao(i.recompra, { pontos: true }), "Clientes do período que já tinham comprado antes"),
@@ -103,35 +117,68 @@ function grafico(id, config) {
     graficos[id] = new Chart(document.getElementById(id).getContext("2d"), config);
 }
 
+/** Faturamento e notas em dois gráficos de barras alinhados (mesmo eixo X, cada um com a sua escala). */
 function desenharEvolucao() {
-    const serie = agrupar === "meses" ? painel.evolucao.meses : painel.evolucao.dias;
+    const serie = agrupar === "anos" ? painel.evolucao.anos : agrupar === "dias" ? painel.evolucao.dias : painel.evolucao.meses;
     const rotulos = agrupar === "meses"
         ? serie.map((m) => `${MESES[Number(m.periodo.slice(5, 7)) - 1]}/${m.periodo.slice(2, 4)}`)
-        : serie.map((d) => d.dia.slice(8, 10));
+        : agrupar === "anos" ? serie.map((a) => a.periodo) : serie.map((d) => d.dia.slice(8, 10));
+    const titulo = (t) => (agrupar === "dias" ? dataBr(serie[t[0].index].dia) : agrupar === "anos" ? `Ano ${serie[t[0].index].periodo}` : t[0].xLabel);
+    const opcoes = (formato, rotulo) => ({
+        maintainAspectRatio: false,
+        legend: { display: false },
+        tooltips: { callbacks: { title: titulo, label: (t) => `${rotulo}: ${formato(t.yLabel)}` } },
+        scales: {
+            xAxes: [{ gridLines: { display: false }, ticks: { fontColor: COR.texto, autoSkip: true, maxRotation: 0 } }],
+            yAxes: [{ gridLines: { color: COR.grade, drawBorder: false }, ticks: { beginAtZero: true, maxTicksLimit: 4, fontColor: COR.texto, callback: formato === brl ? (v) => brlCurto(v) : (v) => inteiro(v), precision: 0 } }],
+        },
+    });
     grafico("pv_grafico_evolucao", {
         type: "bar",
-        data: {
-            labels: rotulos,
-            datasets: [
-                { type: "line", label: "Notas", data: serie.map((s) => s.notas), yAxisID: "notas", borderColor: "#d97706", backgroundColor: "#d97706", fill: false, lineTension: 0.2, pointRadius: 3 },
-                { label: "Faturado", data: serie.map((s) => s.faturado), yAxisID: "valor", backgroundColor: "#3d5170" },
-            ],
-        },
-        options: {
-            maintainAspectRatio: false,
-            legend: { position: "top", align: "start" },
-            tooltips: { mode: "index", intersect: false, callbacks: { label: (t, d) => (t.datasetIndex === 1 ? `Faturado: ${brl(t.yLabel)}` : `Notas: ${inteiro(t.yLabel)}`) } },
-            scales: {
-                yAxes: [
-                    { id: "valor", position: "left", ticks: { beginAtZero: true, callback: (v) => brlCurto(v) } },
-                    { id: "notas", position: "right", gridLines: { drawOnChartArea: false }, ticks: { beginAtZero: true, precision: 0 } },
-                ],
-            },
-        },
+        data: { labels: rotulos, datasets: [{ label: "Faturado", data: serie.map((s) => s.faturado), backgroundColor: COR.atual, maxBarThickness: 36 }] },
+        options: opcoes(brl, "Faturado"),
+    });
+    grafico("pv_grafico_evolucao_notas", {
+        type: "bar",
+        data: { labels: rotulos, datasets: [{ label: "Notas", data: serie.map((s) => s.notas), backgroundColor: COR.notas, maxBarThickness: 36 }] },
+        options: opcoes(inteiro, "Notas"),
     });
     $(".pv-agrupar").each(function () {
         const ativo = $(this).data("agrupar") === agrupar;
         $(this).attr("aria-pressed", ativo).toggleClass("btn-secondary", ativo).toggleClass("btn-outline-secondary", !ativo);
+    });
+}
+
+function desenharComparativo() {
+    const c = painel.comparativo_anual;
+    $("#pv_titulo_comparativo").text(`Faturamento ${c.ano} × ${c.anterior}`);
+    grafico("pv_grafico_comparativo", {
+        type: "bar",
+        data: {
+            labels: MESES,
+            datasets: [
+                { label: String(c.anterior), data: c.meses.map((m) => m.faturado_anterior), backgroundColor: COR.anterior, maxBarThickness: 22 },
+                { label: String(c.ano), data: c.meses.map((m) => m.faturado), backgroundColor: COR.atual, maxBarThickness: 22 },
+            ],
+        },
+        options: {
+            maintainAspectRatio: false,
+            legend: { position: "top", align: "start", labels: { boxWidth: 12 } },
+            tooltips: {
+                mode: "index", intersect: false,
+                callbacks: {
+                    label: (t, d) => `${d.datasets[t.datasetIndex].label}: ${brl(t.yLabel)}`,
+                    footer: (t) => {
+                        const m = c.meses[t[0].index];
+                        return m.faturado_anterior ? [`Variação: ${((m.faturado - m.faturado_anterior) / m.faturado_anterior * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`] : [];
+                    },
+                },
+            },
+            scales: {
+                xAxes: [{ gridLines: { display: false }, ticks: { fontColor: COR.texto } }],
+                yAxes: [{ gridLines: { color: COR.grade, drawBorder: false }, ticks: { beginAtZero: true, maxTicksLimit: 5, fontColor: COR.texto, callback: (v) => brlCurto(v) } }],
+            },
+        },
     });
 }
 
@@ -180,6 +227,13 @@ function desenharHoje(h) {
         <span><span class="d-block font-weight-bold">${titulo}</span><small class="text-muted">${detalhe}</small></span></a>`).join(""));
 }
 
+function desenharBase() {
+    $(".pv-base-btn").each(function () {
+        const ativo = $(this).data("base") === baseIndicadores;
+        $(this).attr("aria-pressed", ativo).toggleClass("btn-secondary", ativo).toggleClass("btn-outline-secondary", !ativo);
+    });
+}
+
 function desenharEscopo() {
     $(".pv-escopo-btn").each(function () {
         const ativo = $(this).data("escopo") === escopo;
@@ -189,7 +243,8 @@ function desenharEscopo() {
 
 function resumo(d) {
     const nomes = { minhas: "minhas vendas", departamento: "vendas do meu departamento", todos: "vendas de todos os vendedores" };
-    const partes = [`${dataBr(d.data_inicial)} a ${dataBr(d.data_final)}`, nomes[d.escopo], `comparado com ${dataBr(d.comparado_com.data_inicial)} a ${dataBr(d.comparado_com.data_final)}`];
+    const partes = [`${dataBr(d.data_inicial)} a ${dataBr(d.data_final)}`, nomes[d.escopo], d.base === "produtos" ? "só produtos" : "tudo (total das notas)",
+        `comparado com ${dataBr(d.comparado_com.data_inicial)} a ${dataBr(d.comparado_com.data_final)} e com ${dataBr(d.comparado_com_ano.data_inicial)} a ${dataBr(d.comparado_com_ano.data_final)}`];
     if (d.sem_departamento) partes.push("sem departamento no seu cadastro: só as suas vendas");
     $("#pv_resumo").text(partes.join(" · "));
 }
@@ -203,6 +258,7 @@ async function carregar(atualizar = false) {
     const params = new URLSearchParams({ data_inicial: ini, data_final: fim });
     if ($("#pv_filial").val()) params.set("filial", $("#pv_filial").val());
     if (escopo) params.set("escopo", escopo);
+    if (baseIndicadores === "produtos") params.set("base", "produtos");
     if (atualizar) params.set("atualizar", "1");
     const meu = ++pedido;
     $("#pv_resumo").html('<i class="fas fa-spinner fa-spin mr-1"></i> Calculando…');
@@ -223,7 +279,9 @@ async function carregar(atualizar = false) {
     $("#pv_sem_acesso").addClass("d-none");
     desenharEscopo();
     desenharIndicadores(painel);
+    desenharBase();
     desenharEvolucao();
+    desenharComparativo();
     desenharSeteDias();
     $("#pv_tabela_marcas").html(tabela(painel.marcas, "Marca"));
     $("#pv_tabela_grupos").html(tabela(painel.grupos, "Grupo / subgrupo"));
@@ -241,7 +299,9 @@ $(async function () {
     if (salvos.periodo) $("#pv_periodo").val(salvos.periodo);
     if (salvos.ini) $("#pv_data_inicial").val(salvos.ini);
     if (salvos.fim) $("#pv_data_final").val(salvos.fim);
-    if (salvos.agrupar) agrupar = salvos.agrupar;
+    if (["dias", "meses", "anos"].includes(salvos.agrupar)) agrupar = salvos.agrupar;
+    baseIndicadores = salvos.base === "produtos" ? "produtos" : "tudo";
+    desenharBase();
     escopo = salvos.escopo || null;
 
     // Período: sem a permissão 394.05, fica no mês atual e o clique mostra o aviso
@@ -273,6 +333,11 @@ $(async function () {
             return avisar($(this).attr("data-aviso") || "Você não tem permissão para ver estas vendas.");
         }
         escopo = desejado;
+        carregar(false);
+    });
+    $(".pv-base-btn").on("click", function () {
+        baseIndicadores = $(this).data("base");
+        desenharBase();
         carregar(false);
     });
     $(".pv-agrupar").on("click", function () {
