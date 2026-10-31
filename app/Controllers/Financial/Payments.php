@@ -69,12 +69,17 @@ class Payments extends BaseController
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/financial/payments/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -122,11 +127,15 @@ class Payments extends BaseController
         }
 
         $filtros = $this->filtros();
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'vencimento';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grade (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'vencimento';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
-        $query = array_filter($filtros, fn($v) => $v !== '');
+        $query = array_filter(array_diff_key($filtros, ['avancado_texto' => 1]), fn($v) => $v !== '');
         $query['situacao'] = $filtros['situacao'];
+        if ($colunas !== '') $query['colunas'] = $colunas;
         if ($filtros['data_inicial'] !== '' || $filtros['data_final'] !== '') {
             $query['tipo_data'] = 'vencimento';
         }
@@ -140,6 +149,10 @@ class Payments extends BaseController
             ]),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de pagamentos agora. Volte e tente novamente.');
@@ -177,6 +190,30 @@ class Payments extends BaseController
             }, $dados->data);
             $descricaoFiltros .= ' · Total: ' . self::moeda($total);
             return $exportacao->pdf($arquivo, 'Relação de pagamentos', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grade
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('contas_pagar', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'fornecedor'  => fn($c) => [
+                    ['Fornecedor', fn($t) => $this->fornecedor($t)[0], false],
+                    ['Razão social', fn($t) => $this->fornecedor($t)[1], false],
+                    ['Documento', fn($t) => (string) ($t->documento ?? ''), true],
+                ],
+                'vencimento'  => fn($c) => [['Vencimento', fn($t) => self::data($t->vencimento ?? null), false], ['Situação', fn($t) => $this->situacao($t), false]],
+                'valor'       => fn($c) => [['Valor', fn($t) => (float) ($t->valor ?? 0), false]],
+                'aprovacao'   => fn($c) => [
+                    ['Aprovado', fn($t) => !empty($t->aprovado) ? 'Sim' : 'Não', false],
+                    ['Aprovado por', fn($t) => $t->aprovador->nome ?? '', false],
+                    ['Data da aprovação', fn($t) => self::dataHora($t->data_aprovacao ?? null), false],
+                ],
+                'faturamento' => fn($c) => [['Faturamento (nº NF)', fn($t) => (string) ($t->numero_nf ?? ''), true]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Pagamentos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [[
@@ -225,6 +262,8 @@ class Payments extends BaseController
             'filial'       => ctype_digit($g('filial')) ? $g('filial') : '',
             'data_inicial' => $data('data_inicial'),
             'data_final'   => $data('data_final'),
+            'avancado'     => $g('avancado'),
+            'avancado_texto' => $g('avancado_texto'),
         ];
     }
 
@@ -237,6 +276,9 @@ class Payments extends BaseController
             $partes[] = 'Vencimento ' . trim(self::data($f['data_inicial']) . ' a ' . self::data($f['data_final']), ' a');
         }
         if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($f['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($f['avancado_texto'] !== '' ? $f['avancado_texto'] : 'sim', 0, 400, '…');
+        }
         return implode(' · ', $partes);
     }
 

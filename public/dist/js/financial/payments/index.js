@@ -1,19 +1,33 @@
-import { criarGrade, criarCards, ORDENACAO } from "./utils/listagem.js";
+import { criarGrade, criarCards } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
+const CHAVE_AVANCADO = "pagamentos_filtro_avancado";
 const CAMPOS = ["texto", "situacao", "aprovado", "filial", "data_inicial", "data_final"];
 const PADRAO = { situacao: "pendentes" };
 
 let visao = "grade";
 let tabela = null;
 let cards = null;
+let ordenacao = {};
+let filtroAvancado = null;
+let colunasGrid = null;
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     const f = {};
     CAMPOS.forEach((c) => (f[c] = String($("#filtro_" + c).val() ?? "").trim()));
+    return f;
+}
+
+function lerFiltros() {
+    const f = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) f.avancado = JSON.stringify(avancado);
     return f;
 }
 
@@ -34,6 +48,7 @@ function descreverFiltros(total, lista) {
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.data_inicial || f.data_final) partes.push("vencimento " + [dataBr(f.data_inicial), dataBr(f.data_final)].filter(Boolean).join(" a "));
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
     $("#resumo_filtros").text(`${qtd} ${total === 1 ? "título" : "títulos"} · ${partes.join(" · ")}`);
 }
@@ -47,7 +62,8 @@ async function carregarEmpresas(selecionada) {
 }
 
 function recarregar() {
-    guardar(CHAVE_FILTROS, lerFiltros());
+    guardar(CHAVE_FILTROS, lerFiltrosRapidos());
+    guardar(CHAVE_AVANCADO, filtroAvancado ? filtroAvancado.estado() : null);
     if (visao === "cards") cards.carregar(true);
     else tabela.ajax.reload();
 }
@@ -120,11 +136,42 @@ $(async function () {
     let salvos = {};
     try { salvos = JSON.parse(ler(CHAVE_FILTROS) || "null") || {}; } catch (e) { salvos = {}; }
     CAMPOS.filter((c) => c !== "filial").forEach((c) => $("#filtro_" + c).val(salvos[c] ?? PADRAO[c] ?? ""));
-    await carregarEmpresas(salvos.filial);
+    // Filtro avançado: condições com qualquer campo do título (inclusive fora da grade), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: "contas_pagar",
+        catalogo: "/contas_pagar/filtros",
+        nomeSingular: "título",
+        nomePlural: "títulos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => {
+            const f = lerFiltrosRapidos();
+            const p = { avancado: JSON.stringify(definicao), somente_total: 1 };
+            Object.entries(f).forEach(([k, v]) => { if (v !== "") p[k] = v; });
+            if (f.data_inicial || f.data_final) p.tipo_data = "vencimento";
+            return api_get("/contas_pagar/", p).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
+        },
+        aoAplicar: () => { if (tabela) recarregar(); },
+    });
+    let avancadoSalvo = null;
+    try { avancadoSalvo = JSON.parse(ler(CHAVE_AVANCADO) || "null"); } catch (e) { avancadoSalvo = null; }
+    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_pagar")]);
 
-    tabela = criarGrade({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+    // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrade = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarGrade({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarGrade();
     cards = criarCards({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
     mostrarVisao(ler(CHAVE_VISAO) || "grade");
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({
+        tela: "contas_pagar", estado: colunasGrid,
+        aoAplicar: () => { montarGrade(); if (visao === "grade") tabela.ajax.reload(); },
+    }));
 
     $(".alternar-visao").on("click", ".btn", function () { mostrarVisao($(this).data("visao")); });
 
@@ -135,6 +182,7 @@ $(async function () {
     });
     $("#filtro_situacao, #filtro_aprovado, #filtro_filial, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
     $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
         CAMPOS.forEach((c) => $("#filtro_" + c).val(PADRAO[c] ?? ""));
         recarregar();
         $("#filtro_texto").trigger("focus");
@@ -142,7 +190,7 @@ $(async function () {
     $("#cards_mais").on("click", () => cards.carregar(false));
 
     // Clique na linha abre o título; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-pagamentos-lista tbody").on("click", "tr", function (e) {
+    $("#datatable-list-pagamentos").on("click", "#datatable-pagamentos-lista tbody tr", function (e) {
         if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/financial/payments/view/" + dados[0];
@@ -153,8 +201,7 @@ $(async function () {
     });
     $("#lista_cards").on("click", ".btn-copiar-pix", function () { copiarPix(String($(this).data("pix")), $(this)); });
 
-    tabela.on("select deselect draw", atualizarBotaoRemover);
-    $("#datatable-pagamentos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#datatable-list-pagamentos").on("change", "#datatable-pagamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     // Exclusão em lote, tudo ou nada: 409 lista os títulos baixados, com lançamento ou gerados por faturamento
     $("#btnAbrirRemover").on("click", async () => {
@@ -186,8 +233,12 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const [coluna, direcao] = visao === "grade" ? tabela.order()[0] || [3, "asc"] : [3, "asc"];
-        const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "vencimento", direcao });
+        const [coluna, direcao] = visao === "grade" ? tabela.order()[0] || [0, "asc"] : [0, "asc"];
+        const filtros = lerFiltros();
+        // Planilha e CSV saem com as colunas e a ordem da grade do usuário; o PDF mantém o layout do relatório
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "vencimento", direcao });
         const url = `${window.base_url || ""}/financial/payments/exportar/${formato}?${params}`;
 
         if (formato === "pdf") {

@@ -79,6 +79,11 @@ class Billings extends BaseController
         );
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
         $this->scripts_m[] = '/dist/js/financial/billings/index.js';
         $this->context['situacoes'] = self::SITUACOES_NFE;
         // Entrada e saída têm permissões próprias: a API confere a de cada nota selecionada
@@ -184,19 +189,26 @@ class Billings extends BaseController
         }
 
         $filtros = $this->filtros();
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'codigo';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'codigo';
         $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
 
         $resposta = $this->curl->request('GET', 'faturamentos/', [
             'http_errors' => false,
             'timeout' => 120,
-            'query' => array_merge(array_filter($filtros, fn($v) => $v !== ''), [
+            'query' => array_merge(array_filter(array_diff_key($filtros, ['avancado_texto' => 1]), fn($v) => $v !== ''), $colunas !== '' ? ['colunas' => $colunas] : [], [
                 'offset' => 0,
                 'limit'  => -1,
                 'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ]),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de faturamentos agora. Volte e tente novamente.');
@@ -229,6 +241,30 @@ class Billings extends BaseController
                 ];
             }, $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de faturamentos', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('faturamentos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'nota'         => fn($c) => [
+                    ['Número', fn($f) => $f->numero_nf ?? '', false],
+                    ['Série', fn($f) => $f->serie->nome ?? '', false],
+                    ['Empresa', fn($f) => $f->filial ?? '', false],
+                ],
+                'tipo_nota'    => fn($c) => [['Tipo', fn($f) => $this->tipo($f), false], ['Transação', fn($f) => $f->transacao_info->nome ?? '', false]],
+                'pessoa'       => fn($c) => [
+                    ['Cliente/Fornecedor', fn($f) => $this->pessoa($f)[0], false],
+                    ['Razão social', fn($f) => $this->pessoa($f)[2], false],
+                    ['CNPJ/CPF', fn($f) => $this->pessoa($f)[1], true],
+                ],
+                'total'        => fn($c) => [['Total', fn($f) => (float) ($f->total_nf ?? 0), false]],
+                'situacao_nfe' => fn($c) => [['Situação NF-e', fn($f) => self::SITUACOES_NFE[$f->situacao_nfe ?? ''] ?? ($f->situacao_nfe ?? ''), false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Faturamentos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [[
@@ -276,6 +312,8 @@ class Billings extends BaseController
             'situacao_nfe' => array_key_exists($g('situacao_nfe'), self::SITUACOES_NFE) ? $g('situacao_nfe') : '',
             'data_inicial' => $data('data_inicial'),
             'data_final'   => $data('data_final'),
+            'avancado'     => $g('avancado'),
+            'avancado_texto' => $g('avancado_texto'),
         ];
     }
 
@@ -289,6 +327,9 @@ class Billings extends BaseController
             $partes[] = 'Período ' . trim(self::data($f['data_inicial']) . ' a ' . self::data($f['data_final']), ' a');
         }
         if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($f['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($f['avancado_texto'] !== '' ? $f['avancado_texto'] : 'sim', 0, 400, '…');
+        }
         return implode(' · ', $partes);
     }
 

@@ -64,12 +64,17 @@ class Receipt_type extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/financial/receipt_type/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -121,17 +126,23 @@ class Receipt_type extends BaseController
         $ativo = in_array($g('ativo'), ['S', 'N', ''], true) ? $g('ativo') : 'S';
         $especie = array_key_exists($g('especie'), self::ESPECIES) ? $g('especie') : '';
         $filial = ctype_digit($g('filial_id')) ? $g('filial_id') : '';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'nome';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'nome';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'tipo_recebimento/', [
             'http_errors' => false,
-            'query' => [
+            'query' => array_filter(['avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto' => $g('texto'), 'ativo' => $ativo, 'especie' => $especie, 'filial_id' => $filial,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de tipos de pagamento/recebimento agora. Volte e tente novamente.');
@@ -149,6 +160,9 @@ class Receipt_type extends BaseController
         }
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
+        }
+        if ($g('avancado') !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
         }
         $descricaoFiltros = implode(' · ', $partes);
 
@@ -181,6 +195,20 @@ class Receipt_type extends BaseController
                 $r->codigo, $r->nome, $filialTexto($r), $contaTexto($r), $especies($r), $percentual($r->juros), $percentual($r->multa), $situacao($r),
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de tipos de pagamento/recebimento', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('tipos_recebimento', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'tipo'        => fn($c) => [['Tipo', fn($r) => $r->nome, false], ['Filial', $filialTexto, false]],
+                'especie'     => fn($c) => [['Espécie', $especies, false]],
+                'juros_multa' => fn($c) => [['% juros ao dia', fn($r) => (float) $r->juros, false], ['% multa', fn($r) => (float) $r->multa, false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Tipos de pagto e receb', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Tipo', 'Filial', 'Conta movimento', 'Espécie', '% juros ao dia', '% multa', 'Dias para multa', 'Forma na NF-e', 'Situação']];

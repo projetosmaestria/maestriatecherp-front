@@ -1,19 +1,38 @@
-import { criarListagem, ORDENACAO, SITUACOES_NFE } from "./utils/listagem.js";
+import { criarListagem, SITUACOES_NFE } from "./utils/listagem.js";
 import { Transmitir } from "./transmitir.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
+const CHAVE_AVANCADO = "faturamentos_filtro_avancado";
+let filtroAvancado = null;
 const CAMPOS = ["texto", "ent_sai", "filial", "serie", "situacao_nfe", "data_inicial", "data_final"];
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     const f = {};
     CAMPOS.forEach((c) => (f[c] = String($("#filtro_" + c).val() ?? "").trim()));
     return f;
 }
 
+function lerFiltros() {
+    const f = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) f.avancado = JSON.stringify(avancado);
+    return f;
+}
+
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
 }
 
 function filtrosSalvos() {
@@ -53,6 +72,7 @@ function descreverFiltros(total) {
     if (f.situacao_nfe) partes.push("NF-e " + (SITUACOES_NFE[f.situacao_nfe] || {}).texto.toLowerCase());
     if (f.data_inicial || f.data_final) partes.push([dataBr(f.data_inicial), dataBr(f.data_final)].filter(Boolean).join(" a ") || "");
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
 
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "faturamento" : "faturamentos";
@@ -80,15 +100,51 @@ async function carregarSeries(filial, selecionada) {
 $(async function () {
     const salvos = filtrosSalvos();
     CAMPOS.filter((c) => !["filial", "serie"].includes(c)).forEach((c) => $("#filtro_" + c).val(salvos[c] || ""));
-    await carregarEmpresas(salvos.filial);
-    await carregarSeries(salvos.filial, salvos.serie);
-
-    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
-
+    let tabela = null;
+    let ordenacao = {};
     const recarregar = () => {
         guardarFiltros();
-        tabela.ajax.reload();
+        if (tabela) tabela.ajax.reload();
     };
+
+    // Filtro avançado: condições com qualquer campo da nota (inclusive fora da grid), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: "faturamentos",
+        catalogo: "/faturamentos/filtros",
+        nomeSingular: "faturamento",
+        nomePlural: "faturamentos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => {
+            const params = { avancado: JSON.stringify(definicao), somente_total: 1 };
+            Object.entries(lerFiltrosRapidos()).forEach(([k, v]) => { if (v !== "") params[k] = v; });
+            return api_get("/faturamentos/", params).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
+        },
+        aoAplicar: recarregar,
+    });
+    const [, , colunasGrid] = await Promise.all([
+        carregarEmpresas(salvos.filial).then(() => carregarSeries(salvos.filial, salvos.serie)),
+        filtroAvancado.restaurar(lerAvancadoSalvo()),
+        carregarColunasGrid("faturamentos"),
+    ]);
+
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+
+    // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "faturamentos", estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -102,6 +158,7 @@ $(async function () {
     });
 
     $("#btnLimparFiltros").on("click", async () => {
+        filtroAvancado.limpar();
         CAMPOS.forEach((c) => $("#filtro_" + c).val(""));
         await carregarSeries("", "");
         recarregar();
@@ -109,20 +166,13 @@ $(async function () {
     });
 
     // Clique na linha abre o faturamento; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-faturamentos-lista tbody").on("click", "tr", function (e) {
+    $("#datatable-list-faturamentos").on("click", "#datatable-faturamentos-lista tbody tr", function (e) {
         if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
         const codigo = $(this).data("codigo");
         if (codigo) location.href = (window.base_url || "") + "/financial/billings/view/" + codigo;
     });
 
-    const atualizarBotaoRemover = () => {
-        const qtd = tabela.column(0).checkboxes.selected().count();
-        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
-            `<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionados"}`
-        );
-    };
-    tabela.on("select deselect draw", atualizarBotaoRemover);
-    $("#datatable-faturamentos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#datatable-list-faturamentos").on("change", "#datatable-faturamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
@@ -152,8 +202,12 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const [coluna, direcao] = tabela.order()[0] || [2, "desc"];
-        const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
+        const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
+        const filtros = lerFiltros();
+        // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
         const url = `${window.base_url || ""}/financial/billings/exportar/${formato}?${params}`;
 
         if (formato === "pdf") {
