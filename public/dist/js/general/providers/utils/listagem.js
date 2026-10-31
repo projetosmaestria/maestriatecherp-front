@@ -2,6 +2,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 
 const ATIVIDADES = {
     D: "Distribuidora",
@@ -34,11 +36,12 @@ function colunaFornecedor(f) {
 
 function colunaAcoes(f) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (002.03) o clique mostra o aviso em vez de abrir a edição
+    // Sem a permissão Alterar (002.03) o clique mostra o aviso em vez de abrir a edição; ▾ = "Mais ações" (utils/acoes.js)
     return `
         <div class="btn-group">
             <a href="${base}/general/providers/view/${f.codigo}" class="btn btn-sm btn-light border">Ver</a>
             <a ${linkPermitido(`${base}/general/providers/edit/${f.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMaisAcoes(itensMenu(f))}
         </div>`;
 }
 

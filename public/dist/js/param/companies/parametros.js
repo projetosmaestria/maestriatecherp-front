@@ -1,6 +1,9 @@
 import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
 import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
+import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
 import { iniciarConciliadora } from "./conciliadora.js";
 
@@ -54,6 +57,38 @@ const descricoesCampos = {
 };
 
 let camposOriginais = [];
+// Aba Regras das telas: parâmetros por empresa do desktop (catálogo em GET /parametros_sistema/empresa/:filial)
+const regras = criarEditorParametros({ container: "#regras_assuntos", nivel: "empresa", busca: "#busca_regra", vazio: "#regras_busca_vazia" });
+
+async function carregarRegras(id) {
+    const r = await api_requisicao("GET", `/parametros_sistema/empresa/${id}`);
+    if (!r.ok || !r.dados) {
+        $("#regras_assuntos").html('<div class="alert alert-danger">Não foi possível carregar os parâmetros da empresa.</div>');
+        return;
+    }
+    regras.carregar(r.dados.assuntos, r.dados.valores);
+    const login = r.dados.filial_login;
+    $("#regras_empresa_login").html(String(login) === String(r.dados.filial)
+        ? '<i class="fas fa-check-circle text-success mr-1"></i>É a empresa que vale para o SAX Web neste login.'
+        : login ? `No SAX Web, neste login, valem os parâmetros da empresa ${login}.` : "");
+}
+
+/** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou. */
+async function gravarRegras(id) {
+    const corpo = regras.mudancas();
+    if (!Object.keys(corpo).length) return true;
+    const aviso = avisoPermissao("empresa");
+    if (aviso) {
+        await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        return false;
+    }
+    const r = await api_requisicao("PUT", `/parametros_sistema/empresa/${id}`, corpo);
+    if (!r.ok) {
+        await avisarErroApi(r, "Não foi possível gravar as regras da empresa");
+        return false;
+    }
+    return true;
+}
 let listaStatusGlobal = [];
 let statusSeparacaoGrid = [];
 
@@ -61,6 +96,7 @@ $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
     iniciarWhatsapp(empresaId);
     iniciarConciliadora(empresaId);
+    carregarRegras(empresaId);
 
     carregarStatusSistema().then(() => {
         carregarParametrosEmpresa(empresaId);
@@ -425,6 +461,12 @@ async function salvarParametrosCompletos(empresaId) {
     btn.prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Salvando...');
 
     try {
+        // 0. Regras das telas (parâmetros do desktop por empresa): sem permissão ou com erro, não grava o resto
+        if (!(await gravarRegras(empresaId))) {
+            btn.prop("disabled", false).html(textoOriginal);
+            return;
+        }
+
         // 1. Salvar Parâmetros do Aplicativo
         const dadosApp = {
             empresa_id: empresaId,

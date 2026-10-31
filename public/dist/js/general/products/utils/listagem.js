@@ -2,6 +2,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -18,6 +20,7 @@ function colunaAcoes(r) {
         <div class="btn-group">
             <a href="${base}/general/products/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${botaoMaisAcoes(itensMenu(r))}
         </div>`;
 }
 

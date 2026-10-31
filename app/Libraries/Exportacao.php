@@ -21,10 +21,14 @@ class Exportacao
     private $curl;
     // Caminho do arquivo quando a exportação é gravada em disco (relatórios gerados em segundo plano)
     private ?string $destino = null;
+    // Exportação de listagem em segundo plano (Notificacoes::processarExportacao): o método exportar() da tela roda
+    // como sempre e a próxima Exportacao criada grava o arquivo aqui em vez de responder ao navegador
+    public static ?string $destinoPadrao = null;
 
     public function __construct($curl)
     {
         $this->curl = $curl;
+        $this->destino = self::$destinoPadrao;
     }
 
     /** Grava o próximo csv()/xlsx()/pdf() em $caminho (em vez de responder ao navegador), que é devolvido. */

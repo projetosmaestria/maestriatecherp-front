@@ -1,0 +1,93 @@
+/*
+ * Parâmetros do desktop exibidos por assunto (catálogo da API em GET /parametros_sistema): usado em
+ * Parâmetros > Parâmetros do sistema (os "para todas as empresas") e em Empresas > Parâmetros da empresa,
+ * aba Regras das telas (os "por empresa"). Um card por assunto, cada parâmetro com o nome, a explicação e o campo.
+ *
+ *   const editor = criarEditorParametros({ container, nivel: "sistema" | "empresa", busca })
+ *   editor.carregar(assuntos, valores)   desenha os cards com os valores gravados
+ *   editor.mudancas()                    { CHAVE: valor } só do que o usuário mudou
+ *   editor.desfazer()                    volta aos valores gravados
+ */
+
+const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function controle(nivel, c, valor) {
+    const id = `${nivel}_${c.chave}`;
+    const attrs = `id="${id}" data-chave="${c.chave}"`;
+    if (c.tipo === "sn") {
+        return `<div class="custom-control custom-switch mt-1">
+            <input type="checkbox" class="custom-control-input campo-parametro" ${attrs} ${valor === "S" ? "checked" : ""}>
+            <label class="custom-control-label" for="${id}">${valor === "S" ? "Sim" : "Não"}</label>
+        </div>`;
+    }
+    if (c.tipo === "lista") {
+        return `<select class="form-control campo-parametro" ${attrs} aria-label="${escapar(c.rotulo)}">
+            ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(valor) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
+        </select>`;
+    }
+    if (c.tipo === "texto") {
+        return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
+    }
+    const passo = c.tipo === "moeda" ? 'step="0.01" inputmode="decimal"' : 'step="1" inputmode="numeric"';
+    return `<div class="input-group">
+        ${c.tipo === "moeda" ? '<div class="input-group-prepend"><span class="input-group-text">R$</span></div>' : ""}
+        <input type="number" class="form-control campo-parametro" ${attrs} min="${c.min}" max="${c.max}" ${passo} value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">
+    </div>`;
+}
+
+export function criarEditorParametros({ container, nivel, busca = null, vazio = null }) {
+    const $c = $(container);
+    let original = {};
+    let atual = {};
+    let assuntos = [];
+
+    function desenhar() {
+        $c.html(assuntos.map((a) => `
+            <div class="card bloco-parametros">
+                <div class="card-header"><h2 class="card-title"><i class="fas ${escapar(a.icone || "fa-cog")} mr-2 text-muted"></i>${escapar(a.rotulo)}</h2></div>
+                <div class="card-body pb-1">${(a[nivel] || []).map((c) => `
+                    <div class="parametro row py-2 border-top" data-busca="${escapar(`${c.rotulo} ${c.ajuda} ${c.chave} ${a.rotulo}`.toLowerCase())}">
+                        <div class="col-12 col-md-7">
+                            <label class="font-weight-bold mb-0" for="${nivel}_${c.chave}">${escapar(c.rotulo)}</label>
+                            <div class="ajuda mb-0">${escapar(c.ajuda)}</div>
+                        </div>
+                        <div class="col-12 col-md-5 mt-1 mt-md-0">${controle(nivel, c, atual[c.chave])}</div>
+                    </div>`).join("")}
+                </div>
+            </div>`).join("") || '<p class="text-muted">Nenhum parâmetro neste nível.</p>');
+        filtrar();
+    }
+
+    function filtrar() {
+        const termo = busca ? String($(busca).val() || "").trim().toLowerCase() : "";
+        let visiveis = 0;
+        $c.find(".parametro").each(function () {
+            const ok = !termo || String($(this).data("busca")).includes(termo);
+            $(this).toggle(ok);
+            if (ok) visiveis++;
+        });
+        $c.find(".bloco-parametros").each(function () {
+            $(this).toggle(!termo || $(this).find(".parametro:visible").length > 0);
+        });
+        if (vazio) $(vazio).toggleClass("d-none", !termo || visiveis > 0);
+    }
+
+    $c.on("change input", ".campo-parametro", function () {
+        const chave = $(this).data("chave");
+        atual[chave] = this.type === "checkbox" ? (this.checked ? "S" : "N") : $(this).val();
+        if (this.type === "checkbox") $(this).next("label").text(this.checked ? "Sim" : "Não");
+    });
+    if (busca) $(busca).on("input", filtrar);
+
+    return {
+        carregar(lista, valores) {
+            assuntos = lista || [];
+            original = { ...(valores || {}) };
+            atual = { ...original };
+            desenhar();
+        },
+        mudancas: () => Object.fromEntries(Object.entries(atual).filter(([k, v]) => String(v) !== String(original[k]))),
+        alterado() { return Object.keys(this.mudancas()).length > 0; },
+        desfazer() { atual = { ...original }; desenhar(); },
+    };
+}

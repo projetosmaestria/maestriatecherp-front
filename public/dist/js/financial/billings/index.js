@@ -4,6 +4,10 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesFaturamento } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
 const CHAVE_AVANCADO = "faturamentos_filtro_avancado";
@@ -165,11 +169,12 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o faturamento; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-list-faturamentos").on("click", "#datatable-faturamentos-lista tbody tr", function (e) {
-        if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
-        const codigo = $(this).data("codigo");
-        if (codigo) location.href = (window.base_url || "") + "/financial/billings/view/" + codigo;
+    // Prévia do faturamento: o clique na linha abre o painel lateral; duplo clique ou Enter abre o faturamento
+    ligarAcoesFaturamento();
+    const painel = criarPainelDetalhe({ chave: "faturamentos", carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel, container: "#datatable-list-faturamentos", grid: "#datatable-faturamentos-lista", tabela: () => tabela,
+        abrir: (codigo) => { location.href = (window.base_url || "") + "/financial/billings/view/" + codigo; },
     });
 
     $("#datatable-list-faturamentos").on("change", "#datatable-faturamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
@@ -210,12 +215,7 @@ $(async function () {
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
         const url = `${window.base_url || ""}/financial/billings/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

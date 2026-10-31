@@ -183,15 +183,24 @@ function validar() {
     return null;
 }
 
-async function salvar(modo) {
+async function salvar(modo, confirmado = false) {
     const dados = validar();
     if (!dados) return;
+    if (confirmado) dados.confirmar_codigo_barras = true;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/produto/" + $("#id").val(), dados)
         : await api_requisicao("POST", "/produto/", dados);
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+
+    // Código de barras já usado e o parâmetro do sistema permite repetir: confirma, como no desktop
+    if (!resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.confirmar === "codigo_barras") {
+        const r = await Swal.fire({ icon: "question", title: "Código de barras repetido", text: resultado.mensagem, showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Revisar", confirmButtonColor: "#3d5170" });
+        if (r.isConfirmed) return salvar(modo, true);
+        $("#num_fabricante").trigger("focus");
+        return;
+    }
 
     if (!resultado.ok) {
         avisarErroApi(resultado, "Não foi possível salvar o produto");

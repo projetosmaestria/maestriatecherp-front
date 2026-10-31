@@ -1,3 +1,5 @@
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
@@ -34,11 +36,15 @@ function moeda(valor) {
     return (parseFloat(valor) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+// Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (vem na resposta da listagem): R = razão social, F = fantasia
+let nomeExibido = "F";
+
 function fornecedor(t) {
     const fantasia = textoValido(t.fornecedor_nome) || textoValido(t.fornecedor && t.fornecedor.nome_fantasia);
     const razao = textoValido(t.fornecedor_razao_social) || textoValido(t.fornecedor && t.fornecedor.razao_social);
     const codigo = t.fornecedor && typeof t.fornecedor === "object" ? t.fornecedor.codigo : t.fornecedor;
-    return { titulo: fantasia || razao || (codigo ? `Fornecedor ${codigo}` : "—"), subtitulo: fantasia && razao && fantasia !== razao ? razao : "" };
+    const [principal, outro] = nomeExibido === "R" ? [razao, fantasia] : [fantasia, razao];
+    return { titulo: principal || outro || (codigo ? `Fornecedor ${codigo}` : "—"), subtitulo: principal && outro && principal !== outro ? outro : "" };
 }
 
 /** Situação do título: pago, vencido, vence hoje ou a vencer (classe do card e cor do selo). */
@@ -92,6 +98,7 @@ function colunaAcoes(t) {
         <div class="btn-group">
             <a href="${base}/financial/payments/view/${t.codigo}" class="btn btn-sm btn-light border">Ver</a>
             <a ${linkPermitido(`${base}/financial/payments/edit/${t.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMaisAcoes(itensMenu(t))}
         </div>`;
 }
 
@@ -188,6 +195,7 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
                     const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
                     const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
                     mostrarAviso(resposta);
+                    if (resposta && resposta.nome_exibido) nomeExibido = resposta.nome_exibido;
                     callback({
                         draw: dt.draw,
                         recordsTotal: total,
@@ -267,6 +275,7 @@ function criarCards({ getFiltros, aoCarregar }) {
         const p = params(getFiltros, { offset: carregados, limit: POR_PAGINA, ordem: JSON.stringify([{ campo: "vencimento", ordem: "asc" }]) });
         const resposta = await api_get("/contas_pagar/", p).catch(() => null);
         if (minha !== versao) return;
+        if (resposta && resposta.nome_exibido) nomeExibido = resposta.nome_exibido;
         $("#cards_mais").prop("disabled", false);
         if (!resposta || !Array.isArray(resposta.data)) {
             if (reiniciar) $("#lista_cards").html("");

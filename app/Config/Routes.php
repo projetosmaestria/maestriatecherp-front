@@ -40,6 +40,9 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
     $routes->post('notificacoes/lida/(:num)', 'Notificacoes::lida/$1');
     $routes->post('notificacoes/lidas', 'Notificacoes::lidas');
     $routes->get('notificacoes/baixar/(:num)', 'Notificacoes::baixar/$1');
+    // Exportação de listagem grande em segundo plano (helpers/exportacao.js)
+    $routes->post('notificacoes/exportar', 'Notificacoes::exportar');
+    $routes->post('notificacoes/exportar/processar/(:num)', 'Notificacoes::processarExportacao/$1');
 });
 
 $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
@@ -360,6 +363,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cash_flow/exportar/(:alpha)', 'Cash_flow::exportar/$1');
         $routes->get('receivables', 'Receivables::index');
         $routes->get('receivables/exportar/(:alpha)', 'Receivables::exportar/$1');
+        $routes->get('payables', 'Payables::index');
+        $routes->get('payables/exportar/(:alpha)', 'Payables::exportar/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 

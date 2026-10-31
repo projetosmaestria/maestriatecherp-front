@@ -31,7 +31,20 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('027.03', 'data-aviso-alterar') ?>>
+<?php
+// "Mais ações" (utils/acoes.js): sem a permissão o item aparece e o clique mostra o aviso. Orçamento = 027, pedido = 028.
+$avisosAcoes = [
+    'alterar' => '027.03',
+    'observacoes' => '027.11', 'dados' => '027.11', 'obs-inserir' => '027.12', 'obs-excluir' => '027.13', 'dados-editar' => '027.14',
+    'aprovar' => '027.10', 'reprovar' => '027.07', 'finalizar' => '027.08', 'duplicar' => '027.09', 'cancelar' => '027.16',
+    'status' => '027.03', 'destacar' => '027.03',
+    'observacoes-pedido' => '028.11', 'dados-pedido' => '028.11', 'obs-inserir-pedido' => '028.12', 'obs-excluir-pedido' => '028.13',
+    'dados-editar-pedido' => '028.14', 'status-pedido' => '028.14', 'destacar-pedido' => '028.12',
+    'baixar' => '028.07', 'reabrir' => '028.08', 'custos' => '698.01',
+];
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+?>
+<div class="content tela" <?= $atributosAvisos ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

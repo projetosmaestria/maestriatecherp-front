@@ -2,6 +2,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 
 /*
  * Grid do Gerenciador de faturamentos (Financeiro). A versão antiga (utils/datatable.js) continua
@@ -49,7 +51,12 @@ function pessoa(f) {
         titulo = apelido || nome;
         subtitulo = apelido && nome && apelido !== nome ? nome : "";
     }
-    titulo = textoValido(f.cli_for_nome) || titulo || (f.codigo_cli_for ? `${f.cli_for === "F" ? "Fornecedor" : "Cliente"} ${f.codigo_cli_for}` : "—");
+    // Nome pelo parâmetro do sistema "Exibir nome do cliente/fornecedor" (razão social, fantasia ou os dois), vindo da API
+    if (textoValido(f.cli_for_nome)) {
+        titulo = textoValido(f.cli_for_nome);
+        subtitulo = textoValido(f.cli_for_nome_secundario);
+    }
+    titulo = titulo || (f.codigo_cli_for ? `${f.cli_for === "F" ? "Fornecedor" : "Cliente"} ${f.codigo_cli_for}` : "—");
     return { titulo, subtitulo, papel: f.cli_for === "F" ? "Fornecedor" : f.cli_for === "C" ? "Cliente" : "" };
 }
 
@@ -75,6 +82,7 @@ function colunaAcoes(f) {
     return `
         <div class="btn-group">
             <a href="${base}/financial/billings/view/${f.codigo}" class="btn btn-sm btn-light border">Ver</a>
+            ${botaoMaisAcoes(itensMenu(f))}
             ${transmitir}
         </div>`;
 }

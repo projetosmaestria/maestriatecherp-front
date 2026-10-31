@@ -14,14 +14,15 @@
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Parâm. da Empresa</h1>
+            <div class="col-sm-6 d-flex align-items-center" style="gap:.75rem">
+                <h1 class="m-0">Parâmetros da empresa</h1>
+                <?= botao_ajuda('saxweb-parametros-da-empresa', 'os parâmetros da empresa') ?>
             </div><!-- /.col -->
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="<?= base_url('dashboard') ?>">Home</a></li>
                     <li class="breadcrumb-item"><a href="<?= base_url('param/companies') ?>">Empresas</a></li>
-                    <li class="breadcrumb-item active">Parâm. da Empresa</li>
+                    <li class="breadcrumb-item active">Parâmetros da empresa</li>
                 </ol>
             </div><!-- /.col -->
         </div><!-- /.row -->
@@ -30,7 +31,7 @@
 <!-- /.content-header -->
 
 <!-- Main content -->
-<div class="content">
+<div class="content tela" <?= bloqueio_permissao('315.03', 'data-aviso-empresa') ?>>
     <div class="container-fluid">
         <div class="row">
             <div class="col-12">
@@ -44,7 +45,12 @@
                         </div>
                         <ul class="nav nav-tabs mt-2" id="tabsParametros" role="tablist">
                             <li class="nav-item">
-                                <a class="nav-link active" id="tab-saxweb-tab" data-toggle="pill" href="#tab-saxweb" role="tab" aria-controls="tab-saxweb" aria-selected="true">
+                                <a class="nav-link active" id="tab-regras-tab" data-toggle="pill" href="#tab-regras" role="tab" aria-controls="tab-regras" aria-selected="true">
+                                    <i class="fas fa-sliders-h mr-1"></i> Regras das telas
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="tab-saxweb-tab" data-toggle="pill" href="#tab-saxweb" role="tab" aria-controls="tab-saxweb" aria-selected="false">
                                     <i class="fas fa-globe mr-1"></i> Parâmetros Sax Web
                                 </a>
                             </li>
@@ -64,8 +70,20 @@
                         <form id="formParametrosEmpresa">
                             <div class="tab-content" id="tabsParametrosContent">
                                 
+                                <!-- ABA: REGRAS DAS TELAS (parâmetros por empresa do desktop, os mesmos de Empresa > Parâmetros) -->
+                                <div class="tab-pane fade show active" id="tab-regras" role="tabpanel" aria-labelledby="tab-regras-tab">
+                                    <p class="ajuda mt-0">Os mesmos parâmetros por empresa do SAX desktop (Empresa &gt; Parâmetros): alterar aqui vale também lá. Valem para esta empresa; no SAX Web vale a empresa do CNPJ usado no login. Os parâmetros que valem para todas as empresas ficam em <a href="<?= base_url('param/parameters') ?>">Parâmetros do sistema</a>. Alterar exige Empresas &gt; Alterar (315.03).</p>
+                                    <div class="campo-busca-icone mb-3">
+                                        <i class="fas fa-search" aria-hidden="true"></i>
+                                        <input type="search" id="busca_regra" class="form-control" autocomplete="off" placeholder="Buscar parâmetro (ex.: crédito, centro de custo, casas decimais)" aria-label="Buscar parâmetro">
+                                    </div>
+                                    <p class="ajuda" id="regras_empresa_login"></p>
+                                    <p class="text-muted d-none" id="regras_busca_vazia">Nenhum parâmetro encontrado com essa busca.</p>
+                                    <div id="regras_assuntos"><p class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando…</p></div>
+                                </div>
+
                                 <!-- ABA 1: PARÂMETROS SAX WEB -->
-                                <div class="tab-pane fade show active" id="tab-saxweb" role="tabpanel" aria-labelledby="tab-saxweb-tab">
+                                <div class="tab-pane fade" id="tab-saxweb" role="tabpanel" aria-labelledby="tab-saxweb-tab">
                                     <div class="card card-outline card-secondary shadow-none border mb-4">
                                         <div class="card-header py-2 bg-light">
                                             <h6 class="font-weight-bold text-dark mb-0">

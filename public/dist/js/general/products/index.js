@@ -3,6 +3,10 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesProduto } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "produtos_filtros";
 const CHAVE_AVANCADO = "produtos_filtro_avancado";
@@ -147,11 +151,12 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
-    $("#grid-lista").on("click", "#datatable-produtos-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/general/products/view/" + dados[0];
+    // Prévia do produto: o clique na linha abre o painel lateral; duplo clique ou Enter abre o cadastro
+    ligarAcoesProduto();
+    const painel = criarPainelDetalhe({ chave: "produtos", carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel, container: "#grid-lista", grid: "#datatable-produtos-lista", tabela: () => tabela,
+        abrir: (codigo) => { location.href = (window.base_url || "") + "/general/products/view/" + codigo; },
     });
 
     $("#grid-lista").on("change", "#datatable-produtos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
@@ -184,12 +189,7 @@ $(async function () {
         const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ordenacao[coluna] || "descricao", direcao });
         const url = `${window.base_url || ""}/general/products/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

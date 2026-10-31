@@ -1,6 +1,7 @@
 import { criarListagem, ORDENACAO, escapar } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 const CHAVE_FILTROS = "grades_filtros";
 // Filtros de lista: id do campo -> valor padrão
@@ -119,12 +120,7 @@ $(async function () {
         const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ORDENACAO[coluna] || "descricao", direcao });
         const url = `${window.base_url || ""}/general/grades/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

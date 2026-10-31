@@ -3,7 +3,9 @@
 namespace App\Controllers;
 
 use App\Libraries\ArquivosGerados;
+use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\RedirectResponse;
 
 /**
  * Sino de notificações da barra superior (public/dist/js/helpers/notificacoes.js).
@@ -47,6 +49,128 @@ class Notificacoes extends BaseController
     {
         [$status, $dados] = $this->api('PUT', 'notificacao/lidas');
         return $this->response->setStatusCode($status)->setJSON($dados ?? []);
+    }
+
+    // Exportações de listagem acima deste total vão para o segundo plano (as telas consultam antes de exportar)
+    public const LIMITE_IMEDIATO = 1000;
+    private const ROTA_EXPORTACAO = '#^[a-z_]+(/[a-z_]+)*/exportar(/[a-z]+)?/(csv|xlsx|pdf)$#';
+
+    /** Controller, método e argumentos da rota GET de exportação (a mesma que o navegador usaria). */
+    private function rotaExportacao(string $rota): ?array
+    {
+        if (!preg_match(self::ROTA_EXPORTACAO, $rota)) {
+            return null;
+        }
+        foreach (service('routes')->getRoutes('get') as $de => $para) {
+            if (!is_string($para) || !preg_match('#^' . $de . '$#', $rota, $m)) {
+                continue;
+            }
+            $destino = preg_replace_callback('#\$(\d+)#', fn($x) => $m[(int) $x[1]] ?? '', ltrim($para, '\\'));
+            [$classe, $resto] = explode('::', $destino, 2) + [1 => 'index'];
+            $partes = explode('/', $resto);
+            return ['\\' . $classe, array_shift($partes), $partes];
+        }
+        return null;
+    }
+
+    /**
+     * POST notificacoes/exportar — agenda a exportação de uma listagem grande (padrão de todas as telas: menu
+     * Exportar com mais de LIMITE_IMEDIATO registros). Corpo: { rota: 'general/providers/exportar/xlsx', query: {...},
+     * titulo: 'Fornecedores', total }. O navegador chama em seguida processarExportacao() sem esperar.
+     */
+    public function exportar()
+    {
+        $corpo = $this->request->getJSON(true) ?? [];
+        $rota = trim((string) ($corpo['rota'] ?? ''), '/');
+        if (!$this->rotaExportacao($rota)) {
+            return $this->response->setStatusCode(422)->setJSON(['message' => 'Exportação não reconhecida.']);
+        }
+        $formato = strtoupper(substr($rota, strrpos($rota, '/') + 1));
+        $titulo = mb_substr(trim((string) ($corpo['titulo'] ?? 'Listagem')), 0, 80) ?: 'Listagem';
+        $total = (int) ($corpo['total'] ?? 0);
+        $query = array_map(fn($v) => is_scalar($v) ? mb_substr((string) $v, 0, 20000) : '', (array) ($corpo['query'] ?? []));
+        [$status, $dados] = $this->api('POST', 'notificacao', ['json' => [
+            'tipo'       => 'RELATORIO',
+            'titulo'     => 'Gerando: ' . $titulo . ' (' . $formato . ')',
+            'mensagem'   => 'Exportando' . ($total ? ' ' . number_format($total, 0, ',', '.') . ' registros' : '') . '. Você será avisado aqui quando terminar.',
+            'situacao'   => 'P',
+            'link'       => preg_replace('#/exportar(/.*)?$#', '', $rota),
+            'parametros' => ['tela' => 'exportacao', 'rota' => $rota, 'query' => $query, 'titulo' => $titulo],
+        ]]);
+        if ($status !== 201 || empty($dados->id)) {
+            return $this->response->setStatusCode(502)->setJSON(['message' => 'Não foi possível iniciar a exportação em segundo plano agora.']);
+        }
+        return $this->response->setJSON(['id' => (int) $dados->id]);
+    }
+
+    /**
+     * POST notificacoes/exportar/processar/{id} — roda o exportar() da própria tela com os filtros guardados, grava o
+     * arquivo (apagado em 2 dias) e conclui a notificação. Continua mesmo que o usuário saia da página.
+     */
+    public function processarExportacao($id)
+    {
+        $id = (int) $id;
+        session_write_close();
+        ignore_user_abort(true);
+        set_time_limit(0);
+        ini_set('memory_limit', '2048M');
+
+        [$status, $n] = $this->api('GET', 'notificacao/' . $id);
+        if ($status !== 200 || ($n->situacao ?? '') !== 'P' || ($n->parametros->tela ?? '') !== 'exportacao') {
+            return $this->response->setStatusCode(404)->setJSON(['message' => 'Exportação não encontrada ou já processada.']);
+        }
+        $trava = fopen(ArquivosGerados::pasta() . $id . '.trava', 'c');
+        if (!$trava || !flock($trava, LOCK_EX | LOCK_NB)) {
+            return $this->response->setStatusCode(409)->setJSON(['message' => 'A exportação já está sendo gerada.']);
+        }
+
+        $rota = (string) $n->parametros->rota;
+        $titulo = (string) ($n->parametros->titulo ?? 'Listagem');
+        $extensao = substr($rota, strrpos($rota, '/') + 1);
+        $nome = ArquivosGerados::novoNome($extensao);
+        $caminho = ArquivosGerados::pasta() . $nome;
+        $inicio = microtime(true);
+        $erro = null;
+        try {
+            $alvo = $this->rotaExportacao($rota);
+            if (!$alvo) {
+                throw new \RuntimeException('Exportação não reconhecida.');
+            }
+            [$classe, $metodo, $argumentos] = $alvo;
+            // Os mesmos filtros da tela, como se a exportação fosse aberta pelo navegador
+            $this->request->setGlobal('get', (array) ($n->parametros->query ?? []));
+            Exportacao::$destinoPadrao = $caminho;
+            $controller = new $classe();
+            $controller->initController($this->request, service('response'), service('logger'));
+            $retorno = $controller->{$metodo}(...$argumentos);
+            Exportacao::$destinoPadrao = null;
+            if (!(is_string($retorno) && is_file($retorno))) {
+                $erro = $retorno instanceof RedirectResponse
+                    ? 'Você não tem permissão para exportar esta listagem (relatórios da tela).'
+                    : ((is_object($retorno) && method_exists($retorno, 'getBody') ? trim(strip_tags((string) $retorno->getBody())) : '') ?: 'A exportação não gerou o arquivo.');
+            }
+        } catch (\Throwable $e) {
+            Exportacao::$destinoPadrao = null;
+            log_message('error', 'Exportação em segundo plano ({id}): {erro}', ['id' => $id, 'erro' => $e->getMessage()]);
+            $erro = 'Erro inesperado ao gerar o arquivo. Tente novamente com mais filtros.';
+        }
+
+        if ($erro === null) {
+            $this->api('PUT', 'notificacao/' . $id, ['json' => [
+                'situacao'     => 'C',
+                'titulo'       => 'Exportação pronta: ' . $titulo,
+                'mensagem'     => 'Arquivo ' . strtoupper($extensao) . ' gerado em ' . max(1, (int) round(microtime(true) - $inicio)) . ' s. Disponível para baixar por 2 dias.',
+                'arquivo'      => $nome,
+                'nome_arquivo' => mb_strtolower(preg_replace('/\s+/', '-', $titulo)) . '-' . date('Ymd-Hi') . '.' . $extensao,
+            ]]);
+        } else {
+            @unlink($caminho);
+            $this->api('PUT', 'notificacao/' . $id, ['json' => ['situacao' => 'E', 'titulo' => 'Exportação não gerada: ' . $titulo, 'mensagem' => mb_substr($erro, 0, 500)]]);
+        }
+        flock($trava, LOCK_UN);
+        fclose($trava);
+        @unlink(ArquivosGerados::pasta() . $id . '.trava');
+        return $this->response->setJSON(['ok' => $erro === null]);
     }
 
     /**

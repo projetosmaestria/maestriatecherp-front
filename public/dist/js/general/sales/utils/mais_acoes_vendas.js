@@ -1,0 +1,249 @@
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
+import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao, tabela } from "../../../helpers/acoes_registro.js";
+import { abrirBusca } from "../../../helpers/modal_busca.js";
+
+/*
+ * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
+ * Primeiro as ações de situação que a listagem já tinha (data-acao, tratadas em listagem_vendas.js); depois as do menu
+ * de contexto da consulta de orçamentos/pedidos do SAX desktop (data-acao-venda, tratadas aqui) pela API
+ * /pedidos_venda/:id/... (observações, histórico de status, duplicar, alterar vendedor, baixar, e-mail).
+ * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ */
+
+/** Item das ações de situação (data-acao): sem a permissão continua visível e o clique mostra o aviso. */
+function itemAcao(acao, permissao, icone, texto, r, classe = "") {
+    const aviso = avisoPermissao(permissao);
+    const extra = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao="${acao}" data-codigo="${escapar(r.codigo)}"`;
+    return `<a class="dropdown-item ${classe}" href="#" ${extra}><i class="fas ${icone} fa-fw mr-2"></i>${texto}</a>`;
+}
+
+function itensSituacao(r, tela) {
+    const itens = [];
+    const aberto = r.situacao === "EA";
+    const aprovado = ["AI", "AP"].includes(r.situacao);
+    if (aberto) {
+        const aviso = avisoPermissao("alterar");
+        itens.push(`<a class="dropdown-item" ${aviso ? `href="#" data-sem-permissao="${escapar(aviso)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar</a>`);
+        itens.push(itemAcao("aprovar", "aprovar", "fa-check", tela === "orcamentos" ? "Aprovar (virar pedido)" : "Aprovar", r, "text-success"));
+        itens.push(itemAcao("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
+    }
+    if (aprovado) {
+        // Pedido aprovado: editar só os dados gerais (019.05, aviso "alterar" da tela de pedidos)
+        const avisoEditar = avisoPermissao("alterar");
+        itens.push(`<a class="dropdown-item" ${avisoEditar ? `href="#" data-sem-permissao="${escapar(avisoEditar)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar dados gerais</a>`);
+        itens.push(`<a class="dropdown-item" href="javascript:void(0);" ${avisoPermissao("separar")
+            ? `data-sem-permissao="${escapar(avisoPermissao("separar"))}"`
+            : `data-toggle="modal" data-target="#modalSepProdutos" data-id="${escapar(r.codigo)}"`}><i class="fas fa-boxes fa-fw mr-2"></i>Separar produtos</a>`);
+        itens.push(itemAcao("estornar", "estornar", "fa-undo", "Estornar (voltar a orçamento)", r));
+        itens.push(itemAcao("cancelar", "cancelar", "fa-ban", "Cancelar pedido", r, "text-danger"));
+    }
+    if (r.situacao !== "CA") itens.push(itemAcao("status", "status", "fa-tag", "Alterar status", r));
+    return itens;
+}
+
+/** Grupos do menu do desktop que valem para o registro (alterar vendedor e baixar só em pedidos). */
+function grupos(r, tela) {
+    const pedido = tela === "pedidos";
+    const acoes = [["duplicar", "fa-copy", String(r.tipo) === "3" ? "Duplicar OS" : "Duplicar"]];
+    if (pedido && !["CA", "BM", "FI"].includes(r.situacao)) acoes.push(["vendedor", "fa-user-tie", "Alterar vendedor"]);
+    if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
+    return [
+        ["Consultar", [
+            ["observacoes", "fa-comment-dots", "Observações e históricos"],
+            ["historico-status", "fa-history", "Histórico de status"],
+        ]],
+        ["Ações", acoes],
+        ["Enviar ao cliente", [
+            ["email", "fa-envelope", "Enviar por e-mail"],
+            ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
+        ]],
+    ];
+}
+
+/** HTML do menu completo (dentro de um .dropdown-menu). */
+export function menuVenda(r, tela) {
+    const situacao = itensSituacao(r, tela);
+    const extras = montarItens(grupos(r, tela), { atributo: "acao-venda", codigo: r.codigo });
+    return `${situacao.length ? `<h6 class="dropdown-header">Situação</h6>${situacao.join("")}<div class="dropdown-divider"></div>` : ""}${extras}`;
+}
+
+/* ---------- ações ---------- */
+
+const hora = (h) => String(h || "").slice(0, 5);
+const nomeDo = (tela, r) => (tela === "pedidos" ? "pedido" : String(r && r.tipo) === "3" ? "ordem de serviço" : "orçamento");
+
+async function observacoes(codigo, aoConcluir) {
+    const $m = janela("Observações e históricos", `Registro ${escapar(codigo)}`, "modal-lg");
+    let d;
+    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/observacoes`); } catch (r) { return falhou($m, r); }
+    const item = (o) => cartao(`<strong>${dataBr(o.data)} ${hora(o.hora)}</strong><small class="text-muted">${escapar(o.usuario || "")}</small>`,
+        `<div style="white-space:pre-line">${escapar(o.texto)}</div>`);
+    const nova = d.pode_inserir
+        ? `<form class="mb-3 obs-nova"><label for="obs_texto" class="font-weight-bold">Nova observação</label>
+            <textarea id="obs_texto" class="form-control" rows="3" maxlength="600" placeholder="Escreva a observação (até 600 caracteres)"></textarea>
+            <div class="d-flex justify-content-between align-items-center mt-1"><small class="text-muted obs-contador">0/600</small>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus mr-1"></i>Incluir observação</button></div></form>`
+        : `<p class="mb-3"><a href="#" class="pd-bloqueado" data-sem-permissao="${escapar(d.aviso_inserir)}"><i class="fas fa-lock mr-1"></i>Incluir observação: sem permissão</a></p>`;
+    $m.find(".modal-body").html(`
+        ${nova}
+        <h6 class="text-muted text-uppercase small">Observações (${d.observacoes.length})</h6>
+        ${d.observacoes.map(item).join("") || '<p class="text-muted">Nenhuma observação.</p>'}
+        <h6 class="text-muted text-uppercase small mt-3">Históricos (${d.historicos.length})</h6>
+        ${d.historicos.map(item).join("") || '<p class="text-muted mb-0">Nenhum histórico.</p>'}`);
+    $m.on("input", "#obs_texto", function () { $m.find(".obs-contador").text(`${this.value.length}/600`); });
+    $m.on("shown.bs.modal", () => $m.find("#obs_texto").trigger("focus"));
+    $m.on("submit", ".obs-nova", async (e) => {
+        e.preventDefault();
+        const texto = String($m.find("#obs_texto").val() || "").trim();
+        if (!texto) { $m.find("#obs_texto").trigger("focus"); return toastr["warning"]("Escreva a observação."); }
+        const r = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/observacoes`, { texto });
+        if (!r.ok) return avisarErroApi(r, "Não foi possível incluir a observação");
+        toastr["success"](r.mensagem || "Observação incluída.", "Sucesso");
+        $m.modal("hide");
+        aoConcluir();
+        setTimeout(() => observacoes(codigo, aoConcluir), 400);
+    });
+}
+
+function corStatus(bgr) {
+    const n = parseInt(bgr, 10);
+    if (!n && n !== 0) return "";
+    const hex = (v) => v.toString(16).padStart(2, "0");
+    return `#${hex(n & 0xff)}${hex((n >> 8) & 0xff)}${hex((n >> 16) & 0xff)}`;
+}
+
+async function historicoStatus(codigo) {
+    const $m = janela("Histórico de status", `Registro ${escapar(codigo)} · trocas de status, mais recentes primeiro`, "modal-lg");
+    let d;
+    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/historico_status`); } catch (r) { return falhou($m, r); }
+    const linhas = d.data.map((x) => {
+        const cor = corStatus(x.status_cor);
+        return `<tr><td class="text-nowrap">${dataBr(x.data)} ${hora(x.hora)}</td>
+            <td>${x.status_nome ? `${cor ? `<i class="fas fa-circle mr-1" style="color:${cor}"></i>` : ""}${escapar(x.status_nome)}` : '<span class="text-muted">Sem status</span>'}</td>
+            <td>${escapar(x.usuario || "")}${x.computador ? `<div class="grid-subtitulo">${escapar(x.computador)}</div>` : ""}</td></tr>`;
+    });
+    $m.find(".modal-body").html(tabela([["Data"], ["Status"], ["Usuário"]], linhas, "Nenhuma troca de status registrada."));
+}
+
+async function duplicar(codigo, tela, regras, r) {
+    if (regras && regras.duplicar_desabilitado) {
+        return Swal.fire({ icon: "info", title: "Duplicar desativado", text: "A duplicação está desativada nos parâmetros do sistema (Parâmetros do sistema > Vendas > \"Desabilitar duplicar orçamento\"). Peça a um supervisor para mudar o parâmetro, se precisar duplicar.", confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    }
+    const confirmar = await Swal.fire({
+        icon: "question", title: "Duplicar",
+        html: `Criar um novo ${String(r && r.tipo) === "3" ? "ordem de serviço" : "orçamento"} em aberto com os mesmos dados, produtos, serviços e parcelas do registro <b>${escapar(codigo)}</b>?`,
+        showCancelButton: true, confirmButtonText: "Duplicar", cancelButtonText: "Voltar",
+    });
+    if (!confirmar.isConfirmed) return;
+    const resultado = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/duplicar`, {});
+    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível duplicar");
+    const novo = resultado.dados && resultado.dados.codigo;
+    const abrir = await Swal.fire({
+        icon: "success", title: "Duplicado", text: resultado.mensagem,
+        showCancelButton: true, confirmButtonText: "Abrir o novo", cancelButtonText: "Continuar aqui",
+    });
+    if (abrir.isConfirmed && novo) location.href = `${base()}/sales/details/${encodeURIComponent(novo)}`;
+    return true;
+}
+
+function alterarVendedor(codigo, aoConcluir) {
+    abrirBusca({
+        titulo: `Novo vendedor do pedido ${codigo}`,
+        endpoint: "/colaborador/",
+        params: { ativo: "S" },
+        placeholder: "Nome, apelido ou código",
+        ordem: { campo: "nome", ordem: "asc" },
+        item: (v) => ({ codigo: v.codigo, titulo: v.nome || v.apelido, subtitulo: v.apelido && v.apelido !== v.nome ? v.apelido : "" }),
+        aoSelecionar: async (v) => {
+            const confirmar = await Swal.fire({
+                icon: "question", title: "Alterar vendedor",
+                html: `Trocar o vendedor do pedido <b>${escapar(codigo)}</b> para <b>${escapar(v.codigo)} - ${escapar(v.nome || v.apelido)}</b>?<p class="small text-muted mt-2 mb-0">A troca vale também na lista de vendedores e nas comissões do pedido, onde estava o vendedor anterior.</p>`,
+                showCancelButton: true, confirmButtonText: "Alterar", cancelButtonText: "Voltar",
+            });
+            if (!confirmar.isConfirmed) return;
+            const r = await api_requisicao("PUT", `/pedidos_venda/${encodeURIComponent(codigo)}/vendedor`, { vendedor: v.codigo });
+            if (!r.ok) return avisarErroApi(r, "Não foi possível alterar o vendedor");
+            toastr["success"](r.mensagem || "Vendedor alterado.", "Sucesso");
+            aoConcluir();
+        },
+    });
+}
+
+async function baixar(codigo, aoConcluir, r) {
+    const separado = r && (r.separado || (r.separacao && r.separacao !== "N"));
+    const confirmar = await Swal.fire({
+        icon: "warning", title: "Baixar pedido",
+        html: `Baixar manualmente o pedido <b>${escapar(codigo)}</b>? Ele sai de "A faturar" e não poderá mais ser faturado pelo SAX Web.${separado ? '<p class="mt-2 mb-0 text-danger small">Este pedido já teve produtos separados: a separação e os lotes/séries reservados serão liberados.</p>' : ""}`,
+        showCancelButton: true, confirmButtonText: "Baixar", confirmButtonColor: "#d97706", cancelButtonText: "Voltar", focusCancel: true,
+    });
+    if (!confirmar.isConfirmed) return;
+    const resultado = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/baixar`, {});
+    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível baixar o pedido");
+    toastr["success"](resultado.mensagem || "Pedido baixado.", "Sucesso");
+    aoConcluir();
+}
+
+async function email(codigo) {
+    let d = null;
+    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/resumo`); } catch (r) { return avisarErroApi(r, "Não foi possível abrir o registro"); }
+    const escolha = await Swal.fire({
+        title: "Enviar por e-mail",
+        input: "email",
+        inputLabel: `E-mail do cliente${d.cliente_nome ? ` (${d.cliente_nome})` : ""}`,
+        inputValue: d.cliente_email || "",
+        inputValidator: (v) => (!String(v || "").trim() ? "Informe o e-mail." : undefined),
+        validationMessage: "Informe um e-mail válido.",
+        showCancelButton: true, confirmButtonText: "Enviar", confirmButtonColor: "#28a745", cancelButtonText: "Voltar",
+    });
+    if (!escolha.isConfirmed) return;
+    const r = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/email`, { email: escolha.value.trim() });
+    if (!r.ok) return avisarErroApi(r, "Não foi possível enviar o e-mail");
+    toastr["success"](r.mensagem || "E-mail enviado.", "Sucesso");
+}
+
+async function whatsapp(codigo, tela) {
+    let d = null;
+    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/resumo`); } catch (r) { return avisarErroApi(r, "Não foi possível abrir o registro"); }
+    const numero = [d.cliente_celular, d.cliente_telefone].map((t) => String(t || "").replace(/\D/g, "")).find((t) => t.length === 11 && !/^0+$/.test(t.slice(2)));
+    const nome = String(d.contato || "").trim() || String(d.cliente_apelido || d.cliente_nome || "").trim();
+    const tipo = nomeDo(tela, d);
+    const texto = [
+        `Olá${nome ? `, ${nome}` : ""}!`,
+        `Segue o resumo do ${tipo} nº ${d.codigo}${d.empresa ? ` da ${String(d.empresa).trim()}` : ""}:`,
+        ...d.itens.slice(0, 5).map((i) => `• ${String(i.descricao || "").trim()} — ${Number(i.quantidade).toLocaleString("pt-BR")} ${String(i.unidade || "").trim()} — ${moeda(i.total)}`),
+        ...d.servicos.slice(0, 3).map((s) => `• ${String(s.descricao || "").trim()} — ${moeda(s.total)}`),
+        `Total: ${moeda(d.valores.total)}`,
+        d.situacao === "EA" && d.data_validade ? `Válido até ${dataBr(d.data_validade)}.` : "",
+        d.previsao_entrega ? `Previsão de entrega: ${dataBr(d.previsao_entrega)}.` : "",
+        "Qualquer dúvida, estou à disposição.",
+    ].filter(Boolean).join("\n");
+    if (!numero) {
+        // Sem celular no cadastro: abre o WhatsApp para escolher o contato, com o texto pronto
+        toastr["info"]("O cliente não tem celular válido no cadastro: escolha o contato no WhatsApp.");
+    }
+    window.open(`https://wa.me/${numero ? `55${numero}` : ""}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+}
+
+/**
+ * Liga os itens "data-acao-venda" (grid e prévia). registro(codigo) devolve os dados conhecidos da linha;
+ * aoConcluir() recarrega a grid e a prévia.
+ */
+export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
+    $(document).on("click", "[data-acao-venda]", function (e) {
+        e.preventDefault();
+        const acao = $(this).data("acao-venda");
+        const codigo = $(this).data("codigo");
+        const r = registro(codigo);
+        switch (acao) {
+            case "observacoes": observacoes(codigo, aoConcluir); break;
+            case "historico-status": historicoStatus(codigo); break;
+            case "duplicar": duplicar(codigo, tela, regras(), r).then((feito) => { if (feito) aoConcluir(); }); break;
+            case "vendedor": alterarVendedor(codigo, aoConcluir); break;
+            case "baixar": baixar(codigo, aoConcluir, r); break;
+            case "email": email(codigo); break;
+            case "whatsapp": whatsapp(codigo, tela); break;
+            default: break;
+        }
+    });
+}

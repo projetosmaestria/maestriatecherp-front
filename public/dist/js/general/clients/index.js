@@ -6,6 +6,7 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { criarPainelDetalhe } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesCliente } from "./utils/acoes.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 const CHAVE_FILTROS = "clientes_filtros";
 const CHAVE_AVANCADO = "clientes_filtro_avancado";
@@ -259,12 +260,7 @@ $(async function () {
         });
         const url = `${window.base_url || ""}/general/clients/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

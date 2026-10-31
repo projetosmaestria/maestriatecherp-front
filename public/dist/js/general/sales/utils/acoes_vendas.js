@@ -14,8 +14,10 @@ const ACOES = {
     cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo SAX Web.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
 };
 
-export async function executarAcao(acao, codigo, tela, aoConcluir) {
+export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null) {
     const a = ACOES[acao];
+    // MOTIVO_EXCLUIR_REPROVAR_ORC: a reprovação exige um motivo com pelo menos 10 caracteres (a API confere de novo)
+    const minimo = acao === "reprovar" && regras && regras.motivo_exclusao_reprovacao ? 10 : 1;
     const resposta = await Swal.fire({
         icon: "question",
         title: a.titulo,
@@ -24,7 +26,7 @@ export async function executarAcao(acao, codigo, tela, aoConcluir) {
         inputLabel: a.motivo ? "Motivo" : undefined,
         inputPlaceholder: a.motivo ? "Explique o motivo (fica nas observações do registro)" : undefined,
         inputAttributes: a.motivo ? { maxlength: 500 } : undefined,
-        inputValidator: a.motivo ? (v) => (!String(v || "").trim() ? "Informe o motivo." : undefined) : undefined,
+        inputValidator: a.motivo ? (v) => (String(v || "").trim().length < minimo ? (minimo > 1 ? `Informe o motivo, com pelo menos ${minimo} caracteres.` : "Informe o motivo.") : undefined) : undefined,
         showCancelButton: true,
         confirmButtonText: a.botao,
         confirmButtonColor: a.cor,

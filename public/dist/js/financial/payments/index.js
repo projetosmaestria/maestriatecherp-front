@@ -3,6 +3,10 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesPagar } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
@@ -105,6 +109,8 @@ async function alterarAprovacao(codigo, aprovar) {
         return;
     }
     toastr["success"](aprovar ? `Pagamento do título ${codigo} aprovado.` : `Aprovação do título ${codigo} retirada.`);
+    // A prévia aberta no mesmo título mostra a aprovação nova
+    if (window._previaPagar && String(window._previaPagar.atual()) === String(codigo)) window._previaPagar.abrir(codigo);
     // Com o filtro de aprovação o título sai da lista; sem ele, só o card é atualizado
     if (visao === "cards" && !lerFiltros().aprovado && resultado.dados && resultado.dados.codigo) cards.atualizarCard(resultado.dados);
     else if (visao === "cards") cards.carregar(true);
@@ -189,11 +195,12 @@ $(async function () {
     });
     $("#cards_mais").on("click", () => cards.carregar(false));
 
-    // Clique na linha abre o título; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-list-pagamentos").on("click", "#datatable-pagamentos-lista tbody tr", function (e) {
-        if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/financial/payments/view/" + dados[0];
+    // Prévia do título: o clique na linha abre o painel lateral; duplo clique ou Enter abre o título
+    ligarAcoesPagar();
+    window._previaPagar = criarPainelDetalhe({ chave: "pagamentos", carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel: window._previaPagar, container: "#datatable-list-pagamentos", grid: "#datatable-pagamentos-lista", tabela: () => tabela,
+        abrir: (codigo) => { location.href = (window.base_url || "") + "/financial/payments/view/" + codigo; },
     });
 
     $(document).on("click", ".btn-aprovacao[data-codigo]", function () {
@@ -241,12 +248,7 @@ $(async function () {
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "vencimento", direcao });
         const url = `${window.base_url || ""}/financial/payments/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

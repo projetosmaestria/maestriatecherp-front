@@ -454,6 +454,7 @@ function coletar() {
     dados.codigo_ibge = Number(somenteDigitos(dados.codigo_ibge)) || 0;
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.subregioes = subregioes.map((s) => s.codigo);
+    if (fornecedorOrigem && !cliente) dados.fornecedor_copia_id = fornecedorOrigem;
 
     // Cadastro completo
     SIMPLES.forEach((campo) => { dados[campo] = String($("#" + campo).val() ?? "").trim(); });
@@ -697,6 +698,33 @@ async function carregar() {
     return true;
 }
 
+// "Novo cliente a partir do fornecedor" (Mais ações de Fornecedores, 002.19): copia os dados do fornecedor
+// como o desktop (uMapeamentoDados.copiarFornecedorParaCliente) e guarda o fornecedor de origem
+let fornecedorOrigem = null;
+async function copiarDoFornecedor(codigo) {
+    const r = await api_requisicao("GET", `/fornecedor/${encodeURIComponent(codigo)}`);
+    if (!r.ok || !r.dados) return avisarErroApi(r, "Não foi possível copiar os dados do fornecedor");
+    const f = r.dados;
+    if (Number(f.cliente_copia_id) > 0) {
+        avisoDocumento(`<i class="fas fa-info-circle mr-1"></i>Este fornecedor foi criado a partir do cliente cód. ${escapar(f.cliente_copia_id)}: confira se o cliente já existe antes de salvar.`, "warning");
+    }
+    $(f.fis_jur === "F" ? "#tipo_f" : "#tipo_j").prop("checked", true);
+    aplicarTipo();
+    const valores = {
+        nome: f.razao_social, apelido: f.nome_fantasia, rg: f.inscricao, telefone: telefoneValido(f.telefone), celular: telefoneValido(f.celular),
+        email: f.email, cep: f.cep, endereco: f.endereco, numero: f.numero, complemento: f.complemento, bairro: f.bairro,
+        cidade: f.cidade, estado: f.estado, codigo_ibge: Number(f.cod_cidade_ibge) || "", pais: f.pais || "1058",
+        contrib: f.contrib === "S" ? "S" : "N", regime_tribut: f.regime_tribut || "N",
+    };
+    Object.entries(valores).forEach(([campo, v]) => { if (v !== undefined && v !== null && String(v).trim() !== "") $("#" + campo).val(String(v).trim()); });
+    $("#doc").val(mascararDoc(f.cnpj || "", f.fis_jur === "F" ? "F" : "J"));
+    $("#ativo").prop("checked", f.ativo !== "N");
+    fornecedorOrigem = f.codigo;
+    // A verificação de CPF/CNPJ repetido vem primeiro: o aviso de cópia só aparece quando ela não tem o que avisar
+    await verificarDuplicado();
+    if (!$("#doc_alerta").text().trim()) avisoDocumento(`<i class="fas fa-copy mr-1"></i>Dados copiados do fornecedor cód. ${escapar(`${f.codigo} – ${f.nome_fantasia || f.razao_social}`)}. Revise e salve.`, "info");
+}
+
 export function iniciarFormulario(modo) {
     $(async function () {
         const leitura = modo === "view";
@@ -717,6 +745,8 @@ export function iniciarFormulario(modo) {
                 if (regras.estado_padrao) $("#estado").val(regras.estado_padrao);
                 if (regras.limite_credito_padrao) $("#limite_credito").val(Number(regras.limite_credito_padrao).toFixed(2));
             }
+            const origem = new URLSearchParams(location.search).get("fornecedor");
+            if (origem) await copiarDoFornecedor(origem);
         }
         desenharSubregioes(leitura);
         desenharContatos(leitura);

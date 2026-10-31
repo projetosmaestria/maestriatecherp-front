@@ -1,0 +1,164 @@
+import { escapar, moeda, qtd, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+
+/*
+ * Menu "Mais ações" do fornecedor (linha da listagem e prévia), com as ações do menu de contexto da consulta de
+ * fornecedores do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ * As consultas abrem numa janela (API /fornecedor/:id/credito, /compras, /vinculados); os atalhos abrem Contas a
+ * pagar, Faturamentos e Orçamentos de compra já com o filtro avançado do fornecedor.
+ */
+
+const fornecedores = new Map();
+export function lembrar(f) {
+    if (!f || f.codigo === undefined) return;
+    fornecedores.set(String(f.codigo), { ...(fornecedores.get(String(f.codigo)) || {}), ...f });
+}
+
+const GRUPOS = [
+    ["Consultar", [
+        ["credito", "fa-hand-holding-usd", "Crédito do fornecedor"],
+        ["produtos", "fa-box-open", "Produtos comprados"],
+        ["vinculados", "fa-link", "Produtos vinculados"],
+        ["servicos", "fa-tools", "Serviços comprados"],
+    ]],
+    ["Ver deste fornecedor", [
+        ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
+        ["notas", "fa-file-import", "Notas de entrada"],
+        ["compras", "fa-shopping-cart", "Orçamentos e pedidos de compra"],
+    ]],
+    ["Contato", [
+        ["whatsapp", "fab fa-whatsapp", "Conversar no WhatsApp"],
+        ["mapa", "fa-map-marker-alt", "Ver no mapa"],
+        ["rota", "fa-route", "Traçar rota"],
+    ]],
+    ["Ações", [
+        ["novo-cliente", "fa-user-plus", "Novo cliente a partir do fornecedor"],
+    ]],
+];
+
+export function itensMenu(f) {
+    lembrar(f);
+    return montarItens(GRUPOS, { atributo: "acao-fornecedor", codigo: f.codigo });
+}
+
+const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
+const nomeDe = (f) => textoValido(f.nome_fantasia) || textoValido(f.razao_social) || `Fornecedor ${f.codigo}`;
+const titulo = (f) => `${escapar(f.codigo)} · ${escapar(nomeDe(f))}`;
+const digitos = (t) => String(t || "").replace(/\D/g, "");
+
+function atalho(f, destino) {
+    const condicao = condicaoEm("fornecedor", f.codigo, `${f.codigo} - ${nomeDe(f)}`);
+    if (destino === "pagar") {
+        return abrirTelaFiltrada({ chave: "pagamentos", rota: "financial/payments", condicao, filtros: { texto: "", situacao: "todos", aprovado: "", filial: "", data_inicial: "", data_final: "" } });
+    }
+    if (destino === "notas") {
+        return abrirTelaFiltrada({ chave: "faturamentos", rota: "financial/billings", condicao, filtros: { texto: "", ent_sai: "E", situacao_nfe: "", data_inicial: "", data_final: "" } });
+    }
+    return abrirTelaFiltrada({ chave: "orcamentos_compra", rota: "purchase/purchase_quotes", condicao, filtros: { texto: "", situacao: "", filial: "", data_inicio: "", data_fim: "" } });
+}
+
+function contato(f, acao) {
+    if (acao === "whatsapp") {
+        const numero = [f.celular, f.telefone].map(digitos).find((d) => d.length === 11 && !/^0+$/.test(d.slice(2)));
+        if (!numero) return toastr["warning"]("O fornecedor não tem celular válido no cadastro.");
+        return window.open(`https://wa.me/55${numero}`, "_blank", "noopener");
+    }
+    const endereco = [[f.endereco, f.numero].map(textoValido).filter(Boolean).join(", "), f.bairro, f.cidade, f.estado].map(textoValido).filter(Boolean).join(", ");
+    if (!endereco) return toastr["warning"]("O fornecedor não tem endereço no cadastro.");
+    const url = acao === "mapa" ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(endereco)}`;
+    window.open(url, "_blank", "noopener");
+}
+
+function credito(f) {
+    const $m = janela("Crédito do fornecedor", `${titulo(f)} · créditos e débitos lançados`, "modal-lg");
+    listaPaginada({
+        $m, url: `/fornecedor/${encodeURIComponent(f.codigo)}/credito`, vazio: "Nenhum lançamento de crédito.",
+        cabecalho: [["Data"], ["Tipo"], ["Histórico"], ["Valor", 1]],
+        resumo: (d) => `Saldo: <strong class="${d.saldo < 0 ? "text-danger" : ""}">${moeda(d.saldo)}</strong> · ${d.total.toLocaleString("pt-BR")} lançamento${d.total === 1 ? "" : "s"}`,
+        desenhar: (x) => `<tr><td class="text-nowrap">${dataBr(x.data)}</td>
+            <td>${x.tipo === "D" ? '<span class="badge badge-warning">Débito</span>' : '<span class="badge badge-success">Crédito</span>'}</td>
+            <td style="white-space:pre-line">${escapar(x.historico)}</td>
+            <td class="text-right grid-numero${x.tipo === "D" ? " text-danger" : ""}">${x.tipo === "D" ? "-" : ""}${moeda(x.valor)}</td></tr>`,
+    });
+}
+
+/** Produtos ou serviços comprados: busca, período e agrupar por item ou cada compra. */
+function compras(f, tipo) {
+    const servicos = tipo === "servicos";
+    const $m = janela(servicos ? "Serviços comprados" : "Produtos comprados", `${titulo(f)} · itens das notas de compra`);
+    let agrupar = true;
+    const filtros = `
+        <div class="tela-filtros mb-2" style="grid-template-columns: 2fr 1fr 1fr auto">
+            <div class="form-group mb-0"><label for="ac_texto">Buscar</label><input type="search" id="ac_texto" class="form-control ac-filtro-texto" placeholder="${servicos ? "Serviço ou código" : "Produto, código ou nº do fabricante"}" autocomplete="off"></div>
+            <div class="form-group mb-0"><label for="ac_inicial">De</label><input type="date" id="ac_inicial" class="form-control ac-filtro"></div>
+            <div class="form-group mb-0"><label for="ac_final">Até</label><input type="date" id="ac_final" class="form-control ac-filtro"></div>
+            <div class="form-group mb-0"><label class="d-block">&nbsp;</label>
+                <div class="pilulas"><button type="button" class="btn btn-sm btn-secondary" data-agrupar="1">Por ${servicos ? "serviço" : "produto"}</button><button type="button" class="btn btn-sm btn-outline-secondary" data-agrupar="0">Cada compra</button></div>
+            </div>
+        </div>`;
+    const nota = (x) => `<a href="${base()}/financial/billings/view/${x.nota_codigo}" target="_blank" rel="noopener">NF ${escapar(x.nota)}</a>`;
+    const montar = () => listaPaginada({
+        $m, filtros, url: `/fornecedor/${encodeURIComponent(f.codigo)}/compras?tipo=${tipo}`,
+        vazio: servicos ? "Nenhum serviço comprado nestes filtros." : "Nenhum produto comprado nestes filtros.",
+        params: () => ({ agrupar: agrupar ? 1 : 0, texto: $m.find("#ac_texto").val() || "", data_inicial: $m.find("#ac_inicial").val() || "", data_final: $m.find("#ac_final").val() || "" }),
+        cabecalho: agrupar
+            ? [[servicos ? "Serviço" : "Produto"], ["Compras", 1], ["Quantidade", 1], ["Último preço", 1], ["Total", 1], ["Última compra"]]
+            : [["Data"], [servicos ? "Serviço" : "Produto"], ["Quantidade", 1], ["Unitário", 1], ["Total", 1], ["Nota"]],
+        resumo: (d) => `${d.total.toLocaleString("pt-BR")} ${agrupar ? (servicos ? "serviços" : "produtos") : "compras"}`,
+        desenhar: (x) => (agrupar
+            ? `<tr><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${escapar(x.codigo_exibido || x.codigo)}${x.unidade ? ` · ${escapar(x.unidade)}` : ""}</div></td>
+                <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)}</td>
+                <td class="text-right grid-numero">${moeda(x.ultimo_preco)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${dataBr(x.ultima)}</td></tr>`
+            : `<tr><td class="text-nowrap">${dataBr(x.data)}</td><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${escapar(x.codigo_exibido || x.codigo)}</div></td>
+                <td class="text-right grid-numero">${qtd(x.quantidade)}${x.unidade ? ` ${escapar(x.unidade)}` : ""}</td><td class="text-right grid-numero">${moeda(x.unitario)}</td>
+                <td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${nota(x)}</td></tr>`),
+    });
+    let lista = montar();
+    // Trocar o agrupamento muda o cabeçalho: a lista é montada de novo, mantendo o que foi digitado
+    $m.on("click", "[data-agrupar]", function () {
+        const valores = { texto: $m.find("#ac_texto").val(), inicial: $m.find("#ac_inicial").val(), final: $m.find("#ac_final").val() };
+        agrupar = $(this).data("agrupar") === 1;
+        $m.off("click", ".ac-mais").off("input", ".ac-filtro-texto").off("change", ".ac-filtro");
+        lista = montar();
+        $m.find("#ac_texto").val(valores.texto);
+        $m.find("#ac_inicial").val(valores.inicial);
+        $m.find("#ac_final").val(valores.final);
+        $m.find("[data-agrupar]").each(function () { const ativo = ($(this).data("agrupar") === 1) === agrupar; $(this).toggleClass("btn-secondary", ativo).toggleClass("btn-outline-secondary", !ativo); });
+        lista.recarregar();
+    });
+    $m.on("shown.bs.modal", () => $m.find("#ac_texto").trigger("focus"));
+}
+
+function vinculados(f) {
+    const $m = janela("Produtos vinculados", `${titulo(f)} · produtos com código no fornecedor`);
+    listaPaginada({
+        $m, url: `/fornecedor/${encodeURIComponent(f.codigo)}/vinculados`, vazio: "Nenhum produto vinculado a este fornecedor.",
+        filtros: '<div class="form-group mb-2"><label for="ac_texto_v">Buscar</label><input type="search" id="ac_texto_v" class="form-control ac-filtro-texto" placeholder="Produto, código ou código no fornecedor" autocomplete="off"></div>',
+        params: () => ({ texto: $m.find("#ac_texto_v").val() || "" }),
+        cabecalho: [["Produto"], ["Código no fornecedor"], ["Última compra"], ["Último custo", 1], ["Situação"]],
+        resumo: (d) => `${d.total.toLocaleString("pt-BR")} produto${d.total === 1 ? "" : "s"}`,
+        desenhar: (x) => `<tr><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${escapar(x.produto)}${x.referencia ? ` · Ref. ${escapar(x.referencia)}` : ""}</div></td>
+            <td class="grid-numero">${escapar(x.codigo_fornecedor || "")}</td><td class="text-nowrap">${dataBr(x.ultima_compra) || "—"}</td>
+            <td class="text-right grid-numero">${x.ultimo_custo === null ? '<i class="fas fa-lock text-muted" title="Sem a permissão Visualizar custos (009.11)"></i>' : `${moeda(x.ultimo_custo)}${x.unidade ? ` / ${escapar(x.unidade)}` : ""}`}</td>
+            <td>${x.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'}</td></tr>`,
+    });
+    $m.on("shown.bs.modal", () => $m.find("#ac_texto_v").trigger("focus"));
+}
+
+export function ligarAcoesFornecedor() {
+    $(document).on("click", "[data-acao-fornecedor]", function (e) {
+        e.preventDefault();
+        const acao = $(this).data("acao-fornecedor");
+        const f = fornecedores.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
+        switch (acao) {
+            case "credito": credito(f); break;
+            case "produtos": case "servicos": compras(f, acao); break;
+            case "vinculados": vinculados(f); break;
+            case "pagar": case "notas": case "compras": atalho(f, acao); break;
+            case "whatsapp": case "mapa": case "rota": contato(f, acao); break;
+            case "novo-cliente": location.href = `${base()}/general/clients/create?fornecedor=${encodeURIComponent(f.codigo)}`; break;
+            default: break;
+        }
+    });
+}
+
+export { consultar, falhou, tabela };

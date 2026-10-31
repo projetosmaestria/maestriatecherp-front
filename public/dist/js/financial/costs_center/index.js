@@ -1,5 +1,6 @@
 import { criarListagem, ORDENACAO } from "./utils/listagem.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 const CHAVE_FILTROS = "centros_custo_filtros";
 // Filtros de lista: id do campo -> valor padrão
@@ -101,12 +102,7 @@ $(async function () {
         const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "nome", direcao });
         const url = `${window.base_url || ""}/financial/costs_center/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");

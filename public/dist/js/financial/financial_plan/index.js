@@ -1,5 +1,6 @@
 import { api_get } from "../../helpers/api/get.js";
 import { montarHierarquia, aplicarFiltros, criarLista, preencherLista, preencherArvore } from "./utils/listagem.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 const CHAVE_ESTADO = "plano_financeiro_filtros";
 const TIPOS = { T: "titulares", O: "operacionais" };
@@ -167,12 +168,7 @@ $(function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const url = `${window.base_url || ""}/financial/financial_plan/exportar/${formato}?${new URLSearchParams(lerFiltros())}`;
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     carregar();

@@ -83,8 +83,22 @@ async function carregar() {
     preencher(t);
 }
 
+/**
+ * Parâmetro do sistema OBRIGATORIO_ANEXO_PEDIDO: com "Não", a opção "Anexo obrigatório no pedido" fica travada
+ * (como no desktop) e a ajuda explica onde liberar.
+ */
+async function aplicarParametroAnexo(modo) {
+    const r = await api_requisicao("GET", "/parametros_sistema");
+    if (!r.ok || !r.dados || !r.dados.sistema) return;
+    if (r.dados.sistema.OBRIGATORIO_ANEXO_PEDIDO === "S") return;
+    const $campo = $("#obrigatorio_anexo_pedido");
+    if (modo !== "view") $campo.prop("disabled", true);
+    $campo.closest(".form-group").find(".ajuda").text("Travada: libere em Parâmetros > Parâmetros do sistema > \"Permitir exigir anexo no pedido\". Com ela marcada, o orçamento deste tipo só vira pedido com um arquivo anexado.");
+}
+
 export function iniciarFormulario(modo) {
     $(function () {
+        aplicarParametroAnexo(modo);
         if (modo !== "create") {
             carregar();
             iniciarHistorico({ tabela: "tipos_pedidos", registroId: $("#id").val() });

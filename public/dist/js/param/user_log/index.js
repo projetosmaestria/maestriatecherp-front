@@ -1,6 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { renderizar, dataHora } from "../../helpers/historico.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 const CHAVE_FILTROS = "log_usuario_filtros";
 const ACOES = { I: ["Inclusão", "success"], A: ["Alteração", "primary"], E: ["Exclusão", "danger"] };
@@ -214,12 +215,7 @@ $(async function () {
         const params = new URLSearchParams({ ...lerFiltros(), usuario, ordem: ORDENACAO[coluna] || "data_hora", direcao });
         const url = `${window.base_url || ""}/param/user_log/exportar/${formato}?${params}`;
 
-        if (formato === "pdf") {
-            window.open(url, "_blank");
-        } else {
-            toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-            location.href = url;
-        }
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     $("#filtro_texto").trigger("focus");
