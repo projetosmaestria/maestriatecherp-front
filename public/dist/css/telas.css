@@ -486,3 +486,7 @@ table.grid-padrao tbody tr.linha-ativa > td:first-child { box-shadow: inset 3px 
     .painel-detalhe { width: 100%; top: 0; z-index: 1045; border-left: 0; }
     .painel-detalhe-rodape .btn { min-height: 44px; }
 }
+/* Menu "Mais ações" do cliente: longo, rola dentro da janela */
+.menu-acoes-cliente { max-height: min(70vh, 560px); overflow-y: auto; }
+.menu-acoes-cliente .dropdown-header { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.painel-detalhe-rodape .btn-group.dropup { flex: 1 1 100%; }

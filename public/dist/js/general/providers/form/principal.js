@@ -419,6 +419,30 @@ function modoLeitura() {
     $("#form-fornecedor").find("input, select, textarea").prop("disabled", true);
 }
 
+/**
+ * Novo fornecedor a partir de um cliente (Clientes > Mais ações > Novo fornecedor, como o "Novo Fornecedor (Cópia do
+ * Cliente)" do desktop): ?cliente=<código> preenche os dados e o "Cliente de origem"; o usuário revisa e salva.
+ */
+async function copiarDoCliente(codigo) {
+    const c = await api_get_id("/cliente/", codigo).catch(() => null);
+    if (!c || !c.codigo) {
+        avisoDocumento("Não foi possível carregar o cliente de origem. Preencha os dados normalmente.", "warning");
+        return;
+    }
+    if (c.tipo === "F" || c.tipo === "J") $("#fis_jur").val(c.tipo).trigger("change");
+    const campos = {
+        "#cnpj": c.doc, "#razao_social": c.nome, "#nome_fantasia": c.apelido, "#inscricao": c.tipo === "J" ? c.rg : "",
+        "#telefone": c.telefone, "#celular": c.celular, "#email": c.email, "#cep": c.cep, "#logradouro": c.endereco, "#numero": c.numero,
+        "#complemento": c.complemento, "#bairro": c.bairro, "#cidade": c.cidade, "#estado": c.estado, "#cod_cidade_ibge": c.codigo_ibge,
+    };
+    Object.entries(campos).forEach(([seletor, valor]) => preencher(seletor, typeof valor === "string" ? valor.trim() : valor, true));
+    $("#cliente_copia_id").val(c.codigo);
+    $("#cliente_copia-texto").text(`${c.codigo} - ${c.nome}`);
+    alterado = true;
+    avisoDocumento(`<i class="fas fa-copy mr-1"></i>Dados copiados do cliente cód. ${$("<span>").text(`${c.codigo} – ${c.apelido || c.nome}`).html()}. Revise e salve.`, "info");
+    verificarDuplicado();
+}
+
 export function iniciarFormulario(modo) {
     $(async function () {
         const view = modo === "view";
@@ -465,6 +489,8 @@ export function iniciarFormulario(modo) {
         }
 
         if (modo === "create") {
+            const clienteOrigem = new URLSearchParams(location.search).get("cliente");
+            if (clienteOrigem) await copiarDoCliente(clienteOrigem);
             $("#cnpj").trigger("focus");
         } else {
             await carregar(view);

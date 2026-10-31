@@ -108,6 +108,18 @@ class Clients extends BaseController
         return $this->formulario();
     }
 
+    /** Posição do cliente (Mais ações): compras, financeiro, pedidos em aberto e produtos (permissão 001.27). */
+    public function posicao($id) {
+        if ($negado = $this->semPermissao('001.27')) {
+            return $negado;
+        }
+        $this->scripts[] = '/plugins/chart.js/Chart.min.js';
+        $this->scripts_m[] = '/dist/js/general/clients/posicao.js';
+        $this->context['pagetitle'] = 'Posição do cliente';
+        $this->context['id'] = (int) $id;
+        return $this->tela('general/clients/posicao');
+    }
+
     private function formulario() {
         $this->context['estados'] = get_uf();
         return $this->tela('general/clients/form');
