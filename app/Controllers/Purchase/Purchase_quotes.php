@@ -86,12 +86,17 @@ class Purchase_quotes extends BaseController
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/index.js';
         $this->context['limite_analise'] = self::LIMITE_ANALISE;
@@ -171,6 +176,20 @@ class Purchase_quotes extends BaseController
                 ['texto' => self::SITUACOES[$o->situacao][0] ?? $o->situacao, 'cor' => self::SITUACOES[$o->situacao][1] ?? '#6b7280'],
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de orçamentos de compra', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($filtros['colunas'] !== '') {
+            $linhas = $exportacao->linhasDasColunas('orcamentos_compra', explode(',', $filtros['colunas']), $dados->data, $colunasTexto, [
+                'numero_compra' => fn($c) => [['Número', fn($o) => (int) $o->codigo, false], ['Data', fn($o) => self::data($o->data_cadastro ?? null), false]],
+                'fornecedor'    => fn($c) => [['Fornecedor', fn($o) => $o->fornecedor_nome ?? '', false], ['Razão social', fn($o) => $o->fornecedor_razao_social ?? '', false]],
+                'situacao'      => fn($c) => [['Situação', fn($o) => self::SITUACOES[$o->situacao][0] ?? $o->situacao, false], ['Status', fn($o) => $o->status_nome ?? '', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Orçamentos de compra', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [[
@@ -280,7 +299,11 @@ class Purchase_quotes extends BaseController
             'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
             'data_inicio' => $data('data_inicio'),
             'data_fim'    => $data('data_fim'),
-            'ordem'       => in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'codigo',
+            'avancado'    => $g('avancado'),
+            // Colunas da grid do usuário: a ordem pode ser por uma delas e a planilha/CSV as seguem
+            'colunas'     => preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '',
+            'ordem'       => in_array($g('ordem'), self::ORDENACOES, true)
+                || (preg_match('/^[a-z_,]+$/', $g('colunas')) && in_array($g('ordem'), explode(',', $g('colunas')), true)) ? $g('ordem') : 'codigo',
             'direcao'     => $g('direcao') === 'asc' ? 'asc' : 'desc',
         ];
         return [$filtros, $situacoes];
@@ -289,9 +312,10 @@ class Purchase_quotes extends BaseController
     /** Orçamentos da listagem da API com os filtros e a ordem informados (limit -1 = todos). */
     private function listar(array $filtros, int $limite)
     {
-        $consulta = array_diff_key($filtros, ['ordem' => 1, 'direcao' => 1]);
+        $consulta = array_diff_key($filtros, ['ordem' => 1, 'direcao' => 1, 'avancado_texto' => 1]);
         $resposta = $this->curl->request('GET', 'orcamentos_compra/', [
             'http_errors' => false,
+            'timeout' => 120,
             'query' => array_merge(array_filter($consulta, fn($v) => $v !== ''), [
                 'offset' => 0,
                 'limit'  => $limite,
@@ -311,6 +335,10 @@ class Purchase_quotes extends BaseController
                 . ($f['data_fim'] !== '' ? 'até ' . self::data($f['data_fim']) : '');
         }
         if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($f['avancado'] !== '') {
+            $texto = trim((string) $this->request->getGet('avancado_texto'));
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($texto !== '' ? $texto : 'sim', 0, 400, '…');
+        }
         $partes[] = 'Valor total: ' . self::moeda($dados->valor_total ?? 0);
         return implode(' · ', $partes);
     }
