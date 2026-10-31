@@ -19,10 +19,33 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 class Exportacao
 {
     private $curl;
+    // Caminho do arquivo quando a exportação é gravada em disco (relatórios gerados em segundo plano)
+    private ?string $destino = null;
 
     public function __construct($curl)
     {
         $this->curl = $curl;
+    }
+
+    /** Grava o próximo csv()/xlsx()/pdf() em $caminho (em vez de responder ao navegador), que é devolvido. */
+    public function gravarEm(string $caminho): self
+    {
+        $this->destino = $caminho;
+        return $this;
+    }
+
+    private function entregar(string $nome, string $conteudo, string $tipo, bool $abrirNoNavegador = false)
+    {
+        if ($this->destino !== null) {
+            file_put_contents($this->destino, $conteudo);
+            return $this->destino;
+        }
+        if ($abrirNoNavegador) {
+            return service('response')->setContentType($tipo)
+                ->setHeader('Content-Disposition', 'inline; filename="' . $nome . '"')
+                ->setBody($conteudo);
+        }
+        return service('response')->download($nome, $conteudo)->setContentType($tipo);
     }
 
     public function csv(string $arquivo, array $linhas)
@@ -38,7 +61,7 @@ class Exportacao
         $conteudo = stream_get_contents($saida);
         fclose($saida);
 
-        return service('response')->download($arquivo . '.csv', $conteudo)->setContentType('text/csv; charset=UTF-8');
+        return $this->entregar($arquivo . '.csv', $conteudo, 'text/csv; charset=UTF-8');
     }
 
     /**
@@ -76,8 +99,7 @@ class Exportacao
         $conteudo = stream_get_contents($saida);
         fclose($saida);
 
-        return service('response')->download($arquivo . '.xlsx', $conteudo)
-            ->setContentType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        return $this->entregar($arquivo . '.xlsx', $conteudo, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     /**
@@ -148,8 +170,10 @@ class Exportacao
      * $linhas: valores de cada linha na ordem das colunas. Texto é escapado; uma célula pode ser
      *          ['texto' => ..., 'cor' => '#rrggbb'] para virar um selo colorido, ou ['texto' => ..., 'sub' => ...]
      *          para uma segunda linha menor.
+     * $extra: layout próprio no lugar da tabela, mantendo cabeçalho, filtros e rodapé do modelo:
+     *          ['corpo' => html já escapado, 'estilos' => css, 'total' => quantidade de registros]
      */
-    public function pdf(string $arquivo, string $titulo, array $colunas, array $linhas, string $filtros, string $orientacao = 'portrait')
+    public function pdf(string $arquivo, string $titulo, array $colunas, array $linhas, string $filtros, string $orientacao = 'portrait', array $extra = [])
     {
         $empresa = $this->empresa();
         $html = view('includes/relatorio_pdf', [
@@ -161,6 +185,9 @@ class Exportacao
             'filtros'  => $filtros,
             'usuario'  => session()->get('user_data')['nome'] ?? '',
             'emissao'  => date('d/m/Y H:i'),
+            'corpo'    => $extra['corpo'] ?? null,
+            'estilos'  => $extra['estilos'] ?? '',
+            'totalRegistros' => $extra['total'] ?? null,
         ]);
 
         $opcoes = new Options();
@@ -175,9 +202,7 @@ class Exportacao
         $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
         $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
 
-        return service('response')->setContentType('application/pdf')
-            ->setHeader('Content-Disposition', 'inline; filename="' . $arquivo . '.pdf"')
-            ->setBody($pdf->output());
+        return $this->entregar($arquivo . '.pdf', $pdf->output(), 'application/pdf', true);
     }
 
     // Empresa do cabeçalho: a primeira empresa ativa do usuário (matriz para supervisores)

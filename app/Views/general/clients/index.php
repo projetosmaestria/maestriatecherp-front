@@ -20,6 +20,8 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="<?= base_url('general/clients/relatorio') ?>" id="btn_relatorio_personalizado"><i class="fas fa-print text-primary mr-2"></i>Relatório personalizado…<small class="d-block text-muted">Tipos e filtros do Imprimir do desktop</small></a>
                     </div>
                 </div>
                 <a <?= bloqueio_permissao('001.02') ?> href="<?= base_url('general/clients/create') ?>" class="btn btn-primary">

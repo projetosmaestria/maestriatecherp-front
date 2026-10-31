@@ -35,6 +35,11 @@ $routes->setAutoRoute(true);
 $routes->group('', ['filter'=>'auth'], function($routes) {
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
+    // Sino de notificações da barra superior (arquivos gerados em segundo plano só saem por baixar/)
+    $routes->get('notificacoes', 'Notificacoes::listar');
+    $routes->post('notificacoes/lida/(:num)', 'Notificacoes::lida/$1');
+    $routes->post('notificacoes/lidas', 'Notificacoes::lidas');
+    $routes->get('notificacoes/baixar/(:num)', 'Notificacoes::baixar/$1');
 });
 
 $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
@@ -76,6 +81,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('clients/view/(:num)', 'Clients::view/$1');
         $routes->get('clients/posicao/(:num)', 'Clients::posicao/$1');
         $routes->get('clients/exportar/(:alpha)', 'Clients::exportar/$1');
+        $routes->get('clients/relatorio', 'Clients::relatorio');
+        $routes->get('clients/relatorio/gerar/(:alpha)', 'Clients::relatorioGerar/$1');
+        $routes->post('clients/relatorio/agendar', 'Clients::relatorioAgendar');
+        $routes->post('clients/relatorio/processar/(:num)', 'Clients::relatorioProcessar/$1');
 
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/create', 'Regions::create');

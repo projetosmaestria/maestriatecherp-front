@@ -3,6 +3,8 @@
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\ArquivosGerados;
+use App\Libraries\RelatorioClientes;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Clients extends BaseController
@@ -239,6 +241,147 @@ class Clients extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Clientes', $linhas, $descricaoFiltros, [5, 6, 7, 8, 10], 'D2');
+    }
+
+    /** Relatório de clientes (botão Imprimir do desktop): página com os filtros e o tipo de relatório (001.05). */
+    public function relatorio()
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
+        $this->scripts_m[] = '/dist/js/general/clients/relatorio.js';
+        $this->context['pagetitle'] = 'Relatório de clientes';
+        $this->context['limite_imediato'] = RelatorioClientes::LIMITE_IMEDIATO;
+        // Produtos comprados exigem a mesma permissão de "Mais ações" (001.11)
+        $this->context['pode_produtos'] = has_permission('001.11');
+        return $this->tela('general/clients/relatorio');
+    }
+
+    /**
+     * Gera o relatório na hora (até RelatorioClientes::LIMITE_IMEDIATO clientes; acima disso, use agendar).
+     * GET general/clients/relatorio/gerar/{pdf|xlsx|csv}?<filtros>&descricao=
+     */
+    public function relatorioGerar($formato = 'pdf')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $relatorio = new RelatorioClientes($this->curl);
+        $parametros = RelatorioClientes::parametros($this->request->getGet());
+        [$status, $total] = $relatorio->contar($parametros);
+        if ($status !== 200) {
+            return $this->response->setStatusCode($status)->setBody(esc($total) . ' Volte, ajuste os filtros e gere de novo.');
+        }
+        if ($total > RelatorioClientes::LIMITE_IMEDIATO) {
+            return $this->response->setStatusCode(422)->setBody('O relatório tem mais de ' . RelatorioClientes::LIMITE_IMEDIATO . ' clientes e é gerado em segundo plano. Volte e use o botão Gerar da tela do relatório.');
+        }
+        // O Dompdf passa dos 128 MB padrão com algumas centenas de clientes na listagem detalhada
+        ini_set('memory_limit', '1024M');
+        set_time_limit(300);
+        try {
+            return $relatorio->gerar($formato, $parametros, mb_substr(trim((string) $this->request->getGet('descricao')), 0, 2000));
+        } catch (\RuntimeException $e) {
+            return $this->response->setStatusCode($e->getCode() ?: 502)->setBody(esc($e->getMessage()) . ' Volte e tente novamente.');
+        }
+    }
+
+    /**
+     * Cria a notificação "em processamento" de um relatório grande; o navegador chama em seguida
+     * relatorioProcessar() sem esperar a resposta e o sino avisa quando o arquivo estiver pronto.
+     * POST general/clients/relatorio/agendar  { formato, parametros: {...}, descricao, total }
+     */
+    public function relatorioAgendar()
+    {
+        if (!has_permission(self::PERMISSAO_RELATORIOS)) {
+            return $this->response->setStatusCode(403)->setJSON(['message' => aviso_permissao(self::PERMISSAO_RELATORIOS)]);
+        }
+        $corpo = $this->request->getJSON(true) ?? [];
+        $formato = in_array($corpo['formato'] ?? '', ['csv', 'xlsx', 'pdf'], true) ? $corpo['formato'] : 'pdf';
+        $parametros = RelatorioClientes::parametros((array) ($corpo['parametros'] ?? []));
+        $tipo = $parametros['tipo_relatorio'] ?? 'simples';
+        $total = (int) ($corpo['total'] ?? 0);
+
+        $resposta = $this->curl->request('POST', 'notificacao', ['http_errors' => false, 'json' => [
+            'tipo'       => 'RELATORIO',
+            'titulo'     => 'Gerando: ' . (RelatorioClientes::TITULOS[$tipo] ?? 'Relatório de clientes'),
+            'mensagem'   => 'Gerando o arquivo ' . strtoupper($formato) . ($total ? ' com ' . number_format($total, 0, ',', '.') . ' clientes' : '') . '. Você será avisado aqui quando terminar.',
+            'situacao'   => 'P',
+            'link'       => 'general/clients/relatorio',
+            'parametros' => ['tela' => 'clientes', 'formato' => $formato, 'filtros' => $parametros, 'descricao' => mb_substr(trim((string) ($corpo['descricao'] ?? '')), 0, 2000)],
+        ]]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 201 || empty($dados->id)) {
+            return $this->response->setStatusCode(502)->setJSON(['message' => 'Não foi possível iniciar a geração em segundo plano agora. Tente novamente.']);
+        }
+        return $this->response->setJSON(['id' => (int) $dados->id]);
+    }
+
+    /**
+     * Gera o relatório agendado e grava o arquivo (writable/uploads/<empresa>/relatorios/, apagado em 2 dias).
+     * Continua mesmo que o usuário saia da página; o resultado vai para a notificação.
+     * POST general/clients/relatorio/processar/{id}
+     */
+    public function relatorioProcessar($id)
+    {
+        $id = (int) $id;
+        // Libera a sessão para o usuário continuar navegando enquanto o relatório é gerado
+        session_write_close();
+        ignore_user_abort(true);
+        set_time_limit(0);
+        ini_set('memory_limit', '2048M');
+
+        $consulta = $this->curl->request('GET', 'notificacao/' . $id, ['http_errors' => false]);
+        $n = json_decode((string) $consulta->getBody());
+        if ($consulta->getStatusCode() !== 200 || ($n->situacao ?? '') !== 'P' || ($n->parametros->tela ?? '') !== 'clientes') {
+            return $this->response->setStatusCode(404)->setJSON(['message' => 'Relatório não encontrado ou já processado.']);
+        }
+        // Uma geração por notificação, mesmo se a requisição for repetida
+        $trava = fopen(ArquivosGerados::pasta() . $id . '.trava', 'c');
+        if (!$trava || !flock($trava, LOCK_EX | LOCK_NB)) {
+            return $this->response->setStatusCode(409)->setJSON(['message' => 'O relatório já está sendo gerado.']);
+        }
+
+        $formato = in_array($n->parametros->formato ?? '', ['csv', 'xlsx', 'pdf'], true) ? $n->parametros->formato : 'pdf';
+        $parametros = RelatorioClientes::parametros((array) ($n->parametros->filtros ?? []));
+        $tipo = $parametros['tipo_relatorio'] ?? 'simples';
+        $titulo = RelatorioClientes::TITULOS[$tipo] ?? 'Relatório de clientes';
+        $nome = ArquivosGerados::novoNome($formato);
+        $caminho = ArquivosGerados::pasta() . $nome;
+        $inicio = microtime(true);
+        try {
+            if (!has_permission(self::PERMISSAO_RELATORIOS)) {
+                throw new \RuntimeException('Você não tem mais a permissão de relatórios de clientes (001.05).', 403);
+            }
+            (new RelatorioClientes($this->curl))->gerar($formato, $parametros, (string) ($n->parametros->descricao ?? ''), $caminho);
+            $this->curl->request('PUT', 'notificacao/' . $id, ['http_errors' => false, 'json' => [
+                'situacao'     => 'C',
+                'titulo'       => 'Relatório pronto: ' . $titulo,
+                'mensagem'     => 'Arquivo ' . strtoupper($formato) . ' gerado em ' . max(1, (int) round(microtime(true) - $inicio)) . ' s. Disponível para baixar por 2 dias.',
+                'arquivo'      => $nome,
+                'nome_arquivo' => mb_strtolower(str_replace(' ', '-', $titulo)) . '-' . date('Ymd-Hi') . '.' . $formato,
+            ]]);
+            $resultado = ['ok' => true];
+        } catch (\Throwable $e) {
+            @unlink($caminho);
+            log_message('error', 'Relatório de clientes em segundo plano ({id}): {erro}', ['id' => $id, 'erro' => $e->getMessage()]);
+            $this->curl->request('PUT', 'notificacao/' . $id, ['http_errors' => false, 'json' => [
+                'situacao' => 'E',
+                'titulo'   => 'Relatório não gerado: ' . $titulo,
+                'mensagem' => $e instanceof \RuntimeException ? $e->getMessage() : 'Erro inesperado ao gerar o arquivo. Tente novamente com menos clientes ou em planilha (XLSX).',
+            ]]);
+            $resultado = ['ok' => false];
+        }
+        flock($trava, LOCK_UN);
+        fclose($trava);
+        @unlink(ArquivosGerados::pasta() . $id . '.trava');
+        return $this->response->setJSON($resultado);
     }
 
     private function descreverFiltros(array $f): string

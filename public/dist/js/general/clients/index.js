@@ -217,6 +217,29 @@ $(async function () {
         tabela.ajax.reload(null, false);
     });
 
+    // Relatório personalizado (Imprimir do desktop): leva a busca e os filtros atuais da grid para a tela do relatório
+    $("#btn_relatorio_personalizado").on("click", function () {
+        const filtros = lerFiltros();
+        const partes = [];
+        if (filtros.texto) partes.push(`busca "${filtros.texto}"`);
+        if (filtros.ativo) partes.push(filtros.ativo === "S" ? "ativos" : "inativos");
+        if (filtros.tipo) partes.push(filtros.tipo === "F" ? "pessoas físicas" : "pessoas jurídicas");
+        if (filtros.estado) partes.push(filtros.estado);
+        if (filtros.vendedor_id) partes.push(`vendedor ${textoSelecionado("#filtro_vendedor_id")}`);
+        if (filtros.rede_grupo_id) partes.push(`rede ${textoSelecionado("#filtro_rede_grupo_id")}`);
+        if (filtros.avancado) partes.push(filtroAvancado.descricao());
+        try {
+            // "ativo" da grid vira o filtro Ativo do relatório; os demais seguem como filtros da listagem
+            const { ativo, ...daListagem } = filtros;
+            const enviados = Object.fromEntries(Object.entries(daListagem).filter(([, v]) => v));
+            if (Object.keys(enviados).length) sessionStorage.setItem("clientes_relatorio_listagem", JSON.stringify({ filtros: enviados, descricao: partes.join(" · ") }));
+            else sessionStorage.removeItem("clientes_relatorio_listagem");
+            const salvos = JSON.parse(sessionStorage.getItem("clientes_relatorio_filtros") || "{}");
+            salvos.ativo = ativo || "";
+            sessionStorage.setItem("clientes_relatorio_filtros", JSON.stringify(salvos));
+        } catch (e) { /* armazenamento indisponível */ }
+    });
+
     // Exporta todos os clientes com os filtros e a ordem atuais da grid
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
