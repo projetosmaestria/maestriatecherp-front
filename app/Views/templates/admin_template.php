@@ -408,6 +408,20 @@
 
             <!-- Right navbar links -->
             <ul class="navbar-nav ml-auto">
+                <!-- Notificações (public/dist/js/helpers/notificacoes.js): relatórios em segundo plano e avisos do sistema -->
+                <li class="nav-item dropdown notificacoes" id="notificacoes">
+                    <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" aria-label="Notificações" title="Notificações">
+                        <i class="far fa-bell"></i>
+                        <span class="badge badge-danger navbar-badge d-none" id="notificacoes_qtd"></span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right notificacoes-menu">
+                        <div class="notificacoes-topo">
+                            <strong>Notificações</strong>
+                            <button type="button" class="btn btn-link btn-sm p-0" id="notificacoes_lidas">Marcar todas como lidas</button>
+                        </div>
+                        <div class="notificacoes-lista" id="notificacoes_lista"><p class="notificacoes-vazio">Carregando…</p></div>
+                    </div>
+                </li>
                 <li class="nav-item dropdown user-dropdown">
                     <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
                         <div class="user-info-header">
@@ -647,6 +661,7 @@
     <script src="<?= base_url() ?>/dist/js/api_config.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/admin.js?<?= VERSION ?>" type="module"></script>
+    <script src="<?= base_url() ?>/dist/js/helpers/notificacoes.js?<?= VERSION ?>" type="module"></script>
 
     <script src="<?= base_url('plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') ?>"></script>
     <script src="<?= base_url('plugins/bootstrap-datepicker/locales/bootstrap-datepicker.pt-BR.min.js') ?>"></script>

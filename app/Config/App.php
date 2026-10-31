@@ -68,7 +68,7 @@ class App extends BaseConfig
                     'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general',
                     'admin', 'api', 'financial', 'purchase', 'purchases', 'products', 'costs_center',
                     'users', 'param', 'sales', 'ppcp', 'project', 'crm', 'configs', 'clientes', 'dashboard',
-                    'upload', 'index.php', 'favicon.ico', 'robots.txt'
+                    'upload', 'notificacoes', 'index.php', 'favicon.ico', 'robots.txt'
                 ];
                 $uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
                 $uriSegments = array_values(array_filter(explode('/', trim($uriPath, '/'))));

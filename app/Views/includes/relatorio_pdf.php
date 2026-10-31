@@ -2,6 +2,7 @@
 /*
  * Modelo padrão de relatório em PDF das listagens (gerado por App\Libraries\Exportacao::pdf()).
  * Variáveis: $titulo, $empresa, $logo, $colunas, $linhas, $filtros, $usuario, $emissao.
+ * Layout próprio (opcional): $corpo (HTML já escapado no lugar da tabela), $estilos (CSS) e $totalRegistros.
  */
 $valido = fn($t) => preg_match('/[\p{L}\p{N}]/u', trim((string) $t)) ? trim((string) $t) : '';
 $telefone = function ($t) {
@@ -25,7 +26,7 @@ $corTexto = function ($hex) {
     [$r, $g, $b] = [hexdec(substr($h, 0, 2)), hexdec(substr($h, 2, 2)), hexdec(substr($h, 4, 2))];
     return ($r * 299 + $g * 587 + $b * 114) / 1000 > 150 ? '#111827' : '#ffffff';
 };
-$total = count($linhas);
+$total = $totalRegistros ?? count($linhas);
 ?>
 <!doctype html>
 <html lang="pt-br">
@@ -60,6 +61,7 @@ $total = count($linhas);
         .selo { padding: 2px 6px; border: 1px solid #c4c9d0; font-weight: bold; font-size: 7pt; }
 
         .rodape { position: fixed; bottom: -10mm; left: 0; right: 0; font-size: 7pt; color: #6b7280; }
+        <?= $estilos ?? '' ?>
     </style>
 </head>
 <body>
@@ -97,6 +99,9 @@ $total = count($linhas);
 
     <div class="filtros"><strong>Filtros:</strong> <?= esc($filtros ?: 'Nenhum') ?></div>
 
+    <?php if (!empty($corpo)): ?>
+        <?= $corpo ?>
+    <?php else: ?>
     <?php
     // Tabelas de até 100 linhas: o Dompdf consome muita memória numa tabela única com milhares de linhas
     $blocos = $linhas ? array_chunk($linhas, 100) : [[]];
@@ -132,5 +137,6 @@ $total = count($linhas);
         </tbody>
     </table>
     <?php endforeach ?>
+    <?php endif ?>
 </body>
 </html>
