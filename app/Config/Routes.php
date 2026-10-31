@@ -316,6 +316,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/edit/(:num)', 'Boxes::edit/$1');
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
 
+        $routes->get('parameters', 'Parameters::index');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
     });

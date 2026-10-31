@@ -919,6 +919,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('param/parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Parameters") ? 'active' : '' ?>">
+							<i class="fas fa-sliders-h nav-icon"></i>
+							<p>Parâmetros do sistema</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/user_log') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\UserLog") ? 'active' : '' ?>">
 							<i class="fas fa-history nav-icon"></i>
 							<p>Log de usuário</p>

@@ -19,6 +19,61 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
         . ($ajuda ? '<div class="ajuda">' . esc($ajuda) . '</div>' : '')
         . '</div>';
 };
+
+/** Campo de texto/número/data com rótulo e dica opcional. */
+$entrada = function (string $campo, string $rotulo, string $classe, string $attrs = '', string $ajuda = '', string $tipo = 'text') use ($bloqueio) {
+    return '<div class="' . $classe . '"><div class="form-group">'
+        . '<label for="' . $campo . '">' . $rotulo . '</label>'
+        . '<input type="' . $tipo . '" class="form-control" id="' . $campo . '" name="' . $campo . '" autocomplete="off" ' . $attrs . ' ' . $bloqueio . '>'
+        . ($ajuda ? '<div class="ajuda">' . $ajuda . '</div>' : '')
+        . '</div></div>';
+};
+/** Lista de opções (valor => texto) com rótulo e dica opcional. */
+$lista = function (string $campo, string $rotulo, array $opcoes, string $classe, string $ajuda = '') use ($bloqueio) {
+    $html = '';
+    foreach ($opcoes as $valor => $texto) {
+        $html .= '<option value="' . esc((string) $valor, 'attr') . '">' . esc($texto) . '</option>';
+    }
+    return '<div class="' . $classe . '"><div class="form-group">'
+        . '<label for="' . $campo . '">' . $rotulo . '</label>'
+        . '<select class="form-control" id="' . $campo . '" name="' . $campo . '" ' . $bloqueio . '>' . $html . '</select>'
+        . ($ajuda ? '<div class="ajuda">' . $ajuda . '</div>' : '')
+        . '</div></div>';
+};
+$simNao = ['N' => 'Não', 'S' => 'Sim'];
+/** Endereço de entrega (_e) ou cobrança (_c): mesmos campos do principal, com busca pelo CEP e cópia do principal. */
+$endereco = function (string $s) use ($bloqueio, $leitura, $estados, $entrada) {
+    $ufs = '<option value=""></option>';
+    foreach ($estados as $sigla => $nome) {
+        $ufs .= '<option value="' . esc($sigla) . '">' . esc($sigla) . '</option>';
+    }
+    $ufs .= '<option value="EX">EX</option>';
+    return '<div class="row">'
+        . '<div class="col-12 col-md-3"><div class="form-group"><label for="cep_' . $s . '">CEP</label><div class="input-group">'
+        . '<input type="text" class="form-control campo-cep" id="cep_' . $s . '" name="cep_' . $s . '" data-sufixo="_' . $s . '" inputmode="numeric" maxlength="9" autocomplete="off" ' . $bloqueio . '>'
+        . ($leitura ? '' : '<div class="input-group-append"><button type="button" class="btn btn-outline-secondary btn-cep" data-sufixo="_' . $s . '" title="Buscar endereço pelo CEP"><i class="fas fa-search"></i></button></div>')
+        . '</div></div></div>'
+        . $entrada('endereco_' . $s, 'Endereço', 'col-12 col-md-7', 'maxlength="100"')
+        . $entrada('numero_' . $s, 'Número', 'col-4 col-md-2', 'maxlength="10"')
+        . $entrada('complemento_' . $s, 'Complemento', 'col-8 col-md-5', 'maxlength="255"')
+        . $entrada('bairro_' . $s, 'Bairro', 'col-12 col-md-7', 'maxlength="100"')
+        . $entrada('cidade_' . $s, 'Cidade', 'col-8 col-md-5', 'maxlength="50"')
+        . '<div class="col-4 col-md-2"><div class="form-group"><label for="estado_' . $s . '">UF</label><select class="form-control" id="estado_' . $s . '" name="estado_' . $s . '" ' . $bloqueio . '>' . $ufs . '</select></div></div>'
+        . $entrada('codigo_ibge_' . $s, 'Código IBGE', 'col-6 col-md-2', 'inputmode="numeric" maxlength="7"')
+        . $entrada('pais_' . $s, 'País (código)', 'col-6 col-md-3', 'maxlength="4"')
+        . $entrada('email_' . $s, 'E-mail', 'col-12 col-md-5', 'maxlength="500"', 'Separe vários e-mails com ponto e vírgula.')
+        . '</div>';
+};
+/** Lista vinculada (formas, tipos, tabelas, atividades): itens desenhados no JS e escolha de um item para incluir. */
+$vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadrao = true) use ($leitura) {
+    return '<div class="col-12 col-lg-4"><div class="form-group lista-vinculo" data-lista="' . $nome . '">'
+        . '<label id="rotulo_' . $nome . '">' . $rotulo . '</label>'
+        . '<div class="border rounded"><table class="table table-sm mb-0"><tbody id="lista_' . $nome . '"></tbody></table></div>'
+        . ($leitura ? '' : '<div class="input-group input-group-sm mt-2"><select class="form-control form-control-sm" id="incluir_' . $nome . '" aria-label="Incluir em ' . esc($rotulo, 'attr') . '"><option value="">Incluir…</option></select>'
+            . '<div class="input-group-append"><button type="button" class="btn btn-outline-primary btn-incluir-vinculo" data-lista="' . $nome . '"><i class="fas fa-plus"></i></button></div></div>')
+        . '<div class="ajuda">' . $ajuda . ($comPadrao && !$leitura ? ' Marque a opção padrão em <i class="far fa-dot-circle"></i>.' : '') . '</div>'
+        . '</div></div>';
+};
 ?>
 
 <div class="content-header">
@@ -43,7 +98,8 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
     <?= bloqueio_permissao('001.14', 'data-aviso-vendedor') ?>
     <?= bloqueio_permissao('001.15', 'data-aviso-documento') ?>
     <?= bloqueio_permissao('001.35', 'data-aviso-rede') ?>
-    <?= bloqueio_permissao('001.06', 'data-aviso-contatos') ?>>
+    <?= bloqueio_permissao('001.06', 'data-aviso-contatos') ?>
+    <?= bloqueio_permissao('001.21', 'data-aviso-credito') ?>>
     <div class="container-fluid">
         <form id="form-cliente" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -103,6 +159,26 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                                 <input type="text" class="form-control" id="apelido" name="apelido" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fiscal -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Fiscal</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <?= $lista('consumidor_final', 'Consumidor final', $simNao, 'col-6 col-md-3 col-xl-2', 'Não contribuinte que compra para uso próprio.') ?>
+                        <?= $lista('contrib', 'Contribuinte de ICMS', $simNao, 'col-6 col-md-3 col-xl-2') ?>
+                        <?= $lista('ativ_empr', 'Tipo de empresa', ['U' => 'Outro', 'D' => 'Distribuidora', 'I' => 'Indústria', 'R' => 'Revendedora', 'P' => 'Prestadora de serviços', 'O' => 'O.N.G.', 'M' => 'Órgão público municipal', 'E' => 'Órgão público estadual', 'F' => 'Órgão público federal'], 'col-12 col-md-6 col-xl-3') ?>
+                        <?= $lista('atac_varejo', 'Atacado/varejo', ['V' => 'Varejo', 'A' => 'Atacado'], 'col-6 col-md-3 col-xl-2') ?>
+                        <?= $lista('regime_tribut', 'Regime tributário', ['N' => 'Normal', 'S' => 'Simples Nacional', 'SE' => 'Simples Nacional (excesso de sublimite)'], 'col-6 col-md-5 col-xl-3') ?>
+                        <?= $entrada('data_nasc', '<span class="rotulo-pj">Data de fundação</span><span class="rotulo-pf d-none">Data de nascimento</span>', 'col-6 col-md-4 col-xl-2', '', '', 'date') ?>
+                        <?= $entrada('cmc', 'Inscrição municipal', 'col-6 col-md-4 col-xl-3', 'maxlength="15"') ?>
+                        <?= $entrada('suframa', 'Inscrição SUFRAMA', 'col-6 col-md-4 col-xl-2', 'maxlength="9"') ?>
+                        <?= $lista('estrangeiro', 'Estrangeiro', $simNao, 'col-6 col-md-3 col-xl-2') ?>
+                        <?= $lista('indicador_presenca', 'Indicador de presença (NF-e)', ['-1' => 'Padrão da empresa', '0' => '0 - Não se aplica', '1' => '1 - Operação presencial', '2' => '2 - Não presencial, pela internet', '3' => '3 - Não presencial, teleatendimento', '4' => '4 - NFC-e com entrega a domicílio', '5' => '5 - Presencial, fora do estabelecimento', '6' => '9 - Não presencial, outros'], 'col-12 col-md-6 col-xl-4') ?>
+                        <?= $lista('frete', 'Modalidade do frete', ['' => 'Nenhuma', 'C' => 'Por conta do emitente (CIF)', 'F' => 'Por conta do destinatário (FOB)', 'T' => 'Por conta de terceiros', 'R' => 'Próprio remetente', 'D' => 'Próprio destinatário', 'S' => 'Sem frete'], 'col-12 col-md-6 col-xl-4', 'Sugerida nas vendas e na NF-e deste cliente.') ?>
                     </div>
                 </div>
             </div>
@@ -230,6 +306,24 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                 </div>
             </div>
 
+            <!-- Endereço de entrega -->
+            <div class="card">
+                <div class="card-header d-flex align-items-center">
+                    <h2 class="card-title">Endereço de entrega</h2>
+                    <?php if (!$leitura): ?>
+                        <button type="button" class="btn btn-sm btn-outline-secondary ml-auto btn-copiar-endereco" data-sufixo="_e"><i class="fas fa-copy mr-1"></i> Copiar do endereço principal</button>
+                    <?php endif ?>
+                </div>
+                <div class="card-body pb-1">
+                    <p class="ajuda mt-0">Deixe em branco quando a entrega for no endereço principal.</p>
+                    <?= $endereco('e') ?>
+                    <div class="row">
+                        <?= $entrada('janela_inicio', 'Janela de entrega: início', 'col-6 col-md-3', '', '', 'time') ?>
+                        <?= $entrada('janela_fim', 'Janela de entrega: término', 'col-6 col-md-3', '', '', 'time') ?>
+                    </div>
+                </div>
+            </div>
+
             <!-- Comercial -->
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Comercial</h2></div>
@@ -237,6 +331,8 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                     <div class="row">
                         <div class="col-12 col-md-6"><?= $busca('vendedor_id', 'Vendedor', 'Sem vendedor', 'Alterar o vendedor exige a permissão Alterar vendedor (001.14).') ?></div>
                         <div class="col-12 col-md-6"><?= $busca('rede_grupo_id', 'Rede/grupo', 'Sem rede/grupo', 'Alterar a rede/grupo exige a permissão 001.35.') ?></div>
+                        <div class="col-12 col-md-6"><?= $busca('transportadora_id', 'Transportadora', 'Sem transportadora') ?></div>
+                        <?= $entrada('dia_venc_padrao', 'Dia de vencimento', 'col-6 col-md-3', 'inputmode="numeric" min="0" max="31"', 'Dia do mês sugerido para os vencimentos. 0 = sem dia fixo.', 'number') ?>
                         <div class="col-12">
                             <div class="form-group">
                                 <label>Sub-regiões</label>
@@ -247,6 +343,78 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                                     <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="btn_add_subregiao"><i class="fas fa-plus mr-1"></i> Adicionar sub-região</button>
                                 <?php endif ?>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Condições de venda -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Condições de venda</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <?= $vinculos('formas', 'Formas de pagamento', 'As formas que o cliente pode usar nas vendas.') ?>
+                        <?= $vinculos('tipos', 'Tipos de recebimento', 'Boleto, cartão, depósito… aceitos para o cliente.') ?>
+                        <?= $vinculos('tabelas', 'Tabelas de preço', 'Tabelas de preço que o cliente pode usar.') ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crédito e bloqueio -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Crédito e bloqueio</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <?= $entrada('limite_credito', 'Limite de crédito (R$)', 'col-6 col-md-3', 'inputmode="decimal" min="0" step="0.01"', 'Alterar exige a permissão 001.21.', 'number') ?>
+                        <?= $entrada('dias_bloqueio', 'Dias para bloqueio financeiro', 'col-6 col-md-3', 'inputmode="numeric" min="0"', 'Atraso, em dias, que bloqueia novas vendas. 0 = usa a regra da empresa.', 'number') ?>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label class="d-block">Bloqueado</label>
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="bloqueado" name="bloqueado" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="bloqueado">Cliente bloqueado para vendas</label>
+                                </div>
+                                <textarea class="form-control mt-2 d-none" id="bloq_motivo" name="bloq_motivo" rows="2" maxlength="5000" placeholder="Motivo do bloqueio" <?= $bloqueio ?>></textarea>
+                                <div class="ajuda">O motivo aparece para quem tentar vender para o cliente (também no Força de Vendas).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cobrança e atividades (recolhidos: pouco usados) -->
+            <div class="secoes-recolhiveis mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_cobranca" role="button" aria-expanded="false" aria-controls="secao_cobranca">
+                            <span>Endereço de cobrança <small class="d-none d-md-inline">· quando a cobrança vai para outro endereço</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_cobranca" class="collapse">
+                        <div class="card-body pb-1">
+                            <?php if (!$leitura): ?>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mb-3 btn-copiar-endereco" data-sufixo="_c"><i class="fas fa-copy mr-1"></i> Copiar do endereço principal</button>
+                            <?php endif ?>
+                            <?= $endereco('c') ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_atividades" role="button" aria-expanded="false" aria-controls="secao_atividades">
+                            <span>Atividades / CNAE <small class="d-none d-md-inline">· ramos de atuação do cliente</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_atividades" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="d-flex flex-wrap align-items-center" id="lista_atividades" style="gap:.4rem">
+                                <span class="text-muted" id="atividades_vazio">Nenhuma atividade.</span>
+                            </div>
+                            <?php if (!$leitura): ?>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-2 mb-3" id="btn_add_atividade"><i class="fas fa-plus mr-1"></i> Adicionar atividade</button>
+                            <?php endif ?>
                         </div>
                     </div>
                 </div>

@@ -9,8 +9,22 @@ let alterado = false;
 let cliente = null;
 let subregioes = [];
 let contatos = [];
+let regras = null;
+let opcoes = null;
+let atividades = [];
+// Listas vinculadas: itens { codigo, descricao, ativo } e o código padrão de cada uma
+const vinculos = { formas: [], tipos: [], tabelas: [] };
+const padroes = { formas: null, tipos: null, tabelas: null };
 
 const TEXTOS = ["nome", "apelido", "rg", "telefone", "celular", "telefone_res", "email", "email_fiscal", "site", "cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado", "codigo_ibge", "pais"];
+// Campos do cadastro completo (fiscal, entrega, cobrança, crédito): gravados como estão na tela
+const ENDERECOS = ["endereco", "numero", "complemento", "bairro", "cidade", "estado", "pais", "cep", "email", "codigo_ibge"];
+const SIMPLES = [
+    "consumidor_final", "contrib", "ativ_empr", "atac_varejo", "regime_tribut", "data_nasc", "cmc", "suframa", "estrangeiro",
+    "indicador_presenca", "frete", "dia_venc_padrao", "dias_bloqueio", "janela_inicio", "janela_fim",
+    ...ENDERECOS.map((c) => `${c}_e`), ...ENDERECOS.map((c) => `${c}_c`),
+];
+const OPCOES_PADRAO = { consumidor_final: "N", contrib: "N", ativ_empr: "U", atac_varejo: "V", regime_tribut: "N", estrangeiro: "N", indicador_presenca: "-1", frete: "" };
 const DOC_CORINGA = ["999.999.999-99", "99999999999", "00000000000", "00000000000000"];
 
 function urlBase() {
@@ -149,22 +163,78 @@ async function consultarReceita(sobrescrever) {
     }
 }
 
-function consultarCep(sobrescrever) {
-    const cep = somenteDigitos($("#cep").val());
+/** Busca o CEP do endereço principal (sufixo "") ou de entrega/cobrança ("_e"/"_c"). */
+function consultarCep(sobrescrever, s = "") {
+    const cep = somenteDigitos($(`#cep${s}`).val());
     if (cep.length !== 8) return;
     $.getJSON(`https://viacep.com.br/ws/${cep}/json/`).done((r) => {
         if (r.erro) {
             toastr["warning"]("CEP não encontrado. Preencha o endereço manualmente.");
             return;
         }
-        preencherCampo("#endereco", String(r.logradouro || ""), sobrescrever);
-        preencherCampo("#bairro", String(r.bairro || ""), sobrescrever);
-        preencherCampo("#cidade", String(r.localidade || ""), sobrescrever);
-        preencherCampo("#estado", r.uf, sobrescrever);
-        preencherCampo("#codigo_ibge", r.ibge, sobrescrever);
-        preencherCampo("#complemento", String(r.complemento || ""), false);
-        preencherCampo("#pais", "1058", false);
-        if (!$("#numero").val()) $("#numero").trigger("focus");
+        preencherCampo(`#endereco${s}`, String(r.logradouro || ""), sobrescrever);
+        preencherCampo(`#bairro${s}`, String(r.bairro || ""), sobrescrever);
+        preencherCampo(`#cidade${s}`, String(r.localidade || ""), sobrescrever);
+        preencherCampo(`#estado${s}`, r.uf, sobrescrever);
+        preencherCampo(s ? `#codigo_ibge${s}` : "#codigo_ibge", r.ibge, sobrescrever);
+        preencherCampo(`#complemento${s}`, String(r.complemento || ""), false);
+        preencherCampo(`#pais${s}`, "1058", false);
+        if (!$(`#numero${s}`).val()) $(`#numero${s}`).trigger("focus");
+    });
+}
+
+/** Copia o endereço principal para o de entrega ("_e") ou cobrança ("_c"). */
+function copiarEndereco(s) {
+    ["cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado", "pais"].forEach((c) => $(`#${c}${s}`).val($(`#${c}`).val()));
+    $(`#codigo_ibge${s}`).val($("#codigo_ibge").val());
+    alterado = true;
+}
+
+// ---------- Parâmetros do cadastro (Parâmetros > Parâmetros do sistema) ----------
+
+async function carregarParametros() {
+    const r = await api_requisicao("GET", "/cliente/parametros");
+    if (!r.ok || !r.dados) return;
+    regras = r.dados.regras;
+    opcoes = r.dados.opcoes;
+    // Rótulos dos campos obrigatórios pelos parâmetros
+    const obrigar = (seletor, sim) => $(seletor).toggleClass("obrigatorio", !!sim);
+    obrigar("label[for=rg]", regras.exigir_rg);
+    ["cep", "endereco", "numero", "cidade", "estado", "codigo_ibge", "pais", "telefone"].forEach((c) => obrigar(`label[for=${c}]`, regras.exigir_endereco));
+    obrigar("label[for=vendedor_id_texto]", regras.exigir_vendedor);
+    obrigar("label[for=rede_grupo_id_texto]", regras.exigir_rede_grupo);
+    obrigar("#rotulo_tabelas", regras.exigir_tabela_preco);
+    const listas = { formas: opcoes.formas, tipos: opcoes.tipos, tabelas: opcoes.tabelas };
+    Object.entries(listas).forEach(([nome, itens]) => {
+        (itens || []).forEach((i) => $(`#incluir_${nome}`).append(new Option(`${i.descricao}${i.ativo === "N" ? " (inativa)" : ""}`, i.codigo)));
+    });
+}
+
+// ---------- Listas vinculadas: formas de pagamento, tipos de recebimento, tabelas de preço ----------
+
+function desenharVinculos(nome, leitura) {
+    const itens = vinculos[nome];
+    $(`#lista_${nome}`).html(itens.length ? itens.map((i) => `
+        <tr data-codigo="${escapar(i.codigo)}">
+            <td style="width:2rem" class="text-center align-middle">
+                ${leitura
+                    ? (String(padroes[nome]) === String(i.codigo) ? '<i class="fas fa-dot-circle text-primary" title="Padrão"></i>' : "")
+                    : `<input type="radio" name="padrao_${nome}" class="padrao-vinculo" data-lista="${nome}" value="${escapar(i.codigo)}" title="Padrão" ${String(padroes[nome]) === String(i.codigo) ? "checked" : ""}>`}
+            </td>
+            <td class="align-middle">${escapar(i.descricao || i.codigo)}${i.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : ""}${String(padroes[nome]) === String(i.codigo) ? ' <span class="badge badge-light border">padrão</span>' : ""}${i.sugerido ? ' <span class="badge badge-warning" title="Do cadastro antigo: será gravado ao salvar">cadastro antigo</span>' : ""}</td>
+            ${leitura ? "" : `<td style="width:2rem" class="text-right align-middle"><button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remover-vinculo" data-lista="${nome}" title="Remover"><i class="fas fa-times"></i></button></td>`}
+        </tr>`).join("") : `<tr><td class="text-muted small">Nenhum${nome === "formas" ? "a forma" : nome === "tipos" ? " tipo" : "a tabela"}.</td></tr>`);
+}
+
+function desenharAtividades(leitura) {
+    $("#atividades_vazio").toggleClass("d-none", atividades.length > 0);
+    $("#lista_atividades .badge").remove();
+    atividades.forEach((a) => {
+        $("#lista_atividades").append(`
+            <span class="badge badge-light border p-2 text-wrap text-left" data-codigo="${escapar(a.codigo)}">
+                ${escapar(a.descricao)}${a.cnae ? ` <small class="text-muted">${escapar(a.cnae)}</small>` : ""}
+                ${leitura ? "" : '<a href="#" class="text-danger ml-1 btn-remover-atividade" title="Remover"><i class="fas fa-times"></i></a>'}
+            </span>`);
     });
 }
 
@@ -214,6 +284,35 @@ const BUSCAS = {
         aoLimpar: () => { definir("rede_grupo_id", 0, ""); alterado = true; },
         temValor: () => !!Number($("#rede_grupo_id").val()),
     }),
+    transportadora_id: () => abrirBusca({
+        titulo: "Transportadora",
+        endpoint: "/fornecedor/",
+        params: { ativo: "S" },
+        placeholder: "Nome, CNPJ, cidade ou código",
+        ordem: { campo: "codigo", ordem: "desc" },
+        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
+        item: (f) => ({
+            codigo: f.codigo,
+            titulo: textoValido(f.nome_fantasia) || f.razao_social,
+            subtitulo: textoValido(f.nome_fantasia) && f.razao_social !== f.nome_fantasia ? f.razao_social : "",
+            detalhes: [{ icone: "fa-id-card", texto: f.cnpj }, { icone: "fa-map-marker-alt", texto: [f.cidade, f.estado].filter(Boolean).join(" - ") }],
+        }),
+        aoSelecionar: (f) => { definir("transportadora_id", f.codigo, `${f.codigo} - ${textoValido(f.nome_fantasia) || f.razao_social}`); alterado = true; },
+        aoLimpar: () => { definir("transportadora_id", 0, ""); alterado = true; },
+        temValor: () => !!Number($("#transportadora_id").val()),
+    }),
+    atividade: () => abrirBusca({
+        titulo: "Atividade / CNAE",
+        endpoint: "/atividade/",
+        placeholder: "Nome ou CNAE",
+        ordem: { campo: "nome", ordem: "asc" },
+        item: (a) => ({ codigo: a.codigo, titulo: a.nome, subtitulo: a.cnae ? `CNAE ${a.cnae}` : "" }),
+        aoSelecionar: (a) => {
+            if (!atividades.some((x) => String(x.codigo) === String(a.codigo))) atividades.push({ codigo: a.codigo, descricao: a.nome, cnae: a.cnae });
+            desenharAtividades(false);
+            alterado = true;
+        },
+    }),
     subregiao: () => abrirBusca({
         titulo: "Sub-região",
         endpoint: "/subregiao/",
@@ -236,18 +335,22 @@ function permitido(acao) {
     return false;
 }
 
-const PERMISSAO_BUSCA = { vendedor_id: "vendedor", rede_grupo_id: "rede", subregiao: null };
+const PERMISSAO_BUSCA = { vendedor_id: "vendedor", rede_grupo_id: "rede", subregiao: null, transportadora_id: null };
 
 // ---------- Contatos ----------
+
+// Data do contato (o desktop grava 1899-12-30 para "sem data")
+const dataContato = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d).slice(0, 10) > "1900-01-01" ? String(d).slice(0, 10) : "");
 
 function desenharContatos(leitura) {
     $("#contatos_vazio").toggleClass("d-none", contatos.length > 0);
     $("#lista_contatos").html(contatos.map((c, i) => {
         if (leitura) {
-            const detalhes = [telefoneValido(c.telefone), telefoneValido(c.celular), c.email, c.setor].filter(Boolean);
+            const detalhes = [telefoneValido(c.telefone) + (c.ramal ? ` r. ${c.ramal}` : ""), telefoneValido(c.celular), c.email, c.setor, dataContato(c.data_nasc) ? `nasc. ${dataContato(c.data_nasc).split("-").reverse().join("/")}` : ""].filter((x) => x && x.trim());
+            const selos = [c.comprador === "S" ? "Comprador" : "", c.receber_catalogo === "S" ? "Recebe catálogo" : "", c.ativo === "N" ? "Inativo" : ""].filter(Boolean);
             return `
                 <div class="border rounded p-2 mb-2">
-                    <div class="grid-titulo">${escapar(c.nome)}</div>
+                    <div class="grid-titulo">${escapar(c.nome)} ${selos.map((t) => `<span class="badge badge-light border">${t}</span>`).join(" ")}</div>
                     ${detalhes.length ? `<div class="grid-subtitulo">${escapar(detalhes.join(" · "))}</div>` : ""}
                     ${c.observacoes ? `<div class="small text-muted">${escapar(c.observacoes)}</div>` : ""}
                 </div>`;
@@ -259,6 +362,18 @@ function desenharContatos(leitura) {
                     <input type="text" class="form-control form-control-sm campo-contato${nome === "telefone" || nome === "celular" ? " campo-telefone" : ""}" data-indice="${i}" data-campo="${nome}" value="${escapar(c[nome])}" ${extra}>
                 </div>
             </div>`;
+        const campoData = (nome, rotulo, classe) => `
+            <div class="${classe}">
+                <div class="form-group mb-2">
+                    <label class="small mb-0">${rotulo}</label>
+                    <input type="date" class="form-control form-control-sm campo-contato" data-indice="${i}" data-campo="${nome}" value="${escapar(dataContato(c[nome]))}">
+                </div>
+            </div>`;
+        const marca = (nome, rotulo, padrao = false) => `
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input marca-contato" id="ct_${nome}_${i}" data-indice="${i}" data-campo="${nome}" ${(c[nome] ? c[nome] === "S" : padrao) ? "checked" : ""}>
+                <label class="custom-control-label small" for="ct_${nome}_${i}">${rotulo}</label>
+            </div>`;
         return `
             <div class="border rounded p-2 mb-2 item-contato">
                 <div class="row">
@@ -266,8 +381,14 @@ function desenharContatos(leitura) {
                     ${campo("setor", "Setor", "col-6 col-md-2", 'maxlength="20"')}
                     ${campo("telefone", "Telefone", "col-6 col-md-3", 'maxlength="15" inputmode="tel"')}
                     ${campo("celular", "Celular", "col-6 col-md-3", 'maxlength="15" inputmode="tel"')}
-                    ${campo("email", "E-mail", "col-6 col-md-5", 'maxlength="200"')}
+                    ${campo("ramal", "Ramal", "col-3 col-md-1", 'maxlength="5" inputmode="numeric"')}
+                    ${campo("fax", "Fax", "col-4 col-md-2", 'maxlength="15" inputmode="tel"')}
+                    ${campoData("data_nasc", "Nascimento", "col-5 col-md-2")}
+                    ${campo("email", "E-mail", "col-12 col-md-4", 'maxlength="200"')}
                     ${campo("observacoes", "Observações", "col-10 col-md-6", 'maxlength="255"')}
+                    <div class="col-12 col-md-5 d-flex flex-wrap align-items-center mb-2" style="gap:.75rem">
+                        ${marca("comprador", "Comprador")}${marca("receber_catalogo", "Recebe catálogo")}${marca("ativo", "Ativo", true)}
+                    </div>
                     <div class="col-2 col-md-1 d-flex align-items-end justify-content-end">
                         <button type="button" class="btn btn-sm btn-outline-danger mb-2 btn-remover-contato" data-indice="${i}" title="Remover contato"><i class="fas fa-trash-alt"></i></button>
                     </div>
@@ -290,7 +411,37 @@ function preencher(c) {
     definir("vendedor_id", c.vendedor_id, c.vendedor ? `${c.vendedor.codigo} - ${c.vendedor.apelido || c.vendedor.nome}` : String(c.vendedor_id));
     definir("rede_grupo_id", c.rede_grupo_id, c.rede_grupo ? `${c.rede_grupo.codigo} - ${c.rede_grupo.nome}` : String(c.rede_grupo_id));
     subregioes = (c.subregioes_dados || []).map((s) => ({ codigo: s.codigo, nome: s.nome }));
-    contatos = (c.contatos || []).map((ct) => ({ ...ct }));
+    contatos = (c.contatos || []).map((ct) => ({ ...ct, data_nasc: dataContato(ct.data_nasc), ativo: ct.ativo || "S" }));
+
+    // Cadastro completo
+    SIMPLES.forEach((campo) => {
+        let v = c[campo];
+        if (v === null || v === undefined || v === "") v = OPCOES_PADRAO[campo] ?? "";
+        if (/^cep_/.test(campo) && !/[1-9]/.test(String(v))) v = "";
+        if (/^codigo_ibge_/.test(campo) && !Number(v)) v = "";
+        if (/^janela_/.test(campo)) v = String(v || "").slice(0, 5);
+        if (campo === "data_nasc") v = String(v || "").slice(0, 10) > "1900-01-01" ? String(v).slice(0, 10) : "";
+        if ((campo === "dia_venc_padrao" || campo === "dias_bloqueio") && !Number(v)) v = "";
+        $("#" + campo).val(String(v));
+    });
+    $("#limite_credito").val(Number(c.limite_credito) ? Number(c.limite_credito).toFixed(2) : "");
+    $("#bloqueado").prop("checked", c.bloqueado === "S");
+    $("#bloq_motivo").val(c.bloq_motivo && typeof c.bloq_motivo === "string" ? c.bloq_motivo : "").toggleClass("d-none", c.bloqueado !== "S");
+    definir("transportadora_id", c.transportadora_id, c.transportadora ? `${c.transportadora.codigo} - ${textoValido(c.transportadora.nome_fantasia) || c.transportadora.razao_social}` : String(c.transportadora_id || ""));
+    const l = c.listas || { formas: [], tipos: [], tabelas: [], atividades: [] };
+    vinculos.formas = l.formas.map((i) => ({ ...i }));
+    vinculos.tipos = l.tipos.map((i) => ({ ...i }));
+    vinculos.tabelas = l.tabelas.map((i) => ({ ...i }));
+    padroes.formas = Number(c.forma_pagamento_id) || (vinculos.formas[0] && vinculos.formas[0].codigo) || null;
+    padroes.tipos = Number(c.tipo_recebimento_id) || (vinculos.tipos[0] && vinculos.tipos[0].codigo) || null;
+    const tabPadrao = vinculos.tabelas.find((t) => t.padrao === "S");
+    padroes.tabelas = tabPadrao ? tabPadrao.codigo : (vinculos.tabelas[0] && vinculos.tabelas[0].codigo) || null;
+    // Tipo de recebimento só no campo antigo do cadastro: sugerido como padrão e gravado ao salvar
+    if (!vinculos.tipos.length && c.tipo_recebimento_sugerido) {
+        vinculos.tipos.push({ ...c.tipo_recebimento_sugerido, sugerido: true });
+        padroes.tipos = c.tipo_recebimento_sugerido.codigo;
+    }
+    atividades = (l.atividades || []).map((a) => ({ ...a }));
 }
 
 function coletar() {
@@ -304,6 +455,24 @@ function coletar() {
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.subregioes = subregioes.map((s) => s.codigo);
 
+    // Cadastro completo
+    SIMPLES.forEach((campo) => { dados[campo] = String($("#" + campo).val() ?? "").trim(); });
+    ["email_e", "email_c"].forEach((campo) => (dados[campo] = dados[campo].toLowerCase()));
+    ["codigo_ibge_e", "codigo_ibge_c", "dia_venc_padrao", "dias_bloqueio"].forEach((campo) => (dados[campo] = Number(somenteDigitos(dados[campo])) || 0));
+    dados.indicador_presenca = Number(dados.indicador_presenca);
+    dados.bloqueado = $("#bloqueado").is(":checked") ? "S" : "N";
+    dados.bloq_motivo = dados.bloqueado === "S" ? String($("#bloq_motivo").val() || "").trim() : "";
+    dados.transportadora_id = Number($("#transportadora_id").val()) || 0;
+    // Limite de crédito só segue quando mudou (a API confere a permissão 001.21)
+    const limite = Math.round((Number($("#limite_credito").val()) || 0) * 100) / 100;
+    if (!cliente || limite !== Number(cliente.limite_credito || 0)) dados.limite_credito = limite;
+    dados.formas_pagamento = vinculos.formas.map((i) => Number(i.codigo));
+    dados.forma_pagamento_id = vinculos.formas.length ? Number(padroes.formas) || Number(vinculos.formas[0].codigo) : null;
+    dados.tipos_recebimento = vinculos.tipos.map((i) => Number(i.codigo));
+    dados.tipo_recebimento_id = vinculos.tipos.length ? Number(padroes.tipos) || Number(vinculos.tipos[0].codigo) : null;
+    dados.tabelas_preco = vinculos.tabelas.map((i) => ({ tabela: Number(i.codigo), padrao: String(i.codigo) === String(padroes.tabelas) ? "S" : "N" }));
+    dados.atividades = atividades.map((a) => Number(a.codigo));
+
     // Campos especiais só seguem quando mudaram: a API confere a permissão de cada um (001.14, 001.35, 001.06)
     const vendedor = Number($("#vendedor_id").val()) || 0;
     const rede = Number($("#rede_grupo_id").val()) || 0;
@@ -313,9 +482,13 @@ function coletar() {
         codigo: c.codigo, nome: String(c.nome || "").trim(), setor: String(c.setor || "").trim(),
         telefone: String(c.telefone || "").trim(), celular: String(c.celular || "").trim(),
         email: String(c.email || "").trim().toLowerCase(), observacoes: String(c.observacoes || "").trim(),
+        ramal: String(c.ramal || "").trim(), fax: String(c.fax || "").trim(), data_nasc: dataContato(c.data_nasc),
+        comprador: c.comprador === "S" ? "S" : "N", receber_catalogo: c.receber_catalogo === "S" ? "S" : "N", ativo: c.ativo === "N" ? "N" : "S",
     }));
-    const original = JSON.stringify((cliente && cliente.contatos || []).map((c) => [c.codigo, c.nome, c.setor, c.telefone, c.celular, c.email, c.observacoes].map((v) => String(v ?? ""))));
-    const novo = JSON.stringify(lista.map((c) => [c.codigo, c.nome, c.setor, c.telefone, c.celular, c.email, c.observacoes].map((v) => String(v ?? ""))));
+    const CAMPOS_CONTATO = ["codigo", "nome", "setor", "telefone", "celular", "email", "observacoes", "ramal", "fax", "data_nasc", "comprador", "receber_catalogo", "ativo"];
+    const comparar = (c) => CAMPOS_CONTATO.map((k) => String(k === "data_nasc" ? dataContato(c[k]) : (k === "ativo" ? c[k] || "S" : (["comprador", "receber_catalogo"].includes(k) ? c[k] || "N" : c[k] ?? ""))));
+    const original = JSON.stringify((cliente && cliente.contatos || []).map(comparar));
+    const novo = JSON.stringify(lista.map(comparar));
     if (!cliente || original !== novo) dados.contatos = lista;
     return dados;
 }
@@ -333,6 +506,29 @@ function validar() {
     contatos.forEach((c, i) => {
         if (!String(c.nome || "").trim()) pendentes.push({ campo: `.campo-contato[data-indice="${i}"][data-campo="nome"]`, texto: `Nome do contato ${i + 1}` });
     });
+    if (d.janela_inicio && d.janela_fim && d.janela_inicio > d.janela_fim) pendentes.push({ campo: "#janela_inicio", texto: "Janela de entrega: o início é depois do término" });
+    if (d.dia_venc_padrao > 31) pendentes.push({ campo: "#dia_venc_padrao", texto: "Dia de vencimento deve ficar entre 0 e 31" });
+
+    // Obrigatórios pelos parâmetros do sistema e da empresa (a API confere de novo ao gravar)
+    if (regras) {
+        const numeroVazio = (v) => !String(v || "").trim() || /^0+$/.test(String(v).trim());
+        if (regras.exigir_rg && !d.rg) pendentes.push({ campo: "#rg", texto: d.tipo === "F" ? "RG (obrigatório pelos parâmetros)" : "Inscrição estadual ou ISENTO (obrigatória pelos parâmetros)" });
+        if (regras.exigir_endereco) {
+            if (somenteDigitos(d.cep).length !== 8) pendentes.push({ campo: "#cep", texto: "CEP" });
+            if (!d.endereco) pendentes.push({ campo: "#endereco", texto: "Endereço" });
+            if (numeroVazio(d.numero)) pendentes.push({ campo: "#numero", texto: "Número" });
+            if (!d.cidade) pendentes.push({ campo: "#cidade", texto: "Cidade" });
+            if (!d.estado) pendentes.push({ campo: "#estado", texto: "UF" });
+            if (!d.pais) pendentes.push({ campo: "#pais", texto: "País" });
+            if (!d.codigo_ibge) pendentes.push({ campo: "#codigo_ibge", texto: "Código IBGE" });
+            if (somenteDigitos(d.telefone).length < 10) pendentes.push({ campo: "#telefone", texto: "Telefone comercial" });
+            if (d.endereco_e && numeroVazio(d.numero_e)) pendentes.push({ campo: "#numero_e", texto: "Número do endereço de entrega" });
+            if (d.endereco_c && numeroVazio(d.numero_c)) pendentes.push({ campo: "#numero_c", texto: "Número do endereço de cobrança" });
+        }
+        if (regras.exigir_vendedor && !Number($("#vendedor_id").val())) pendentes.push({ campo: "#vendedor_id_texto", texto: "Vendedor (obrigatório pelos parâmetros)" });
+        if (regras.exigir_rede_grupo && !Number($("#rede_grupo_id").val())) pendentes.push({ campo: "#rede_grupo_id_texto", texto: "Rede/grupo (obrigatória pelos parâmetros)" });
+        if (regras.exigir_tabela_preco && !vinculos.tabelas.length) pendentes.push({ campo: "#incluir_tabelas", texto: "Tabela de preço (obrigatória pelos parâmetros)" });
+    }
     if (!pendentes.length) return true;
 
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -340,15 +536,53 @@ function validar() {
         icon: "warning",
         title: "Revise os campos",
         html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${escapar(p.texto)}</li>`).join("")}</ul>`,
-    }).then(() => $(pendentes[0].campo).first().trigger("focus"));
+    }).then(() => {
+        // Campo dentro de uma seção recolhida: abre a seção antes de focar
+        const $campo = $(pendentes[0].campo).first();
+        $campo.closest(".collapse").collapse("show");
+        $campo.trigger("focus");
+    });
     return false;
+}
+
+/** Outros clientes com o mesmo endereço (aviso do desktop): devolve false se o usuário desistir. */
+async function confirmarEnderecoRepetido(d) {
+    if (!d.endereco || !somenteDigitos(d.cep)) return true;
+    const r = await api_requisicao("GET", `/cliente/endereco_repetido?${new URLSearchParams({ endereco: d.endereco, numero: d.numero, complemento: d.complemento, cep: d.cep, cidade: d.cidade, estado: d.estado, codigo: $("#id").val() || "" })}`);
+    const lista = r.ok && r.dados ? r.dados.data || [] : [];
+    if (!lista.length) return true;
+    const confirmacao = await Swal.fire({
+        icon: "warning",
+        title: "Endereço já usado em outro cliente",
+        html: `O mesmo endereço está no cadastro de:<ul class="text-left mt-2">${lista.map((c) => `<li>${escapar(c.codigo)} - ${escapar(textoValido(c.apelido) || c.nome)}</li>`).join("")}</ul>Gravar mesmo assim?`,
+        showCancelButton: true,
+        confirmButtonText: "Gravar",
+        cancelButtonText: "Revisar",
+        confirmButtonColor: "#3d5170",
+    });
+    return confirmacao.isConfirmed;
 }
 
 async function salvar(modo) {
     if (!validar()) return;
+    const dados = coletar();
+    if (!(await confirmarEnderecoRepetido(dados))) return;
+    // Parâmetro "alteração dinâmica de vendedor": pergunta se troca também os clientes da mesma rede/grupo
+    const rede = Number($("#rede_grupo_id").val()) || 0;
+    if (modo === "edit" && regras && regras.alteracao_dinamica_vendedor && rede && dados.vendedor_id !== undefined) {
+        const r = await Swal.fire({
+            icon: "question",
+            title: "Trocar o vendedor da rede/grupo?",
+            text: `Existem outros clientes na rede/grupo ${$("#rede_grupo_id_texto").val()}. Deseja trocar também o vendedor deles?`,
+            showCancelButton: true,
+            confirmButtonText: "Trocar todos",
+            cancelButtonText: "Só deste cliente",
+            confirmButtonColor: "#3d5170",
+        });
+        dados.alterar_vendedor_rede = r.isConfirmed;
+    }
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const dados = coletar();
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/cliente/" + $("#id").val(), dados)
         : await api_requisicao("POST", "/cliente/", dados);
@@ -361,6 +595,7 @@ async function salvar(modo) {
     alterado = false;
     const codigo = resultado.dados && resultado.dados.codigo;
     toastr["success"](modo === "edit" ? "Cliente atualizado." : `Cliente ${codigo || ""} cadastrado.`, "Sucesso");
+    if (resultado.dados && resultado.dados.clientes_rede_alterados) toastr["info"](`Vendedor trocado também em ${resultado.dados.clientes_rede_alterados} cliente(s) da mesma rede/grupo.`);
     setTimeout(() => (location.href = urlBase() + (codigo ? `/general/clients/view/${codigo}` : "/general/clients")), 600);
 }
 
@@ -465,15 +700,28 @@ async function carregar() {
 export function iniciarFormulario(modo) {
     $(async function () {
         const leitura = modo === "view";
+        await carregarParametros();
         if (modo !== "create") {
             if (!(await carregar())) return;
             iniciarInformacoes();
             iniciarHistorico({ tabela: "cad_clie", registroId: $("#id").val() });
         } else {
+            // Cliente novo: valores iniciais dos parâmetros (como o desktop)
             $("#pais").val("1058");
+            Object.entries(OPCOES_PADRAO).forEach(([campo, v]) => $("#" + campo).val(v));
+            if (regras) {
+                $(regras.pessoa_padrao === "F" ? "#tipo_f" : "#tipo_j").prop("checked", true);
+                aplicarTipo();
+                $("#consumidor_final").val(regras.consumidor_final_padrao ? "S" : "N");
+                if (regras.cidade_padrao) $("#cidade").val(regras.cidade_padrao);
+                if (regras.estado_padrao) $("#estado").val(regras.estado_padrao);
+                if (regras.limite_credito_padrao) $("#limite_credito").val(Number(regras.limite_credito_padrao).toFixed(2));
+            }
         }
         desenharSubregioes(leitura);
         desenharContatos(leitura);
+        Object.keys(vinculos).forEach((nome) => desenharVinculos(nome, leitura));
+        desenharAtividades(leitura);
 
         if (leitura) {
             if (cliente.tipo === "J" && !cliente.id_empresa_dest) {
@@ -509,6 +757,61 @@ export function iniciarFormulario(modo) {
             $(this).val(d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d);
         }).on("blur", () => consultarCep(false));
         $("#btn_cep").on("click", () => consultarCep(true));
+        $("#form-cliente").on("input", ".campo-cep", function () {
+            const d = somenteDigitos($(this).val()).slice(0, 8);
+            $(this).val(d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d);
+        }).on("blur", ".campo-cep", function () { consultarCep(false, $(this).data("sufixo")); });
+        $("#form-cliente").on("click", ".btn-cep", function () { consultarCep(true, $(this).data("sufixo")); });
+        $("#form-cliente").on("click", ".btn-copiar-endereco", function () { copiarEndereco($(this).data("sufixo")); });
+        $("#bloqueado").on("change", function () {
+            $("#bloq_motivo").toggleClass("d-none", !this.checked);
+            if (this.checked) $("#bloq_motivo").trigger("focus");
+        });
+        // Limite de crédito exige 001.21: sem ela o campo não muda e o clique mostra o aviso
+        if (avisoPermissao("credito")) {
+            $("#limite_credito").prop("readonly", true).on("mousedown keydown", (e) => {
+                if (e.key === "Tab") return;
+                e.preventDefault();
+                permitido("credito");
+            });
+        }
+
+        // Listas vinculadas
+        $("#form-cliente").on("click", ".btn-incluir-vinculo", function () {
+            const nome = $(this).data("lista");
+            const $select = $(`#incluir_${nome}`);
+            const codigo = $select.val();
+            if (!codigo) { $select.trigger("focus"); return; }
+            if (!vinculos[nome].some((i) => String(i.codigo) === String(codigo))) {
+                const origem = (opcoes[nome] || []).find((i) => String(i.codigo) === String(codigo)) || {};
+                vinculos[nome].push({ codigo: Number(codigo), descricao: origem.descricao, ativo: origem.ativo });
+                if (!padroes[nome]) padroes[nome] = Number(codigo);
+            }
+            $select.val("");
+            desenharVinculos(nome, false);
+            alterado = true;
+        });
+        $("#form-cliente").on("click", ".btn-remover-vinculo", function () {
+            const nome = $(this).data("lista");
+            const codigo = String($(this).closest("tr").data("codigo"));
+            vinculos[nome] = vinculos[nome].filter((i) => String(i.codigo) !== codigo);
+            if (String(padroes[nome]) === codigo) padroes[nome] = vinculos[nome][0] ? vinculos[nome][0].codigo : null;
+            desenharVinculos(nome, false);
+            alterado = true;
+        });
+        $("#form-cliente").on("change", ".padrao-vinculo", function () {
+            padroes[$(this).data("lista")] = Number($(this).val());
+            desenharVinculos($(this).data("lista"), false);
+            alterado = true;
+        });
+        $("#btn_add_atividade").on("click", () => BUSCAS.atividade());
+        $("#lista_atividades").on("click", ".btn-remover-atividade", function (e) {
+            e.preventDefault();
+            const codigo = String($(this).closest(".badge").data("codigo"));
+            atividades = atividades.filter((a) => String(a.codigo) !== codigo);
+            desenharAtividades(false);
+            alterado = true;
+        });
 
         $("#form-cliente").on("click", ".btn-buscar, .campo-busca", function () {
             const nome = $(this).data("campo");
@@ -532,7 +835,7 @@ export function iniciarFormulario(modo) {
 
         $("#btn_add_contato").on("click", () => {
             if (!permitido("contatos")) return;
-            contatos.push({ codigo: "", nome: "", setor: "", telefone: "", celular: "", email: "", observacoes: "" });
+            contatos.push({ codigo: "", nome: "", setor: "", telefone: "", celular: "", email: "", observacoes: "", ramal: "", fax: "", data_nasc: "", comprador: "N", receber_catalogo: "N", ativo: "S" });
             desenharContatos(false);
             alterado = true;
             $(`.campo-contato[data-indice="${contatos.length - 1}"][data-campo="nome"]`).trigger("focus");
@@ -543,6 +846,14 @@ export function iniciarFormulario(modo) {
                 return;
             }
             contatos[$(this).data("indice")][$(this).data("campo")] = $(this).val();
+        });
+        $("#lista_contatos").on("change", ".marca-contato", function () {
+            if (!permitido("contatos")) {
+                desenharContatos(false);
+                return;
+            }
+            contatos[$(this).data("indice")][$(this).data("campo")] = this.checked ? "S" : "N";
+            alterado = true;
         });
         $("#lista_contatos").on("click", ".btn-remover-contato", function () {
             if (!permitido("contatos")) return;

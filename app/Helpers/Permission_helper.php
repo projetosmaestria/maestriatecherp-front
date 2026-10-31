@@ -125,6 +125,7 @@ if (!function_exists('permissoes_grupos')) {
                     '36' => ['ver o histórico de vendedores do cliente', 'Histórico Vendedor'],
                     '14' => ['alterar o vendedor de clientes', 'Alterar vendedor'],
                     '15' => ['alterar o CPF/CNPJ de clientes', 'Alterar CPF/CNPJ'],
+                    '21' => ['alterar o limite de crédito de clientes', 'Alterar Limite de Crédito'],
                     '18' => ['ver clientes de outros vendedores', 'Ver clientes de outros vendedores'],
                     '22' => ['consultar detalhes de clientes de outros vendedores', 'Consultar detalhes de clientes de outros vendedores'],
                     '35' => ['alterar a rede/grupo de clientes', 'Alterar/Atualizar Redes/Grupos'],
@@ -286,6 +287,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '076' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 076 - Parâmetros do sistema',
+                'funcoes' => ['01' => ['alterar os parâmetros do sistema', 'Acessar']],
+            ],
             '315' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 315 - Cadastro/parâmetros de empresas',
                 'objeto' => 'empresas',
