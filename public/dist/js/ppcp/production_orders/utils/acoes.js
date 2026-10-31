@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
 
 /*
  * Menu "Mais ações" da ordem de produção (linha da listagem, prévia e visualização), com as ações da consulta de
@@ -162,6 +163,21 @@ async function etiquetas(op) {
     aoAlterar(op.codigo);
 }
 
+async function oferecerSaldo(op, restante, d) {
+    const resp = await Swal.fire({
+        icon: "question", title: "Criar uma ordem com o restante?",
+        html: `<p class="small text-left mb-0">Esta ordem foi encerrada com ${qtd(d.entrada.quantidade)} de ${qtd(d.quantidade)} ${escapar(d.produto.unidade || "")} produzidos. Deseja criar uma nova ordem de produção do mesmo produto com o restante que falta (<strong>${qtd(restante)}</strong>)?</p>`,
+        showCancelButton: true, confirmButtonText: "Criar ordem", cancelButtonText: "Não", confirmButtonColor: "#3d5170", allowOutsideClick: false,
+    });
+    if (!resp.isConfirmed) return;
+    const aviso = avisoPermissao("saldo");
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    const r = await api_requisicao("POST", `/ordens_producao/${encodeURIComponent(op.codigo)}/saldo`, {});
+    if (!r.ok) return avisarErroApi(r, "Ordem com o saldo não criada");
+    await Swal.fire({ icon: "success", title: "Ordem criada", html: `${escapar(r.mensagem)}<br><a href="${base()}/ppcp/production_orders/view/${r.dados.codigo}">Abrir a ordem ${r.dados.codigo}</a>`, confirmButtonColor: "#3d5170" });
+    aoAlterar(op.codigo);
+}
+
 const TEXTO_CUSTO_MEDIO = "Atenção: o custo médio do produto será alterado. Isso atualiza os preços de venda ou os lucros deste produto em todas as tabelas de preços cadastradas (os preços e validades das promoções não mudam). Deseja movimentar o custo médio?";
 
 /**
@@ -230,13 +246,16 @@ async function encerrar(op) {
         $m.modal("hide");
         toastr["success"](`${e.mensagem || `Ordem ${op.codigo} encerrada.`}${e.dados && e.dados.custo_medio_alterado ? " Custo médio do produto atualizado." : ""}`, "Encerrada");
         aoAlterar(op.codigo);
+        // Produziu menos que a quantidade da ordem: oferece criar uma ordem nova com o restante, como o desktop
+        const restante = Math.round((Number(d.quantidade) - Number(d.entrada.quantidade)) * 100000) / 100000;
+        if (d.entrada.origem === "produzido" && restante > 0) await oferecerSaldo(op, restante, d);
     });
 }
 
 async function estornar(op) {
     const confirmacao = await Swal.fire({
         icon: "warning", title: "Estornar o encerramento?",
-        html: `<p class="mb-2">${titulo(op)}</p><p class="small text-left mb-0">A ordem volta para <strong>Aberta</strong> e o movimento de estoque feito no encerramento é desfeito (os componentes voltam ao estoque de cada setor e a entrada do produto acabado sai). As operações que o encerramento finalizou voltam a ficar em aberto; os apontamentos e o ajuste de empenho continuam como estão. O custo médio do produto não volta ao valor anterior, como no SAX desktop.</p>`,
+        html: `<p class="mb-2">${titulo(op)}</p><p class="small text-left mb-0">A ordem volta para <strong>Aberta</strong>, o custo médio do produto volta ao valor de antes do encerramento e o movimento de estoque feito no encerramento é desfeito (os componentes voltam ao estoque de cada setor e a entrada do produto acabado sai). As operações que o encerramento finalizou voltam a ficar em aberto; os apontamentos e o ajuste de empenho continuam como estão.</p>`,
         showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Cancelar", confirmButtonColor: "#c82333",
     });
     if (!confirmacao.isConfirmed) return;
