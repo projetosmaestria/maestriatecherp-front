@@ -3,6 +3,8 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { criarPainelDetalhe } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 
 const CHAVE_FILTROS = "clientes_filtros";
 const CHAVE_AVANCADO = "clientes_filtro_avancado";
@@ -143,12 +145,58 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o cliente; caixa de seleção e botões mantêm o próprio comportamento
+    // Prévia do cliente: o clique na linha abre o painel lateral; duplo clique ou Enter abre o cadastro
+    const abrirCadastro = (codigo) => { location.href = (window.base_url || "") + "/general/clients/view/" + codigo; };
+    const destacar = (codigo) => {
+        $("#datatable-clientes-lista tbody tr").removeClass("linha-ativa");
+        if (codigo === null) return;
+        tabela.rows({ page: "current" }).every(function () {
+            if (String(this.data()[0]) === String(codigo)) $(this.node()).addClass("linha-ativa");
+        });
+    };
+    const painel = criarPainelDetalhe({ chave: "clientes", carregar: carregarResumo, desenhar: desenharResumo, aoFechar: () => destacar(null) });
+    const mostrar = (codigo) => { destacar(codigo); painel.abrir(codigo); };
+    const linhaDoEvento = (e, el) => ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length ? null : tabela.row(el).data());
+
     $("#datatable-list-clients").on("click", "#datatable-clientes-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/general/clients/view/" + dados[0];
+        const dados = linhaDoEvento(e, this);
+        if (!dados) return;
+        mostrar(dados[0]);
+        // Foco no painel: as setas passam a percorrer os registros (o campo de busca fica com o foco ao abrir a tela)
+        painel.elemento[0].focus({ preventScroll: true });
     });
+    $("#datatable-list-clients").on("dblclick", "#datatable-clientes-lista tbody tr", function (e) {
+        const dados = linhaDoEvento(e, this);
+        if (dados) abrirCadastro(dados[0]);
+    });
+    // A cada desenho da grid (página, filtro, colunas) a linha da prévia volta a ficar em destaque
+    $("#datatable-list-clients").on("draw.dt", "#datatable-clientes-lista", () => destacar(painel.atual()));
+
+    // Teclado com a prévia aberta: ↑/↓ percorre os registros (troca de página nas pontas), Enter abre, Esc fecha
+    let irPara = null;
+    $(document).on("keydown", (e) => {
+        if (!painel.aberto() || $(e.target).closest(".modal, .swal2-container, .select2-container").length) return;
+        if (e.key === "Escape") return painel.fechar();
+        if ($(e.target).closest("input, textarea, select").length) return;
+        if (e.key === "Enter") return abrirCadastro(painel.atual());
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const codigos = tabela.rows({ page: "current" }).data().toArray().map((d) => String(d[0]));
+        const i = codigos.indexOf(String(painel.atual()));
+        const proximo = e.key === "ArrowDown" ? i + 1 : i - 1;
+        if (proximo >= 0 && proximo < codigos.length) return mostrar(codigos[proximo]);
+        const info = tabela.page.info();
+        if (e.key === "ArrowDown" && info.page < info.pages - 1) { irPara = "primeiro"; tabela.page("next").draw("page"); }
+        if (e.key === "ArrowUp" && info.page > 0) { irPara = "ultimo"; tabela.page("previous").draw("page"); }
+    });
+    $("#datatable-list-clients").on("draw.dt", "#datatable-clientes-lista", () => {
+        if (!irPara) return;
+        const codigos = tabela.rows({ page: "current" }).data().toArray().map((d) => String(d[0]));
+        if (codigos.length) mostrar(irPara === "primeiro" ? codigos[0] : codigos[codigos.length - 1]);
+        irPara = null;
+    });
+    // Ao voltar para a tela, a prévia reabre no último cliente visto
+    if (painel.salvo()) mostrar(painel.salvo());
 
     $("#datatable-list-clients").on("change", "#datatable-clientes-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
