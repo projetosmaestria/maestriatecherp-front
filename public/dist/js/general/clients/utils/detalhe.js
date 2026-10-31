@@ -1,6 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, telefoneValido, textoValido } from "./listagem.js";
+import { itensMenu } from "./acoes.js";
 
 /*
  * Prévia do cliente na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de GET /cliente/:id/resumo:
@@ -142,7 +143,11 @@ function desenharResumo(c) {
     // Sem a permissão Alterar (001.03) o botão continua visível e mostra o aviso
     const rodape = `
         <a href="${base}/general/clients/view/${encodeURIComponent(c.codigo)}" class="btn btn-primary"><i class="fas fa-external-link-alt mr-1"></i>Abrir cadastro</a>
-        <a ${linkPermitido(`${base}/general/clients/edit/${encodeURIComponent(c.codigo)}`, "alterar")} class="btn btn-light border"><i class="fas fa-pen mr-1"></i>Editar</a>`;
+        <a ${linkPermitido(`${base}/general/clients/edit/${encodeURIComponent(c.codigo)}`, "alterar")} class="btn btn-light border"><i class="fas fa-pen mr-1"></i>Editar</a>
+        <div class="btn-group dropup w-100">
+            <button type="button" class="btn btn-light border dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i>Mais ações</button>
+            <div class="dropdown-menu w-100 menu-acoes-cliente">${itensMenu(c)}</div>
+        </div>`;
     return { titulo, subtitulo, corpo, rodape };
 }
 

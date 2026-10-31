@@ -5,6 +5,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { criarPainelDetalhe } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesCliente } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "clientes_filtros";
 const CHAVE_AVANCADO = "clientes_filtro_avancado";
@@ -156,6 +157,8 @@ $(async function () {
     };
     const painel = criarPainelDetalhe({ chave: "clientes", carregar: carregarResumo, desenhar: desenharResumo, aoFechar: () => destacar(null) });
     const mostrar = (codigo) => { destacar(codigo); painel.abrir(codigo); };
+    // Menu "Mais ações" (linha e prévia); depois de liberar crédito a prévia é atualizada
+    ligarAcoesCliente({ aoAlterar: (codigo) => { if (String(painel.atual()) === String(codigo)) painel.abrir(codigo); } });
     const linhaDoEvento = (e, el) => ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length ? null : tabela.row(el).data());
 
     $("#datatable-list-clients").on("click", "#datatable-clientes-lista tbody tr", function (e) {

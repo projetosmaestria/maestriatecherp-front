@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { itensMenu } from "./acoes.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -21,10 +22,15 @@ function colunaAcoes(c) {
     const base = window.base_url || "";
     // Sem a permissão Alterar (001.03) o clique mostra o aviso em vez de abrir a tela
     const editar = `<a ${linkPermitido(`${base}/general/clients/edit/${c.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // "Mais ações": as do menu de contexto da consulta de clientes do desktop (utils/acoes.js)
     return `
         <div class="btn-group">
             <a href="${base}/general/clients/view/${c.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            <button type="button" class="btn btn-sm btn-light border dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" data-boundary="window" aria-expanded="false" title="Mais ações">
+                <span class="sr-only">Mais ações</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right menu-acoes-cliente">${itensMenu(c)}</div>
         </div>`;
 }
 

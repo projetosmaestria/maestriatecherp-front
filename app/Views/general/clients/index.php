@@ -30,7 +30,20 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('001.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<?php
+// Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
+$avisosAcoes = [
+    'alterar' => '001.03', 'posicao' => '001.27', 'produtos' => '001.11', 'servicos' => '001.16', 'saldos' => '001.17',
+    'historicos' => '001.10', 'vendedor' => '001.36', 'credito' => '364.01', 'novo-fornecedor' => ['001.28', '002.02'],
+    'orcamentos' => '017.03', 'os' => '017.04', 'veiculos' => '006.01',
+];
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+// Pedidos de venda: basta uma das consultas (origem orçamento ou OS)
+if (!has_permission('019.03') && !has_permission('019.04')) {
+    $atributosAvisos .= ' ' . bloqueio_permissao('019.03', 'data-aviso-pedidos');
+}
+?>
+<div class="content tela" <?= $atributosAvisos ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
