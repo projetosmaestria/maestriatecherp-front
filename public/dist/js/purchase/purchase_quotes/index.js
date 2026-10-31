@@ -1,13 +1,18 @@
-import { criarListagem, ORDENACAO } from "./utils/listagem.js";
+import { criarListagem } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 const CHAVE_FILTROS = "orcamentos_compra_filtros";
+const CHAVE_AVANCADO = "orcamentos_compra_filtro_avancado";
+let filtroAvancado = null;
 const PADRAO = { texto: "", situacao: "EA", filial: "", data_inicio: "", data_fim: "" };
 const NOMES_SITUACAO = {
     EA: "em aberto", "AI,AP": "aprovados", "FP,FI": "faturados", RE: "reprovados", "BM,CA": "baixados e cancelados",
 };
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
         situacao: $("#filtro_situacao").val(),
@@ -15,6 +20,13 @@ function lerFiltros() {
         data_inicio: $("#filtro_data_inicio").val(),
         data_fim: $("#filtro_data_fim").val(),
     };
+}
+
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
 }
 
 function aplicarFiltros(f) {
@@ -26,7 +38,14 @@ function aplicarFiltros(f) {
 }
 
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
 }
 
 function filtrosSalvos() {
@@ -44,6 +63,7 @@ function descreverFiltros(total, valorTotal) {
         partes.push(`cadastro ${f.data_inicio ? "de " + dataBr(f.data_inicio) : ""}${f.data_inicio && f.data_fim ? " " : ""}${f.data_fim ? "até " + dataBr(f.data_fim) : ""}`);
     }
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
 
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "orçamento" : "orçamentos";
@@ -60,16 +80,49 @@ async function carregarEmpresas() {
 }
 
 $(async function () {
-    await carregarEmpresas();
+    let tabela = null;
+    let ordenacao = {};
+    const recarregar = () => {
+        guardarFiltros();
+        if (tabela) tabela.ajax.reload();
+    };
+
+    // Filtro avançado: condições com qualquer campo do orçamento (inclusive fora da grid), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: "orcamentos_compra",
+        catalogo: "/orcamentos_compra/filtros",
+        nomeSingular: "orçamento",
+        nomePlural: "orçamentos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => {
+            const f = lerFiltrosRapidos();
+            const params = { situacao: f.situacao || "todas", avancado: JSON.stringify(definicao), somente_total: 1 };
+            ["texto", "filial", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
+            return api_get("/orcamentos_compra/", params).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
+        },
+        aoAplicar: recarregar,
+    });
+    const [, , colunasGrid] = await Promise.all([carregarEmpresas(), filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("orcamentos_compra")]);
     const salvos = filtrosSalvos();
     if (salvos) aplicarFiltros(salvos);
 
-    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
-
-    const recarregar = () => {
-        guardarFiltros();
-        tabela.ajax.reload();
+    const selecionados = () => tabela.column(0).checkboxes.selected().toArray();
+    const atualizarBotaoAnalise = () => {
+        const qtd = selecionados().length;
+        $("#qtd_analise").text(qtd ? `(${qtd})` : "");
     };
+
+    // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarBotaoAnalise);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "orcamentos_compra", estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -79,25 +132,20 @@ $(async function () {
     $("#filtro_situacao, #filtro_filial, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
         aplicarFiltros(PADRAO);
         recarregar();
         $("#filtro_texto").trigger("focus");
     });
 
     // Clique na linha abre o orçamento; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-orcamentos-lista tbody").on("click", "tr", function (e) {
+    $("#datatable-list-orcamentos").on("click", "#datatable-orcamentos-lista tbody tr", function (e) {
         if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/purchase/purchase_quotes/view/" + dados.codigo;
     });
 
-    const selecionados = () => tabela.column(0).checkboxes.selected().toArray();
-    const atualizarBotaoAnalise = () => {
-        const qtd = selecionados().length;
-        $("#qtd_analise").text(qtd ? `(${qtd})` : "");
-    };
-    tabela.on("select deselect draw", atualizarBotaoAnalise);
-    $("#datatable-orcamentos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoAnalise));
+    $("#datatable-list-orcamentos").on("change", "#datatable-orcamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoAnalise));
 
     // Análise de compras: os selecionados (até o limite) ou, sem seleção, os primeiros dos filtros e da ordem da grid
     $("#btnAnaliseCompras").on("click", async function () {
@@ -129,7 +177,7 @@ $(async function () {
                 });
                 if (!resposta.isConfirmed) return;
             }
-            params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
+            params = new URLSearchParams({ ...lerFiltros(), colunas: colunasGrid.atuais.join(","), ordem: ordenacao[coluna] || "codigo", direcao });
         }
         window.open(`${window.base_url || ""}/purchase/purchase_quotes/analise?${params}`, "_blank");
     });
@@ -139,7 +187,11 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
-        const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "codigo", direcao });
+        const filtros = lerFiltros();
+        // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
         const url = `${window.base_url || ""}/purchase/purchase_quotes/exportar/${formato}?${params}`;
 
         if (formato === "pdf") {
