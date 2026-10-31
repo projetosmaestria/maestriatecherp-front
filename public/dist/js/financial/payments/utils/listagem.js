@@ -1,14 +1,12 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
+import { formatarValor } from "../../../helpers/colunas_grid.js";
 
 /*
  * Listagem de Pagamentos (contas a pagar): grade (DataTables) e cards com o essencial para pagar.
  * A versão antiga (utils/datatable.js) continua disponível para quem a usa como modal.
  */
-
-// Índice da coluna na grade -> campo de ordenação da API
-const ORDENACAO = { 1: "codigo", 2: "fornecedor", 3: "vencimento", 4: "valor", 5: "liberado_pagamento" };
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -97,18 +95,37 @@ function colunaAcoes(t) {
         </div>`;
 }
 
-function htmlTabela() {
+// Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    fornecedor: (t) => {
+        const f = fornecedor(t);
+        return `<div class="grid-titulo">${escapar(f.titulo)}</div><div class="grid-subtitulo">${escapar(documentoParcela(t))}</div>`;
+    },
+    vencimento: (t) => {
+        const s = situacao(t);
+        return `<div class="grid-numero">${data(t.vencimento)}</div><span class="badge badge-${s.cor}">${s.texto}</span>`;
+    },
+    valor: (t) => `<span class="grid-numero font-weight-bold">${moeda(t.valor)}</span>`,
+    aprovacao: (t) => `${seloAprovacao(t)}<div class="grid-subtitulo">${escapar(quemAprovou(t))}</div>`,
+    faturamento: (t) => (t.cad_nf ? `<a href="${window.base_url || ""}/financial/billings/view/${t.cad_nf}">NF ${escapar(t.numero_nf || t.cad_nf)}</a>` : '<span class="grid-subtitulo">—</span>'),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { fornecedor: 1, valor: 2, vencimento: 3, codigo: 5, aprovacao: 6, faturamento: 8 };
+const DIREITA = new Set(["moeda", "quantidade", "valor"]);
+
+function desenharCelula(c, t) {
+    if (c.coluna === "codigo") return `<span class="grid-numero">${escapar(t.codigo)}</span>`;
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](t);
+    return formatarValor(c, t[c.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-pagamentos-lista" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Cód.</th>
-                    <th>Fornecedor</th>
-                    <th>Vencimento</th>
-                    <th class="text-right">Valor</th>
-                    <th>Aprovação</th>
-                    <th>Faturamento</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -124,9 +141,17 @@ function params(getFiltros, extras) {
     return p;
 }
 
-function criarGrade({ getFiltros, aoCarregar }) {
-    $("#datatable-list-pagamentos").html(htmlTabela());
+/**
+ * Grade com as colunas escolhidas (metadados de GET /grid_preferencia/contas_pagar, na ordem).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ */
+function criarGrade({ getFiltros, aoCarregar, colunas }) {
+    $("#datatable-list-pagamentos").html(htmlTabela(colunas));
     const selecionavel = $(".tela").data("pode-excluir") !== 0;
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
+    const inicial = colunas.findIndex((c) => c.coluna === "vencimento") + 1 || 1;
 
     const tabela = $("#datatable-pagamentos-lista").DataTable({
         responsive: true,
@@ -137,23 +162,26 @@ function criarGrade({ getFiltros, aoCarregar }) {
         deferLoading: 0,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[3, "asc"]],
+        order: [[inicial, "asc"]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 4 },
-            { targets: 1, responsivePriority: 5, className: "text-nowrap" },
-            { targets: 2, responsivePriority: 1 },
-            { targets: 3, responsivePriority: 3, className: "text-nowrap" },
-            { targets: 4, responsivePriority: 2, className: "text-right text-nowrap" },
-            { targets: 5, responsivePriority: 6 },
-            { targets: 6, orderable: false, responsivePriority: 8 },
-            { targets: 7, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["data", "vencimento"].includes(c.tipo) || c.coluna === "codigo" ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (dt, callback) => {
-            const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: 3, dir: "asc" };
-            const p = params(getFiltros, { offset: dt.start, limit: dt.length, ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "vencimento", ordem: ordem.dir }]) });
+            const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: inicial, dir: "asc" };
+            const p = params(getFiltros, {
+                offset: dt.start, limit: dt.length, colunas: colunas.map((c) => c.coluna).join(","),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "vencimento", ordem: ordem.dir }]),
+            });
 
             api_get("/contas_pagar/", p)
                 .then((resposta) => {
@@ -164,20 +192,7 @@ function criarGrade({ getFiltros, aoCarregar }) {
                         draw: dt.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((t) => {
-                            const f = fornecedor(t);
-                            const s = situacao(t);
-                            return [
-                                t.codigo,
-                                `<span class="grid-numero">${escapar(t.codigo)}</span>`,
-                                `<div class="grid-titulo">${escapar(f.titulo)}</div><div class="grid-subtitulo">${escapar(documentoParcela(t))}</div>`,
-                                `<div class="grid-numero">${data(t.vencimento)}</div><span class="badge badge-${s.cor}">${s.texto}</span>`,
-                                `<span class="grid-numero font-weight-bold">${moeda(t.valor)}</span>`,
-                                `${seloAprovacao(t)}<div class="grid-subtitulo">${escapar(quemAprovou(t))}</div>`,
-                                t.cad_nf ? `<a href="${window.base_url || ""}/financial/billings/view/${t.cad_nf}">NF ${escapar(t.numero_nf || t.cad_nf)}</a>` : '<span class="grid-subtitulo">—</span>',
-                                colunaAcoes(t),
-                            ];
-                        }),
+                        data: lista.map((t) => [t.codigo, ...colunas.map((c) => desenharCelula(c, t)), colunaAcoes(t)]),
                     });
                 })
                 .catch(() => {
@@ -188,7 +203,7 @@ function criarGrade({ getFiltros, aoCarregar }) {
     });
     // Resumo pelo desenho da grid: o DataTables descarta respostas antigas quando os filtros mudam rápido
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
-    return tabela;
+    return { tabela, ordenacao };
 }
 
 // ---------- Cards ----------
@@ -276,4 +291,4 @@ function criarCards({ getFiltros, aoCarregar }) {
     return { carregar, atualizarCard };
 }
 
-export { criarGrade, criarCards, ORDENACAO };
+export { criarGrade, criarCards };

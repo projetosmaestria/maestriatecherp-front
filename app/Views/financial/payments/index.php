@@ -97,12 +97,27 @@
                         <label for="filtro_data_final">Vencimento até</label>
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
-                    <div class="form-group">
-                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                    <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do título, inclusive os que não aparecem na grade">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grade (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
                 <div class="alert alert-warning mt-2 mb-0 d-none" id="aviso_listagem" role="status"></div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center mt-2" style="gap:.5rem">
                     <div class="tela-resumo mt-0" id="resumo_filtros" aria-live="polite"></div>
