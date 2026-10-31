@@ -1,9 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "codigo", 2: "nome", 3: "doc", 4: "cidade", 6: "ativo" };
+import { formatarValor } from "../../../helpers/colunas_grid.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,18 +28,42 @@ function colunaAcoes(c) {
         </div>`;
 }
 
-function htmlTabela() {
+function colunaCliente(c) {
+    const fantasia = textoValido(c.apelido);
+    const titulo = fantasia || c.nome;
+    const subtitulo = [fantasia && fantasia !== c.nome ? c.nome : "", c.vendedor_nome ? `Vendedor: ${c.vendedor_nome}` : ""].filter(Boolean);
+    return `<div class="grid-titulo">${escapar(titulo)}</div>${subtitulo.length ? `<div class="grid-subtitulo">${escapar(subtitulo.join(" · "))}</div>` : ""}`;
+}
+
+// Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    cliente: (c) => colunaCliente(c),
+    documento: (c) => `<span class="grid-numero">${escapar(c.doc)}</span><div class="grid-subtitulo">${c.tipo === "F" ? "Pessoa física" : "Pessoa jurídica"}</div>`,
+    cidade: (c) => escapar([c.cidade, c.estado].filter(Boolean).join(" - ")) || "—",
+    telefone: (c, col) => {
+        // "Telefone" mostra o primeiro válido entre comercial, celular e residencial
+        const t = col.coluna === "telefone" ? telefoneValido(c.telefone) || telefoneValido(c.celular) || telefoneValido(c.telefone_res) : telefoneValido(c[col.dado]);
+        return t ? `<span class="grid-numero">${escapar(t)}</span>` : "—";
+    },
+    situacao: (c) => (c.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { cliente: 1, codigo: 4, doc: 5, cidade: 6, telefone: 7, ativo: 8 };
+const DIREITA = new Set(["moeda", "quantidade"]);
+
+function desenharCelula(col, c) {
+    if (col.coluna === "codigo") return `<span class="grid-numero">${escapar(c.codigo)}</span>`;
+    if (DESENHOS[col.tipo]) return DESENHOS[col.tipo](c, col);
+    return formatarValor(col, c[col.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-clientes-lista" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Cód.</th>
-                    <th>Cliente</th>
-                    <th>CPF/CNPJ</th>
-                    <th>Cidade/UF</th>
-                    <th>Telefone</th>
-                    <th>Situação</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -49,11 +71,19 @@ function htmlTabela() {
         </table>`;
 }
 
-function criarListagem({ getFiltros, aoCarregar }) {
-    $("#datatable-list-clients").html(htmlTabela());
+/**
+ * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/clientes, na ordem).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ */
+function criarListagem({ getFiltros, aoCarregar, colunas }) {
+    $("#datatable-list-clients").html(htmlTabela(colunas));
     const selecionavel = $(".tela").data("pode-excluir") !== 0;
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
+    const inicial = colunas.findIndex((c) => c.coluna === "codigo") + 1 || colunas.findIndex((c) => c.ordem) + 1 || 1;
 
-    return $("#datatable-clientes-lista").DataTable({
+    const tabela = $("#datatable-clientes-lista").DataTable({
         responsive: true,
         autoWidth: false,
         processing: true,
@@ -61,26 +91,27 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, "desc"]],
+        order: [[inicial, "desc"]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 4 },
-            { targets: 2, responsivePriority: 1 },
-            { targets: 3, responsivePriority: 5, className: "text-nowrap" },
-            { targets: 4, responsivePriority: 6 },
-            { targets: 5, orderable: false, responsivePriority: 7, className: "text-nowrap" },
-            { targets: 6, responsivePriority: 8 },
-            { targets: 7, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                className: DIREITA.has(c.tipo) ? "text-right" : ["data", "documento", "telefone"].includes(c.tipo) ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
-            const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
+            const ordem = data.order && data.order[0] ? data.order[0] : { column: inicial, dir: "desc" };
             const params = {
                 offset: data.start,
                 limit: data.length,
-                ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "codigo", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "codigo", ordem: ordem.dir }]),
+                colunas: colunas.map((c) => c.coluna).join(","),
                 ...getFiltros(),
             };
 
@@ -92,22 +123,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         draw: data.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((c) => {
-                            const fantasia = textoValido(c.apelido);
-                            const titulo = fantasia || c.nome;
-                            const subtitulo = [fantasia && fantasia !== c.nome ? c.nome : "", c.vendedor_nome ? `Vendedor: ${c.vendedor_nome}` : ""].filter(Boolean);
-                            const telefone = telefoneValido(c.telefone) || telefoneValido(c.celular) || telefoneValido(c.telefone_res);
-                            return [
-                                c.codigo,
-                                `<span class="grid-numero">${escapar(c.codigo)}</span>`,
-                                `<div class="grid-titulo">${escapar(titulo)}</div>${subtitulo.length ? `<div class="grid-subtitulo">${escapar(subtitulo.join(" · "))}</div>` : ""}`,
-                                `<span class="grid-numero">${escapar(c.doc)}</span><div class="grid-subtitulo">${c.tipo === "F" ? "Pessoa física" : "Pessoa jurídica"}</div>`,
-                                escapar([c.cidade, c.estado].filter(Boolean).join(" - ")) || "—",
-                                telefone ? `<span class="grid-numero">${escapar(telefone)}</span>` : "—",
-                                c.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>',
-                                colunaAcoes(c),
-                            ];
-                        }),
+                        data: lista.map((c) => [c.codigo, ...colunas.map((col) => desenharCelula(col, c)), colunaAcoes(c)]),
                     });
                     if (aoCarregar) aoCarregar(total);
                 })
@@ -117,6 +133,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                 });
         },
     });
+    return { tabela, ordenacao };
 }
 
-export { criarListagem, ORDENACAO, telefoneValido, textoValido, escapar };
+export { criarListagem, telefoneValido, textoValido, escapar };

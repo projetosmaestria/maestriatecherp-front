@@ -1,11 +1,16 @@
-import { criarListagem, ORDENACAO } from "./utils/listagem.js";
+import { criarListagem } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 const CHAVE_FILTROS = "clientes_filtros";
+const CHAVE_AVANCADO = "clientes_filtro_avancado";
+let filtroAvancado = null;
 const SELECTS = ["#filtro_tipo", "#filtro_estado", "#filtro_vendedor_id", "#filtro_rede_grupo_id"];
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
         tipo: $("#filtro_tipo").val(),
@@ -16,8 +21,22 @@ function lerFiltros() {
     };
 }
 
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
+}
+
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
 }
 
 function restaurarFiltros() {
@@ -50,6 +69,7 @@ function descreverFiltros(total) {
     if ($("#filtro_vendedor_id").prop("disabled")) partes.push("minha carteira");
     if (f.rede_grupo_id) partes.push(`rede ${textoSelecionado("#filtro_rede_grupo_id")}`);
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "cliente" : "clientes";
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
@@ -67,15 +87,45 @@ async function carregarListasDosFiltros() {
 }
 
 $(async function () {
-    await carregarListasDosFiltros();
-    restaurarFiltros();
-
-    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
-
+    let tabela = null;
+    let ordenacao = {};
     const recarregar = () => {
         guardarFiltros();
-        tabela.ajax.reload();
+        if (tabela) tabela.ajax.reload();
     };
+
+    // Filtro avançado: condições com qualquer campo do cliente (inclusive fora da grid), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: "clientes",
+        catalogo: "/cliente/filtros",
+        nomeSingular: "cliente",
+        nomePlural: "clientes",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/cliente/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: recarregar,
+    });
+    const [, , colunasGrid] = await Promise.all([carregarListasDosFiltros(), filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("clientes")]);
+    restaurarFiltros();
+
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+
+    // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "clientes", estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -85,6 +135,7 @@ $(async function () {
     $([...SELECTS, "#filtro_ativo"].join(", ")).on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
         $("#filtro_texto").val("");
         $(SELECTS.join(", ")).val("");
         $("#filtro_ativo").val("S");
@@ -93,20 +144,13 @@ $(async function () {
     });
 
     // Clique na linha abre o cliente; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-clientes-lista tbody").on("click", "tr", function (e) {
+    $("#datatable-list-clients").on("click", "#datatable-clientes-lista tbody tr", function (e) {
         if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/general/clients/view/" + dados[0];
     });
 
-    const atualizarBotaoRemover = () => {
-        const qtd = tabela.column(0).checkboxes.selected().count();
-        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
-            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
-        );
-    };
-    tabela.on("select deselect draw", atualizarBotaoRemover);
-    $("#datatable-clientes-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#datatable-list-clients").on("change", "#datatable-clientes-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray();
@@ -127,11 +171,16 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
+        const filtros = lerFiltros();
+        // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({
-            ...lerFiltros(),
+            ...filtros,
+            ...extras,
             vendedor: textoSelecionado("#filtro_vendedor_id"),
             rede: textoSelecionado("#filtro_rede_grupo_id"),
-            ordem: ORDENACAO[coluna] || "codigo",
+            ordem: ordenacao[coluna] || "codigo",
             direcao,
         });
         const url = `${window.base_url || ""}/general/clients/exportar/${formato}?${params}`;

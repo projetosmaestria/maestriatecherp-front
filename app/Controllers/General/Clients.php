@@ -62,12 +62,17 @@ class Clients extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/clients/index.js';
         $this->context['estados'] = get_uf();
@@ -132,13 +137,18 @@ class Clients extends BaseController
             'vendedor'      => $g('vendedor'),
             'rede_grupo_id' => (string) (int) $g('rede_grupo_id'),
             'rede'          => $g('rede'),
+            'avancado'      => $g('avancado'),
+            'avancado_texto' => $g('avancado_texto'),
         ];
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'nome';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'nome';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'cliente/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto'         => $filtros['texto'],
                 'ativo'         => $filtros['ativo'],
                 'tipo'          => $filtros['tipo'],
@@ -151,6 +161,10 @@ class Clients extends BaseController
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de clientes agora. Volte e tente novamente.');
@@ -179,6 +193,24 @@ class Clients extends BaseController
                 $c->vendedor_nome ?? '',
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de clientes', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('clientes', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'cliente'   => fn($col) => [
+                    ['Nome fantasia / apelido', fn($c) => self::textoValido($c->apelido ?? ''), false],
+                    ['Razão social / nome', fn($c) => trim((string) ($c->nome ?? '')), false],
+                ],
+                'documento' => fn($col) => [['Tipo', fn($c) => ($c->tipo ?? '') === 'F' ? 'Física' : 'Jurídica', false], [$col->rotulo, fn($c) => (string) ($c->doc ?? ''), true]],
+                'cidade'    => fn($col) => [['Cidade', fn($c) => trim((string) ($c->cidade ?? '')), false], ['UF', fn($c) => trim((string) ($c->estado ?? '')), false]],
+                'telefone'  => fn($col) => [[$col->rotulo, $col->coluna === 'telefone' ? $telefone : fn($c) => self::telefoneValido($c->{$col->dado} ?? ''), true]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Clientes', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Tipo', 'Razão social / nome', 'Nome fantasia / apelido', 'CPF/CNPJ', 'IE/RG', 'Telefone', 'Celular', 'E-mail', 'CEP', 'Endereço', 'Número', 'Complemento', 'Bairro', 'Cidade', 'UF', 'Vendedor', 'Rede/grupo', 'Situação', 'Data de cadastro']];
@@ -214,6 +246,9 @@ class Clients extends BaseController
         }
         if ($f['texto'] !== '') {
             $partes[] = 'Busca: "' . $f['texto'] . '"';
+        }
+        if (($f['avancado'] ?? '') !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($f['avancado_texto'] !== '' ? $f['avancado_texto'] : 'sim', 0, 400, '…');
         }
         return implode(' · ', $partes);
     }

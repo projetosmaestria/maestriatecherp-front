@@ -2,6 +2,7 @@
 
 namespace App\Controllers\General;
 use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -111,7 +112,12 @@ class Providers extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
         $this->scripts_m[] ='/dist/js/general/providers/index.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
@@ -182,6 +188,7 @@ class Providers extends BaseController
     /**
      * Exporta a lista de fornecedores com os mesmos filtros e ordem da listagem.
      * GET general/providers/exportar/{csv|xlsx|pdf}?texto=&ativo=&ativ_empr=&estado=&ordem=&direcao=
+     *     &avancado=<JSON>&avancado_texto=&colunas=a,b,c (XLSX e CSV seguem as colunas da grid do usuário)
      */
     public function exportar($formato = 'xlsx')
     {
@@ -201,13 +208,19 @@ class Providers extends BaseController
             'ativo'     => (string) ($this->request->getGet('ativo') ?? 'S'),
             'ativ_empr' => (string) $this->request->getGet('ativ_empr'),
             'estado'    => (string) $this->request->getGet('estado'),
+            'avancado'  => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'nome_exibicao';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'nome_exibicao';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'fornecedor/', [
             'http_errors' => false,
-            'query' => array_merge(array_filter($filtros, fn($v) => $v !== ''), [
+            'timeout' => 120,
+            'query' => array_merge(array_filter(array_diff_key($filtros, ['avancado_texto' => 1]), fn($v) => $v !== ''), $colunas !== '' ? ['colunas' => $colunas] : [], [
                 'ativo'  => $filtros['ativo'],
                 'offset' => 0,
                 'limit'  => -1,
@@ -215,6 +228,10 @@ class Providers extends BaseController
             ]),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de fornecedores agora. Volte e tente novamente.');
@@ -225,6 +242,25 @@ class Providers extends BaseController
 
         if ($formato === 'pdf') {
             return $this->exportarPdf($fornecedores, $filtros, $arquivo);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $exportacao = new Exportacao($this->curl);
+            $linhas = $exportacao->linhasDasColunas('fornecedores', explode(',', $colunas), $fornecedores, $colunasTexto, [
+                'fornecedor' => fn($c) => [
+                    ['Nome fantasia', fn($f) => $this->textoValido($f->nome_fantasia ?? ''), false],
+                    ['Razão social', fn($f) => trim((string) ($f->razao_social ?? '')), false],
+                ],
+                'cidade'     => fn($c) => [['Cidade', fn($f) => trim((string) ($f->cidade ?? '')), false], ['UF', fn($f) => trim((string) ($f->estado ?? '')), false]],
+                'telefone'   => fn($c) => [[$c->rotulo, fn($f) => $this->telefoneValido($f->{$c->dado} ?? ''), true]],
+                'atividade'  => fn($c) => [[$c->rotulo, fn($f) => self::ATIVIDADES[$f->ativ_empr ?? ''] ?? '', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Fornecedores', $linhas, $this->descreverFiltros($filtros), $colunasTexto, 'C2');
+            }
         }
         return $formato === 'csv'
             ? $this->exportarCsv($fornecedores, $arquivo)
@@ -403,6 +439,9 @@ class Providers extends BaseController
         }
         if ($filtros['texto'] !== '') {
             $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if (($filtros['avancado'] ?? '') !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');
         }
         return implode(' · ', $partes);
     }

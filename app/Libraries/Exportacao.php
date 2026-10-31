@@ -81,6 +81,67 @@ class Exportacao
     }
 
     /**
+     * Linhas da planilha/CSV pelas colunas escolhidas na grid (catálogo em GET /grid_preferencia/<tela>), na ordem.
+     * $desenhos: tipo próprio da tela => fn($coluna) devolvendo [[cabeçalho, fn($registro), texto?], ...] (uma
+     * coluna da grid pode virar várias na planilha). Os demais tipos seguem o padrão (sn, data, moeda, número,
+     * situação e texto). $colunasTexto recebe as colunas (a partir de 1) gravadas como texto. Vazio se o catálogo
+     * não carregar.
+     */
+    public function linhasDasColunas(string $tela, array $chaves, array $registros, ?array &$colunasTexto, array $desenhos = []): array
+    {
+        $colunasTexto = [];
+        $resposta = $this->curl->request('GET', 'grid_preferencia/' . $tela, ['http_errors' => false]);
+        $catalogo = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($catalogo->colunas)) {
+            return [];
+        }
+        $porChave = [];
+        foreach ($catalogo->colunas as $c) {
+            $porChave[$c->coluna] = $c;
+        }
+
+        $saida = [];
+        foreach ($chaves as $chave) {
+            $c = $porChave[$chave] ?? null;
+            if (!$c) continue;
+            $campo = $c->dado;
+            if (isset($desenhos[$c->tipo])) {
+                array_push($saida, ...($desenhos[$c->tipo])($c));
+                continue;
+            }
+            switch ($c->tipo) {
+                case 'situacao':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? 'S') === 'N' ? 'Inativo' : 'Ativo', false];
+                    break;
+                case 'sn':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? '') === 'S' ? 'Sim' : 'Não', false];
+                    break;
+                case 'data':
+                    $saida[] = [$c->rotulo, fn($r) => !empty($r->$campo) && substr($r->$campo, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr($r->$campo, 0, 10))) : '', false];
+                    break;
+                case 'moeda':
+                case 'quantidade':
+                case 'numero':
+                    $saida[] = [$c->rotulo, fn($r) => isset($r->$campo) && $r->$campo !== '' ? (float) $r->$campo : '', false];
+                    break;
+                default:
+                    // Documentos, telefones e códigos como texto, para não perder zeros nem virar notação científica
+                    $saida[] = [$c->rotulo, fn($r) => trim((string) ($r->$campo ?? '')), true];
+            }
+        }
+        if (!$saida) return [];
+
+        foreach ($saida as $i => $s) {
+            if (!empty($s[2])) $colunasTexto[] = $i + 1;
+        }
+        $linhas = [array_column($saida, 0)];
+        foreach ($registros as $r) {
+            $linhas[] = array_map(fn($s) => ($s[1])($r), $saida);
+        }
+        return $linhas;
+    }
+
+    /**
      * Relatório em PDF no modelo padrão.
      *
      * $colunas: [['titulo' => 'Cód.', 'largura' => '8%', 'classe' => 'num'], ...]
