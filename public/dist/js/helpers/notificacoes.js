@@ -88,7 +88,12 @@ async function atualizar() {
             if (!ultimas.size) {
                 let avisadas = [];
                 try { avisadas = JSON.parse(sessionStorage.getItem(CHAVE_AVISADAS) || "[]"); } catch (e) { avisadas = []; }
-                (dados.data || []).forEach((n) => { if (n.situacao === "P") ultimas.set(n.id, "P"); else if (!avisadas.includes(n.id) && n.situacao !== "P" && !n.lida && n.tipo === "RELATORIO") ultimas.set(n.id, "P"); });
+                // Relatório que terminou enquanto o usuário trocava de página: avisa uma vez, se for dos últimos 30 minutos
+                const recente = (n) => Date.now() - new Date(String(n.data).replace(" ", "T")).getTime() < 30 * 60000;
+                (dados.data || []).forEach((n) => {
+                    if (n.situacao === "P") ultimas.set(n.id, "P");
+                    else if (!avisadas.includes(n.id) && !n.lida && n.tipo === "RELATORIO" && recente(n)) ultimas.set(n.id, "P");
+                });
             }
             avisarConcluidas(dados.data || []);
             desenhar(dados);

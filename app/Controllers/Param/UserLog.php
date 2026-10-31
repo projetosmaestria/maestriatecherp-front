@@ -37,6 +37,9 @@ class UserLog extends BaseController
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
+        // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
+        'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
+        'empresas' => ['nome' => 'Parâmetros de empresas', 'tela' => 'param/parameters#empresa-'],
         'redes_grupos' => ['nome' => 'Redes e grupos', 'tela' => 'general/group_mesh/view/'],
         'regioes' => ['nome' => 'Regiões', 'tela' => 'general/regions/view/'],
         'subregioes' => ['nome' => 'Sub-regiões', 'tela' => 'general/subregions/view/'],
