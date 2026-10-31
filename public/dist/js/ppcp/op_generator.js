@@ -69,14 +69,20 @@ $(document).ready(function() {
         return parseFloat(timeStr) || 0;
     }
 
+    // Duração de uma operação na previsão: tempo previsto + setup da etapa do roteiro
+    function duracaoOperacao(op) {
+        return parseTimeToMinutes(op.time) + parseTimeToMinutes(op.setup);
+    }
+
     function getTotalOperationMinutes(node) {
         let total = 0;
         if (node.operations && node.operations.length > 0) {
             for (const op of node.operations) {
-                total += parseTimeToMinutes(op.time);
+                total += duracaoOperacao(op);
             }
         }
-        return total * (node.qty || 1);
+        // Como o desktop (CadProducao.pas): o tempo previsto da etapa vale como está, sem multiplicar pela quantidade
+        return total;
     }
 
     function calculateEndDate(startDateTimeStr, totalMinutes) {
@@ -307,7 +313,8 @@ $(document).ready(function() {
 
         // Atualiza as opções do select de Máquina
         function atualizarOpcoesMaquina(selectEl, idCelula) {
-            const filtradas = maquinasList.filter(m => String(m.CELULA_TRAB) === String(idCelula));
+            // Nova escolha: só máquinas ativas (Cadastros > Máquinas)
+            const filtradas = maquinasList.filter(m => String(m.CELULA_TRAB) === String(idCelula) && m.ATIVO !== 'N');
             let html = '';
             if (filtradas.length === 0) {
                 html = '<option value="">-- Nenhuma vinculada --</option>';
@@ -323,7 +330,8 @@ $(document).ready(function() {
 
         // Atualiza as opções do select de Recurso
         function atualizarOpcoesRecurso(selectEl, idMaquina) {
-            const filtradas = recursosList.filter(r => String(r.COD_TIPO) === String(idMaquina));
+            // Nova escolha: só recursos ativos (Cadastros > Recursos)
+            const filtradas = recursosList.filter(r => String(r.COD_TIPO) === String(idMaquina) && r.ATIVO !== 'N');
             let html = '';
             if (filtradas.length === 0) {
                 html = '<option value="">-- Nenhum vinculado --</option>';
@@ -339,7 +347,6 @@ $(document).ready(function() {
 
         // Troca de célula de trabalho de uma etapa de operação
         tbody.on('change', '.select-celula-op', async function() {
-            const itemoperacaoId = $(this).data('itemoperacao-id');
             const newCelula = parseInt($(this).val(), 10) || null;
             const code = $(this).data('code');
             const seq  = $(this).data('seq');
@@ -361,17 +368,8 @@ $(document).ready(function() {
                 maquinaSelect.val('').trigger('change');
             }
 
-            try {
-                if (itemoperacaoId) {
-                    await callApiPost('/prod_engenharia/celula_item', {
-                        itemoperacaoId: itemoperacaoId,
-                        cod_celula_ter: newCelula
-                    });
-                }
-            } catch (err) {
-                console.error('[CÉLULA] Erro ao salvar célula de trabalho:', err);
-                Swal.fire('Erro', 'Não foi possível salvar a célula de trabalho.', 'error');
-            }
+            // A célula escolhida aqui vale só para a operação da OP gerada (vai no envio da geração), como no desktop;
+            // o roteiro do produto não muda (para mudar o roteiro, use PPCP > Cadastros > Roteiros de produção)
         });
 
         // Troca de Máquina
@@ -1306,7 +1304,7 @@ $(document).ready(function() {
         if (node.operations && node.operations.length > 0 && node.startDate) {
             let correnteInicioOp = node.startDate;
             for (const op of node.operations) {
-                const duracaoOpMinutos = parseTimeToMinutes(op.time) * (node.qty || 1);
+                const duracaoOpMinutos = duracaoOperacao(op);
                 
                 if (op.manualStartDate && op.data_inicio) {
                     correnteInicioOp = op.data_inicio;
@@ -1491,7 +1489,8 @@ $(document).ready(function() {
                 const timeValue = row.time || '00:00:00';
                 // Monta o select de célula de trabalho
                 const celulaAtual = row.cod_celula_ter || '';
-                const celulaOptions = celulasTrab.map(c => {
+                // Inativos só aparecem quando já são os gravados na etapa
+                const celulaOptions = celulasTrab.filter(c => c.ATIVO !== 'N' || String(c.CODIGO) === String(celulaAtual)).map(c => {
                     const selected = String(c.CODIGO) === String(celulaAtual) ? 'selected' : '';
                     return `<option value="${c.CODIGO}" ${selected}>${c.CODIGO} - ${c.NOME}</option>`;
                 }).join('');
@@ -1511,7 +1510,7 @@ $(document).ready(function() {
 
                 // Monta o select de máquina
                 const maquinaAtual = row.cod_maquina || '';
-                const maquinasFiltradas = maquinasList.filter(m => String(m.CELULA_TRAB) === String(celulaAtual));
+                const maquinasFiltradas = maquinasList.filter(m => String(m.CELULA_TRAB) === String(celulaAtual) && (m.ATIVO !== 'N' || String(m.CODIGO) === String(maquinaAtual)));
                 let maquinaOptions = '';
                 if (maquinasFiltradas.length === 0) {
                     maquinaOptions = '<option value="">-- Nenhuma vinculada --</option>';
@@ -1536,7 +1535,7 @@ $(document).ready(function() {
 
                 // Monta o select de recurso
                 const recursoAtual = row.resource || '';
-                const recursosFiltrados = recursosList.filter(r => String(r.COD_TIPO) === String(maquinaAtual));
+                const recursosFiltrados = recursosList.filter(r => String(r.COD_TIPO) === String(maquinaAtual) && (r.ATIVO !== 'N' || String(r.CODIGO) === String(recursoAtual)));
                 let recursoOptions = '';
                 if (recursosFiltrados.length === 0) {
                     recursoOptions = '<option value="">-- Nenhum vinculado --</option>';

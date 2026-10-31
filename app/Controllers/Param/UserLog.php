@@ -37,6 +37,14 @@ class UserLog extends BaseController
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
+        // PPCP > Cadastros auxiliares (App\Controllers\Ppcp\Cadastros)
+        'celulas_trab' => ['nome' => 'Células de trabalho', 'tela' => 'ppcp/cadastros/celulas/view/'],
+        'maquinas' => ['nome' => 'Máquinas', 'tela' => 'ppcp/cadastros/maquinas/view/'],
+        'recursos' => ['nome' => 'Recursos da produção', 'tela' => 'ppcp/cadastros/recursos/view/'],
+        'ferramentas' => ['nome' => 'Ferramentas', 'tela' => 'ppcp/cadastros/ferramentas/view/'],
+        'conjunto' => ['nome' => 'Conjuntos de ferramentas', 'tela' => 'ppcp/cadastros/conjuntos/view/'],
+        'motivo_perda' => ['nome' => 'Motivos de perda', 'tela' => 'ppcp/cadastros/motivos_perda/view/'],
+        'operadores' => ['nome' => 'Operadores', 'tela' => 'ppcp/cadastros/operadores/view/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Parâmetros de empresas', 'tela' => 'param/parameters#empresa-'],
@@ -49,6 +57,8 @@ class UserLog extends BaseController
         'cad_categ' => ['nome' => 'Categorias de produtos', 'tela' => 'general/categories/view/'],
         'cad_unid' => ['nome' => 'Unidades de medida', 'tela' => 'general/unit_measurement/view/'],
         'cad_prod' => ['nome' => 'Produtos', 'tela' => 'general/products/view/'],
+        'producoes' => ['nome' => 'Ordens de produção', 'tela' => 'ppcp/production_orders/view/'],
+        'operacoes' => ['nome' => 'Roteiros de produção', 'tela' => 'ppcp/routings/view/'],
         'grades' => ['nome' => 'Grades de produtos', 'tela' => 'general/grades/view/'],
         'carac_grade' => ['nome' => 'Características de grade', 'tela' => 'general/grade_characteristics/view/'],
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],

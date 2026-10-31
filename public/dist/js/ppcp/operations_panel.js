@@ -352,12 +352,14 @@ $(document).ready(function () {
     const atras = ops.filter((o) => o.status === "ATRASADO").length;
     const and = ops.filter((o) => o.status === "EM_ANDAMENTO").length;
     const fin = ops.filter((o) => o.status === "FINALIZADO").length;
+    // Pausadas já estão em Em Andamento ou Em Atraso (começaram e pararam)
+    const pausadas = ops.filter((o) => o.pausada && o.status === "EM_ANDAMENTO").length;
 
     $("#summary").html(`
       <div class="summary-card sc-total"><div class="label">Total Operações</div><div class="value">${total}</div></div>
       <div class="summary-card sc-prog"><div class="label">Programado</div><div class="value">${prog}</div></div>
       <div class="summary-card sc-atras"><div class="label">Em Atraso</div><div class="value">${atras}</div></div>
-      <div class="summary-card sc-and"><div class="label">Em Andamento</div><div class="value">${and}</div></div>
+      <div class="summary-card sc-and"><div class="label">Em Andamento</div><div class="value">${and}${pausadas ? ` <small style="font-size:0.75rem;font-weight:600;color:#6c757d">(${pausadas} pausada${pausadas > 1 ? "s" : ""})</small>` : ""}</div></div>
       <div class="summary-card sc-fin"><div class="label">Finalizadas</div><div class="value">${fin}</div></div>
     `);
   }
@@ -433,6 +435,7 @@ $(document).ready(function () {
                 <input type="checkbox" class="card-cb" data-id="${op.id}" ${isSel ? "checked" : ""} ${isBlocked ? `disabled title="Apenas operações ${statusLabel(activeSelectedStatus)} podem ser selecionadas"` : ""}>
                 <span class="op-code-badge" title="Cód. Interno do Pedido: ${codInterno}">${codInterno}</span>
                 ${isProgAtrasado ? `<span class="badge-inicio-expirado" title="Início previsto já expirou sem início da operação"><i class="fas fa-clock"></i> Início atrasado</span>` : ""}
+                ${op.pausada ? `<span class="badge badge-secondary" title="Operação iniciada e pausada: aponte Início para retomar"><i class="fas fa-pause"></i> Pausada</span>` : ""}
                 <div class="priority-badge" title="Sequência / Prioridade">${op.priority}</div>
               </div>
               <div class="op-name">${op.name}</div>
@@ -545,7 +548,7 @@ $(document).ready(function () {
               <td class="meta-cell"><strong>${op.pedido}</strong></td>
               <td class="meta-cell">${op.ordemProducao}</td>
               <td class="meta-cell">${op.cellName}${op.maquinaNome ? `<div class="text-muted" style="font-size:0.75rem;"><i class="fas fa-cogs mr-1"></i>${op.maquinaNome}</div>` : ""}</td>
-              <td><span class="status-pill ${sCls}"><span class="dot"></span> ${sLbl}</span></td>
+              <td><span class="status-pill ${sCls}"><span class="dot"></span> ${sLbl}${op.pausada ? " (pausada)" : ""}</span></td>
               <td class="elapsed-cell ${sCls} ${isRunning ? "timer-running" : ""}" data-start="${(isAtrasado ? atrasadoDesdeVal : op.startTime) || ""}" data-type="${isAtrasado ? "delay" : ""}">
                 <div>${timeStr}</div>
                 ${isAtrasado && atrasadoDesdeTexto ? `<div class="delay-sub-info">Desde ${atrasadoDesdeTexto}</div>` : ""}
@@ -596,7 +599,7 @@ $(document).ready(function () {
           <td class="meta-cell"><strong>${op.pedido}</strong></td>
           <td class="meta-cell">${op.ordemProducao}</td>
           <td class="meta-cell">${op.cellName}${op.maquinaNome ? `<div class="text-muted" style="font-size:0.75rem;"><i class="fas fa-cogs mr-1"></i>${op.maquinaNome}</div>` : ""}</td>
-          <td><span class="status-pill ${sCls}"><span class="dot"></span> ${sLbl}</span></td>
+          <td><span class="status-pill ${sCls}"><span class="dot"></span> ${sLbl}${op.pausada ? " (pausada)" : ""}</span></td>
           <td class="elapsed-cell ${sCls} ${isRunning ? "timer-running" : ""}" data-start="${(isAtrasado ? atrasadoDesdeVal : op.startTime) || ""}" data-type="${isAtrasado ? "delay" : ""}">
             <div>${timeStr}</div>
             ${isAtrasado && atrasadoDesdeTexto ? `<div class="delay-sub-info">Desde ${atrasadoDesdeTexto}</div>` : ""}
@@ -682,7 +685,8 @@ $(document).ready(function () {
   // Carrega motivos de perda do endpoint dedicado
   async function loadMotivosPerda() {
     try {
-      const response = await callApiGet("/motivo_perda", { limit: -1 }, true);
+      // Só os motivos ativos (para informar novas perdas)
+      const response = await callApiGet("/motivo_perda", { limit: -1, ativo: "S" }, true);
       if (response && response.data && Array.isArray(response.data)) {
         allMotivosPerda = response.data;
       }
@@ -1066,6 +1070,8 @@ $(document).ready(function () {
 
     // Configura opções do tipo de apontamento conforme o status das operações selecionadas
     const temOperacaoIniciada = selectedOps.some((o) => {
+      // Pausada pode receber Início (retomar)
+      if (o.pausada) return false;
       const sit = String(o.situacaoOriginal || "").toUpperCase().trim();
       return (
         ["EM ANDAMENTO", "EM_ANDAMENTO", "INICIADA", "INICIADO", "FINALIZADA", "FINALIZADO"].includes(sit) ||
@@ -2353,6 +2359,15 @@ $(document).ready(function () {
       }
     });
   }
+
+  // Filtro de OP deixado por outra tela (ex.: Tela inicial do PPCP > Precisa de atenção), usado uma vez
+  try {
+    const opDeOutraTela = sessionStorage.getItem("ppcp_painel_filtro_op");
+    if (opDeOutraTela) {
+      $("#filter-op").val(opDeOutraTela);
+      sessionStorage.removeItem("ppcp_painel_filtro_op");
+    }
+  } catch (e) { /* armazenamento indisponível */ }
 
   // Inicialização assíncrona garantindo desbloqueio do painel ao finalizar
   bindEvents();

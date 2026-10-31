@@ -832,6 +832,26 @@
 				</ul>
 			</li>
 
+			<!-- PPCP -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Production_orders"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-industry"></i>
+					<p>
+						PPCP
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('424.01') ?> href="<?= base_url('crm/production_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Production_orders") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-list nav-icon"></i>
+							<p>Ordens de produção</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
 		?>
 			<!-- Tela Inicial -->
@@ -849,6 +869,14 @@
 				<a href="<?= base_url('ppcp/home') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
+				</a>
+			</li>
+
+			<!-- Ordens de produção -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders") ? 'menu-open' : '' ?>">
+				<a <?= bloqueio_permissao('424.01') ?> href="<?= base_url('ppcp/production_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders") ? 'active' : '' ?>">
+					<i class="fas fa-clipboard-list nav-icon"></i>
+					<p>Ordens de produção</p>
 				</a>
 			</li>
 
@@ -873,6 +901,8 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Ppcp\StructureImporter",
 				"\App\Controllers\Ppcp\OpGenerator",
+				"\App\Controllers\Ppcp\Routings",
+				"\App\Controllers\Ppcp\Cadastros",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -896,6 +926,22 @@
 							<p>Gerador de OPs</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1007.01') ?> href="<?= base_url('ppcp/routings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Routings") ? 'active' : '' ?>">
+							<i class="fas fa-route nav-icon"></i>
+							<p>Roteiros de produção</p>
+						</a>
+					</li>
+					<?php // Cadastros auxiliares (App\Controllers\Ppcp\Cadastros::CADASTROS)
+					foreach (\App\Controllers\Ppcp\Cadastros::CADASTROS as $chaveCadastro => $cad):
+						$cadAtivo = $controller == "\App\Controllers\Ppcp\Cadastros" && (service('router')->params()[0] ?? '') === $chaveCadastro; ?>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao($cad['item'] . '.01') ?> href="<?= base_url('ppcp/cadastros/' . $chaveCadastro) ?>" class="nav-link <?= $cadAtivo ? 'active' : '' ?>">
+								<i class="fas <?= $cad['icone'] ?> nav-icon"></i>
+								<p><?= esc($cad['titulo']) ?></p>
+							</a>
+						</li>
+					<?php endforeach ?>
 				</ul>
 			</li>
 
