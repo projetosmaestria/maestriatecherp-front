@@ -18,6 +18,9 @@ class OperationsPanel extends BaseController
      */
     public function index()
     {
+        if ($negado = sem_permissao('400.01', 'ppcp/home')) {
+            return $negado;
+        }
         helper(['url', 'Form']);
 
         $data = [
@@ -46,6 +49,9 @@ class OperationsPanel extends BaseController
      */
     public function etiquetaRetalho()
     {
+        if ($negado = sem_permissao('400.01', 'ppcp/home')) {
+            return $negado;
+        }
         $rawRetalhos = $this->request->getPost('retalhos') ?? $this->request->getGet('retalhos');
         $retalhosList = [];
 

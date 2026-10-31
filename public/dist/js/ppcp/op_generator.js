@@ -1,5 +1,6 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 
 // Controle da tela de Geração de Ordens de Produção (OP) no módulo PPCP.
 $(document).ready(function() {
@@ -41,11 +42,13 @@ $(document).ready(function() {
             headers['x-access-token'] = localStorage.getItem("x-access-token");
         }
 
-        const res = await api_post(endpoint, JSON.stringify(body));
-        if (typeof res === 'string' && res.startsWith('HTTP error:')) {
-            throw new Error(res);
+        // 403 (caminho da permissão), 409 e 422 mostram o aviso da API antes de seguir com o erro
+        const r = await api_requisicao("POST", endpoint, body);
+        if (!r.ok) {
+            if ([403, 409, 422].includes(r.status)) await avisarErroApi(r, "Não foi possível concluir");
+            throw new Error(r.status === 403 ? "Sem permissão para esta operação." : (r.mensagem || `HTTP error: ${r.status}`));
         }
-        return res;
+        return r.dados;
     }
 
     // --- UTILITARIOS DATAS E TEMPO ---

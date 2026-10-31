@@ -1,6 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_delete } from "../helpers/api/delete.js";
+import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 
 // Controle da tela de Apontamento de Produção (bipagem, entradas, apontamentos e paradas) do PPCP
 $(document).ready(function () {
@@ -46,7 +47,13 @@ $(document).ready(function () {
     showLoading(loadingMsg);
     try {
       headers["x-access-token"] = localStorage.getItem("x-access-token");
-      return await api_post(endpoint, JSON.stringify(body));
+      // 403 (caminho da permissão), 409 e 422 mostram o aviso da API antes de seguir com o erro
+      const r = await api_requisicao("POST", endpoint, body);
+      if (!r.ok) {
+          if ([403, 409, 422].includes(r.status)) await avisarErroApi(r, "Não foi possível concluir");
+          throw new Error(r.status === 403 ? "Sem permissão para esta operação." : (r.mensagem || `HTTP error: ${r.status}`));
+      }
+      return r.dados;
     } finally {
       hideLoading();
     }
@@ -371,30 +378,28 @@ $(document).ready(function () {
     });
     if (!confirmado.isConfirmed) return;
 
-    try {
-      const res = await callApiDelete("/apontamento/apontamentos/", id);
-
-      if (res && res.requerConfirmacao) {
-        const confirmaConta = await Swal.fire({
-          title: "Conta a pagar vinculada",
-          text: res.message,
-          icon: "warning",
-          showCancelButton: true,
-          confirmButtonText: "Excluir apontamento e conta",
-          cancelButtonText: "Cancelar"
-        });
-        if (!confirmaConta.isConfirmed) return;
-
-        // Reenvia a exclusão confirmando a remoção da conta a pagar vinculada
-        headers["x-access-token"] = localStorage.getItem("x-access-token");
-        await callApiPost("/apontamento/apontamentos/" + id, { confirmarExclusaoContaPagar: true }, "Excluindo...");
-      }
-
-      toastr.success((res && res.message) || "Apontamento removido com sucesso!");
-      await carregarApontamentos();
-    } catch (err) {
-      toastr.error(err.message || "Erro ao excluir apontamento.");
+    // A API responde 409 com requerConfirmacao quando o apontamento gerou conta a pagar ao fornecedor:
+    // pergunta e reenvia o DELETE com a confirmação (403 e a conta já paga mostram o aviso da API)
+    headers["x-access-token"] = localStorage.getItem("x-access-token");
+    let r = await api_requisicao("DELETE", "/apontamento/apontamentos/" + encodeURIComponent(id));
+    if (!r.ok && r.status === 409 && r.dados && r.dados.requerConfirmacao) {
+      const confirmaConta = await Swal.fire({
+        title: "Conta a pagar vinculada",
+        text: r.mensagem,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Excluir apontamento e conta",
+        cancelButtonText: "Cancelar"
+      });
+      if (!confirmaConta.isConfirmed) return;
+      r = await api_requisicao("DELETE", "/apontamento/apontamentos/" + encodeURIComponent(id), { confirmarExclusaoContaPagar: true });
     }
+    if (!r.ok) {
+      await avisarErroApi(r, "Não foi possível excluir o apontamento");
+      return;
+    }
+    toastr.success(r.mensagem || "Apontamento removido com sucesso!");
+    await carregarApontamentos();
   });
 
   // ===== Paradas =====

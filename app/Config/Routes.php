@@ -365,6 +365,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receivables/exportar/(:alpha)', 'Receivables::exportar/$1');
         $routes->get('payables', 'Payables::index');
         $routes->get('payables/exportar/(:alpha)', 'Payables::exportar/$1');
+        $routes->get('cards', 'Cards::index');
+        $routes->get('cards/exportar/(:alpha)', 'Cards::exportar/$1');
+        $routes->get('cards/lancamentos/exportar/(:alpha)', 'Cards::exportarLancamentos/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
