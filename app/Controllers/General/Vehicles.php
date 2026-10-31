@@ -77,12 +77,17 @@ class Vehicles extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/vehicles/index.js';
         $this->context['combustiveis'] = self::COMBUSTIVEIS;
@@ -145,13 +150,19 @@ class Vehicles extends BaseController
             'marca_id'    => (string) (int) $this->request->getGet('marca_id'),
             'marca'       => trim((string) $this->request->getGet('marca')),
             'combustivel' => in_array($this->request->getGet('combustivel'), self::COMBUSTIVEIS, true) ? (string) $this->request->getGet('combustivel') : '',
+            'avancado'    => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'placa';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'placa';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'veiculos/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto'       => $filtros['texto'],
                 'marca_id'    => $filtros['marca_id'] !== '0' ? $filtros['marca_id'] : '',
                 'combustivel' => $filtros['combustivel'],
@@ -161,6 +172,10 @@ class Vehicles extends BaseController
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de veículos agora. Volte e tente novamente.');
@@ -177,6 +192,9 @@ class Vehicles extends BaseController
         }
         if ($filtros['texto'] !== '') {
             $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if ($filtros['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');
         }
         $descricaoFiltros = $partes ? implode(' · ', $partes) : 'Todos os veículos';
         $cliente = fn($v) => $v->cliente && $v->cliente->nome ? ($v->cliente->apelido ?: $v->cliente->nome) : '';
@@ -200,6 +218,23 @@ class Vehicles extends BaseController
                 $v->frota ?: '—',
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de veículos', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('veiculos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'placa'       => fn($c) => [['Placa', fn($v) => (string) $v->placa, true], ['UF', fn($v) => (string) ($v->uf_placa ?? ''), false]],
+                'veiculo'     => fn($c) => [['Marca', fn($v) => $v->marca->descricao ?? '', false], ['Modelo', fn($v) => $v->modelo->descricao ?? '', false]],
+                'cliente'     => fn($c) => [[$c->rotulo, $cliente, false]],
+                'combustivel' => fn($c) => [[$c->rotulo, fn($v) => (string) ($v->combustivel ?? ''), false]],
+                // Cor do desktop (número BGR) em hexadecimal
+                'cor'         => fn($c) => [[$c->rotulo, fn($v) => is_numeric($v->cor ?? null) ? sprintf('#%02x%02x%02x', $v->cor & 0xff, ($v->cor >> 8) & 0xff, ($v->cor >> 16) & 0xff) : '', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Veículos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Placa', 'UF', 'Renavam', 'Marca', 'Modelo', 'Ano', 'Combustível', 'Frota', 'Cliente', 'Transportadora',

@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { formatarValor } from "../../../helpers/colunas_grid.js";
 
 const ATIVIDADES = {
     D: "Distribuidora",
@@ -14,9 +15,6 @@ const ATIVIDADES = {
     U: "Outro",
 };
 
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "codigo", 2: "nome_exibicao", 3: "cnpj", 4: "cidade", 5: "telefone", 6: "ativ_empr", 7: "ativo" };
-
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -29,8 +27,8 @@ function telefoneValido(telefone) {
 function colunaFornecedor(f) {
     const fantasia = String(f.nome_fantasia ?? "").trim();
     const razao = String(f.razao_social ?? "").trim();
-    const titulo = fantasia || razao;
-    const sub = fantasia && razao && fantasia !== razao ? `<div class="grid-subtitulo">${escapar(razao)}</div>` : "";
+    const titulo = /[\p{L}\p{N}]/u.test(fantasia) ? fantasia : razao;
+    const sub = titulo !== razao && razao ? `<div class="grid-subtitulo">${escapar(razao)}</div>` : "";
     return `<div class="grid-titulo">${escapar(titulo)}</div>${sub}`;
 }
 
@@ -44,19 +42,32 @@ function colunaAcoes(f) {
         </div>`;
 }
 
-function htmlTabela() {
+// Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    fornecedor: (f) => colunaFornecedor(f),
+    cidade: (f) => escapar([f.cidade, f.estado].map((x) => String(x ?? "").trim()).filter(Boolean).join(" - ")),
+    telefone: (f, c) => escapar(telefoneValido(f[c.dado])),
+    atividade: (f) => escapar(ATIVIDADES[f.ativ_empr] || ""),
+    situacao: (f) => (f.ativo === "S" ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-secondary">Inativo</span>'),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { fornecedor: 1, codigo: 4, cnpj: 5, cidade: 6, ativo: 7, telefone: 8, ativ_empr: 9 };
+const DIREITA = new Set(["moeda", "quantidade"]);
+
+function desenharCelula(c, f) {
+    if (c.coluna === "codigo") return escapar(f.codigo);
+    if (c.coluna === "cnpj") return `<span class="grid-numero">${escapar(f.cnpj)}</span>`;
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](f, c);
+    return formatarValor(c, f[c.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-fornecedor" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Cód.</th>
-                    <th>Fornecedor</th>
-                    <th>CNPJ / CPF</th>
-                    <th>Cidade</th>
-                    <th>Telefone</th>
-                    <th>Atividade</th>
-                    <th>Situação</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -64,10 +75,18 @@ function htmlTabela() {
         </table>`;
 }
 
-function criarListagem({ getFiltros, aoCarregar }) {
-    $("#datatable-list-providers").html(htmlTabela());
+/**
+ * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/fornecedores, na ordem).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ */
+function criarListagem({ getFiltros, aoCarregar, colunas }) {
+    $("#datatable-list-providers").html(htmlTabela(colunas));
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
+    const inicial = colunas.findIndex((c) => c.coluna === "codigo") + 1 || colunas.findIndex((c) => c.ordem) + 1 || 1;
 
-    return $("#datatable-fornecedor").DataTable({
+    const tabela = $("#datatable-fornecedor").DataTable({
         responsive: true,
         autoWidth: false,
         processing: true,
@@ -75,28 +94,28 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, "desc"]],
+        order: [[inicial, "desc"]],
         language: { ...IDIOMA_DATATABLE, emptyTable: "Nenhum fornecedor encontrado", zeroRecords: "Nenhum fornecedor encontrado" },
         // Exportação fica no menu "Exportar" do cabeçalho (gerada no servidor com todos os registros filtrados)
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 4, className: "text-nowrap" },
-            { targets: 2, responsivePriority: 1 },
-            { targets: 3, responsivePriority: 5 },
-            { targets: 4, responsivePriority: 6 },
-            { targets: 5, responsivePriority: 8 },
-            { targets: 6, responsivePriority: 9 },
-            { targets: 7, responsivePriority: 7 },
-            { targets: 8, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                className: DIREITA.has(c.tipo) ? "text-right" : c.tipo === "data" || c.coluna === "codigo" ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
-            const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
+            const ordem = data.order && data.order[0] ? data.order[0] : { column: inicial, dir: "desc" };
             const params = {
                 offset: data.start,
                 limit: data.length,
-                ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "codigo", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "codigo", ordem: ordem.dir }]),
+                colunas: colunas.map((c) => c.coluna).join(","),
                 ...getFiltros(),
             };
 
@@ -108,17 +127,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         draw: data.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((f) => [
-                            f.codigo,
-                            escapar(f.codigo),
-                            colunaFornecedor(f),
-                            `<span class="grid-numero">${escapar(f.cnpj)}</span>`,
-                            escapar([f.cidade, f.estado].filter(Boolean).join(" - ")),
-                            escapar(telefoneValido(f.telefone)),
-                            escapar(ATIVIDADES[f.ativ_empr] || ""),
-                            f.ativo === "S" ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-secondary">Inativo</span>',
-                            colunaAcoes(f),
-                        ]),
+                        data: lista.map((f) => [f.codigo, ...colunas.map((c) => desenharCelula(c, f)), colunaAcoes(f)]),
                     });
                     if (aoCarregar) aoCarregar(total);
                 })
@@ -128,6 +137,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                 });
         },
     });
+    return { tabela, ordenacao };
 }
 
-export { criarListagem, ATIVIDADES, ORDENACAO };
+export { criarListagem, ATIVIDADES };

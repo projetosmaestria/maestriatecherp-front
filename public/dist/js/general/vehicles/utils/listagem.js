@@ -1,9 +1,8 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "placa", 2: "marca", 3: "ano", 4: "cliente", 5: "frota" };
+import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { corParaHex } from "../../status/utils/cores.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -23,17 +22,37 @@ function colunaAcoes(v) {
         </div>`;
 }
 
-function htmlTabela() {
+const vazio = '<span class="grid-subtitulo">—</span>';
+
+// Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    placa: (v) => `<div class="grid-titulo grid-numero">${escapar(v.placa)}</div>${v.uf_placa ? `<div class="grid-subtitulo">${escapar(v.uf_placa)}</div>` : ""}`,
+    veiculo: (v) => `<div class="grid-titulo">${escapar(v.modelo && v.modelo.descricao) || "—"}</div><div class="grid-subtitulo">${escapar(v.marca && v.marca.descricao)}${v.combustivel ? ` · ${escapar(legivel(v.combustivel))}` : ""}</div>`,
+    cliente: (v) => {
+        const nome = v.cliente && v.cliente.nome ? v.cliente.apelido || v.cliente.nome : "";
+        return nome ? `<div class="grid-titulo">${escapar(nome)}</div>${v.cliente.cidade ? `<div class="grid-subtitulo">${escapar([v.cliente.cidade, v.cliente.estado].filter(Boolean).join(" - "))}</div>` : ""}` : vazio;
+    },
+    combustivel: (v) => escapar(legivel(v.combustivel)) || vazio,
+    // Cor gravada pelo desktop (número BGR): amostra com o código hexadecimal
+    cor: (v) => (Number(v.cor) || v.cor === 0 ? `<span class="d-inline-block border rounded align-middle mr-1" style="width:1.1rem;height:1.1rem;background:${corParaHex(v.cor)}"></span><span class="grid-subtitulo">${corParaHex(v.cor)}</span>` : vazio),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { placa: 1, veiculo: 4, cliente: 5, frota: 6, ano: 7 };
+const DIREITA = new Set(["moeda", "quantidade"]);
+
+function desenharCelula(c, v) {
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](v);
+    if (c.coluna === "ano") return `<span class="grid-numero">${escapar(v.ano) || "—"}</span>`;
+    return formatarValor(c, v[c.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-veiculos-lista" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Placa</th>
-                    <th>Marca / modelo</th>
-                    <th>Ano</th>
-                    <th>Cliente</th>
-                    <th>Frota</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -41,11 +60,18 @@ function htmlTabela() {
         </table>`;
 }
 
-function criarListagem({ getFiltros, aoCarregar }) {
-    $("#datatable-list-vehicles").html(htmlTabela());
+/**
+ * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/veiculos, na ordem).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ */
+function criarListagem({ getFiltros, aoCarregar, colunas }) {
+    $("#datatable-list-vehicles").html(htmlTabela(colunas));
     const selecionavel = $(".tela").data("pode-excluir") !== 0;
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
 
-    return $("#datatable-veiculos-lista").DataTable({
+    const tabela = $("#datatable-veiculos-lista").DataTable({
         responsive: true,
         autoWidth: false,
         processing: true,
@@ -58,12 +84,13 @@ function criarListagem({ getFiltros, aoCarregar }) {
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 1, className: "text-nowrap" },
-            { targets: 2, responsivePriority: 4 },
-            { targets: 3, responsivePriority: 7 },
-            { targets: 4, responsivePriority: 5 },
-            { targets: 5, responsivePriority: 6 },
-            { targets: 6, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                className: DIREITA.has(c.tipo) ? "text-right" : ["placa", "data", "cor"].includes(c.tipo) ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
@@ -71,7 +98,8 @@ function criarListagem({ getFiltros, aoCarregar }) {
             const params = {
                 offset: data.start,
                 limit: data.length,
-                ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "placa", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "placa", ordem: ordem.dir }]),
+                colunas: colunas.map((c) => c.coluna).join(","),
                 ...getFiltros(),
             };
 
@@ -83,18 +111,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         draw: data.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((v) => {
-                            const cliente = v.cliente && v.cliente.nome ? v.cliente.apelido || v.cliente.nome : "";
-                            return [
-                                v.codigo,
-                                `<div class="grid-titulo grid-numero">${escapar(v.placa)}</div>${v.uf_placa ? `<div class="grid-subtitulo">${escapar(v.uf_placa)}</div>` : ""}`,
-                                `<div class="grid-titulo">${escapar(v.modelo && v.modelo.descricao) || "—"}</div><div class="grid-subtitulo">${escapar(v.marca && v.marca.descricao)}${v.combustivel ? ` · ${escapar(legivel(v.combustivel))}` : ""}</div>`,
-                                `<span class="grid-numero">${escapar(v.ano) || "—"}</span>`,
-                                cliente ? `<div class="grid-titulo">${escapar(cliente)}</div>${v.cliente.cidade ? `<div class="grid-subtitulo">${escapar([v.cliente.cidade, v.cliente.estado].filter(Boolean).join(" - "))}</div>` : ""}` : '<span class="grid-subtitulo">—</span>',
-                                escapar(v.frota) || '<span class="grid-subtitulo">—</span>',
-                                colunaAcoes(v),
-                            ];
-                        }),
+                        data: lista.map((v) => [v.codigo, ...colunas.map((c) => desenharCelula(c, v)), colunaAcoes(v)]),
                     });
                     if (aoCarregar) aoCarregar(total);
                 })
@@ -104,6 +121,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                 });
         },
     });
+    return { tabela, ordenacao };
 }
 
-export { criarListagem, ORDENACAO };
+export { criarListagem };
