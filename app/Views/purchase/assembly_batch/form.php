@@ -698,7 +698,8 @@
 </div>
 
 <script>
-$(function () {
+// Roda depois do jQuery, que é carregado no fim da página
+document.addEventListener("DOMContentLoaded", function () {
   var $wrapper = $("#wrapper_quantidade_select");
   var $btnOpen = $("#btn_abrir_qtd_dropdown");
   var $menu = $("#menu_quantidade_dropdown");

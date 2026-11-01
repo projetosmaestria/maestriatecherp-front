@@ -25,6 +25,8 @@ const ESTADOS = {
 const ZOOM_CIDADE = 11;
 
 let escopo = null;
+let baseFat = "tudo"; // Tudo / Só produtos / Só serviços (base dos números)
+const BASES = { tudo: "Tudo (total das notas)", produtos: "Só produtos", servicos: "Só serviços" };
 let dados = null;
 let cidade = null; // chave da cidade com os bairros abertos
 let abertos = new Set(); // estados abertos na tabela
@@ -59,6 +61,7 @@ function parametros() {
         if ($(id).val()) p[campo] = $(id).val();
     }
     if (escopo) p.escopo = escopo;
+    if (baseFat !== "tudo") p.base = baseFat;
     return p;
 }
 
@@ -66,7 +69,7 @@ function guardar() {
     try {
         sessionStorage.setItem(CHAVE, JSON.stringify({
             periodo: $("#vr_periodo").val(), ini: $("#vr_data_inicial").val(), fim: $("#vr_data_final").val(), filial: $("#vr_filial").val(),
-            vendedor: $("#vr_vendedor").val(), uf: $("#vr_uf").val(), escopo, cidade, abertos: [...abertos],
+            vendedor: $("#vr_vendedor").val(), uf: $("#vr_uf").val(), escopo, base: baseFat, cidade, abertos: [...abertos],
         }));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -79,10 +82,18 @@ function descreverFiltros() {
     const partes = [];
     const nomes = { minhas: "Minhas vendas", departamento: "Meu departamento", todos: "Todos os vendedores" };
     if (escopo) partes.push(nomes[escopo]);
+    partes.push(`Base: ${BASES[baseFat]}`);
     if ($("#vr_filial").val()) partes.push(`Empresa: ${$("#vr_filial option:selected").text()}`);
     if ($("#vr_vendedor").val()) partes.push(`Vendedor: ${$("#vr_vendedor option:selected").text()}`);
     if ($("#vr_uf").val()) partes.push(`Estado: ${ESTADOS[$("#vr_uf").val()] || $("#vr_uf").val()}`);
     return partes;
+}
+
+function marcarBase() {
+    $(".vr-base").each(function () {
+        const ativo = $(this).data("base") === baseFat;
+        $(this).attr("aria-pressed", ativo).toggleClass("btn-secondary", ativo).toggleClass("btn-outline-secondary", !ativo);
+    });
 }
 
 function marcarEscopo() {
@@ -110,12 +121,15 @@ function kpi(icone, nome, valor, extra = "", cor = "") {
 function desenharKpis(d) {
     const r = d.resumo;
     const aviso = $("#vr_painel").attr("data-aviso-margem");
+    // Sem custo de serviço lançado: "Só serviços" não calcula a margem; "Tudo" avisa que os serviços entram sem custo
+    const avisoCusto = r.margem && r.margem.sem_custo_servico
+        ? `<div class="kpi-var vr-igual" title="Cadastre o custo dos serviços para a margem considerá-lo">${baseFat === "servicos" ? "os serviços não têm custo lançado" : "serviços sem custo lançado (entram com custo zero)"}</div>` : "";
     const margem = r.margem
-        ? kpi("fa-percent", "Margem de lucro", r.margem.valor === null ? "—" : pct(r.margem.valor), variacao(r.margem.pontos, true))
+        ? kpi("fa-percent", "Margem de lucro", r.margem.valor === null ? "—" : pct(r.margem.valor), (r.margem.valor === null ? "" : variacao(r.margem.pontos, true)) + avisoCusto)
         : kpi("fa-percent", "Margem de lucro", '<button type="button" class="btn btn-link p-0 vr-aviso-margem" style="font-size:.9rem">Sem permissão para ver</button>', "", "#9aa5b4");
     $("#vr_kpis").html([
-        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado.valor), variacao(r.faturado.variacao)),
-        kpi("fa-file-invoice", "Qtd. vendas", inteiro(r.notas.valor), variacao(r.notas.variacao)),
+        kpi("fa-dollar-sign", baseFat === "produtos" ? "Faturamento (só produtos)" : baseFat === "servicos" ? "Faturamento (só serviços)" : "Faturamento", brl(r.faturado.valor), variacao(r.faturado.variacao)),
+        kpi("fa-file-invoice", baseFat === "produtos" ? "Vendas com produto" : baseFat === "servicos" ? "Vendas com serviço" : "Qtd. vendas", inteiro(r.notas.valor), variacao(r.notas.variacao)),
         kpi("fa-receipt", "Ticket médio", brl(r.ticket.valor), variacao(r.ticket.variacao)),
         margem,
         kpi("fa-map-marker-alt", "Cidades atendidas", inteiro(r.cidades), `${inteiro(r.clientes)} clientes`),
@@ -318,6 +332,8 @@ $(async function () {
         if (salvos[campo]) $(id).val(salvos[campo]);
     }
     escopo = salvos.escopo || null;
+    baseFat = BASES[salvos.base] ? salvos.base : "tudo";
+    marcarBase();
     cidade = salvos.cidade || null;
     abertos = new Set(Array.isArray(salvos.abertos) ? salvos.abertos : []);
 
@@ -342,6 +358,11 @@ $(async function () {
     $("#vr_data_inicial, #vr_data_final, #vr_filial, #vr_vendedor").on("change", () => carregar());
     $("#vr_uf").on("change", () => { cidade = null; if ($("#vr_uf").val()) abertos.add($("#vr_uf").val()); carregar(); });
     $("#vr_texto").on("input", () => { clearTimeout(espera); espera = setTimeout(() => dados && desenharTabela(), 250); });
+    $(".vr-base").on("click", function () {
+        baseFat = $(this).data("base");
+        marcarBase();
+        carregar({ manterMapa: true });
+    });
     $(".vr-escopo").on("click", async function () {
         if ($(this).attr("data-aviso")) return avisar($(this).attr("data-aviso"));
         escopo = $(this).data("escopo");
@@ -368,6 +389,8 @@ $(async function () {
         $("#vr_filial, #vr_vendedor, #vr_uf, #vr_texto").val("");
         cidade = null;
         abertos = new Set();
+        baseFat = "tudo";
+        marcarBase();
         carregar();
     });
     $(".btn-exportar").on("click", function (e) {
