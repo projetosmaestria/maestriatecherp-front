@@ -1,124 +1,116 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+
 <div class="content-header">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Empresas</h1>
-            </div><!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item">Empresas</li>
-                    <li class="breadcrumb-item active">Listar Empresas</li>
-                </ol>
-            </div><!-- /.col -->
-        </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
+        <div class="tela-cabecalho">
+            <h1>Empresas</h1>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-cadastro-de-empresas', 'o cadastro de empresas') ?>
+                <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('315.04') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
+                </button>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('315.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    </div>
+                </div>
+                <!-- A criação de empresa é feita pelo suporte (SAX desktop): o clique explica -->
+                <button type="button" id="btnNovaEmpresa" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Nova empresa
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
-<!-- /.content-header -->
 
-<!-- Main content -->
-<div class="content">
+<div class="content tela" <?= bloqueio_permissao('315.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('315.03', 'data-aviso-parametros') ?> <?= bloqueio_permissao('102.01', 'data-aviso-receber') ?> <?= bloqueio_permissao('115.01', 'data-aviso-pagar') ?> <?= bloqueio_permissao('033.01', 'data-aviso-faturamentos') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="mb-7">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap">
-                                <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <a href="<?= base_url('param/companies/create') ?>" class="btn btn-default mr-2">
-                                        <i class="fas fa-plus"></i> Novo
-                                    </a>
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-default">Outras Opções</button>
-                                        <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                                            <span class="sr-only">Toggle Dropdown</span>
-                                        </button>
-                                        <div class="dropdown-menu" role="menu" style="">
-                                            <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                                            <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center buttons-grade">
-                                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                                        <i class="fas fa-filter"></i> Filtro (F8)
-                                    </button>
-                                </div>
-                            </div>
+        <div class="card">
+            <div class="card-body pb-2">
+                <form id="filtros-empresas" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Nome, razão social, CNPJ, cidade ou código">
                         </div>
                     </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <div class="datatable-container" id="datatable-list-company"></div>
+                    <div class="form-group">
+                        <label for="filtro_situacao">Situação</label>
+                        <select id="filtro_situacao" class="form-control">
+                            <option value="">Todas</option>
+                            <option value="A">Ativas</option>
+                            <option value="I">Inativas</option>
+                        </select>
                     </div>
-                    <!-- /.card-body -->
-                </div>
-                <!-- /.card -->
+                    <div class="form-group">
+                        <label for="filtro_estado">UF</label>
+                        <select id="filtro_estado" class="form-control">
+                            <option value="">Todas</option>
+                            <?php foreach ($estados as $uf => $nome): ?>
+                                <option value="<?= esc($uf, 'attr') ?>"><?= esc($uf) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_cidade">Cidade</label>
+                        <input type="search" id="filtro_cidade" class="form-control" autocomplete="off" placeholder="Qualquer">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_regime">Regime tributário</label>
+                        <select id="filtro_regime" class="form-control">
+                            <option value="">Todos</option>
+                            <?php foreach ($regimes as $valor => $nome): ?>
+                                <option value="<?= esc($valor, 'attr') ?>"><?= esc($nome) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo da empresa, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <!-- /.col -->
+            <div class="card-body pt-0">
+                <div id="datatable-list-companies"></div>
+            </div>
         </div>
-        <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
 </div>
-<!-- /.container -->
 
-<?= $this->section('filters_content') ?>
-<div class="row">
-    <div class="form-group validated col-sm-12 col-lg-12">
-        <label class="col-form-label">Situação</label>
-        <div class="">
-            <select name="ativo" class="form-control">
-                <option value="">Todas</option>
-                <option value="A" selected>Ativo</option>
-                <option value="I">Inativo</option>
-            </select>
-        </div>
+<?php if ($permissoes['pode_excluir']): ?>
+    <?= $this->section('delete_content') ?>
+    <div class="row col-sm-12">
+        <p class="mb-2">Remover definitivamente a(s) empresa(s) selecionada(s)?</p>
+        <p class="text-muted small mb-0">Empresa com notas, títulos, pedidos, séries, transações, usuários liberados ou integrações configuradas não pode ser removida: nesse caso, peça a um supervisor para inativá-la.</p>
     </div>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/filters_list') ?>
-
-<?= $this->section('columns_content') ?>
-<div class="row">
-    <div class="form-group">
-        <div class="form-check">
-            <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-            <label for="codigo" class="form-check-label">Código</label>
-        </div>
-        <div class="form-check">
-            <input id="razao_social" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-            <label for="razao_social" class="form-check-label">Razão Social</label>
-        </div>
-        <div class="form-check">
-            <input id="nome_fantasia" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-            <label for="nome_fantasia" class="form-check-label">Nome Fantasia</label>
-        </div>
-        <div class="form-check">
-            <input id="cnpj" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-            <label for="cnpj" class="form-check-label">CNPJ</label>
-        </div>
-        <div class="form-check">
-            <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
-            <label for="situacao" class="form-check-label">Situação</label>
-        </div>
-        <div class="form-check">
-            <input id="data_cadastro" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
-            <label for="data_cadastro" class="form-check-label">Data Cadastro</label>
-        </div>
-    </div>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/columns') ?>
-<?= $this->section('delete_content') ?>
-<div class="row col-sm-12">
-    <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/delete') ?>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/delete') ?>
+<?php endif ?>
 
 <?= $this->endSection() ?>

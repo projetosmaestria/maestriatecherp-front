@@ -658,6 +658,39 @@
                             </div>
                         </form>
                     </div>
+                    <?php elseif ($troca = session()->get('troca_senha')) : ?>
+                    <!-- Troca obrigatória da senha: vencida ou em branco (primeiro acesso), antes de entrar -->
+                    <div class="login-form login-signin py-11">
+                        <form action="<?= base_url('auth/trocar_senha') ?>" method="post" autocomplete="off" id="formTrocaSenha">
+                            <?= csrf_field() ?>
+                            <div class="pb-8">
+                                <h2 class="text-dark font-size-h2 font-size-h1-lg font-weight-boldest"><?= $troca['motivo'] === 'inicial' ? 'Primeiro acesso' : 'Senha vencida' ?></h2>
+                                <p class="text-dark font-size-base"><?= $troca['motivo'] === 'inicial' ? 'Crie a sua senha para entrar.' : 'A sua senha expirou. Crie uma senha nova para entrar.' ?></p>
+                            </div>
+                            <?php if (!empty(session()->getFlashdata('erro_troca'))) : ?>
+                                <div class="alert alert-danger form-control-solid h-auto py-5 px-6 rounded-lg w-lg-50"><?= esc(session()->getFlashdata('erro_troca')) ?></div>
+                            <?php endif; ?>
+                            <div class="form-group">
+                                <input type="text" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50" value="<?= esc($troca['usuario'], 'attr') ?>" aria-label="Usuário" disabled>
+                            </div>
+                            <?php if ($troca['motivo'] !== 'inicial') : ?>
+                                <div class="form-group">
+                                    <input type="password" name="senha_atual" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50" placeholder="Senha atual" autocomplete="current-password" required>
+                                </div>
+                            <?php endif; ?>
+                            <div class="form-group">
+                                <input type="password" name="senha_nova" id="senha_nova" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50" placeholder="Senha nova" autocomplete="new-password" required autofocus>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" name="confirmacao" id="confirmacao" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50" placeholder="Repita a senha nova" autocomplete="new-password" required>
+                            </div>
+                            <p class="text-muted w-lg-50"><?= !empty($troca['forte']) ? 'Use 8 ou mais caracteres, com pelo menos 1 número e 1 caractere especial (por exemplo ! @ # $ %).' : 'A senha não pode ficar em branco.' ?> A senha nova vale no SAX Web, no aplicativo e no SAX desktop.</p>
+                            <div class="text-center pt-2">
+                                <button type="submit" class="btn-entrar btn btn-block font-weight-bolder font-size-h6 px-8 py-4 my-3 w-lg-50">Gravar senha</button>
+                                <button type="submit" name="cancelar" value="1" class="btn btn-link w-lg-50" formnovalidate>Voltar ao login</button>
+                            </div>
+                        </form>
+                    </div>
                     <?php else : ?>
                     <div class="login-form login-signin py-11">
                         <form action="<?= base_url('auth/check') ?>" method="post">
@@ -673,6 +706,9 @@
                                     <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
                                     <?= session()->getFlashdata('error') ?>
                                 </div>
+                            <?php endif; ?>
+                            <?php if (!empty(session()->getFlashdata('sucesso'))) : ?>
+                                <div class="alert alert-success form-control-solid h-auto py-5 px-6 rounded-lg w-lg-50"><?= esc(session()->getFlashdata('sucesso')) ?></div>
                             <?php endif; ?>
                             <?php if (!empty($empresa)) : ?>
                                 <div class="empresa-login w-lg-50" role="status">
@@ -690,7 +726,7 @@
                             <input type="hidden" value="{{session('uri')}}" name="uri">
                             <div class="form-group">
                                 <input type="text"
-                                    class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário" autocapitalize="off">
+                                    class="form-control form-control-solid h-auto py-7 px-6 rounded-lg w-lg-50 <?php if (!empty(session()->getFlashdata('validation'))) : ?>is-invalid<?php endif ?>" id="login" name="login" placeholder="Usuário" autocapitalize="off" value="<?= esc((string) old('login'), 'attr') ?>">
                                 <div class="invalid-feedback">
                                     <?= !empty(session()->getFlashdata('validation')) ? display_error(session()->getFlashdata('validation'), "login") : '' ?>
                                 </div>

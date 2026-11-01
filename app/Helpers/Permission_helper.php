@@ -161,6 +161,30 @@ if (!function_exists('permissoes_grupos')) {
                     '21' => ['ver fornecedores fora da sua lista', 'Visual. fornecedores bloqueados para colaborador'],
                 ],
             ],
+            '003' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Funcionários &gt; 003 - Funcionários / Indicações',
+                'objeto' => 'colaboradores',
+                'funcoes' => [
+                    '06' => ['alterar a hierarquia de comissão', 'Hierarquia de comissão'],
+                    '07' => ['alterar a data de ativação do colaborador', 'Data de ativação'],
+                    '08' => ['definir os vendedores com pedido aguardando aprovação', 'Vendedores com pedido aguardando aprovação'],
+                ],
+            ],
+            '1011' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Funcionários &gt; 1011 - Dados de RH do colaborador',
+                'funcoes' => [
+                    '01' => ['ver os dados de RH do colaborador (salário, banco, PIX, CTPS, CNH)', 'Visualizar'],
+                    '02' => ['alterar os dados de RH do colaborador', 'Alterar'],
+                ],
+            ],
+            '396' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
+                'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
+            ],
+            '464' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; 464 - Conta Corrente do Vendedor',
+                'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
+            ],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'],

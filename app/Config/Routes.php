@@ -54,6 +54,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     
     $routes->group('users', function($routes) {
         $routes->get('profile', 'Users::profile');
+        // Foto do perfil: arquivo na pasta da empresa (cad_vend.FOTO_PERFIL guarda só o nome)
+        $routes->post('foto', 'Users::enviarFoto');
+        $routes->get('foto/(:num)', 'Users::foto/$1');
     });
     $routes->group('configs', function($routes) {
         $routes->get('api_get_categorias', 'Configs::api_get_categorias');
@@ -165,6 +168,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('collaborators/edit/(:num)', 'Collaborators::edit/$1');
         $routes->get('collaborators/view/(:num)', 'Collaborators::view/$1');
         $routes->get('collaborators/permissions/(:num)', 'Collaborators::permissions/$1');
+        $routes->get('collaborators/exportar/(:alpha)', 'Collaborators::exportar/$1');
 
         $routes->get('group_mesh', 'Group_mesh::index');
         $routes->get('group_mesh/create', 'Group_mesh::create');
@@ -313,6 +317,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('companies/view/(:num)', 'Companies::view/$1');
         $routes->get('companies/campos/(:num)', 'Companies::campos/$1');
         $routes->get('companies/parameters/(:num)', 'Companies::parameters/$1');
+        $routes->get('companies/exportar/(:alpha)', 'Companies::exportar/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
@@ -405,6 +410,8 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)
     $routes->post('auth/empresa', 'Auth::empresa');
     $routes->get('auth/trocar_empresa', 'Auth::trocarEmpresa');
+    // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
+    $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });
 
 /*
