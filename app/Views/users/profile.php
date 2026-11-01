@@ -60,7 +60,7 @@
                   <div class="row">
                     <div class="col-sm-10">
                       <div class="form-group">
-                        <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
+                        <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" disabled>
                       </div>
                     </div>
                   </div>
@@ -71,18 +71,18 @@
                     </div>
                     <div class="form-group col-md-10">
                       <label for="nome">Nome</label>
-                      <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite seu nome">
+                      <input type="text" class="form-control" id="nome" name="nome" readonly title="Alterado em Parâmetros > Colaboradores">
                     </div>
                   </div>
 
                   <div class="form-row">
                     <div class="form-group col-md-2">
                       <label for="cpf">CPF</label>
-                      <input type="text" class="form-control" id="cpf" name="cpf">
+                      <input type="text" class="form-control" id="cpf" name="cpf" readonly title="Alterado em Parâmetros > Colaboradores">
                     </div>
                     <div class="form-group col-md-6">
                       <label for="apelido">Apelido</label>
-                      <input type="text" class="form-control" id="apelido" name="apelido" placeholder="Como prefere ser chamado">
+                      <input type="text" class="form-control" id="apelido" name="apelido" readonly title="Usuário de entrada no sistema: alterado em Parâmetros > Colaboradores">
                     </div>
                     <div class="form-group col-md-4">
                       <label for="data_nasc">Data de Nascimento</label>
@@ -101,7 +101,7 @@
                     </div>
                     <div class="form-group col-md-4">
                       <label for="tipo">Tipo de Usuário</label>
-                      <select id="tipo" class="form-control" name="tipo">
+                      <select id="tipo" class="form-control" name="tipo" disabled>
                         <option value="V">Vendedor</option>
                         <option value="F">Funcionário</option>
                         <option value="P">Professor</option>

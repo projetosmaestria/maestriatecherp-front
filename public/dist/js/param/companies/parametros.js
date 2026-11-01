@@ -1,6 +1,4 @@
 import { api_get } from "../../helpers/api/get.js";
-import { api_post } from "../../helpers/api/post.js";
-import { api_put } from "../../helpers/api/put.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
@@ -129,6 +127,9 @@ $(document).ready(function () {
             inicializarSelect2Status("#select_adicionar_status_separacao");
         }
     });
+
+    // Atalhos do "Mais ações" da listagem abrem direto uma aba (#tab-integracoes, #tab-aplicativo)
+    if (/^#tab-[a-z]+$/.test(location.hash) && $(location.hash + "-tab").length) $(location.hash + "-tab").tab("show");
 });
 
 function carregarDadosEmpresa(id) {
@@ -480,7 +481,13 @@ async function salvarParametrosCompletos(empresaId) {
             ...dadosWhatsapp()
         };
 
-        const salvarAppPromise = api_post('/empresa_parametros', JSON.stringify(dadosApp));
+        // A API devolve o motivo (403 com o caminho da permissão 315.03, 404 se a empresa não está liberada, 422 nos campos)
+        const salvarApp = await api_requisicao("POST", "/empresa_parametros", dadosApp);
+        if (!salvarApp.ok) {
+            btn.prop("disabled", false).html(textoOriginal);
+            await avisarErroApi(salvarApp, "Não foi possível gravar os parâmetros do aplicativo");
+            return;
+        }
 
         // 2. Salvar Parâmetros de Campos Sax Web que foram alterados
         const promessasCampos = [];
@@ -498,13 +505,16 @@ async function salvarParametrosCompletos(empresaId) {
             }
 
             if (ativoOriginal !== ativoNovo) {
-                promessasCampos.push(
-                    api_put('/campos/', '', JSON.stringify({ id: campoId, ativo: ativoNovo }))
-                );
+                promessasCampos.push(api_requisicao("PUT", "/campos/", { id: campoId, ativo: ativoNovo }));
             }
         });
 
-        await Promise.all([salvarAppPromise, ...promessasCampos]);
+        const falhaCampo = (await Promise.all(promessasCampos)).find((r) => !r.ok);
+        if (falhaCampo) {
+            btn.prop("disabled", false).html(textoOriginal);
+            await avisarErroApi(falhaCampo, "Não foi possível gravar os campos do SAX Web");
+            return;
+        }
         camposOriginais = novosCampos;
 
         btn.prop("disabled", false).html(textoOriginal);

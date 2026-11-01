@@ -1,954 +1,278 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Novo colaborador', 'edit' => 'Editar colaborador', 'view' => 'Colaborador'][$method] ?? 'Colaborador';
+$supervisor = $permissoes['supervisor'];
+$rhVer = $permissoes['rh_ver'];
+$rhBloqueio = ($leitura || !$permissoes['rh_alterar']) ? 'disabled' : '';
+$ativacao = has_permission('003.07');
+$avisoSupervisor = 'Somente um supervisor altera este campo, como no SAX desktop.';
+
+/** Campo de texto simples. */
+$texto = function (string $campo, string $rotulo, array $o = []) use ($bloqueio) {
+    $attrs = ($o['max'] ?? '') ? ' maxlength="' . (int) $o['max'] . '"' : '';
+    $attrs .= isset($o['tipo']) ? '' : ' autocomplete="off"';
+    $attrs .= ($o['modo'] ?? '') ? ' inputmode="' . $o['modo'] . '"' : '';
+    $attrs .= ($o['ph'] ?? '') ? ' placeholder="' . esc($o['ph'], 'attr') . '"' : '';
+    $desab = $o['desabilitado'] ?? $bloqueio;
+    return '<div class="form-group"><label for="' . $campo . '"' . (!empty($o['obrigatorio']) ? ' class="obrigatorio"' : '') . '>' . esc($rotulo) . '</label>'
+        . '<input type="' . ($o['tipo'] ?? 'text') . '" class="form-control" id="' . $campo . '" name="' . $campo . '"' . $attrs . ' ' . $desab . '>'
+        . (!empty($o['ajuda']) ? '<div class="ajuda">' . esc($o['ajuda']) . '</div>' : '') . '</div>';
+};
+/** Chave S/N (custom-switch). */
+$chave = function (string $campo, string $rotulo, string $ajuda = '', ?string $desab = null, string $aviso = '') use ($bloqueio) {
+    $desab = $desab ?? $bloqueio;
+    $cadeado = $aviso ? ' <a href="#" class="text-muted small" data-sem-permissao="' . esc($aviso, 'attr') . '" title="Por que não posso alterar?"><i class="fas fa-lock"></i></a>' : '';
+    return '<div class="form-group mb-2"><div class="custom-control custom-switch">'
+        . '<input type="checkbox" class="custom-control-input" id="' . $campo . '" name="' . $campo . '" ' . $desab . '>'
+        . '<label class="custom-control-label" for="' . $campo . '">' . esc($rotulo) . '</label>' . $cadeado . '</div>'
+        . ($ajuda ? '<div class="ajuda ml-4">' . esc($ajuda) . '</div>' : '') . '</div>';
+};
+/** Campo escolhido pela busca padrão: código oculto + texto + botões. */
+$busca = function (string $campo, string $rotulo, string $placeholder, string $ajuda = '') use ($leitura) {
+    $botoes = $leitura ? '' : '<div class="input-group-append">'
+        . '<button type="button" class="btn btn-outline-secondary btn-buscar" data-campo="' . $campo . '" title="Buscar"><i class="fas fa-search"></i></button>'
+        . '<button type="button" class="btn btn-outline-secondary btn-limpar" data-campo="' . $campo . '" title="Remover seleção"><i class="fas fa-times"></i></button></div>';
+    return '<div class="form-group"><label for="' . $campo . '_texto">' . esc($rotulo) . '</label><input type="hidden" id="' . $campo . '" name="' . $campo . '">'
+        . '<div class="input-group"><input type="text" class="form-control campo-busca" id="' . $campo . '_texto" data-campo="' . $campo . '" readonly placeholder="' . esc($placeholder, 'attr') . '"' . ($leitura ? ' disabled' : '') . '>' . $botoes . '</div>'
+        . ($ajuda ? '<div class="ajuda">' . esc($ajuda) . '</div>' : '') . '</div>';
+};
+/** Lista (select) carregada pelo JS. */
+$lista = function (string $campo, string $rotulo, string $ajuda = '', ?string $desab = null, string $aviso = '') use ($bloqueio) {
+    $desab = $desab ?? $bloqueio;
+    $cadeado = $aviso ? ' <a href="#" class="text-muted small" data-sem-permissao="' . esc($aviso, 'attr') . '"><i class="fas fa-lock"></i></a>' : '';
+    return '<div class="form-group"><label for="' . $campo . '">' . esc($rotulo) . $cadeado . '</label><select class="form-control" id="' . $campo . '" name="' . $campo . '" ' . $desab . '><option value="">Nenhum</option></select>'
+        . ($ajuda ? '<div class="ajuda">' . esc($ajuda) . '</div>' : '') . '</div>';
+};
+$soSupervisor = $supervisor && !$leitura ? '' : 'disabled';
+$avisoSup = $supervisor ? '' : $avisoSupervisor;
+?>
+
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Colaboradores</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Colaboradores</li>
-            <li class="breadcrumb-item active">Criar Colaboradores</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
-
-  <!-- Main content -->
-  <div class="content">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header d-flex p-0">
-                <ul class="nav nav-pills ml-center p-2"> 
-                  <li class="nav-item"><a class="nav-link active" href="#tab_1" data-toggle="tab">Principal</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_2" data-toggle="tab">Outros Dados</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_3" data-toggle="tab">Recursos Humanos</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_4" data-toggle="tab">Associados</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_5" data-toggle="tab">E-mail</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_6" data-toggle="tab">Integração</a></li>
-                  <li class="nav-item"><a class="nav-link" href="#tab_7" data-toggle="tab">Conta Corrente</a></li>
-                </ul>
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
             </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              <form method="post">
-            <?php endif ?>
-            <?php if($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
-            <?php endif ?>
-              <div class="card-body">
-                <div class="tab-content">
-                  <div class="tab-pane active" id="tab_1">
-                    <div class="row mb-3">
-                      <div class="col-sm-12 d-flex align-items-center" style="gap: 15px; flex-wrap: wrap;">
-                        <div class="form-group mb-0">
-                          <input type="checkbox" name="ativo" value="S" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                        <div class="form-group mb-0">
-                          <input type="checkbox" name="sistema" value="S" checked data-bootstrap-switch data-on-text="Sistema" data-off-text="S/ Sistema" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                        <div class="form-group mb-0">
-                          <input type="checkbox" name="supervisor" value="S" checked data-bootstrap-switch data-on-text="Supervisor" data-off-text="S/ Superv." <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                        <div class="form-group mb-0">
-                          <input type="checkbox" name="comissionado" value="S" checked data-bootstrap-switch data-on-text="Comissionado" data-off-text="S/ Comiss." <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-3">
-                        <label for="cpf">C.P.F./C.N.P.J. <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="cpf" name="cpf" placeholder="" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <div class="input-group-append">
-                                <button type="submit" class="btn btn-default" required>
-                                    <i class="fa fa-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                      </div>
-                      <div class="col-sm-3">
-                        <div class="form-group">
-                          <label for="rg">R.G./Inscrição Estadual <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="rg" name="rg" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-10">
-                        <div class="form-group">
-                          <label for="nome">Nome/Razão Social <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="nome" name="nome" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="tipo">Tipo <span class="text-danger font-weight-bold">*</span></label>
-                          <select id="tipo" name="tipo" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <option value="">Selecione</option>
-                            <option value="F">FUNCIONÁRIO</option>
-                            <option value="I">INDICAÇÃO</option>
-                            <option value="V">VENDEDOR</option>
-                            <option value="P">PROFESSOR</option>
-                            <option value="T">TÉNICO</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-10">
-                        <div class="form-group">
-                          <label for="apelido">Apelido/Nome Fantasia <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="apelido" name="apelido" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="data_nasc">Data de Nascimento <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="date" class="form-control" id="data_nasc" name="data_nasc" value="" required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <div class="form-group">
-                          <label for="pag_inicial">Página Inicial do Usuário</label>
-                          <select id="pag_inicial" name="pag_inicial" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <option value="0">Nenhum</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="col-sm-4">
-                        <div class="form-group" style="padding-top: 32px;">
-                          <input type="checkbox" name="pag_unica" id="pag_unica" value="true" data-bootstrap-switch data-on-text="Única" data-off-text="Todas" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="cep">CEP <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="cep" name="cep" value="" onblur="findLocation(this.value)" required data-inputmask='"mask": "99999-999"' data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-10">
-                        <div class="form-group">
-                          <label for="endereco">Logradouro <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="endereco" name="endereco" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="numero">Número <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="numero" name="numero" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-10">
-                        <div class="form-group">
-                          <label for="complemento">Complemento</label>
-                          <input type="text" class="form-control" id="complemento" name="complemento" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-10">
-                        <div class="form-group">
-                          <label for="bairro">Bairro <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="bairro" name="bairro" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="estado">Estado <span class="text-danger font-weight-bold">*</span></label>
-                          <select id="estado" name="estado" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <option value="">Selecione</option>
-                            <?php foreach($estados as $sigla => $nome): ?> 
-                              <option value="<?= $sigla ?>"><?= $nome ?></option>
-                            <?php endforeach ?>-->
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-8">
-                        <div class="form-group">
-                          <label for="cidade">Localidade <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="cidade" name="cidade" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <!-- <div class="col-sm-4">
-                        <div class="form-group">
-                          <label for="pais">País <span class="text-danger font-weight-bold">*</span></label>
-                          <select id="pais" name="pais" class="form-control" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <option value="">Selecione</option>
-                            
-                          </select>
-                        </div>
-                      </div> -->
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-3">
-                        <div class="form-group">
-                          <label for="telefone">Telefone <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="telefone" name="telefone" value="" required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-3">
-                        <div class="form-group">
-                          <label for="celular">Celular <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="celular" name="celular" value="" required data-inputmask="'mask': ['(99) 9999-9999', '(99) 99999-9999']" data-mask <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="form-group">
-                          <label for="email">Endereço eletrônico (e-mail) <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="email" name="email" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="data_ativacao">Data de Ativação <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="date" class="form-control" id="data_ativacao" name="data_ativacao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="tab-pane" id="tab_2">
-                    <div class="row">
-                      <div class="col-sm-2">
-                        <div class="form-group has-error">
-                          <label for="">
-                            Centro de Custo <span class="text-danger font-weight-bold">*</span>
-                          </label>
-                          <div class="input-group">
-                            <input type="hidden" name="centrocusto_id" value="">
-                            <input type="search" class="form-control" id="centrocusto" name="centrocusto" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <div class="input-group-append">
-                              <button type="button" class="btn btn-default" onclick="getCentroCusto()">
-                                <i class="fa fa-search"></i>
-                              </button>
-                            </div>
-                          </div>
-                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group has-error">
-                          <label for="setEstoque">
-                            Setor no Orçamento <span class="text-danger font-weight-bold">*</span>
-                          </label>
-                          <div class="input-group">
-                            <input type="hidden" name="setestoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setorestoque" name="setorestoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getSetEstoque()">
-                                  <i class="fa fa-search"></i>
-                                </button>
-                              </div>
-                          </div>
-                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                      <div class="col-sm-3">
-                        <div class="form-group has-error">
-                          <label for="setEstoque">
-                            Tipo Pedido no Orçamento <span class="text-danger font-weight-bold">*</span>
-                          </label>
-                          <div class="input-group">
-                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                  <i class="fa fa-search"></i>
-                                </button>
-                              </div>
-                          </div>
-                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                      <div class="col-sm-3">
-                        <div class="form-group has-error">
-                          <label for="setEstoque">
-                            Grupo de Usuário (Permissões) <span class="text-danger font-weight-bold">*</span>
-                          </label>
-                          <div class="input-group">
-                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                  <i class="fa fa-search"></i>
-                                </button>
-                              </div>
-                          </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group has-error">
-                          <label for="setEstoque">
-                            Departamento <span class="text-danger font-weight-bold">*</span>
-                          </label>
-                          <div class="input-group">
-                            <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              <div class="input-group-append">
-                                <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                  <i class="fa fa-search"></i>
-                                </button>
-                              </div>
-                          </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-12">
-                        <div class="form-group">
-                          <label for="">Observação <span class="text-danger font-weight-bold">*</span> <small>(Mínimo de 200 caracteres)</small></label>
-                          <textarea id="" name="" class="form-control" rows="4" placeholder="" minlength="200" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
-                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>  
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-2">
-                          <div class="form-group has-error">
-                            <label for="setEstoque">
-                              Cliente Vinculado <span class="text-danger font-weight-bold">*</span>
-                            </label>
-                            <div class="input-group">
-                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <div class="input-group-append">
-                                  <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                    <i class="fa fa-search"></i>
-                                  </button>
-                                </div>
-                            </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                          </div>
-                        </div>
-                      </div>  
-                  </div>
-
-                  <div class="tab-pane" id="tab_3">
-                   <div class="row">
-                      <div class="col-sm-4">
-                        <label for="email">Função <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <label for="">C.T.P.S. <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="card">
-                          <div class="card-body">
-                            <div class="row">
-                              <div class="col-sm-8">
-                                <label for="email">Número <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                              <div class="col-sm-4">
-                                <label for="email">Série <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-sm-8">
-                        <label for="">Dados Bancários <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="card">
-                          <div class="card-body">
-                            <div class="row">
-                              <div class="col-sm-4">
-                                <label for="email">Banco <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                              <div class="col-sm-4">
-                                <label for="email">Agência <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                              <div class="col-sm-4">
-                                <label for="email">Conta Corrente <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                            </div>
-                            <div class="row">
-                              <div class="col-sm-12">
-                                <label for="email">Titular <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <label for="email">Nº do Registro <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <div class="row">
-                          <div class="col-sm-6">
-                            <label for="email">Remuneração(1) (R$) <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                          </div>
-                          <div class="col-sm-6">
-                            <label for="email">Remuneração(2) (R$) <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                          </div>
-                        </div>
-                        <div class="col-sm-12">&nbsp;</div>
-                        <div class="col-sm-12">&nbsp;</div>
-                        <div class="col-sm-12">&nbsp;</div>
-                        <div class="row">
-                          <div class="col-sm-6">
-                            <label for="email">Data de Contratação <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="date" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                          </div>
-                          <div class="col-sm-6">
-                            <label for="email">Data de Demissão <span class="text-danger font-weight-bold">*</span></label>
-                            <input type="date" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                          </div>
-                        </div>  
-                      </div>
-                      <div class="col-sm-8">
-                        <label for="">Ultima Alteração Salarial <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="card">
-                          <div class="card-body">
-                            <div class="row">
-                              <div class="col-sm-6">
-                                <label for="email">Valor (R$) <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                              <div class="col-sm-6">
-                                <label for="email">Data <span class="text-danger font-weight-bold">*</span></label>
-                                <input type="date" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="row">  
-                          <div class="col-sm-12">
-                            <label for="">Ultima Férias <span class="text-danger font-weight-bold">*</span></label>
-                            <div class="card">
-                              <div class="card-body">
-                                <div class="row">
-                                  <div class="col-sm-6">
-                                    <label for="">Inicio <span class="text-danger font-weight-bold">*</span></label>
-                                    <input type="date" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                  </div>
-                                  <div class="col-sm-6">
-                                    <label for="">Fim <span class="text-danger font-weight-bold">*</span></label>
-                                    <input type="date" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>  
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-12">
-                        <div class="form-group">
-                          <label for="descricao">Observações de Contratação <span class="text-danger font-weight-bold">*</span> <small>(Mínimo de 200 caracteres)</small></label>
-                          <textarea id="descricao" name="descricao" class="form-control" rows="4" placeholder="" minlength="200" <?= ($method == "view") ? 'disabled' : '' ?>><?= (isset($produto)) ? $produto->descricao_ecommerce : '' ?></textarea>
-                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>  
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-2">
-                        <div class="form-group has-error">
-                          <label for="setEstoque">Supervisor <span class="text-danger font-weight-bold">*</span></label>
-                            <div class="input-group">
-                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <div class="input-group-append">
-                                  <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                    <i class="fa fa-search"></i>
-                                  </button>
-                                </div>
-                            </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>  
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <div class="form-check">
-                          <input class="form-check-input" id="comissionado" type="checkbox" name="tipo" value="S" <?= ($method == "view") ? 'disabled' : '' ?>>
-                          <label class="form-check-label" for="comissionado">Supervisor/Gestor de Equipe</label>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-sm-12">&nbsp;</div>
-                    <div class="col-sm-12">&nbsp;</div>
-                    <div class="row">
-                      <div class="col-sm-12">
-                        <label for="">Colaboradores Supervisionados: <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="card">
-                          <div class="card-body">
-                            <table id="datatable" class="table table-striped" style="cursor:pointer">
-                              <thead>
-                                <tr>
-                                  <th>Código</th>
-                                  <th>Nome</th>
-                                  <th>Apelido</th>
-                                </tr>
-                              </thead>
-                            </table>
-                          </div>
-                        </div> 
-                      </div> 
-                    </div>  
-                  </div>
-
-                  <div class="tab-pane" id="tab_4">
-                    <div class="row">
-                      <div class="col-sm-12">
-                        <label for="endereco">Vendedores/Indicações Associados a este Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="card">
-                          <div class="card-body">
-                            <table id="datatable" class="table table-striped" style="cursor:pointer">
-                              <thead>
-                                <tr>
-                                  <th>Item</th>
-                                  <th>Código</th>
-                                  <th>Nome</th>
-                                </tr>
-                              </thead>
-                            </table>
-                          </div>
-                        </div>    
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-1">
-                        <label for="email">Item <span class="text-danger font-weight-bold">*</span></label>
-                        <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group has-error">
-                          <label for="setEstoque">Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
-                            <div class="input-group">
-                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                <div class="input-group-append">
-                                  <button type="button" class="btn btn-default" onclick="getEstoque()">
-                                    <i class="fa fa-search"></i>
-                                  </button>
-                                </div>
-                            </div>
-                            <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                    </div>  
-                  </div>
-
-                  <div class="tab-pane" id="tab_5">
-                    <div class="row">
-                      <div class="col-sm-6">
-                        <div class="form-group">
-                          <label for="email">Endereço eletrônico (e-mail) <span class="text-danger font-weight-bold">*</span></label>
-                          <input type="text" class="form-control" id="email" name="email" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="form-group">
-                          <label for="">Nome para Exibição <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-12">
-                        <div class="form-group">
-                          <label for="">Assinatura <span class="text-danger font-weight-bold"></span> <small></small></label>
-                          <textarea id="" name="" class="form-control" rows="4" placeholder="" minlength="200" <?= ($method == "view") ? 'disabled' : '' ?>></textarea>
-                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                        </div>
-                      </div>
-                      <div class="col-sm-12">
-                        <div class="form-group">
-                          <div class="form-check">
-                            <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                            <label class="form-check-label" for="acesso">Requer Autenticação</label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-7">
-                        <div class="form-group">
-                          <label for="">Endereço do Servidor de Saída(SMTP) <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-1">
-                        <div class="form-group">
-                          <label for="">Porta <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="">Usuário <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                      <div class="col-sm-2">
-                        <div class="form-group">
-                          <label for="">Senha <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-6">
-                        <label for="">Tipo de Configuração para Envio <span class="text-danger font-weight-bold">*</span></label>
-                        <div class="card">
-                          <div class="card-body">
-                            <div class="row">
-                              <div class="col-sm-6">
-                                <div class="form-group">
-                                  <div class="form-check">
-                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    <label class="form-check-label" for="acesso">HTML</label>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="col-sm-6">
-                                <div class="form-group">
-                                  <div class="form-check">
-                                    <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    <label class="form-check-label" for="acesso">Matricial</label>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="tab-pane" id="tab_6">
-                    
-                    <div class="row">
-                      
-                      <div class="col-12 col-sm-12">
-                        <div class="card card-primary card-outline card-outline-tabs">
-                          <div class="card-header p-0 border-bottom-0">
-                            <ul class="nav nav-tabs" id="custom-tabs-four-tab" role="tablist">
-                              <li class="nav-item">
-                                <a class="nav-link active" id="custom-tabs-four-home-tab" data-toggle="pill" href="#tab_precode" role="tab" aria-controls="custom-tabs-four-home" aria-selected="true">Precode</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-profile-tab" data-toggle="pill" href="#tab_mercos" role="tab" aria-controls="custom-tabs-four-profile" aria-selected="false">Mercos</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-messages-tab" data-toggle="pill" href="#tab_virtuemart" role="tab" aria-controls="custom-tabs-four-messages" aria-selected="false">VirtueMart</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_wapstore" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Wapstore</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_skyhub" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Skyhub</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_integracommerce" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Integra Commerce</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_tray" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Tray</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_traycorp" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">TrayCorp</a>
-                              </li>
-                              <li class="nav-item">
-                                <a class="nav-link" id="custom-tabs-four-settings-tab" data-toggle="pill" href="#tab_powerbi" role="tab" aria-controls="custom-tabs-four-settings" aria-selected="false">Power BI</a>
-                              </li>
-                            </ul>
-                          </div>
-                          <div class="card-body">
-                            <div class="tab-content" id="custom-tabs-four-tabContent">
-                              <div class="tab-pane fade show active" id="tab_precode" role="tabpanel" aria-labelledby="custom-tabs-four-home-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código Precode <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group has-error">
-                                      <label for="setEstoque">Vendedor/Indicação <span class="text-danger font-weight-bold">*</span></label>
-                                      <div class="input-group">
-                                        <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        <div class="input-group-append">
-                                          <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                        </div>
-                                      </div>
-                                      <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div class="row">
-                                  <div class="col-sm-12">
-                                    <label for="">Filial <span class="text-danger font-weight-bold"></span></label>
-                                    <div class="card">
-                                      <div class="card-body">
-                                        <div class="row">
-                                          <div class="col-sm-4">
-                                            <div class="form-group has-error">
-                                              <div class="input-group">
-                                                <input type="hidden" name="filial_id" value="">
-                                                <input type="search" class="form-control" id="filial" name="filial" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                <div class="input-group-append">
-                                                  <button type="button" class="btn btn-default" onclick="getFilial()">
-                                                    <i class="fa fa-search"></i>
-                                                  </button>
-                                                </div>
-                                              </div>
-                                              <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                        <div class="row">
-                                          <div class="col-sm-6">
-                                            <div class="form-group">
-                                              <div class="form-check">
-                                                <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                                <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_mercos" role="tabpanel" aria-labelledby="custom-tabs-four-profile-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código Mercos <span class="text-danger font-weight-bold"></span></label>
-                                    <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div class="row">
-                                  <div class="col-sm-12">
-                                    <label for="">Setores de Estoque X Tipo Pedido: <span class="text-danger font-weight-bold">*</span></label>
-                                    <div class="card">
-                                      <div class="card-body">
-                                        <table id="datatable" class="table table-striped" style="cursor:pointer">
-                                          <thead>
-                                            <tr>
-                                              <th>Item</th>
-                                              <th>Setor</th>
-                                              <th>Descrição</th>
-                                              <th>Tipo Pedido</th>
-                                              <th>Descrição</th>
-                                            </tr>
-                                          </thead>
-                                        </table>
-                                      </div>
-                                    </div> 
-                                  </div> 
-                                </div>
-                                <div class="row">
-                                    <div class="col-sm-1">
-                                      <div class="form-group">
-                                        <label for="">Item <span class="text-danger font-weight-bold"></span></label>
-                                        <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                      </div>
-                                    </div>
-                                    <div class="col-sm-5">
-                                      <div class="form-group has-error">
-                                          <label for="setEstoque">Setor de Estoque <span class="text-danger font-weight-bold">*</span></label>
-                                            <div class="input-group">
-                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                              <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                              </div>
-                                            </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                      </div>
-                                    </div>  
-                                    <div class="col-sm-6">
-                                      <div class="form-group has-error">
-                                          <label for="setEstoque">Tipo de Pedido <span class="text-danger font-weight-bold">*</span></label>
-                                            <div class="input-group">
-                                              <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                              <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                              <div class="input-group-append">
-                                              <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                              </div>
-                                            </div>
-                                          <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                      </div>
-                                    </div> 
-                                  </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_virtuemart" role="tabpanel" aria-labelledby="custom-tabs-four-messages-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código VirtueMart <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_wapstore" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código WapStore <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_skyhub" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código Skyhub <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div class="row">
-                                  <div class="col-sm-3">
-                                    <div class="form-group has-error">
-                                      <label for="setEstoque">Tipo de Recebimento/Pagamento <span class="text-danger font-weight-bold">*</span></label>
-                                      <div class="input-group">
-                                        <input type="hidden" name="setEstoque_id" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>">
-                                        <input type="search" class="form-control" id="setEstoque" name="setEstoque" placeholder="" value="<?= (isset($venda)) ? $venda->setEstoque : '' ?>" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        <div class="input-group-append">
-                                          <button type="button" class="btn btn-default" onclick="getEstoque()"><i class="fa fa-search"></i></button>
-                                        </div>
-                                      </div>
-                                      <div class="invalid-feedback">Por favor preencha o campo!</div>
-                                    </div>
-                                  </div> 
-                                </div>
-                                <div class="row">
-                                  <div class="col-sm-6">
-                                    <div class="form-group">
-                                      <div class="form-check">
-                                        <input class="form-check-input" id="acesso" type="radio" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        <label class="form-check-label" for="acesso">Gerar Todas as Parcelas do Pedido</label>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_integracommerce" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código Integra Commerce <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_tray" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código Tray <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_traycorp" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
-                                <div class="row">
-                                  <div class="col-sm-2">
-                                    <div class="form-group">
-                                      <label for="">Código TrayCorp <span class="text-danger font-weight-bold"></span></label>
-                                      <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="tab-pane fade" id="tab_powerbi" role="tabpanel" aria-labelledby="custom-tabs-four-settings-tab">
-                                <div class="row">
-                                  <div class="col-sm-6">
-                                    <div class="form-group">
-                                      <div class="form-check">
-                                        <input class="form-check-input" id="acesso" type="checkbox" name="tipo" value="S" checked="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                        <label class="form-check-label" for="acesso">Considerar Pedidos de Venda</label>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <!-- /.card -->
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </div>
-                  <div class="tab-pane" id="tab_7">
-
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <div class="form-group">
-                          <label for="">Limite de Saldo Negativo <span class="text-danger font-weight-bold"></span></label>
-                          <input type="text" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <div class="form-group">
-                          <label for="">Saldo Atual <span class="text-danger font-weight-bold"></span></label>
-                          <input type="decimal" class="form-control" id="" name="" value="" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        </div>
-                      </div>
-                    </div>   
-                  </div>
-              </div>
-            </div>
-              <div class="card-footer">
-                <?php if($method == "create" || $method == "edit"): ?>
-                  <button type="submit" class="btn btn-primary btnSave">Salvar</button>
-                <?php endif ?>
-                <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-              </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              </form>
-            <?php endif ?>
-          </div>
-          <!-- /.card -->
         </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+</div>
 
+<div class="content tela" data-supervisor="<?= $supervisor ? 1 : 0 ?>" data-rh="<?= $rhVer ? 1 : 0 ?>" data-usuario="<?= esc((string) (session()->get('user_data')['id'] ?? ''), 'attr') ?>">
+    <div class="container-fluid">
+        <form id="form-colaborador" novalidate onsubmit="return false" autocomplete="off">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
+            <?php endif ?>
+            <div class="campo-alerta d-none mb-3" id="alerta_xkeysti">Usuário do suporte do sistema (XKEYSTI): apelido, tipo, situação, acesso, gerar crédito e bloqueio não podem ser alterados.</div>
+
+            <!-- Principal -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Principal</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-3">
+                            <div class="form-group">
+                                <label for="tipo" class="obrigatorio">Tipo</label>
+                                <select class="form-control" id="tipo" name="tipo" <?= $bloqueio ?>>
+                                    <?php foreach ($tipos as $valor => $nome): ?>
+                                        <option value="<?= esc($valor, 'attr') ?>"><?= esc($nome) ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                                <div class="ajuda">Indicação é quem só indica clientes: não tem acesso ao sistema.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6"><?= $texto('nome', 'Nome / razão social', ['obrigatorio' => true, 'max' => 50]) ?></div>
+                        <div class="col-12 col-md-3"><?= $texto('apelido', 'Apelido (usuário)', ['obrigatorio' => true, 'max' => 20, 'ajuda' => 'Nome de entrada no sistema. Não pode se repetir.']) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('cpf', 'CPF / CNPJ', ['obrigatorio' => true, 'max' => 18, 'modo' => 'numeric']) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('rg', 'RG / inscrição estadual', ['obrigatorio' => true, 'max' => 20]) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('data_nasc', 'Data de nascimento', ['tipo' => 'date']) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('funcao', 'Função', ['max' => 100, 'ph' => 'Ex.: vendedor externo']) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('telefone', 'Telefone', ['obrigatorio' => true, 'max' => 15, 'modo' => 'tel']) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('celular', 'Celular', ['max' => 15, 'modo' => 'tel']) ?></div>
+                        <div class="col-12 col-md-6"><?= $texto('email', 'E-mail', ['tipo' => 'email', 'max' => 50]) ?></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-4">
+                            <?= $chave('ativo', 'Ativo', 'Inativo não aparece nas buscas de vendedor e não entra no sistema.') ?>
+                            <?= $chave('comissionado', 'Comissionado') ?>
+                            <?= $chave('mobile', 'Usa o aplicativo (móbile)') ?>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <?= $chave('acesso', 'Acesso ao sistema', 'Pode entrar no SAX Web, no aplicativo e no desktop.', $soSupervisor, $avisoSup) ?>
+                            <?= $chave('supervisor', 'Supervisor', 'Acesso total, sem depender das permissões.', $soSupervisor, $avisoSup) ?>
+                            <?= $chave('bloqueado', 'Bloqueado', 'Não entra no SAX Web nem no aplicativo.', $soSupervisor, $avisoSup) ?>
+                            <?= $chave('gerar_pagamento', 'Gerar crédito em conta', '', $soSupervisor, $avisoSup) ?>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <?= $texto('data_ativacao', 'Data de ativação', ['tipo' => 'date', 'desabilitado' => ($ativacao && !$leitura) ? '' : 'disabled']) ?>
+                            <?php if (!$ativacao && !$leitura): ?><div class="ajuda mt-n2 mb-2"><a href="#" <?= bloqueio_permissao('003.07') ?>><i class="fas fa-lock mr-1"></i>Por que não posso alterar?</a></div><?php endif ?>
+                            <div class="form-group">
+                                <label for="idioma_sistema">Idioma do sistema</label>
+                                <select class="form-control" id="idioma_sistema" name="idioma_sistema" <?= $bloqueio ?>>
+                                    <option value="PORTUGUES_BRASIL">Português (Brasil)</option>
+                                    <option value="ESPANHOL_CASTELHANO">Espanhol</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <?php if ($method == 'create'): ?>
+                        <p class="ajuda">A senha do colaborador novo começa em branco e já vencida: no primeiro acesso ele cria a própria senha. Um supervisor também pode definir a senha em Mais ações &gt; Alterar senha.</p>
+                    <?php endif ?>
+                </div>
+            </div>
+
+            <!-- Outros dados -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Outros dados</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-4"><?= $lista('grupo_usuario_id', 'Grupo de usuário (permissões)', 'Grupo de onde as permissões podem ser importadas.', $soSupervisor, $avisoSup) ?></div>
+                        <div class="col-12 col-md-4"><?= $lista('departamento_id', 'Departamento') ?></div>
+                        <div class="col-12 col-md-4"><?= $lista('centro_custo', 'Centro de custo') ?></div>
+                        <div class="col-12 col-md-4"><?= $lista('setor', 'Setor no orçamento', 'Setor de estoque que já vem nos orçamentos dele.') ?></div>
+                        <div class="col-12 col-md-4"><?= $lista('tipo_pedido', 'Tipo de pedido no orçamento') ?></div>
+                        <div class="col-12 col-md-4"><?= $busca('cliente_id', 'Cliente vinculado', 'Opcional', 'Cliente usado para gerar crédito ao colaborador.') ?></div>
+                        <div class="col-12 col-md-4"><?= $busca('colaborador_supervisor_id', 'Colaborador supervisor', 'Opcional', 'Quem supervisiona este colaborador.') ?></div>
+                        <div class="col-6 col-md-4"><?= $texto('cod_barras', 'Código de barras', ['max' => 13, 'modo' => 'numeric', 'ajuda' => 'Em branco, vira o código com 13 dígitos.']) ?></div>
+                        <div class="col-6 col-md-4 pt-md-4"><?= $chave('gestor_equipe', 'Supervisor/gestor de equipe') ?></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <?= $chave('gerar_ranque_vendas', 'Exibir no ranqueamento de vendas') ?>
+                            <?= $chave('atualizar_clientes_vendedor_aut', 'Atualizar clientes deste vendedor automaticamente') ?>
+                            <?= $chave('avisar_vencimento_ultimo_contato', 'Verificar último contato com o cliente') ?>
+                            <?= $chave('avisar_solicitacao_ultimo_custo', 'Verificar solicitação de último custo') ?>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <?= $chave('avisar_vencimento_ferias', 'Receber alerta de vencimento de férias') ?>
+                            <?= $chave('avisar_vencimento_recebimento', 'Receber alerta de títulos a receber vencidos') ?>
+                            <?= $chave('avisar_cotacao_faturamento', 'Receber alerta de cotação de faturamento') ?>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="observacoes">Observações</label>
+                                <textarea class="form-control" id="observacoes" name="observacoes" rows="2" <?= $bloqueio ?>></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Endereço</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-6 col-md-3"><?= $texto('cep', 'CEP', ['obrigatorio' => true, 'max' => 9, 'modo' => 'numeric', 'ajuda' => 'Ao informar, completa o endereço vazio.']) ?></div>
+                        <div class="col-12 col-md-6"><?= $texto('endereco', 'Logradouro', ['max' => 100]) ?></div>
+                        <div class="col-6 col-md-3"><?= $texto('numero', 'Número', ['max' => 10]) ?></div>
+                        <div class="col-6 col-md-4"><?= $texto('complemento', 'Complemento', ['max' => 100]) ?></div>
+                        <div class="col-12 col-md-4"><?= $texto('bairro', 'Bairro', ['max' => 100]) ?></div>
+                        <div class="col-8 col-md-3"><?= $texto('cidade', 'Cidade', ['obrigatorio' => true, 'max' => 50]) ?></div>
+                        <div class="col-4 col-md-1">
+                            <div class="form-group">
+                                <label for="estado" class="obrigatorio">UF</label>
+                                <select class="form-control" id="estado" name="estado" <?= $bloqueio ?>><option value=""></option>
+                                    <?php foreach ($estados as $uf => $nome): ?><option value="<?= esc($uf, 'attr') ?>"><?= esc($uf) ?></option><?php endforeach ?>
+                                </select>
+                            </div>
+                        </div>
+                        <input type="hidden" id="cod_cidade_ibge" name="cod_cidade_ibge">
+                    </div>
+                </div>
+            </div>
+
+            <div class="secoes-recolhiveis">
+                <!-- Recursos humanos: permissão 1011 (sem ela o card aparece com cadeado e a API não devolve os dados) -->
+                <div class="card">
+                    <div class="card-header">
+                        <a <?= $rhVer ? 'data-toggle="collapse" href="#secao_rh" role="button" aria-expanded="false" aria-controls="secao_rh"' : 'href="#" ' . bloqueio_permissao('1011.01') ?>>
+                            <span><?= $rhVer ? '' : '<i class="fas fa-lock mr-1"></i>' ?>Recursos humanos <small class="d-none d-md-inline">· contratação, salário, férias, dados bancários, PIX, CTPS e CNH</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <?php if ($rhVer): ?>
+                        <div id="secao_rh" class="collapse">
+                            <div class="card-body pb-1">
+                                <?php if (!$permissoes['rh_alterar'] && !$leitura): ?>
+                                    <p class="ajuda"><a href="#" <?= bloqueio_permissao('1011.02') ?>><i class="fas fa-lock mr-1"></i>Você pode ver, mas não alterar os dados de RH.</a></p>
+                                <?php endif ?>
+                                <div class="row">
+                                    <div class="col-6 col-md-3"><?= $texto('data_contrat', 'Data de contratação', ['tipo' => 'date', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('data_demissao', 'Data de demissão', ['tipo' => 'date', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('num_registro', 'Nº do registro', ['max' => 20, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('numero_cnh', 'CNH', ['max' => 30, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('ctps_num', 'CTPS número', ['max' => 20, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('ctps_serie', 'CTPS série', ['max' => 10, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('remuneracao1', 'Remuneração 1 (R$)', ['tipo' => 'number', 'modo' => 'decimal', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('remuneracao2', 'Remuneração 2 (R$)', ['tipo' => 'number', 'modo' => 'decimal', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('ult_sal_valor', 'Última alteração salarial (R$)', ['tipo' => 'number', 'modo' => 'decimal', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('ult_sal_data', 'Data da alteração salarial', ['tipo' => 'date', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('ult_ferias_inicio', 'Últimas férias: início', ['tipo' => 'date', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('ult_ferias_fim', 'Últimas férias: fim', ['tipo' => 'date', 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('banco', 'Banco', ['max' => 20, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('agencia', 'Agência', ['max' => 20, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('conta_corrente', 'Conta', ['max' => 20, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-6 col-md-3"><?= $texto('titular', 'Titular da conta', ['max' => 100, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-12 col-md-6"><?= $texto('chave_pix', 'Chave PIX', ['max' => 500, 'desabilitado' => $rhBloqueio]) ?></div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <label for="obs_contrat">Observações de contratação</label>
+                                            <textarea class="form-control" id="obs_contrat" name="obs_contrat" rows="2" <?= $rhBloqueio ?>></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="ajuda">Estes dados ficam fora da listagem, do filtro avançado, das exportações e do histórico (o histórico registra só que o campo foi alterado).</p>
+                            </div>
+                        </div>
+                    <?php endif ?>
+                </div>
+
+                <!-- Conta corrente e comissão -->
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_conta" role="button" aria-expanded="false" aria-controls="secao_conta">
+                            <span>Conta corrente e comissão <small class="d-none d-md-inline">· limite, prazo e onde lançar a comissão</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_conta" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <div class="col-12 col-md-4">
+                                    <?= $chave('calculo_conta_corrente_ativa', 'Conta corrente ativa (calcular)') ?>
+                                    <?= $chave('gravar_orcamento_saldo_negativo', 'Gravar orçamento com saldo negativo') ?>
+                                </div>
+                                <div class="col-6 col-md-3"><?= $texto('limite_conta_corrente_negativo', 'Limite de saldo negativo (R$)', ['tipo' => 'number', 'modo' => 'decimal']) ?></div>
+                                <div class="col-6 col-md-2"><?= $texto('prazo_meses_conta_corrente', 'Prazo de visualização (meses)', ['tipo' => 'number', 'modo' => 'numeric']) ?></div>
+                                <div class="col-12 col-md-3"><div class="form-group"><label>Saldo atual</label><div class="form-control-plaintext" id="info_saldo">—</div></div></div>
+                                <div class="col-12 col-md-4"><?= $busca('comissao_fornecedor_id', 'Fornecedor da comissão', 'Opcional', 'Fornecedor usado no contas a pagar da comissão.') ?></div>
+                                <div class="col-12 col-md-4"><?= $lista('comissao_centro_custo_id', 'Centro de custo da comissão') ?></div>
+                                <div class="col-12 col-md-4"><?= $lista('comissao_plano_contas_id', 'Plano financeiro da comissão') ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <?php if ($method != 'create'): ?>
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                <?php endif ?>
+            </div>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('general/collaborators') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('003.03') ?> href="<?= base_url('general/collaborators/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('general/collaborators') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
+                <?php endif ?>
+            </div>
+        </form>
+    </div>
+</div>
 <?= $this->endSection() ?>

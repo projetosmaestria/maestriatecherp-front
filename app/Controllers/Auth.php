@@ -82,6 +82,55 @@ class Auth extends BaseController
     }
 
     /* GET auth/trocar_empresa: esquece o CNPJ guardado e volta ao primeiro passo do login */
+    /**
+     * POST auth/trocar_senha: troca obrigatória da senha (vencida ou em branco) pedida pelo login. A API confere a
+     * senha atual com as regras do login (tentativas erradas contam) e aplica "Exigir senhas fortes".
+     */
+    public function trocarSenha()
+    {
+        $troca = session()->get('troca_senha');
+        if (!$troca || empty($troca['usuario'])) {
+            return redirect()->to(base_url('auth'));
+        }
+        if ($this->request->getPost('cancelar')) {
+            session()->remove('troca_senha');
+            return redirect()->to(base_url('auth'));
+        }
+        if (multi_empresa() && empresa_salva()) {
+            $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
+        }
+        $nova = (string) $this->request->getPost('senha_nova');
+        $confirmacao = (string) $this->request->getPost('confirmacao');
+        if ($nova !== $confirmacao) {
+            session()->setFlashdata('erro_troca', 'A confirmação não confere com a senha nova.');
+            return redirect()->to(base_url('auth'));
+        }
+        try {
+            $resposta = $this->curl->request('POST', 'auth/trocar_senha', [
+                'json' => [
+                    'usuario' => $troca['usuario'],
+                    'senha_atual' => $troca['motivo'] === 'inicial' ? '' : (string) $this->request->getPost('senha_atual'),
+                    'senha_nova' => $nova,
+                    'confirmacao' => $confirmacao,
+                ],
+                'timeout' => 10,
+                'http_errors' => false,
+            ]);
+            $dados = json_decode((string) $resposta->getBody());
+        } catch (\Throwable $e) {
+            log_message('error', 'Erro ao trocar a senha no login: ' . $e->getMessage());
+            session()->setFlashdata('erro_troca', 'Não foi possível falar com o servidor agora. Tente novamente.');
+            return redirect()->to(base_url('auth'));
+        }
+        if (empty($dados->success)) {
+            session()->setFlashdata('erro_troca', $dados->message ?? 'Não foi possível trocar a senha.');
+            return redirect()->to(base_url('auth'));
+        }
+        session()->remove('troca_senha');
+        session()->setFlashdata('sucesso', 'Senha criada. Entre com o seu usuário e a senha nova.');
+        return redirect()->to(base_url('auth'))->with('_ci_old_input', ['post' => ['login' => $troca['usuario']], 'get' => []]);
+    }
+
     public function trocarEmpresa()
     {
         esquecer_empresa();
@@ -115,11 +164,9 @@ class Auth extends BaseController
                     'required' => 'Login obrigatório.'
                 ],
             ],
+            // Senha pode vir em branco: colaborador novo entra com a senha em branco e cria a dele (troca obrigatória)
             'password' => [
-                'rules' => 'required',
-                'errors' => [
-                    'required' => 'Senha obrigatória.',
-                ],
+                'rules' => 'permit_empty',
             ],
         ]);
 
@@ -149,9 +196,20 @@ class Auth extends BaseController
                 }
 
                 if (empty($body->auth)) {
+                    // Senha vencida ou em branco (primeiro acesso): a API pede a troca antes de entrar
+                    if (!empty($body->troca_obrigatoria) && $this->request->getPost('modo') !== 'admin') {
+                        session()->set('troca_senha', [
+                            'usuario' => (string) ($body->usuario ?? trim($this->request->getPost('login'))),
+                            'motivo'  => (string) ($body->motivo ?? 'vencida'),
+                            'forte'   => !empty($body->regra_forte),
+                        ]);
+                        session()->setFlashdata('aviso_troca', $body->mensagem ?? $body->message ?? 'Crie uma senha nova para entrar.');
+                        return redirect()->to(base_url('auth'));
+                    }
                     session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Login inválido!');
                     return redirect()->to(base_url('auth'))->withInput();
                 }
+                session()->remove('troca_senha');
 
                 // Busca as permissões do usuário após autenticação bem-sucedida
                 $res_perm = $client->request('GET', 'auth', [

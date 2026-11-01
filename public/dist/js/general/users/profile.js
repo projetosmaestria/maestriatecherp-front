@@ -1,5 +1,5 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
-import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 $(function () {
   let userId = $("#id").val().trim();
@@ -97,8 +97,6 @@ $(function () {
 
   if (userId) {
     api_get_id("/colaborador/", $("#id").val()).then((response) => {
-      console.log(response);
-      
       if (response.ativo == "S") {
         $("input[data-bootstrap-switch]").bootstrapSwitch("state", true);
       } else {
@@ -119,108 +117,69 @@ $(function () {
       $('input[name="complemento"]').val(response.complemento);
       $('input[name="cidade"]').val(response.cidade);
       $('select[name="estado"]').val(response.estado);
-      $('input[name="data_ativacao"]').val(response.data_ativacao);
       $('input[name="data_nasc"]').val(response.data_nasc);
       $("#supervisor").prop("checked", response.supervisor === "S");
-      
+
+      // Foto: arquivo na pasta da empresa (o cadastro guarda só o nome)
       if (response.foto_perfil) {
         currentPhoto = response.foto_perfil;
-        photoPreview.attr('src', 'data:image/jpeg;base64,' + response.foto_perfil);
+        photoPreview.attr('src', `${window.base_url || ""}/users/foto/${encodeURIComponent(userId)}?v=${encodeURIComponent(response.foto_perfil)}`);
       }
     });
   }
 
-  function prepareBase64ForDatabase(base64) {
-    const cleanBase64 = base64.replace(/^data:image\/\w+;base64,/, '');
-    
-    if (cleanBase64.length > 10000000) {
-      throw new Error("Imagem muito grande após conversão");
-    }
-    
-    return cleanBase64;
+  // Envia a foto escolhida (o front grava o arquivo e a API guarda o nome)
+  async function enviarFoto() {
+    const dados = new FormData();
+    dados.append("foto", selectedPhoto, selectedPhoto.name || "foto.jpg");
+    const resposta = await fetch(`${window.base_url || ""}/users/foto`, { method: "POST", body: dados, headers: { "X-Requested-With": "XMLHttpRequest" } });
+    const json = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) throw new Error(json.message || "Não foi possível gravar a foto.");
+    return json.foto;
   }
 
+  // O próprio usuário altera só a foto e os dados pessoais de contato e endereço (PUT /colaborador/perfil);
+  // nome, documentos, tipo e situação ficam em Parâmetros > Colaboradores
   $("#save-btn").click(async function() {
     if (!userId) {
       toastr.error("ID do usuário não disponível para salvar", "Erro");
       return;
     }
-
     if (selectedPhoto && selectedPhoto.size > MAX_FILE_SIZE) {
       toastr.error("A imagem selecionada é muito grande (máximo 2MB)", "Erro");
       return;
     }
 
-    let fotoBase64 = null;
-    if (selectedPhoto) {
-      try {
-        const base64WithHeader = await convertFileToBase64(selectedPhoto);
-        fotoBase64 = prepareBase64ForDatabase(base64WithHeader);
-      } catch (error) {
-        console.error("Erro ao converter imagem:", error);
-        toastr.error("Erro ao processar a imagem", "Erro");
-        return;
-      }
-    } else if (currentPhoto) {
-      fotoBase64 = currentPhoto;
-    }
-
-    var body = JSON.stringify({
-      tipo: $("select[name=tipo]").val(),
-      nome: $('input[name="nome"]').val(),
-      apelido: $('input[name="apelido"]').val(),
-      cpf: $('input[name="cpf"]').val(),
-      rg: $('input[name="rg"]').val(),
-      ativo: $('[name="ativo"]').is(":checked") ? 'S' : 'N',
-      telefone: $('input[name="telefone"]').val(),
-      celular: $('input[name="celular"]').val(),
-      cep: $('input[name="cep"]').val(),
-      endereco: $('input[name="endereco"]').val(),
-      numero: $('input[name="numero"]').val(),
-      bairro: $('input[name="bairro"]').val(),
-      complemento: $('input[name="complemento"]').val(),
-      cidade: $('input[name="cidade"]').val(),
-      estado: $('select[name="estado"]').val(),
-      data_ativacao: $('input[name="data_ativacao"]').val(),
-      data_nasc: $('input[name="data_nasc"]').val(),
-      supervisor: $("#supervisor").is(":checked") ? 'S' : 'N',
-      foto_perfil: fotoBase64
-    });
-
     const btnOriginalText = $("#save-btn").html();
     $("#save-btn").prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Salvando...');
-
-    api_put('/colaborador/', userId, body)
-      .then(response => {
-        console.log(response);
-        toastr.success(`Colaborador #${userId} atualizado com sucesso!`, "Sucesso");
-        
-        if (fotoBase64) {
-          currentPhoto = fotoBase64;
-        }
-        
-        setTimeout(() => {
-          location.reload();
-        }, 1500);
-      })
-      .catch(error => {
-        console.error("Erro na requisição:", error);
-        toastr.error("Erro ao atualizar colaborador", "Erro");
-      })
-      .finally(() => {
-        $("#save-btn").prop('disabled', false).html(btnOriginalText);
-      });
-  });
-
-  function convertFileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        const base64String = reader.result.split(',')[1];
-        resolve(base64String);
+    try {
+      if (selectedPhoto) {
+        currentPhoto = await enviarFoto();
+        selectedPhoto = null;
+      }
+      const corpo = {
+        telefone: $('input[name="telefone"]').val(),
+        celular: $('input[name="celular"]').val(),
+        cep: $('input[name="cep"]').val(),
+        endereco: $('input[name="endereco"]').val(),
+        numero: $('input[name="numero"]').val(),
+        bairro: $('input[name="bairro"]').val(),
+        complemento: $('input[name="complemento"]').val(),
+        cidade: $('input[name="cidade"]').val(),
+        estado: $('select[name="estado"]').val(),
+        data_nasc: $('input[name="data_nasc"]').val(),
       };
-      reader.onerror = error => reject(error);
-    });
-  }
+      const resultado = await api_requisicao("PUT", "/colaborador/perfil", corpo);
+      if (!resultado.ok) {
+        avisarErroApi(resultado, "Não foi possível atualizar o perfil");
+        return;
+      }
+      toastr.success("Perfil atualizado.", "Sucesso");
+      setTimeout(() => location.reload(), 1200);
+    } catch (error) {
+      toastr.error(error.message || "Erro ao atualizar o perfil", "Erro");
+    } finally {
+      $("#save-btn").prop('disabled', false).html(btnOriginalText);
+    }
+  });
 });

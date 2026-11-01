@@ -37,8 +37,8 @@ class Filters extends BaseConfig
      */
     public $globals = [
         'before' => [
-            'auth' => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa']],
-            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa']],
+            'auth' => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha']],
             //'honeypot',
             // 'csrf',
             // 'invalidchars',

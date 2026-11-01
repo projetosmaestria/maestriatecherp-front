@@ -1,5 +1,5 @@
 import { api_get } from "../../helpers/api/get.js"
-import { api_put } from "../../helpers/api/put.js"
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js"
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema
 const descricoesCampos = {
@@ -135,7 +135,7 @@ $(function () {
                     const explicacao = ativoNovo === 'S' ? desc.marcado : desc.desmarcado;
                     alteracoes.push(`<li><b>${desc.nome}</b>: ${explicacao}</li>`);
 
-                    promessas.push(api_put('/campos/', '', JSON.stringify({ id, ativo: ativoNovo })));
+                    promessas.push(api_requisicao('PUT', '/campos/', { id, ativo: ativoNovo }));
                 }
             });
 
@@ -150,7 +150,12 @@ $(function () {
 
             try {
                 // Envia as atualizações ao banco de dados
-                await Promise.all(promessas);
+                // A API devolve o motivo (403 com o caminho da permissão 315.03)
+                const falha = (await Promise.all(promessas)).find((r) => !r.ok);
+                if (falha) {
+                    avisarErroApi(falha, 'Não foi possível gravar os campos');
+                    return;
+                }
                 camposOriginais = novosCampos;
 
                 let htmlTexto = '<div style="text-align: left;"><p>As seguintes alterações foram salvas com sucesso:</p><ul>';

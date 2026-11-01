@@ -971,13 +971,13 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
 							<p>Colaboradores</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('315.01') ?> href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
 							<i class="fas fa-building nav-icon"></i>
 							<p>Empresas</p>
 						</a>

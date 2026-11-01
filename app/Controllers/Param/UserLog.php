@@ -37,6 +37,7 @@ class UserLog extends BaseController
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
+        'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],
         // PPCP > Cadastros auxiliares (App\Controllers\Ppcp\Cadastros)
         'celulas_trab' => ['nome' => 'Células de trabalho', 'tela' => 'ppcp/cadastros/celulas/view/'],
         'maquinas' => ['nome' => 'Máquinas', 'tela' => 'ppcp/cadastros/maquinas/view/'],
@@ -47,7 +48,7 @@ class UserLog extends BaseController
         'operadores' => ['nome' => 'Operadores', 'tela' => 'ppcp/cadastros/operadores/view/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
-        'empresas' => ['nome' => 'Parâmetros de empresas', 'tela' => 'param/parameters#empresa-'],
+        'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],
         'redes_grupos' => ['nome' => 'Redes e grupos', 'tela' => 'general/group_mesh/view/'],
         'regioes' => ['nome' => 'Regiões', 'tela' => 'general/regions/view/'],
         'subregioes' => ['nome' => 'Sub-regiões', 'tela' => 'general/subregions/view/'],
