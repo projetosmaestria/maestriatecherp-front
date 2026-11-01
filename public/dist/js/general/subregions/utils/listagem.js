@@ -1,9 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "codigo", 2: "nome", 3: "regiao_nome", 4: "vendedor_nome", 5: "qtd_cidades", 6: "qtd_clientes" };
+import { formatarValor } from "../../../helpers/colunas_grid.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -20,18 +18,34 @@ function colunaAcoes(r) {
         </div>`;
 }
 
-function htmlTabela() {
+const vazio = '<span class="grid-subtitulo">—</span>';
+// Desenho das colunas próprias da tela (pelo tipo do catálogo ou pela chave); as demais usam formatarValor()
+const DESENHOS = {
+    subregiao: (r) => `<div class="grid-titulo">${escapar(r.nome)}</div>`,
+};
+const POR_COLUNA = {
+    regiao: (r) => (r.regiao_nome ? escapar(r.regiao_nome) : vazio),
+    vendedor: (r) => (r.vendedor_nome ? escapar(r.vendedor_nome) : vazio),
+};
+// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+const PRIORIDADE = { subregiao: 1, codigo: 4, regiao: 5, vendedor: 6, qtd_cidades: 7, qtd_clientes: 8 };
+const DIREITA = new Set(["moeda", "quantidade"]);
+const NUMEROS = new Set(["codigo", "qtd_cidades", "qtd_clientes"]);
+
+function desenharCelula(c, r) {
+    if (NUMEROS.has(c.coluna)) return `<span class="grid-numero">${escapar(r[c.dado] ?? 0)}</span>`;
+    if (POR_COLUNA[c.coluna]) return POR_COLUNA[c.coluna](r);
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r);
+    return formatarValor(c, r[c.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-subregioes-lista" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Cód.</th>
-                    <th>Sub-região</th>
-                    <th>Região</th>
-                    <th>Vendedor</th>
-                    <th>Cidades</th>
-                    <th>Clientes</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -39,11 +53,19 @@ function htmlTabela() {
         </table>`;
 }
 
-function criarListagem({ getFiltros, aoCarregar }) {
-    $("#grid-subregioes").html(htmlTabela());
-    const selecionavel = $(".tela").data("pode-excluir") !== 0;
+/**
+ * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/subregioes, na ordem).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ */
+function criarListagem({ getFiltros, aoCarregar, colunas }) {
+    $("#grid-subregioes").html(htmlTabela(colunas));
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
+    const inicial = colunas.findIndex((c) => c.coluna === "subregiao") + 1 || 1;
 
-    return $("#datatable-subregioes-lista").DataTable({
+    // Caixa de seleção sempre visível (padrão de telas); sem a permissão Excluir o botão Remover mostra o aviso
+    const tabela = $("#datatable-subregioes-lista").DataTable({
         responsive: true,
         autoWidth: false,
         processing: true,
@@ -51,26 +73,27 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[2, "asc"]],
+        order: [[inicial, "asc"]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 4 },
-            { targets: 2, responsivePriority: 1 },
-            { targets: 3, responsivePriority: 5 },
-            { targets: 4, responsivePriority: 6 },
-            { targets: 5, responsivePriority: 7 },
-            { targets: 6, responsivePriority: 8 },
-            { targets: 7, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "data" ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
-            const ordem = data.order && data.order[0] ? data.order[0] : { column: 2, dir: "asc" };
+            const ordem = data.order && data.order[0] ? data.order[0] : { column: inicial, dir: "asc" };
             const params = {
                 offset: data.start,
                 limit: data.length,
-                ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "nome", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "nome", ordem: ordem.dir }]),
+                colunas: colunas.map((c) => c.coluna).join(","),
                 ...getFiltros(),
             };
 
@@ -82,16 +105,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         draw: data.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((r) => [
-                            r.codigo,
-                            `<span class="grid-numero">${escapar(r.codigo)}</span>`,
-                            `<div class="grid-titulo">${escapar(r.nome)}</div>`,
-                            escapar(r.regiao_nome) || "—",
-                            escapar(r.vendedor_nome) || "—",
-                            `<span class="grid-numero">${Number(r.qtd_cidades) || 0}</span>`,
-                            `<span class="grid-numero">${Number(r.qtd_clientes) || 0}</span>`,
-                            colunaAcoes(r),
-                        ]),
+                        data: lista.map((r) => [r.codigo, ...colunas.map((c) => desenharCelula(c, r)), colunaAcoes(r)]),
                     });
                     if (aoCarregar) aoCarregar(total);
                 })
@@ -101,6 +115,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                 });
         },
     });
+    return { tabela, ordenacao };
 }
 
-export { criarListagem, ORDENACAO, escapar };
+export { criarListagem, escapar };

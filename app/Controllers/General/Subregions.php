@@ -62,12 +62,17 @@ class Subregions extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/subregions/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -105,7 +110,7 @@ class Subregions extends BaseController
 
     /**
      * Exporta as sub-regiões com os mesmos filtros e ordem da listagem.
-     * GET general/subregions/exportar/{csv|xlsx|pdf}?texto=&regiao_id=&regiao=&vendedor_id=&vendedor=&uf=&ordem=&direcao=
+     * GET general/subregions/exportar/{csv|xlsx|pdf}?texto=&regiao_id=&regiao=&vendedor_id=&vendedor=&uf=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -121,17 +126,23 @@ class Subregions extends BaseController
         $regiao = $g('regiao_id') === '' ? '' : (string) (int) $g('regiao_id');
         $vendedor = (int) $g('vendedor_id');
         $uf = preg_match('/^[A-Z]{2}$/', $g('uf')) ? $g('uf') : '';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'nome';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'nome';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'subregiao/', [
             'http_errors' => false,
-            'query' => [
+            'query' => array_filter(['avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto' => $g('texto'), 'regiao_id' => $regiao, 'vendedor_id' => $vendedor ?: '', 'uf' => $uf,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de sub-regiões agora. Volte e tente novamente.');
@@ -152,10 +163,13 @@ class Subregions extends BaseController
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
         }
+        if ($g('avancado') !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
+        }
         $descricaoFiltros = $partes ? implode(' · ', $partes) : 'Todas as sub-regiões';
 
         if ($formato === 'pdf') {
-            $colunas = [
+            $colunasPdf = [
                 ['titulo' => 'Cód.', 'largura' => '8%', 'classe' => 'num'],
                 ['titulo' => 'Sub-região', 'largura' => '32%'],
                 ['titulo' => 'Região', 'largura' => '20%'],
@@ -164,7 +178,19 @@ class Subregions extends BaseController
                 ['titulo' => 'Clientes', 'largura' => '10%', 'classe' => 'num'],
             ];
             $linhas = array_map(fn($s) => [$s->codigo, $s->nome, $s->regiao_nome ?? '', $s->vendedor_nome ?? '', $s->qtd_cidades ?? 0, $s->qtd_clientes ?? 0], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de sub-regiões', $colunas, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, 'Relação de sub-regiões', $colunasPdf, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('subregioes', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'subregiao' => fn($c) => [['Sub-região', fn($s) => $s->nome, false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Sub-regiões', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Sub-região', 'Região', 'Vendedor', 'Cidades', 'Clientes']];
