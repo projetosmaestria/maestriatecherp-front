@@ -14,4 +14,16 @@ class Empresas extends BaseConfig
     public $recursos = [
         'planilhas_tagliari' => ['tagliari'],
     ];
+
+    /**
+     * Nome e descrição de cada recurso, para o bloco "Recursos exclusivos" da Loja de integrações
+     * (o cliente só vê: "Liberado pela Xkey" ou "Disponível sob consulta").
+     * @var array<string, array{nome: string, descricao: string}>
+     */
+    public $descricoes = [
+        'planilhas_tagliari' => [
+            'nome' => 'Planilhas Tagliari',
+            'descricao' => 'Planilhas de emplacamento e microrregiões feitas sob medida, com menu próprio.',
+        ],
+    ];
 }

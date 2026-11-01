@@ -84,7 +84,8 @@ class UserLog extends BaseController
         // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)
         'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
-        'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/companies/parameters/'],
+        'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
+        'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
         // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],

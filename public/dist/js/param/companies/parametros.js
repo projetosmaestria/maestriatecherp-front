@@ -3,7 +3,6 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
-import { iniciarConciliadora } from "./conciliadora.js";
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Sax Web
 const descricoesCampos = {
@@ -93,7 +92,6 @@ let statusSeparacaoGrid = [];
 $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
     iniciarWhatsapp(empresaId);
-    iniciarConciliadora(empresaId);
     carregarRegras(empresaId);
 
     carregarStatusSistema().then(() => {
@@ -128,7 +126,7 @@ $(document).ready(function () {
         }
     });
 
-    // Atalhos do "Mais ações" da listagem abrem direto uma aba (#tab-integracoes, #tab-aplicativo)
+    // Atalhos do "Mais ações" da listagem abrem direto uma aba (#tab-aplicativo, #tab-integracoes)
     if (/^#tab-[a-z]+$/.test(location.hash) && $(location.hash + "-tab").length) $(location.hash + "-tab").tab("show");
 });
 

@@ -523,7 +523,7 @@ async function carregarEmpresas(salvos) {
     if (!lista.length) {
         $("#filtro_empresa").html('<option value="">Nenhuma empresa com a integração ativa</option>');
         $("#aviso_previa").removeClass("d-none").html(
-            `<i class="fas fa-info-circle mr-1"></i>Nenhuma empresa sua tem a integração com a Conciliadora ativa. Configure em <a href="${base()}/param/companies">Parâmetros &gt; Empresas</a> &gt; Parâm. da Empresa &gt; aba Integrações.`);
+            `<i class="fas fa-info-circle mr-1"></i>Nenhuma empresa sua tem a integração com a Conciliadora ativa. Ative-a em <a href="${base()}/param/integracoes/loja">Parâmetros e Configurações &gt; Parâmetros &gt; Loja de integrações</a> e configure em Integrações &gt; Conciliadora.`);
         return false;
     }
     $("#filtro_empresa").html(lista.map((e) => `<option value="${e.codigo}">${e.codigo} - ${escapar(e.nome)}</option>`).join(""));

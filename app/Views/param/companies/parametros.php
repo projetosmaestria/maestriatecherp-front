@@ -60,7 +60,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="tab-integracoes-tab" data-toggle="pill" href="#tab-integracoes" role="tab" aria-controls="tab-integracoes" aria-selected="false">
-                                    <i class="fas fa-plug mr-1"></i> Integrações
+                                    <i class="fas fa-store mr-1"></i> Loja de integrações
                                 </a>
                             </li>
                         </ul>
@@ -99,110 +99,21 @@
                                     </div>
                                 </div>
 
-                                <!-- ABA 3: INTEGRAÇÕES -->
+                                <!-- ABA: LOJA DE INTEGRAÇÕES (página própria; a Conciliadora foi para o menu Integrações) -->
                                 <div class="tab-pane fade" id="tab-integracoes" role="tabpanel" aria-labelledby="tab-integracoes-tab">
-                                    <!-- Card: Conciliadora (XKEY Conciliação) — salvo à parte, pelo botão do próprio card -->
-                                    <div class="card border shadow-none mb-3" id="card_conciliadora">
-                                        <div class="card-header bg-light py-2">
-                                            <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap:.5rem">
-                                                <h6 class="font-weight-bold text-dark mb-0">
-                                                    <i class="fas fa-credit-card text-primary mr-1"></i> Conciliadora (cartões)
-                                                </h6>
-                                                <div class="d-flex flex-wrap align-items-center" style="gap:.5rem">
-                                                    <span id="conciliadora_estado"></span>
-                                                    <?= botao_ajuda('saxweb-integracao-conciliadora', 'a integração com a Conciliadora') ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="card-body">
-                                            <p class="text-muted small mb-2">
-                                                Liga a empresa à Conciliadora para conferir e conciliar os recebimentos de cartão. Esta configuração é gravada pelo botão <b>Salvar integração</b> deste quadro (o botão do rodapé salva só os demais parâmetros).
-                                                O envio das vendas de cartão à Conciliadora continua sendo feito pelo SAX desktop.
+                                    <div class="d-flex flex-wrap align-items-center border rounded p-3" style="gap:1rem">
+                                        <i class="fas fa-store fa-2x text-primary" aria-hidden="true"></i>
+                                        <div style="flex:1 1 18rem">
+                                            <h6 class="font-weight-bold mb-1">Loja de integrações desta empresa</h6>
+                                            <p class="text-muted small mb-0">
+                                                As integrações (lojas virtuais, marketplaces, pagamentos, fretes, fiscal, WhatsApp...) são ativadas na <b>Loja de integrações</b>.
+                                                As ativadas que já estão no SAX Web aparecem no menu <b>Integrações</b>, onde são ligadas e configuradas (ex.: a Conciliadora de cartões).
+                                                As demais ainda são configuradas no SAX desktop.
                                             </p>
-                                            <p class="text-muted small mb-3" id="conciliadora_ultima"></p>
-
-                                            <div class="d-flex justify-content-between align-items-start mb-3" style="gap:1rem">
-                                                <div>
-                                                    <label class="font-weight-bold text-dark mb-1" for="conciliadora_ativo">Integração ativa</label>
-                                                    <p class="text-muted small mb-0">Desligada, a empresa não aparece na conciliação de cartões.</p>
-                                                </div>
-                                                <div class="custom-control custom-switch custom-switch-lg">
-                                                    <input type="checkbox" class="custom-control-input campo-conciliadora" id="conciliadora_ativo">
-                                                    <label class="custom-control-label" for="conciliadora_ativo"></label>
-                                                </div>
-                                            </div>
-
-                                            <h6 class="font-weight-bold small text-muted mb-2">Conexão</h6>
-                                            <div class="row">
-                                                <div class="col-lg-6 col-12 form-group">
-                                                    <label class="small font-weight-bold" for="conciliadora_url">URL da API</label>
-                                                    <input type="url" class="form-control campo-conciliadora" id="conciliadora_url" maxlength="255" autocomplete="off">
-                                                    <small class="text-muted">Padrão: <span id="conciliadora_url_padrao">https://api.conciliadora.com.br/api</span></small>
-                                                </div>
-                                                <div class="col-lg-3 col-sm-6 col-12 form-group">
-                                                    <label class="small font-weight-bold" for="conciliadora_token">Token</label>
-                                                    <input type="password" class="form-control campo-conciliadora" id="conciliadora_token" maxlength="255" autocomplete="new-password">
-                                                    <small class="text-muted" id="conciliadora_token_ajuda"></small>
-                                                </div>
-                                                <div class="col-lg-3 col-sm-6 col-12 form-group">
-                                                    <label class="small font-weight-bold" for="conciliadora_senha">Senha do envio de vendas</label>
-                                                    <input type="password" class="form-control campo-conciliadora" id="conciliadora_senha" maxlength="255" autocomplete="new-password">
-                                                    <small class="text-muted" id="conciliadora_senha_ajuda"></small>
-                                                </div>
-                                            </div>
-
-                                            <h6 class="font-weight-bold small text-muted mb-2">Identificação na Conciliadora</h6>
-                                            <div class="row">
-                                                <div class="col-lg-3 col-sm-6 col-12 form-group">
-                                                    <label class="small font-weight-bold" for="conciliadora_id_empresa">ID da empresa (RefoId)</label>
-                                                    <input type="text" class="form-control campo-conciliadora" id="conciliadora_id_empresa" inputmode="numeric" maxlength="20" autocomplete="off">
-                                                </div>
-                                                <div class="col-lg-5 col-sm-6 col-12 form-group">
-                                                    <label class="small font-weight-bold" for="conciliadora_estabelecimento">Estabelecimento <small class="text-muted">(opcional)</small></label>
-                                                    <input type="text" class="form-control campo-conciliadora" id="conciliadora_estabelecimento" maxlength="255" autocomplete="off">
-                                                    <small class="text-muted">Como aparece na Conciliadora. Vazio, consulta todos os estabelecimentos do ID.</small>
-                                                </div>
-                                                <div class="col-lg-4 col-sm-6 col-12 form-group">
-                                                    <label class="small font-weight-bold" for="conciliadora_valor_margem">Margem de diferença aceita (R$)</label>
-                                                    <input type="text" class="form-control campo-conciliadora" id="conciliadora_valor_margem" inputmode="decimal" maxlength="15" autocomplete="off">
-                                                    <small class="text-muted">Diferença de valor até a qual o lançamento do SAX é considerado igual ao da Conciliadora.</small>
-                                                </div>
-                                            </div>
-
-                                            <a class="small font-weight-bold d-inline-block mb-2" data-toggle="collapse" href="#conciliadora_secao_pix" role="button" aria-expanded="false" aria-controls="conciliadora_secao_pix">
-                                                <i class="fas fa-angle-down mr-1"></i> PIX (opcional)
-                                            </a>
-                                            <div class="collapse" id="conciliadora_secao_pix">
-                                                <p class="text-muted small mb-2">Preencha os dois quando os recebimentos PIX ficam em outro cadastro na Conciliadora.</p>
-                                                <div class="row">
-                                                    <div class="col-lg-3 col-sm-6 col-12 form-group">
-                                                        <label class="small font-weight-bold" for="conciliadora_id_empresa_pix">ID da empresa PIX</label>
-                                                        <input type="text" class="form-control campo-conciliadora" id="conciliadora_id_empresa_pix" inputmode="numeric" maxlength="20" autocomplete="off">
-                                                    </div>
-                                                    <div class="col-lg-5 col-sm-6 col-12 form-group">
-                                                        <label class="small font-weight-bold" for="conciliadora_estabelecimento_pix">Estabelecimento PIX</label>
-                                                        <input type="text" class="form-control campo-conciliadora" id="conciliadora_estabelecimento_pix" maxlength="255" autocomplete="off">
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <p class="text-muted small mb-2 d-none" id="conciliadora_automatica"></p>
-
-                                            <div class="alert small py-2 d-none" id="conciliadora_resultado_teste" role="status" aria-live="polite"></div>
-
-                                            <div class="d-flex flex-wrap justify-content-end mb-3" style="gap:.5rem">
-                                                <button type="button" class="btn btn-outline-primary" id="btn_conciliadora_testar" <?= bloqueio_permissao('315.03') ?>>
-                                                    <i class="fas fa-plug mr-1"></i> Testar conexão
-                                                </button>
-                                                <button type="button" class="btn btn-primary" id="btn_conciliadora_salvar" <?= bloqueio_permissao('315.03') ?>>
-                                                    <i class="fas fa-save mr-1"></i> Salvar integração
-                                                </button>
-                                            </div>
-
-                                            <div class="border rounded p-3" id="conciliadora_prontidao">
-                                                <h6 class="font-weight-bold mb-2" id="conciliadora_prontidao_titulo">O que falta configurar</h6>
-                                                <ul class="small mb-0 pl-3" id="conciliadora_pendencias"><li class="text-muted">Carregando...</li></ul>
-                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-wrap" style="gap:.5rem">
+                                            <a <?= bloqueio_permissao('1013.01') ?> href="<?= base_url('param/integracoes/loja/' . $id) ?>" class="btn btn-primary"><i class="fas fa-store mr-1"></i> Abrir a loja</a>
+                                            <a <?= \App\Controllers\Param\Integracoes::bloqueioAlguma(['1014.01', '315.01']) ?> href="<?= base_url('param/integracoes/conciliadora/' . $id) ?>" class="btn btn-outline-primary"><i class="fas fa-credit-card mr-1"></i> Conciliadora (cartões)</a>
                                         </div>
                                     </div>
                                 </div>
@@ -430,7 +341,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- Card: WhatsApp ao lançar faturamento de entrada pelo aplicativo (Helena) -->
+                                        <!-- Card: WhatsApp ao lançar faturamento de entrada pelo aplicativo (XKEYchat) -->
                                         <div class="col-12 mb-3 card-parametro-app" id="card_whatsapp_faturamento">
                                             <div class="card border shadow-none">
                                                 <div class="card-header bg-light py-2">
@@ -446,7 +357,7 @@
                                                         <div>
                                                             <label class="font-weight-bold text-dark mb-1" for="whatsapp_faturamento_entrada">Enviar mensagem ao fornecedor ao lançar faturamento de entrada pelo aplicativo</label>
                                                             <p class="text-muted small mb-0">
-                                                                Quando <b>habilitado</b>, cada nota de entrada lançada pelo aplicativo que gerar contas a pagar envia ao celular do fornecedor (cadastro do fornecedor) a mensagem abaixo pela integração Helena. Se o fornecedor responder <b>SIM</b>, os títulos da nota são aprovados para pagamento e a liberação fica anotada no histórico do título. Notas lançadas pelo SAX Web não enviam mensagem.
+                                                                Quando <b>habilitado</b>, cada nota de entrada lançada pelo aplicativo que gerar contas a pagar envia ao celular do fornecedor (cadastro do fornecedor) a mensagem abaixo pela integração XKEYchat. Se o fornecedor responder <b>SIM</b>, os títulos da nota são aprovados para pagamento e a liberação fica anotada no histórico do título. Notas lançadas pelo SAX Web não enviam mensagem.
                                                             </p>
                                                         </div>
                                                         <div class="custom-control custom-switch custom-switch-lg">
@@ -478,7 +389,7 @@
                                                     </div>
 
                                                     <hr>
-                                                    <label class="font-weight-bold small text-muted mb-1" for="whatsapp_webhook_url">Endereço do webhook para cadastrar no Helena</label>
+                                                    <label class="font-weight-bold small text-muted mb-1" for="whatsapp_webhook_url">Endereço do webhook para cadastrar no XKEYchat</label>
                                                     <div class="input-group">
                                                         <input type="text" class="form-control" id="whatsapp_webhook_url" readonly>
                                                         <div class="input-group-append">
@@ -487,7 +398,7 @@
                                                         </div>
                                                     </div>
                                                     <small class="text-muted d-block mt-1">
-                                                        No Helena, acesse Integrações &gt; Webhooks, cole este endereço e marque o evento <b>Mensagem recebida</b> (MESSAGE_RECEIVED). É por ele que a resposta do fornecedor chega ao SAX.
+                                                        No XKEYchat, acesse Integrações &gt; Webhooks, cole este endereço e marque o evento <b>Mensagem recebida</b> (MESSAGE_RECEIVED). É por ele que a resposta do fornecedor chega ao SAX.
                                                     </small>
                                                 </div>
                                             </div>

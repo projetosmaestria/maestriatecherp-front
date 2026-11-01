@@ -452,6 +452,16 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['acessar o painel e a lucratividade de vendas', 'Acessar'],
                     '02' => ['ver as vendas de outros vendedores do departamento', 'Visualizar outros vendedores'],
+            '1013' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 1013 - Loja de integrações',
+                'objeto' => 'a loja de integrações',
+                'funcoes' => ['02' => ['ativar ou desativar integrações na loja', 'Ativar/desativar']],
+            ],
+            '1014' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 1014 - Parâmetros das integrações',
+                'objeto' => 'os parâmetros das integrações',
+                'funcoes' => ['03' => ['alterar os parâmetros das integrações', 'Alterar'], '06' => ['testar a conexão das integrações', 'Testar conexão']],
+            ],
                     '03' => ['ver as vendas de todos os departamentos', 'Visualizar outros departamentos'],
                     '04' => ['ver custos, lucro e margem das vendas', 'Visualizar valores financeiros'],
                     '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],

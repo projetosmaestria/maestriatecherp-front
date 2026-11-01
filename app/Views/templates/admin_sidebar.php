@@ -1053,7 +1053,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\General\TagliariSheets",
 				"\App\Controllers\General\Microregions"
-			]);
+			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -1067,3 +1067,36 @@
 <!-- /.sidebar-menu -->
 <script src="<?= base_url() ?>/dist/js/helpers/busca_menu.js?<?= @filemtime(FCPATH . 'dist/js/helpers/busca_menu.js') ?>" defer></script>
 
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1013.01') ?> href="<?= base_url('param/integracoes/loja') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja') ? 'active' : '' ?>">
+							<i class="fas fa-store nav-icon"></i>
+							<p>Loja de integrações</p>
+						</a>
+					</li>
+
+			<?php
+			// Integrações: só as refeitas no SAX Web e ativadas em alguma empresa liberada ao usuário (cache na sessão)
+			$integracoesMenu = \App\Controllers\Param\Integracoes::itensMenu();
+			?>
+			<?php if ($integracoesMenu): ?>
+				<?php $menu_open = $controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') != 'loja'; ?>
+				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>" id="menu_integracoes">
+					<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+						<i class="nav-icon fas fa-plug"></i>
+						<p>
+							Integrações
+							<i class="right fas fa-angle-left"></i>
+						</p>
+					</a>
+					<ul class="nav nav-treeview">
+						<?php foreach ($integracoesMenu as $item): ?>
+							<li class="nav-item">
+								<a <?= \App\Controllers\Param\Integracoes::bloqueioItem($item) ?> href="<?= base_url($item['tela']) ?>" class="nav-link <?= ($menu_open && strpos(current_url(), $item['tela']) !== false) ? 'active' : '' ?>">
+									<i class="fas <?= esc($item['icone'], 'attr') ?> nav-icon"></i>
+									<p><?= esc($item['nome']) ?></p>
+								</a>
+							</li>
+						<?php endforeach ?>
+					</ul>
+				</li>
+			<?php endif ?>

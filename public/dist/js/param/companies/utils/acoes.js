@@ -3,7 +3,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
 /*
  * Menu "Mais ações" da empresa (linha da listagem e prévia). As integrações do desktop (~50 telas de parâmetro) e o
  * SPED ficam no SAX desktop; aqui só o que faz sentido na web:
- *   - Parâmetros da empresa, Conciliadora (aba Integrações) e WhatsApp/Helena (aba Aplicativo);
+ *   - Parâmetros da empresa, Conciliadora (menu Integrações) e WhatsApp/XKEYchat (aba Aplicativo);
  *   - Integrações ativas (janela só leitura, sem nenhum dado de acesso);
  *   - atalhos já filtrados pela empresa: faturamentos (033.01) e contas a pagar (115.01);
  *   - janelas de consulta: contas a receber em aberto (102.01), usuários liberados e séries/transações.
@@ -19,7 +19,7 @@ const GRUPOS = [
     ["Configurar", [
         ["ver_parametros", "fa-sliders-h", "Parâmetros da empresa"],
         ["ver_conciliadora", "fa-credit-card", "Conciliadora (cartões)"],
-        ["ver_whatsapp", "fab fa-whatsapp", "XKEY Chat / Helena (WhatsApp)"],
+        ["ver_whatsapp", "fab fa-whatsapp", "XKEYchat (WhatsApp)"],
         ["integracoes", "fa-plug", "Integrações ativas"],
     ]],
     ["Consultar", [
@@ -44,8 +44,9 @@ async function integracoes(e) {
     try {
         const d = await consultar(`/empresa/${encodeURIComponent(e.codigo)}/integracoes`);
         $m.find(".modal-body").html(`
-            <p class="text-muted small">Só os nomes das integrações ligadas para esta empresa. Usuários, senhas, tokens e chaves nunca aparecem no SAX Web; a configuração de cada integração é feita no SAX desktop (a Conciliadora e o WhatsApp também em Parâmetros da empresa).</p>
-            ${d.data.length ? `<ul class="list-group">${d.data.map((i) => `<li class="list-group-item d-flex align-items-center"><i class="fas fa-plug text-success mr-2"></i>${escapar(i.nome)}</li>`).join("")}</ul>` : '<p class="mb-0">Nenhuma integração ativa para esta empresa.</p>'}`);
+            <p class="text-muted small">Só os nomes das integrações ativadas para esta empresa (na Loja de integrações ou ligadas no SAX desktop). Usuários, senhas, tokens e chaves nunca aparecem aqui.</p>
+            ${d.data.length ? `<ul class="list-group">${d.data.map((i) => `<li class="list-group-item d-flex align-items-center flex-wrap" style="gap:.35rem"><i class="fas fa-plug ${i.ligada ? "text-success" : "text-muted"} mr-1"></i>${escapar(i.nome)}${i.ligada ? ' <span class="badge badge-success">Ligada</span>' : ' <span class="badge badge-light border">Ativada</span>'}${i.tela ? ` <a class="ml-auto small" href="${window.base_url || ""}/${i.tela}/${encodeURIComponent(e.codigo)}">Configurar</a>` : ""}</li>`).join("")}</ul>` : '<p class="mb-0">Nenhuma integração ativada para esta empresa.</p>'}
+            <a class="btn btn-outline-primary btn-sm mt-3" href="${window.base_url || ""}/param/integracoes/loja/${encodeURIComponent(e.codigo)}"><i class="fas fa-store mr-1"></i> Abrir a loja de integrações</a>`);
     } catch (r) { falhou($m, r); }
 }
 
@@ -93,7 +94,7 @@ export function executar(acao, e) {
     const rotulo = nomeDe(e);
     switch (acao) {
         case "ver_parametros": return abrir(`param/companies/parameters/${e.codigo}`);
-        case "ver_conciliadora": return abrir(`param/companies/parameters/${e.codigo}#tab-integracoes`);
+        case "ver_conciliadora": return abrir(`param/integracoes/conciliadora/${e.codigo}`);
         case "ver_whatsapp": return abrir(`param/companies/parameters/${e.codigo}#tab-aplicativo`);
         case "integracoes": return integracoes(e);
         case "usuarios": return usuarios(e);
