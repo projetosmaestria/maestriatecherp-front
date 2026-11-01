@@ -8,13 +8,14 @@
     .lv-margem.boa { background: var(--tn-ok); } .lv-margem.baixa { background: #b45309; } .lv-margem.negativa { background: var(--tn-erro); } .lv-margem.vazia { background: #9aa5b4; }
     .lv-negativo { color: var(--tn-erro); font-weight: 600; }
     #lv_tabela tbody tr.lv-abre { cursor: pointer; }
-    #lv_tabela .lv-largo { min-width: 240px; } #lv_tabela .lv-medio { min-width: 150px; }
+    /* Largura mínima só nas células de dados: no cabeçalho ela impede o responsive de recolher as colunas com a grid vazia (rolagem lateral) */
+    #lv_tabela td.lv-largo { min-width: 240px; } #lv_tabela td.lv-medio { min-width: 150px; }
     .lv-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
     .lv-chip button { border: 0; background: transparent; color: var(--tn-texto-2); padding: 0 .35rem; line-height: 1; }
     .lv-ref { display: flex; align-items: center; gap: .5rem; }
     .lv-ref input[type=number] { max-width: 6.5rem; }
     #lv_kpis { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-    @media (max-width: 576px) { #lv_kpis { grid-template-columns: 1fr 1fr; } #lv_tabela .lv-largo, #lv_tabela .lv-medio { min-width: 0; } }
+    @media (max-width: 576px) { #lv_kpis { grid-template-columns: 1fr 1fr; } #lv_tabela td.lv-largo, #lv_tabela td.lv-medio { min-width: 0; } }
 </style>
 
 <div class="content-header">

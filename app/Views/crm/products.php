@@ -15,8 +15,9 @@
     .sp-barra { position: relative; height: 6px; background: var(--tn-borda); border-radius: 3px; margin-top: 3px; min-width: 70px; }
     .sp-barra span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--tn-principal); }
     #sp_tabela tbody tr { cursor: pointer; }
-    #sp_tabela .sp-largo { min-width: 240px; }
-    @media (max-width: 576px) { #sp_tabela .sp-largo { min-width: 0; } }
+    /* Largura mínima só nas células de dados: no cabeçalho ela impede o responsive de recolher as colunas com a grid vazia (rolagem lateral) */
+    #sp_tabela td.sp-largo { min-width: 240px; }
+    @media (max-width: 576px) { #sp_tabela td.sp-largo { min-width: 0; } }
     #sp_tabela tbody tr.sp-escolhido td { background: var(--tn-claro) !important; }
     .sp-produto { border-left: 4px solid var(--tn-principal); }
     .sp-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }

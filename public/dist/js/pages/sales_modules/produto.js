@@ -751,14 +751,16 @@ async function ModalProdutoSalvar(){
 }
 
 function TotalGeral(){
-    let ipi = $('#total_ipi').val().replace('.','').replace(',','.')
-    let frete_seguro = $('#frete_seguro').val().replace('.','').replace(',','.')
-    let outras_despesas = $('#outras_despesas').val().replace('.','').replace(',','.')
+    // A OS do celular não tem todos os campos de totais: campo ausente vale "0" (antes dava erro em .replace de undefined)
+    const campo = (seletor) => { const v = $(seletor).val(); return v === undefined || v === null ? '0' : v }
+    let ipi = campo('#total_ipi').replace('.','').replace(',','.')
+    let frete_seguro = campo('#frete_seguro').replace('.','').replace(',','.')
+    let outras_despesas = campo('#outras_despesas').replace('.','').replace(',','.')
 
-    let total_produtos = $('#total_produtos').val().replace('.','').replace(',','.') - $('#desconto_produto').val().replace('.','').replace(',','.')
-    let total_servicos = $('#total_servico').val().replace('.','').replace(',','.') - $('#desconto_servico').val().replace('.','').replace(',','.')
+    let total_produtos = campo('#total_produtos').replace('.','').replace(',','.') - campo('#desconto_produto').replace('.','').replace(',','.')
+    let total_servicos = campo('#total_servico').replace('.','').replace(',','.') - campo('#desconto_servico').replace('.','').replace(',','.')
 
-    let adic_financeiro = $('#adic_financeiro').val().replace('.','').replace(',','.')
+    let adic_financeiro = campo('#adic_financeiro').replace('.','').replace(',','.')
 
     $('#total_geral').val(
         (

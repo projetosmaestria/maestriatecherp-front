@@ -271,6 +271,8 @@ function desenharRanking() {
         });
     }
     tabela.clear().rows.add(linhas).draw();
+    // A grid é reaproveitada entre as consultas: recalcula as colunas recolhidas para os dados novos (sem rolagem lateral)
+    tabela.columns.adjust().responsive.recalc();
 }
 
 function desenharResumo(d) {

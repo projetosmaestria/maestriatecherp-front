@@ -681,7 +681,8 @@ $(document).ready(() => {
     
   const video = document.getElementById('video');
   const canvasProcessed = document.getElementById('canvasProcessed');
-  const ctxProcessed = canvasProcessed.getContext('2d');
+  // O leitor de código de barras só existe no orçamento do celular (m_budget); na OS os elementos não existem
+  const ctxProcessed = canvasProcessed ? canvasProcessed.getContext('2d') : null;
   const overlayCanvas = document.getElementById('overlayCanvas');
 
   let codeReader = null;
@@ -690,6 +691,7 @@ $(document).ready(() => {
   let scannerActive = false;
 
   function resizeOverlay() {
+    if (!overlayCanvas || !video) return;
     overlayCanvas.width = video.clientWidth;
     overlayCanvas.height = video.clientHeight;
   }
@@ -757,9 +759,9 @@ $(document).ready(() => {
     $("#produto_btn_codbarras").attr("disabled", false);
   }
 
-  document.getElementById('produto_btn_codbarras').addEventListener('click', startCamera);
-  document.getElementById('close_camera').addEventListener('click', stopCamera);
-  document.getElementById('send_to_backend').addEventListener('click', captureAndSendToBackend);
+  document.getElementById('produto_btn_codbarras')?.addEventListener('click', startCamera);
+  document.getElementById('close_camera')?.addEventListener('click', stopCamera);
+  document.getElementById('send_to_backend')?.addEventListener('click', captureAndSendToBackend);
 
   function canvasToBlob(canvas, type = 'image/jpeg', quality = 0.92) {
     return new Promise(resolve => {

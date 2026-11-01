@@ -173,7 +173,7 @@ function CarregarPedidos() {
             card.dataset.status = statusColumn;
             card.innerHTML = `
                 <div class="card-header-content">
-                    <span class="card-filial">${pedido.filial_id.razao_social || 'N/A'}</span>
+                    <span class="card-filial">${pedido.filial_id?.razao_social || 'N/A'}</span>
                     ${situacaoText ? `<span class="card-situacao ${situacaoClass}">${situacaoText}</span>` : ''}
                 </div>
                 <div class="card-numero">${pedido.codigo || 'N/A'}</div>
@@ -191,7 +191,7 @@ function CarregarPedidos() {
                     </div>` : ''}
                     <div class="card-info-row">
                         <span class="card-info-label">Projeto:</span>
-                        <span>${pedido.id_projeto.descricao || 'N/A'}</span>
+                        <span>${pedido.id_projeto?.descricao || 'N/A'}</span>
                     </div>
                     <div class="card-info-row">
                         <span class="card-info-label">Data pedido:</span>
