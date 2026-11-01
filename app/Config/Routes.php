@@ -92,6 +92,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('clients/relatorio/agendar', 'Clients::relatorioAgendar');
         $routes->post('clients/relatorio/processar/(:num)', 'Clients::relatorioProcessar/$1');
 
+        // Clientes > Alterações dinâmicas (vendedor, tabela de preço, rede/grupo e situação de vários clientes)
+        $routes->get('clients_bulk', 'Clients_bulk::index');
+        $routes->get('clients_bulk/exportar/(:alpha)', 'Clients_bulk::exportar/$1');
+
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/create', 'Regions::create');
         $routes->get('regions/edit/(:num)', 'Regions::edit/$1');
@@ -103,6 +107,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');
         $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
         $routes->get('group_mesh/exportar/(:alpha)', 'Group_mesh::exportar/$1');
+
+        $routes->get('activities', 'Activities::index');
+        $routes->get('activities/create', 'Activities::create');
+        $routes->get('activities/edit/(:num)', 'Activities::edit/$1');
+        $routes->get('activities/view/(:num)', 'Activities::view/$1');
+        $routes->get('activities/exportar/(:alpha)', 'Activities::exportar/$1');
+
+        // Clientes > Aniversariantes (clientes, contatos e sócios)
+        $routes->get('birthdays', 'Birthdays::index');
+        $routes->get('birthdays/exportar/(:alpha)', 'Birthdays::exportar/$1');
 
         $routes->get('subregions', 'Subregions::index');
         $routes->get('subregions/create', 'Subregions::create');

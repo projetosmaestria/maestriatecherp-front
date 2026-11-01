@@ -142,6 +142,7 @@ function ModalAtividades() {
     abrirBusca({
         titulo: "Atividade econômica (CNAE)",
         endpoint: "/atividade/",
+        params: { ativo: "S" },
         placeholder: "Descrição ou código CNAE",
         ordem: { campo: "nome", ordem: "asc" },
         item: (r) => ({ titulo: r.nome, subtitulo: `CNAE ${r.cnae}` }),

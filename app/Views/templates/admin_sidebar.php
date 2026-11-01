@@ -163,7 +163,10 @@
 			<?php
 				$menu_open = in_array($controller, [
 					"\App\Controllers\General\Clients",
+					"\App\Controllers\General\Clients_bulk",
 					"\App\Controllers\General\Group_mesh",
+					"\App\Controllers\General\Activities",
+					"\App\Controllers\General\Birthdays",
 					"\App\Controllers\General\Subregions",
 					"\App\Controllers\General\Regions"
 				]);
@@ -187,6 +190,24 @@
 							<a <?= bloqueio_permissao('351.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
 								<i class="fas fa-network-wired nav-icon"></i>
 								<p>Rede e Grupos</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao('1012.01') ?> href="<?= base_url('general/clients_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients_bulk") ? 'active' : '' ?>">
+								<i class="fas fa-users-cog nav-icon"></i>
+								<p>Alterações dinâmicas</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
+								<i class="fas fa-briefcase nav-icon"></i>
+								<p>Atividades e profissões</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao('070.01') ?> href="<?= base_url('general/birthdays') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Birthdays") ? 'active' : '' ?>">
+								<i class="fas fa-birthday-cake nav-icon"></i>
+								<p>Aniversariantes</p>
 							</a>
 						</li>
 						<li class="nav-item">
@@ -380,6 +401,7 @@
 				"\App\Controllers\Purchase\Addressing",
 				"\App\Controllers\Purchase\Addressing_area",
 				"\App\Controllers\Purchase\Addressing_sector",
+				"\App\Controllers\General\Activities",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -419,6 +441,12 @@
 						<a href="<?= base_url('purchase/addressing_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_sector") ? 'active' : '' ?>">
 							<i class="fas fa-th nav-icon"></i>
 							<p>Setores de Endereçamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
+							<i class="fas fa-briefcase nav-icon"></i>
+							<p>Atividades e profissões</p>
 						</a>
 					</li>
 				</ul>
@@ -683,7 +711,10 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\General\Clients",
-				"\App\Controllers\General\Group_mesh"
+				"\App\Controllers\General\Clients_bulk",
+				"\App\Controllers\General\Group_mesh",
+				"\App\Controllers\General\Activities",
+				"\App\Controllers\General\Birthdays"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -705,6 +736,24 @@
 						<a <?= bloqueio_permissao('351.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
 							<i class="fas fa-network-wired nav-icon"></i>
 							<p>Rede e Grupos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1012.01') ?> href="<?= base_url('general/clients_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients_bulk") ? 'active' : '' ?>">
+							<i class="fas fa-users-cog nav-icon"></i>
+							<p>Alterações dinâmicas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
+							<i class="fas fa-briefcase nav-icon"></i>
+							<p>Atividades e profissões</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('070.01') ?> href="<?= base_url('general/birthdays') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Birthdays") ? 'active' : '' ?>">
+							<i class="fas fa-birthday-cake nav-icon"></i>
+							<p>Aniversariantes</p>
 						</a>
 					</li>
 				</ul>
