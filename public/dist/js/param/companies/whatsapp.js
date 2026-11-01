@@ -2,9 +2,9 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 /*
  * Parâmetros > Empresas > aba "Parâmetros Aplicativo" > WhatsApp do faturamento de entrada.
- * Envio da mensagem ao fornecedor (Helena) quando a nota de entrada é lançada pelo aplicativo,
+ * Envio da mensagem ao fornecedor (XKEYchat) quando a nota de entrada é lançada pelo aplicativo,
  * texto com marcadores e pré-visualização, endereço do webhook e estado da integração (o token
- * do Helena nunca vem da API). Contrato: api/docs/faturamento_app_whatsapp.md (seção 3).
+ * do XKEYchat nunca vem da API). Contrato: api/docs/faturamento_app_whatsapp.md (seção 3).
  */
 
 let empresa = null;
@@ -20,16 +20,16 @@ function estadoHelena(h) {
     let selo;
     let aviso = "";
     if (!helena.configurado) {
-        selo = '<span class="badge badge-secondary">Helena não configurado</span>';
-        aviso = "A integração Helena desta empresa ainda não foi cadastrada (feita no SAX desktop). Enquanto isso, nenhuma mensagem é enviada.";
+        selo = '<span class="badge badge-secondary">XKEYchat não configurado</span>';
+        aviso = "A integração XKEYchat desta empresa ainda não foi cadastrada (feita no SAX desktop: Supervisor > Cadastro/parâmetros de empresas > botão direito na empresa > Integrações > XKEY Chat > Xkey Chat Oficial). Enquanto isso, nenhuma mensagem é enviada.";
     } else if (helena.ativo !== "S") {
-        selo = '<span class="badge badge-warning">Helena inativo</span>';
-        aviso = "A integração Helena desta empresa está inativa. Nenhuma mensagem é enviada até ela ser ativada.";
+        selo = '<span class="badge badge-warning">XKEYchat inativo</span>';
+        aviso = "A integração XKEYchat desta empresa está inativa. Nenhuma mensagem é enviada até ela ser ativada.";
     } else if (!helena.acesso_configurado) {
-        selo = '<span class="badge badge-warning">Helena sem token</span>';
-        aviso = "A integração Helena está ativa, mas sem o token de acesso. Cadastre o token para as mensagens serem enviadas.";
+        selo = '<span class="badge badge-warning">XKEYchat sem token</span>';
+        aviso = "A integração XKEYchat está ativa, mas sem o token de acesso. Cadastre o token para as mensagens serem enviadas.";
     } else {
-        selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Helena ativo · token configurado</span>';
+        selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>XKEYchat ativo · token configurado</span>';
     }
     $("#whatsapp_estado_helena").html(`${selo}${helena.url ? ` <small class="text-muted ml-1">${escapar(helena.url)}</small>` : ""}`);
     $("#whatsapp_aviso_helena").toggleClass("d-none", !aviso).text(aviso);
@@ -137,7 +137,7 @@ export function iniciarWhatsapp(empresaId) {
         const confirmacao = await Swal.fire({
             icon: "warning",
             title: "Gerar um novo endereço?",
-            html: "O endereço atual <b>deixa de funcionar na hora</b>: as respostas dos fornecedores só voltam a chegar depois que o novo endereço for colado no Helena.",
+            html: "O endereço atual <b>deixa de funcionar na hora</b>: as respostas dos fornecedores só voltam a chegar depois que o novo endereço for colado no XKEYchat.",
             showCancelButton: true, confirmButtonText: "Gerar novo endereço", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
         });
         if (!confirmacao.isConfirmed) return;
@@ -147,6 +147,6 @@ export function iniciarWhatsapp(empresaId) {
             return;
         }
         $("#whatsapp_webhook_url").val((resultado.dados && resultado.dados.whatsapp_webhook_url) || "");
-        toastr["success"]("Novo endereço gerado. Cole-o no Helena.");
+        toastr["success"]("Novo endereço gerado. Cole-o no XKEYchat.");
     });
 }

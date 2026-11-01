@@ -350,6 +350,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
         // Cadastros auxiliares (células, máquinas, recursos, ferramentas, conjuntos, motivos de perda e operadores)
+        // Loja de integrações e menu Integrações
+        $routes->get('integracoes/loja', 'Integracoes::loja');
+        $routes->get('integracoes/loja/(:num)', 'Integracoes::loja/$1');
+        $routes->get('integracoes/conciliadora', 'Integracoes::conciliadora');
+        $routes->get('integracoes/conciliadora/(:num)', 'Integracoes::conciliadora/$1');
+        $routes->post('integracoes/menu/renovar', 'Integracoes::renovarMenu');
+
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
         $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
         $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');

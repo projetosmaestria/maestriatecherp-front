@@ -97,7 +97,7 @@ async function carregarListas(empresa) {
     const motivo = (produtos.ok ? meios : produtos).mensagem || "Não foi possível carregar os produtos e meios de captura da Conciliadora.";
     $("#conciliadora_aviso_listas").removeClass("d-none").html(
         `${escapar(motivo)} ` +
-        `Confira a integração em <a href="${window.base_url || ""}/param/companies/parameters/${empresa}" target="_blank" rel="noopener">Parâmetros &gt; Empresas &gt; Parâm. da Empresa</a>.`);
+        `Confira a integração em <a href="${window.base_url || ""}/param/integracoes/conciliadora/${empresa}" target="_blank" rel="noopener">Parâmetros e Configurações &gt; Integrações &gt; Conciliadora</a>.`);
 }
 
 /** Carrega os cartões da conta e as listas da Conciliadora da empresa da conta. */
