@@ -300,6 +300,25 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_quotes/create', 'Purchase_quotes::create');
         $routes->get('purchase_quotes/edit/(:num)', 'Purchase_quotes::edit/$1');
         $routes->get('purchase_quotes/view/(:num)', 'Purchase_quotes::view/$1');
+        // Custos e preços
+        $routes->get('margin_levels', 'Margin_levels::index');
+        $routes->get('margin_levels/create', 'Margin_levels::create');
+        $routes->get('margin_levels/edit/(:num)', 'Margin_levels::edit/$1');
+        $routes->get('margin_levels/view/(:num)', 'Margin_levels::view/$1');
+        $routes->get('margin_levels/exportar/(:alpha)', 'Margin_levels::exportar/$1');
+
+        $routes->get('additional_margins', 'Additional_margins::index');
+        $routes->get('additional_margins/create', 'Additional_margins::create');
+        $routes->get('additional_margins/edit/(:num)', 'Additional_margins::edit/$1');
+        $routes->get('additional_margins/view/(:num)', 'Additional_margins::view/$1');
+        $routes->get('additional_margins/exportar/(:alpha)', 'Additional_margins::exportar/$1');
+
+        $routes->get('price_tables', 'Price_tables::index');
+        $routes->get('price_tables/create', 'Price_tables::create');
+        $routes->get('price_tables/edit/(:num)', 'Price_tables::edit/$1');
+        $routes->get('price_tables/view/(:num)', 'Price_tables::view/$1');
+        $routes->get('price_tables/exportar/(:alpha)', 'Price_tables::exportar/$1');
+
         $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
         $routes->get('purchase_quotes/analise', 'Purchase_quotes::analise');
 
