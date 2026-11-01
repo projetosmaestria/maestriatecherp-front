@@ -662,6 +662,24 @@
     <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/admin.js?<?= VERSION ?>" type="module"></script>
     <script src="<?= base_url() ?>/dist/js/helpers/notificacoes.js?<?= VERSION ?>" type="module"></script>
+    <script>
+        // "Recentes" da tela inicial (dist/js/pages/modulos_novo.js): registra a tela do menu lateral que está aberta,
+        // com a mesma chave (módulo|rota) e o mesmo localStorage por empresa e usuário
+        (function () {
+            try {
+                var modulo = <?= (int) session()->get('modulo') ?>;
+                var link = document.querySelector('.nav-sidebar a.nav-link.active[href]:not([href="#"])');
+                if (!modulo || !link) return;
+                var base = <?= json_encode(rtrim(base_url(), '/') . '/') ?>;
+                var rota = link.href.indexOf(base) === 0 ? link.href.slice(base.length).split(/[?#]/)[0].replace(/\/+$/, '') : '';
+                if (!rota || rota === 'modulos') return;
+                var chave = 'saxweb_inicio_' + (<?= json_encode((string) empresa_cnpj()) ?> || 'unica') + '_' + (<?= json_encode((string) ((session()->get('user_data') ?? [])['id'] ?? '')) ?> || 'anon') + '_recentes';
+                var lista = JSON.parse(localStorage.getItem(chave) || '[]').filter(function (c) { return c !== modulo + '|' + rota; });
+                lista.unshift(modulo + '|' + rota);
+                localStorage.setItem(chave, JSON.stringify(lista.slice(0, 8)));
+            } catch (e) { /* sem armazenamento: a tela inicial só não mostra esta visita */ }
+        })();
+    </script>
 
     <script src="<?= base_url('plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') ?>"></script>
     <script src="<?= base_url('plugins/bootstrap-datepicker/locales/bootstrap-datepicker.pt-BR.min.js') ?>"></script>

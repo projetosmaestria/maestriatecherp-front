@@ -1,0 +1,20 @@
+{
+    "_ajuda": "Banner da tela inicial (modulos/novo). Vale o primeiro banner ativo dentro do período. Campos explicados em app/Libraries/BannerXkey.php.",
+    "banners": [
+        {
+            "id": "conciliacao-cartoes-2026-11",
+            "ativo": true,
+            "selo": "Novidade XKEY",
+            "titulo": "Conciliação de cartões no SAX Web",
+            "texto": "Confira cada venda no cartão com o que a operadora pagou, veja taxas cobradas a mais e recebimentos em atraso, sem planilhas.",
+            "imagem": "",
+            "icone": "fa-credit-card",
+            "botao_texto": "Saiba como funciona",
+            "botao_link": "https://www.xkeysti.com.br/wiki/saxweb-conciliacao-de-cartoes/",
+            "inicio": "2026-11-01",
+            "fim": "2026-12-31",
+            "cor": "#375265",
+            "ocultar_dias": 7
+        }
+    ]
+}

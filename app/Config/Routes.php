@@ -35,6 +35,12 @@ $routes->setAutoRoute(true);
 $routes->group('', ['filter'=>'auth'], function($routes) {
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
+    // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela; novo/ é o endereço da antiga prévia
+    $routes->get('modulos/novo', 'Modulos::novo');
+    // Tela de módulos antiga (backup da troca de 01/11/2026)
+    $routes->get('modulos/anterior', 'Modulos::anterior');
+    $routes->get('modulos/ir/(:num)', 'Modulos::ir/$1');
+    $routes->get('modulos/trocar_empresa', 'Modulos::trocarEmpresa');
     // Sino de notificações da barra superior (arquivos gerados em segundo plano só saem por baixar/)
     $routes->get('notificacoes', 'Notificacoes::listar');
     $routes->post('notificacoes/lida/(:num)', 'Notificacoes::lida/$1');
