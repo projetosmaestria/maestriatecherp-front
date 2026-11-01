@@ -177,6 +177,10 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['alterar os dados de RH do colaborador', 'Alterar'],
                 ],
             ],
+            '1012' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 1012 - Alterações dinâmicas de clientes',
+                'funcoes' => ['01' => ['usar as alterações dinâmicas de clientes', 'Acessar/Efetuar']],
+            ],
             '396' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
@@ -269,6 +273,23 @@ if (!function_exists('permissoes_grupos')) {
             '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
             '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
             '351' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 351 - Redes/Grupos', 'objeto' => 'redes/grupos'],
+            '005' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 005 - Atividades / Profissões', 'objeto' => 'atividades/profissões'],
+            '070' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; 070 - Aniversariantes',
+                'objeto' => 'aniversariantes',
+                'funcoes' => [
+                    '01' => ['acessar a consulta de aniversariantes', 'Acessar'],
+                    '02' => ['ver os aniversariantes de clientes de outros vendedores', 'Alterar vendedor'],
+                ],
+            ],
+            '477' => [
+                'caminho' => 'Gestão Vendas &gt; 477 - Clientes',
+                'objeto' => 'clientes',
+                'funcoes' => [
+                    '01' => ['consultar a data da última compra', 'Consultar Data da Última Compra'],
+                    '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
+                ],
+            ],
             '006' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',
                 'objeto' => 'veículos',

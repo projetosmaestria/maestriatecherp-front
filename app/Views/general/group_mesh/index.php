@@ -30,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('351.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('351.03', 'data-aviso-alterar') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -50,13 +50,28 @@
                             <option value="">Todas</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                    <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo da rede/grupo, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
                 <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-redes"></div>

@@ -50,6 +50,7 @@ class UserLog extends BaseController
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],
         'redes_grupos' => ['nome' => 'Redes e grupos', 'tela' => 'general/group_mesh/view/'],
+        'cad_ativ' => ['nome' => 'Atividades e profissões', 'tela' => 'general/activities/view/'],
         'regioes' => ['nome' => 'Regiões', 'tela' => 'general/regions/view/'],
         'subregioes' => ['nome' => 'Sub-regiões', 'tela' => 'general/subregions/view/'],
         'cad_pmar' => ['nome' => 'Marcas de produtos', 'tela' => 'general/brands/view/'],

@@ -21,6 +21,8 @@ function findLocation(cep){
 }
 
 $(document).ready(function() {
+    // o plugin de máscara só é carregado pelas telas que o usam
+    if (!$.fn.inputmask) return;
     try {
         $('[data-mask]').not('[name="doc"]').inputmask();
         

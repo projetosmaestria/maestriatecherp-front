@@ -498,21 +498,24 @@ function datatable(is_modal = false) {
 
   if (isMobileDevice()) {
     initializeMobileDataTable();
-    return {
-      ajax: { url: "" }, // Dummy para compatibilidade
+    // No celular a lista é de cartões: imita o que helpers/filters.js usa do DataTable
+    // (Buscar/Limpar chamam clear().draw()), recarregando da primeira página
+    const lista = {
+      clear: () => lista,
+      draw: () => {
+        mobileDataCache = {};
+        loadMobileData(getCurrentMobileParams(), 1);
+        return lista;
+      },
       destroy: () => $("#mobile-cards-container").empty(),
       ajax: {
-        url: "",
-        data: getCurrentMobileParams,
-      },
-      // Adicionar métodos para compatibilidade
-      ajax: {
         reload: () => {
-          const params = getCurrentMobileParams();
-          loadMobileData(params, currentMobilePage);
+          mobileDataCache = {};
+          loadMobileData(getCurrentMobileParams(), currentMobilePage);
         },
       },
     };
+    return lista;
   } else {
     return $("#datatable").DataTable(get_params_list());
   }

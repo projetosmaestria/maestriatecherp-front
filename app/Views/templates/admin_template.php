@@ -656,7 +656,7 @@
     <script src="<?= base_url() ?>/dist/js/adminlte.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
     <!-- OPTIONAL SCRIPTS -->
-    <?php if (!defined('VERSION')) define('VERSION', '0.0.3'); ?>
+    <?php if (!defined('VERSION')) define('VERSION', '0.0.5'); ?>
     <script src="<?= base_url() ?>/plugins/chart.js/Chart.min.js"></script>
     <script src="<?= base_url() ?>/dist/js/api_config.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
@@ -1044,7 +1044,7 @@
     </script>
 
     <?php
-    if (!defined('VERSION')) define('VERSION', '0.0.4');
+    if (!defined('VERSION')) define('VERSION', '0.0.5');
 
     if (isset($scripts)) {
         foreach ($scripts as $script) {

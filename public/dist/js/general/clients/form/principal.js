@@ -304,6 +304,7 @@ const BUSCAS = {
     atividade: () => abrirBusca({
         titulo: "Atividade / CNAE",
         endpoint: "/atividade/",
+        params: { ativo: "S" },
         placeholder: "Nome ou CNAE",
         ordem: { campo: "nome", ordem: "asc" },
         item: (a) => ({ codigo: a.codigo, titulo: a.nome, subtitulo: a.cnae ? `CNAE ${a.cnae}` : "" }),
@@ -570,11 +571,16 @@ async function salvar(modo) {
     if (!(await confirmarEnderecoRepetido(dados))) return;
     // Parâmetro "alteração dinâmica de vendedor": pergunta se troca também os clientes da mesma rede/grupo
     const rede = Number($("#rede_grupo_id").val()) || 0;
-    if (modo === "edit" && regras && regras.alteracao_dinamica_vendedor && rede && dados.vendedor_id !== undefined) {
+    // Só pergunta quando há outros clientes na rede/grupo com vendedor diferente do novo
+    const outrosNaRede = modo === "edit" && regras && regras.alteracao_dinamica_vendedor && rede && dados.vendedor_id !== undefined
+        ? await api_requisicao("GET", `/cliente/alteracao_dinamica/rede?${new URLSearchParams({ rede, cliente: $("#id").val() || "", vendedor: dados.vendedor_id })}`)
+            .then((r) => (r.ok && r.dados ? Number(r.dados.total) || 0 : 0))
+        : 0;
+    if (outrosNaRede) {
         const r = await Swal.fire({
             icon: "question",
             title: "Trocar o vendedor da rede/grupo?",
-            text: `Existem outros clientes na rede/grupo ${$("#rede_grupo_id_texto").val()}. Deseja trocar também o vendedor deles?`,
+            text: `Existem outros ${outrosNaRede} cliente(s) na rede/grupo ${$("#rede_grupo_id_texto").val()} com outro vendedor. Deseja trocar também o vendedor deles?`,
             showCancelButton: true,
             confirmButtonText: "Trocar todos",
             cancelButtonText: "Só deste cliente",
