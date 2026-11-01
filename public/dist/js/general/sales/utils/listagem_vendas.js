@@ -1,7 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
-import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor } from "../../../helpers/colunas_grid.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../../helpers/filtro_avancado.js";
 import { executarAcao, alterarStatus } from "./acoes_vendas.js";
 import { abrirExportacao } from "../../../helpers/exportacao.js";
@@ -119,7 +119,7 @@ const DESENHOS = {
     status: (r) => colunaStatus(r),
     telefone: (r) => colunaTelefone(r),
 };
-// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+// Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
 const PRIORIDADE = { cliente: 1, numero: 4, total_geral: 5, situacao: 6, vendedor: 7, previsao_entrega: 8, data_validade: 8 };
 const DIREITA = new Set(["moeda", "quantidade", "numero", "total"]);
 
@@ -317,7 +317,7 @@ export function iniciarListagemVendas() {
                     ...colunas.map((col, i) => ({
                         targets: i + 1,
                         orderable: !!col.ordem,
-                        responsivePriority: PRIORIDADE[col.coluna] || 20 + i,
+                        responsivePriority: prioridadeColuna(PRIORIDADE, col, i),
                         className: DIREITA.has(col.tipo) ? "text-right text-nowrap" : col.tipo === "data" ? "text-nowrap" : "",
                     })),
                     { targets: colunas.length + 1, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

@@ -3,7 +3,7 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../helpers/permissao.js";
-import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor } from "../../helpers/colunas_grid.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
@@ -117,7 +117,7 @@ function criarListagem(colunas) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: (def.prioridade || {})[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(def.prioridade, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "data" ? "text-nowrap" : "",
             })),
             { targets: colunas.length + 1, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

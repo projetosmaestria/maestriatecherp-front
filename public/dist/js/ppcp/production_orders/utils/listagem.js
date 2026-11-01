@@ -1,6 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { itensMenu } from "./acoes.js";
 
@@ -105,7 +105,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right" : c.tipo === "data" || c.tipo === "previsao" ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

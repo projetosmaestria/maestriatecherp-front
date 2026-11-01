@@ -3,7 +3,7 @@ import { itensMenu } from "./acoes.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -99,7 +99,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "roteiro" ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

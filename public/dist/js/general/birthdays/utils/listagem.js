@@ -1,6 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
 import { botaoAcoes, telefoneValido, textoValido } from "./acoes.js";
 
@@ -67,7 +67,7 @@ const DESENHOS = {
         return formatarValor({ tipo: "data" }, v);
     },
 };
-// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+// Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
 const PRIORIDADE = { pessoa: 1, aniversario: 3, celular: 4, origem: 6, idade: 7, telefone: 8, cidade: 9, vendedor: 10 };
 const DIREITA = new Set(["moeda", "quantidade"]);
 
@@ -120,7 +120,7 @@ function criarListagem({ getParams, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right" : ["data", "telefone", "aniversario", "idade"].includes(c.tipo) ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

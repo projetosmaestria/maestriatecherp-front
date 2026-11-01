@@ -27,6 +27,17 @@ export function colunasEscolhidas(estado) {
     return estado.atuais.map((c) => porChave.get(c)).filter(Boolean);
 }
 
+/**
+ * responsivePriority de uma coluna escolhida (o DataTables Responsive esconde primeiro o número maior).
+ * As principais da tela (prioridade 1 a 3 em `principais`, ex.: o nome) ficam sempre na frente; as demais seguem a
+ * ordem escolhida pelo usuário, então as primeiras continuam visíveis e as últimas vão antes para o "+".
+ * A seleção e as ações usam 1 a 3 na própria tela.
+ */
+export function prioridadeColuna(principais, coluna, indice) {
+    const p = Number((principais || {})[coluna.coluna]);
+    return p >= 1 && p <= 3 ? p : 10 + indice;
+}
+
 /** Valor formatado (HTML seguro) para colunas genéricas. */
 export function formatarValor(coluna, valor) {
     const vazio = '<span class="grid-subtitulo">—</span>';

@@ -40,6 +40,35 @@ export function botaoMaisAcoes(html) {
         <div class="dropdown-menu dropdown-menu-right menu-acoes-registro">${html}</div>`;
 }
 
+/*
+ * O menu "Mais ações" é alto (até 560px). Antes de abrir, mede o espaço livre abaixo e acima do botão (sem contar a
+ * barra superior, que fica por cima do menu) e limita a altura do menu ao lado que comporta mais: abre para baixo
+ * quando cabe ali (ou quando há mais espaço embaixo) e só sobe quando em cima há mais espaço; o que passar rola dentro
+ * do menu. Assim ele nunca sai cortado, nem com a lista de um registro só. Vale para todos os menus da classe.
+ */
+function ajustarMenuAcoes(e) {
+    const menu = $(e.target).children(".dropdown-menu.menu-acoes-registro, .dropdown-menu.menu-acoes-cliente").get(0);
+    const botao = e.relatedTarget || $(e.target).children("[data-toggle=dropdown]").get(0);
+    if (!menu || !botao) return;
+    const r = botao.getBoundingClientRect();
+    const barra = document.querySelector(".main-header");
+    const topo = Math.max(0, barra ? barra.getBoundingClientRect().bottom : 0);
+    const abaixo = window.innerHeight - r.bottom - 12;
+    const acima = r.top - topo - 12;
+    // Altura natural do menu (fechado ele está com display:none)
+    menu.style.maxHeight = "";
+    const estilo = menu.style.cssText;
+    menu.style.cssText += ";display:block;visibility:hidden;position:absolute";
+    const altura = Math.min(menu.scrollHeight, 560);
+    menu.style.cssText = estilo;
+    const paraCima = $(e.target).hasClass("dropup") ? altura <= acima || acima >= abaixo : altura > abaixo && acima > abaixo;
+    menu.style.maxHeight = `${Math.max(140, Math.min(560, paraCima ? acima : abaixo))}px`;
+}
+if (!window.__menuAcoesRegistro) {
+    window.__menuAcoesRegistro = true;
+    $(document).on("show.bs.dropdown", ajustarMenuAcoes);
+}
+
 /** Rodapé da prévia: Abrir cadastro, Editar e o menu Mais ações. */
 export function rodapePrevia({ abrir, editar, menu, rotuloAbrir = "Abrir cadastro" }) {
     return `

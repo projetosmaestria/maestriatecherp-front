@@ -1,7 +1,8 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { itensMenu } from "./acoes.js";
 
 function escapar(texto) {
@@ -27,10 +28,7 @@ function colunaAcoes(c) {
         <div class="btn-group">
             <a href="${base}/general/clients/view/${c.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
-            <button type="button" class="btn btn-sm btn-light border dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" data-boundary="window" aria-expanded="false" title="Mais ações">
-                <span class="sr-only">Mais ações</span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-right menu-acoes-cliente">${itensMenu(c)}</div>
+            ${botaoMaisAcoes(itensMenu(c))}
         </div>`;
 }
 
@@ -53,7 +51,7 @@ const DESENHOS = {
     },
     situacao: (c) => (c.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
 };
-// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+// Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
 const PRIORIDADE = { cliente: 1, codigo: 4, doc: 5, cidade: 6, telefone: 7, ativo: 8 };
 const DIREITA = new Set(["moeda", "quantidade"]);
 
@@ -105,7 +103,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right" : ["data", "documento", "telefone"].includes(c.tipo) ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

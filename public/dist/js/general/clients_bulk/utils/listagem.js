@@ -1,6 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 /*
  * Grid do passo 1 de Clientes > Alterações dinâmicas (GET /cliente/alteracao_dinamica): caixa de seleção na
@@ -73,7 +73,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: ["data", "ultima_compra"].includes(c.tipo) ? "text-nowrap" : "",
             })),
             { targets: colunas.length + 1, orderable: false, responsivePriority: 3, className: "text-right text-nowrap" },

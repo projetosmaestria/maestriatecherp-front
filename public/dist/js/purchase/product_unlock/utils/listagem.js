@@ -1,6 +1,6 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 /*
  * Grid de Compras > Custos e preços > Desbloqueio de produtos (GET /preco/desbloqueio): caixa de seleção na primeira
@@ -69,7 +69,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: ["moeda", "novo_custo", "variacao"].includes(c.tipo) ? "text-right text-nowrap" : (c.tipo === "data" ? "text-nowrap" : ""),
             })),
             { targets: colunas.length + 1, orderable: false, responsivePriority: 3, className: "text-right text-nowrap" },

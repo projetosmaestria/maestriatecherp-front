@@ -3,7 +3,7 @@ import { itensMenu } from "./acoes.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
-import { formatarValor } from "../../../helpers/colunas_grid.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 /*
  * Listagem de Pagamentos (contas a pagar): grade (DataTables) e cards com o essencial para pagar.
@@ -116,7 +116,7 @@ const DESENHOS = {
     aprovacao: (t) => `${seloAprovacao(t)}<div class="grid-subtitulo">${escapar(quemAprovou(t))}</div>`,
     faturamento: (t) => (t.cad_nf ? `<a href="${window.base_url || ""}/financial/billings/view/${t.cad_nf}">NF ${escapar(t.numero_nf || t.cad_nf)}</a>` : '<span class="grid-subtitulo">—</span>'),
 };
-// Prioridade no celular (menor aparece primeiro); colunas extras ficam depois das padrão
+// Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
 const PRIORIDADE = { fornecedor: 1, valor: 2, vencimento: 3, codigo: 5, aprovacao: 6, faturamento: 8 };
 const DIREITA = new Set(["moeda", "quantidade", "valor"]);
 
@@ -177,7 +177,7 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["data", "vencimento"].includes(c.tipo) || c.coluna === "codigo" ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },

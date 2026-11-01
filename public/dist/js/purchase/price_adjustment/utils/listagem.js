@@ -1,3 +1,4 @@
+import { prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 
@@ -87,7 +88,7 @@ function criarListagem({ corpo, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: PRIORIDADE[c.coluna] || 20 + i,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: String(c.tipo).startsWith("reajuste_") || c.tipo === "variacao" ? "text-right text-nowrap" : "",
             })),
         ],
