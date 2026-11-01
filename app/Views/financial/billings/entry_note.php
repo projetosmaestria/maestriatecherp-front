@@ -44,32 +44,32 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
 
     .campo-busca { flex-wrap: nowrap; }
     .campo-busca .span_input { background: #fff; }
-    .campo-busca .span_input:empty::before { content: attr(data-placeholder); color: #9ca3af; }
+    .campo-busca .span_input:empty::before { content: attr(data-placeholder); color: var(--tn-texto-3, #8796a5); }
     .nota-entrada .campo-alerta:not(:empty) { display: block; }
 
     .itens-card .card-header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .itens-card .card-header .card-title { margin-right: auto; }
-    .itens-vazio, .parcelas-vazio { padding: 1.5rem 1rem; text-align: center; color: #6b7280; }
+    .itens-vazio, .parcelas-vazio { padding: 1.5rem 1rem; text-align: center; color: var(--tn-texto-3, #8796a5); }
     #campo_bloco_produtos:has(#lista-produtos tr) .itens-vazio,
     #campo_bloco_produtos:not(:has(#lista-produtos tr)) .table-responsive,
     #campo_bloco_produtos.disabled-section .itens-vazio,
     #campo_bloco_parcelas:has(#tb_parcelas tr) .parcelas-vazio,
     #campo_bloco_parcelas:not(:has(#tb_parcelas tr)) .tabela-parcelas { display: none; }
 
-    .tabela-itens { margin-bottom: 0; font-size: .9rem; }
-    .tabela-itens th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; white-space: nowrap; border-top: 0; }
+    .tabela-itens { margin-bottom: 0; font-size: 13.5px; }
+    .tabela-itens th { font-size: 12px; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); white-space: nowrap; border-top: 0; }
     .tabela-itens td { vertical-align: middle; }
     .tabela-itens .cfop-select { min-width: 6.5rem; }
 
     .resumo-nota { position: sticky; top: 1rem; }
-    .resumo-nota dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin-bottom: .75rem; font-size: .9rem; }
-    .resumo-nota dt { font-weight: 400; color: #6b7280; }
+    .resumo-nota dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin-bottom: .75rem; font-size: 13.5px; }
+    .resumo-nota dt { font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
     .resumo-nota dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-    .resumo-nota .total-geral input { text-align: right; font-size: 1.25rem; font-weight: 700; color: #111827; background: #f0f7ff; font-variant-numeric: tabular-nums; }
+    .resumo-nota .total-geral input { text-align: right; font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); background: var(--tn-claro, #e8eef4); font-variant-numeric: tabular-nums; }
 
     .barra-acoes .barra-total { margin-right: auto; line-height: 1.1; }
-    .barra-acoes .barra-total small { display: block; color: #6b7280; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
-    .barra-acoes .barra-total strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .barra-acoes .barra-total small { display: block; color: var(--tn-texto-3, #8796a5); font-size: 12px; }
+    .barra-acoes .barra-total strong { font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
 
     @media (max-width: 767.98px) {
         .itens-card .card-header .btn { flex: 1 1 auto; }
@@ -80,20 +80,20 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
         .tabela-itens, .tabela-itens tbody { display: block; }
         .tabela-itens tbody tr {
             display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: .5rem; row-gap: .35rem;
-            padding: .75rem 1rem; border-bottom: 1px solid #e5e7eb;
+            padding: .75rem 1rem; border-bottom: 1px solid var(--tn-borda-suave, #eef1f4);
         }
         .tabela-itens tbody td { border: 0; padding: 0; text-align: left !important; }
-        .tabela-itens tbody td::before { display: block; font-size: .7rem; color: #6b7280; text-transform: uppercase; }
+        .tabela-itens tbody td::before { display: block; font-size: 11px; color: var(--tn-texto-3, #8796a5); }
         #tabela-produtos tbody td:nth-child(2) { grid-column: 1 / 10; grid-row: 1; font-weight: 600; }
-        #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 10; grid-row: 2; font-size: .8rem; color: #6b7280; }
-        #tabela-produtos tbody td:nth-child(1)::before { content: "Cód. "; display: inline; font-size: inherit; text-transform: none; }
+        #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 10; grid-row: 2; font-size: 12px; color: var(--tn-texto-3, #8796a5); }
+        #tabela-produtos tbody td:nth-child(1)::before { content: "Cód. "; display: inline; font-size: inherit; }
         #tabela-produtos tbody td:nth-child(9) { grid-column: 10 / 13; grid-row: 1 / 3; justify-self: end; }
         #tabela-produtos tbody td:nth-child(3) { grid-column: 1 / 5; grid-row: 3; }
         #tabela-produtos tbody td:nth-child(4) { grid-column: 5 / 9; grid-row: 3; }
         #tabela-produtos tbody td:nth-child(5) { grid-column: 9 / 13; grid-row: 3; }
         #tabela-produtos tbody td:nth-child(6) { grid-column: 1 / 5; grid-row: 4; }
         #tabela-produtos tbody td:nth-child(7) { grid-column: 5 / 9; grid-row: 4; }
-        #tabela-produtos tbody td:nth-child(8) { grid-column: 9 / 13; grid-row: 4; font-weight: 700; }
+        #tabela-produtos tbody td:nth-child(8) { grid-column: 9 / 13; grid-row: 4; font-weight: 600; }
         #tabela-produtos tbody td:nth-child(3)::before { content: "CFOP"; }
         #tabela-produtos tbody td:nth-child(4)::before { content: "Qtd."; }
         #tabela-produtos tbody td:nth-child(5)::before { content: "Unit."; }
@@ -103,11 +103,11 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
 
         .tabela-parcelas thead { display: none; }
         .tabela-parcelas, .tabela-parcelas tbody { display: block; }
-        .tabela-parcelas tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .5rem; padding: .6rem 0; border-bottom: 1px solid #e5e7eb; }
+        .tabela-parcelas tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .5rem; padding: .6rem 0; border-bottom: 1px solid var(--tn-borda-suave, #eef1f4); }
         .tabela-parcelas tbody td { border: 0; padding: 0; }
         .tabela-parcelas tbody td:nth-child(1) { grid-column: 1 / 3; font-weight: 600; }
         .tabela-parcelas tbody td:nth-child(1)::before { content: "Parcela "; }
-        .tabela-parcelas tbody td:nth-child(4), .tabela-parcelas tbody td:nth-child(5) { font-size: .8rem; color: #6b7280; }
+        .tabela-parcelas tbody td:nth-child(4), .tabela-parcelas tbody td:nth-child(5) { font-size: 12px; color: var(--tn-texto-3, #8796a5); }
         .tabela-parcelas tbody td:nth-child(5)::before { content: "Prazo: "; }
         .tabela-parcelas tbody td:nth-child(5)::after { content: " dias"; }
         .tabela-parcelas tbody td:nth-child(6) { grid-column: 1 / 3; }

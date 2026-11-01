@@ -3,76 +3,7 @@
 <?= $this->section('content') ?>
 
 <style>
-  /* Estilos para mobile */
-  @media (max-width: 767px) {
-    .card {
-      border-radius: 0.5rem;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .card-header {
-      padding: 0.75rem 1rem;
-    }
-
-    .card-body {
-      padding: 1rem;
-    }
-
-    .card-footer {
-      padding: 0.75rem 1rem;
-      background: #f8f9fa;
-    }
-
-    .card-footer .btn {
-      padding: 0.25rem 0.5rem;
-      font-size: 0.8rem;
-    }
-
-    #mobile-pagination {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    #mobile-pagination a {
-      padding: 0.25rem 0.5rem;
-      border: 1px solid #dee2e6;
-      border-radius: 0.25rem;
-      color: #007bff;
-      text-decoration: none;
-    }
-
-    #mobile-pagination a.current {
-      background: #007bff;
-      color: white;
-      border-color: #007bff;
-    }
-
-    #mobile-pagination a.disabled {
-      color: #6c757d;
-      pointer-events: none;
-    }
-
-    /* Melhorar legibilidade em mobile */
-    body {
-      font-size: 14px;
-    }
-
-    .card-body p {
-      margin-bottom: 0.5rem;
-    }
-
-    .card-body small {
-      font-size: 0.75rem;
-      color: #6c757d;
-    }
-
-    .filtro {
-      margin-top: 10px;
-    }
-    
-  }
-
+  /* Paginação do modo celular (montada pelo JS da listagem), nas cores do padrão (telas_nova.css) */
   #mobile-pagination {
     display: flex;
     flex-wrap: wrap;
@@ -81,31 +12,48 @@
     padding: 10px 0;
   }
 
+  #mobile-pagination a,
   #mobile-pagination .paginate_button {
     padding: 5px 10px;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    color: #007bff;
+    border: 1px solid var(--tn-borda-forte);
+    border-radius: 8px;
+    color: var(--tn-principal);
     text-decoration: none;
-    transition: all 0.3s;
+    transition: all 0.2s;
   }
 
+  #mobile-pagination a.current,
   #mobile-pagination .paginate_button.current {
-    background-color: #007bff;
-    color: white;
-    border-color: #007bff;
+    background-color: var(--tn-principal);
+    color: #fff;
+    border-color: var(--tn-principal);
   }
 
+  #mobile-pagination a.disabled,
   #mobile-pagination .paginate_button.disabled,
   #mobile-pagination .paginate_ellipsis {
-    color: #6c757d;
+    color: var(--tn-texto-3);
     pointer-events: none;
     opacity: 0.7;
   }
 
   #mobile-pagination .paginate_button:not(.disabled):not(.current):hover {
-    background-color: #f8f9fa;
-    border-color: #007bff;
+    background-color: var(--tn-fundo);
+    border-color: var(--tn-principal);
+  }
+
+  @media (max-width: 767px) {
+    .card-body p {
+      margin-bottom: 0.5rem;
+    }
+
+    .card-body small {
+      color: var(--tn-texto-3);
+    }
+
+    .filtro {
+      margin-top: 10px;
+    }
   }
 </style>
 

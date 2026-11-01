@@ -43,7 +43,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
 </script>
 <style>
     :root {
-        --primary-color: #516480;
+        --primary-color: #375265;
         --secondary-color: #2ecc71;
         --danger-color: #e74c3c;
         --warning-color: #f39c12;
@@ -53,27 +53,17 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
         --purple-color: #9b59b6;
     }
 
+    /* Barra de filtros no mesmo cartão das telas novas (raio, borda e sombra de telas_nova.css) */
     .filter-bar {
-        background-color: white;
-        border-radius: 10px;
-        padding: 15px;
+        background-color: #fff;
+        border-radius: var(--tn-raio, 12px);
+        padding: 16px 18px;
         margin-bottom: 20px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda);
     }
 
     .card {
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         margin-bottom: 20px;
-        border: none;
-    }
-
-    .card-header {
-        background-color: white;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-        font-weight: 600;
-        padding: 15px 20px;
-        border-radius: 10px 10px 0 0 !important;
     }
 
     .loading-overlay {
@@ -201,24 +191,24 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
 
     #chkConsiderarImpostos:checked ~ .custom-control-label::before,
     #chkConsiderarFrete:checked ~ .custom-control-label::before {
-        background-color: #516480;
-        border-color: #516480;
+        background-color: #375265;
+        border-color: #375265;
     }
 
     .btn-toggle-fat {
-        color: #516480;
-        border-color: #516480;
+        color: #375265;
+        border-color: #375265;
         background-color: transparent;
         transition: all 0.2s ease-in-out;
     }
     .btn-toggle-fat:hover {
         background-color: #f0f3f6;
-        color: #3d4c60;
-        border-color: #516480;
+        color: #2e4556;
+        border-color: #375265;
     }
     .btn-toggle-fat.active {
-        background-color: #516480 !important;
-        border-color: #516480 !important;
+        background-color: #375265 !important;
+        border-color: #375265 !important;
         color: #ffffff !important;
         box-shadow: none !important;
     }
@@ -294,7 +284,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                             <div class="form-group has-error mb-0">
                                 <label for="mes-ano">Período</label>
                                 <div class="input-group">
-                                    <select class="form-control" id="mes" style="width: 50%;">
+                                    <select class="form-control" id="mes" style="width: 60%;">
                                         <?php
                                         $meses = [
                                             '01' => 'Janeiro',
@@ -317,7 +307,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                         }
                                         ?>
                                     </select>
-                                    <select class="form-control" id="ano" style="width: 50%;">
+                                    <select class="form-control" id="ano" style="width: 40%;">
                                         <?php
                                         $anoAtual = date('Y');
                                         for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) {
@@ -333,13 +323,13 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                             <div class="form-group mb-0 d-flex" style="gap: 5px;">
                                 <div>
                                     <label for="btn-filtrar" class="d-none d-md-block">&nbsp;</label>
-                                    <button class="btn btn-primary" id="btn-filtrar" style="height: calc(2.25rem + 2px);">
+                                    <button class="btn btn-primary" id="btn-filtrar" style="height: var(--tn-altura, 40px);">
                                         <i class="fas fa-filter mr-1"></i> Filtrar
                                     </button>
                                 </div>
                                 <div>
                                     <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
-                                    <button class="btn btn-secondary" id="btn-limpar" style="height: calc(2.25rem + 2px);">
+                                    <button class="btn btn-secondary" id="btn-limpar" style="height: var(--tn-altura, 40px);">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                                             <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
                                             <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
@@ -492,7 +482,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                     </div>
                     <div class="col-6 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3" style="border-radius: 12px; background: #ffffff;">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 4px 8px;">
                                 <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">
                                     <i class="fas fa-user-tie text-success mr-1"></i> Faturamento por Vendedor
                                 </span>

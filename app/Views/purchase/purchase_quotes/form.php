@@ -19,15 +19,15 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
 
 <style>
     /* Itens do orçamento: uma linha por produto no desktop, um cartão por produto no celular */
-    .item-orcamento { border: 1px solid #e5e7eb; border-radius: .5rem; padding: .75rem .75rem .25rem; margin-bottom: .75rem; }
+    .item-orcamento { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: .75rem .75rem .25rem; margin-bottom: .75rem; }
     .item-orcamento .form-group { margin-bottom: .5rem; }
-    .item-orcamento label { font-size: .8rem; margin-bottom: .15rem; }
-    .item-orcamento .item-info { font-size: .8rem; color: #6b7280; margin: -.25rem 0 .5rem; }
+    .item-orcamento label { margin-bottom: .15rem; }
+    .item-orcamento .item-info { font-size: .8rem; color: var(--tn-texto-3); margin: -.25rem 0 .5rem; }
     .item-orcamento .item-total { font-weight: 600; padding-top: .45rem; }
-    .totais-orcamento dt { font-weight: normal; color: #6b7280; }
+    .totais-orcamento dt { font-weight: normal; color: var(--tn-texto-3); }
     .totais-orcamento dd { text-align: right; margin-bottom: .25rem; font-variant-numeric: tabular-nums; }
-    .totais-orcamento .total-geral { font-size: 1.15rem; font-weight: 700; color: #111827; }
-    .analise-item td { background: #f9fafb; }
+    .totais-orcamento .total-geral { font-size: 1.15rem; font-weight: 700; color: var(--tn-escuro); }
+    .analise-item td { background: var(--tn-fundo); }
     .linha-produto { cursor: pointer; }
 </style>
 

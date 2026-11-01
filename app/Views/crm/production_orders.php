@@ -10,11 +10,11 @@
     .op-linha > .op-estreito { flex: 1 1 300px; }
     .op-grafico { position: relative; height: 320px; }
     .op-barra-lista { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
-    .op-lista .op-item { border-bottom: 1px solid #e5e7eb; }
-    .op-lista .op-item:nth-child(even) { background: #f9fafb; }
+    .op-lista .op-item { border-bottom: 1px solid var(--tn-borda); }
+    .op-lista .op-item:nth-child(even) { background: var(--tn-fundo); }
     .op-cabeca { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; cursor: pointer; }
-    .op-cabeca:hover { background: #f1f5fb; }
-    .op-cabeca .op-seta { width: 1rem; color: #6b7280; transition: transform .15s; }
+    .op-cabeca:hover { background: var(--tn-claro); }
+    .op-cabeca .op-seta { width: 1rem; color: var(--tn-texto-3); transition: transform .15s; }
     .op-item.aberto .op-seta { transform: rotate(90deg); }
     .op-cabeca .op-data { flex: 0 0 92px; }
     .op-cabeca .op-codigo { flex: 0 0 90px; }
@@ -23,8 +23,8 @@
     .op-detalhe { display: none; padding: 0 1rem .8rem 2.75rem; }
     .op-item.aberto .op-detalhe { display: block; }
     .op-detalhe td, .op-detalhe th { white-space: nowrap; vertical-align: middle; }
-    .op-previsto { color: #6b7280; font-style: italic; }
-    .op-progresso { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+    .op-previsto { color: var(--tn-texto-3); font-style: italic; }
+    .op-progresso { height: 6px; background: var(--tn-borda); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
     .op-progresso > span { display: block; height: 100%; background: #1baf7a; }
     @media (max-width: 576px) {
         .op-grafico { height: 280px; }
@@ -91,14 +91,14 @@
                     </div>
                     <div class="form-group">
                         <label for="op_data_base">Pela data de</label>
-                        <select id="op_data_base" class="form-control">
+                        <select id="op_data_base" class="form-control" data-segmentos>
                             <option value="inicio">Início da OP</option>
                             <option value="previsao">Previsão de término</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="op_situacao">Situação da OP</label>
-                        <select id="op_situacao" class="form-control">
+                        <select id="op_situacao" class="form-control" data-segmentos>
                             <option value="">Todas</option>
                             <option value="A">Aberta</option>
                             <option value="E">Encerrada</option>
@@ -108,13 +108,13 @@
                         <label for="op_filial">Empresa</label>
                         <select id="op_filial" class="form-control"><option value="">Todas as minhas</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="op_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="op_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="op_resumo" aria-live="polite"></div>
             </div>
         </div>
 

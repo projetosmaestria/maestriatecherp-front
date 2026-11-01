@@ -27,15 +27,15 @@
   }
 
   .expedition-card {
-    border: none;
-    border-radius: 8px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--tn-borda);
+    border-radius: var(--tn-raio);
+    box-shadow: var(--tn-sombra);
     margin-bottom: 15px;
     overflow: hidden;
   }
 
   .expedition-card-header {
-    background-color: #007bff;
+    background-color: var(--tn-principal);
     color: white;
     padding: 12px 15px;
     display: flex;
@@ -67,7 +67,7 @@
 
   .expedition-card-label {
     font-size: 12px;
-    color: #6c757d;
+    color: var(--tn-texto-2);
     font-weight: 500;
     margin-bottom: 3px;
     text-transform: uppercase;
@@ -76,7 +76,7 @@
 
   .expedition-card-value {
     font-size: 14px;
-    color: #343a40;
+    color: var(--tn-escuro);
     font-weight: 400;
     line-height: 1.4;
   }
@@ -91,8 +91,8 @@
   }
 
   .expedition-card-total {
-    background-color: #f8f9fa;
-    border-radius: 6px;
+    background-color: var(--tn-fundo);
+    border-radius: var(--tn-raio-campo);
     padding: 10px;
     margin: 15px 0;
     text-align: center;
@@ -100,37 +100,21 @@
 
   .expedition-card-total-label {
     font-size: 12px;
-    color: #6c757d;
+    color: var(--tn-texto-2);
     font-weight: 500;
     margin-bottom: 5px;
   }
 
   .expedition-card-total-value {
     font-size: 18px;
-    color: #28a745;
+    color: var(--tn-ok);
     font-weight: 600;
   }
 
   .expedition-card-actions {
     text-align: right;
     padding-top: 10px;
-    border-top: 1px solid #e9ecef;
-  }
-
-  /* Badge colors */
-  .badge-warning {
-    background-color: #ffc107;
-    color: #212529;
-  }
-
-  .badge-success {
-    background-color: #28a745;
-    color: white;
-  }
-
-  .badge-secondary {
-    background-color: #6c757d;
-    color: white;
+    border-top: 1px solid var(--tn-borda-suave);
   }
 
   /* Para dispositivos móveis */

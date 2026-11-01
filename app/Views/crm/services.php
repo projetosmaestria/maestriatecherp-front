@@ -8,20 +8,20 @@
     .sv-linha > .card { margin-bottom: 0; min-width: 0; }
     .sv-grafico { position: relative; height: 290px; }
     .sv-grafico-meio { position: relative; height: 180px; }
-    .sv-grafico-rotulo { font-size: .8rem; font-weight: 600; color: #4b5563; margin: 0 0 .25rem; }
+    .sv-grafico-rotulo { font-size: .8rem; font-weight: 600; color: var(--tn-texto-2); margin: 0 0 .25rem; }
     .sv-tabela td, .sv-tabela th { white-space: nowrap; }
     .sv-tabela td:first-child { white-space: normal; min-width: 180px; }
-    .sv-pareto { display: flex; align-items: center; gap: 1rem; background: #3d5170; color: #fff; border-radius: .6rem; padding: 1rem 1.25rem; }
+    .sv-pareto { display: flex; align-items: center; gap: 1rem; background: var(--tn-principal); color: #fff; border-radius: var(--tn-raio); padding: 1rem 1.25rem; }
     .sv-pareto .sv-pareto-num { font-size: 2rem; font-weight: 700; line-height: 1; white-space: nowrap; }
     .sv-pareto p { margin: 0; font-size: 1rem; }
     .sv-classe { display: inline-block; min-width: 1.8rem; padding: .15rem .45rem; border-radius: .3rem; color: #fff; font-weight: 700; text-align: center; }
-    .sv-classe.A { background: #15803d; } .sv-classe.B { background: #b45309; } .sv-classe.C { background: #64748b; }
+    .sv-classe.A { background: var(--tn-ok); } .sv-classe.B { background: #b45309; } .sv-classe.C { background: #64748b; }
     .sv-mov { white-space: nowrap; font-weight: 600; }
-    .sv-mov.subiu { color: #15803d; } .sv-mov.desceu { color: #b91c1c; } .sv-mov.manteve, .sv-mov.novo { color: #4b5563; }
+    .sv-mov.subiu { color: var(--tn-ok); } .sv-mov.desceu { color: var(--tn-erro); } .sv-mov.manteve, .sv-mov.novo { color: var(--tn-texto-2); }
     #sv_tabela_clientes tbody tr { cursor: pointer; }
-    .sv-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: #e8eef7; color: #1f2937; font-size: .85rem; font-weight: 600; }
-    .sv-chip button { border: 0; background: transparent; color: #4b5563; padding: 0 .35rem; line-height: 1; }
-    .sv-secao { font-size: 1.15rem; font-weight: 700; color: #1f2937; margin: 1.5rem 0 .75rem; }
+    .sv-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
+    .sv-chip button { border: 0; background: transparent; color: var(--tn-texto-2); padding: 0 .35rem; line-height: 1; }
+    .sv-secao { font-size: 1.15rem; font-weight: 600; color: var(--tn-escuro); margin: 1.5rem 0 .75rem; }
     @media (max-width: 576px) {
         .sv-grafico { height: 240px; }
         .sv-grafico-meio { height: 150px; }
@@ -93,15 +93,16 @@
                         <label for="sv_servico">Serviço</label>
                         <select id="sv_servico" class="form-control"><option value="">Todos</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="sv_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="sv_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem 1.5rem">
+                <div class="mt-3 d-flex flex-wrap align-items-center mb-2" style="gap:.75rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
+                        <span class="d-block tn-rotulo">Vendas de</span>
                         <div class="pilulas" role="group" aria-label="Escopo das vendas">
                             <button type="button" class="btn btn-outline-secondary btn-sm sv-escopo" data-escopo="minhas">Minhas vendas</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm sv-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
@@ -109,7 +110,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="sv_resumo" aria-live="polite"></div>
             </div>
         </div>
 
@@ -154,7 +154,7 @@
 
             <h2 class="sv-secao">Segmentação de clientes</h2>
             <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem">
-                <span class="font-weight-bold" style="font-size:.85rem;color:#4b5563">Percentual do faturamento (classe A)</span>
+                <span class="tn-rotulo">Percentual do faturamento (classe A)</span>
                 <div class="pilulas" role="group" aria-label="Percentual do faturamento">
                     <?php foreach ([60, 70, 80, 90] as $p): ?>
                         <button type="button" class="btn btn-outline-secondary btn-sm sv-pareto-btn" data-pareto="<?= $p ?>"><?= $p ?>%</button>

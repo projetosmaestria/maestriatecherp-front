@@ -50,19 +50,19 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="datatable-list-dre_models"></div>

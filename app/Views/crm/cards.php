@@ -8,7 +8,7 @@
     .ca-linha > .card { margin-bottom: 0; min-width: 0; flex: 1 1 420px; }
     .ca-grafico { position: relative; height: 300px; }
     .ca-tabela td, .ca-tabela th { white-space: nowrap; }
-    .ca-atraso { color: #b91c1c; }
+    .ca-atraso { color: var(--tn-erro); }
     .ca-barra-lista { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
     @media (max-width: 576px) { .ca-grafico { height: 250px; } .ca-linha > .card { flex-basis: 100%; } }
 </style>
@@ -68,7 +68,7 @@
                     </div>
                     <div class="form-group">
                         <label for="ca_data_base">Pela data de</label>
-                        <select id="ca_data_base" class="form-control">
+                        <select id="ca_data_base" class="form-control" data-segmentos>
                             <option value="lancamento">Lançamento</option>
                             <option value="credito">Crédito previsto</option>
                         </select>
@@ -85,13 +85,13 @@
                         <label for="ca_cartao">Cartão</label>
                         <select id="ca_cartao" class="form-control"><option value="">Todos</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="ca_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="ca_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="ca_resumo" aria-live="polite"></div>
             </div>
         </div>
 

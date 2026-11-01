@@ -71,12 +71,13 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -97,7 +98,6 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">
@@ -224,16 +224,17 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
 
 <!-- Só o que é exclusivo desta tela (o restante vem de telas.css) -->
 <style>
+    /* Alteração dinâmica: só o que é exclusivo desta tela, nas cores do visual novo (telas_nova.css) */
     .tela-alteracao-dinamica .card-title .badge { font-size: .8rem; vertical-align: middle; }
-    .ad-alcance { border-top: 1px solid #e5e7eb; padding-top: .75rem; }
+    .ad-alcance { border-top: 1px solid var(--tn-borda); padding-top: .75rem; }
     .ad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-    .ad-campo { border: 1px solid #e5e7eb; border-radius: .5rem; padding: .75rem; }
-    .ad-campo.ad-marcado { border-color: #3d5170; box-shadow: 0 0 0 1px #3d5170 inset; }
+    .ad-campo { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: .75rem; }
+    .ad-campo.ad-marcado { border-color: var(--tn-principal); box-shadow: 0 0 0 1px var(--tn-principal) inset; }
     .ad-campo > .custom-checkbox:first-child { margin-bottom: .5rem; font-weight: 600; }
     .ad-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
-    .ad-resumo .ad-numero { border: 1px solid #e5e7eb; border-radius: .5rem; padding: .4rem .75rem; min-width: 8rem; }
+    .ad-resumo .ad-numero { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: .4rem .75rem; min-width: 8rem; }
     .ad-resumo .ad-numero strong { display: block; font-size: 1.25rem; line-height: 1.2; }
-    .ad-de { color: #6b7280; text-decoration: line-through; }
+    .ad-de { color: var(--tn-texto-3); text-decoration: line-through; }
     .ad-para { font-weight: 600; }
     .ad-lista-rede { max-height: 14rem; overflow-y: auto; margin: .5rem 0; padding-left: 1.1rem; }
     /* Detalhe da linha nos avisos amarelo/vermelho: o cinza do text-muted fica ilegível no fundo do alerta */

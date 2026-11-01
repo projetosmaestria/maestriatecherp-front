@@ -57,7 +57,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S">Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
@@ -65,26 +65,26 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_acesso">Acesso ao sistema</label>
-                        <select id="filtro_acesso" class="form-control">
+                        <select id="filtro_acesso" class="form-control" data-segmentos>
                             <option value="">Todos</option>
-                            <option value="S">Com acesso</option>
-                            <option value="N">Sem acesso</option>
+                            <option value="S" data-rotulo="Com">Com acesso</option>
+                            <option value="N" data-rotulo="Sem">Sem acesso</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_bloqueado">Bloqueio</label>
-                        <select id="filtro_bloqueado" class="form-control">
+                        <select id="filtro_bloqueado" class="form-control" data-segmentos>
                             <option value="">Todos</option>
-                            <option value="S">Bloqueados</option>
-                            <option value="N">Não bloqueados</option>
+                            <option value="S" data-rotulo="Sim">Bloqueados</option>
+                            <option value="N" data-rotulo="Não">Não bloqueados</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_supervisor">Supervisor</label>
-                        <select id="filtro_supervisor" class="form-control">
+                        <select id="filtro_supervisor" class="form-control" data-segmentos>
                             <option value="">Todos</option>
-                            <option value="S">Supervisores</option>
-                            <option value="N">Não supervisores</option>
+                            <option value="S" data-rotulo="Sim">Supervisores</option>
+                            <option value="N" data-rotulo="Não">Não supervisores</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -95,6 +95,7 @@
                         <label for="filtro_departamento">Departamento</label>
                         <select id="filtro_departamento" class="form-control"><option value="">Todos</option></select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -115,7 +116,6 @@
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">

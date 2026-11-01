@@ -26,7 +26,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-radius: 8px;
+    border-radius: 12px;
     box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
     margin-bottom: 20px;
     flex-wrap: wrap;
@@ -100,13 +100,13 @@
     font-weight: 600;
   }
 
-  .view-toggle button.active { background: #007bff; color: #ffffff; }
+  .view-toggle button.active { background: #375265; color: #ffffff; }
   .view-toggle button:hover:not(.active) { background: #dee2e6; }
 
   /* ===== FILTROS ===== */
   .filters-card {
     background: #ffffff;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 16px 20px;
     margin-bottom: 20px;
     box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
@@ -275,8 +275,8 @@
   }
 
   .btn-apply-filters {
-    background: #007bff;
-    border: 1px solid #007bff;
+    background: #375265;
+    border: 1px solid #375265;
     color: #ffffff;
     padding: 0 16px;
     height: 38px;
@@ -322,7 +322,7 @@
 
   .summary-card {
     padding: 12px 18px;
-    border-radius: 8px;
+    border-radius: 12px;
     background: #ffffff;
     border: 1px solid #e9ecef;
     box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.05);
@@ -362,7 +362,7 @@
   .bulk-count { font-size: 0.92rem; color: #084298; font-weight: 700; }
 
   .btn-apontar-sel {
-    background: #0d6efd;
+    background: #375265;
     color: white;
     border: none;
     padding: 7px 20px;
@@ -372,7 +372,7 @@
     cursor: pointer;
     transition: background 0.2s;
   }
-  .btn-apontar-sel:hover { background: #0b5ed7; }
+  .btn-apontar-sel:hover { background: #2e4556; }
 
   .btn-deselect {
     background: #ffffff;
@@ -1182,7 +1182,7 @@
   .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
 
   .btn-confirm {
-    background: #0d6efd;
+    background: #375265;
     color: white;
     border: none;
     padding: 8px 24px;
@@ -1191,7 +1191,7 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .btn-confirm:hover { background: #0b5ed7; }
+  .btn-confirm:hover { background: #2e4556; }
 
   .btn-cancel {
     background: #6c757d;
@@ -1309,6 +1309,11 @@
 
   @media (max-width: 1100px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 650px)  { .kanban { grid-template-columns: 1fr; } .filters-card { padding: 12px 14px; } }
+  @media (max-width: 575.98px) {
+    .op-panel-header .left { flex-wrap: wrap; gap: 8px 16px; width: 100%; min-width: 0; }
+    .cell-select-wrapper { min-width: 0; flex: 1 1 100%; max-width: 100%; }
+    .cell-select-wrapper .select2-container { width: 100% !important; }
+  }
 </style>
 
 <!-- Cabeçalho da Página (Breadcrumb Padrão SaxWeb) -->

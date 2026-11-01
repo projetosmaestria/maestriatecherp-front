@@ -78,7 +78,7 @@
                     <div class="form-group"><label for="filtro_nivel">Nível</label><select id="filtro_nivel" class="form-control"></select></div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação do produto</label>
-                        <select id="filtro_situacao" class="form-control">
+                        <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="T">Todos</option>
@@ -221,25 +221,25 @@
 <style>
     .tela-reajuste .card-title .badge { font-size: .8rem; vertical-align: middle; }
     .rp-checks { display: flex; flex-direction: column; justify-content: flex-end; gap: .25rem; }
-    .rp-carregar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border-top: 1px solid #e5e7eb; padding-top: .75rem; margin-top: .5rem; }
+    .rp-carregar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border-top: 1px solid var(--tn-borda); padding-top: .75rem; margin-top: .5rem; }
     .rp-lote { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 .75rem; align-items: end; }
     .rp-ajustes { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
     .rp-ajustes .badge { font-size: .8rem; font-weight: 500; padding: .4rem .55rem; }
     .rp-barra-grid { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .5rem 0; }
     .rp-barra-grid .campo-busca-icone { flex: 1 1 220px; max-width: 360px; }
-    .rp-de { color: #6b7280; text-decoration: line-through; font-size: .8rem; display: block; }
+    .rp-de { color: var(--tn-texto-3); text-decoration: line-through; font-size: .8rem; display: block; }
     .rp-para { color: #047857; font-weight: 600; }
     .rp-sobe { color: #b45309; font-weight: 600; }
     .rp-desce { color: #047857; font-weight: 600; }
-    .rp-cadeado { color: #9ca3af; cursor: pointer; }
+    .rp-cadeado { color: var(--tn-texto-3); cursor: pointer; }
     .rp-linha-alterada td { background: #f0fdf4; }
     .rp-edicao table { width: 100%; font-size: .875rem; }
-    .rp-edicao th, .rp-edicao td { padding: .3rem .35rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; text-align: left; }
+    .rp-edicao th, .rp-edicao td { padding: .3rem .35rem; border-bottom: 1px solid var(--tn-borda); vertical-align: middle; text-align: left; }
     .rp-edicao .num { text-align: right; white-space: nowrap; }
     .rp-edicao input.form-control { max-width: 9rem; margin-left: auto; text-align: right; }
     .rp-conferencia { max-height: 50vh; overflow: auto; text-align: left; font-size: .85rem; }
     .rp-conferencia table { width: 100%; }
-    .rp-conferencia td, .rp-conferencia th { padding: .25rem .35rem; border-bottom: 1px solid #e5e7eb; }
+    .rp-conferencia td, .rp-conferencia th { padding: .25rem .35rem; border-bottom: 1px solid var(--tn-borda); }
     @media (max-width: 576px) { .rp-edicao .rp-ocultar-celular { display: none; } .rp-carregar .btn { flex: 1 1 100%; } }
 </style>
 

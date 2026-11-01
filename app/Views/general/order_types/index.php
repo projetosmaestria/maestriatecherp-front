@@ -44,7 +44,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="1" selected>Ativos</option>
                             <option value="0">Inativos</option>
                             <option value="">Todos</option>
@@ -59,13 +59,13 @@
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="datatable-list-order_types"></div>

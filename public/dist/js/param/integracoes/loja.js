@@ -227,7 +227,7 @@ async function carregar(empresa) {
 function limpar() {
     $("#busca_loja").val("");
     rapido = "todas";
-    $(".loja-rapido .btn").removeClass("active").attr("aria-pressed", "false").filter('[data-rapido="todas"]').addClass("active").attr("aria-pressed", "true");
+    $(".loja-rapido [data-rapido]").removeClass("active").attr("aria-pressed", "false").filter('[data-rapido="todas"]').addClass("active").attr("aria-pressed", "true");
     filtrar();
     $("#busca_loja").trigger("focus");
 }
@@ -237,12 +237,12 @@ $(function () {
     const salvos = lerFiltros();
     if (salvos.busca) $("#busca_loja").val(salvos.busca);
     if (["todas", "ativadas", "disponiveis"].includes(salvos.rapido)) rapido = salvos.rapido;
-    $(".loja-rapido .btn").removeClass("active").attr("aria-pressed", "false").filter(`[data-rapido="${rapido}"]`).addClass("active").attr("aria-pressed", "true");
+    $(".loja-rapido [data-rapido]").removeClass("active").attr("aria-pressed", "false").filter(`[data-rapido="${rapido}"]`).addClass("active").attr("aria-pressed", "true");
 
     $("#busca_loja").on("input", () => { clearTimeout(tempoBusca); tempoBusca = setTimeout(filtrar, 150); });
-    $(".loja-rapido").on("click", ".btn", function () {
+    $(".loja-rapido").on("click", "[data-rapido]", function () {
         rapido = $(this).data("rapido");
-        $(".loja-rapido .btn").removeClass("active").attr("aria-pressed", "false");
+        $(".loja-rapido [data-rapido]").removeClass("active").attr("aria-pressed", "false");
         $(this).addClass("active").attr("aria-pressed", "true");
         filtrar();
     });

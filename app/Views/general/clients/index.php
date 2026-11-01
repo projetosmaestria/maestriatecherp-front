@@ -59,7 +59,7 @@ if (!has_permission('019.03') && !has_permission('019.04')) {
                     </div>
                     <div class="form-group">
                         <label for="filtro_tipo">Pessoa</label>
-                        <select id="filtro_tipo" class="form-control">
+                        <select id="filtro_tipo" class="form-control" data-segmentos>
                             <option value="">Todas</option>
                             <option value="J">Jurídica</option>
                             <option value="F">Física</option>
@@ -88,12 +88,13 @@ if (!has_permission('019.03') && !has_permission('019.04')) {
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -114,7 +115,6 @@ if (!has_permission('019.03') && !has_permission('019.04')) {
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">

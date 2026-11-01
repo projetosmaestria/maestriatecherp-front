@@ -3,13 +3,14 @@
 <?= $this->section('content') ?>
 <style>
     .table-dre tr.destaque td {
-        font-weight: 700;
-        background-color: #f1f5f9;
-        border-top: 1px solid #cbd5e1;
-        border-bottom: 2px solid #94a3b8;
+        font-weight: 600;
+        color: var(--tn-escuro, #2b3a4a);
+        background-color: var(--tn-claro, #e8eef4);
+        border-top: 1px solid var(--tn-borda-forte, #cfd8e2);
+        border-bottom: 2px solid var(--tn-medio, #758da6);
     }
-    .valor-positivo { color: #16a34a; font-weight: 600; }
-    .valor-negativo { color: #dc2626; font-weight: 600; }
+    .valor-positivo { color: var(--tn-ok, #157f3d); font-weight: 600; }
+    .valor-negativo { color: var(--tn-erro, #b42318); font-weight: 600; }
     .variavel-input {
         max-width: 160px;
         text-align: right;
@@ -21,18 +22,18 @@
         height: 24px;
         line-height: 24px;
         text-align: center;
-        font-weight: 700;
-        font-family: monospace;
-        border-radius: 4px;
-        background-color: #f1f5f9;
-        color: #475569;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        border-radius: 6px;
+        background-color: var(--tn-fundo, #f4f6f8);
+        color: var(--tn-texto-2, #5b6b7c);
     }
     .tipo-badge {
-        font-size: 0.75rem;
-        padding: 0.2em 0.6em;
-        border-radius: 4px;
-        background-color: #e2e8f0;
-        color: #334155;
+        font-size: 12px;
+        padding: 0.2em 0.7em;
+        border-radius: 999px;
+        background-color: var(--tn-claro, #e8eef4);
+        color: var(--tn-principal, #375265);
         font-weight: 500;
     }
     .loading-overlay {
@@ -71,9 +72,8 @@
     }
 
     .loading-text {
-        font-size: 1.2rem;
+        font-size: 16px;
         font-weight: 500;
-        letter-spacing: 0.5px;
     }
 
     @keyframes spin-dre {

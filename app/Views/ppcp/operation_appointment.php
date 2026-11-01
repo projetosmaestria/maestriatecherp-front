@@ -6,7 +6,7 @@
   .content-wrapper > .content { flex: 1 0 auto; }
 
   /* ===== BUSCA DE OPERAÇÃO ===== */
-  .scan-card { border-left: 4px solid #0d6efd; }
+  .scan-card { border-left: 4px solid #375265; }
   .scan-input {
     font-size: 1.1rem;
     font-weight: 700;
@@ -71,10 +71,10 @@
   }
   .modal-close-btn:hover { background: #e9ecef; color: #212529; }
   .btn-confirm {
-    background: #0d6efd; color: white; border: none; padding: 8px 24px; border-radius: 6px;
+    background: #375265; color: white; border: none; padding: 8px 24px; border-radius: 6px;
     font-size: 0.88rem; font-weight: 700; cursor: pointer;
   }
-  .btn-confirm:hover { background: #0b5ed7; }
+  .btn-confirm:hover { background: #2e4556; }
   .btn-cancel {
     background: #6c757d; border: 1px solid #6c757d; color: #ffffff; padding: 8px 18px;
     border-radius: 6px; font-size: 0.88rem; cursor: pointer; font-weight: 600;

@@ -8,8 +8,8 @@
     .pc-linha > .card { margin-bottom: 0; min-width: 0; }
     .pc-grafico { position: relative; height: 300px; }
     .pc-situacoes .btn { margin: 0 .3rem .3rem 0; }
-    .pc-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: #e8eef7; color: #1f2937; font-size: .85rem; font-weight: 600; }
-    .pc-chip button { border: 0; background: transparent; color: #4b5563; padding: 0 .35rem; line-height: 1; }
+    .pc-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
+    .pc-chip button { border: 0; background: transparent; color: var(--tn-texto-2); padding: 0 .35rem; line-height: 1; }
     #pc_tabela tbody tr { cursor: pointer; }
     #pc_tabela .pc-largo { min-width: 200px; }
     @media (max-width: 576px) { .pc-grafico { height: 260px; } #pc_tabela .pc-largo { min-width: 0; } }
@@ -74,15 +74,16 @@
                         <label for="pc_forma">Forma de pagamento</label>
                         <select id="pc_forma" class="form-control"><option value="">Todas</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="pc_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="pc_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="d-flex flex-wrap align-items-end mb-2" style="gap:.5rem 1.5rem">
+                <div class="mt-3 d-flex flex-wrap align-items-end mb-2" style="gap:.5rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Situações</span>
+                        <span class="d-block tn-rotulo">Situações</span>
                         <div class="pilulas pc-situacoes" role="group" aria-label="Situações dos pedidos">
                             <?php foreach (['EA' => 'Em aberto', 'AI' => 'Aprovado', 'AP' => 'Aprovado parcial', 'FP' => 'Faturado parcial', 'FI' => 'Finalizado', 'BM' => 'Baixado', 'RE' => 'Reprovado', 'CA' => 'Cancelado'] as $sigla => $nome): ?>
                                 <button type="button" class="btn btn-outline-secondary btn-sm pc-situacao" data-situacao="<?= $sigla ?>" aria-pressed="false"><?= $nome ?></button>
@@ -90,14 +91,13 @@
                         </div>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Gráficos por</span>
+                        <span class="d-block tn-rotulo">Gráficos por</span>
                         <div class="pilulas" role="group" aria-label="Medida dos gráficos">
                             <button type="button" class="btn btn-outline-secondary btn-sm pc-medida" data-medida="valor">Valor</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm pc-medida" data-medida="pedidos">Quantidade de pedidos</button>
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="pc_resumo" aria-live="polite"></div>
             </div>
         </div>
 

@@ -26,25 +26,26 @@
     }
 
     .receipt-card {
-        border: 1px solid #dee2e6;
-        border-radius: 0.25rem;
-        margin-bottom: 15px;
-        background-color: #fff;
+        border: 1px solid var(--tn-borda, #e3e8ee);
+        border-radius: var(--tn-raio, 12px);
+        margin-bottom: 12px;
+        background-color: var(--tn-cartao, #fff);
+        box-shadow: var(--tn-sombra);
         transition: all 0.3s ease;
     }
 
     .receipt-card:hover {
-        box-shadow: 0 0 11px rgba(33, 33, 33, .2);
+        box-shadow: var(--tn-sombra-flutuante);
     }
 
     .receipt-card-header {
-        background-color: #f8f9fa;
+        background-color: transparent;
         padding: 10px 15px;
-        border-bottom: 1px solid #dee2e6;
+        border-bottom: 1px solid var(--tn-borda-suave, #eef1f4);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-radius: 0.25rem 0.25rem 0 0;
+        border-radius: var(--tn-raio, 12px) var(--tn-raio, 12px) 0 0;
     }
 
     .receipt-card-body {
@@ -58,15 +59,15 @@
     }
 
     .receipt-card-label {
-        font-weight: bold;
+        font-weight: 500;
         min-width: 120px;
-        color: #495057;
+        color: var(--tn-texto-2, #5b6b7c);
         font-size: 0.9rem;
     }
 
     .receipt-card-value {
         flex: 1;
-        color: #212529;
+        color: var(--tn-texto, #1f2a37);
         font-size: 0.9rem;
         word-break: break-word;
     }
@@ -77,7 +78,7 @@
         flex-wrap: wrap;
         margin-top: 15px;
         padding-top: 15px;
-        border-top: 1px solid #dee2e6;
+        border-top: 1px solid var(--tn-borda-suave, #eef1f4);
     }
 
     /* Badges para cards */
@@ -85,7 +86,7 @@
         display: inline-block;
         padding: 0.25em 0.6em;
         font-size: 75%;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1;
         text-align: center;
         white-space: nowrap;
@@ -173,10 +174,13 @@
         flex: 1;
     }
 
-    .filtro-situacao.active {
-        background-color: #007bff;
-        border-color: #007bff;
-        color: #fff;
+    /* Pendentes / Recebidos / Todos no visual do seletor segmentado (o JS marca .active) */
+    .situacao-segmentos { margin: 0 .5rem .25rem 0; }
+    body.tela-nova .tn-segmento.filtro-situacao.active {
+        background: var(--tn-cartao, #fff);
+        color: var(--tn-escuro, #2b3a4a);
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
     }
 
     #badgeFiltrosAtivos {
@@ -192,7 +196,7 @@
 
     /* Linha da tabela com o detalhe aberto */
     .datatable-container table tbody tr.linha-selecionada {
-        background-color: #e3f2fd !important;
+        background-color: var(--tn-claro, #e8eef4) !important;
     }
 
     /* Indica que a linha é clicável (abre o detalhe) */
@@ -200,9 +204,43 @@
         cursor: pointer;
     }
 
-    /* Redução geral do tamanho de fonte da listagem e do painel de detalhe */
+    /* Listagem mais densa com a Poppins: células mais baixas, sem esconder colunas */
     .datatable-container table {
-        font-size: 0.85rem;
+        font-size: 12.5px;
+    }
+
+    .datatable-container table.dataTable thead th {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--tn-texto-2, #5b6b7c);
+        padding: 8px 14px 8px 6px;
+        vertical-align: middle;
+    }
+
+    /* Setas de ordenação mais próximas do texto (o DataTables reserva 30px) */
+    .datatable-container table.dataTable thead > tr > th:is(.sorting, .sorting_asc, .sorting_desc) {
+        padding-right: 22px;
+    }
+
+    .datatable-container table.dataTable tbody td {
+        padding: 6px 6px;
+        vertical-align: middle;
+        line-height: 1.35;
+    }
+
+    /* Valores e datas sem quebra; Filial e Cliente quebram só se faltar espaço */
+    .datatable-container table.dataTable tbody td:nth-child(7),
+    .datatable-container table.dataTable tbody td:nth-child(8),
+    .datatable-container table.dataTable tbody td:nth-child(9),
+    .datatable-container table.dataTable tbody td:nth-child(10),
+    .datatable-container table.dataTable tfoot :is(th, td) {
+        white-space: nowrap;
+    }
+
+    .datatable-container table.dataTable tbody td .btn-sm {
+        padding: .15rem .55rem;
+        font-size: 12.5px;
+        line-height: 1.5;
     }
 
     .receipt-card-label,
@@ -254,19 +292,17 @@
     }
 
     .detalhe-secao-titulo {
-        font-size: 0.7rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: #6c757d;
-        font-weight: 700;
-        border-bottom: 1px solid #dee2e6;
+        font-size: 12px;
+        color: var(--tn-texto-2, #5b6b7c);
+        font-weight: 600;
+        border-bottom: 1px solid var(--tn-borda-suave, #eef1f4);
         padding-bottom: 6px;
         margin-bottom: 10px;
     }
 
     .detalhe-label {
-        font-size: 0.68rem;
-        color: #868e96;
+        font-size: 11px;
+        color: var(--tn-texto-3, #8796a5);
         margin-bottom: 2px;
         display: block;
     }
@@ -288,12 +324,12 @@
     }
 
     .detalhe-timeline-item i {
-        color: #adb5bd;
+        color: var(--tn-borda-forte, #cfd8e2);
         margin-top: 3px;
     }
 
     .detalhe-timeline-item.concluido i {
-        color: #28a745;
+        color: var(--tn-ok, #157f3d);
     }
 
     #detalhe-acoes .btn {
@@ -303,6 +339,11 @@
 
     /* Responsividade */
     @media (max-width: 768px) {
+        /* styles.css esconde todo .datatable-container no celular; aqui os cards ficam dentro dele */
+        #datatable-list-receipt.datatable-container {
+            display: block !important;
+        }
+
         .datatable-container table {
             display: none !important;
         }
@@ -337,7 +378,7 @@
                         <div class="mb-7">
                             <div class="d-flex align-items-center justify-content-between flex-wrap">
                                 <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                                    <button type="button" onclick="verificarAcesso('novo', '<?= base_url('financial/receipts/create') ?>')" class="btn btn-default mr-2">
+                                    <button type="button" onclick="verificarAcesso('novo', '<?= base_url('financial/receipts/create') ?>')" class="btn btn-primary mr-2">
                                         <i class="fas fa-plus"></i> Novo
                                     </button>
                                     <div class="btn-group">
@@ -353,9 +394,11 @@
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center flex-wrap buttons-grade">
-                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao active" data-situacao="pendentes" id="btnFiltroRapidoPendentes">Pendentes</button>
-                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao" data-situacao="recebidos" id="btnFiltroRapidoRecebidos">Recebidos</button>
-                                    <button type="button" class="btn btn-default mr-2 mb-1 filtro-situacao" data-situacao="todos" id="btnFiltroRapidoTodos">Todos</button>
+                                    <div class="tn-segmentos situacao-segmentos" role="group" aria-label="Situação">
+                                        <button type="button" class="tn-segmento filtro-situacao active" data-situacao="pendentes" id="btnFiltroRapidoPendentes">Pendentes</button>
+                                        <button type="button" class="tn-segmento filtro-situacao" data-situacao="recebidos" id="btnFiltroRapidoRecebidos">Recebidos</button>
+                                        <button type="button" class="tn-segmento filtro-situacao" data-situacao="todos" id="btnFiltroRapidoTodos">Todos</button>
+                                    </div>
                                     <button type="button" class="btn btn-default mr-2 mb-1 position-relative" data-toggle="modal" data-target="#modalFiltroList">
                                         <i class="fas fa-filter"></i> Filtro (F8)
                                         <span id="badgeFiltrosAtivos" class="badge badge-primary" style="display:none;">0</span>

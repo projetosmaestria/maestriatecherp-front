@@ -45,13 +45,13 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
-                        <select id="filtro_situacao" class="form-control">
+                        <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="">Todas</option>
                             <option value="A">Ativas</option>
                             <option value="I">Inativas</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group filtro-curto">
                         <label for="filtro_estado">UF</label>
                         <select id="filtro_estado" class="form-control">
                             <option value="">Todas</option>
@@ -73,6 +73,7 @@
                             <?php endforeach ?>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -93,7 +94,6 @@
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">

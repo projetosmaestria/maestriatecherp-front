@@ -9,9 +9,9 @@
     .fc-grafico { position: relative; height: 300px; }
     .fc-tabela td, .fc-tabela th { white-space: nowrap; }
     .fc-tabela td:first-child { white-space: normal; }
-    .fc-negativo { color: #b91c1c; }
+    .fc-negativo { color: var(--tn-erro); }
     .fc-composicao { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .5rem 1rem; }
-    .fc-composicao dt { font-size: .78rem; color: #4b5563; font-weight: 600; }
+    .fc-composicao dt { font-size: .78rem; color: var(--tn-texto-2); font-weight: 600; }
     .fc-composicao dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
     @media (max-width: 576px) { .fc-grafico { height: 250px; } }
 </style>
@@ -71,14 +71,15 @@
                         <label for="fc_contas">Contas (saldo)</label>
                         <select id="fc_contas" class="form-control" multiple style="width:100%"></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="fc_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="fc_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="mb-2">
-                    <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Agrupar por</span>
+                <div class="mt-3 mb-2">
+                    <span class="d-block tn-rotulo">Agrupar por</span>
                     <div class="pilulas" role="group" aria-label="Agrupar por">
                         <button type="button" class="btn btn-outline-secondary btn-sm fc-agrupar" data-agrupar="">Automático</button>
                         <button type="button" class="btn btn-outline-secondary btn-sm fc-agrupar" data-agrupar="dia">Dia</button>
@@ -86,7 +87,6 @@
                         <button type="button" class="btn btn-outline-secondary btn-sm fc-agrupar" data-agrupar="mes">Mês</button>
                     </div>
                 </div>
-                <div class="tela-resumo" id="fc_resumo" aria-live="polite"></div>
             </div>
         </div>
 

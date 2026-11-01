@@ -9,7 +9,7 @@
     .cp-grafico { position: relative; height: 300px; }
     .cp-tabela td, .cp-tabela th { white-space: nowrap; }
     .cp-tabela td:first-child { white-space: normal; }
-    .cp-atraso { color: #b91c1c; }
+    .cp-atraso { color: var(--tn-erro); }
     @media (max-width: 576px) { .cp-grafico { height: 250px; } .cp-linha > .card { flex-basis: 100%; } }
 </style>
 
@@ -65,13 +65,13 @@
                         <label for="cp_filial">Empresa</label>
                         <select id="cp_filial" class="form-control"><option value="">Todas as minhas</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="cp_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="cp_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="cp_resumo" aria-live="polite"></div>
             </div>
         </div>
 

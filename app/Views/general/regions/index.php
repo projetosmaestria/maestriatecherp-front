@@ -42,6 +42,7 @@
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Nome ou código">
                         </div>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -62,7 +63,6 @@
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">

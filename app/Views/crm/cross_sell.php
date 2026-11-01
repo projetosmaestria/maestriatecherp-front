@@ -4,7 +4,7 @@
 
 <style>
     /* Cross-sell: só o que é exclusivo desta tela */
-    .cs-destaque { background: #3d5170; color: #fff; border-radius: .6rem; padding: 1rem 1.25rem; font-size: 1.05rem; }
+    .cs-destaque { background: var(--tn-principal); color: #fff; border-radius: var(--tn-raio); padding: 1rem 1.25rem; font-size: 1.05rem; }
     .cs-destaque strong { font-size: 1.15rem; }
     .cs-destaque p { margin: 0; }
     .cs-destaque p + p { margin-top: .35rem; font-size: .95rem; opacity: .9; }
@@ -12,7 +12,7 @@
     .cs-linha > .card { margin-bottom: 0; min-width: 0; }
     .cs-grafico { position: relative; height: 340px; }
     .cs-forca { display: inline-block; min-width: 3.4rem; padding: .15rem .45rem; border-radius: .3rem; color: #fff; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-    .cs-forca.forte { background: #15803d; } .cs-forca.normal { background: #3d5170; } .cs-forca.fraca { background: #94a3b8; }
+    .cs-forca.forte { background: var(--tn-ok); } .cs-forca.normal { background: var(--tn-principal); } .cs-forca.fraca { background: #94a3b8; }
     #cs_tabela tbody tr { cursor: pointer; }
     #cs_tabela_lista td:first-child { min-width: 210px; }
     .cs-item { min-width: 260px; flex: 2 1 300px; }
@@ -74,15 +74,16 @@
                         <label for="cs_vendedor">Vendedor</label>
                         <select id="cs_vendedor" class="form-control"><option value="">Todos do escopo</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="cs_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="cs_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="d-flex flex-wrap align-items-end mb-2" style="gap:.75rem 1.5rem">
+                <div class="mt-3 d-flex flex-wrap align-items-end mb-2" style="gap:.75rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Analisar</span>
+                        <span class="d-block tn-rotulo">Analisar</span>
                         <div class="pilulas" role="group" aria-label="O que analisar">
                             <button type="button" class="btn btn-outline-secondary btn-sm cs-tipo" data-tipo="grupo">Grupo</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm cs-tipo" data-tipo="marca">Marca</button>
@@ -90,18 +91,18 @@
                         </div>
                     </div>
                     <div class="cs-item">
-                        <label for="cs_item" class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563" id="cs_item_rotulo">Grupo analisado</label>
+                        <label for="cs_item" class="d-block tn-rotulo" id="cs_item_rotulo">Grupo analisado</label>
                         <select id="cs_item" class="form-control" style="width:100%"></select>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">O que vai junto, por</span>
+                        <span class="d-block tn-rotulo">O que vai junto, por</span>
                         <div class="pilulas" role="group" aria-label="Agrupar o que vai junto por">
                             <button type="button" class="btn btn-outline-secondary btn-sm cs-dimensao" data-dimensao="grupo">Grupo</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm cs-dimensao" data-dimensao="marca">Marca</button>
                         </div>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
+                        <span class="d-block tn-rotulo">Vendas de</span>
                         <div class="pilulas" role="group" aria-label="Escopo das vendas">
                             <button type="button" class="btn btn-outline-secondary btn-sm cs-escopo" data-escopo="minhas">Minhas vendas</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm cs-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
@@ -109,7 +110,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="cs_resumo" aria-live="polite"></div>
             </div>
         </div>
 

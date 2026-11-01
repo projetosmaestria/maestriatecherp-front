@@ -11,18 +11,18 @@
     .vr-tabela { font-size: .9rem; }
     .vr-tabela th { white-space: nowrap; }
     .vr-tabela td { vertical-align: middle; }
-    .vr-tabela tr.vr-estado td { font-weight: 700; background: #f1f5f9; cursor: pointer; }
+    .vr-tabela tr.vr-estado td { font-weight: 700; background: var(--tn-fundo); cursor: pointer; }
     .vr-tabela tr.vr-cidade td:first-child { padding-left: 1.6rem; }
     .vr-tabela tr.vr-cidade { cursor: pointer; }
     .vr-tabela tr.vr-bairro td { background: #f8fafc; font-size: .85rem; }
     .vr-tabela tr.vr-bairro td:first-child { padding-left: 3rem; }
-    .vr-tabela tr.vr-escolhida td { background: #eef5ff; }
-    .vr-tabela tr.vr-total td { font-weight: 700; border-top: 2px solid #cbd5e1; }
-    .vr-sobe { color: #15803d; font-weight: 600; } .vr-desce { color: #b91c1c; font-weight: 600; } .vr-igual { color: #4b5563; }
+    .vr-tabela tr.vr-escolhida td { background: var(--tn-claro); }
+    .vr-tabela tr.vr-total td { font-weight: 700; border-top: 2px solid var(--tn-borda-forte); }
+    .vr-sobe { color: var(--tn-ok); font-weight: 600; } .vr-desce { color: var(--tn-erro); font-weight: 600; } .vr-igual { color: var(--tn-texto-2); }
     .vr-seta { display: inline-block; width: .9rem; }
     .vr-rolagem { max-height: 520px; overflow: auto; }
-    .vr-bairros { border-left: 4px solid #3d5170; }
-    .vr-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .8rem; color: #4b5563; margin-top: .4rem; }
+    .vr-bairros { border-left: 4px solid var(--tn-principal); }
+    .vr-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .8rem; color: var(--tn-texto-2); margin-top: .4rem; }
     .vr-legenda span::before { content: ""; display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .3rem; vertical-align: -1px; background: var(--cor); }
     .vr-popup td { padding: 1px 6px 1px 0; }
     @media (max-width: 576px) { #vr_mapa { height: 340px; } .vr-rolagem { max-height: none; } }
@@ -92,15 +92,16 @@
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="vr_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="vr_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="d-flex flex-wrap mb-2" style="gap:.75rem 1.5rem">
+                <div class="mt-3 d-flex flex-wrap mb-2" style="gap:.75rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
+                        <span class="d-block tn-rotulo">Vendas de</span>
                         <div class="pilulas" role="group" aria-label="Escopo das vendas">
                             <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="minhas">Minhas vendas</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
@@ -108,7 +109,7 @@
                         </div>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Números de</span>
+                        <span class="d-block tn-rotulo">Números de</span>
                         <div class="pilulas" role="group" aria-label="Base dos números">
                             <button type="button" class="btn btn-outline-secondary btn-sm vr-base" data-base="tudo" title="Total das notas: produtos, serviços, frete e impostos">Tudo</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm vr-base" data-base="produtos" title="Só os itens de produto das notas, com o desconto do item">Só produtos</button>
@@ -116,7 +117,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="vr_resumo" aria-live="polite"></div>
             </div>
         </div>
 

@@ -8,8 +8,8 @@
     }
 
     .border-primary {
-        border-color: #007bff !important;
-        background-color: #f8f9fa;
+        border-color: var(--tn-principal) !important;
+        background-color: var(--tn-fundo);
     }
 
     #drop-area {
@@ -17,8 +17,8 @@
     }
 
     #drop-area:hover {
-        border-color: #007bff;
-        background-color: #f8f9fa;
+        border-color: var(--tn-principal);
+        background-color: var(--tn-fundo);
     }
 
     .foto-preview-card {
@@ -42,7 +42,7 @@
         width: 100%;
         height: 150px;
         object-fit: contain !important;
-        background-color: #f8f9fa;
+        background-color: var(--tn-fundo);
         border-radius: 4px;
     }
 
@@ -132,7 +132,7 @@
         bottom: 0;
         left: 40px;
         width: 2px;
-        background: #e9ecef;
+        background: var(--tn-borda-suave);
     }
 
     .timeline-item {
@@ -146,7 +146,7 @@
         position: absolute;
         width: 12px;
         height: 12px;
-        background-color: #343a40;
+        background-color: var(--tn-escuro);
         border: 2px solid #fff;
         border-radius: 50%;
         left: -25px;
@@ -156,23 +156,23 @@
 
     .timeline-content {
         padding: 10px 15px;
-        background: #f8f9fa;
+        background: var(--tn-fundo);
         border-radius: 4px;
-        border-left: 3px solid #343a40;
+        border-left: 3px solid var(--tn-escuro);
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
 
     .timeline-header {
         font-size: 0.85rem;
-        color: #6c757d;
+        color: var(--tn-texto-2);
         margin-bottom: 5px;
-        border-bottom: 1px solid #dee2e6;
+        border-bottom: 1px solid var(--tn-borda);
         padding-bottom: 3px;
     }
 
     .timeline-body {
         font-size: 0.95rem;
-        color: #212529;
+        color: var(--tn-texto);
     }
 
     /* Estilos para o Overlay de Carregamento Padronizado */
@@ -197,7 +197,7 @@
 
     .spinner-white {
         border: 4px solid rgba(255, 255, 255, 0.3);
-        border-top: 4px solid #758DA6;
+        border-top: 4px solid var(--tn-medio);
         border-radius: 50%;
         width: 50px;
         height: 50px;
@@ -485,7 +485,7 @@
                                     <!-- Área de upload -->
                                     <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer"
                                         id="drop-area"
-                                        style="border: 2px dashed #dee2e6; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer;">
+                                        style="border: 2px dashed var(--tn-borda-forte); border-radius: var(--tn-raio); padding: 2rem; text-align: center; cursor: pointer;">
                                         <i class="fas fa-camera fa-3x text-muted mb-3"></i>
                                         <h5 class="text-muted font-weight-bold">Adicionar Fotos da Expedição</h5>
                                         <p class="text-muted small mb-0">

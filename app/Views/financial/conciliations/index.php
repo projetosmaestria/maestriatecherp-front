@@ -3,80 +3,18 @@
 <?= $this->section('content') ?>
 
 <style>
-    /* Grid harmônico para os filtros de conciliações */
-    #filtros-conciliacao {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-        gap: .75rem;
-        align-items: end;
-    }
-    #filtros-conciliacao .filtro-busca {
-        grid-column: span 3;
-    }
-    #filtros-conciliacao .filtro-conta {
-        grid-column: span 3;
-    }
-    #filtros-conciliacao .filtro-data {
-        min-width: 0;
-    }
-    /* Alinhamento visual do Select2 Bootstrap 4 com os campos da tela */
-    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple {
-        min-height: 38px;
-        border: 1px solid #ced4da;
-        padding: .2rem .35rem;
-    }
-    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice {
-        background-color: #eef2f7;
-        border: 1px solid #d1d5db;
-        color: #1f2937;
-        font-size: .8rem;
-        padding: 2px 7px;
-        margin-top: .15rem;
-        margin-bottom: .15rem;
-        border-radius: 4px;
-    }
-    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove {
-        color: #6b7280;
-        margin-right: 5px;
-        font-weight: bold;
-    }
-    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove:hover {
-        color: #dc3545;
-    }
-    #filtros-conciliacao .select2-container--bootstrap4 .select2-search--inline .select2-search__field {
-        margin-top: 4px;
-        font-size: .875rem;
-    }
+    /* Contas bancárias (várias): mesma altura mínima dos outros campos da barra */
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-selection--multiple { min-height: var(--tn-altura, 40px); padding: .2rem .35rem; }
+    #filtros-conciliacao .select2-container--bootstrap4 .select2-search--inline .select2-search__field { margin-top: 4px; font-size: 13px; }
 
-    /* Painel de saldos das contas */
-    #painel-saldos-contas {
-        border-left: 4px solid #007bff;
-        transition: all .2s ease-in-out;
-    }
-    #tabela-saldos-contas thead th {
-        font-size: .75rem;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-        color: #6b7280;
-    }
-    #tabela-saldos-contas tbody td {
-        vertical-align: middle;
-        padding: .5rem .75rem;
-    }
-    #tabela-saldos-contas tfoot td {
-        vertical-align: middle;
-        padding: .6rem .75rem;
-        font-size: .875rem;
-    }
-
-    @media (max-width: 991.98px) {
-        #filtros-conciliacao {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        #filtros-conciliacao .filtro-busca,
-        #filtros-conciliacao .filtro-conta {
-            grid-column: 1 / -1;
-        }
+    /* Painel de saldos das contas (exclusivo desta tela) */
+    #painel-saldos-contas { border-left: 4px solid var(--tn-principal, #375265); border-radius: var(--tn-raio, 12px) !important; }
+    #tabela-saldos-contas thead th { font-size: 12px; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); }
+    #tabela-saldos-contas tbody td { vertical-align: middle; padding: .5rem .75rem; }
+    #tabela-saldos-contas tfoot td { vertical-align: middle; padding: .6rem .75rem; }
+    #dataConciliacao { width: 150px; }
+    @media (max-width: 575.98px) {
+        #painel-saldos-contas { overflow-x: auto; }
     }
 </style>
 
@@ -95,7 +33,7 @@
 
                 <!-- Ações de Conciliar / Desconciliar -->
                 <div class="d-flex align-items-center" style="gap: .35rem;">
-                    <input type="date" id="dataConciliacao" class="form-control" style="width: 145px; height: 38px;" title="Data de Conciliação">
+                    <input type="date" id="dataConciliacao" class="form-control" title="Data de Conciliação">
                     <button <?= bloqueio_permissao('120.06') ?> type="button" id="btnConciliar" class="btn btn-success" disabled title="Conciliar lançamentos selecionados">
                         <i class="fas fa-check mr-1"></i> Conciliar
                     </button>
@@ -133,14 +71,14 @@
         <div class="card">
             <div class="card-body pb-2">
                 <form id="filtros-conciliacao" class="tela-filtros" onsubmit="return false" role="search">
-                    <div class="form-group filtro-busca">
+                    <div class="form-group filtro-largo filtro-busca">
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Documento, plano, cliente/fornecedor ou centro de custo">
                         </div>
                     </div>
-                    <div class="form-group filtro-conta">
+                    <div class="form-group filtro-largo filtro-conta">
                         <div class="d-flex justify-content-between align-items-center">
                             <label for="filtro_conta" class="mb-0">Contas Bancárias</label>
                             <small class="text-muted">Multi-seleção permitida</small>
@@ -150,7 +88,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_conciliado">Situação</label>
-                        <select id="filtro_conciliado" class="form-control">
+                        <select id="filtro_conciliado" class="form-control" data-segmentos>
                             <option value="N" selected>Não conciliados</option>
                             <option value="S">Conciliados</option>
                             <option value="">Todos</option>
@@ -158,11 +96,11 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_origem">Origem</label>
-                        <select id="filtro_origem" class="form-control">
-                            <option value="todas" selected>Todas as origens</option>
+                        <select id="filtro_origem" class="form-control" data-segmentos>
+                            <option value="todas" selected data-rotulo="Todas">Todas as origens</option>
                             <option value="R">Recebimento</option>
                             <option value="P">Pagamento</option>
-                            <option value="D">Lanç. Direto</option>
+                            <option value="D" data-rotulo="Direto">Lanç. Direto</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -181,6 +119,7 @@
                         <label for="filtro_data_final">Data Final</label>
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
@@ -189,8 +128,7 @@
                 </form>
 
                 <!-- Resumo dos filtros e botão para ver tabela de saldos -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center mt-2" style="gap: .5rem;">
-                    <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                <div class="d-flex flex-wrap justify-content-end align-items-center mt-2" style="gap: .5rem;">
                     <button type="button" class="btn btn-sm btn-link text-primary p-0 font-weight-bold" id="btnToggleTabelaTodasContas">
                         <i class="fas fa-table mr-1"></i> Ver saldos bancários (Sistema x Conciliado)
                     </button>

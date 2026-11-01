@@ -209,6 +209,11 @@ body.tela-nova .tela .tela-filtros .filtro-botoes { flex: 0 0 auto; max-width: n
 body.tela-nova .tela .tela-filtros label { font-size: 12px; }
 /* Botão solto num .form-group da barra (ex.: Limpar sem .filtro-botoes): largura do texto, não da coluna */
 body.tela-nova .tela .tela-filtros .form-group > .btn { align-self: flex-start; }
+/* Movimentação de estoque: 8 filtros em duas linhas de 4 (entrada/saída, período de/até e Limpar juntos na 2ª) */
+@media (min-width: 992px) {
+    body.tela-nova .tela .tela-filtros.tela-filtros-estoque { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    body.tela-nova .tela .tela-filtros.tela-filtros-estoque .form-group { max-width: none; }
+}
 body.tela-nova .campo-busca-icone > .fa-search { color: var(--tn-texto-3); font-size: 13px; left: 14px; }
 body.tela-nova .campo-busca-icone > input { padding-left: 38px; }
 
@@ -503,3 +508,15 @@ body.tela-nova .barra-acoes .btn { min-width: 120px; }
     body.tela-nova .modal-busca .modal-content { border-radius: 0; }
 }
 body.tela-nova .custom-control-input:disabled:checked ~ .custom-control-label::before { background-color: rgba(55, 82, 101, .45); border-color: transparent; }
+
+/* ---------- Painéis (CRM e BI, posição do cliente): indicadores .kpis e pílulas de escolha .pilulas (telas.css) ---------- */
+body.tela-nova .kpi { background: var(--tn-cartao); border-color: var(--tn-borda); border-radius: var(--tn-raio); box-shadow: var(--tn-sombra); }
+body.tela-nova .kpi-icone { background: var(--tn-principal); }
+body.tela-nova .kpi-titulo { font-size: 12.5px; font-weight: 500; color: var(--tn-texto-2); }
+body.tela-nova .kpi-valor { font-weight: 600; color: var(--tn-escuro); }
+body.tela-nova .kpi-sobe { color: var(--tn-ok); } body.tela-nova .kpi-desce { color: var(--tn-erro); } body.tela-nova .kpi-neutro { color: var(--tn-texto-2); }
+/* Pílula marcada (o JS da tela troca btn-outline-secondary por btn-secondary e grava aria-pressed): cheia, como o principal */
+body.tela-nova .pilulas .btn { border-radius: 999px; font-weight: 500; }
+body.tela-nova .pilulas .btn-secondary,
+body.tela-nova .pilulas .btn[aria-pressed="true"] { background: var(--tn-principal); border-color: var(--tn-principal); color: #fff; }
+body.tela-nova .pilulas .btn-secondary:hover { background: var(--tn-principal-hover); border-color: var(--tn-principal-hover); color: #fff; }

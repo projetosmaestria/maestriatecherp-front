@@ -4,25 +4,25 @@
 
 <style>
     /* Segmentação de produtos: só o que é exclusivo desta tela */
-    .sp-pareto { display: flex; align-items: center; gap: 1rem; background: #3d5170; color: #fff; border-radius: .6rem; padding: 1rem 1.25rem; }
+    .sp-pareto { display: flex; align-items: center; gap: 1rem; background: var(--tn-principal); color: #fff; border-radius: var(--tn-raio); padding: 1rem 1.25rem; }
     .sp-pareto .sp-pareto-num { font-size: 2rem; font-weight: 700; line-height: 1; white-space: nowrap; }
     .sp-pareto p { margin: 0; font-size: 1rem; }
     .sp-linha { display: flex; flex-wrap: wrap; gap: 1rem; }
     .sp-linha > .card { margin-bottom: 0; min-width: 0; }
     .sp-grafico { position: relative; height: 290px; }
     .sp-classe { display: inline-block; min-width: 1.8rem; padding: .15rem .45rem; border-radius: .3rem; color: #fff; font-weight: 700; text-align: center; }
-    .sp-classe.A { background: #15803d; } .sp-classe.B { background: #b45309; } .sp-classe.C { background: #64748b; }
-    .sp-barra { position: relative; height: 6px; background: #e5e7eb; border-radius: 3px; margin-top: 3px; min-width: 70px; }
-    .sp-barra span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #3d5170; }
+    .sp-classe.A { background: var(--tn-ok); } .sp-classe.B { background: #b45309; } .sp-classe.C { background: #64748b; }
+    .sp-barra { position: relative; height: 6px; background: var(--tn-borda); border-radius: 3px; margin-top: 3px; min-width: 70px; }
+    .sp-barra span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--tn-principal); }
     #sp_tabela tbody tr { cursor: pointer; }
     #sp_tabela .sp-largo { min-width: 240px; }
     @media (max-width: 576px) { #sp_tabela .sp-largo { min-width: 0; } }
-    #sp_tabela tbody tr.sp-escolhido td { background: #eef5ff !important; }
-    .sp-produto { border-left: 4px solid #3d5170; }
-    .sp-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: #e8eef7; color: #1f2937; font-size: .85rem; font-weight: 600; }
-    .sp-chip button { border: 0; background: transparent; color: #4b5563; padding: 0 .35rem; line-height: 1; }
+    #sp_tabela tbody tr.sp-escolhido td { background: var(--tn-claro) !important; }
+    .sp-produto { border-left: 4px solid var(--tn-principal); }
+    .sp-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
+    .sp-chip button { border: 0; background: transparent; color: var(--tn-texto-2); padding: 0 .35rem; line-height: 1; }
     .sp-produto dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .5rem 1rem; margin: 0; }
-    .sp-produto dt { font-size: .75rem; color: #4b5563; font-weight: 600; }
+    .sp-produto dt { font-size: .75rem; color: var(--tn-texto-2); font-weight: 600; }
     .sp-produto dd { margin: 0; font-weight: 600; }
     @media (max-width: 576px) {
         .sp-grafico { height: 240px; }
@@ -93,15 +93,16 @@
                         <label for="sp_grupo">Grupo</label>
                         <select id="sp_grupo" class="form-control"><option value="">Todos</option><option value="0">Sem grupo</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="sp_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="sp_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem 1.5rem">
+                <div class="mt-3 d-flex flex-wrap align-items-center mb-2" style="gap:.75rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Percentual do faturamento (classe A)</span>
+                        <span class="d-block tn-rotulo">Percentual do faturamento (classe A)</span>
                         <div class="pilulas" role="group" aria-label="Percentual do faturamento">
                             <?php foreach ([60, 70, 80, 90] as $p): ?>
                                 <button type="button" class="btn btn-outline-secondary btn-sm sp-pareto-btn" data-pareto="<?= $p ?>"><?= $p ?>%</button>
@@ -109,7 +110,7 @@
                         </div>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
+                        <span class="d-block tn-rotulo">Vendas de</span>
                         <div class="pilulas" role="group" aria-label="Escopo das vendas">
                             <button type="button" class="btn btn-outline-secondary btn-sm sp-escopo" data-escopo="minhas">Minhas vendas</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm sp-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
@@ -117,7 +118,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="sp_resumo" aria-live="polite"></div>
             </div>
         </div>
 

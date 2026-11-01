@@ -9,16 +9,18 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
 
 <style>
     .bloco-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border: 1px solid var(--tn-borda, #e3e8ee);
+        border-radius: var(--tn-raio, 12px);
         margin-bottom: 14px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        background: #ffffff;
+        box-shadow: var(--tn-sombra);
+        background: var(--tn-cartao, #fff);
     }
     .bloco-card .card-header {
-        background-color: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        background-color: transparent;
+        border-bottom: 1px solid var(--tn-borda-suave, #eef1f4);
         padding: 10px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -30,10 +32,10 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         width: 28px;
         height: 28px;
         border-radius: 50%;
-        background-color: #3b82f6;
+        background-color: var(--tn-principal, #375265);
         color: #ffffff;
-        font-weight: 700;
-        font-size: 0.85rem;
+        font-weight: 600;
+        font-size: 13px;
         margin-right: 12px;
         flex-shrink: 0;
     }
@@ -127,7 +129,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
 
                     <div id="blocos-container"></div>
 
-                    <div id="blocos-vazio" class="text-center text-muted py-5" style="display:none; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                    <div id="blocos-vazio" class="text-center text-muted py-5" style="display:none; background: var(--tn-fundo, #f4f6f8); border-radius: var(--tn-raio, 12px); border: 1px dashed var(--tn-borda-forte, #cfd8e2);">
                         <i class="fas fa-cubes fa-2x mb-2 text-muted"></i>
                         <div>Nenhum bloco adicionado até o momento.</div>
                         <div class="small">Clique em <strong>"Adicionar Bloco"</strong> para começar a montar o DRE.</div>

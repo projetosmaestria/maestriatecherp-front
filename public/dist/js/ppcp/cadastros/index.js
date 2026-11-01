@@ -63,7 +63,7 @@ function descreverFiltros(total) {
     const f = lerFiltros();
     const partes = [];
     $(".filtro-rapido").each(function () {
-        if ($(this).val() !== "") partes.push(`${$(`label[for=${this.id}]`).text()}: ${$(this).find("option:selected").text()}`);
+        if ($(this).val() !== "") partes.push(`${$(`label[for=${this.id}], #rotulo_${this.id}`).first().text()}: ${$(this).find("option:selected").text()}`); // #rotulo_: select segmentado (helpers/segmentos.js)
     });
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");

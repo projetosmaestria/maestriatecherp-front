@@ -21,9 +21,9 @@
 
   <!-- Estilos da árvore de permissões -->
   <style>
-    .perm-tree { list-style: none; padding-left: 0; margin: 0; font-size: 15px; }
+    .perm-tree { list-style: none; padding-left: 0; margin: 0; }
     .perm-tree .perm-tree { padding-left: 20px; }
-    .perm-tree-item { border-bottom: 1px solid #f4f4f4; }
+    .perm-tree-item { border-bottom: 1px solid var(--tn-borda-suave); }
     .perm-tree-item:last-child { border-bottom: none; }
     .perm-tree-toggle {
       cursor: pointer;
@@ -32,19 +32,19 @@
       align-items: center;
       transition: background-color 0.15s;
       user-select: none;
-      font-size: 15px;
+      border-radius: 8px;
     }
-    .perm-tree-toggle:hover { background-color: #f8f9fa; }
-    .perm-tree-toggle.active { background-color: #e9ecef; font-weight: 600; }
-    .perm-tree-toggle .perm-icon { margin-right: 8px; color: #6c757d; width: 20px; text-align: center; font-size: 15px; }
+    .perm-tree-toggle:hover { background-color: var(--tn-fundo); }
+    .perm-tree-toggle.active { background-color: var(--tn-claro); font-weight: 600; color: var(--tn-escuro); }
+    .perm-tree-toggle .perm-icon { margin-right: 8px; color: var(--tn-texto-2); width: 20px; text-align: center; }
     .perm-tree-toggle .perm-label { flex: 1; }
     .perm-tree-toggle .perm-arrow {
       margin-left: 8px;
       transition: transform 0.2s;
-      color: #adb5bd;
+      color: var(--tn-texto-3);
       width: 16px;
       text-align: center;
-      font-size: 14px;
+      font-size: 12px;
     }
     .perm-tree-toggle.collapsed .perm-arrow { transform: rotate(-90deg); }
     .perm-tree-children { display: none; }
@@ -58,28 +58,26 @@
       align-items: center;
       transition: background-color 0.15s;
       user-select: none;
-      font-size: 15px;
+      border-radius: 8px;
     }
-    .perm-funcao-toggle:hover { background-color: #fff3cd; }
-    .perm-funcao-toggle.active { background-color: #d4edda; font-weight: 600; }
+    .perm-funcao-toggle:hover { background-color: var(--tn-fundo); }
+    .perm-funcao-toggle.active { background-color: var(--tn-claro); font-weight: 600; color: var(--tn-escuro); }
     .perm-funcao-toggle .perm-label { flex: 1; }
 
     /* Painel de detalhes */
     .perm-detalhe-card { position: sticky; top: 70px; }
-    .perm-detalhe-card .table { font-size: 15px; }
-    .perm-detalhe-vazio { text-align: center; padding: 40px 20px; color: #adb5bd; }
+    .perm-detalhe-vazio { text-align: center; padding: 40px 20px; color: var(--tn-texto-3); }
     .perm-detalhe-vazio i { font-size: 48px; margin-bottom: 10px; display: block; }
-    .perm-detalhe-vazio p { font-size: 15px; }
-    .perm-detalhe-titulo { font-size: 18px; font-weight: 600; margin-bottom: 15px; }
+    .perm-detalhe-titulo { font-size: 16px; font-weight: 600; color: var(--tn-escuro); margin-bottom: 15px; }
 
     /* Abas dos módulos */
     .nav-modulos { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; }
-    .nav-modulos .nav-link { white-space: nowrap; font-size: 15px; padding: 10px 18px; }
+    .nav-modulos .nav-link { white-space: nowrap; padding: 10px 18px; }
     .nav-modulos .nav-link.active { font-weight: 600; }
 
     /* Indicador de loading */
     .perm-loading { text-align: center; padding: 60px 20px; }
-    .perm-loading i { font-size: 36px; color: #007bff; }
+    .perm-loading i { font-size: 36px; color: var(--tn-principal); }
 
     /* Scroll independente */
     .scroll-area {
@@ -130,7 +128,7 @@
               <!-- Conteúdo das abas -->
               <div class="row no-gutters">
                 <!-- Árvore (lado esquerdo) -->
-                <div class="col-md-5 scroll-area" style="border-right: 1px solid #dee2e6;">
+                <div class="col-md-5 scroll-area" style="border-right: 1px solid var(--tn-borda);">
                   <div class="tab-content" id="modulos-content"></div>
                 </div>
                 <!-- Painel de detalhes (lado direito) -->

@@ -28,7 +28,7 @@ $isOpenFinance = ($origem === 'open_finance');
 <style>
     .ofx-card-filter {
         border-width: 1px;
-        border-radius: 8px;
+        border-radius: var(--tn-raio, 12px);
         cursor: pointer;
         transition: all 0.25s ease;
     }
@@ -43,10 +43,10 @@ $isOpenFinance = ($origem === 'open_finance');
         box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15) !important;
     }
 
-    .ofx-card-filter.card-success.active-filter { border-color: #28a745 !important; }
-    .ofx-card-filter.card-warning.active-filter { border-color: #ffc107 !important; }
-    .ofx-card-filter.card-danger.active-filter { border-color: #dc3545 !important; }
-    .ofx-card-filter.card-primary.active-filter { border-color: #516480 !important; }
+    .ofx-card-filter.card-success.active-filter { border-color: #157f3d !important; }
+    .ofx-card-filter.card-warning.active-filter { border-color: #d97706 !important; }
+    .ofx-card-filter.card-danger.active-filter { border-color: #b42318 !important; }
+    .ofx-card-filter.card-primary.active-filter { border-color: #375265 !important; }
 
     .status-dot {
         width: 10px;
@@ -54,14 +54,14 @@ $isOpenFinance = ($origem === 'open_finance');
         border-radius: 50%;
         display: inline-block;
     }
-    .dot-green { background-color: #28a745; }
-    .dot-yellow { background-color: #ffc107; }
-    .dot-red { background-color: #dc3545; }
+    .dot-green { background-color: #157f3d; }
+    .dot-yellow { background-color: #d97706; }
+    .dot-red { background-color: #b42318; }
 
     .section-ofx-title {
         font-size: 16px;
-        font-weight: 700;
-        color: #343a40;
+        font-weight: 600;
+        color: var(--tn-escuro, #2b3a4a);
         margin: 20px 0 10px;
         display: flex;
         align-items: center;
@@ -69,7 +69,7 @@ $isOpenFinance = ($origem === 'open_finance');
     }
 
     .font-mono {
-        font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-variant-numeric: tabular-nums;
     }
 
     /* Estilos compactos para tabelas dos modais com paginação */
@@ -79,13 +79,12 @@ $isOpenFinance = ($origem === 'open_finance');
 
     .modal-table-titulos thead th {
         font-size: 11px !important;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #495057;
+        font-weight: 600;
+        color: var(--tn-texto-2, #5b6b7c);
         padding: 5px 8px !important;
         vertical-align: middle !important;
         white-space: nowrap;
-        background-color: #f4f6f9;
+        background-color: var(--tn-fundo, #f4f6f8);
     }
 
     .modal-table-titulos tbody td {
@@ -108,7 +107,7 @@ $isOpenFinance = ($origem === 'open_finance');
     }
 
     .badge-pagamento-ofx {
-        background-color: #eb6b6b;
+        background-color: #c2412d;
         color: #ffffff;
     }
 
@@ -190,8 +189,8 @@ $isOpenFinance = ($origem === 'open_finance');
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px; letter-spacing: 0.5px;">Localizados / Corrigidos</div>
-                                <div class="font-weight-bold text-success my-1" style="font-size: 28px; line-height: 1.1;" id="ofxCountMatched">0</div>
+                                <div class="text-muted font-weight-bold" style="font-size: 12px;">Localizados / Corrigidos</div>
+                                <div class="font-weight-bold text-success my-1" style="font-size: 26px; line-height: 1.1; font-weight: 600 !important;" id="ofxCountMatched">0</div>
                                 <div class="text-muted font-weight-bold" style="font-size: 13px;" id="ofxTotalMatched">R$ 0,00</div>
                             </div>
                             <div class="text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: rgba(40, 167, 69, 0.12); font-size: 22px;">
@@ -212,8 +211,8 @@ $isOpenFinance = ($origem === 'open_finance');
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px; letter-spacing: 0.5px;">Divergências</div>
-                                <div class="font-weight-bold text-warning my-1" style="font-size: 28px; line-height: 1.1;" id="ofxCountPartial">0</div>
+                                <div class="text-muted font-weight-bold" style="font-size: 12px;">Divergências</div>
+                                <div class="font-weight-bold text-warning my-1" style="font-size: 26px; line-height: 1.1; font-weight: 600 !important;" id="ofxCountPartial">0</div>
                                 <div class="text-muted font-weight-bold" style="font-size: 13px;" id="ofxTotalPartial">R$ 0,00</div>
                             </div>
                             <div class="text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: rgba(255, 193, 7, 0.15); font-size: 22px;">
@@ -234,8 +233,8 @@ $isOpenFinance = ($origem === 'open_finance');
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px; letter-spacing: 0.5px;">Não Identificados</div>
-                                <div class="font-weight-bold text-danger my-1" style="font-size: 28px; line-height: 1.1;" id="ofxCountUnmatched">0</div>
+                                <div class="text-muted font-weight-bold" style="font-size: 12px;">Não Identificados</div>
+                                <div class="font-weight-bold text-danger my-1" style="font-size: 26px; line-height: 1.1; font-weight: 600 !important;" id="ofxCountUnmatched">0</div>
                                 <div class="text-muted font-weight-bold" style="font-size: 13px;" id="ofxTotalUnmatched">R$ 0,00</div>
                             </div>
                             <div class="text-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: rgba(220, 53, 69, 0.12); font-size: 22px;">
@@ -256,8 +255,8 @@ $isOpenFinance = ($origem === 'open_finance');
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px; letter-spacing: 0.5px;">Total do Extrato</div>
-                                <div class="font-weight-bold text-dark my-1" style="font-size: 28px; line-height: 1.1;" id="ofxCountTotal">0</div>
+                                <div class="text-muted font-weight-bold" style="font-size: 12px;">Total do Extrato</div>
+                                <div class="font-weight-bold text-dark my-1" style="font-size: 26px; line-height: 1.1; font-weight: 600 !important;" id="ofxCountTotal">0</div>
                                 <div class="text-muted font-weight-bold" style="font-size: 13px;" id="ofxTotalValue">R$ 0,00</div>
                             </div>
                             <div class="text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: rgba(81, 100, 128, 0.12); font-size: 22px;">
@@ -329,7 +328,7 @@ $isOpenFinance = ($origem === 'open_finance');
             <div class="table-responsive bg-white rounded border shadow-sm">
                 <table class="table table-hover table-striped mb-0 table-sm" id="ofxMatchedTable">
                     <thead class="thead-light">
-                        <tr class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <tr class="text-muted" style="font-size: 12px;">
                             <th colspan="3" class="text-center border-ofx-separator py-1 th-ofx-group font-weight-bold text-primary">
                                 <span class="label-origem-extrato"><i class="fas <?= $isOpenFinance ? 'fa-university' : 'fa-file-invoice' ?> mr-1"></i> Extrato Bancário (<?= $isOpenFinance ? 'Open Finance' : 'Arquivo OFX' ?>)</span>
                             </th>
@@ -365,7 +364,7 @@ $isOpenFinance = ($origem === 'open_finance');
             <div class="table-responsive bg-white rounded border shadow-sm">
                 <table class="table table-hover table-striped mb-0 table-sm" id="ofxPartialTable">
                     <thead class="thead-light">
-                        <tr class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <tr class="text-muted" style="font-size: 12px;">
                             <th colspan="3" class="text-center border-ofx-separator py-1 th-ofx-group font-weight-bold text-primary">
                                 <span class="label-origem-extrato"><i class="fas <?= $isOpenFinance ? 'fa-university' : 'fa-file-invoice' ?> mr-1"></i> Extrato Bancário (<?= $isOpenFinance ? 'Open Finance' : 'Arquivo OFX' ?>)</span>
                             </th>

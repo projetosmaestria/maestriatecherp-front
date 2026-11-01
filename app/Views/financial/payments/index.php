@@ -4,21 +4,21 @@
 
 <style>
     /* Cards de pagamento (exclusivo desta tela): o essencial para pagar agora */
-    .pagamentos-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: .85rem; }
-    .pagamento-card { border: 1px solid #e3e6ea; border-left: 4px solid #cbd5e1; border-radius: .5rem; background: #fff; padding: .85rem 1rem; display: flex; flex-direction: column; gap: .55rem; }
-    .pagamento-card.vencido { border-left-color: #dc3545; }
-    .pagamento-card.vence-hoje { border-left-color: #f59e0b; }
-    .pagamento-card.pago { border-left-color: #28a745; opacity: .85; }
+    .pagamentos-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+    .pagamento-card { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio, 12px); background: var(--tn-cartao, #fff); box-shadow: var(--tn-sombra); padding: 14px 16px; display: flex; flex-direction: column; gap: .55rem; }
+    .pagamento-card.vencido { border-left-color: var(--tn-erro, #b42318); }
+    .pagamento-card.vence-hoje { border-left-color: #d97706; }
+    .pagamento-card.pago { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .pagamento-card .pc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .pagamento-card .pc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
-    .pagamento-card .pc-valor { font-size: 1.35rem; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
-    .pagamento-card .pc-vencimento { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .pagamento-card .pc-pix { display: flex; align-items: center; gap: .5rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: .4rem; padding: .35rem .5rem; }
-    .pagamento-card .pc-pix code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: #111827; font-size: .9rem; }
+    .pagamento-card .pc-valor { font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .pagamento-card .pc-vencimento { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .pagamento-card .pc-pix { display: flex; align-items: center; gap: .5rem; background: var(--tn-fundo, #f4f6f8); border: 1px dashed var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio-campo, 10px); padding: .35rem .5rem; }
+    .pagamento-card .pc-pix code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--tn-texto, #1f2a37); font-size: 13px; }
     .pagamento-card .pc-aprovacao { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
     .pagamento-card .pc-acoes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
     .pagamento-card .pc-acoes .btn { flex: 1 1 auto; }
-    .alternar-visao .btn.active { background: #3d5170; color: #fff; border-color: #3d5170; }
+    .alternar-visao .btn.active { background: var(--tn-principal, #375265); color: #fff; border-color: var(--tn-principal, #375265); }
     @media (max-width: 575.98px) {
         .pagamentos-cards { grid-template-columns: 1fr; }
     }
@@ -71,7 +71,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
-                        <select id="filtro_situacao" class="form-control">
+                        <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="pendentes" selected>A pagar</option>
                             <option value="pagos">Pagos</option>
                             <option value="todos">Todos</option>
@@ -99,6 +99,7 @@
                         <label for="filtro_data_final">Vencimento até</label>
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -121,8 +122,7 @@
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
                 <div class="alert alert-warning mt-2 mb-0 d-none" id="aviso_listagem" role="status"></div>
-                <div class="d-flex flex-wrap justify-content-between align-items-center mt-2" style="gap:.5rem">
-                    <div class="tela-resumo mt-0" id="resumo_filtros" aria-live="polite"></div>
+                <div class="d-flex flex-wrap justify-content-end align-items-center mt-2" style="gap:.5rem">
                     <div class="btn-group btn-group-sm alternar-visao" role="group" aria-label="Forma de exibição">
                         <button type="button" class="btn btn-outline-secondary" data-visao="grade"><i class="fas fa-table mr-1"></i> Grade</button>
                         <button type="button" class="btn btn-outline-secondary" data-visao="cards"><i class="fas fa-th-large mr-1"></i> Cards</button>

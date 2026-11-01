@@ -50,7 +50,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ent_sai">Entrada/Saída</label>
-                        <select id="filtro_ent_sai" class="form-control">
+                        <select id="filtro_ent_sai" class="form-control" data-segmentos>
                             <option value="">Todas</option>
                             <option value="E">Entradas</option>
                             <option value="S">Saídas</option>
@@ -67,19 +67,19 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativa">Situação</label>
-                        <select id="filtro_ativa" class="form-control">
+                        <select id="filtro_ativa" class="form-control" data-segmentos>
                             <option value="S" selected>Ativas</option>
                             <option value="N">Inativas</option>
                             <option value="">Todas</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="datatable-list-transactions"></div>

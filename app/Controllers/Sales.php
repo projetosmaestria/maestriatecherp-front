@@ -72,7 +72,9 @@ class Sales extends BaseController
         $this->scripts[] = '/plugins/toastr/toastr.min.js';
         $this->scripts[] = '/plugins/datatables/dataTables.editor.min.js';
         $this->scripts[] = '/dist/js/pages/sales_contents.js';
-        $this->scripts[] = '/dist/js/pages/sales_new.js';
+        // sales_new.js usa import: precisa ir como módulo (antes ia em scripts e dava "Cannot use import statement outside a module")
+        $this->scripts_m[] = '/dist/js/api_config.js';
+        $this->scripts_m[] = '/dist/js/pages/sales_new.js';
         $this->scripts_m[] = '/dist/js/pages/sales.js';
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['scripts'] = $this->scripts;

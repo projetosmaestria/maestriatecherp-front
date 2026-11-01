@@ -44,7 +44,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
-                        <select id="filtro_situacao" class="form-control">
+                        <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="B" selected>Bloqueados</option>
                             <option value="L">Liberados</option>
                             <option value="T">Todos</option>
@@ -58,6 +58,7 @@
                         <label for="filtro_compra_fim">até</label>
                         <input type="date" id="filtro_compra_fim" class="form-control">
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -78,7 +79,6 @@
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">
@@ -140,20 +140,20 @@
 <!-- Só o que é exclusivo desta tela (o restante vem de telas.css) -->
 <style>
     .tela-desbloqueio .card-title .badge { font-size: .8rem; vertical-align: middle; }
-    .ad-alcance { border-top: 1px solid #e5e7eb; padding-top: .75rem; }
+    .ad-alcance { border-top: 1px solid var(--tn-borda); padding-top: .75rem; }
     .dp-modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-    .dp-modo { border: 1px solid #e5e7eb; border-radius: .5rem; padding: .75rem; cursor: pointer; margin: 0; font-weight: normal; }
-    .dp-modo:has(input:checked) { border-color: #3d5170; box-shadow: 0 0 0 1px #3d5170 inset; }
+    .dp-modo { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: .75rem; cursor: pointer; margin: 0; font-weight: normal; }
+    .dp-modo:has(input:checked) { border-color: var(--tn-principal); box-shadow: 0 0 0 1px var(--tn-principal) inset; }
     .dp-variacao-alta { color: #b45309; font-weight: 600; }
     .dp-variacao-baixa { color: #047857; font-weight: 600; }
-    .dp-de { color: #6b7280; text-decoration: line-through; }
+    .dp-de { color: var(--tn-texto-3); text-decoration: line-through; }
     .dp-previa table { width: 100%; font-size: .875rem; }
-    .dp-previa th, .dp-previa td { padding: .35rem .4rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
-    .dp-previa th { font-weight: 600; color: #374151; text-align: left; }
+    .dp-previa th, .dp-previa td { padding: .35rem .4rem; border-bottom: 1px solid var(--tn-borda); vertical-align: middle; }
+    .dp-previa th { font-weight: 600; color: var(--tn-texto-2); text-align: left; }
     .dp-previa .num { text-align: right; white-space: nowrap; }
     .dp-previa input.form-control { max-width: 9rem; margin-left: auto; text-align: right; }
     .dp-compra { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .5rem; margin-bottom: .75rem; }
-    .dp-compra div { border: 1px solid #e5e7eb; border-radius: .5rem; padding: .4rem .6rem; }
+    .dp-compra div { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: .4rem .6rem; }
     .dp-compra strong { display: block; }
     @media (max-width: 576px) { .dp-previa .dp-ocultar-celular { display: none; } }
 </style>

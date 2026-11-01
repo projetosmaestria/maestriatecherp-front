@@ -60,9 +60,6 @@
 
     .card {
       margin-bottom: 15px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-      border-radius: 8px;
-      overflow: hidden;
     }
 
     .card-header {
@@ -75,19 +72,13 @@
 
     .card-footer {
       padding: 10px 15px;
-      background-color: #f8f9fa;
+      background-color: var(--tn-fundo);
     }
 
     .card-title {
-      font-size: 1rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .btn-sm {
-      padding: 0.25rem 0.5rem;
-      font-size: 0.875rem;
     }
 
     .global-overlay {
@@ -131,8 +122,8 @@
     font-weight: 600;
     padding: 0.375rem 0.75rem;
     height: calc(2.25rem + 2px);
-    border: 1px solid #ced4da;
-    color: #495057;
+    border: 1px solid var(--tn-borda-forte);
+    color: var(--tn-texto);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -144,7 +135,7 @@
   .custom-qty-btn:active {
     outline: none !important;
     box-shadow: none !important;
-    border-color: #80bdff !important;
+    border-color: var(--tn-principal) !important;
   }
 
   .custom-qty-menu {
@@ -154,7 +145,7 @@
     overflow-y: auto !important;
     overflow-x: hidden !important;
     padding: 0 !important;
-    border-radius: 6px !important;
+    border-radius: var(--tn-raio-campo) !important;
     z-index: 1060 !important;
     border: 1px solid rgba(0, 0, 0, 0.15) !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
@@ -183,7 +174,7 @@
     font-size: 0.95rem !important;
     font-weight: 500 !important;
     cursor: pointer !important;
-    color: #212529 !important;
+    color: var(--tn-texto) !important;
     display: block !important;
     text-decoration: none !important;
     transition: background 0.15s ease, color 0.15s ease !important;
@@ -191,12 +182,12 @@
   }
 
   .custom-qty-item:hover {
-    background-color: #f1f3f5 !important;
-    color: #007bff !important;
+    background-color: var(--tn-claro) !important;
+    color: var(--tn-principal) !important;
   }
 
   .custom-qty-item.active {
-    background-color: #007bff !important;
+    background-color: var(--tn-principal) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
   }
@@ -205,15 +196,15 @@
     width: 6px !important;
   }
   .custom-qty-menu::-webkit-scrollbar-track {
-    background: #f8f9fa !important;
+    background: var(--tn-fundo) !important;
     border-radius: 4px !important;
   }
   .custom-qty-menu::-webkit-scrollbar-thumb {
-    background: #ced4da !important;
+    background: var(--tn-borda-forte) !important;
     border-radius: 4px !important;
   }
   .custom-qty-menu::-webkit-scrollbar-thumb:hover {
-    background: #adb5bd !important;
+    background: var(--tn-medio) !important;
   }
 </style>
 

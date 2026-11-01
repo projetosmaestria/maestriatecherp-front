@@ -5,16 +5,16 @@
 <style>
     /* Grupos da prévia (exclusivo desta tela): contagem e valor de cada situação, clicáveis */
     .conc-grupos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
-    .conc-grupo { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .55rem .75rem; border: 1px solid #dde2e8; border-left: 4px solid var(--cor); border-radius: .4rem; background: #fff; text-align: left; color: #374151; min-width: 0; }
-    .conc-grupo:hover { background: #f8fafc; }
-    .conc-grupo.ativo { background: #eef5ff; box-shadow: 0 0 0 2px #93c5fd; }
-    .conc-grupo-titulo { font-size: .8rem; font-weight: 600; color: #4b5563; }
-    .conc-grupo-qtd { font-size: 1.25rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .conc-grupo-valor { font-size: .8rem; color: #6b7280; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .conc-grupo { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .55rem .75rem; border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--cor); border-radius: var(--tn-raio-campo, 10px); background: var(--tn-cartao, #fff); text-align: left; color: var(--tn-texto, #1f2a37); font-family: inherit; min-width: 0; }
+    .conc-grupo:hover { background: var(--tn-fundo, #f4f6f8); }
+    .conc-grupo.ativo { background: var(--tn-claro, #e8eef4); box-shadow: 0 0 0 2px var(--tn-medio, #758da6); }
+    .conc-grupo-titulo { font-size: 12px; font-weight: 500; color: var(--tn-texto-2, #5b6b7c); }
+    .conc-grupo-qtd { font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .conc-grupo-valor { font-size: 12px; color: var(--tn-texto-3, #8796a5); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .conc-selo { display: inline-block; font-size: .75rem; font-weight: 600; padding: .15rem .5rem; border-radius: 1rem; color: #fff; white-space: nowrap; }
-    .conc-comparacao th { width: 34%; font-weight: 600; color: #4b5563; font-size: .82rem; }
-    .conc-comparacao td { font-size: .85rem; overflow-wrap: anywhere; }
-    .conc-difere { color: #b91c1c; font-weight: 600; }
+    .conc-comparacao th { width: 34%; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); font-size: 12.5px; }
+    .conc-comparacao td { font-size: 13px; overflow-wrap: anywhere; }
+    .conc-difere { color: var(--tn-erro, #b42318); font-weight: 600; }
     @media (max-width: 991.98px) { .conc-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 575.98px) { .conc-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
@@ -77,6 +77,7 @@
                         <label for="filtro_data_final">até</label>
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
@@ -101,14 +102,13 @@
                         <span class="conc-grupo-titulo">Já baixados</span>
                         <span class="conc-grupo-qtd">–</span><span class="conc-grupo-valor">&nbsp;</span>
                     </button>
-                    <button type="button" class="conc-grupo" data-grupo="" style="--cor:#3d5170">
+                    <button type="button" class="conc-grupo" data-grupo="" style="--cor:#375265">
                         <span class="conc-grupo-titulo">Todos</span>
                         <span class="conc-grupo-qtd">–</span><span class="conc-grupo-valor">&nbsp;</span>
                     </button>
                 </div>
 
                 <div class="alert alert-warning small py-2 mt-3 mb-0 d-none" id="aviso_previa" role="status"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-conciliacao"></div>

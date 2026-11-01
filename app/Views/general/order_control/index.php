@@ -9,8 +9,8 @@
         --color-faturado: #f39c12;
         --color-transito: #9b59b6;
         --color-entregue: #2ecc71;
-        --color-btn: #516480;
-        --color-btn-hover: #375265;
+        --color-btn: #375265;
+        --color-btn-hover: #2e4556;
         --color-status-ok: #2ecc71;
         --color-status-warning: #f39c12;
         --color-status-danger: #e74c3c;
@@ -26,15 +26,15 @@
     .kanban-column {
         flex: 1;
         min-width: 280px;
-        background-color: #fff;
-        border-radius: 8px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        background-color: var(--tn-cartao);
+        border-radius: var(--tn-raio);
+        box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda);
         padding: 15px;
         transition: all 0.3s ease;
     }
 
     .kanban-column.drag-over {
-        background-color: #f8f9fa;
+        background-color: var(--tn-fundo);
         box-shadow: 0 0 0 2px var(--color-pedido);
     }
 
@@ -44,18 +44,19 @@
         align-items: center;
         margin-bottom: 15px;
         padding-bottom: 10px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--tn-borda-suave);
     }
 
     .column-title {
         font-weight: 600;
-        font-size: 16px;
+        font-size: 15px;
         display: flex;
         align-items: center;
     }
 
     .column-count {
-        background-color: #eee;
+        background-color: var(--tn-fundo);
+        color: var(--tn-texto-2);
         padding: 2px 8px;
         border-radius: 10px;
         font-size: 12px;
@@ -86,11 +87,11 @@
     }
 
     .kanban-card {
-        background-color: #fff;
-        border-radius: 6px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        background-color: var(--tn-cartao);
+        border-radius: var(--tn-raio-campo);
+        box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda);
         padding: 15px;
-        border-top: 4px solid #ddd;
+        border-top: 4px solid var(--tn-borda-forte);
         cursor: grab;
         transition: all 0.2s ease;
         position: relative;
@@ -99,7 +100,7 @@
     .kanban-card:active {
         cursor: grabbing;
         transform: rotate(2deg);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        box-shadow: var(--tn-sombra-flutuante);
     }
 
     .kanban-card:hover {
@@ -109,7 +110,7 @@
 
     .kanban-card.dragging {
         opacity: 0.5;
-        background-color: #f8f9fa;
+        background-color: var(--tn-fundo);
     }
 
     .kanban-card.pedido {
@@ -131,7 +132,7 @@
     .card-filial {
         font-size: 12px;
         font-weight: 600;
-        background-color: #eee;
+        background-color: var(--tn-fundo);
         padding: 2px 8px;
         border-radius: 10px;
     }
@@ -139,12 +140,12 @@
     .card-numero {
         font-weight: 600;
         font-size: 16px;
-        color: #333;
+        color: var(--tn-escuro);
     }
 
     .card-cliente {
         font-size: 14px;
-        color: #555;
+        color: var(--tn-texto-2);
         margin-bottom: 8px;
     }
 
@@ -153,7 +154,7 @@
         flex-direction: column;
         gap: 5px;
         font-size: 13px;
-        color: #666;
+        color: var(--tn-texto-2);
     }
 
     .card-info-row {
@@ -164,12 +165,6 @@
 
     .card-info-label {
         font-weight: 500;
-    }
-
-    .card-header {
-        width: 100%;
-        margin-bottom: 8px;
-
     }
 
     .card-header-content {
@@ -183,7 +178,7 @@
     .card-filial {
         font-size: 12px;
         font-weight: 600;
-        background-color: #eee;
+        background-color: var(--tn-fundo);
         padding: 2px 8px;
         border-radius: 10px;
         margin-right: 8px;
@@ -293,7 +288,7 @@
         justify-content: center;
         align-items: center;
         z-index: 100;
-        border-radius: 8px;
+        border-radius: var(--tn-raio);
         transition: opacity 0.3s ease;
     }
 
@@ -312,8 +307,8 @@
         height: 100%;
         border-radius: 50%;
         border: 3px solid transparent;
-        border-top-color: #375265;
-        border-right-color: #375265;
+        border-top-color: var(--tn-principal);
+        border-right-color: var(--tn-principal);
         animation: spin 0.8s linear infinite;
     }
 
@@ -326,7 +321,7 @@
         bottom: 5px;
         border-radius: 50%;
         border: 3px solid transparent;
-        border-top-color: #516480;
+        border-top-color: var(--tn-medio);
         animation: spinReverse 1.2s linear infinite;
     }
 
@@ -371,7 +366,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background-color: #ccc;
+        background-color: var(--tn-borda-forte);
         transition: .4s;
         border-radius: 24px;
     }
@@ -397,8 +392,7 @@
     }
 
     .toggle-label {
-        font-size: 14px;
-        color: #555;
+        color: var(--tn-texto-2);
         cursor: pointer;
         user-select: none;
         font-weight: 500;
@@ -442,7 +436,7 @@
                     <div class="card-header">
                         <!-- Filtros -->
                         <div class="row align-items-end">
-                            <div class="col">
+                            <div class="col-6 col-md">
                                 <div class="form-group mb-0">
                                     <label for="filial">Filial</label>
                                     <select class="form-control" id="filial" name="filiais">
@@ -450,7 +444,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col">
+                            <div class="col-6 col-md">
                                 <div class="form-group mb-0">
                                     <label for="projeto">Projeto</label>
                                     <select class="form-control" id="projeto">
@@ -458,27 +452,24 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col">
+                            <div class="col-6 col-md">
                                 <div class="form-group has-error mb-0">
                                     <label for="data_de">Período de</label>
                                     <input type="date" class="form-control" id="data-de" name="data_de" value="<?= date('Y-m-d', strtotime('-1 month')) ?>">
                                 </div>
                             </div>
-                            <div class="col">
+                            <div class="col-6 col-md">
                                 <div class="form-group has-error mb-0">
                                     <label for="data-ate">Até</label>
                                     <input type="date" class="form-control" id="data-ate" name="data_ate" value="<?= date('Y-m-d') ?>">
                                 </div>
                             </div>
-                            <div class="col-auto align-self-end">
+                            <div class="col-12 col-md-auto align-self-end mt-2 mt-md-0">
                                 <div class="form-group mb-0">
-                                    <label for="btn-limpar">&nbsp;</label>
-                                    <button class="btn btn-primary" id="btn-limpar" style="height: calc(2.25rem + 2px);">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
-                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
-                                        </svg>
-                                        Limpar Filtros
+                                    <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
+                                    <button class="btn btn-light border" id="btn-limpar">
+                                        <i class="fas fa-eraser mr-1" aria-hidden="true"></i>
+                                        Limpar filtros
                                     </button>
                                 </div>
                             </div>

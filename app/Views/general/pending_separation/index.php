@@ -7,14 +7,14 @@
         cursor: pointer;
     }
     .table-hover tbody tr:hover {
-        background-color: #f1f7fd !important;
+        background-color: var(--tn-claro) !important;
     }
     .badge-sep-seq {
         font-size: 0.95rem;
         padding: 0.35rem 0.6rem;
     }
     .card-resumo-seq {
-        border-left: 4px solid #007bff;
+        border-left: 4px solid var(--tn-principal);
         transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     }
     .card-resumo-seq:hover {
@@ -50,7 +50,7 @@
         position: absolute;
         top: -15px;
         right: -15px;
-        background: #e74c3c;
+        background: var(--tn-erro);
         color: #fff;
         width: 36px;
         height: 36px;
@@ -66,10 +66,10 @@
     }
     .foto-card-thumb {
         position: relative;
-        border: 1px solid #dee2e6;
+        border: 1px solid var(--tn-borda);
         border-radius: 6px;
         overflow: hidden;
-        background: #f8f9fa;
+        background: var(--tn-fundo);
         height: 160px;
     }
     .foto-card-thumb img {
@@ -127,9 +127,9 @@
     }
 
     .card-separacao-item {
-        border-radius: 8px;
-        border: 1px solid #dee2e6;
-        background: #ffffff;
+        border-radius: var(--tn-raio-campo);
+        border: 1px solid var(--tn-borda);
+        background: var(--tn-cartao);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
         margin-bottom: 12px;
         transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -139,37 +139,37 @@
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     .card-separacao-item-header {
-        background-color: #f8f9fa;
-        border-bottom: 1px solid #edf2f7;
-        border-left: 4px solid #007bff;
-        border-top-left-radius: 7px;
-        border-top-right-radius: 7px;
+        background-color: var(--tn-fundo);
+        border-bottom: 1px solid var(--tn-borda-suave);
+        border-left: 4px solid var(--tn-principal);
+        border-top-left-radius: 9px;
+        border-top-right-radius: 9px;
         padding: 10px 14px;
     }
     .card-separacao-item-body {
         padding: 12px 14px;
     }
     .card-separacao-item-footer {
-        background-color: #ffffff;
-        border-top: 1px solid #edf2f7;
+        background-color: var(--tn-cartao);
+        border-top: 1px solid var(--tn-borda-suave);
         padding: 10px 14px;
-        border-bottom-left-radius: 7px;
-        border-bottom-right-radius: 7px;
+        border-bottom-left-radius: 9px;
+        border-bottom-right-radius: 9px;
     }
 
     .card-produto-item {
-        border-radius: 8px;
-        border: 1px solid #dee2e6;
-        background: #ffffff;
+        border-radius: var(--tn-raio-campo);
+        border: 1px solid var(--tn-borda);
+        background: var(--tn-cartao);
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
         margin-bottom: 12px;
     }
     .card-produto-item-header {
-        background: #f8f9fa;
-        border-bottom: 1px solid #e9ecef;
+        background: var(--tn-fundo);
+        border-bottom: 1px solid var(--tn-borda-suave);
         padding: 8px 12px;
-        border-top-left-radius: 7px;
-        border-top-right-radius: 7px;
+        border-top-left-radius: 9px;
+        border-top-right-radius: 9px;
     }
     .card-produto-item-body {
         padding: 12px;
@@ -188,10 +188,10 @@
         padding: 6px 12px;
         font-size: 0.875rem;
         font-weight: 500;
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        background: #ffffff;
-        color: #007bff;
+        border: 1px solid var(--tn-borda);
+        border-radius: 8px;
+        background: var(--tn-cartao);
+        color: var(--tn-principal);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -200,21 +200,21 @@
         transition: all 0.2s ease-in-out;
     }
     .paginacao-wrapper .btn-page:hover:not(.disabled):not(.active) {
-        background-color: #f1f5f9;
-        border-color: #007bff;
-        color: #0056b3;
+        background-color: var(--tn-claro);
+        border-color: var(--tn-principal);
+        color: var(--tn-principal-hover);
     }
     .paginacao-wrapper .btn-page.active {
-        background-color: #007bff;
-        border-color: #007bff;
-        color: #ffffff;
+        background-color: var(--tn-principal);
+        border-color: var(--tn-principal);
+        color: var(--tn-cartao);
         font-weight: bold;
         cursor: default;
     }
     .paginacao-wrapper .btn-page.disabled {
-        color: #adb5bd;
-        background-color: #f8f9fa;
-        border-color: #dee2e6;
+        color: var(--tn-texto-3);
+        background-color: var(--tn-fundo);
+        border-color: var(--tn-borda);
         cursor: not-allowed;
         pointer-events: none;
     }
@@ -224,7 +224,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: #6c757d;
+        color: var(--tn-texto-2);
         font-size: 0.9rem;
     }
     @media (max-width: 768px) {
@@ -293,7 +293,7 @@
                 <!-- Painel de Filtros de Pesquisa -->
                 <div class="card card-outline card-info shadow-none border mb-3" id="cardFiltrosSeparacoes">
                     <div class="card-header py-2 bg-light d-flex justify-content-between align-items-center">
-                        <h4 class="card-title font-weight-bold text-dark mb-0" style="font-size: 0.95rem;">
+                        <h4 class="card-title font-weight-bold text-dark mb-0">
                             <i class="fas fa-filter mr-1 text-info"></i> Filtros de Pesquisa
                         </h4>
                         <div class="card-tools ml-auto">
@@ -455,7 +455,7 @@
                 <!-- Lista de Produtos da Separação (Conferência de Qtde Efetiva) -->
                 <div class="card card-outline card-secondary mb-4">
                     <div class="card-header py-2">
-                        <h4 class="card-title font-weight-bold text-dark" style="font-size: 1.05rem;">
+                        <h4 class="card-title font-weight-bold text-dark">
                             <i class="fas fa-boxes mr-1"></i> Produtos desta Separação
                         </h4>
                     </div>
@@ -502,7 +502,7 @@
                         <!-- Área de Upload / Dropzone -->
                         <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer mb-3"
                              id="dropAreaFotos"
-                             style="border: 2px dashed #dee2e6; border-radius: 8px; padding: 2rem; background-color: #fafbfc;">
+                             style="border: 2px dashed var(--tn-borda-forte); border-radius: var(--tn-raio); padding: 2rem; background-color: var(--tn-fundo);">
                             <i class="fas fa-camera fa-3x text-muted mb-2"></i>
                             <h5 class="text-muted font-weight-bold">Adicionar Fotos da Separação</h5>
                             <p class="text-muted small mb-0">
@@ -531,7 +531,7 @@
                 <!-- Seção de Histórico da Separação -->
                 <div class="card card-outline card-info shadow-none border mt-4" id="cardHistoricoSeparacao">
                     <div class="card-header bg-light py-2">
-                        <h4 class="card-title font-weight-bold text-dark mb-0" style="font-size: 1.05rem;">
+                        <h4 class="card-title font-weight-bold text-dark mb-0">
                             <i class="fas fa-history mr-1 text-info"></i> Histórico da Separação
                         </h4>
                     </div>

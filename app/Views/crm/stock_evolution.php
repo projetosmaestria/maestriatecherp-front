@@ -8,9 +8,9 @@
     .ee-linha > .card { margin-bottom: 0; min-width: 0; }
     .ee-grafico { position: relative; height: 320px; }
     .ee-grafico-barra { position: relative; height: 300px; }
-    .ee-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: #e8eef7; color: #1f2937; font-size: .85rem; font-weight: 600; }
-    .ee-chip button { border: 0; background: transparent; color: #4b5563; padding: 0 .35rem; line-height: 1; }
-    .ee-negativo { color: #b91c1c; font-weight: 600; }
+    .ee-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
+    .ee-chip button { border: 0; background: transparent; color: var(--tn-texto-2); padding: 0 .35rem; line-height: 1; }
+    .ee-negativo { color: var(--tn-erro); font-weight: 600; }
     @media (max-width: 576px) { .ee-grafico { height: 260px; } }
 </style>
 
@@ -72,29 +72,29 @@
                         <label for="ee_grupo">Grupo</label>
                         <select id="ee_grupo" class="form-control"><option value="">Todos</option><option value="0">Sem grupo</option></select>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="ee_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="ee_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="d-flex flex-wrap align-items-end mb-2" style="gap:.75rem 1.5rem">
+                <div class="mt-3 d-flex flex-wrap align-items-end mb-2" style="gap:.75rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Valor pelo</span>
+                        <span class="d-block tn-rotulo">Valor pelo</span>
                         <div class="pilulas" role="group" aria-label="Custo usado no valor">
                             <button type="button" class="btn btn-outline-secondary btn-sm ee-custo" data-custo="medio">Custo médio</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm ee-custo" data-custo="ultimo">Último custo</button>
                         </div>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Distribuição por</span>
+                        <span class="d-block tn-rotulo">Distribuição por</span>
                         <div class="pilulas" role="group" aria-label="Medida da distribuição">
                             <button type="button" class="btn btn-outline-secondary btn-sm ee-medida" data-medida="quantidade">Quantidade</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm ee-medida" data-medida="valor">Valor</button>
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="ee_resumo" aria-live="polite"></div>
             </div>
         </div>
 

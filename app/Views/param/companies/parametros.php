@@ -2,14 +2,6 @@
 
 <?= $this->section('content') ?>
 <link rel="stylesheet" href="<?= base_url('plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') ?>">
-<style>
-    .select2-container--bootstrap4 .select2-selection--single {
-        height: calc(2.25rem + 2px) !important;
-    }
-    .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
-        line-height: 2.25rem !important;
-    }
-</style>
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">

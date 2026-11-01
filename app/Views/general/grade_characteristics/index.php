@@ -42,13 +42,13 @@
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Característica, valor (ex.: AZUL) ou código">
                         </div>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>

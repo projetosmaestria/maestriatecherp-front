@@ -5,12 +5,12 @@
 <style>
     /* Lucratividade de pedidos: só o que é exclusivo desta tela */
     .lv-margem { display: inline-block; min-width: 4.2rem; padding: .2rem .45rem; border-radius: .3rem; color: #fff; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-    .lv-margem.boa { background: #15803d; } .lv-margem.baixa { background: #b45309; } .lv-margem.negativa { background: #b91c1c; } .lv-margem.vazia { background: #9aa5b4; }
-    .lv-negativo { color: #b91c1c; font-weight: 600; }
+    .lv-margem.boa { background: var(--tn-ok); } .lv-margem.baixa { background: #b45309; } .lv-margem.negativa { background: var(--tn-erro); } .lv-margem.vazia { background: #9aa5b4; }
+    .lv-negativo { color: var(--tn-erro); font-weight: 600; }
     #lv_tabela tbody tr.lv-abre { cursor: pointer; }
     #lv_tabela .lv-largo { min-width: 240px; } #lv_tabela .lv-medio { min-width: 150px; }
-    .lv-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: #e8eef7; color: #1f2937; font-size: .85rem; font-weight: 600; }
-    .lv-chip button { border: 0; background: transparent; color: #4b5563; padding: 0 .35rem; line-height: 1; }
+    .lv-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
+    .lv-chip button { border: 0; background: transparent; color: var(--tn-texto-2); padding: 0 .35rem; line-height: 1; }
     .lv-ref { display: flex; align-items: center; gap: .5rem; }
     .lv-ref input[type=number] { max-width: 6.5rem; }
     #lv_kpis { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
@@ -102,7 +102,8 @@
                             <label class="custom-control-label" for="lv_abaixo">Só abaixo da referência</label>
                         </div>
                     </div>
-                    <div class="form-group">
+                    <div class="tela-resumo tn-resumo" id="lv_resumo" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
                         <button type="button" id="lv_limpar" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
@@ -111,7 +112,7 @@
                 <small id="lv_ref_ajuda" class="ajuda d-block mb-2">% lucro em verde a partir da referência, em laranja abaixo dela e em vermelho com prejuízo.</small>
                 <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem 1.5rem">
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
+                        <span class="d-block tn-rotulo">Vendas de</span>
                         <div class="pilulas" role="group" aria-label="Escopo das vendas">
                             <button type="button" class="btn btn-outline-secondary btn-sm lv-escopo" data-escopo="minhas">Minhas vendas</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm lv-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
@@ -119,7 +120,7 @@
                         </div>
                     </div>
                     <div>
-                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Ver por</span>
+                        <span class="d-block tn-rotulo">Ver por</span>
                         <div class="pilulas" role="group" aria-label="Visão da grid">
                             <?php foreach ($visoes as $chave => $nome): ?>
                                 <button type="button" class="btn btn-outline-secondary btn-sm lv-visao" data-visao="<?= $chave ?>"><?= $nome ?></button>
@@ -127,7 +128,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="tela-resumo" id="lv_resumo" aria-live="polite"></div>
             </div>
         </div>
 

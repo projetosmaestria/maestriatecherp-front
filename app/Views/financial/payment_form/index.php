@@ -44,7 +44,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativas</option>
                             <option value="N">Inativas</option>
                             <option value="">Todas</option>
@@ -52,7 +52,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_parcelamento">Parcelamento</label>
-                        <select id="filtro_parcelamento" class="form-control">
+                        <select id="filtro_parcelamento" class="form-control" data-segmentos>
                             <option value="">Todos</option>
                             <option value="V">À vista</option>
                             <option value="P">Parceladas</option>
@@ -66,13 +66,13 @@
                             <option value="N">Fora do site</option>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="datatable-list-formas"></div>

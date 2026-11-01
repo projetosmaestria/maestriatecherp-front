@@ -3,22 +3,22 @@
 <?= $this->section('content') ?>
 <style>
     :root {
-        --primary-color: #3498db;
-        --secondary-color: #2ecc71;
-        --danger-color: #e74c3c;
-        --warning-color: #f39c12;
-        --dark-color: #34495e;
-        --light-color: #ecf0f1;
-        --info-color: #1abc9c;
-        --purple-color: #9b59b6;
+        --primary-color: #375265;
+        --secondary-color: #1f8a4c;
+        --danger-color: #c2412d;
+        --warning-color: #b7791f;
+        --dark-color: #2b3a4a;
+        --light-color: #e8eef4;
+        --info-color: #4a6a82;
+        --purple-color: #6b5b95;
     }
 
     .filter-bar {
         background-color: white;
-        border-radius: 10px;
+        border-radius: 12px;
         padding: 15px;
         margin-bottom: 20px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
     }
 
     .align-filter-items {
@@ -32,8 +32,8 @@
     }
 
     .card {
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
         margin-bottom: 20px;
         border: none;
     }
@@ -43,42 +43,42 @@
         border-bottom: 1px solid rgba(0, 0, 0, 0.1);
         font-weight: 600;
         padding: 15px 20px;
-        border-radius: 10px 10px 0 0 !important;
+        border-radius: 12px 12px 0 0 !important;
     }
 
     .card-value.empty {
         font-size: 1.2rem;
-        color: #7f8c8d;
+        color: #5b6b7c;
         font-weight: 500;
     }
 
     .card-text.empty {
-        color: #95a5a6;
+        color: #8796a5;
         font-size: 0.85rem;
     }
 
     .total-card {
-        background: linear-gradient(135deg, var(--primary-color), #2980b9);
+        background: linear-gradient(135deg, var(--primary-color), #2e4556);
         color: white;
     }
 
     .receita-card {
-        background: linear-gradient(135deg, var(--secondary-color), #27ae60);
+        background: linear-gradient(135deg, var(--secondary-color), #157f3d);
         color: white;
     }
 
     .despesa-card {
-        background: linear-gradient(135deg, var(--danger-color), #c0392b);
+        background: linear-gradient(135deg, var(--danger-color), #912018);
         color: white;
     }
 
     .resultado-card {
-        background: linear-gradient(135deg, var(--info-color), #16a085);
+        background: linear-gradient(135deg, var(--info-color), #375265);
         color: white;
     }
 
     .filial-card {
-        background: linear-gradient(135deg, var(--purple-color), #8e44ad);
+        background: linear-gradient(135deg, var(--purple-color), #54467a);
         color: white;
     }
 
@@ -100,8 +100,8 @@
 
     .card-value {
         white-space: nowrap;
-        font-size: 1.8rem;
-        font-weight: 700;
+        font-size: 1.55rem;
+        font-weight: 600;
         margin: 10px 0;
     }
 
@@ -119,8 +119,8 @@
 
     .contas-card {
         background-color: white;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
         margin-bottom: 20px;
         overflow: hidden;
         position: relative;
@@ -128,7 +128,7 @@
 
     .contas-header {
         padding: 15px 20px;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid #e3e8ee;
         font-weight: 600;
         font-size: 1.2rem;
         background-color: white;
@@ -152,18 +152,18 @@
     }
 
     .table-contas thead th {
-        background-color: #f8f9fa;
+        background-color: #f4f6f8;
         padding: 12px 16px;
         text-align: left;
         font-weight: 600;
-        color: #495057;
-        border-bottom: 1px solid #e9ecef;
+        color: #5b6b7c;
+        border-bottom: 1px solid #e3e8ee;
         white-space: nowrap;
     }
 
     .table-contas tbody td {
         padding: 12px 16px;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid #e3e8ee;
         vertical-align: top;
     }
 
@@ -172,7 +172,7 @@
     }
 
     .conta-titular {
-        background-color: #f8f9fa;
+        background-color: #f4f6f8;
         font-weight: 600;
     }
 
@@ -190,7 +190,7 @@
         display: inline-block;
         width: 20px;
         text-align: center;
-        color: #6c757d;
+        color: #8796a5;
         font-family: inherit;
         font-weight: bold;
     }
@@ -232,14 +232,14 @@
     }
 
     .conta-codigo {
-        font-family: 'Courier New', monospace;
+        font-variant-numeric: tabular-nums;
         margin-right: 8px;
-        color: #6c757d;
+        color: #8796a5;
         font-weight: 500;
     }
 
     .table-contas tbody tr:hover {
-        background-color: #f8f9fa;
+        background-color: #f4f6f8;
     }
 
     .loading-overlay {
@@ -279,7 +279,7 @@
     .loading-text {
         font-size: 1.2rem;
         font-weight: 500;
-        letter-spacing: 0.5px;
+        
     }
 
     @keyframes spin {
@@ -324,7 +324,7 @@
     .nivel-0 {
         padding-left: 0px;
         font-weight: bold;
-        background-color: #f8f9fa !important;
+        background-color: #f4f6f8 !important;
     }
 
     .nivel-1 {
@@ -351,7 +351,7 @@
     }
 
     .sinal-conta {
-        font-family: 'Courier New', monospace;
+        font-variant-numeric: tabular-nums;
         font-weight: bold;
         margin-left: 5px;
     }
@@ -395,16 +395,16 @@
         display: inline-block;
         width: 20px;
         text-align: center;
-        color: #6c757d;
+        color: #8796a5;
         font-family: inherit;
         font-weight: bold;
         flex-shrink: 0;
     }
 
     .conta-codigo {
-        font-family: 'Courier New', monospace;
+        font-variant-numeric: tabular-nums;
         margin-right: 8px;
-        color: #6c757d;
+        color: #8796a5;
         font-weight: 500;
         flex-shrink: 0;
     }
@@ -427,7 +427,7 @@
         left: 0;
         bottom: 0;
         width: 100%;
-        background: linear-gradient(to right, var(--primary-color), #2980b9);
+        background: linear-gradient(to right, var(--primary-color), #2e4556);
         color: white;
         padding: 8px 15px;
         text-align: center;
@@ -642,7 +642,7 @@
         display: inline-flex;
         margin-left: 5px;
         cursor: help;
-        color: #6c757d;
+        color: #8796a5;
     }
 
     body.loading {

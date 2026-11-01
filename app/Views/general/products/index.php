@@ -79,12 +79,13 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control" <?= $ver_inativos ? '' : 'disabled title="Ver produtos inativos exige a permissão 009.10"' ?>>
+                        <select id="filtro_ativo" class="form-control" data-segmentos <?= $ver_inativos ? '' : 'disabled title="Ver produtos inativos exige a permissão 009.10"' ?>>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -105,7 +106,6 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">

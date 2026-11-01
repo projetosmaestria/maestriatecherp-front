@@ -52,13 +52,14 @@ $base = 'ppcp/cadastros/' . $c['chave'];
                     <?php foreach ($c['filtros'] as $campo => $f): ?>
                         <div class="form-group">
                             <label for="filtro_<?= $campo ?>"><?= esc($f[0]) ?></label>
-                            <select id="filtro_<?= $campo ?>" class="form-control filtro-rapido" data-campo="<?= $campo ?>" data-padrao="<?= esc((string) array_key_first($f[1]), 'attr') ?>">
+                            <select id="filtro_<?= $campo ?>" class="form-control filtro-rapido" data-campo="<?= $campo ?>" data-padrao="<?= esc((string) array_key_first($f[1]), 'attr') ?>"<?= count($f[1]) <= 3 ? ' data-segmentos' : '' ?>>
                                 <?php foreach ($f[1] as $valor => $texto): ?>
-                                    <option value="<?= esc((string) $valor, 'attr') ?>"><?= esc($texto) ?></option>
+                                    <option value="<?= esc((string) $valor, 'attr') ?>" data-rotulo="<?= esc(trim(strtok($texto, '(')), 'attr') ?>"><?= esc($texto) ?></option>
                                 <?php endforeach ?>
                             </select>
                         </div>
                     <?php endforeach ?>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -79,7 +80,6 @@ $base = 'ppcp/cadastros/' . $c['chave'];
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
             <div class="card-body pt-0">

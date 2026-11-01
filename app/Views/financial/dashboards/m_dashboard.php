@@ -11,14 +11,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         :root {
-            --primary-color: #516480;
-            --secondary-color: #2ecc71;
-            --danger-color: #e74c3c;
-            --warning-color: #f39c12;
-            --dark-color: #34495e;
-            --light-color: #ecf0f1;
-            --info-color: #1abc9c;
-            --purple-color: #9b59b6;
+            --primary-color: #375265;
+            --secondary-color: #1f8a4c;
+            --danger-color: #c2412d;
+            --warning-color: #b7791f;
+            --dark-color: #2b3a4a;
+            --light-color: #e8eef4;
+            --info-color: #4a6a82;
+            --purple-color: #6b5b95;
         }
 
         body {
@@ -37,17 +37,17 @@
         }
 
         .a-receber-value {
-            color: #c8f7c5;
+            color: #e3f4ea;
             font-weight: 600;
         }
 
         .a-pagar-value {
-            color: #ffcccb;
+            color: #fde8e6;
             font-weight: 600;
         }
 
         .previsao-saldo-value {
-            color: #bde4ff;
+            color: #e8eef4;
             font-weight: 600;
         }
 
@@ -63,8 +63,8 @@
         }
 
         .card {
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
             margin-bottom: 15px;
             border: none;
         }
@@ -74,47 +74,47 @@
             border-bottom: 1px solid rgba(0, 0, 0, 0.1);
             font-weight: 600;
             padding: 10px 15px;
-            border-radius: 10px 10px 0 0 !important;
+            border-radius: 12px 12px 0 0 !important;
         }
 
         .card-value.empty {
             font-size: 0.9rem;
-            color: #7f8c8d;
+            color: #5b6b7c;
             font-weight: 500;
         }
 
         .card-text.empty {
-            color: #95a5a6;
+            color: #8796a5;
             font-size: 0.7rem;
         }
 
         .total-card {
-            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            background: linear-gradient(135deg, var(--primary-color), #2e4556);
             color: white;
         }
 
         .receita-card {
-            background: linear-gradient(135deg, var(--secondary-color), #27ae60);
+            background: linear-gradient(135deg, var(--secondary-color), #157f3d);
             color: white;
         }
 
         .despesa-card {
-            background: linear-gradient(135deg, var(--danger-color), #c0392b);
+            background: linear-gradient(135deg, var(--danger-color), #912018);
             color: white;
         }
 
         .comparativo-card {
-            background: linear-gradient(135deg, var(--warning-color), #d35400);
+            background: linear-gradient(135deg, var(--warning-color), #8a5a14);
             color: white;
         }
 
         .fluxo-card {
-            background: linear-gradient(135deg, var(--info-color), #16a085);
+            background: linear-gradient(135deg, var(--info-color), #375265);
             color: white;
         }
 
         .filial-card {
-            background: linear-gradient(135deg, var(--purple-color), #8e44ad);
+            background: linear-gradient(135deg, var(--purple-color), #54467a);
             color: white;
         }
 
@@ -129,7 +129,7 @@
         .table th {
             border-top: none;
             font-weight: 600;
-            color: #7f8c8d;
+            color: #5b6b7c;
         }
 
         .valor-receber,
@@ -183,10 +183,10 @@
 
         .filter-bar {
             background-color: white;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 10px;
             margin-bottom: 15px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
         }
 
         .chart-container {
@@ -196,7 +196,7 @@
 
         .nav-tabs .nav-link {
             border: none;
-            color: #7f8c8d;
+            color: #5b6b7c;
             font-weight: 600;
             padding: 8px 12px;
         }
@@ -243,7 +243,7 @@
         .table-footer {
             position: sticky;
             bottom: 0;
-            background-color: #f8f9fa;
+            background-color: #f4f6f8;
             padding: 10px 12px;
             border-top: 1px solid rgba(0, 0, 0, 0.1);
             box-shadow: 0 -2px 2px -1px rgba(0, 0, 0, 0.1);
@@ -259,7 +259,7 @@
 
         .footer-label {
             font-weight: 600;
-            color: #7f8c8d;
+            color: #5b6b7c;
             font-size: 0.6rem;
         }
 
@@ -369,7 +369,7 @@
         .loading-text {
             font-size: 1.2rem;
             font-weight: 500;
-            letter-spacing: 0.5px;
+            
         }
 
         @keyframes spin {

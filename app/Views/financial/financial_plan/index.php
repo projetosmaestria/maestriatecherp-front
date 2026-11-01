@@ -41,7 +41,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_tipo">Tipo</label>
-                        <select id="filtro_tipo" class="form-control">
+                        <select id="filtro_tipo" class="form-control" data-segmentos>
                             <option value="">Todos</option>
                             <option value="T">Titular</option>
                             <option value="O">Operacional</option>
@@ -49,7 +49,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_tipo_conta">Tipo de conta</label>
-                        <select id="filtro_tipo_conta" class="form-control">
+                        <select id="filtro_tipo_conta" class="form-control" data-segmentos>
                             <option value="">Todos</option>
                             <option value="A">Ativo</option>
                             <option value="P">Passivo</option>
@@ -58,12 +58,13 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
@@ -71,8 +72,7 @@
                     </div>
                 </form>
 
-                <div class="plano-barra">
-                    <div class="tela-resumo mt-0" id="resumo_filtros" aria-live="polite"></div>
+                <div class="plano-barra justify-content-end">
                     <div class="plano-barra-acoes">
                         <div class="plano-arvore-acoes d-none">
                             <button type="button" id="btnExpandirTudo" class="btn btn-sm btn-light border" title="Abrir todos os níveis">
