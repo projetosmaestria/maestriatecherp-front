@@ -37,9 +37,8 @@ class Dashboard extends BaseController
     /**
      * Tela inicial do Financeiro no visual aprovado para Vendas (view financial/dashboards/home_nova +
      * dist/js/financial/home_nova.js + dist/css/telas_iniciais.css): ações de criar, atalhos (inclusive os cinco painéis
-     * da tela anterior) e os indicadores de GET /analise_contas_receber (102.01) e GET /analise_contas_pagar (115.01),
+     * financeiros) e os indicadores de GET /analise_contas_receber (102.01) e GET /analise_contas_pagar (115.01),
      * conferidos na API, que também aplica as empresas liberadas.
-     * Para voltar à tela anterior (cards dos painéis), troque o corpo deste método por `return $this->anterior();`.
      */
     public function index()
     {
@@ -49,12 +48,6 @@ class Dashboard extends BaseController
         $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js'];
         $this->context['scripts_m'] = ['/dist/js/financial/home_nova.js?' . @filemtime(FCPATH . 'dist/js/financial/home_nova.js')];
         return view('financial/dashboards/home_nova', $this->context);
-    }
-
-    /** Tela anterior (backup, sem alterações): financial/home/anterior. */
-    public function anterior()
-    {
-        return view('financial/dashboards/dashboard', $this->context);
     }
 
     /** A tela existe nesta instalação: rota explícita ou controller da rota automática (ex.: financial/receipts). */

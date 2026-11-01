@@ -1,5 +1,5 @@
 /*
- * Prévia da nova tela inicial de Vendas (sales/home/nova).
+ * Tela inicial de Vendas (sales/home) e Dashboard de vendas do CRM e BI (crm/sales_dashboard).
  * Visual alinhado à tela de módulos (modulos_novo.css) e ao menu lateral (menu_lateral.css): Poppins, cantos de 10-12px,
  * azul petróleo #2b3a4a/#375265, cards brancos com sombra suave e seletores segmentados.
  * Todas as regras ficam dentro de .vendas-nova: nada aqui muda o visual das outras telas.

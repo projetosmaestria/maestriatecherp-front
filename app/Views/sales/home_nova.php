@@ -3,9 +3,8 @@
 <?= $this->section('content') ?>
 <?php
 // Tela inicial de Vendas (sales/home e sales/dashboard) e, com $crm, o Dashboard de vendas do CRM e BI
-// (crm/sales_dashboard: só o painel, sem as ações de vendas, como na tela anterior). Mesmos dados, permissões e
-// bloqueios da tela anterior (sales/dashboard.php, backup em sales/home/anterior); o visual fica todo em
-// dist/css/vendas_home_nova.css, escopado em .vendas-nova.
+// (crm/sales_dashboard: só o painel, sem as ações de vendas). O visual fica todo em dist/css/vendas_home_nova.css,
+// escopado em .vendas-nova.
 $crm = !empty($crm);
 $atalhos = [
     ['019.03', 'general/sales', 'fa-shopping-cart', 'Pedidos', 'Consultar e acompanhar'],

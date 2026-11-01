@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 // Tela inicial do PPCP no visual aprovado para Vendas (dist/css/telas_iniciais.css, escopado em .tela-inicial).
-// Mesmos dados (GET /analise_ppcp), permissões e exportação da tela anterior, que segue em ppcp/home/anterior.
+// Dados de GET /analise_ppcp, com exportação em ppcp/home/exportar.
 ?>
 <div class="tela-inicial" <?= bloqueio_permissao('400.01', 'data-aviso-painel') ?> data-tem-ordens="<?= $tem_ordens ? '1' : '0' ?>">
     <div class="ti-pagina">

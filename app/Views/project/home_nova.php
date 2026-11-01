@@ -9,8 +9,7 @@
 </div>
 <?php
 // Tela inicial de Gerenciamento de Projetos no visual aprovado para Vendas (dist/css/telas_iniciais.css, escopado em
-// .tela-inicial). Mesmo conteúdo e mesmo script (dist/project/project_dashboard.js, com os mesmos ids) da tela anterior,
-// que segue em project/home/anterior.
+// .tela-inicial). Script em dist/project/project_dashboard.js (os ids desta view são os que ele usa).
 ?>
 <div class="tela-inicial">
     <div class="ti-pagina ti-projeto">

@@ -35,10 +35,7 @@ $routes->setAutoRoute(true);
 $routes->group('', ['filter'=>'auth'], function($routes) {
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
-    // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela; novo/ é o endereço da antiga prévia
-    $routes->get('modulos/novo', 'Modulos::novo');
-    // Tela de módulos antiga (backup da troca de 01/11/2026)
-    $routes->get('modulos/anterior', 'Modulos::anterior');
+    // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela
     $routes->get('modulos/ir/(:num)', 'Modulos::ir/$1');
     $routes->get('modulos/trocar_empresa', 'Modulos::trocarEmpresa');
     // Sino de notificações da barra superior (arquivos gerados em segundo plano só saem por baixar/)
@@ -70,8 +67,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('sales', ["namespace" => "App\Controllers\Sales"], function($routes) {
         $routes->get('home', 'Dashboard::index');
-        $routes->get('home/nova', 'Dashboard::nova'); // Endereço da antiga prévia: redireciona para sales/home
-        $routes->get('home/anterior', 'Dashboard::anterior'); // Backup da tela inicial anterior (ver Dashboard::TELA_NOVA)
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
     });
@@ -222,7 +217,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
         $routes->get('home', 'Dashboard::index');
-        $routes->get('home/anterior', 'Dashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('financial/home', 'Dashboard::index');
         $routes->get('financial/dashboard', 'Dashboard::index');
@@ -292,7 +286,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {
         $routes->get('home', 'Dashboard::index');
-        $routes->get('home/anterior', 'Dashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('departaments', 'Departaments::index');
         $routes->get('departaments/create', 'Departaments::create');
@@ -385,7 +378,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('home/exportar/(:alpha)', 'Dashboard::exportar/$1');
-        $routes->get('home/anterior', 'Dashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
         // Cadastros auxiliares (células, máquinas, recursos, ferramentas, conjuntos, motivos de perda e operadores)
@@ -422,14 +414,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
-        $routes->get('home/anterior', 'ProjectDashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
-        $routes->get('sales_dashboard/anterior', 'Sales_dashboard::anterior'); // Backup do Dashboard de vendas anterior
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');
         $routes->get('customers', 'Customers::index');

@@ -10,24 +10,14 @@ use App\Controllers\BaseController;
 class ProjectDashboard extends BaseController
 {
     /**
-     * Tela inicial no visual aprovado para Vendas (view project/home_nova + dist/css/telas_iniciais.css), com o mesmo
-     * conteúdo e o mesmo script da tela anterior (dist/project/project_dashboard.js).
-     * Para voltar à tela anterior, troque o corpo deste método por `return $this->anterior();`.
+     * Tela inicial no visual aprovado para Vendas (view project/home_nova + dist/css/telas_iniciais.css), com o script
+     * dist/project/project_dashboard.js.
      */
     public function index()
     {
         $data = $this->contexto();
         $data['styles'][] = '/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css');
         return view('project/home_nova', $data);
-    }
-
-    /**
-     * Tela anterior (backup, sem alterações): project/home/anterior.
-     */
-    public function anterior()
-    {
-        // Renderiza a view correspondente
-        return view('project/project_dashboard', $this->contexto());
     }
 
     private function contexto(): array

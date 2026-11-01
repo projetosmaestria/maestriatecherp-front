@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 // Tela inicial do Financeiro no visual aprovado para Vendas (dist/css/telas_iniciais.css, escopado em .tela-inicial).
-// A tela anterior (cards dos painéis) segue em financial/home/anterior; os painéis estão nos atalhos.
+// Os painéis do financeiro estão nos atalhos.
 ?>
 <div class="tela-inicial">
     <div class="ti-pagina">

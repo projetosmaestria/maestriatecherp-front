@@ -58,8 +58,7 @@ class Dashboard extends BaseController
 
     /**
      * Tela inicial no visual aprovado para Vendas (view ppcp/dashboard/home_nova + dist/js/ppcp/home_nova.js +
-     * dist/css/telas_iniciais.css), com os mesmos dados (GET /analise_ppcp), permissões e exportação.
-     * Para voltar à tela anterior, troque o corpo deste método por `return $this->anterior();`.
+     * dist/css/telas_iniciais.css), com os dados de GET /analise_ppcp, permissões e exportação.
      */
     public function index()
     {
@@ -68,16 +67,6 @@ class Dashboard extends BaseController
         $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js'];
         $this->context['scripts_m'] = ['/dist/js/ppcp/home_nova.js?' . @filemtime(FCPATH . 'dist/js/ppcp/home_nova.js')];
         return view('ppcp/dashboard/home_nova', $this->context);
-    }
-
-    /** Tela anterior (backup, sem alterações): ppcp/home/anterior. */
-    public function anterior()
-    {
-        $this->prepararAtalhos();
-        $this->context['styles'] = ['/plugins/toastr/toastr.min.css'];
-        $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js', '/plugins/toastr/toastr.min.js'];
-        $this->context['scripts_m'] = ['/dist/js/ppcp/tela_inicial.js'];
-        return view('ppcp/dashboard/index', $this->context);
     }
 
     private function prepararAtalhos(): void

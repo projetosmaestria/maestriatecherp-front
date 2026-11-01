@@ -19,7 +19,9 @@
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/styles.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/telas.css?<?= @filemtime(FCPATH . 'dist/css/telas.css') ?>">
-    <link rel="stylesheet" href="<?= base_url() ?>/dist/css/menu_lateral.css?<?= @filemtime(FCPATH . 'dist/css/menu_lateral.css') ?>"><!-- Visual do menu lateral; para voltar ao anterior, remova esta linha (ver dist/css/backup_menu_20261101/LEIA-ME.md) -->
+    <!-- Visual das telas (padrão desde 01/11/2026): escopado em body.tela-nova, sempre depois de telas.css -->
+    <link rel="stylesheet" href="<?= base_url() ?>/dist/css/telas_nova.css?<?= @filemtime(FCPATH . 'dist/css/telas_nova.css') ?>">
+    <link rel="stylesheet" href="<?= base_url() ?>/dist/css/menu_lateral.css?<?= @filemtime(FCPATH . 'dist/css/menu_lateral.css') ?>"><!-- Visual do menu lateral -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.min.css">
     <?php
     if (isset($styles)) {
@@ -374,7 +376,7 @@
 -->
 
 <?php $is_pag_unica = session()->get('user_data')['pag_unica'] ?? false; ?>
-<body class="hold-transition <?= $is_pag_unica ? 'layout-top-nav' : 'sidebar-mini layout-fixed' ?>">
+<body class="hold-transition tela-nova <?= $is_pag_unica ? 'layout-top-nav' : 'sidebar-mini layout-fixed' ?>">
     <script>
         (function() {
             try {
@@ -665,6 +667,8 @@
     <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/admin.js?<?= VERSION ?>" type="module"></script>
     <script src="<?= base_url() ?>/dist/js/helpers/notificacoes.js?<?= VERSION ?>" type="module"></script>
+    <!-- Seletor segmentado: select[data-segmentos] vira .tn-segmentos em qualquer tela (ver o cabeçalho do arquivo) -->
+    <script src="<?= base_url() ?>/dist/js/helpers/segmentos.js?<?= @filemtime(FCPATH . 'dist/js/helpers/segmentos.js') ?>" type="module"></script>
     <script>
         // "Recentes" da tela inicial (dist/js/pages/modulos_novo.js): registra a tela do menu lateral que está aberta,
         // com a mesma chave (módulo|rota) e o mesmo localStorage por empresa e usuário

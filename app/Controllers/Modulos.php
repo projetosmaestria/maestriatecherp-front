@@ -15,10 +15,7 @@ class Modulos extends BaseController
             session()->remove(['logged_in', 'user_data', 'token', 'modulo']);
 
             if ($errorPermissao) {
-                return view('modulos/anterior', [
-                    'error_permissao_pag_unica' => $errorPermissao,
-                    'is_pag_unica_blocked' => true
-                ]);
+                return view('modulos/acesso_negado', ['error_permissao_pag_unica' => $errorPermissao]);
             }
 
             return redirect()->to(base_url('auth'));
@@ -58,22 +55,6 @@ class Modulos extends BaseController
             return redirect()->to('/modulos');
         }
         return $this->telaInicial();
-    }
-
-    /**
-     * GET modulos/anterior — tela de módulos antiga, guardada como backup da troca de 01/11/2026. Para voltar a
-     * ela, basta o index() renderizar 'modulos/anterior' no lugar de telaInicial().
-     */
-    public function anterior()
-    {
-        session()->remove('modulo');
-        return view('modulos/anterior');
-    }
-
-    /** GET modulos/novo — endereço da prévia (aprovada em 01/11/2026); hoje leva à tela inicial */
-    public function novo()
-    {
-        return redirect()->to(base_url('modulos'));
     }
 
     /** Tela inicial: módulos, busca de telas, favoritos e recentes, banner XKEY e notificações */

@@ -1,12 +1,18 @@
 /*
- * Novo visual das listagens e cadastros (prévia em general/providers/nova), no padrão aprovado das telas iniciais
+ * Visual das telas do SAX Web (padrão desde 01/11/2026), no padrão aprovado das telas iniciais
  * (telas_iniciais.css / vendas_home_nova.css): Poppins, cards de 12px com borda fina e sombra suave, botão principal
  * cheio em azul petróleo #375265, secundários com contorno fino, seletores segmentados e foco visível.
  *
- * Funciona sobre a marcação padrão de telas.css (.tela, .tela-cabecalho, .tela-filtros, .grid-padrao, .barra-acoes,
- * .secoes-recolhiveis, .painel-detalhe, .filtro-avancado, modais dos helpers), sem mudar ids nem JS. Tudo fica dentro de
- * body.tela-nova: a página que não tiver essa classe no <body> não muda. Para virar o padrão, basta o template pôr a
- * classe no <body> e carregar este arquivo depois de telas.css.
+ * Carregado por templates/admin_template.php em todas as páginas, depois de telas.css, com a classe tela-nova no
+ * <body>. Trabalha sobre a marcação padrão de telas.css (.tela, .tela-cabecalho, .tela-filtros, .grid-padrao,
+ * .barra-acoes, .secoes-recolhiveis, .painel-detalhe, .filtro-avancado, modais dos helpers), sem mudar ids nem JS.
+ *
+ * Como alcança também as telas antigas (abas, steps/, modais antigos, páginas sem .tela), as regras se dividem em:
+ *  - gerais (todas as páginas): fonte, cores de botões, campos, cards, menus, paginação, modais e avisos — só
+ *    aparência, sem mudar tamanho nem disposição;
+ *  - do padrão (dentro de .tela, .painel-detalhe e dos modais): alturas de 40px, botões em inline-flex, filtros em
+ *    linha, selos, largura máxima do conteúdo. Ao acrescentar regras, mantenha essa divisão.
+ * As variáveis --tn-* têm os mesmos valores das --ti-* de telas_iniciais.css (paleta única).
  *
  * Arredondamentos de .btn e .form-control usam :where() para não vencer as regras do Bootstrap que zeram os cantos
  * dentro de .btn-group e .input-group.
@@ -44,7 +50,9 @@ body.tela-nova .modal,
 body.tela-nova .swal2-popup { font-family: var(--tn-fonte); font-size: 14px; color: var(--tn-texto); }
 body.tela-nova .content-wrapper h1, body.tela-nova .content-wrapper h2, body.tela-nova .content-wrapper h3,
 body.tela-nova .modal-title, body.tela-nova .swal2-title { font-family: var(--tn-fonte); letter-spacing: -.01em; }
-body.tela-nova .content-wrapper .container-fluid { max-width: 1440px; margin: 0 auto; }
+/* Largura máxima só nas telas do padrão (as antigas continuam ocupando a largura toda) */
+body.tela-nova .content.tela > .container-fluid,
+body.tela-nova .content-header:has(.tela-cabecalho) > .container-fluid { max-width: 1440px; margin: 0 auto; }
 body.tela-nova .content-header { padding: 20px 16px 14px; }
 body.tela-nova .content { padding: 0 16px 24px; }
 body.tela-nova .content-header > .container-fluid,
@@ -52,13 +60,6 @@ body.tela-nova .content > .container-fluid { padding-left: 8px; padding-right: 8
 body.tela-nova :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible { outline: none; box-shadow: var(--tn-foco) !important; }
 body.tela-nova [tabindex="-1"]:focus { outline: none; }
 body.tela-nova .text-muted { color: var(--tn-texto-3) !important; }
-
-/* Faixa da prévia (só nas páginas de teste) */
-body.tela-nova .tn-faixa-previa {
-    padding: 7px 16px; text-align: center; font-size: 12.5px; color: var(--tn-principal);
-    background: var(--tn-claro); border-bottom: 1px solid #d5e0ea;
-}
-body.tela-nova .tn-faixa-previa a { color: var(--tn-principal); font-weight: 600; text-decoration: underline; }
 
 /* ---------- Cabeçalho ---------- */
 body.tela-nova .tela-cabecalho { align-items: flex-start; gap: 12px; }
@@ -69,22 +70,22 @@ body.tela-nova .tela-cabecalho h1 + small { display: block; margin: 2px 0 0; col
 body.tela-nova .tela-cabecalho .tela-acoes { gap: 8px; align-items: center; }
 
 /* ---------- Botões ---------- */
+/* Em todas as páginas: fonte e transição (o tamanho do Bootstrap continua nas telas antigas) */
 body.tela-nova .content-wrapper .btn,
 body.tela-nova .painel-detalhe .btn,
 body.tela-nova .modal .btn {
-    font-family: var(--tn-fonte); font-size: 13.5px; font-weight: 500; line-height: 1.2;
-    min-height: var(--tn-altura); padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    font-family: var(--tn-fonte); font-weight: 500;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
-body.tela-nova .content-wrapper .btn-sm,
-body.tela-nova .painel-detalhe .btn-sm,
-body.tela-nova .modal .btn-sm { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
-body.tela-nova .content-wrapper .btn-link,
-body.tela-nova .modal .btn-link { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
-body.tela-nova .content-wrapper .dropdown-toggle-split,
-body.tela-nova .painel-detalhe .dropdown-toggle-split { padding: 0 10px; }
-body.tela-nova .content-wrapper .btn-sm.dropdown-toggle-split,
-body.tela-nova .painel-detalhe .btn-sm.dropdown-toggle-split { padding: 0 8px; }
+/* No padrão (.tela e o cabeçalho .tela-cabecalho, que fica fora dela; prévia e modais): 40px de altura e ícone alinhado ao texto */
+body.tela-nova :is(.tela, .tela-cabecalho, .painel-detalhe, .modal) .btn:not(.btn-tool):not(.btn-xs):not(.btn-lg):not(.btn-block) {
+    font-size: 13.5px; line-height: 1.2;
+    min-height: var(--tn-altura); padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+}
+body.tela-nova :is(.tela, .tela-cabecalho, .painel-detalhe, .modal) .btn.btn-sm:not(.btn-tool) { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+body.tela-nova :is(.tela, .modal) .btn.btn-link { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+body.tela-nova :is(.tela, .tela-cabecalho, .painel-detalhe) .btn.dropdown-toggle-split { padding: 0 10px; }
+body.tela-nova :is(.tela, .painel-detalhe) .btn-sm.dropdown-toggle-split { padding: 0 8px; }
 :where(body.tela-nova) .btn { border-radius: var(--tn-raio-campo); }
 :where(body.tela-nova) .btn-sm { border-radius: 8px; }
 
@@ -113,6 +114,11 @@ body.tela-nova .show > .btn-outline-secondary.dropdown-toggle,
 body.tela-nova .show > .btn-light.dropdown-toggle {
     background: #fafbfc; color: var(--tn-escuro); border-color: var(--tn-principal) !important;
 }
+/* Botão marcado (.active) nos grupos de botões antigos (ex.: Pendentes / Recebidos / Todos): cheio, como o principal */
+body.tela-nova :is(.btn-default, .btn-light, .btn-outline-primary, .btn-outline-secondary).active,
+body.tela-nova :is(.btn-default, .btn-light, .btn-outline-primary, .btn-outline-secondary).active:hover {
+    background: var(--tn-principal); color: #fff; border-color: var(--tn-principal) !important;
+}
 body.tela-nova .btn-outline-danger { background: var(--tn-cartao); color: var(--tn-erro); border-color: #f1c4bf; box-shadow: var(--tn-sombra); }
 body.tela-nova .btn-outline-danger:not(:disabled):hover { background: #fdecea; color: var(--tn-erro); border-color: var(--tn-erro); }
 body.tela-nova .btn-outline-danger:disabled, body.tela-nova .btn-outline-danger.disabled { color: var(--tn-texto-3); border-color: var(--tn-borda); background: var(--tn-cartao); box-shadow: none; opacity: 1; }
@@ -139,8 +145,9 @@ body.tela-nova .modal .form-control,
 body.tela-nova .modal .custom-select {
     font-family: var(--tn-fonte); font-size: 13.5px; color: var(--tn-texto); border-color: var(--tn-borda-forte);
 }
-:where(body.tela-nova) .form-control:not(textarea):not([multiple]):not(.form-control-sm),
-:where(body.tela-nova) .custom-select:not([multiple]) { height: var(--tn-altura); }
+/* Altura de 40px só no padrão e nos modais; nas telas antigas fica a do Bootstrap */
+:where(body.tela-nova) :is(.tela, .modal) .form-control:not(textarea):not([multiple]):not(.form-control-sm):not(.form-control-lg):not(:where(.input-group-sm, .input-group-lg) > *),
+:where(body.tela-nova) :is(.tela, .modal) .custom-select:not([multiple]):not(.custom-select-sm):not(:where(.input-group-sm, .input-group-lg) > *) { height: var(--tn-altura); }
 :where(body.tela-nova) .form-control, :where(body.tela-nova) .custom-select { border-radius: var(--tn-raio-campo); }
 :where(body.tela-nova) .form-control-sm { border-radius: 8px; }
 body.tela-nova .form-control:focus, body.tela-nova .custom-select:focus { border-color: #1d6fb8; box-shadow: var(--tn-foco); }
@@ -165,14 +172,21 @@ body.tela-nova input[type=checkbox], body.tela-nova input[type=radio] { accent-c
 /* select2 (filtro avançado e buscas) */
 body.tela-nova .select2-container--bootstrap4 .select2-selection { border-color: var(--tn-borda-forte); border-radius: var(--tn-raio-campo); font-family: var(--tn-fonte); font-size: 13.5px; }
 body.tela-nova .select2-container--bootstrap4.select2-container--focus .select2-selection { border-color: #1d6fb8; box-shadow: var(--tn-foco); }
-body.tela-nova .select2-container--bootstrap4 .select2-selection--single { height: var(--tn-altura) !important; }
-body.tela-nova .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: calc(var(--tn-altura) - 2px); }
+body.tela-nova :is(.tela, .modal) .select2-container--bootstrap4 .select2-selection--single { height: var(--tn-altura) !important; }
+body.tela-nova :is(.tela, .modal) .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: calc(var(--tn-altura) - 2px); }
 body.tela-nova .select2-container--bootstrap4 .select2-dropdown { border-color: var(--tn-borda); border-radius: var(--tn-raio-campo); box-shadow: var(--tn-sombra-flutuante); font-family: var(--tn-fonte); font-size: 13.5px; overflow: hidden; }
 body.tela-nova .select2-container--bootstrap4 .select2-results__option--highlighted,
 body.tela-nova .select2-container--bootstrap4 .select2-results__option--highlighted.select2-results__option[aria-selected=true] { background: var(--tn-principal); }
 body.tela-nova .select2-container--bootstrap4 .select2-selection__choice { background: var(--tn-claro); border-color: #d5e0ea; color: var(--tn-principal); border-radius: 999px; }
 
 /* ---------- Cards ---------- */
+/* Em todas as páginas: cantos e sombra suaves (sem mudar espaçamentos) */
+body.tela-nova .content-wrapper .card { border-radius: var(--tn-raio); box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda); }
+body.tela-nova .content-wrapper .card > .card-header:first-child { border-radius: var(--tn-raio) var(--tn-raio) 0 0; }
+body.tela-nova .content-wrapper .card > .card-footer:last-child { border-radius: 0 0 var(--tn-raio) var(--tn-raio); }
+body.tela-nova .content-wrapper .card .card { box-shadow: 0 0 0 1px var(--tn-borda); }
+body.tela-nova .content-wrapper .card-title { font-family: var(--tn-fonte); }
+/* No padrão: borda fina, cabeçalho claro e espaçamentos próprios */
 body.tela-nova .tela .card {
     border: 1px solid var(--tn-borda); border-radius: var(--tn-raio); box-shadow: var(--tn-sombra); margin-bottom: 16px; background: var(--tn-cartao);
 }
@@ -193,6 +207,8 @@ body.tela-nova .tela .tela-filtros .filtro-curto { flex: 1 1 130px; max-width: 1
 body.tela-nova .tela .tela-filtros .filtro-segmentos { flex: 0 0 auto; max-width: none; }
 body.tela-nova .tela .tela-filtros .filtro-botoes { flex: 0 0 auto; max-width: none; flex-direction: row; flex-wrap: wrap; gap: 8px; margin-left: auto; grid-column: auto; }
 body.tela-nova .tela .tela-filtros label { font-size: 12px; }
+/* Botão solto num .form-group da barra (ex.: Limpar sem .filtro-botoes): largura do texto, não da coluna */
+body.tela-nova .tela .tela-filtros .form-group > .btn { align-self: flex-start; }
 body.tela-nova .campo-busca-icone > .fa-search { color: var(--tn-texto-3); font-size: 13px; left: 14px; }
 body.tela-nova .campo-busca-icone > input { padding-left: 38px; }
 
@@ -273,27 +289,22 @@ body.tela-nova table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-contro
 body.tela-nova table.dataTable > tbody > tr.child ul.dtr-details > li { border-bottom-color: var(--tn-borda-suave); }
 body.tela-nova table.dataTable > tbody > tr.child span.dtr-title { font-weight: 500; color: var(--tn-texto-2); font-size: 12.5px; }
 
-/* Selos (situação) */
-body.tela-nova .content-wrapper .badge,
+/* Selos (situação): só no padrão (nas telas antigas os selos continuam como estão) */
+body.tela-nova .tela .badge,
 body.tela-nova .painel-detalhe .badge {
     display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
     font-family: var(--tn-fonte); font-size: 11.5px; font-weight: 500; line-height: 1.6; letter-spacing: 0;
 }
-body.tela-nova .badge-success, body.tela-nova .badge-secondary, body.tela-nova .badge-danger, body.tela-nova .badge-warning, body.tela-nova .badge-info {
-    border: 0;
-}
-body.tela-nova .content-wrapper .badge-success::before, body.tela-nova .painel-detalhe .badge-success::before,
-body.tela-nova .content-wrapper .badge-secondary::before, body.tela-nova .painel-detalhe .badge-secondary::before,
-body.tela-nova .content-wrapper .badge-danger::before, body.tela-nova .painel-detalhe .badge-danger::before,
-body.tela-nova .content-wrapper .badge-warning::before, body.tela-nova .painel-detalhe .badge-warning::before {
+body.tela-nova :is(.tela, .painel-detalhe) :is(.badge-success, .badge-secondary, .badge-danger, .badge-warning, .badge-info) { border: 0; }
+body.tela-nova :is(.tela, .painel-detalhe) :is(.badge-success, .badge-secondary, .badge-danger, .badge-warning)::before {
     content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
 }
-body.tela-nova .badge-success { background: #e7f5ec; color: var(--tn-ok); }
-body.tela-nova .badge-secondary { background: #eef1f4; color: var(--tn-texto-2); }
-body.tela-nova .badge-danger { background: #fdecea; color: var(--tn-erro); }
-body.tela-nova .badge-warning { background: #fff4e5; color: #9a5b00; }
-body.tela-nova .badge-info { background: var(--tn-claro); color: var(--tn-principal); }
-body.tela-nova .badge-light { background: #f8fafb; color: var(--tn-texto-2); }
+body.tela-nova :is(.tela, .painel-detalhe) .badge-success { background: #e7f5ec; color: var(--tn-ok); }
+body.tela-nova :is(.tela, .painel-detalhe) .badge-secondary { background: #eef1f4; color: var(--tn-texto-2); }
+body.tela-nova :is(.tela, .painel-detalhe) .badge-danger { background: #fdecea; color: var(--tn-erro); }
+body.tela-nova :is(.tela, .painel-detalhe) .badge-warning { background: #fff4e5; color: #9a5b00; }
+body.tela-nova :is(.tela, .painel-detalhe) .badge-info { background: var(--tn-claro); color: var(--tn-principal); }
+body.tela-nova :is(.tela, .painel-detalhe) .badge-light { background: #f8fafb; color: var(--tn-texto-2); }
 
 /* Rodapé da grid: itens por página, total e paginação */
 body.tela-nova .dataTables_wrapper .dataTables_length label,
@@ -367,13 +378,14 @@ body.tela-nova .painel-detalhe-rodape { padding: 12px 16px; gap: 8px; background
 body.tela-nova .painel-detalhe .alert { border-radius: var(--tn-raio-campo); font-size: 13px; }
 
 /* ---------- Modais (seletor de colunas, busca, ações do registro, remover) e avisos ---------- */
-body.tela-nova .modal-content { border: 0; border-radius: var(--tn-raio); box-shadow: 0 20px 48px rgba(16, 24, 40, .18); overflow: hidden; }
-body.tela-nova .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--tn-borda-suave); align-items: center; }
+/* Sem overflow: hidden no modal-content, para não cortar menus e listas que passam da borda nos modais antigos */
+body.tela-nova .modal-content { border: 0; border-radius: var(--tn-raio); box-shadow: 0 20px 48px rgba(16, 24, 40, .18); }
+body.tela-nova .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--tn-borda-suave); align-items: center; border-radius: var(--tn-raio) var(--tn-raio) 0 0; }
 body.tela-nova .modal-title { font-size: 17px; font-weight: 600; color: var(--tn-escuro); }
 body.tela-nova .modal-header .close { color: var(--tn-texto-3); text-shadow: none; opacity: 1; font-weight: 400; }
 body.tela-nova .modal-header .close:hover { color: var(--tn-escuro); }
 body.tela-nova .modal-body { padding: 16px 20px; }
-body.tela-nova .modal-footer { padding: 12px 20px; border-top: 1px solid var(--tn-borda-suave); background: #f8fafb; gap: 8px; }
+body.tela-nova .modal-footer { padding: 12px 20px; border-top: 1px solid var(--tn-borda-suave); background: #f8fafb; gap: 8px; border-radius: 0 0 var(--tn-raio) var(--tn-raio); }
 body.tela-nova .modal-footer > * { margin: 0; }
 body.tela-nova .modal-backdrop.show { opacity: .35; background: #1f2a37; }
 /* Remover: ação destrutiva em vermelho */
@@ -401,6 +413,15 @@ body.tela-nova .swal2-styled.swal2-confirm { background-color: var(--tn-principa
 body.tela-nova .swal2-styled.swal2-cancel { background: var(--tn-cartao) !important; color: var(--tn-texto-2) !important; border: 1px solid var(--tn-borda-forte) !important; }
 body.tela-nova .swal2-styled:focus { box-shadow: var(--tn-foco) !important; }
 body.tela-nova .swal2-input { border-radius: var(--tn-raio-campo); font-family: var(--tn-fonte); }
+
+/* ---------- Telas antigas (fora do padrão) ---------- */
+/* Poppins é mais larga que a Source Sans Pro: tabelas antigas um pouco menores para não quebrar mais linhas */
+body.tela-nova .content:not(.tela) .table:not(.grid-padrao) { font-size: 12.5px; }
+/* Formulários em etapas (bs-stepper, ex.: steps/ de vendas): etapas mais compactas para caber na largura */
+body.tela-nova .bs-stepper .step-trigger { padding: 12px 8px; font-size: 13px; font-weight: 500; }
+body.tela-nova .bs-stepper .line, body.tela-nova .bs-stepper-line { flex-basis: 12px; min-width: 8px; margin: 0 4px; }
+body.tela-nova .bs-stepper .bs-stepper-circle { background-color: var(--tn-medio); }
+body.tela-nova .bs-stepper .step.active .bs-stepper-circle { background-color: var(--tn-principal); }
 
 /* ---------- Formulário ---------- */
 body.tela-nova .tela form:not(.tela-filtros) .form-group { margin-bottom: 14px; }
@@ -444,10 +465,12 @@ body.tela-nova .barra-acoes .btn { min-width: 120px; }
     body.tela-nova .tela-cabecalho h1 { font-size: 22px; }
 
     /* Ações do cabeçalho: Novo em cima; Ajuda, Exportar e Remover embaixo */
-    body.tela-nova .tela-cabecalho .tela-acoes { width: 100%; display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; }
-    body.tela-nova .tela-cabecalho .tela-acoes > * { min-width: 0; }
+    /* Quantos botões a tela tiver: dividem a linha; o principal fica sozinho na primeira */
+    body.tela-nova .tela-cabecalho .tela-acoes { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+    body.tela-nova .tela-cabecalho .tela-acoes > * { min-width: 0; flex: 1 1 auto; }
     body.tela-nova .tela-cabecalho .tela-acoes .btn { min-height: 44px; padding: 0 10px; white-space: normal; text-align: center; }
-    body.tela-nova .tela-cabecalho .tela-acoes .tn-novo { order: -1; grid-column: 1 / -1; }
+    /* Botão principal ("Novo ...") na primeira linha, na largura toda (com ou sem .tn-novo) */
+    body.tela-nova .tela-cabecalho .tela-acoes > :is(.tn-novo, .btn-primary) { order: -1; flex-basis: 100%; }
     body.tela-nova .tela-cabecalho .tela-acoes .btn-group, body.tela-nova .tela-cabecalho .tela-acoes .btn-group > .btn { width: 100%; }
 
     /* Filtros em duas colunas; busca, situação e botões na largura toda */

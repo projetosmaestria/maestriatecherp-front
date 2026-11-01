@@ -1,6 +1,6 @@
 <?php
 /**
- * Prévia da nova tela inicial (GET modulos/novo, Modulos::novo).
+ * Tela inicial do SAX Web (GET modulos, Modulos::index).
  * Busca de telas: App\Libraries\MapaTelas (lida do menu lateral). Banner: App\Libraries\BannerXkey
  * (writable/banner_xkey.json). Notificações: rotas notificacoes/*. Comportamento em dist/js/pages/modulos_novo.js.
  */

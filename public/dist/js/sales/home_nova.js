@@ -3,14 +3,13 @@ import { api_get } from "../helpers/api/get.js";
 
 /*
  * Tela inicial de Vendas (sales/home) e Dashboard de vendas do CRM e BI (crm/sales_dashboard) — painel "Visão comercial"
- * (GET /painel_vendas), com os mesmos filtros, permissões e cálculos da tela anterior (sales/painel_vendas.js, backup em
- * sales/home/anterior). Muda só a apresentação:
+ * (GET /painel_vendas):
  * - indicadores com o valor em destaque e a comparação justa: a API já compara com o mesmo período do mês anterior e do
  *   ano anterior; aqui, sem base (zero no período de comparação) ou com o período em andamento há até 3 dias, a
  *   comparação aparece em cinza, sem "▼ 100%" em vermelho;
  * - gráficos (Chart.js 2.9) com a paleta da marca, Poppins, grades suaves e tooltips em R$, configurados em cada
  *   gráfico (o Chart.defaults global das outras telas não é alterado).
- * Os filtros ficam na mesma chave da sessão da tela anterior, para as duas abrirem iguais na comparação.
+ * Os filtros ficam salvos na sessão do navegador (chave abaixo).
  */
 
 const CHAVE = "painel_vendas_filtros";

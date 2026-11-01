@@ -3,7 +3,6 @@
 <?= $this->section('content') ?>
 <?php
 // Tela inicial de Compras no visual aprovado para Vendas (dist/css/telas_iniciais.css, escopado em .tela-inicial).
-// A tela anterior (cards de lote de montagem) segue em purchase/home/anterior.
 ?>
 <div class="tela-inicial">
     <div class="ti-pagina">

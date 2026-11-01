@@ -56,7 +56,6 @@ class Dashboard extends BaseController
      * Tela inicial de Compras no visual aprovado para Vendas (view purchase/home_nova + dist/js/purchase/home_nova.js +
      * dist/css/telas_iniciais.css): ações de criar, atalhos e indicadores dos orçamentos de compra (GET /orcamentos_compra
      * com somente_total=1; 027.01 conferida na API, que também aplica as empresas liberadas).
-     * Para voltar à tela anterior (cards de lote de montagem), troque o corpo deste método por `return $this->anterior();`.
      */
     public function index()
     {
@@ -78,12 +77,4 @@ class Dashboard extends BaseController
         return $tela !== '' && class_exists('App\\Controllers\\' . ucfirst($pasta) . '\\' . ucfirst($tela));
     }
 
-    /** Tela anterior (backup, sem alterações): purchase/home/anterior. */
-    public function anterior()
-    {
-        $this->scripts_m[] ='/dist/js/purchase/dashboard.js';
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('purchase/dashboard', $this->context);
-    }
-    
 }

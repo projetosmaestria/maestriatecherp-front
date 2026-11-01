@@ -4,12 +4,6 @@
  *
  * Só CSS: a marcação do menu (templates/admin_sidebar.php) é lida por App\Libraries\MapaTelas para a busca
  * de telas da tela inicial e não depende deste arquivo.
- *
- * COMO VOLTAR AO VISUAL ANTERIOR: remova, em app/Views/templates/admin_template.php, a linha que carrega
- * este arquivo (dist/css/menu_lateral.css). O bloco .brand-modulo do topo do menu fica oculto sozinho
- * (style="display:none") e o rótulo "Todos os módulos" vale nos dois visuais.
- * Cópias do visual anterior: app/Views/templates/backup_menu_20261101/ e public/dist/css/backup_menu_20261101/
- * (ver LEIA-ME.md nessas pastas).
  */
 @import url("https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap");
 

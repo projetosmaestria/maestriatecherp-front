@@ -1,7 +1,6 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-
 <?php
 $atividades = [
     'D' => 'Distribuidora',
@@ -16,19 +15,25 @@ $atividades = [
 ];
 // Só os tipos que o colaborador pode visualizar (permissões 002.12 a 002.18)
 $atividades = array_intersect_key($atividades, array_flip($permissoes['tipos_visiveis']));
-?>
 
+// Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
+$avisosAcoes = [
+    'alterar' => '002.03', 'credito' => '002.07', 'produtos' => '002.09', 'vinculados' => '002.09', 'servicos' => '002.10',
+    'pagar' => '115.01', 'notas' => '033.01', 'compras' => '027.01', 'novo-cliente' => ['002.19', '001.02'],
+];
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+?>
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="tela-cabecalho">
-            <h1>Fornecedores</h1>
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Fornecedores</h1>
+                <p>Cadastro de fornecedores e prestadores de serviço</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-fornecedores', 'o cadastro de fornecedores') ?>
-                <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('002.04') ?>>
-                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                </button>
-                <div class="btn-group">
+                <div class="btn-group tn-exportar">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
@@ -39,26 +44,21 @@ $atividades = array_intersect_key($atividades, array_flip($permissoes['tipos_vis
                         <a <?= bloqueio_permissao('002.05') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <a <?= bloqueio_permissao('002.02') ?> href="<?= base_url('general/providers/create') ?>" class="btn btn-primary">
+                <button type="button" class="btn btn-outline-danger tn-remover" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('002.04') ?>>
+                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                </button>
+                <a <?= bloqueio_permissao('002.02') ?> href="<?= base_url('general/providers/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo fornecedor
                 </a>
             </div>
-        </div>
+        </header>
     </div>
 </div>
 
-<?php
-// Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-$avisosAcoes = [
-    'alterar' => '002.03', 'credito' => '002.07', 'produtos' => '002.09', 'vinculados' => '002.09', 'servicos' => '002.10',
-    'pagar' => '115.01', 'notas' => '033.01', 'compras' => '027.01', 'novo-cliente' => ['002.19', '001.02'],
-];
-$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
-?>
 <div class="content tela" <?= $atributosAvisos ?>>
     <div class="container-fluid">
-        <div class="card">
-            <div class="card-body pb-2">
+        <section class="card tn-card-filtros" aria-label="Filtros">
+            <div class="card-body">
                 <form id="filtros-fornecedor" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
@@ -69,7 +69,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
-                        <select id="filtro_ativo" class="form-control">
+                        <!-- data-segmentos: vira seletor segmentado (dist/js/helpers/segmentos.js); o JS da listagem continua lendo este select -->
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="">Todos</option>
@@ -84,7 +85,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group filtro-curto">
                         <label for="filtro_estado">UF</label>
                         <select id="filtro_estado" class="form-control">
                             <option value="">Todas</option>
@@ -93,6 +94,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                             <?php endforeach ?>
                         </select>
                     </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
@@ -113,13 +115,15 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     </div>
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
-                <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <div class="card-body pt-0">
+        </section>
+
+        <section class="card tn-card-grid" aria-label="Fornecedores">
+            <div class="card-body">
                 <div id="datatable-list-providers"></div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
