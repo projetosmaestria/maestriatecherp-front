@@ -1,6 +1,7 @@
 import { api_post } from "../../helpers/api/post.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_put } from "../../helpers/api/put.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 let dtProdutos = null;
 let produtosAdicionados = [];
@@ -1080,14 +1081,13 @@ function removerColaborador(index) {
   atualizarTabelaColaboradores();
 }
 
-async function enviarProdutosLote(loteCodigo, isFinalizar = false) {
+async function enviarProdutosLote(loteCodigo) {
   try {
     const produtosLote = produtosAdicionados.map((produto, index) => ({
       lote: loteCodigo,
       item: index + 1,
       produto: produto.id,
       qtde: produto.quantidade,
-      ...(isFinalizar && { produzido: produto.quantidade }),
     }));
 
     const response = await api_post(
@@ -1131,127 +1131,6 @@ async function enviarResponsaveisLote(loteCodigo) {
     }
   } catch (error) {
     console.error("Erro ao enviar responsáveis do lote:", error);
-    throw error;
-  }
-}
-
-async function verificarEngenhariasEAtualizarEstoques(
-  setorId,
-  isFinalizar = false
-) {
-  try {
-    if (produtosAdicionados.length === 0) {
-      return;
-    }
-
-    const updates = [];
-    const dataAtual = new Date().toISOString();
-
-    for (const produto of produtosAdicionados) {
-      const response = await api_get("/prod_engenharia/", {
-        produto: produto.id,
-        limit: 1000,
-      });
-
-      if (!response.data || response.data.length === 0) {
-        continue;
-      }
-
-      for (const itemEngenharia of response.data) {
-        const subprodutoId = itemEngenharia.subproduto;
-        const quantidadeParaSubtrair =
-          itemEngenharia.quantidade * produto.quantidade;
-
-        const estoqueResponse = await api_get(
-          `/prod_setor/find/${subprodutoId}/${setorId}`
-        );
-
-        if (
-          !estoqueResponse ||
-          !estoqueResponse.success ||
-          !estoqueResponse.data
-        ) {
-          console.warn(
-            `Subproduto ${subprodutoId} não encontrado no setor ${setorId}.`
-          );
-          continue;
-        }
-
-        const registrosEstoque = Array.isArray(estoqueResponse.data)
-          ? estoqueResponse.data
-          : [estoqueResponse.data];
-
-        for (const registroEstoque of registrosEstoque) {
-          const estoqueAtual = parseFloat(registroEstoque.estoque);
-
-          if (isNaN(estoqueAtual)) {
-            console.warn(
-              `Estoque atual inválido para subproduto ${subprodutoId}`
-            );
-            continue;
-          }
-
-          const novoEstoque = estoqueAtual - quantidadeParaSubtrair;
-
-          updates.push({
-            codigo: registroEstoque.codigo,
-            produto: subprodutoId,
-            setor: setorId,
-            estoque: novoEstoque.toFixed(7),
-            data_ultima_atualizacao: dataAtual,
-          });
-        }
-      }
-
-      // atualiza o estoque do produto principal (adicionar a quantidade)
-      const estoqueProdutoPrincipalResponse = await api_get(
-        `/prod_setor/find/${produto.id}/${setorId}`
-      );
-
-      if (
-        estoqueProdutoPrincipalResponse &&
-        estoqueProdutoPrincipalResponse.success &&
-        estoqueProdutoPrincipalResponse.data
-      ) {
-        const registrosEstoquePrincipal = Array.isArray(
-          estoqueProdutoPrincipalResponse.data
-        )
-          ? estoqueProdutoPrincipalResponse.data
-          : [estoqueProdutoPrincipalResponse.data];
-
-        for (const registroEstoquePrincipal of registrosEstoquePrincipal) {
-          const estoqueAtualPrincipal = parseFloat(
-            registroEstoquePrincipal.estoque
-          );
-
-          if (!isNaN(estoqueAtualPrincipal)) {
-            const novoEstoquePrincipal =
-              estoqueAtualPrincipal + produto.quantidade;
-
-            updates.push({
-              codigo: registroEstoquePrincipal.codigo,
-              produto: produto.id,
-              setor: setorId,
-              estoque: novoEstoquePrincipal.toFixed(7),
-              data_ultima_atualizacao: dataAtual,
-            });
-          }
-        }
-      }
-    }
-
-    if (updates.length === 0) {
-      return;
-    }
-
-    const updateResponse = await api_put(
-      "/prod_setor/",
-      null,
-      JSON.stringify(updates)
-    );
-    return updateResponse;
-  } catch (error) {
-    console.error("Erro ao verificar engenharias e atualizar estoques:", error);
     throw error;
   }
 }
@@ -1335,356 +1214,20 @@ async function carregarComposicaoParaEdicao(produtoId, setorId) {
   }
 }
 
-// Função para atualizar estoques com a composição editada
-async function atualizarEstoquesComComposicaoEditada(setorId) {
-  try {
-    if (!composicaoEditada.length || !produtoAtualComposicao) {
-      return false;
-    }
-
-    const updates = [];
-    const dataAtual = new Date().toISOString();
-
-    // Filtra apenas os itens que NÃO foram removidos
-    const itensAtivos = composicaoEditada.filter(item => 
-      item.removido !== true && item.ativo !== false
-    );
-
-    console.log('Itens ativos para atualização de estoque:', itensAtivos);
-
-    // Define o produto principal antes de usar no loop
-    const produtoPrincipal = produtosAdicionados.find(
-      (p) => p.id == produtoAtualComposicao
-    );
-
-    if (!produtoPrincipal) return false;
-
-    // Processa apenas os subprodutos ativos (não removidos)
-    for (const item of itensAtivos) {
-      const subprodutoId = item.subproduto;
-      const quantidadeEditada = parseFloat(item.nova_quantidade || item.quantidade);
-
-      if (isNaN(quantidadeEditada)) continue;
-
-      // Busca o estoque atual do subproduto
-      const estoqueResponse = await api_get(
-        `/prod_setor/find/${subprodutoId}/${setorId}`
-      );
-
-      if (!estoqueResponse || !estoqueResponse.success || !estoqueResponse.data) {
-        console.warn(`Subproduto ${subprodutoId} não encontrado no setor ${setorId}.`);
-        continue;
-      }
-
-      const registrosEstoque = Array.isArray(estoqueResponse.data)
-        ? estoqueResponse.data
-        : [estoqueResponse.data];
-
-      for (const registroEstoque of registrosEstoque) {
-        const estoqueAtual = parseFloat(registroEstoque.estoque);
-
-        if (isNaN(estoqueAtual)) {
-          console.warn(`Estoque atual inválido para subproduto ${subprodutoId}`);
-          continue;
-        }
-
-        // Multiplica a quantidade da engenharia pela quantidade total do produto no lote
-        const quantidadeParaSubtrair = quantidadeEditada * parseFloat(produtoPrincipal.quantidade);
-        const novoEstoque = estoqueAtual - quantidadeParaSubtrair;
-
-        updates.push({
-          codigo: registroEstoque.codigo,
-          produto: subprodutoId,
-          setor: setorId,
-          estoque: novoEstoque.toFixed(7),
-          data_ultima_atualizacao: dataAtual,
-        });
-      }
-    }
-
-    // Atualiza o estoque do produto principal (adiciona a quantidade)
-    if (produtoPrincipal) {
-      const estoqueProdutoPrincipalResponse = await api_get(
-        `/prod_setor/find/${produtoAtualComposicao}/${setorId}`
-      );
-
-      if (estoqueProdutoPrincipalResponse &&
-          estoqueProdutoPrincipalResponse.success &&
-          estoqueProdutoPrincipalResponse.data) {
-        
-        const registrosEstoquePrincipal = Array.isArray(estoqueProdutoPrincipalResponse.data)
-          ? estoqueProdutoPrincipalResponse.data
-          : [estoqueProdutoPrincipalResponse.data];
-
-        for (const registroEstoquePrincipal of registrosEstoquePrincipal) {
-          const estoqueAtualPrincipal = parseFloat(registroEstoquePrincipal.estoque);
-
-          if (!isNaN(estoqueAtualPrincipal)) {
-            const novoEstoquePrincipal = estoqueAtualPrincipal + produtoPrincipal.quantidade;
-
-            updates.push({
-              codigo: registroEstoquePrincipal.codigo,
-              produto: produtoAtualComposicao,
-              setor: setorId,
-              estoque: novoEstoquePrincipal.toFixed(7),
-              data_ultima_atualizacao: dataAtual,
-            });
-          }
-        }
-      }
-    }
-
-    console.log('Updates de estoque a serem enviados:', updates);
-
-    if (updates.length > 0) {
-      const updateResponse = await api_put(
-        "/prod_setor/",
-        null,
-        JSON.stringify(updates)
-      );
-      return updateResponse && updateResponse.success;
-    }
-
-    return true; // Retorna true mesmo se não houver updates (itens removidos)
-  } catch (error) {
-    console.error("Erro ao atualizar estoques com composição editada:", error);
-    throw error;
-  }
-}
-
-async function enviarMovimentacoesProdNotas(loteCodigo, setorId) {
-  try {
-    const movimentacoes = [];
-
-    //console.log('Iniciando preparação de movimentações para prod_notas');
-
-    // Processa cada produto principal
-    for (const [index, produto] of produtosAdicionados.entries()) {
-      //console.log('Processando produto principal:', produto.id);
-
-      // Movimentação de ENTRADA para o produto principal
-      const produtoInfo = await api_get(`/produto/${produto.id}`);
-
-      const movimentacaoPrincipal = {
-        // Campos originais
-        CHAVE_MVTO: loteCodigo,
-        ITEM: index + 1,
-        TIPO: "P", //Produção - Produto Acabado
-        ENT_SAI: "E",
-        MOV_SALDO: "N",
-        PRODUTO: produto.id,
-        UNIDADE: produtoInfo.unid_prod?.sigla || "UN",
-        FATOR_VAL: produtoInfo.unid_prod?.fator_val || 1,
-        FATOR_QTDE: produtoInfo.unid_prod?.fator_qtde || 1,
-        quantidade: produto.quantidade,
-        data_movimento: new Date().toISOString().split("T")[0],
-        hora_movimento: new Date().toTimeString().split(" ")[0],
-        usuario: $('input[name="usuario_id"]').val(),
-        setor: setorId,
-
-        // Campos obrigatórios adicionais (valores fixos)
-        valor_unitario: "0.00",
-        valor_desconto: "0.00",
-        total: "0.00",
-        produto_id: produto.id,
-        chave_mvto: loteCodigo,
-        item: index + 1,
-        tipo: "P",
-        ent_sai: "E",
-      };
-
-      //console.log('Movimentação principal preparada:', movimentacaoPrincipal);
-      movimentacoes.push(movimentacaoPrincipal);
-
-      // Busca a engenharia do produto para movimentações de SAÍDA
-      const responseEngenharia = await api_get("/prod_engenharia/", {
-        produto: produto.id,
-        limit: 1000,
-      });
-
-      if (responseEngenharia.data && responseEngenharia.data.length > 0) {
-        for (const [
-          engIndex,
-          itemEngenharia,
-        ] of responseEngenharia.data.entries()) {
-          const subprodutoInfo = await api_get(
-            `/produto/${itemEngenharia.subproduto}`
-          );
-
-          // Pega a quantidade unitária da engenharia e a quantidade do produto no lote
-          const qEng = parseFloat(itemEngenharia.quantidade || 0);
-          const qLote = parseFloat(produto.quantidade || 0);
-          const qtdeTotalCalculada = qEng * qLote;
-
-          const movimentacaoEngenharia = {
-            // Campos originais
-            CHAVE_MVTO: loteCodigo,
-            ITEM: engIndex + 1,
-            TIPO: "PU", //Produto Utilizado
-            ENT_SAI: "S",
-            MOV_SALDO: "N",
-            PRODUTO: itemEngenharia.subproduto,
-            UNIDADE: subprodutoInfo.unid_prod?.sigla || "UN",
-            FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
-            FATOR_QTDE: subprodutoInfo.unid_prod?.fator_qtde || 1,
-            quantidade: qtdeTotalCalculada,
-            data_movimento: new Date().toISOString().split("T")[0],
-            hora_movimento: new Date().toTimeString().split(" ")[0],
-            usuario: $('input[name="usuario_id"]').val(),
-            setor: setorId,
-
-            // Campos obrigatórios adicionais (valores fixos)
-            valor_unitario: "0.00",
-            valor_desconto: "0.00",
-            total: "0.00",
-            produto_id: itemEngenharia.subproduto,
-            chave_mvto: loteCodigo,
-            item: engIndex + 1,
-            tipo: "PU",
-            ent_sai: "S",
-          };
-
-          //console.log('Movimentação de engenharia preparada:', movimentacaoEngenharia);
-          movimentacoes.push(movimentacaoEngenharia);
-        }
-      }
-    }
-
-    //console.log('Total de movimentações preparadas:', movimentacoes.length);
-
-    // Envia todas as movimentações para a API
-    if (movimentacoes.length > 0) {
-      //console.log('Enviando movimentações para API prod_notas...');
-
-      const resultados = [];
-
-      for (const movimentacao of movimentacoes) {
-        try {
-          //console.log('Enviando movimentação individual:', movimentacao);
-          const response = await api_post(
-            "/prod_notas/",
-            JSON.stringify(movimentacao)
-          );
-          //console.log('Resposta da API:', response);
-          resultados.push(response);
-        } catch (error) {
-          console.error("Erro ao enviar movimentação:", error);
-          resultados.push({ error: error.message });
-        }
-      }
-
-      return resultados.every((result) => !result.error);
-    }
-
-    return true;
-  } catch (error) {
-    console.error("Erro ao enviar movimentações:", error);
-    throw error;
-  }
-}
-
 const timer = 2000;
 
 let lastClickedButton = null;
 
-async function enviarMovimentacoesProdNotasComComposicaoEditada(loteCodigo) {
-  try {
-    if (!composicaoEditada.length || !produtoAtualComposicao) {
-      return false;
-    }
-
-    const movimentacoes = [];
-    const produtoPrincipal = produtosAdicionados.find(
-      (p) => p.id == produtoAtualComposicao
-    );
-
-    if (!produtoPrincipal) return false;
-
-    // Movimentação do produto principal (ENTRADA)
-    const produtoInfo = await api_get(`/produto/${produtoPrincipal.id}`);
-
-    movimentacoes.push({
-      CHAVE_MVTO: loteCodigo,
-      ITEM: 1,
-      TIPO: "P",
-      ENT_SAI: "E",
-      MOV_SALDO: "N",
-      PRODUTO: produtoPrincipal.id,
-      UNIDADE: produtoInfo.unid_prod?.sigla || "",
-      FATOR_VAL: produtoInfo.unid_prod?.fator_val || 1,
-      FATOR_QTDE: produtoInfo.unid_prod?.fator_qtde || 1,
-      quantidade: produtoPrincipal.quantidade,
-      data_movimento: new Date().toISOString().split("T")[0],
-      hora_movimento: new Date().toTimeString().split(" ")[0],
-      usuario: $('input[name="usuario_id"]').val(),
-      setor: setorIdComposicao,
-      valor_unitario: "0.00",
-      valor_desconto: "0.00",
-      total: "0.00",
-      produto_id: produtoPrincipal.id,
-      chave_mvto: loteCodigo,
-      item: 1,
-      tipo: "P",
-      ent_sai: "E",
-    });
-
-    // Movimentações apenas dos subprodutos ativos (SAÍDA)
-    const itensAtivos = composicaoEditada.filter(item => item.ativo !== false);
-    
-    for (const [index, item] of itensAtivos.entries()) {
-      const subprodutoInfo = await api_get(`/produto/${item.subproduto}`);
-
-      movimentacoes.push({
-        CHAVE_MVTO: loteCodigo,
-        ITEM: index + 2, // +2 porque o item 1 é o produto principal
-        TIPO: "PU",
-        ENT_SAI: "S",
-        MOV_SALDO: "N",
-        PRODUTO: item.subproduto,
-        UNIDADE: subprodutoInfo.unid_prod?.sigla || "",
-        FATOR_VAL: subprodutoInfo.unid_prod?.fator_val || 1,
-        // Multiplica a quantidade da engenharia (customizada ou original) pela quantidade do lote
-        quantidade: parseFloat(item.nova_quantidade || item.quantidade) * parseFloat(produtoPrincipal.quantidade),
-        data_movimento: new Date().toISOString().split("T")[0],
-        hora_movimento: new Date().toTimeString().split(" ")[0],
-        usuario: $('input[name="usuario_id"]').val(),
-        setor: setorIdComposicao,
-        valor_unitario: "0.00",
-        valor_desconto: "0.00",
-        total: "0.00",
-        produto_id: item.subproduto,
-        chave_mvto: loteCodigo,
-        item: index + 2,
-        tipo: "PU",
-        ent_sai: "S",
-      });
-    }
-
-    // Envia as movimentações
-    if (movimentacoes.length > 0) {
-      const resultados = [];
-
-      for (const movimentacao of movimentacoes) {
-        try {
-          const response = await api_post(
-            "/prod_notas/",
-            JSON.stringify(movimentacao)
-          );
-          resultados.push(response);
-        } catch (error) {
-          console.error("Erro ao enviar movimentação:", error);
-          resultados.push({ error: error.message });
-        }
-      }
-
-      return resultados.every((result) => !result.error);
-    }
-
-    return true;
-  } catch (error) {
-    console.error("Erro ao preparar movimentações com composição editada:", error);
-    throw error;
-  }
+/**
+ * Finaliza o lote na API (POST /lote_montagem/:id/efetivar): entrada dos produtos e baixa dos componentes
+ * (composição gravada no lote) numa única transação, pela rotina de estoque. Em erro, o lote continua aberto.
+ */
+async function efetivarLote(codigoLote) {
+  const r = await api_requisicao("POST", `/lote_montagem/${codigoLote}/efetivar`, {});
+  if (r.ok) return true;
+  hideGlobalOverlay();
+  await avisarErroApi(r, `Lote ${codigoLote} gravado, mas não finalizado`);
+  return false;
 }
 
 // Função separada para finalizar o lote de montagem
@@ -1698,11 +1241,6 @@ async function finalizarLoteMontagem(form, setorId, isFinalizar) {
         origem: setorId,
         produtos: produtosAdicionados,
         usuario: $('input[name="usuario_id"]').val(),
-        ...(isFinalizar && {
-          data_fechamento: new Date().toISOString().split("T")[0],
-          hora_fechamento: new Date().toTimeString().split(" ")[0],
-          situacao: "F",
-        }),
       };
 
       showGlobalOverlay("Criando lote...");
@@ -1713,10 +1251,7 @@ async function finalizarLoteMontagem(form, setorId, isFinalizar) {
 
       if (response && response.codigo) {
         showGlobalOverlay("Registrando produtos...");
-        const produtosEnviados = await enviarProdutosLote(
-          response.codigo,
-          isFinalizar
-        );
+        const produtosEnviados = await enviarProdutosLote(response.codigo);
 
         showGlobalOverlay("Registrando responsáveis...");
         const responsaveisEnviados = await enviarResponsaveisLote(
@@ -1725,23 +1260,14 @@ async function finalizarLoteMontagem(form, setorId, isFinalizar) {
 
         // NOVO: Enviar composição do lote
         showGlobalOverlay("Registrando composição...");
-        const composicaoEnviada = await enviarComposicaoLote(
-          response.codigo,
-          isFinalizar
-        );
+        const composicaoEnviada = await enviarComposicaoLote(response.codigo);
 
         if (produtosEnviados && responsaveisEnviados && composicaoEnviada) {
           if (isFinalizar) {
-            try {
-              showGlobalOverlay("Registrando movimentações...");
-              await enviarMovimentacoesProdNotas(response.codigo, setorId);
-
-              if (!composicaoEditada.length) {
-                showGlobalOverlay("Atualizando estoques...");
-                await verificarEngenhariasEAtualizarEstoques(setorId);
-              }
-            } catch (error) {
-              console.error("Erro ao processar movimentações:", error);
+            showGlobalOverlay("Finalizando e movimentando o estoque...");
+            if (!(await efetivarLote(response.codigo))) {
+              resolve(false);
+              return;
             }
           }
 
@@ -1862,7 +1388,7 @@ function showAlert(options) {
 }
 
 // Função para enviar produtos de composição para comp_lote
-async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
+async function enviarComposicaoLote(loteCodigo) {
   try {
     const composicoesLote = [];
     let itemIndex = 1;
@@ -1890,7 +1416,7 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
               seq: seqIndex,
               subproduto: itemEditado.subproduto,
               quantidade: qtdeTotal,
-              qtde_montada: isFinalizar ? qtdeTotal : 0,
+              qtde_montada: 0,
             });
             seqIndex++;
           }
@@ -1914,7 +1440,7 @@ async function enviarComposicaoLote(loteCodigo, isFinalizar = false) {
               seq: seqIndex,
               subproduto: itemEngenharia.subproduto,
               quantidade: qtdeTotal,
-              qtde_montada: isFinalizar ? qtdeTotal : 0,
+              qtde_montada: 0,
             });
             seqIndex++;
           }
@@ -2505,9 +2031,6 @@ $("#btn-confirmar-composicao").on("click", async function () {
       origem: setorId,
       produtos: produtosAdicionados,
       usuario: $('input[name="usuario_id"]').val(),
-      data_fechamento: new Date().toISOString().split("T")[0],
-      hora_fechamento: new Date().toTimeString().split(" ")[0],
-      situacao: "F",
     }));
 
     if (response && response.codigo) {
@@ -2515,20 +2038,21 @@ $("#btn-confirmar-composicao").on("click", async function () {
       
       // Envia produtos, responsáveis e composição
       showGlobalOverlay("Registrando produtos...");
-      await enviarProdutosLote(loteCodigo, true);
+      await enviarProdutosLote(loteCodigo);
       
       showGlobalOverlay("Registrando responsáveis...");
       await enviarResponsaveisLote(loteCodigo);
       
+      // Composição (com a alteração feita no modal) gravada no lote; a API baixa exatamente ela
       showGlobalOverlay("Registrando composição...");
-      await enviarComposicaoLote(loteCodigo, true);
+      await enviarComposicaoLote(loteCodigo);
       
-      // Atualiza estoques e movimentações considerando apenas itens ativos
-      showGlobalOverlay("Atualizando estoques...");
-      await atualizarEstoquesComComposicaoEditada(setorId);
-      
-      showGlobalOverlay("Registrando movimentações...");
-      await enviarMovimentacoesProdNotasComComposicaoEditada(loteCodigo);
+      showGlobalOverlay("Finalizando e movimentando o estoque...");
+      if (!(await efetivarLote(loteCodigo))) {
+        // O lote ficou gravado aberto: segue para a listagem, onde pode ser finalizado depois
+        window.location.href = base_url + "/purchase/assembly_batch";
+        return;
+      }
 
       toastr["success"]("Lote criado e finalizado com sucesso!", "Sucesso");
       $("#modal-edicao-composicao").modal("hide");

@@ -58,6 +58,7 @@ class UserLog extends BaseController
         'cad_unid' => ['nome' => 'Unidades de medida', 'tela' => 'general/unit_measurement/view/'],
         'cad_prod' => ['nome' => 'Produtos', 'tela' => 'general/products/view/'],
         'producoes' => ['nome' => 'Ordens de produção', 'tela' => 'ppcp/production_orders/view/'],
+        'cad_lote' => ['nome' => 'Lotes de montagem', 'tela' => 'purchase/assembly_batch/view/'],
         'operacoes' => ['nome' => 'Roteiros de produção', 'tela' => 'ppcp/routings/view/'],
         'grades' => ['nome' => 'Grades de produtos', 'tela' => 'general/grades/view/'],
         'carac_grade' => ['nome' => 'Características de grade', 'tela' => 'general/grade_characteristics/view/'],

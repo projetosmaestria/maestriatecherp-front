@@ -98,12 +98,22 @@
                         </button>
                     </div>
                 </form>
-                <div class="mb-2">
-                    <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
-                    <div class="pilulas" role="group" aria-label="Escopo das vendas">
-                        <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="minhas">Minhas vendas</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="todos" <?= bloqueio_permissao('394.03', 'data-aviso') ?>>Todos os vendedores</button>
+                <div class="d-flex flex-wrap mb-2" style="gap:.75rem 1.5rem">
+                    <div>
+                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Vendas de</span>
+                        <div class="pilulas" role="group" aria-label="Escopo das vendas">
+                            <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="minhas">Minhas vendas</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="departamento" <?= bloqueio_permissao('394.02', 'data-aviso') ?>>Meu departamento</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm vr-escopo" data-escopo="todos" <?= bloqueio_permissao('394.03', 'data-aviso') ?>>Todos os vendedores</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="d-block font-weight-bold mb-1" style="font-size:.85rem;color:#4b5563">Números de</span>
+                        <div class="pilulas" role="group" aria-label="Base dos números">
+                            <button type="button" class="btn btn-outline-secondary btn-sm vr-base" data-base="tudo" title="Total das notas: produtos, serviços, frete e impostos">Tudo</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm vr-base" data-base="produtos" title="Só os itens de produto das notas, com o desconto do item">Só produtos</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm vr-base" data-base="servicos" title="Só os itens de serviço das notas, com o desconto do item">Só serviços</button>
+                        </div>
                     </div>
                 </div>
                 <div class="tela-resumo" id="vr_resumo" aria-live="polite"></div>
@@ -143,7 +153,7 @@
 
             <div class="card vr-bairros d-none" id="vr_bairros"></div>
 
-            <p class="text-muted small">Faturamento: total das notas não canceladas de transações com "Gerar BI", pela cidade e pelo bairro do cadastro do cliente. Comparação com o mesmo período um mês antes. Mapa © colaboradores do OpenStreetMap; coordenadas dos municípios pelo código IBGE.</p>
+            <p class="text-muted small">Faturamento das notas não canceladas de transações com "Gerar BI", pela cidade e pelo bairro do cadastro do cliente. Tudo: total das notas (produtos, serviços, frete e impostos); Só produtos e Só serviços: valor dos itens menos o desconto do item, contando só as notas e os clientes que têm esses itens. Margem: receita menos o custo médio dos itens da mesma base (em Tudo, produtos e serviços); sem custo de serviço lançado, Só serviços não mostra margem. Comparação com o mesmo período um mês antes. Mapa © colaboradores do OpenStreetMap; coordenadas dos municípios pelo código IBGE.</p>
         </div>
     </div>
 </div>

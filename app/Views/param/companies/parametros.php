@@ -2,7 +2,6 @@
 
 <?= $this->section('content') ?>
 <link rel="stylesheet" href="<?= base_url('plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') ?>">
-<script src="<?= base_url('plugins/select2/js/select2.full.min.js') ?>"></script>
 <style>
     .select2-container--bootstrap4 .select2-selection--single {
         height: calc(2.25rem + 2px) !important;

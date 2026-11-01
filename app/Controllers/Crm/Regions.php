@@ -14,7 +14,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 class Regions extends BaseController
 {
     private const PERMISSAO_ACESSAR = '394.01';
-    private const PARAMETROS = ['data_inicial', 'data_final', 'filial', 'escopo', 'vendedor', 'uf', 'cidade'];
+    private const PARAMETROS = ['data_inicial', 'data_final', 'filial', 'escopo', 'vendedor', 'uf', 'cidade', 'base'];
     private const ESTADOS = [
         'AC' => 'Acre', 'AL' => 'Alagoas', 'AP' => 'Amapá', 'AM' => 'Amazonas', 'BA' => 'Bahia', 'CE' => 'Ceará',
         'DF' => 'Distrito Federal', 'ES' => 'Espírito Santo', 'GO' => 'Goiás', 'MA' => 'Maranhão', 'MT' => 'Mato Grosso',
