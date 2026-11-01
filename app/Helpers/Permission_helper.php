@@ -201,6 +201,22 @@ if (!function_exists('permissoes_grupos')) {
             '012' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 012 - Subgrupos', 'objeto' => 'subgrupos de produtos'],
             '1002' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1002 - Categorias', 'objeto' => 'categorias de produtos'],
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
+            // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
+            '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
+            '024' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 024 - Tabelas de preços',
+                'objeto' => 'tabelas de preços',
+                'funcoes' => [
+                    '02' => ['cadastrar ou duplicar tabelas de preços', 'Novo'],
+                    '06' => ['marcar a tabela de preços padrão', 'Marcar como padrão'],
+                    '07' => ['marcar tabelas de consulta', 'Marcar como Tabela de Consulta'],
+                ],
+            ],
+            '339' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 339 - Composições da margem',
+                'objeto' => 'margens adicionais',
+                'funcoes' => ['02' => ['cadastrar margens adicionais', 'Nova']],
+            ],
             // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010)
             '400' => [
                 'caminho' => 'Aba PPCP &gt; Cadastro &gt; 400 - Lista de Operações',

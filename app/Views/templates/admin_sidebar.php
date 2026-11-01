@@ -483,6 +483,44 @@
 				</ul>
 			</li>
 
+			<!-- Custos e preços -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchase\Margin_levels",
+				"\App\Controllers\Purchase\Additional_margins",
+				"\App\Controllers\Purchase\Price_tables",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tags"></i>
+					<p>
+						Custos e preços
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('372.01') ?> href="<?= base_url('purchase/margin_levels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Margin_levels") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Níveis de margem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('339.01') ?> href="<?= base_url('purchase/additional_margins') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Additional_margins") ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Margens adicionais</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('024.01') ?> href="<?= base_url('purchase/price_tables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Price_tables") ? 'active' : '' ?>">
+							<i class="fas fa-tags nav-icon"></i>
+							<p>Tabelas de preços</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Montagem -->
 			<?php
 			$menu_open = in_array($controller, [
