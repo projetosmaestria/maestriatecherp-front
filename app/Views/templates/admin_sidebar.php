@@ -15,7 +15,7 @@
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
 				<i class="nav-icon fa fa-th"></i>
-				<p>Módulos</p>
+				<p>Todos os módulos</p>
 			</a>
 		</li>
 
@@ -1046,7 +1046,7 @@
 				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Param\Companies",
 				"\App\Controllers\Param\UserLog"
-			]);
+			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('parametros') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -1081,36 +1081,14 @@
 							<p>Log de usuário</p>
 						</a>
 					</li>
-				</ul>
-			</li>
-		<?php endif; ?>
-
-		<?php if (empresa_recurso('planilhas_tagliari')): ?>
-			<!-- Tagliari -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\TagliariSheets",
-				"\App\Controllers\General\Microregions"
-			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon">T</i>
-					<p>Tagliari</p>
-				</a>
-			</li>
-		<?php endif; ?>
-	</ul>
-</nav>
-<!-- /.sidebar-menu -->
-<script src="<?= base_url() ?>/dist/js/helpers/busca_menu.js?<?= @filemtime(FCPATH . 'dist/js/helpers/busca_menu.js') ?>" defer></script>
-
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('1013.01') ?> href="<?= base_url('param/integracoes/loja') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja') ? 'active' : '' ?>">
 							<i class="fas fa-store nav-icon"></i>
 							<p>Loja de integrações</p>
 						</a>
 					</li>
+				</ul>
+			</li>
 
 			<?php
 			// Integrações: só as refeitas no SAX Web e ativadas em alguma empresa liberada ao usuário (cache na sessão)
@@ -1138,3 +1116,24 @@
 					</ul>
 				</li>
 			<?php endif ?>
+		<?php endif; ?>
+
+		<?php if (empresa_recurso('planilhas_tagliari')): ?>
+			<!-- Tagliari -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\TagliariSheets",
+				"\App\Controllers\General\Microregions"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon">T</i>
+					<p>Tagliari</p>
+				</a>
+			</li>
+		<?php endif; ?>
+	</ul>
+</nav>
+<!-- /.sidebar-menu -->
+<script src="<?= base_url() ?>/dist/js/helpers/busca_menu.js?<?= @filemtime(FCPATH . 'dist/js/helpers/busca_menu.js') ?>" defer></script>

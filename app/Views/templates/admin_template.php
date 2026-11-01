@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/styles.css">
     <link rel="stylesheet" href="<?= base_url() ?>/dist/css/telas.css?<?= @filemtime(FCPATH . 'dist/css/telas.css') ?>">
+    <link rel="stylesheet" href="<?= base_url() ?>/dist/css/menu_lateral.css?<?= @filemtime(FCPATH . 'dist/css/menu_lateral.css') ?>"><!-- Visual do menu lateral; para voltar ao anterior, remova esta linha (ver dist/css/backup_menu_20261101/LEIA-ME.md) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.min.css">
     <?php
     if (isset($styles)) {
@@ -478,6 +479,8 @@
             <a href="<?= base_url() ?>" class="brand-link">
                 <img src="<?= base_url() ?>/dist/img/xkey-05.png" alt="XKEY" class="brand-image" style="opacity: .8">
                 <span class="brand-text font-weight-light"> <?= $pagetitle ?></span>
+                <?php /* Módulo atual: aparece só com dist/css/menu_lateral.css (sem ele, fica oculto) */ ?>
+                <span class="brand-modulo" style="display:none"><small>SAX Web</small><strong><?= esc(\App\Libraries\MapaTelas::MODULOS[(int) session()->get('modulo')][0] ?? 'Módulos') ?></strong></span>
             </a>
 
             <!-- Sidebar -->
