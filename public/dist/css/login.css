@@ -1,0 +1,207 @@
+/*
+ * Tela de login (auth/login + templates/login_template), no visual novo do SAX Web: mesmas cores e medidas da
+ * tela inicial (modulos_novo.css). Página própria, sem AdminLTE/Bootstrap.
+ */
+:root {
+    --xk-escuro: #2b3a4a;
+    --xk-principal: #375265;
+    --xk-medio: #758da6;
+    --xk-claro: #e8eef4;
+    --fundo: #f4f6f8;
+    --cartao: #ffffff;
+    --borda: #e3e8ee;
+    --borda-campo: #cfd8e2;
+    --texto: #1f2a37;
+    --texto-2: #5b6b7c;
+    --texto-3: #8796a5;
+    --destaque: #1d6fb8;
+    --erro: #b42318;
+    --ok: #157f3d;
+    --raio: 12px;
+    --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
+    --foco: 0 0 0 3px rgba(29, 111, 184, .35);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; min-height: 100vh; background: var(--fundo); color: var(--texto);
+    font: 15px/1.45 "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+}
+a { color: var(--destaque); }
+button, input { font: inherit; color: inherit; }
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+:focus-visible { outline: none; box-shadow: var(--foco); border-radius: 8px; }
+[hidden] { display: none !important; }
+
+/* ---------- Estrutura ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+
+/* Painel de divulgação: só no desktop */
+.login-lado { display: none; }
+
+.login-principal {
+    display: flex; flex-direction: column; align-items: center; min-width: 0;
+    padding: 16px 16px 24px;
+}
+.login-topo { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.login-topo-logo { height: 46px; display: block; }
+.login-atalhos { margin-left: auto; display: flex; gap: 4px; }
+.login-atalhos a {
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 8px;
+    color: var(--texto-2); text-decoration: none; font-size: 14px;
+}
+.login-atalhos a:hover { background: var(--cartao); color: var(--texto); }
+.login-atalhos i { font-size: 16px; }
+
+.login-cartao {
+    width: 100%; max-width: 440px; background: var(--cartao); border: 1px solid var(--borda);
+    border-radius: var(--raio); box-shadow: var(--sombra); padding: 24px 20px;
+}
+.login-cartao h1 { font-size: 22px; color: var(--xk-escuro); transition: color .2s; }
+.login-subtitulo { margin: 4px 0 20px; color: var(--texto-2); font-size: 14px; }
+.modo-restrito .login-cartao { border-top: 3px solid var(--erro); }
+.modo-restrito .login-cartao h1 { color: var(--erro); }
+
+.login-rodape {
+    width: 100%; max-width: 440px; margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 4px 14px; font-size: 12px; color: var(--texto-3); text-align: center;
+}
+.login-rodape a { color: var(--texto-2); text-decoration: none; }
+.login-rodape a:hover { text-decoration: underline; }
+
+/* ---------- Formulário ---------- */
+.login-form { display: flex; flex-direction: column; gap: 14px; }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.campo input {
+    width: 100%; height: 40px; padding: 0 12px; font-size: 16px; color: var(--texto);
+    background: var(--cartao); border: 1px solid var(--borda-campo); border-radius: 8px;
+    transition: border-color .15s, box-shadow .15s;
+}
+.campo input::placeholder { color: var(--texto-3); }
+.campo input:focus { outline: none; border-color: var(--destaque); box-shadow: var(--foco); }
+.campo input:disabled { background: var(--fundo); color: var(--texto-2); }
+.campo input.invalido { border-color: var(--erro); }
+.ajuda { margin: 0; font-size: 12.5px; color: var(--texto-3); }
+.campo-alerta { font-size: 13px; color: var(--erro); }
+
+.campo-senha { position: relative; }
+.campo-senha input { padding-right: 46px; }
+.mostrar-senha {
+    position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px;
+    background: transparent; color: var(--texto-3); cursor: pointer;
+}
+.mostrar-senha:hover, .mostrar-senha[aria-pressed="true"] { color: var(--xk-principal); background: var(--xk-claro); }
+
+.lembrar { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-2); cursor: pointer; align-self: flex-start; }
+.lembrar input { width: 18px; height: 18px; margin: 0; accent-color: var(--xk-principal); }
+
+.botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px;
+    padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.botao-principal { border: 1px solid var(--xk-principal); background: var(--xk-principal); color: #fff; margin-top: 4px; }
+.botao-principal:hover { background: var(--xk-escuro); border-color: var(--xk-escuro); }
+.botao-principal[aria-busy="true"] { opacity: .8; cursor: progress; }
+.botao-secundario { border: 1px solid var(--borda-campo); background: var(--cartao); color: var(--xk-principal); height: 40px; font-weight: 500; font-size: 14px; }
+.botao-secundario:hover { border-color: var(--xk-principal); background: var(--xk-claro); }
+.botao-restrito[aria-pressed="true"] { color: var(--erro); border-color: #f1c4bf; }
+
+/* ---------- Avisos ---------- */
+.aviso {
+    display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 16px;
+    border-radius: 8px; border: 1px solid; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.aviso > i { margin-top: 3px; }
+.aviso-erro { background: #fef3f2; border-color: #fecdca; color: var(--erro); }
+.aviso-info { background: var(--xk-claro); border-color: #cdd9e5; color: var(--xk-escuro); }
+.aviso-ok { background: #ecfdf3; border-color: #abefc6; color: var(--ok); }
+
+/* ---------- Empresa do login ---------- */
+.empresa-login {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px;
+    margin-bottom: 16px; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio);
+}
+.empresa-login-icone {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--xk-principal); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.empresa-login-dados { flex: 1 1 160px; min-width: 0; line-height: 1.3; }
+.empresa-login-rotulo, .empresa-login-cnpj { display: block; font-size: 12px; color: var(--texto-3); }
+.empresa-login-nome { display: block; font-size: 15px; font-weight: 600; color: var(--texto); overflow-wrap: anywhere; }
+.empresa-login-trocar {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+    border: 1px solid var(--borda-campo); border-radius: 8px; background: var(--cartao);
+    color: var(--xk-principal); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.empresa-login-trocar:hover { border-color: var(--xk-principal); background: var(--xk-claro); }
+
+/* ---------- Esqueci minha senha ---------- */
+.esqueci { margin-top: 16px; border-top: 1px solid var(--borda); padding-top: 12px; font-size: 14px; }
+.esqueci summary { cursor: pointer; color: var(--destaque); font-weight: 500; width: fit-content; border-radius: 6px; }
+.esqueci p { margin: 8px 0 0; color: var(--texto-2); font-size: 13.5px; }
+
+/* ---------- Painel de divulgação (desktop) ---------- */
+@media (min-width: 992px) {
+    .login { grid-template-columns: minmax(380px, 42%) 1fr; }
+    .login-lado {
+        position: relative; display: flex; flex-direction: column; gap: 32px; padding: 40px 48px;
+        background: var(--lado-cor, #375265); color: #fff; overflow: hidden;
+    }
+    .login-lado::after {
+        content: ""; position: absolute; right: -140px; bottom: -140px; width: 420px; height: 420px;
+        border-radius: 50%; border: 60px solid rgba(255, 255, 255, .06); pointer-events: none;
+    }
+    .login-lado-logo {
+        align-self: flex-start; height: 76px; padding: 10px 16px; background: #fff; border-radius: var(--raio);
+    }
+    .login-lado-conteudo { margin: auto 0; max-width: 460px; position: relative; z-index: 1; }
+    .login-lado-selo {
+        display: inline-block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+        opacity: .85; margin-bottom: 14px;
+    }
+    .login-lado-icone {
+        display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 18px;
+        border-radius: var(--raio); background: rgba(255, 255, 255, .14); font-size: 28px;
+    }
+    .login-lado-imagem { display: block; max-width: 220px; max-height: 140px; object-fit: contain; margin-bottom: 18px; }
+    .login-lado h2 { font-size: 28px; line-height: 1.25; margin-bottom: 12px; }
+    .login-lado p { margin: 0 0 20px; font-size: 15px; opacity: .9; }
+    .login-lado-lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+    .login-lado-lista li { display: flex; align-items: center; gap: 12px; font-size: 15px; opacity: .92; }
+    .login-lado-lista i {
+        flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; background: rgba(255, 255, 255, .14);
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .login-lado-botao {
+        display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px;
+        background: #fff; color: var(--xk-escuro); font-weight: 600; font-size: 14px; text-decoration: none;
+    }
+    .login-lado-botao:hover { background: var(--xk-claro); }
+    .login-lado-contato { font-style: normal; font-size: 12.5px; line-height: 1.6; opacity: .75; position: relative; z-index: 1; }
+    .login-lado-contato a { color: inherit; }
+    .login-lado-claro { color: var(--xk-escuro); }
+    .login-lado-claro .login-lado-botao { background: var(--xk-escuro); color: #fff; }
+
+    .login-principal { justify-content: center; padding: 32px; }
+    .login-topo-logo { visibility: hidden; }
+    .login-cartao { padding: 32px; }
+    .login-cartao h1 { font-size: 24px; }
+    .login-rodape { display: none; }
+    .campo input { font-size: 15px; }
+}
+
+/* Celular: o principal ocupa a largura e os campos ficam maiores para o toque */
+@media (max-width: 480px) {
+    .login-cartao { padding: 20px 16px; }
+    .campo input { height: 44px; }
+    .login-atalhos a { padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
