@@ -137,6 +137,7 @@
             <div class="mb-7">
               <div class="d-flex align-items-center justify-content-between flex-wrap">
                 <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
+                  <span class="mr-2"><?= botao_ajuda('saxweb-lote-de-montagem', 'o lote de montagem') ?></span>
                   <button type="button" onclick="verificarAcesso('novo', '<?= base_url('purchase/assembly_batch/create') ?>')" class="btn btn-default mr-2">
                     <i class="fas fa-plus"></i> Novo
                   </button>
