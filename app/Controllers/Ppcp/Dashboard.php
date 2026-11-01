@@ -56,16 +56,38 @@ class Dashboard extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    /**
+     * Tela inicial no visual aprovado para Vendas (view ppcp/dashboard/home_nova + dist/js/ppcp/home_nova.js +
+     * dist/css/telas_iniciais.css), com os mesmos dados (GET /analise_ppcp), permissões e exportação.
+     * Para voltar à tela anterior, troque o corpo deste método por `return $this->anterior();`.
+     */
     public function index()
+    {
+        $this->prepararAtalhos();
+        $this->context['styles'] = ['/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css')];
+        $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js'];
+        $this->context['scripts_m'] = ['/dist/js/ppcp/home_nova.js?' . @filemtime(FCPATH . 'dist/js/ppcp/home_nova.js')];
+        return view('ppcp/dashboard/home_nova', $this->context);
+    }
+
+    /** Tela anterior (backup, sem alterações): ppcp/home/anterior. */
+    public function anterior()
+    {
+        $this->prepararAtalhos();
+        $this->context['styles'] = ['/plugins/toastr/toastr.min.css'];
+        $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js', '/plugins/toastr/toastr.min.js'];
+        $this->context['scripts_m'] = ['/dist/js/ppcp/tela_inicial.js'];
+        return view('ppcp/dashboard/index', $this->context);
+    }
+
+    private function prepararAtalhos(): void
     {
         $rotas = service('routes')->getRoutes('get');
         $this->context['atalhos'] = array_values(array_filter(self::ATALHOS, fn($a) => array_key_exists($a[0], $rotas)));
         // Com a tela de Ordens de produção, a lista "Precisa de atenção" abre a OP; sem ela, o Painel de operações filtrado
         $this->context['tem_ordens'] = (bool) preg_grep('#^ppcp/production_orders/view/#', array_keys($rotas));
-        $this->context['styles'] = ['/plugins/toastr/toastr.min.css'];
-        $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js', '/plugins/toastr/toastr.min.js'];
-        $this->context['scripts_m'] = ['/dist/js/ppcp/tela_inicial.js'];
-        return view('ppcp/dashboard/index', $this->context);
+        $this->context['tem_gerador'] = array_key_exists('ppcp/op_generator', $rotas);
+        $this->context['tem_apontamento'] = array_key_exists('ppcp/operation_appointment', $rotas);
     }
 
     /** Indicadores, mês a mês, carga por célula, perdas por motivo e a lista "Precisa de atenção" em XLSX, CSV ou PDF. */

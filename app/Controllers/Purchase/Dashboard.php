@@ -36,7 +36,50 @@ class Dashboard extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    /**
+     * Atalhos da tela inicial: [rota, título, descrição, ícone, permissão]. Só aparecem as rotas que existem nesta
+     * instalação; sem a permissão, o atalho continua visível com o cadeado e o clique mostra o aviso.
+     */
+    private const ATALHOS = [
+        ['purchase/purchase_quotes', 'Orçamentos de compra', 'Em aberto, aprovados e recebidos', 'fa-file-invoice-dollar', '027.01'],
+        ['purchase/assembly_batch', 'Lotes de montagem', 'Consultar e acompanhar os lotes', 'fa-tasks', '063.01'],
+        ['purchase/stock_movement', 'Movimentação de estoque', 'Entradas e saídas por produto', 'fa-exchange-alt', '051.01'],
+        ['general/products', 'Produtos', 'Cadastro, estoque e custos', 'fa-box', '009.01'],
+        ['general/providers', 'Fornecedores', 'Cadastro e prévia do fornecedor', 'fa-truck', '002.01'],
+        ['purchase/price_tables', 'Tabelas de preços', 'Preços por tabela', 'fa-tags', '024.01'],
+        ['purchase/margin_levels', 'Níveis de margem', 'Margens por nível', 'fa-layer-group', '372.01'],
+        ['purchase/additional_margins', 'Margens adicionais', 'Acréscimos sobre a margem', 'fa-percentage', '339.01'],
+        ['purchase/product_unlock', 'Desbloqueio de produtos', 'Produtos bloqueados para venda', 'fa-unlock-alt', '302.01'],
+    ];
+
+    /**
+     * Tela inicial de Compras no visual aprovado para Vendas (view purchase/home_nova + dist/js/purchase/home_nova.js +
+     * dist/css/telas_iniciais.css): ações de criar, atalhos e indicadores dos orçamentos de compra (GET /orcamentos_compra
+     * com somente_total=1; 027.01 conferida na API, que também aplica as empresas liberadas).
+     * Para voltar à tela anterior (cards de lote de montagem), troque o corpo deste método por `return $this->anterior();`.
+     */
     public function index()
+    {
+        $rotas = service('routes')->getRoutes('get');
+        $this->context['atalhos'] = array_values(array_filter(self::ATALHOS, fn($a) => self::telaExiste($a[0], $rotas)));
+        $this->context['styles'] = ['/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css')];
+        $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js'];
+        $this->context['scripts_m'] = ['/dist/js/purchase/home_nova.js?' . @filemtime(FCPATH . 'dist/js/purchase/home_nova.js')];
+        return view('purchase/home_nova', $this->context);
+    }
+
+    /** A tela existe nesta instalação: rota explícita ou controller da rota automática (ex.: purchase/stock_movement). */
+    private static function telaExiste(string $rota, array $rotas): bool
+    {
+        if (array_key_exists($rota, $rotas)) {
+            return true;
+        }
+        [$pasta, $tela] = array_pad(explode('/', $rota, 2), 2, '');
+        return $tela !== '' && class_exists('App\\Controllers\\' . ucfirst($pasta) . '\\' . ucfirst($tela));
+    }
+
+    /** Tela anterior (backup, sem alterações): purchase/home/anterior. */
+    public function anterior()
     {
         $this->scripts_m[] ='/dist/js/purchase/dashboard.js';
         $this->context['scripts_m'] = $this->scripts_m;

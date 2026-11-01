@@ -70,6 +70,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('sales', ["namespace" => "App\Controllers\Sales"], function($routes) {
         $routes->get('home', 'Dashboard::index');
+        $routes->get('home/nova', 'Dashboard::nova'); // Endereço da antiga prévia: redireciona para sales/home
+        $routes->get('home/anterior', 'Dashboard::anterior'); // Backup da tela inicial anterior (ver Dashboard::TELA_NOVA)
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
     });
@@ -220,6 +222,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
         $routes->get('home', 'Dashboard::index');
+        $routes->get('home/anterior', 'Dashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('financial/home', 'Dashboard::index');
         $routes->get('financial/dashboard', 'Dashboard::index');
@@ -289,6 +292,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('purchase', ["namespace" => "App\Controllers\Purchase"], function($routes) {
         $routes->get('home', 'Dashboard::index');
+        $routes->get('home/anterior', 'Dashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('departaments', 'Departaments::index');
         $routes->get('departaments/create', 'Departaments::create');
@@ -324,6 +328,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('price_tables/edit/(:num)', 'Price_tables::edit/$1');
         $routes->get('price_tables/view/(:num)', 'Price_tables::view/$1');
         $routes->get('price_tables/exportar/(:alpha)', 'Price_tables::exportar/$1');
+
+        $routes->get('product_unlock', 'Product_unlock::index');
+        $routes->get('product_unlock/exportar/(:alpha)', 'Product_unlock::exportar/$1');
+
+        $routes->get('price_adjustment', 'Price_adjustment::index');
+        $routes->get('price_adjustment/exportar/(:alpha)', 'Price_adjustment::exportar/$1');
+        $routes->get('price_adjustment/modelo', 'Price_adjustment::modelo');
+        $routes->post('price_adjustment/estado', 'Price_adjustment::estado');
+        $routes->post('price_adjustment/planilha', 'Price_adjustment::planilha');
 
         $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
         $routes->get('purchase_quotes/analise', 'Purchase_quotes::analise');
@@ -372,6 +385,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('home/exportar/(:alpha)', 'Dashboard::exportar/$1');
+        $routes->get('home/anterior', 'Dashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('structure_importer', 'StructureImporter::index');
         $routes->get('op_generator', 'OpGenerator::index');
         // Cadastros auxiliares (células, máquinas, recursos, ferramentas, conjuntos, motivos de perda e operadores)
@@ -408,12 +422,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
+        $routes->get('home/anterior', 'ProjectDashboard::anterior'); // Tela inicial anterior (backup da troca de 01/11/2026)
         $routes->get('project_dashboard', 'ProjectDashboard::index');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
+        $routes->get('sales_dashboard/anterior', 'Sales_dashboard::anterior'); // Backup do Dashboard de vendas anterior
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');
         $routes->get('customers', 'Customers::index');

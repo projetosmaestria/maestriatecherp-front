@@ -217,6 +217,16 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'margens adicionais',
                 'funcoes' => ['02' => ['cadastrar margens adicionais', 'Nova']],
             ],
+            '302' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 302 - Recálculo de custos, preços e lucros',
+                'objeto' => 'desbloqueio de produtos para recálculo de preço',
+                'funcoes' => ['01' => ['desbloquear produtos para recálculo de preço', 'Acessar']],
+            ],
+            '055' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Reajuste &gt; 055 - Reajuste de custos, preços e lucros',
+                'objeto' => 'reajuste de preços',
+                'funcoes' => ['01' => ['reajustar custos, preços e lucros', 'Acessar']],
+            ],
             // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010)
             '400' => [
                 'caminho' => 'Aba PPCP &gt; Cadastro &gt; 400 - Lista de Operações',

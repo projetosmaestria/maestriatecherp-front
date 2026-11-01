@@ -178,6 +178,64 @@ class Providers extends BaseController
         return view('general/providers/form', $this->context);
     }
 
+    /**
+     * Prévia do novo visual das telas, só para testes (pela rota automática):
+     *   general/providers/nova, nova/create, nova/edit/:id e nova/view/:id.
+     * Mesmos dados, JS, permissões e bloqueios da tela atual; muda só o CSS (dist/css/telas_nova.css, escopado em
+     * body.tela-nova), a listagem usa a view index_nova.php (mesmos ids) e dist/js/general/providers/nova/previa.js
+     * mantém a navegação dentro da prévia. A tela atual não muda.
+     */
+    public function nova($acao = null, $id = null)
+    {
+        $css = '/dist/css/telas_nova.css?' . @filemtime(FCPATH . 'dist/css/telas_nova.css');
+        $js = '/dist/js/general/providers/nova/previa.js?' . @filemtime(FCPATH . 'dist/js/general/providers/nova/previa.js');
+
+        if ($acao === null) {
+            if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+                return $negado;
+            }
+            $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+            $this->styles[] = '/plugins/select2/css/select2.min.css';
+            $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+            $this->styles[] = $css;
+            $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+            $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+            $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
+            $this->scripts[] = $js;
+            $this->scripts_m[] = '/dist/js/general/providers/index.js';
+            $this->context['styles'] = $this->styles;
+            $this->context['scripts'] = $this->scripts;
+            $this->context['scripts_m'] = $this->scripts_m;
+            $this->context['permissoes'] = $this->permissoesTela();
+            return $this->decorarPrevia(view('general/providers/index_nova', $this->context), 'general/providers');
+        }
+
+        $acao = strtolower((string) $acao);
+        if (!in_array($acao, ['create', 'edit', 'view'], true) || ($acao !== 'create' && !ctype_digit((string) $id))) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        // O formulário (form.php) usa $method para o título e o modo de leitura
+        $this->context['method'] = $acao;
+        $this->styles[] = $css;
+        $this->context['styles'] = $this->styles;
+        $this->scripts[] = $js;
+        $saida = $acao === 'create' ? $this->create() : $this->$acao($id);
+        if (!is_string($saida)) {
+            return $saida; // sem permissão: mesmo redirecionamento da tela atual
+        }
+        return $this->decorarPrevia($saida, 'general/providers' . ($acao === 'create' ? '/create' : "/{$acao}/{$id}"));
+    }
+
+    /** Marca a página com body.tela-nova e acrescenta a faixa "Prévia do novo visual" no topo do conteúdo. */
+    private function decorarPrevia(string $html, string $voltar): string
+    {
+        $html = preg_replace('/<body class="/', '<body class="tela-nova ', $html, 1);
+        $faixa = '<div class="tn-faixa-previa" role="note"><i class="fas fa-flask mr-1" aria-hidden="true"></i>'
+            . 'Prévia do novo visual das telas · <a href="' . esc(base_url($voltar), 'attr') . '" data-sem-previa>Voltar para a tela atual</a></div>';
+        return preg_replace_callback('/<div class="content-wrapper">/', fn($m) => $m[0] . $faixa, $html, 1);
+    }
+
     private const ATIVIDADES = [
         'D' => 'Distribuidora', 'I' => 'Indústria', 'R' => 'Revendedora', 'P' => 'Prestadora de serviços', 'O' => 'O.N.G.',
         'M' => 'Órgão público municipal', 'E' => 'Órgão público estadual', 'F' => 'Órgão público federal', 'U' => 'Outro',

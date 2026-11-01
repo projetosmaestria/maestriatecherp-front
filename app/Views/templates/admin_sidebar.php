@@ -489,6 +489,8 @@
 				"\App\Controllers\Purchase\Margin_levels",
 				"\App\Controllers\Purchase\Additional_margins",
 				"\App\Controllers\Purchase\Price_tables",
+				"\App\Controllers\Purchase\Product_unlock",
+				"\App\Controllers\Purchase\Price_adjustment",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -516,6 +518,18 @@
 						<a <?= bloqueio_permissao('024.01') ?> href="<?= base_url('purchase/price_tables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Price_tables") ? 'active' : '' ?>">
 							<i class="fas fa-tags nav-icon"></i>
 							<p>Tabelas de preços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('302.01') ?> href="<?= base_url('purchase/product_unlock') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_unlock") ? 'active' : '' ?>">
+							<i class="fas fa-unlock-alt nav-icon"></i>
+							<p>Desbloqueio de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('055.01') ?> href="<?= base_url('purchase/price_adjustment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Price_adjustment") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Reajuste de preços</p>
 						</a>
 					</li>
 				</ul>
