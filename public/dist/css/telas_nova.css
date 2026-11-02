@@ -228,6 +228,15 @@ body.tela-nova .tn-segmento {
 }
 body.tela-nova .tn-segmento:hover { color: var(--tn-texto); background: rgba(55, 82, 101, .06); }
 body.tela-nova .tn-segmento[aria-pressed="true"] { background: var(--tn-cartao); color: var(--tn-escuro); font-weight: 500; box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+/* Filtro principal da tela em destaque (ex.: situação em Contas a receber): .filtro-destaque no .form-group do select
+   com data-segmentos, em primeiro na barra; o segmento escolhido fica na cor principal */
+body.tela-nova .tela .tela-filtros .filtro-destaque label { font-weight: 600; color: var(--tn-escuro); }
+body.tela-nova .filtro-destaque .tn-segmentos { border-color: var(--tn-principal); background: var(--tn-cartao); }
+body.tela-nova .filtro-destaque .tn-segmento { padding: 0 18px; font-size: 14px; font-weight: 500; }
+body.tela-nova .filtro-destaque .tn-segmento[aria-pressed="true"] { background: var(--tn-principal); color: #fff; box-shadow: none; }
+@media (max-width: 575.98px) {
+    body.tela-nova .filtro-destaque .tn-segmento { padding: 0 6px; font-size: 13.5px; white-space: nowrap; }
+}
 
 /* Resumo (na barra, ao lado dos botões) e etiquetas do filtro avançado */
 body.tela-nova .tela-resumo { margin: 0; font-size: 12.5px; color: var(--tn-texto-3); min-height: 19px; }

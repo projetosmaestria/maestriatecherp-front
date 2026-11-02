@@ -120,7 +120,29 @@ export function ligarPreviaGrid({ painel, container, grid, tabela, abrir }) {
     };
     const mostrar = (codigo) => { destacar(codigo); painel.abrir(codigo); };
     painel.elemento.on("painel:fechado", () => destacar(null));
-    const linhaDoEvento = (e, el) => ($(e.target).closest("td.dt-checkboxes-cell, td:first-child, a, button, input, .dtr-control, .dropdown-menu").length ? null : tabela().row(el).data());
+    // célula da caixa de seleção (coluna 0) e o ícone "+" do responsivo não abrem a prévia
+    const ehCaixa = (td) => !!td && (td.classList.contains("dt-checkboxes-cell") || !!td.querySelector('input[type="checkbox"]'));
+    const noIconeMais = (e, td) => {
+        if (!td || !td.classList.contains("dtr-control")) return false;
+        return e.clientX - td.getBoundingClientRect().left <= (parseFloat(getComputedStyle(td).paddingLeft) || 0);
+    };
+    const linhaDoEvento = (e, el) => {
+        const td = $(e.target).closest("td")[0];
+        if (ehCaixa(td) || noIconeMais(e, td) || $(e.target).closest("a, button, input, .dropdown-menu").length) return null;
+        return tabela().row(el).data();
+    };
+
+    // No celular o "+" do responsivo fica na primeira coluna visível, que em várias telas é a do nome: só o ícone
+    // mostra as colunas escondidas; tocar no resto da célula abre a prévia (sem deixar o responsivo expandir a linha)
+    $(container)[0]?.addEventListener("click", (e) => {
+        const td = e.target.closest?.("td.dtr-control");
+        if (!td || ehCaixa(td) || !td.closest(grid) || noIconeMais(e, td)) return;
+        e.stopPropagation();
+        const dados = linhaDoEvento(e, td.parentNode);
+        if (!dados) return;
+        mostrar(dados[0]);
+        painel.elemento[0].focus({ preventScroll: true });
+    }, true);
 
     $(container).on("click", `${grid} tbody tr`, function (e) {
         const dados = linhaDoEvento(e, this);

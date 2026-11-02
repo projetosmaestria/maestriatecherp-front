@@ -515,13 +515,52 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],
                 ],
             ],
-            // Recebimentos (CRM e BI > Financeiro > Contas a receber; a tela de Contas a receber confere na API)
+            // Contas a receber (Financeiro > Contas a receber e CRM e BI > Financeiro > Contas a receber; a API confere de novo)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
+                'objeto' => 'o contas a receber',
                 'funcoes' => [
-                    '01' => ['consultar o contas a receber', 'Consultar'], '05' => ['emitir relatórios do contas a receber', 'Relatórios'], '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
-                    '08' => ['baixar recebimentos', 'Baixar'], '09' => ['estornar baixas de recebimentos', 'Estornar'],
+                    '01' => ['consultar o contas a receber', 'Consultar'],
+                    '02' => ['incluir títulos a receber', 'Novo'],
+                    '03' => ['alterar títulos a receber', 'Alterar'],
+                    '04' => ['excluir títulos a receber', 'Excluir'],
+                    '05' => ['emitir relatórios do contas a receber', 'Relatórios'],
+                    '06' => ['consultar e incluir históricos de cobrança', 'Histórico de cobrança'],
+                    '07' => ['ver o agrupamento de títulos', 'Origem'],
+                    '08' => ['baixar recebimentos', 'Baixar'],
+                    '09' => ['estornar baixas de recebimentos', 'Estornar'],
+                    '13' => ['alterar a data de lançamento de títulos a receber', 'Alterar data de lançamento'],
+                    '14' => ['ver os recebimentos de outros vendedores do seu departamento', 'Ver recebimentos de outros vend. mesmo Departamento'],
+                    '15' => ['emitir recibo de títulos ainda não baixados', 'Emitir Recibo (não-baixados)'],
+                    '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
+                    '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
+                    '33' => ['ver o rateio de títulos', 'Ratear'],
+                    '39' => ['ver os recebimentos de vendedores de todos os departamentos', 'Ver recebimentos de outros vendedores de todos Departamentos'],
                 ],
+            ],
+            '142' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 142 - Baixados',
+                'funcoes' => [
+                    '01' => ['alterar o histórico de títulos já recebidos', 'Alterar Histórico'],
+                    '02' => ['emitir recibo de títulos já recebidos', 'Emitir Recibo'],
+                    '03' => ['alterar a competência de títulos já recebidos', 'Alterar Competência'],
+                ],
+            ],
+            '141' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 141 - Provenientes de faturamento',
+                'funcoes' => [
+                    '01' => ['alterar o documento de títulos gerados por faturamento', 'Alterar Documento'],
+                    '02' => ['alterar o bloqueto de títulos gerados por faturamento', 'Alterar Bloqueto'],
+                    '03' => ['alterar o vencimento de títulos gerados por faturamento', 'Alterar Vencimento'],
+                    '04' => ['alterar o plano financeiro de títulos gerados por faturamento', 'Alterar Plano de contas'],
+                    '05' => ['alterar o tipo de recebimento de títulos gerados por faturamento', 'Alterar Tipo de Recebimento'],
+                    '06' => ['alterar o histórico de títulos gerados por faturamento', 'Alterar Histórico'],
+                    '07' => ['ver os títulos a receber gerados por faturamento', 'Visualizar'],
+                ],
+            ],
+            '154' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 154 - Cadastrados manualmente',
+                'funcoes' => ['01' => ['ver os títulos a receber lançados manualmente', 'Visualizar']],
             ],
             // CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [

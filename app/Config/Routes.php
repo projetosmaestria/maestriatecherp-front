@@ -257,6 +257,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billings/entry_note', 'Billings::entry_note');
         $routes->get('billings/exit_note', 'Billings::exit_note');
 
+        // Contas a receber (recebimentos)
+        $routes->get('receipts', 'Receipts::index');
+        $routes->get('receipts/create', 'Receipts::create');
+        $routes->get('receipts/edit/(:num)', 'Receipts::edit/$1');
+        $routes->get('receipts/view/(:num)', 'Receipts::view/$1');
+        $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
+        $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
+
         // Pagamentos (contas a pagar)
         $routes->get('payments', 'Payments::index');
         $routes->get('payments/create', 'Payments::create');
