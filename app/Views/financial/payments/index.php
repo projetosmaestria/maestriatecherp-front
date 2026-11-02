@@ -30,6 +30,9 @@
             <h1>Pagamentos</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-pagamentos', 'a tela de pagamentos') ?>
+                <button type="button" class="btn btn-outline-success" <?= has_permission('115.07') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('115.07') ?> title="Baixar em dinheiro os títulos selecionados (no caixa aberto ou na conta)">
+                    <i class="fas fa-hand-holding-usd mr-1"></i> Baixar selecionados
+                </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('115.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -56,7 +59,7 @@
      <?= bloqueio_permissao('115.03', 'data-aviso-alterar') ?>
      <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'rateios' => '115.21', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'rateios' => '115.21', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">

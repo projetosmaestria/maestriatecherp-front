@@ -715,6 +715,8 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
+				"\App\Controllers\Financial\Cash_summary",
+				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial"
@@ -739,6 +741,18 @@
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('156.01') ?> href="<?= base_url('financial/cash_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_movement") ? 'active' : '' ?>">
+							<i class="fas fa-cash-register nav-icon"></i>
+							<p>Movimento de caixa</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('155.01') ?> href="<?= base_url('financial/cash_summary') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_summary") ? 'active' : '' ?>">
+							<i class="fas fa-calculator nav-icon"></i>
+							<p>Resumo de caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">

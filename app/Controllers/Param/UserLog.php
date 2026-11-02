@@ -82,6 +82,8 @@ class UserLog extends BaseController
         'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
         'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
+        // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão
+        'mov_caixa' => ['nome' => 'Caixas (resumo/movimento)', 'tela' => 'financial/cash_summary/view/'],
         // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
         // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)

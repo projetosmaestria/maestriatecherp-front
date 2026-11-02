@@ -357,6 +357,28 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['ver o agrupamento de títulos', 'Origem'],
                     '12' => ['emitir recibos de pagamentos baixados', 'Emitir Recibo (baixados)'],
                     '21' => ['ver o rateio de títulos', 'Ratear'],
+                    '07' => ['baixar pagamentos', 'Baixar'],
+                    '08' => ['estornar baixas de pagamentos', 'Estornar'],
+                    '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
+                ],
+            ],
+            // Financeiro > Movimentação > Resumo de caixa/balcão e Movimento de caixa/balcão
+            '155' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 155 - Resumo dos caixas',
+                'funcoes' => [
+                    '01' => ['consultar o resumo de caixa', 'Consultar'],
+                    '02' => ['fazer transferências e encerrar caixas', 'Transferências'],
+                    '03' => ['estornar o encerramento de caixas', 'Reabrir'],
+                    '04' => ['excluir caixas', 'Excluir'],
+                    '05' => ['ver os caixas de outros operadores', 'Visualiza Todos os Caixas'],
+                ],
+            ],
+            '156' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 156 - Movimento de caixa',
+                'funcoes' => [
+                    '01' => ['abrir, fechar e reabrir o seu caixa', 'Abrir/Reabrir'],
+                    '02' => ['emitir o relatório e o recibo do caixa', 'Relatório'],
+                    '03' => ['ver os saldos do caixa', 'Visualizar Saldos'],
                 ],
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
@@ -496,7 +518,10 @@ if (!function_exists('permissoes_grupos')) {
             // Recebimentos (CRM e BI > Financeiro > Contas a receber; a tela de Contas a receber confere na API)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
-                'funcoes' => ['01' => ['consultar o contas a receber', 'Consultar'], '05' => ['emitir relatórios do contas a receber', 'Relatórios'], '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento']],
+                'funcoes' => [
+                    '01' => ['consultar o contas a receber', 'Consultar'], '05' => ['emitir relatórios do contas a receber', 'Relatórios'], '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
+                    '08' => ['baixar recebimentos', 'Baixar'], '09' => ['estornar baixas de recebimentos', 'Estornar'],
+                ],
             ],
             // CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [

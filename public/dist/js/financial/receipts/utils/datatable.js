@@ -88,10 +88,18 @@ function montarAcoes(codigo, dataPagamento) {
         dataPagamento !== null && dataPagamento !== '1899-12-30';
 
     const itens = [];
+    // Baixar / Estornar baixa: modal da baixa (financial/baixa/baixa_titulos.js, ligado em receipts/index.js). Sem a
+    // permissão (102.08 / 102.09), o item aparece e o clique mostra o aviso (data-aviso-* em #datatable-list-receipt)
+    const aviso = (acao) => document.getElementById('datatable-list-receipt')?.getAttribute(`data-aviso-${acao}`) || '';
+    const attr = (t) => String(t).replace(/"/g, '&quot;');
     if (!pago) {
-        itens.push(`<button type="button" class="dropdown-item" onclick="verificarAcesso('baixar', '${base_url}/financial/receipt/baixar/${codigo}')">Baixar</button>`);
+        itens.push(aviso('baixar')
+            ? `<button type="button" class="dropdown-item" data-sem-permissao="${attr(aviso('baixar'))}">Baixar</button>`
+            : `<button type="button" class="dropdown-item" data-baixar-titulo="R" data-codigo="${codigo}">Baixar</button>`);
     } else {
-        itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/estornar/${codigo}">Estornar</a>`);
+        itens.push(aviso('estornar-baixa')
+            ? `<button type="button" class="dropdown-item" data-sem-permissao="${attr(aviso('estornar-baixa'))}">Estornar baixa</button>`
+            : `<button type="button" class="dropdown-item" data-estornar-baixa="R" data-codigo="${codigo}">Estornar baixa</button>`);
     }
     itens.push(`<a class="dropdown-item" href="${base_url}/financial/receipt/boleto/${codigo}">Boleto</a>`);
     return itens;

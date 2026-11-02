@@ -381,6 +381,9 @@
                                     <button type="button" onclick="verificarAcesso('novo', '<?= base_url('financial/receipts/create') ?>')" class="btn btn-primary mr-2">
                                         <i class="fas fa-plus"></i> Novo
                                     </button>
+                                    <button type="button" class="btn btn-outline-success mr-2" <?= has_permission('102.08') ? 'id="btnBaixarSelecionados"' : bloqueio_permissao('102.08') ?> title="Baixar em dinheiro ou Pix os recebimentos marcados (no caixa aberto ou na conta)">
+                                        <i class="fas fa-hand-holding-usd"></i> Baixar selecionados
+                                    </button>
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-default">Outras Opções</button>
                                         <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
@@ -409,7 +412,7 @@
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body">
-                        <div class="datatable-container" id="datatable-list-receipt"></div>
+                        <div class="datatable-container" id="datatable-list-receipt" <?= bloqueio_permissao('102.08', 'data-aviso-baixar') ?> <?= bloqueio_permissao('102.09', 'data-aviso-estornar-baixa') ?>></div>
                     </div>
                     <!-- /.card-body -->
                 </div>

@@ -264,6 +264,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
 
+        // Resumo de caixa/balcão (155) e Movimento de caixa/balcão (156)
+        $routes->get('cash_summary', 'Cash_summary::index');
+        $routes->get('cash_summary/view/(:segment)', 'Cash_summary::view/$1');
+        $routes->get('cash_summary/exportar/(:alpha)', 'Cash_summary::exportar/$1');
+        $routes->get('cash_summary/relatorio/(:segment)/(:alpha)', 'Cash_summary::relatorio/$1/$2');
+        $routes->get('cash_summary/tipo_recebimento', 'Cash_summary::tipo_recebimento');
+        $routes->get('cash_movement', 'Cash_movement::index');
+
         // DRE Gerencial
         $routes->get('dre', 'Dre::index');
 

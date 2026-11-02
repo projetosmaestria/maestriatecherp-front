@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
@@ -35,7 +36,12 @@ export function itensMenu(t) {
     const aprovar = avisoAprovar
         ? `<a class="dropdown-item" href="#" data-sem-permissao="${escapar(avisoAprovar)}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`
         : `<a class="dropdown-item btn-aprovacao" href="#" data-codigo="${escapar(t.codigo)}" data-aprovar="${t.aprovado ? 0 : 1}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`;
-    return montarItens(GRUPOS, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${aprovar}`);
+    // Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
+    const pago = Number(t.valor_pago) > 0 || /^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01";
+    const [acaoBaixa, iconeBaixa, textoBaixa] = pago ? ["estornar-baixa", "fa-undo", "Estornar baixa"] : ["baixar", "fa-hand-holding-usd", "Baixar (dinheiro)"];
+    const avisoBaixa = avisoPermissao(acaoBaixa);
+    const baixar = `<a class="dropdown-item" href="#" ${avisoBaixa ? `data-sem-permissao="${escapar(avisoBaixa)}"` : `data-acao-pagar="${acaoBaixa}" data-codigo="${escapar(t.codigo)}"`}><i class="fas ${iconeBaixa} fa-fw mr-2 text-muted"></i>${textoBaixa}</a>`;
+    return montarItens(GRUPOS, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${baixar}${aprovar}`);
 }
 
 const titulo = (t) => `Título ${escapar(t.codigo)}${t.documento ? ` · doc. ${escapar(t.documento)}` : ""}`;
@@ -189,6 +195,8 @@ export function ligarAcoesPagar({ aoAlterar } = {}) {
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este pagamento não foi gerado a partir de um faturamento.");
                 location.href = `${base()}/financial/billings/view/${encodeURIComponent(t.cad_nf || t.nota.codigo)}`; break;
+            case "baixar": abrirBaixa({ tipo: "P", codigos: [String(t.codigo)], aoConcluir: aoAlterar }); break;
+            case "estornar-baixa": estornarBaixa({ tipo: "P", codigo: t.codigo, documento: t.documento, aoConcluir: aoAlterar }); break;
             case "duplicar": duplicar(t, aoAlterar); break;
             case "recibo":
                 if (!(Number(t.valor_pago) > 0)) return toastr["info"]("O recibo é emitido para títulos pagos.");

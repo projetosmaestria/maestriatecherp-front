@@ -7,6 +7,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesPagar } from "./utils/acoes.js";
+import { abrirBaixa } from "../baixa/baixa_titulos.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
@@ -93,6 +94,14 @@ function mostrarVisao(nova) {
 function atualizarBotaoRemover() {
     const qtd = visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().count() : 0;
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+    $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
+}
+
+/** Depois de baixar ou estornar: recarrega a lista (mantém a página) e a prévia aberta. */
+function aposBaixa() {
+    if (visao === "cards") cards.carregar(true);
+    else { tabela.column(0).checkboxes.deselectAll(); tabela.ajax.reload(null, false); }
+    if (window._previaPagar && window._previaPagar.aberto()) window._previaPagar.abrir(window._previaPagar.atual());
 }
 
 async function alterarAprovacao(codigo, aprovar) {
@@ -196,7 +205,7 @@ $(async function () {
     $("#cards_mais").on("click", () => cards.carregar(false));
 
     // Prévia do título: o clique na linha abre o painel lateral; duplo clique ou Enter abre o título
-    ligarAcoesPagar();
+    ligarAcoesPagar({ aoAlterar: aposBaixa });
     window._previaPagar = criarPainelDetalhe({ chave: "pagamentos", carregar: carregarResumo, desenhar: desenharResumo });
     ligarPreviaGrid({
         painel: window._previaPagar, container: "#datatable-list-pagamentos", grid: "#datatable-pagamentos-lista", tabela: () => tabela,
@@ -209,6 +218,12 @@ $(async function () {
     $("#lista_cards").on("click", ".btn-copiar-pix", function () { copiarPix(String($(this).data("pix")), $(this)); });
 
     $("#datatable-list-pagamentos").on("change", "#datatable-pagamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    // Baixa dos selecionados (dinheiro; no caixa aberto ou na conta), sem parcial
+    $("#btnBaixarSelecionados").on("click", () => {
+        const ids = tabela.column(0).checkboxes.selected().toArray().map(String);
+        abrirBaixa({ tipo: "P", codigos: ids, aoConcluir: aposBaixa });
+    });
 
     // Exclusão em lote, tudo ou nada: 409 lista os títulos baixados, com lançamento ou gerados por faturamento
     $("#btnAbrirRemover").on("click", async () => {

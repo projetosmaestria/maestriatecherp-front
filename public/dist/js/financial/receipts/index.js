@@ -1,6 +1,7 @@
-import { datatable_html, datatable, formatarData, formatarValor, determinarSituacao, montarAcoes } from "./utils/datatable.js";
+import { datatable_html, datatable, recarregarCards, formatarData, formatarValor, determinarSituacao, montarAcoes } from "./utils/datatable.js";
 import { filters } from "../../helpers/filters.js";
 import { api_get } from "../../helpers/api/get.js";
+import { abrirBaixa, ligarBaixaTitulos } from "../baixa/baixa_titulos.js";
 
 var dataTable;
 
@@ -141,6 +142,19 @@ $(document).ready(function () {
     }
     let codigo = $(this).find("td:nth-child(2)").text();
     Box(codigo, $(this));
+  });
+
+  // Baixa (dinheiro ou Pix, no caixa aberto ou na conta) e estorno: linha, cards, detalhe e os selecionados
+  const aposBaixa = () => {
+    $("#modalDetalheRecebimento").modal("hide");
+    if ($.fn.dataTable.isDataTable("#datatable")) $("#datatable").DataTable().ajax.reload(null, false);
+    else recarregarCards();
+  };
+  ligarBaixaTitulos({ aoConcluir: aposBaixa });
+  $("#btnBaixarSelecionados").on("click", function () {
+    const ids = $.fn.dataTable.isDataTable("#datatable") ? $("#datatable").DataTable().column(0).checkboxes.selected().toArray().map(String) : [];
+    if (!ids.length) return toastr["info"]("Marque os recebimentos a baixar na primeira coluna da grade.");
+    abrirBaixa({ tipo: "R", codigos: ids, aoConcluir: aposBaixa });
   });
 
   $("#modalDetalheRecebimento").on("hidden.bs.modal", function () {
