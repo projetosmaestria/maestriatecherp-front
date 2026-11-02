@@ -111,10 +111,10 @@ function criarListagem() {
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
             { targets: 0, responsivePriority: 2, className: "text-nowrap" },
-            { targets: 1, responsivePriority: 4 },
+            { targets: 1, responsivePriority: 4, className: "grid-quebra" },
             { targets: 2, responsivePriority: 5 },
             { targets: 3, responsivePriority: 1 },
-            { targets: 4, orderable: false, responsivePriority: 6 },
+            { targets: 4, orderable: false, responsivePriority: 6, className: "grid-quebra" },
             { targets: 5, orderable: false, responsivePriority: 3, className: "text-right" },
         ],
         ajax: (data, callback) => {

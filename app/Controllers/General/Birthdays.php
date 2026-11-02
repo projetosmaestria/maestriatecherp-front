@@ -50,7 +50,7 @@ class Birthdays extends BaseController
         }
 
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'general/birthdays') === false ? $anterior : base_url('modulos'));
     }
 

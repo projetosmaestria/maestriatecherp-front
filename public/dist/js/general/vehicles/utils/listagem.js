@@ -91,7 +91,8 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) ? "text-right" : ["placa", "data", "cor"].includes(c.tipo) ? "text-nowrap" : "",
+                // Marca/modelo e cliente quebram linha em vez de levar as demais colunas para o "+"
+                className: DIREITA.has(c.tipo) ? "text-right" : ["placa", "data", "cor"].includes(c.tipo) ? "text-nowrap" : ["veiculo", "cliente"].includes(c.tipo) ? "grid-quebra" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],

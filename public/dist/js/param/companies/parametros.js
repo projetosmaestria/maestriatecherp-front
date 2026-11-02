@@ -138,21 +138,15 @@ function carregarDadosEmpresa(id) {
             const emp = response && response.data ? response.data : (response || {});
             const razao = emp.razao_social || emp.nome_fantasia || "Empresa";
             const cnpj = emp.cnpj || "-";
-            const html = `
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-primary mr-2" style="font-size: 0.95rem;">Empresa #${id}</span>
-                    <strong class="text-dark" style="font-size: 1.05rem;">${razao}</strong>
-                    <span class="text-muted ml-2">| CNPJ: ${cnpj}</span>
-                </div>
-            `;
-            $("#empresa_header_info").html(html);
+            // Subtítulo do cabeçalho do padrão: empresa, razão social e CNPJ em uma linha de texto
+            $("#empresa_header_info").text(`Empresa #${id} · ${razao} · CNPJ ${cnpj}`);
 
             camposOriginais = emp.parametro_campos || [];
             renderizarCamposSaxWeb(camposOriginais);
         })
         .catch((error) => {
             console.error("Erro ao carregar dados da empresa:", error);
-            $("#empresa_header_info").html(`<span class="text-muted">Empresa #${id}</span>`);
+            $("#empresa_header_info").text(`Empresa #${id}`);
             $("#container_campos_saxweb").html('<div class="alert alert-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Não foi possível carregar os campos da empresa.</div>');
         });
 }

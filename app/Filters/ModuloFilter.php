@@ -11,6 +11,7 @@ class ModuloFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         if(!session()->has('modulo')) {
+            session()->keepFlashdata('error_permissao');
             return redirect('modulos');
         }
     }

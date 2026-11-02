@@ -44,10 +44,10 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_cnh">CNH</label>
-                        <select id="filtro_cnh" class="form-control">
-                            <option value="">Qualquer situação</option>
+                        <select id="filtro_cnh" class="form-control" data-segmentos>
+                            <option value="" data-rotulo="Todas" title="Qualquer situação da CNH">Qualquer situação</option>
                             <?php foreach ($situacoes_cnh as $valor => $nome): ?>
-                                <option value="<?= $valor ?>"><?= esc($nome) ?></option>
+                                <option value="<?= $valor ?>" data-rotulo="<?= esc($rotulos_cnh[$valor] ?? $nome, 'attr') ?>" title="<?= esc($nome, 'attr') ?>"><?= esc($nome) ?></option>
                             <?php endforeach ?>
                         </select>
                     </div>

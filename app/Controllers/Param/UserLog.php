@@ -120,7 +120,7 @@ class UserLog extends BaseController
         if ($codigo !== self::PERMISSAO_ACESSAR && has_permission(self::PERMISSAO_ACESSAR)) {
             return redirect()->to(base_url('param/user_log'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'param/user_log') === false ? $anterior : base_url('modulos'));
     }
 

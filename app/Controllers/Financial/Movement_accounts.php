@@ -60,7 +60,7 @@ class Movement_accounts extends BaseController
         if ($codigo !== '122.01' && has_permission('122.01')) {
             return redirect()->to(base_url('financial/movement_accounts'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'financial/movement_accounts') === false ? $anterior : base_url('financial/home'));
     }
 

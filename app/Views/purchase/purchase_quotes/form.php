@@ -28,6 +28,11 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
     .totais-orcamento dd { text-align: right; margin-bottom: .25rem; font-variant-numeric: tabular-nums; }
     .totais-orcamento .total-geral { font-size: 1.15rem; font-weight: 700; color: var(--tn-escuro); }
     .analise-item td { background: var(--tn-fundo); }
+    /* Análise do produto: o texto do giro quebra linha (a grid não quebra) e a tabela interna
+       usa o mesmo espaçamento no cabeçalho e nas linhas, para os rótulos ficarem sobre os valores */
+    body.tela-nova #tabela_itens_leitura tr.analise-item > td { white-space: normal; }
+    body.tela-nova #tabela_itens_leitura .analise-item table th,
+    body.tela-nova #tabela_itens_leitura .analise-item table td { padding: .45rem .6rem; font-size: 12.5px; vertical-align: middle; }
     .linha-produto { cursor: pointer; }
 </style>
 

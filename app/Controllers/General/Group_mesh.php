@@ -52,7 +52,7 @@ class Group_mesh extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('general/group_mesh'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'general/group_mesh') === false ? $anterior : base_url('modulos'));
     }
 

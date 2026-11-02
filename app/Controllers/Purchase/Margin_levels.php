@@ -56,7 +56,7 @@ class Margin_levels extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('purchase/margin_levels'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'purchase/margin_levels') === false ? $anterior : base_url('modulos'));
     }
 

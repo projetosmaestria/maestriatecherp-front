@@ -21,6 +21,8 @@ class Drivers extends BaseController
     private const PERMISSAO_RELATORIOS = '1000.05';
 
     private const SITUACOES_CNH = ['vencida' => 'CNH vencida', 'a_vencer' => 'CNH vence em até 30 dias', 'valida' => 'CNH válida'];
+    // Textos curtos do seletor segmentado do filtro (o resumo e o relatório usam os textos completos acima)
+    private const ROTULOS_CNH = ['vencida' => 'Vencida', 'a_vencer' => 'A vencer', 'valida' => 'Válida'];
     private const ORDENACOES = ['codigo', 'nome', 'validade', 'categoria'];
 
     public function __construct() {
@@ -53,7 +55,7 @@ class Drivers extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('general/drivers'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'general/drivers') === false ? $anterior : base_url('modulos'));
     }
 
@@ -79,6 +81,7 @@ class Drivers extends BaseController
         );
         $this->scripts_m[] = '/dist/js/general/drivers/index.js';
         $this->context['situacoes_cnh'] = self::SITUACOES_CNH;
+        $this->context['rotulos_cnh'] = self::ROTULOS_CNH;
         $this->context['permissoes'] = $this->permissoesTela();
         return $this->tela('general/drivers/index');
     }

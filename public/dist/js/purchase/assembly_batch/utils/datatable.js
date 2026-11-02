@@ -3,6 +3,7 @@ import { api_put } from "../../../helpers/api/put.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_delete } from "../../../helpers/api/delete.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 
 function isMobileDevice() {
   return window.matchMedia("(max-width: 767px)").matches;
@@ -15,9 +16,7 @@ function get_params_modal() {
     pageLength: 10,
     autoWidth: false,
     ordering: true,
-    language: {
-      url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
-    },
+    language: IDIOMA_DATATABLE,
     searching: true,
     processing: true,
     serverSide: true,
@@ -103,9 +102,7 @@ function get_params_list() {
     pageLength: 10,
     autoWidth: false,
     ordering: true,
-    language: {
-      url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
-    },
+    language: IDIOMA_DATATABLE,
     searching: true,
     processing: true,
     serverSide: true,
@@ -315,7 +312,7 @@ function get_params_list() {
               '<button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">' +
               '<span class="sr-only">Toggle Dropdown</span>' +
               "</button>" +
-              '<div class="dropdown-menu" role="menu" style="">' +
+              '<div class="dropdown-menu dropdown-menu-right" role="menu">' +
               '<a class="dropdown-item" href="' +
               base_url +
               "/purchase/assembly_batch/edit/" +
@@ -1335,9 +1332,7 @@ async function buscarProdutoComp() {
         destroy: true,
         lengthChange: true,
         pageLength: 10,
-        language: {
-          url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
-        },
+        language: IDIOMA_DATATABLE,
         processing: true,
         serverSide: true,
         columns: [

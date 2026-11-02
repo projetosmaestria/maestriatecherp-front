@@ -49,7 +49,12 @@ const DESENHOS = {
         return `<span class="grid-numero ${v > 0 ? "rp-sobe" : "rp-desce"}">${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>`;
     },
 };
-const PRIORIDADE = { produto: 1, preco: 4, variacao: 5, custo: 6, lbv: 7, promocao: 8 };
+// prioridadeColuna só aceita 1 a 3: com o preço em 3 ele (atual → novo) fica à vista no celular. No celular código e
+// unidade são os primeiros a ir para o "+", para sobrar espaço ao nome do produto
+const PRIORIDADE = { produto: 1, preco: 3 };
+const POR_ULTIMO_NO_CELULAR = ["codigo", "unidade"];
+const prioridade = (c, i) => (POR_ULTIMO_NO_CELULAR.includes(c.coluna) && window.matchMedia("(max-width: 576px)").matches
+    ? 100 + i : prioridadeColuna(PRIORIDADE, c, i));
 
 function desenharCelula(col, l) {
     if (col.coluna === "codigo") return `<span class="grid-numero">${escapar(l.codigo)}</span>`;
@@ -88,7 +93,7 @@ function criarListagem({ corpo, aoCarregar, colunas }) {
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
-                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
+                responsivePriority: prioridade(c, i),
                 className: String(c.tipo).startsWith("reajuste_") || c.tipo === "variacao" ? "text-right text-nowrap" : "",
             })),
         ],

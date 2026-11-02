@@ -197,11 +197,11 @@ function desenharTabela(d) {
     $("#cs_titulo_tabela").text(`O que vai junto, por ${d.dimensao}`);
     $("#cs_tabela").html(`<table class="table table-sm mb-0 grid-padrao" id="cs_tabela_lista">
         <thead><tr><th>${rotulo}</th><th class="text-right">Vendas juntas</th><th class="text-right">% das vendas com o item</th>
-        <th class="text-right" title="Em quantas de todas as vendas do período ele aparece">% em todas as vendas</th><th class="text-right">Força</th></tr></thead>
+        <th class="text-right cs-col-geral" title="Em quantas de todas as vendas do período ele aparece">% em todas as vendas</th><th class="text-right">Força</th></tr></thead>
         <tbody>${d.associados.map((a) => `<tr data-id="${a.id}"><td><div class="grid-titulo">${escapar(a.nome)}</div></td>
             <td class="text-right grid-numero">${inteiro(a.notas)}</td><td class="text-right grid-numero">${pct(a.percentual)}</td>
-            <td class="text-right grid-numero">${pct(a.presenca_geral)}</td>
-            <td class="text-right"><span class="cs-forca ${classeForca(a.lift)}">${vezes(a.lift)}</span></td></tr>`).join("")
+            <td class="text-right grid-numero cs-col-geral">${pct(a.presenca_geral)}</td>
+            <td class="text-right text-nowrap"><span class="cs-forca ${classeForca(a.lift)}">${vezes(a.lift)}</span></td></tr>`).join("")
             || '<tr><td colspan="5" class="text-muted">Nada foi vendido junto com este item no período.</td></tr>'}</tbody></table>`);
 }
 

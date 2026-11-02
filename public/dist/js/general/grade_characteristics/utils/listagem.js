@@ -62,7 +62,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
         columnDefs: [
             { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
             { targets: 1, responsivePriority: 1 },
-            { targets: 2, orderable: false, responsivePriority: 4 },
+            { targets: 2, orderable: false, responsivePriority: 4, className: "grid-quebra" },
             { targets: 3, responsivePriority: 5 },
             { targets: 4, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],

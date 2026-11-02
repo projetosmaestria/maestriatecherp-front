@@ -2,22 +2,26 @@
 
 <?= $this->section('content') ?>
 <link rel="stylesheet" href="<?= base_url('plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') ?>">
+<style>
+    /* Celular: as abas ficam numa linha só e rolam na horizontal (sem quebrar em várias linhas) */
+    @media (max-width: 767.98px) {
+        #tabsParametros { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        #tabsParametros::-webkit-scrollbar { display: none; }
+        #tabsParametros .nav-link { white-space: nowrap; }
+    }
+</style>
 <div class="content-header">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6 d-flex align-items-center" style="gap:.75rem">
-                <h1 class="m-0">Parâmetros da empresa</h1>
+        <div class="tela-cabecalho">
+            <div>
+                <h1>Parâmetros da empresa</h1>
+                <small class="text-muted" id="empresa_header_info">Empresa #<?= esc($id) ?></small>
+            </div>
+            <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-parametros-da-empresa', 'os parâmetros da empresa') ?>
-            </div><!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="<?= base_url('dashboard') ?>">Home</a></li>
-                    <li class="breadcrumb-item"><a href="<?= base_url('param/companies') ?>">Empresas</a></li>
-                    <li class="breadcrumb-item active">Parâmetros da empresa</li>
-                </ol>
-            </div><!-- /.col -->
-        </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
+            </div>
+        </div>
+    </div>
 </div>
 <!-- /.content-header -->
 
@@ -28,13 +32,8 @@
             <div class="col-12">
                 <div class="card card-primary card-outline card-outline-tabs shadow-sm">
                     <div class="card-header p-0 border-bottom-0">
-                        <div class="p-3 pb-0">
-                            <input type="hidden" id="id_empresa" value="<?= $id ?>">
-                            <div id="empresa_header_info" class="text-muted small">
-                                <span class="badge badge-light border mr-1 font-weight-bold">Empresa #<?= $id ?></span>
-                            </div>
-                        </div>
-                        <ul class="nav nav-tabs mt-2" id="tabsParametros" role="tablist">
+                        <input type="hidden" id="id_empresa" value="<?= $id ?>">
+                        <ul class="nav nav-tabs" id="tabsParametros" role="tablist">
                             <li class="nav-item">
                                 <a class="nav-link active" id="tab-regras-tab" data-toggle="pill" href="#tab-regras" role="tab" aria-controls="tab-regras" aria-selected="true">
                                     <i class="fas fa-sliders-h mr-1"></i> Regras das telas

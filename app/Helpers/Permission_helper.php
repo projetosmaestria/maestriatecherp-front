@@ -627,8 +627,62 @@ if (!function_exists('sem_permissao')) {
 
         session()->setFlashdata('error_permissao', aviso_permissao($code));
 
-        $atual = current_url();
-        $anterior = previous_url();
-        return redirect()->to($anterior && rtrim($anterior, '/') !== rtrim($atual, '/') ? $anterior : base_url($voltar));
+        $anterior = url_anterior();
+        return redirect()->to($anterior !== '' ? $anterior : base_url($voltar));
+    }
+}
+
+/**
+ * Rota da tela inicial de um módulo (o da sessão, se não informado), ou '' sem módulo.
+ * Em Parâmetros (sem painel) é Empresas ou, sem a 315.01, a primeira tela do menu que o usuário pode abrir.
+ */
+if (!function_exists('tela_inicial_modulo')) {
+    function tela_inicial_modulo($modulo = null): string
+    {
+        $modulo = (int) ($modulo ?? session()->get('modulo'));
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
+        if (isset($rotas[$modulo])) {
+            return $rotas[$modulo];
+        }
+        if ($modulo === 11) {
+            if (has_permission('315.01')) {
+                return 'param/companies';
+            }
+            foreach (\App\Libraries\MapaTelas::telas() as $tela) {
+                if ($tela['m'] === 11 && $tela['bloqueio'] === '') {
+                    return $tela['rota'];
+                }
+            }
+        }
+        return '';
+    }
+}
+
+/**
+ * Página de onde o usuário veio, para voltar a ela depois de um "Acesso Negado": a do clique (Referer)
+ * ou a última página aberta. Ignora a própria tela, páginas fora do sistema e a tela inicial (modulos),
+ * que tira o módulo da sessão — nesse caso volta para a tela inicial do módulo. '' se não houver.
+ */
+if (!function_exists('url_anterior')) {
+    function url_anterior(): string
+    {
+        $semEsquema = static fn (string $url): string => rtrim((string) preg_replace('#^https?://#i', '', strtok($url, '?#') ?: ''), '/');
+        $base = $semEsquema(base_url()) . '/';
+        $atual = $semEsquema(current_url());
+        $candidatas = [service('request')->getHeaderLine('Referer'), (string) previous_url()];
+
+        foreach ($candidatas as $url) {
+            $limpa = $semEsquema((string) $url);
+            if ($url === '' || $limpa === $atual || strpos($limpa . '/', $base) !== 0) {
+                continue;
+            }
+            $rota = trim(substr($limpa, strlen($base)), '/');
+            if ($rota === '' || strpos($rota, 'modulos') === 0 || strpos($rota, 'auth') === 0) {
+                $inicio = tela_inicial_modulo();
+                return $inicio !== '' && $semEsquema(base_url($inicio)) !== $atual ? base_url($inicio) : '';
+            }
+            return $url;
+        }
+        return '';
     }
 }

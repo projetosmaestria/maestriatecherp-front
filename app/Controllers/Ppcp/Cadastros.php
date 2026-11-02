@@ -122,7 +122,7 @@ class Cadastros extends BaseController
         if ($codigo !== self::permissao($c, '01') && has_permission(self::permissao($c, '01'))) {
             return redirect()->to(base_url($lista));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, $lista) === false ? $anterior : base_url('ppcp/home'));
     }
 

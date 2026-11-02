@@ -53,7 +53,7 @@ class Costs_center extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('financial/costs_center'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'financial/costs_center') === false ? $anterior : base_url('modulos'));
     }
 

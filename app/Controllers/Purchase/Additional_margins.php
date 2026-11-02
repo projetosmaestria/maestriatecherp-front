@@ -58,7 +58,7 @@ class Additional_margins extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('purchase/additional_margins'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'purchase/additional_margins') === false ? $anterior : base_url('modulos'));
     }
 

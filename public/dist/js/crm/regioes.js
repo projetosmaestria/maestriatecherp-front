@@ -107,6 +107,8 @@ function marcarEscopo() {
 
 function variacao(v, pontos = false) {
     if (v === null || v === undefined) return '<span class="vr-igual">sem base no mês anterior</span>';
+    // Arredonda antes de escolher a cor: -0,04 p.p. aparece como 0 p.p. e deve ser neutro
+    v = Math.round(v * 10) / 10;
     const classe = v > 0 ? "vr-sobe" : v < 0 ? "vr-desce" : "vr-igual";
     return `<span class="${classe}">${v > 0 ? "▲" : v < 0 ? "▼" : "■"} ${Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}${pontos ? " p.p." : "%"} vs. mês anterior</span>`;
 }
@@ -140,6 +142,8 @@ function desenharKpis(d) {
 // ---------- Tabela ----------
 
 function celulas(v) {
+    // A cor e a seta seguem o valor exibido (1 casa): 0,0% é neutro
+    if (v.variacao !== null && v.variacao !== undefined) v = { ...v, variacao: Math.round(v.variacao * 10) / 10 };
     const seta = v.variacao === null ? "" : v.variacao > 0 ? "▲" : v.variacao < 0 ? "▼" : "■";
     const classe = v.variacao === null ? "vr-igual" : v.variacao > 0 ? "vr-sobe" : v.variacao < 0 ? "vr-desce" : "vr-igual";
     return `<td class="text-right grid-numero">${moeda(v.faturado)}</td><td class="text-right grid-numero">${moeda(v.faturado_anterior)}</td>
@@ -156,11 +160,11 @@ function desenharTabela() {
         const cidades = d.cidades.filter((c) => c.uf === e.uf && (!texto || c.cidade.toLowerCase().includes(texto)));
         if (texto && !cidades.length) continue;
         const aberto = abertos.has(e.uf) || !!texto || estados.length === 1;
-        linhas.push(`<tr class="vr-estado" data-uf="${escapar(e.uf)}" aria-expanded="${aberto}"><td><i class="fas fa-${aberto ? "minus" : "plus"}-square mr-2 text-muted" aria-hidden="true"></i>${escapar(ESTADOS[e.uf] || e.uf || "Sem UF")}</td>${celulas(e)}</tr>`);
+        linhas.push(`<tr class="vr-estado" data-uf="${escapar(e.uf)}" aria-expanded="${aberto}"><td><span class="vr-nome"><i class="fas fa-${aberto ? "minus" : "plus"}-square text-muted" aria-hidden="true"></i><span>${escapar(ESTADOS[e.uf] || e.uf || "Sem UF")}</span></span></td>${celulas(e)}</tr>`);
         if (!aberto) continue;
         for (const c of cidades) {
             const escolhida = c.chave === cidade;
-            linhas.push(`<tr class="vr-cidade${escolhida ? " vr-escolhida" : ""}" data-cidade="${escapar(c.chave)}"><td style="padding-left:1.6rem"><i class="fas fa-${escolhida ? "caret-down" : "caret-right"} mr-1 text-muted" aria-hidden="true"></i>${escapar(c.cidade)}${c.lat === null ? ' <i class="fas fa-map-marker-alt text-muted" title="Sem código IBGE: fora do mapa"></i>' : ""}</td>${celulas(c)}</tr>`);
+            linhas.push(`<tr class="vr-cidade${escolhida ? " vr-escolhida" : ""}" data-cidade="${escapar(c.chave)}"><td style="padding-left:1.6rem"><span class="vr-nome"><i class="fas fa-${escolhida ? "caret-down" : "caret-right"} text-muted" aria-hidden="true"></i><span>${escapar(c.cidade)}${c.lat === null ? ' <i class="fas fa-map-marker-alt text-muted" title="Sem código IBGE: fora do mapa"></i>' : ""}</span></span></td>${celulas(c)}</tr>`);
             if (escolhida && d.bairros) {
                 for (const b of d.bairros) linhas.push(`<tr class="vr-bairro"><td style="padding-left:3.2rem">${escapar(b.bairro)}</td>${celulas(b)}</tr>`);
             }

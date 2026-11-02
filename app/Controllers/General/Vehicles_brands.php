@@ -20,7 +20,7 @@ class Vehicles_brands extends BaseController
     private const PERMISSAO_EXCLUIR = '007.04';
     private const PERMISSAO_RELATORIOS = '007.05';
 
-    private const ORDENACOES = ['codigo', 'descricao'];
+    private const ORDENACOES = ['codigo', 'descricao', 'veiculos', 'modelos'];
 
     public function __construct() {
         $this->styles = [
@@ -52,7 +52,7 @@ class Vehicles_brands extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('general/vehicles_brands'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'general/vehicles_brands') === false ? $anterior : base_url('modulos'));
     }
 
@@ -71,12 +71,17 @@ class Vehicles_brands extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/vehicles_brands/index.js';
         $this->context['permissoes'] = $this->permissoesTela();
@@ -114,7 +119,7 @@ class Vehicles_brands extends BaseController
 
     /**
      * Exporta as marcas com os mesmos filtros e ordem da listagem.
-     * GET general/vehicles_brands/exportar/{csv|xlsx|pdf}?texto=&ordem=&direcao=
+     * GET general/vehicles_brands/exportar/{csv|xlsx|pdf}?texto=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -126,13 +131,21 @@ class Vehicles_brands extends BaseController
             return $negado;
         }
 
-        $filtros = ['texto' => trim((string) $this->request->getGet('texto'))];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'descricao';
+        $filtros = [
+            'texto'    => trim((string) $this->request->getGet('texto')),
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
+        ];
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'descricao';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'marca_veic/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto'  => $filtros['texto'],
                 'offset' => 0,
                 'limit'  => -1,
@@ -140,6 +153,10 @@ class Vehicles_brands extends BaseController
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de marcas de veículos agora. Volte e tente novamente.');
@@ -147,7 +164,14 @@ class Vehicles_brands extends BaseController
 
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'marcas-de-veiculos-' . date('Ymd-Hi');
-        $descricaoFiltros = $filtros['texto'] !== '' ? 'Busca: "' . $filtros['texto'] . '"' : 'Todas as marcas';
+        $partes = [];
+        if ($filtros['texto'] !== '') {
+            $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if ($filtros['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');
+        }
+        $descricaoFiltros = $partes ? implode(' · ', $partes) : 'Todas as marcas';
 
         if ($formato === 'pdf') {
             $colunas = [
@@ -158,6 +182,20 @@ class Vehicles_brands extends BaseController
             ];
             $linhas = array_map(fn($m) => [$m->codigo, $m->descricao, $m->qtd_veiculos ?? 0, $m->qtd_modelos ?? 0], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de marcas de veículos', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('marcas_veiculos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'codigo'   => fn($c) => [[$c->rotulo === 'Cód.' ? 'Código' : $c->rotulo, fn($m) => (int) $m->codigo, false]],
+                'marca'    => fn($c) => [[$c->rotulo, fn($m) => (string) $m->descricao, false]],
+                'contagem' => fn($c) => [[$c->rotulo, fn($m) => (int) ($m->{$c->dado} ?? 0), false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Marcas de veículos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Descrição', 'Veículos', 'Modelos']];

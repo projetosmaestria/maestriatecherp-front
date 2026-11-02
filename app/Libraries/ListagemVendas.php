@@ -97,7 +97,7 @@ class ListagemVendas
     private static function negar(string $codigo, string $rota)
     {
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, $rota) === false ? $anterior : base_url('modulos'));
     }
 

@@ -158,7 +158,8 @@ function grafico(id, config) {
     graficos[id] = new Chart(document.getElementById(id).getContext("2d"), config);
 }
 
-const eixoX = { gridLines: { display: false }, ticks: { fontColor: COR.texto, autoSkip: true, maxRotation: 0 } };
+// autoSkipPadding: folga entre os rótulos; no celular os meses são pulados em vez de se sobrepor
+const eixoX = { gridLines: { display: false }, ticks: { fontColor: COR.texto, autoSkip: true, maxRotation: 0, autoSkipPadding: 12 } };
 const eixoY = (formato) => ({ gridLines: { color: COR.grade, drawBorder: false }, ticks: { beginAtZero: true, maxTicksLimit: 4, precision: 0, fontColor: COR.texto, callback: formato } });
 
 function desenharEvolucao(d) {
@@ -321,6 +322,8 @@ function desenharClientes(d) {
         });
     }
     tabelaClientes.clear().rows.add(d.clientes.ranking).draw();
+    // Os nomes longos só chegam agora: refaz as larguras para a tabela caber no card (sem rolagem lateral)
+    tabelaClientes.columns.adjust().responsive.recalc();
 }
 
 function desenharRecorrentes(d) {
@@ -373,6 +376,7 @@ function desenharRecorrentes(d) {
         });
     }
     tabelaRecorrentes.clear().rows.add(r.lista).draw();
+    tabelaRecorrentes.columns.adjust().responsive.recalc();
 }
 
 function desenharResumo(d) {

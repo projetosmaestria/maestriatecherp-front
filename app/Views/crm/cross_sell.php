@@ -16,7 +16,13 @@
     #cs_tabela tbody tr { cursor: pointer; }
     #cs_tabela_lista td:first-child { min-width: 210px; }
     .cs-item { min-width: 260px; flex: 2 1 300px; }
-    @media (max-width: 576px) { .cs-grafico { height: 280px; } }
+    /* No celular a coluna "Força" precisa caber no card: nome mais estreito e sem "% em todas as vendas" (está no gráfico) */
+    @media (max-width: 576px) {
+        .cs-grafico { height: 280px; }
+        #cs_tabela_lista td:first-child { min-width: 0; }
+        #cs_tabela_lista .cs-col-geral { display: none; }
+        #cs_tabela_lista th, #cs_tabela_lista td { padding-left: .4rem; padding-right: .4rem; }
+    }
 </style>
 
 <div class="content-header">

@@ -29,6 +29,7 @@ const iso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())
 const dataBr = (v) => (v ? v.slice(0, 10).split("-").reverse().join("/") : "");
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const estreito = () => window.matchMedia("(max-width: 576px)").matches;
 
 // Paleta única da marca: azul petróleo (atual), tom claro do mesmo azul (ano anterior) e um neutro (notas)
 const COR = {
@@ -161,7 +162,8 @@ function tooltipMarca(extra = {}) {
         ...extra,
     };
 }
-const eixoX = (ticks = {}) => [{ gridLines: { display: false, drawBorder: false }, ticks: { fontFamily: FONTE, fontColor: COR.texto, fontSize: 11, ...ticks } }];
+// autoSkipPadding: folga entre os rótulos do eixo X; no celular o Chart.js pula meses/dias em vez de encostar um no outro
+const eixoX = (ticks = {}) => [{ gridLines: { display: false, drawBorder: false }, ticks: { fontFamily: FONTE, fontColor: COR.texto, fontSize: 11, autoSkipPadding: 12, ...ticks } }];
 const eixoY = (ticks = {}) => [{
     gridLines: { color: COR.grade, drawBorder: false, zeroLineColor: COR.grade, borderDash: [3, 3] },
     ticks: { fontFamily: FONTE, fontColor: COR.texto, fontSize: 11, beginAtZero: true, padding: 6, ...ticks },
@@ -237,7 +239,8 @@ function desenharSeteDias() {
     grafico("pv_grafico_7dias", {
         type: "bar",
         data: {
-            labels: s.map((d) => { const dt = new Date(`${d.dia}T12:00:00`); return `${DIAS[dt.getDay()]} ${d.dia.slice(8, 10)}`; }),
+            // Celular: dia da semana e número em duas linhas, para os 7 rótulos caberem sem se sobrepor
+            labels: s.map((d) => { const dt = new Date(`${d.dia}T12:00:00`); const dia = d.dia.slice(8, 10); return estreito() ? [DIAS[dt.getDay()], dia] : `${DIAS[dt.getDay()]} ${dia}`; }),
             // Hoje (dia ainda em andamento) no tom claro
             datasets: [{ label: "Faturado", data: s.map((d) => d.faturado), backgroundColor: s.map((d) => (d.dia === hoje ? COR.anterior : COR.atual)), hoverBackgroundColor: COR.tooltip, maxBarThickness: 40 }],
         },

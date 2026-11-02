@@ -50,7 +50,7 @@ class Routings extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('ppcp/routings'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'ppcp/routings') === false ? $anterior : base_url('ppcp/home'));
     }
 

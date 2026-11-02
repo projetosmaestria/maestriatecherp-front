@@ -131,7 +131,8 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "data" ? "text-nowrap" : "",
+                // Textos (comprador, empresa...) e situação com o status quebram linha em vez de ir para o "+"
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "data" ? "text-nowrap" : ["texto", "situacao"].includes(c.tipo) ? "grid-quebra" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],

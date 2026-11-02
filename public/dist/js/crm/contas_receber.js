@@ -124,7 +124,7 @@ function desenharMensal(d) {
             maintainAspectRatio: false,
             legend: { position: "top", align: "start" },
             tooltips: { mode: "index", intersect: false, callbacks: { label: (t, dd) => `${dd.datasets[t.datasetIndex].label}: ${brl(t.yLabel)}` } },
-            scales: { xAxes: [{ ticks: { autoSkip: true, maxRotation: 0 } }], yAxes: [{ ticks: { beginAtZero: true, maxTicksLimit: 7, callback: (v) => brlCurto(v) } }] },
+            scales: { xAxes: [{ ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 12 } }], yAxes: [{ ticks: { beginAtZero: true, maxTicksLimit: 7, callback: (v) => brlCurto(v) } }] },
         },
     });
 }

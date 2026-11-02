@@ -100,7 +100,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "roteiro" ? "text-nowrap" : "",
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.tipo === "roteiro" ? "text-nowrap" : ["celulas", "texto"].includes(c.tipo) ? "grid-quebra" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],

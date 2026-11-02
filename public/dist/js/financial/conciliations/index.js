@@ -448,6 +448,10 @@ $(async function () {
 
     let tabela;
 
+    // Sem a permissão (Conciliar 120.06 / Desconciliar 120.07) o botão fica sempre clicável: o clique mostra
+    // o "Acesso Negado" antes de pedir seleção ou data (ver data-sem-permissao no template).
+    const semPermissao = (seletor) => $(seletor).is("[data-sem-permissao]");
+
     const atualizarBotoesAcao = () => {
         if (!tabela) return;
         const qtd = tabela.column(0).checkboxes.selected().count();
@@ -457,7 +461,7 @@ $(async function () {
         if (situacao === "S") {
             $("#btnDesconciliar")
                 .show()
-                .prop("disabled", qtd === 0)
+                .prop("disabled", qtd === 0 && !semPermissao("#btnDesconciliar"))
                 .html(`<i class="fas fa-undo mr-1"></i> Desconciliar${qtd ? ` (${qtd})` : ""}`);
             $("#btnConciliar").hide();
             $("#dataConciliacao").hide();
@@ -465,14 +469,14 @@ $(async function () {
         } else if (situacao === "N") {
             $("#btnConciliar")
                 .show()
-                .prop("disabled", qtd === 0 || !dataConciliacao)
+                .prop("disabled", (qtd === 0 || !dataConciliacao) && !semPermissao("#btnConciliar"))
                 .html(`<i class="fas fa-check mr-1"></i> Conciliar${qtd ? ` (${qtd})` : ""}`);
             $("#btnDesconciliar").hide();
             $("#dataConciliacao").show();
             $("#saldoAnteriorContainer").removeClass("d-flex").addClass("d-none");
         } else {
             // "Todos"
-            $("#btnConciliar").show().prop("disabled", true).html('<i class="fas fa-check mr-1"></i> Conciliar');
+            $("#btnConciliar").show().prop("disabled", !semPermissao("#btnConciliar")).html('<i class="fas fa-check mr-1"></i> Conciliar');
             $("#btnDesconciliar").hide();
             $("#dataConciliacao").show();
             $("#saldoAnteriorContainer").removeClass("d-flex").addClass("d-none");

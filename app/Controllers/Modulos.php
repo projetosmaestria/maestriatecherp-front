@@ -23,6 +23,7 @@ class Modulos extends BaseController
 
         if($id != null) {
             session()->set('modulo', $id);
+            session()->keepFlashdata('error_permissao');
 
             //VENDA
             if($id == 1) {
@@ -40,9 +41,15 @@ class Modulos extends BaseController
             elseif($id == 9) {
                 return redirect()->to('/ppcp/home');
             }
-            //PARAMETROS
+            //PARAMETROS: sem painel próprio, abre Empresas ou a primeira tela do menu que o usuário pode abrir
             elseif($id == 11) {
-                return redirect()->to('/param/companies');
+                $inicio = tela_inicial_modulo(11);
+                if ($inicio === '') {
+                    session()->setFlashdata('error_permissao', 'Você não tem permissão para nenhuma tela do módulo Parâmetros e Configurações.<br><br><b>Solicite a um supervisor a liberação em Módulo Parâmetros e Configurações > Colaboradores > Configurar Permissões.</b>');
+                    return redirect()->to(base_url('modulos'));
+                }
+                session()->keepFlashdata('error_permissao');
+                return redirect()->to(base_url($inicio));
             }
             //CRM E BI
             elseif($id == 6) {
@@ -54,6 +61,20 @@ class Modulos extends BaseController
             }
             return redirect()->to('/modulos');
         }
+
+        // Voltou para cá por um "Acesso Negado" (tela sem anterior para voltar): continua no módulo, na tela
+        // inicial dele, com o aviso. Se a própria tela inicial negar de novo logo em seguida, fica aqui.
+        $modulo = (int) session()->get('modulo');
+        if ($modulo && session()->getFlashdata('error_permissao')) {
+            $volta = session()->get('negado_volta_modulo');
+            $inicio = tela_inicial_modulo($modulo);
+            if ($inicio !== '' && !(is_array($volta) && ($volta['m'] ?? 0) === $modulo && time() - ($volta['t'] ?? 0) < 15)) {
+                session()->set('negado_volta_modulo', ['m' => $modulo, 't' => time()]);
+                session()->keepFlashdata('error_permissao');
+                return redirect()->to(base_url($inicio));
+            }
+        }
+        session()->remove('negado_volta_modulo');
         return $this->telaInicial();
     }
 

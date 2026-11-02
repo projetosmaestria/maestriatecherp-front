@@ -31,6 +31,8 @@
     .loja-vazia { padding: 2.5rem 1rem; text-align: center; color: var(--tn-texto-3); }
     .loja-recurso .loja-logo { color: var(--tn-texto-3); font-size: 1.3rem; }
     @media (max-width: 575.98px) { .loja-acoes .btn { min-height: 2.5rem; } }
+    /* Celular: o nome da empresa é longo; o select ocupa a linha toda dos filtros em vez de meia coluna */
+    @media (max-width: 575.98px) { body.tela-nova .tela .tela-filtros #grupo_empresa { grid-column: 1 / -1; } }
 </style>
 
 <div class="content-header">

@@ -76,7 +76,7 @@ class Dre_models extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('financial/dre_models'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'financial/dre_models') === false ? $anterior : base_url('modulos'));
     }
 

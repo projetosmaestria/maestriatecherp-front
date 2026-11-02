@@ -161,7 +161,7 @@ function desenharMensal(d) {
                 },
             } },
             scales: {
-                xAxes: [{ ticks: { autoSkip: true, maxRotation: 0 } }],
+                xAxes: [{ ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 12 } }],
                 yAxes: [
                     { id: "valores", position: "left", ticks: { beginAtZero: true, maxTicksLimit: 7, callback: (v) => brlCurto(v) } },
                     { id: "taxas", position: "right", gridLines: { drawOnChartArea: false }, ticks: { beginAtZero: true, maxTicksLimit: 7, callback: (v) => brlCurto(v) } },

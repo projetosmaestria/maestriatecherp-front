@@ -270,6 +270,15 @@ body.tela-nova .grid-padrao tbody td { white-space: nowrap; }
 body.tela-nova .grid-padrao tbody td:has(.grid-titulo) { white-space: normal; min-width: 220px; }
 /* Título longo da coluna ("Último pedido de compra") quebra em vez de alargar a coluna, para caberem mais colunas */
 body.tela-nova .tela .grid-padrao thead th { white-space: normal; line-height: 1.25; }
+/* ...inclusive nas colunas com className "text-nowrap" (o DataTables põe a classe também no cabeçalho) */
+body.tela-nova .tela .grid-padrao thead th.text-nowrap { white-space: normal !important; }
+/* Título que é um código (nº do orçamento, placa): largura do conteúdo, não a mínima de um nome */
+body.tela-nova .grid-padrao tbody td:has(.grid-titulo.grid-numero) { min-width: 0; }
+/* Coluna de texto ou etiquetas que pode quebrar (comprador, valores, células, o que mudou...): ocupa menos e não vai
+   para o "+" tão cedo. Uso: className: "grid-quebra" no columnDefs */
+body.tela-nova .grid-padrao tbody td.grid-quebra { white-space: normal; min-width: 120px; }
+body.tela-nova .grid-padrao tbody td.grid-quebra .text-nowrap { white-space: normal !important; }
+body.tela-nova .grid-padrao tbody td.grid-quebra .badge { white-space: normal; text-align: left; }
 body.tela-nova .grid-padrao tbody td { padding: 12px; border-bottom: 1px solid var(--tn-borda-suave); font-size: 13.5px; color: var(--tn-texto); }
 body.tela-nova .grid-padrao th:first-child, body.tela-nova .grid-padrao td:first-child { padding-left: 16px; }
 body.tela-nova .grid-padrao th:last-child, body.tela-nova .grid-padrao td:last-child { padding-right: 16px; }
@@ -488,13 +497,19 @@ body.tela-nova .barra-acoes .btn { min-width: 120px; }
     body.tela-nova .tela .tela-filtros .filtro-segmentos,
     body.tela-nova .tela .tela-filtros .filtro-botoes { grid-column: 1 / -1; }
     body.tela-nova .tn-segmentos { display: flex; width: 100%; height: 44px; }
-    body.tela-nova .tn-segmento { flex: 1 1 0; padding: 0 6px; }
+    /* Texto longo do segmento quebra em duas linhas em vez de sair cortado */
+    body.tela-nova .tn-segmento { flex: 1 1 0; padding: 0 6px; min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.15; }
     body.tela-nova .tela .tela-filtros .filtro-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    /* Os segmentados ocupam a linha toda: os campos de meia largura preenchem as vagas (dense), e um botão sozinho
+       ("Limpar") fica na coluna da direita, ao lado do último campo, em vez de abrir uma linha só para ele */
+    body.tela-nova .tela .tela-filtros { grid-auto-flow: row dense; }
+    body.tela-nova .tela .tela-filtros > .form-group:has(> .btn:only-child) { grid-column: auto / -1; display: flex; flex-direction: row; align-items: flex-end; }
+    body.tela-nova .tela .tela-filtros > .form-group:has(> .btn:only-child) > .btn { flex: 1 1 auto; align-self: flex-end; min-height: 44px; }
     body.tela-nova .tela .tela-filtros .filtro-botoes > .btn-group { grid-column: 1 / -1; display: flex; }
     body.tela-nova .tela .tela-filtros .filtro-botoes > .btn-group > .btn:first-child { flex: 1 1 auto; }
     body.tela-nova .tela .tela-filtros .filtro-botoes > .btn-group > .dropdown-toggle-split { flex: 0 0 48px; }
     body.tela-nova .tela .tela-filtros .tn-resumo { grid-column: 1 / -1; order: 10; }
-    body.tela-nova .grid-padrao tbody td:has(.grid-titulo) { min-width: 0; }
+    body.tela-nova .grid-padrao tbody td:has(.grid-titulo), body.tela-nova .grid-padrao tbody td.grid-quebra { min-width: 0; }
     body.tela-nova .tela .tela-filtros .filtro-botoes .btn { min-height: 44px; }
     body.tela-nova .tn-card-grid .dataTables_wrapper > .d-flex,
     body.tela-nova .tn-card-grid .dataTables_wrapper > div:last-child { padding: 0 10px; }
@@ -509,7 +524,17 @@ body.tela-nova .barra-acoes .btn { min-width: 120px; }
     body.tela-nova .barra-acoes .btn { min-width: 0; min-height: 44px; flex: 1 1 40%; }
     body.tela-nova .modal-busca .modal-content { border-radius: 0; }
 }
-body.tela-nova .custom-control-input:disabled:checked ~ .custom-control-label::before { background-color: rgba(55, 82, 101, .45); border-color: transparent; }
+/* Checkbox e chave desabilitados (modo visualizar): o estado precisa ficar claro, sem o desbotado do Bootstrap —
+   marcado na cor principal, desmarcado com fundo branco e borda, rótulo legível; só o cursor indica que não muda */
+body.tela-nova .custom-control-input:disabled:checked ~ .custom-control-label::before { background-color: var(--tn-principal); border-color: var(--tn-principal); }
+body.tela-nova .custom-control-input:disabled:not(:checked) ~ .custom-control-label::before { background-color: #fff; border-color: var(--tn-borda-forte); }
+body.tela-nova .custom-control-input:disabled ~ .custom-control-label { color: var(--tn-texto); cursor: default; }
+body.tela-nova .custom-control-input:disabled ~ .custom-control-label::before,
+body.tela-nova .custom-control-input:disabled ~ .custom-control-label::after { cursor: default; }
+body.tela-nova .bootstrap-switch.bootstrap-switch-disabled, body.tela-nova .bootstrap-switch.bootstrap-switch-readonly { opacity: 1; }
+
+/* Avisos (toastr) abaixo da barra superior, para não cobrir o sino de notificações nem o menu do usuário */
+body.tela-nova #toast-container.toast-top-right { top: 66px; }
 
 /* ---------- Painéis (CRM e BI, posição do cliente): indicadores .kpis e pílulas de escolha .pilulas (telas.css) ---------- */
 body.tela-nova .kpi { background: var(--tn-cartao); border-color: var(--tn-borda); border-radius: var(--tn-raio); box-shadow: var(--tn-sombra); }

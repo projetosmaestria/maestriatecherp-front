@@ -180,7 +180,9 @@ class Auth extends BaseController
                     'json' => [
                         'usuario' => trim($this->request->getPost('login')),
                         'senha' => $this->request->getPost('password'),
-                        'modo' => $this->request->getPost('modo')
+                        'modo' => $this->request->getPost('modo'),
+                        // A API ajusta o aviso de primeiro acesso/senha vencida: aqui a senha é criada na própria tela
+                        'origem' => 'saxweb',
                     ],
                     'timeout' => 10, // Timeout de 10 segundos
                     'connect_timeout' => 5, // Timeout de conexão de 5 segundos

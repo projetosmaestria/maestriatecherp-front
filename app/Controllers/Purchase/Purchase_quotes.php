@@ -77,7 +77,7 @@ class Purchase_quotes extends BaseController
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
             return redirect()->to(base_url('purchase/purchase_quotes'));
         }
-        $anterior = previous_url();
+        $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, 'purchase/purchase_quotes') === false ? $anterior : base_url('modulos'));
     }
 

@@ -138,7 +138,7 @@ function desenharMensal(d) {
                     return `A pagar vs. mês anterior: ${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
                 },
             } },
-            scales: { xAxes: [{ ticks: { autoSkip: true, maxRotation: 0 } }], yAxes: [{ ticks: { beginAtZero: true, maxTicksLimit: 7, callback: (v) => brlCurto(v) } }] },
+            scales: { xAxes: [{ ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 12 } }], yAxes: [{ ticks: { beginAtZero: true, maxTicksLimit: 7, callback: (v) => brlCurto(v) } }] },
         },
     });
 }

@@ -20,6 +20,9 @@
     .vr-tabela tr.vr-total td { font-weight: 700; border-top: 2px solid var(--tn-borda-forte); }
     .vr-sobe { color: var(--tn-ok); font-weight: 600; } .vr-desce { color: var(--tn-erro); font-weight: 600; } .vr-igual { color: var(--tn-texto-2); }
     .vr-seta { display: inline-block; width: .9rem; }
+    /* Ícone (▸ / +) e nome juntos: o nome longo quebra ao lado do ícone, não abaixo dele */
+    .vr-nome { display: inline-flex; align-items: baseline; gap: .4rem; }
+    .vr-nome > i { flex: none; }
     .vr-rolagem { max-height: 520px; overflow: auto; }
     .vr-bairros { border-left: 4px solid var(--tn-principal); }
     .vr-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .8rem; color: var(--tn-texto-2); margin-top: .4rem; }

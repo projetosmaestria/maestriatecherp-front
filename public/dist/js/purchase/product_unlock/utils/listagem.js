@@ -70,7 +70,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: ["moeda", "novo_custo", "variacao"].includes(c.tipo) ? "text-right text-nowrap" : (c.tipo === "data" ? "text-nowrap" : ""),
+                className: ["moeda", "novo_custo", "variacao"].includes(c.tipo) ? "text-right text-nowrap" : (c.tipo === "data" ? "text-nowrap" : (["ultima_compra", "texto"].includes(c.tipo) ? "grid-quebra" : "")),
             })),
             { targets: colunas.length + 1, orderable: false, responsivePriority: 3, className: "text-right text-nowrap" },
         ],
