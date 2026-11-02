@@ -29,8 +29,17 @@ export function dataHora(data, hora) {
     return d ? `${d}${hora ? " " + String(hora).slice(0, 5) : ""}` : "";
 }
 
-/** Quadro de saldos por espécie (indicadores da prévia/visualização). Sem permissão, um cadeado: o clique mostra o caminho. */
-export function htmlSaldos(saldos, total, { todos = false, kpis = false } = {}) {
+/** Linha "transferido no encerramento" (caixa encerrado: o dinheiro dos saldos já vem descontado pela API). */
+function htmlTransferidoEncerramento(transferido, antes) {
+    if (!Number(transferido)) return "";
+    return `<p class="ajuda mb-0 mt-2"><i class="fas fa-exchange-alt mr-1"></i>Transferido no encerramento: <b>${moeda(transferido)}</b> · dinheiro antes do encerramento ${moeda(antes)}</p>`;
+}
+
+/**
+ * Quadro de saldos por espécie (indicadores da prévia/visualização). Sem permissão, um cadeado: o clique mostra o caminho.
+ * `transferido`/`antes`: transferido_encerramento e dinheiro_antes_encerramento da API (caixa encerrado).
+ */
+export function htmlSaldos(saldos, total, { todos = false, kpis = false, transferido = 0, antes = 0 } = {}) {
     if (!saldos || saldos.bloqueado) {
         const msg = (saldos && saldos.mensagem) || "Os saldos do caixa exigem a permissão Visualizar Saldos (156.03).";
         const aviso = `${escapar(msg)}<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Financeiro &gt; Movimentação &gt; 156 - Movimento de caixa &gt; Marcar Visualizar Saldos (156.03)</small>`;
@@ -41,12 +50,12 @@ export function htmlSaldos(saldos, total, { todos = false, kpis = false } = {}) 
         // Página inteira (visualização e Movimento): cartões de indicadores, como no CRM
         const kpi = (icone, cor, rotulo, valor, destaque = false) => `<div class="kpi"><div class="kpi-topo"><span class="kpi-icone" aria-hidden="true" style="background:${cor}"><i class="fas ${icone}"></i></span><span class="kpi-titulo">${rotulo}</span></div>
             <div class="kpi-valor${Number(valor) < 0 ? " text-danger" : ""}">${destaque ? `<b>${moeda(valor)}</b>` : moeda(valor)}</div></div>`;
-        return `<div class="kpis">${kpi("fa-cash-register", "#3d5170", "Total do caixa", total, true)}${itens.map(([k, rotulo, icone, cor]) => kpi(icone, cor, rotulo, saldos[k])).join("")}</div>`;
+        return `<div class="kpis">${kpi("fa-cash-register", "#3d5170", "Total do caixa", total, true)}${itens.map(([k, rotulo, icone, cor]) => kpi(icone, cor, rotulo, saldos[k])).join("")}</div>${htmlTransferidoEncerramento(transferido, antes)}`;
     }
     return `<div class="pd-indicadores">
         ${itens.map(([k, rotulo]) => `<div class="pd-indicador${Number(saldos[k]) < 0 ? " alerta" : ""}"><small>${rotulo}</small><strong>${moeda(saldos[k])}</strong></div>`).join("")}
         <div class="pd-indicador"><small>Total do caixa</small><strong>${moeda(total)}</strong></div>
-    </div>`;
+    </div>${htmlTransferidoEncerramento(transferido, antes)}`;
 }
 
 const nomeValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");

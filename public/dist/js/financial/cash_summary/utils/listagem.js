@@ -83,7 +83,9 @@ export function desenharKpis(totais, total) {
     if (!totais) { $("#kpis_caixas").html(""); return; }
     const principais = ["dinheiro", "pix", "cartao"];
     const itens = ESPECIES.filter(([k]) => principais.includes(k) || Number(totais[k]) !== 0)
-        .map(([k, rotulo, icone, cor]) => kpi(icone, rotulo, moeda(totais[k]), "", cor));
+        .map(([k, rotulo, icone, cor]) => kpi(icone, rotulo, moeda(totais[k]),
+            // Caixas encerrados: o dinheiro já vem descontado do que foi transferido para a conta
+            k === "dinheiro" && Number(totais.transferido_encerramento) ? `${moeda(totais.transferido_encerramento)} transferido no encerramento` : "", cor));
     $("#kpis_caixas").html([
         kpi("fa-cash-register", "Total dos caixas", moeda(totais.total), `${Number(total).toLocaleString("pt-BR")} ${total === 1 ? "caixa" : "caixas"} nos filtros`),
         ...itens,

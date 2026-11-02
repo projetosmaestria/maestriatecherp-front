@@ -50,6 +50,9 @@ $c = $d->contagens ?? (object) [];
             </tr>
         <?php endforeach ?>
     </table>
+    <?php if ((float) ($d->transferido_encerramento ?? 0) != 0): ?>
+        <p class="sub">Transferido no encerramento: <?= $m($d->transferido_encerramento) ?> · dinheiro antes do encerramento <?= $m($d->dinheiro_antes_encerramento ?? 0) ?></p>
+    <?php endif ?>
 <?php endif ?>
 
 <h2 class="secao">Resumo do movimento</h2>

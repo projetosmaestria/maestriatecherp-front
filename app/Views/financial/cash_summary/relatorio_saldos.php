@@ -35,7 +35,7 @@ $blocos = $d->data ? array_chunk($d->data, 100) : [[]];
                 <td class="num"><?= esc(C::dataHora($s->data_abertura ?? null, $s->hora_abertura ?? null)) ?></td>
                 <td class="num"><?= $s->situacao === 'A' ? '' : esc(C::dataHora($s->data_fechamento ?? null, $s->hora_fechamento ?? null)) ?></td>
                 <?php foreach (array_keys($curtos) as $k): $v = (float) ($s->{'saldo_' . $k} ?? 0); $totais[$k] += $v; ?>
-                    <td class="direita num<?= $v < 0 ? ' neg' : '' ?>"><?= $m($v) ?></td>
+                    <td class="direita num<?= $v < 0 ? ' neg' : '' ?>"><?= $m($v) ?><?php if ($k === 'dinheiro' && (float) ($s->transferido_encerramento ?? 0) != 0): ?><div class="sub">transf. <?= $m($s->transferido_encerramento) ?></div><?php endif ?></td>
                 <?php endforeach ?>
                 <?php $totalGeral += (float) ($s->saldo_total ?? 0) ?>
                 <td class="direita num"><strong><?= $m($s->saldo_total ?? 0) ?></strong></td>
@@ -51,4 +51,4 @@ $blocos = $d->data ? array_chunk($d->data, 100) : [[]];
     </tbody>
 </table>
 <?php endforeach ?>
-<p class="sub">Saldos calculados na emissão a partir dos lançamentos de cada caixa. Cheques emitidos e créditos com fornecedores reduzem o total.</p>
+<p class="sub">Saldos calculados na emissão a partir dos lançamentos de cada caixa. Cheques emitidos e créditos com fornecedores reduzem o total. No caixa encerrado, o dinheiro já vem descontado do valor transferido no encerramento (indicado abaixo do dinheiro<?= (float) ($d->totais->transferido_encerramento ?? 0) != 0 ? '; total transferido: ' . $m($d->totais->transferido_encerramento) : '' ?>).</p>

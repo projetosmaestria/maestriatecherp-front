@@ -27,7 +27,7 @@ async function carregar() {
     document.title = `${s.caixa_nome} · sessão ${s.id}`;
     $("#caixa_titulo").html(`${escapar(s.caixa_nome || "Caixa")} <small class="text-muted">sessão ${escapar(s.id)}</small>`);
     $("#caixa_subtitulo").html(`${escapar(s.operador_nome || "")} · ${seloSituacao(s.situacao)}`);
-    $("#caixa_saldos").html(htmlSaldos(d.saldos, d.saldo_total, { todos: true, kpis: true }));
+    $("#caixa_saldos").html(htmlSaldos(d.saldos, d.saldo_total, { todos: true, kpis: true, transferido: d.transferido_encerramento, antes: d.dinheiro_antes_encerramento }));
     const c = d.contagens || {};
     $("#caixa_dados").html(`<div class="row">
         ${linha("Caixa", `${escapar(s.caixa)} - ${escapar(s.caixa_nome)}`)}

@@ -149,7 +149,7 @@ class Cash_summary extends BaseController
 
         $cabecalho = ['Sessão', 'Caixa', 'Empresa', 'Operador', 'Situação', 'Abertura', 'Fechamento', 'Encerramento'];
         foreach (self::ESPECIES as $rotulo) $cabecalho[] = $rotulo;
-        array_push($cabecalho, 'Total do caixa', 'Transferências (líquido)');
+        array_push($cabecalho, 'Total do caixa', 'Transferências (líquido)', 'Transferido no encerramento');
         $linhas = [$cabecalho];
         foreach ($dados->data as $s) {
             $linha = [
@@ -165,6 +165,7 @@ class Cash_summary extends BaseController
             foreach (array_keys(self::ESPECIES) as $k) $linha[] = (float) ($s->{'saldo_' . $k} ?? 0);
             $linha[] = (float) ($s->saldo_total ?? 0);
             $linha[] = (float) ($s->transferencias ?? 0);
+            $linha[] = (float) ($s->transferido_encerramento ?? 0);
             $linhas[] = $linha;
         }
         return $formato === 'csv'

@@ -52,6 +52,9 @@ $valido = fn($t) => preg_match('/[\p{L}\p{N}]/u', trim((string) $t)) ? trim((str
             <?php foreach ($especies as $k => $rotulo): ?>
                 <tr><td>Saldo <?= esc(mb_strtolower($rotulo)) ?>:</td><td class="v"><?= C::moeda($d->saldos->$k ?? 0) ?></td></tr>
             <?php endforeach ?>
+            <?php if ((float) ($d->transferido_encerramento ?? 0) != 0): ?>
+                <tr><td>Transferido no encerramento:</td><td class="v"><?= C::moeda($d->transferido_encerramento) ?></td></tr>
+            <?php endif ?>
         </table>
         <hr>
         <table><tr><td class="forte">TOTAL DO CAIXA:</td><td class="v forte"><?= C::moeda($d->saldo_total ?? 0) ?></td></tr></table>

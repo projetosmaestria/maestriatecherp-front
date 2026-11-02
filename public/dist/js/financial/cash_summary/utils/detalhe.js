@@ -27,7 +27,7 @@ export function desenharResumo(s) {
     const corpo = `
         <section class="pd-secao">
             <h3>Saldos</h3>
-            ${htmlSaldos(s.saldos, s.saldo_total)}
+            ${htmlSaldos(s.saldos, s.saldo_total, { transferido: s.transferido_encerramento, antes: s.dinheiro_antes_encerramento })}
         </section>
         <section class="pd-secao">
             <h3>Período</h3>
