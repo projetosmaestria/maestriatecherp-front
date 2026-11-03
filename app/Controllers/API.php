@@ -19,7 +19,7 @@ class API extends ResourceController
         
         $response = $client->request('GET', 'unidade_medida', []);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
             $body = json_decode($body);
@@ -38,7 +38,7 @@ class API extends ResourceController
             isset($data->params)&&is_array($data->params)?$data->params:[]
         );
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
             $body = json_decode($body);

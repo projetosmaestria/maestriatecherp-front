@@ -193,7 +193,7 @@ class Sales extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/' . $id);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         $body = json_decode($body);
@@ -216,7 +216,7 @@ class Sales extends BaseController
         try {
             $response = $client->request('GET', $url);
             $code = $response->getStatusCode();
-            $reason = $response->getReason();
+            $reason = $response->getReasonPhrase();
             $body = $response->getBody();
 
             // A API retorna res.json(data) onde data é uma string HTML — chega como JSON string
@@ -266,7 +266,7 @@ class Sales extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/' . $id);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         $body = json_decode($body);
@@ -297,12 +297,12 @@ class Sales extends BaseController
         // exit();
         $response = $client->request('GET', 'status', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $lista_status = $response->getBody();
 
         $response = $client->request('GET', 'pedido/view/' . $id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $venda = $response->getBody();
 
         // $response = $client->request('GET', 'chavenco/destaques');
@@ -335,7 +335,7 @@ class Sales extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'pedido/nota/' . $id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         $body = json_decode($body);
@@ -385,7 +385,7 @@ class Sales extends BaseController
                 ]
             ]);
             $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
+            $reason = $response->getReasonPhrase(); // OK
             $body = $response->getBody();
             if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
                 $body = json_decode($body);
@@ -408,7 +408,7 @@ class Sales extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'etiquetaPedido', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -457,7 +457,7 @@ class Sales extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'produto', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -494,7 +494,7 @@ class Sales extends BaseController
             $client = $this->curl;
             $response = $client->request('GET', 'foto', ['form_params' => $params]);
             $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
+            $reason = $response->getReasonPhrase(); // OK
             $body = $response->getBody();
 
             if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -783,7 +783,7 @@ class Sales extends BaseController
             $client = $this->curl;
             $response = $client->request('POST', $base_request, ['json' => $params]);
             $code = $response->getStatusCode(); // 200
-            $reason = $response->getReason(); // OK
+            $reason = $response->getReasonPhrase(); // OK
             $body = $response->getBody();
 
             if (strpos($response->getHeader('content-type'), 'application/json') !== false) {

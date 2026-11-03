@@ -190,7 +190,7 @@ class Auth extends BaseController
                 ]);
 
                 $code = $response->getStatusCode();
-                $reason = $response->getReason();
+                $reason = $response->getReasonPhrase();
                 $body = $response->getBody();
 
                 if (strpos($response->getHeader('content-type'), 'application/json') !== false) {

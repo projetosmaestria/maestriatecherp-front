@@ -25,28 +25,38 @@
         if (mobile) mobile.value = window.innerWidth < 990 ? 'mobile' : '';
     }
 
+    const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // O texto antigo sobe e some; o novo entra de baixo (classes .texto-troca em login.css)
     function trocarTextos(restrito) {
         document.querySelectorAll('[data-normal][data-restrito]').forEach((el) => {
             const alvo = el.querySelector('span') || el;
-            alvo.textContent = restrito ? el.dataset.restrito : el.dataset.normal;
+            const texto = restrito ? el.dataset.restrito : el.dataset.normal;
+            if (reduzirMovimento()) {
+                alvo.textContent = texto;
+                return;
+            }
+            alvo.classList.add('texto-troca', 'saindo');
+            setTimeout(() => {
+                alvo.textContent = texto;
+                alvo.classList.replace('saindo', 'entrando');
+                void alvo.offsetWidth; // aplica a posição de entrada antes de animar até o lugar
+                alvo.classList.remove('entrando');
+            }, 160);
         });
     }
 
     function acessoRestrito() {
         const modo = $('modo');
-        // Várias empresas: o acesso restrito também precisa da empresa, informada antes
-        if (!modo) {
-            const aviso = $('avisoCnpj');
-            if (aviso) aviso.hidden = false;
-            $('cnpj')?.focus();
-            return;
-        }
         const restrito = modo.value === '';
         modo.value = restrito ? 'admin' : '';
         document.body.classList.toggle('modo-restrito', restrito);
         const botao = $('btnAcessoRestrito');
         botao.setAttribute('aria-pressed', String(restrito));
-        botao.querySelector('i').className = restrito ? 'fas fa-unlock' : 'fas fa-lock';
+        const cadeado = botao.querySelector('i');
+        cadeado.className = restrito ? 'fas fa-unlock' : 'fas fa-lock';
+        void cadeado.offsetWidth; // reinicia a animação a cada clique
+        cadeado.classList.add('balancando');
         trocarTextos(restrito);
         const login = $('login');
         login.setAttribute('autocomplete', restrito ? 'email' : 'username');
