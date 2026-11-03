@@ -1,36 +1,13 @@
 <?php
 
-namespace Config;
+use CodeIgniter\Router\RouteCollection;
 
-// Create a new instance of our RouteCollection class.
-$routes = Services::routes();
-
-// Load the system's routing file first, so that the app and ENVIRONMENT
-// can override as needed.
-if (file_exists(SYSTEMPATH . 'Config/Routes.php')) {
-    require SYSTEMPATH . 'Config/Routes.php';
-}
-
-/*
- * --------------------------------------------------------------------
- * Router Setup
- * --------------------------------------------------------------------
+/**
+ * Rotas do SAX Web. A configuração do roteador (controller padrão Modulos, auto-routing antigo ligado)
+ * fica em app/Config/Routing.php, e o tipo de auto-routing em app/Config/Feature.php.
+ *
+ * @var RouteCollection $routes
  */
-$routes->setDefaultNamespace('App\Controllers');
-$routes->setDefaultController('Modulos');
-$routes->setDefaultMethod('Index');
-$routes->setTranslateURIDashes(false);
-$routes->set404Override();
-$routes->setAutoRoute(true);
-
-/*
- * --------------------------------------------------------------------
- * Route Definitions
- * --------------------------------------------------------------------
- */
-
-// We get a performance increase by specifying the default
-// route since we don't have to scan directories.
 
 $routes->group('', ['filter'=>'auth'], function($routes) {
     $routes->get('modulos', 'Modulos::index');
@@ -428,12 +405,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
         $routes->get('operations_panel', 'OperationsPanel::index');
-        $routes->match(['get', 'post'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
+        $routes->match(['GET', 'POST'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
         $routes->get('operation_appointment', 'OperationAppointment::index');
     });
 
     // Alias defensivo caso venha com prefixo indevido de vendas por cache de navegador
-    $routes->match(['get', 'post'], 'general/sales/ppcp/operations_panel/etiqueta_retalho', '\App\Controllers\Ppcp\OperationsPanel::etiquetaRetalho');
+    $routes->match(['GET', 'POST'], 'general/sales/ppcp/operations_panel/etiqueta_retalho', '\App\Controllers\Ppcp\OperationsPanel::etiquetaRetalho');
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
@@ -488,20 +465,3 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });
-
-/*
- * --------------------------------------------------------------------
- * Additional Routing
- * --------------------------------------------------------------------
- *
- * There will often be times that you need additional routing and you
- * need it to be able to override any defaults in this file. Environment
- * based routes is one such time. require() additional route files here
- * to make that happen.
- *
- * You will have access to the $routes object within that file without
- * needing to reload it.
- */
-if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
-    require APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php';
-}

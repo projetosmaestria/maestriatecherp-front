@@ -149,7 +149,7 @@ class Providers extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'fornecedor/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
         
         $body = json_decode($body);
