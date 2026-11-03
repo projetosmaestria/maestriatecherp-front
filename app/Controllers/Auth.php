@@ -45,39 +45,17 @@ class Auth extends BaseController
         return redirect()->to(base_url('auth'));
     }
 
-    /**
-     * Consulta o CNPJ na API padrão (API_URL): [dados, null] ou [null, mensagem para o usuário].
-     * Cliente com servidor próprio (url_node) vem com 'api' e 'token' da API dele.
-     */
+    /** Consulta o CNPJ na API padrão (empresa_consultar em Empresa_helper.php) */
     private function consultarEmpresa(string $cnpj): array
     {
-        try {
-            // Sempre a API padrão, sem o /cnpj/ nem a API própria de um cliente (instância nova do CURLRequest)
-            $client = \Config\Services::curlrequest([
-                'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
-                'timeout' => 15,
-                'connect_timeout' => 5,
-                'verify' => false,
-            ], null, null, false);
-            $response = $client->request('POST', 'auth/empresa', [
-                'json' => ['cnpj' => $cnpj],
-                'headers' => ['Accept' => 'application/json'],
-                'http_errors' => false, // 404/422 trazem a mensagem para o usuário
-            ]);
-            $body = json_decode($response->getBody());
-
-            if ($response->getStatusCode() !== 200 || empty($body->cnpj)) {
-                return [null, $body->message ?? 'Não foi possível consultar a empresa. Tente novamente ou entre em contato com o suporte.'];
-            }
-            return [$body, null];
-        } catch (\Exception $e) {
-            log_message('error', 'Erro ao consultar a empresa na API: ' . $e->getMessage());
-            return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
-        }
+        return empresa_consultar($cnpj);
     }
 
     private function salvarEmpresa(object $dados): void
     {
+        // A empresa de uma sessão anterior teria prioridade em api_url_empresa()/api_token() (empresa_atual)
+        // e mandaria o login para a API antiga (ex.: padrão, sem o url_node que a consulta acabou de trazer)
+        session()->remove('empresa');
         salvar_empresa($dados->cnpj, (string) ($dados->nome ?? ''), (string) ($dados->api ?? ''), (string) ($dados->token ?? ''));
     }
 
@@ -254,6 +232,8 @@ class Auth extends BaseController
                         'prefixo' => $body->empresa->prefixo ?? $this->dadosEmpresa->prefixo ?? '',
                         'api' => $salva['api'],
                         'token' => $salva['token'],
+                        // Conferência periódica do servidor da empresa (empresa_conferir_sessao no AuthFilter)
+                        'conferida_em' => time(),
                     ]);
                 }
                 session()->set('mobile', $this->request->getPost('mobile'));
