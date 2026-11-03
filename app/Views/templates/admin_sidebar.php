@@ -299,8 +299,9 @@
 			</li>
 
 			<!-- Tributações -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Tax_class") ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex"]); ?>
+			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
 					<p>
 						Tributações
@@ -312,6 +313,12 @@
 						<a <?= bloqueio_permissao('087.01') ?> href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Classificações Fiscais</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/camex') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Camex") ? 'active' : '' ?>">
+							<i class="fas fa-globe-americas nav-icon"></i>
+							<p>Tabela Camex</p>
 						</a>
 					</li>
 				</ul>

@@ -200,6 +200,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('tax_class/view/(:num)', 'Tax_class::view/$1');
         $routes->get('tax_class/exportar/(:alpha)', 'Tax_class::exportar/$1');
 
+        // Vendas > Tributações > Tabela Camex
+        $routes->get('camex', 'Camex::index');
+        $routes->get('camex/create', 'Camex::create');
+        $routes->get('camex/edit/(:num)', 'Camex::edit/$1');
+        $routes->get('camex/view/(:num)', 'Camex::view/$1');
+        $routes->get('camex/exportar/(:alpha)', 'Camex::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');

@@ -266,6 +266,12 @@ if (!function_exists('permissoes_grupos')) {
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
+            // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
+            '473' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 473 - Tabela CAMEX / CEST',
+                'objeto' => 'a tabela Camex',
+                'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
+            ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
             // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
             '004' => [
