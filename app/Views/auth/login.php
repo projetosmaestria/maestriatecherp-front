@@ -85,14 +85,10 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                         <input type="text" id="cnpj" name="cnpj" placeholder="00.000.000/0000-00"
                                value="<?= esc(empresa_formatar_cnpj((string) old('cnpj'))) ?>"
                                autocapitalize="characters" autocomplete="off" inputmode="text" maxlength="18" required
-                               aria-describedby="ajudaCnpj avisoCnpj">
+                               aria-describedby="ajudaCnpj">
                         <small id="ajudaCnpj" class="ajuda">Fica guardado neste navegador para os próximos acessos.</small>
-                        <small id="avisoCnpj" class="campo-alerta" hidden>Informe primeiro o CNPJ da empresa; depois escolha o acesso restrito.</small>
                     </div>
                     <button type="submit" class="botao botao-principal">Continuar <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                    <button type="button" class="botao botao-secundario botao-restrito" id="btnAcessoRestrito">
-                        <i class="fas fa-lock" aria-hidden="true"></i>Acesso restrito
-                    </button>
                 </form>
 
             <?php elseif ($troca) : ?>
