@@ -74,7 +74,11 @@ class UserLog extends BaseController
         'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
         'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],
         // Conciliação bancária: conciliar/desconciliar, baixa de títulos e linhas do extrato (sem tela própria do registro)
-        'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação)', 'tela' => null],
+        // Financeiro > Conciliação bancária (a tela é uma só; o registro abre na aba correspondente)
+        'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação bancária)', 'tela' => 'financial/conciliations?lancamento='],
+        'cad_extratobanco_linhas' => ['nome' => 'Linhas do extrato bancário', 'tela' => 'financial/conciliations?linha='],
+        'cad_extratobanco_tabela' => ['nome' => 'Extratos bancários importados (OFX)', 'tela' => null],
+        'cad_extratobanco_texto' => ['nome' => 'Regras de texto do extrato (textos padrão)', 'tela' => 'financial/conciliations?regra='],
         'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],

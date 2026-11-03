@@ -764,8 +764,8 @@
 					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('120.01') ?> href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
-							<i class="fas fa-link nav-icon"></i>
-							<p>Conciliações</p>
+							<i class="fas fa-university nav-icon"></i>
+							<p>Conciliação bancária</p>
 						</a>
 					</li>
 					<li class="nav-item">

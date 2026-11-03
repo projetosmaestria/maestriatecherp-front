@@ -296,6 +296,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
         $routes->get('dre_models/exportar/(:alpha)', 'Dre_models::exportar/$1');
 
+        // Conciliação bancária (extrato OFX/Open Finance e lançamentos)
+        $routes->get('conciliations', 'Conciliations::index');
+        $routes->get('conciliations/exportar/(:alpha)', 'Conciliations::exportar/$1');
+
         // Conciliacao de cartoes (Conciliadora) - previa
         $routes->get('card_reconciliation', 'Card_reconciliation::index');
         $routes->get('card_reconciliation/exportar/(:alpha)', 'Card_reconciliation::exportar/$1');
