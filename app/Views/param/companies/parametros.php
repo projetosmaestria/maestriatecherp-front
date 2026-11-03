@@ -137,7 +137,7 @@
                                                 </div>
                                                 <div class="col-md-5 col-12 text-md-right text-left">
                                                     <small class="text-muted font-weight-bold" id="info_busca_parametros_app">
-                                                        <i class="fas fa-sliders-h mr-1 text-primary"></i> 7 parâmetros disponíveis
+                                                        <i class="fas fa-sliders-h mr-1 text-primary"></i> 8 parâmetros disponíveis
                                                     </small>
                                                 </div>
                                             </div>
@@ -145,6 +145,29 @@
                                     </div>
 
                                     <div class="row" id="row_parametros_app">
+                                        <!-- Card: Foto obrigatória no faturamento de entrada pelo aplicativo -->
+                                        <div class="col-lg-6 col-12 mb-3 card-parametro-app">
+                                            <div class="card border h-100 shadow-none">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <div>
+                                                            <h6 class="font-weight-bold text-dark mb-1">
+                                                                <i class="fas fa-camera text-primary mr-1"></i> Foto obrigatória no faturamento de entrada
+                                                            </h6>
+                                                            <span class="badge badge-light border text-muted">Faturamento de entrada</span>
+                                                        </div>
+                                                        <div class="custom-control custom-switch custom-switch-lg">
+                                                            <input type="checkbox" class="custom-control-input" id="foto_obrigatoria_faturamento_entrada" name="foto_obrigatoria_faturamento_entrada">
+                                                            <label class="custom-control-label" for="foto_obrigatoria_faturamento_entrada"></label>
+                                                        </div>
+                                                    </div>
+                                                    <p class="text-muted small mb-0">
+                                                        Quando <b>habilitado</b>, o aplicativo só salva o faturamento de entrada desta empresa com <b>ao menos uma foto</b> (da nota ou da mercadoria), tirada pela câmera ou escolhida na galeria. As fotos são enviadas logo depois de salvar e aparecem no Gerenciador de faturamentos. Notas lançadas pelo SAX Web ou pelo desktop não são afetadas.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <!-- Card: Separação às Cegas -->
                                         <div class="col-lg-6 col-12 mb-3 card-parametro-app">
                                             <div class="card border h-100 shadow-none">
