@@ -1,14 +1,23 @@
 import { api_get } from "../../helpers/api/get.js";
-import { montarHierarquia, aplicarFiltros, criarLista, preencherLista, preencherArvore } from "./utils/listagem.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { montarHierarquia, aplicarFiltros, criarLista, preencherLista, preencherArvore, escapar } from "./utils/listagem.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
+const TELA = "planos_financeiros";
 const CHAVE_ESTADO = "plano_financeiro_filtros";
+const CHAVE_AVANCADO = "plano_financeiro_filtro_avancado";
 const TIPOS = { T: "titulares", O: "operacionais" };
 const TIPOS_CONTA = { A: "Ativo", P: "Passivo", R: "Resultado" };
 const SITUACOES = { S: "ativos", N: "inativos" };
+const ORDEM = JSON.stringify([{ campo: "cod_contabil", ordem: "asc" }]);
 
 let hierarquia = null;
 let tabela = null;
+let colunasGrid = null;
+let filtroAvancado = null;
+let avancados = null; // IDs que atendem ao filtro avançado (null = sem filtro avançado)
 let modo = "lista";
 let abertos = new Set(); // planos abertos na árvore (escolha do usuário)
 
@@ -24,6 +33,7 @@ function lerFiltros() {
 function guardarEstado() {
     try {
         sessionStorage.setItem(CHAVE_ESTADO, JSON.stringify({ ...lerFiltros(), modo, abertos: [...abertos] }));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
 }
 
@@ -40,16 +50,21 @@ function restaurarEstado() {
     } catch (e) { /* armazenamento indisponível */ }
 }
 
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
+}
+
 function descrever(total, f) {
     const partes = [`${total.toLocaleString("pt-BR")} ${total === 1 ? "plano" : "planos"}${f.tipo ? ` ${TIPOS[f.tipo]}` : ""}${f.ativo ? ` ${SITUACOES[f.ativo]}` : ""}`];
     if (f.tipo_conta) partes.push(`Tipo de conta: ${TIPOS_CONTA[f.tipo_conta]}`);
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (avancados) partes.push("filtro avançado");
     $("#resumo_filtros").text(partes.join(" · "));
 }
 
 // Com busca por texto, a árvore abre os superiores de cada resultado; sem busca, vale o que o usuário abriu
 function abertosParaExibir(filtrados, f) {
-    if (!f.texto) return abertos;
+    if (!f.texto && !avancados) return abertos;
     const abrir = new Set(abertos);
     for (const cod of filtrados.resultados) {
         let pai = hierarquia.porCodigo.get(cod).pai;
@@ -61,10 +76,16 @@ function abertosParaExibir(filtrados, f) {
     return abrir;
 }
 
+function atualizarBotaoRemover() {
+    if (!tabela || !tabela.column(0).checkboxes) return;
+    const qtd = tabela.column(0).checkboxes.selected().count();
+    $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+}
+
 function exibir() {
     if (!hierarquia) return;
     const f = lerFiltros();
-    const filtrados = aplicarFiltros(hierarquia, f);
+    const filtrados = aplicarFiltros(hierarquia, f, avancados);
     descrever(filtrados.resultados.size, f);
     $("#plano_vazio").toggleClass("d-none", filtrados.resultados.size > 0);
 
@@ -78,9 +99,10 @@ function exibir() {
 
     if (emArvore) {
         preencherArvore("#plano_arvore", hierarquia, filtrados, abertosParaExibir(filtrados, f), f.texto);
-    } else {
-        preencherLista(tabela, hierarquia, filtrados, f.texto);
     }
+    // A lista é preenchida também no modo árvore (a seleção e a exportação usam a mesma base)
+    preencherLista(tabela, hierarquia, filtrados, f.texto, colunasEscolhidas(colunasGrid));
+    atualizarBotaoRemover();
     guardarEstado();
 }
 
@@ -93,11 +115,13 @@ function alternarNo($no) {
     guardarEstado();
 }
 
+// Todos os planos (a hierarquia precisa dos superiores), com as colunas escolhidas na lista
 async function carregar() {
     $("#resumo_filtros").text("Carregando o plano financeiro...");
     const resposta = await api_get("/plano_financeiro/", {
         limit: -1,
-        ordem: JSON.stringify([{ campo: "cod_contabil", ordem: "asc" }]),
+        ordem: ORDEM,
+        colunas: colunasGrid.atuais.join(","),
     }).catch(() => null);
 
     const planos = resposta && Array.isArray(resposta.data) ? resposta.data : null;
@@ -110,9 +134,68 @@ async function carregar() {
     exibir();
 }
 
-$(function () {
+// Filtro avançado: a API devolve os planos que atendem; a hierarquia continua com todos para situá-los
+async function aplicarAvancado() {
+    const definicao = filtroAvancado && filtroAvancado.definicao();
+    if (!definicao) {
+        avancados = null;
+        exibir();
+        return;
+    }
+    const resposta = await api_get("/plano_financeiro/", { limit: -1, ordem: ORDEM, avancado: JSON.stringify(definicao) }).catch(() => null);
+    if (!resposta || !Array.isArray(resposta.data)) {
+        toastr["error"]("Não foi possível aplicar o filtro avançado. Revise as condições e tente novamente.");
+        return;
+    }
+    avancados = new Set(resposta.data.map((p) => String(p.codigo)));
+    exibir();
+}
+
+// Rápidos (código, descrição, tipo, tipo de conta, situação) aplicados à contagem do filtro avançado, como na tela
+function paramsRapidos() {
+    const f = lerFiltros();
+    const params = {};
+    ["tipo", "tipo_conta", "ativo"].forEach((k) => { if (f[k]) params[k] = f[k]; });
+    if (f.texto) params.texto = f.texto;
+    return params;
+}
+
+/** Planos em uso ou com planos abaixo (409 da API): nenhum dos selecionados foi removido. */
+function avisarBloqueados(bloqueados, mensagem, selecionados) {
+    const lista = (itens) => `<ul class="text-left small mb-2">${itens.map((i) => `<li>${escapar(i)}</li>`).join("")}</ul>`;
+    const html = (bloqueados.length
+            ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi removido. Não podem ser removidos:" : "Não pode ser removido:"}</b></p>${lista(bloqueados)}`
+            : `<p>${escapar(mensagem)}</p>`)
+        + `<p class="text-left small mb-0">Plano com lançamentos, usado em outro cadastro ou modelo de DRE, ou com planos abaixo, não pode ser removido: desmarque-o e remova os demais, ou abra o cadastro e desmarque "Plano ativo".</p>`;
+    return Swal.fire({ icon: "warning", title: "Plano financeiro em uso", html, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+}
+
+$(async function () {
     restaurarEstado();
-    tabela = criarLista("#plano_lista");
+
+    filtroAvancado = criarFiltroAvancado({
+        tela: TELA,
+        catalogo: "/plano_financeiro/filtros",
+        nomeSingular: "plano",
+        nomePlural: "planos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/plano_financeiro/", { ...paramsRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: aplicarAvancado,
+    });
+    [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(TELA)]);
+
+    const montarLista = () => {
+        if (tabela) tabela.destroy();
+        tabela = criarLista("#plano_lista", colunasEscolhidas(colunasGrid));
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarLista();
+    // Colunas novas podem vir de subconsultas (lançamentos, superior...): recarrega os planos com elas
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: () => { montarLista(); carregar(); } }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -125,6 +208,8 @@ $(function () {
         $("#filtro_texto").val("");
         $("#filtro_tipo, #filtro_tipo_conta").val("");
         $("#filtro_ativo").val("S");
+        filtroAvancado.limpar();
+        avancados = null;
         exibir();
         $("#filtro_texto").trigger("focus");
     });
@@ -156,21 +241,43 @@ $(function () {
         guardarEstado();
     });
 
-    // Lista: clique na linha abre o plano
+    // Lista: clique na linha abre o plano; caixa de seleção e botões mantêm o próprio comportamento
     $("#plano_lista").on("click", "tbody tr", function (e) {
-        if ($(e.target).closest("a, button, .dtr-control").length) return;
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
         const ver = $(this).find('a[href*="/financial_plan/view/"]').attr("href");
         if (ver) location.href = ver;
     });
+    $("#plano_lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
-    // Exporta todos os planos dos filtros atuais, na ordem pai -> filho
+    $("#btnRemover").on("click", async () => {
+        const ids = tabela.column(0).checkboxes.selected().toArray();
+        if (!ids.length) return;
+        // Tudo ou nada: se algum selecionado estiver em uso ou tiver planos abaixo, a API não remove nenhum (409)
+        const resultado = await api_requisicao("DELETE", "/plano_financeiro/" + ids.join(","));
+        if (!resultado.ok) {
+            if (resultado.status === 409) return avisarBloqueados((resultado.dados && resultado.dados.bloqueados) || [], resultado.mensagem, ids.length);
+            return avisarErroApi(resultado, "Não foi possível remover");
+        }
+        toastr["success"](resultado.mensagem || "Plano(s) financeiro(s) removido(s).", "Sucesso");
+        tabela.column(0).checkboxes.deselectAll();
+        carregar().then(aplicarAvancado);
+    });
+
+    // Exporta todos os planos dos filtros atuais, na ordem pai -> filho; planilha e CSV com as colunas da lista
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const url = `${window.base_url || ""}/financial/financial_plan/exportar/${formato}?${new URLSearchParams(lerFiltros())}`;
+        const params = { ...lerFiltros(), colunas: colunasGrid.atuais.join(",") };
+        const definicao = filtroAvancado.definicao();
+        if (definicao) {
+            params.avancado = JSON.stringify(definicao);
+            params.avancado_texto = filtroAvancado.descricao();
+        }
+        const url = `${window.base_url || ""}/financial/financial_plan/exportar/${formato}?${new URLSearchParams(params)}`;
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
-    carregar();
+    await carregar();
+    if (filtroAvancado.definicao()) aplicarAvancado();
     $("#filtro_texto").trigger("focus");
 });

@@ -233,6 +233,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipt_type/view/(:num)', 'Receipt_type::view/$1');
         $routes->get('receipt_type/exportar/(:alpha)', 'Receipt_type::exportar/$1');
 
+        $routes->get('movement_accounts', 'Movement_accounts::index');
+        $routes->get('movement_accounts/create', 'Movement_accounts::create');
+        $routes->get('movement_accounts/edit/(:num)', 'Movement_accounts::edit/$1');
+        $routes->get('movement_accounts/view/(:num)', 'Movement_accounts::view/$1');
+        $routes->get('movement_accounts/exportar/(:alpha)', 'Movement_accounts::exportar/$1');
+
         // Gerenciador de faturamentos (listagem, visualização com fotos e lançamento de nota de entrada)
         $routes->get('billings', 'Billings::index');
         $routes->get('billings/view/(:num)', 'Billings::view/$1');

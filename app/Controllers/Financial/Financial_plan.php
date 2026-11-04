@@ -14,11 +14,12 @@ class Financial_plan extends BaseController
     protected $curl;
 
     // Cadastros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 064 - Plano financeiro
-    // (o grupo não tem Excluir: plano em uso é inativado pela edição)
+    // (o grupo não tem Excluir; no desktop a exclusão não confere permissão: aqui a remoção exige Alterar, como na API)
     private const PERMISSAO_CONSULTAR = '064.01';
     private const PERMISSAO_NOVO = '064.02';
     private const PERMISSAO_ALTERAR = '064.03';
     private const PERMISSAO_RELATORIOS = '064.04';
+    private const PERMISSAO_EXCLUIR = '064.06';
 
     private const SITUACOES = ['S' => 'Ativos', 'N' => 'Inativos'];
     private const TIPOS = ['T' => 'Titular', 'O' => 'Operacional'];
@@ -64,13 +65,21 @@ class Financial_plan extends BaseController
             return $negado;
         }
 
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/financial/financial_plan/index.js';
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
         return $this->tela('financial/financial_plan/index');
     }
 
@@ -101,8 +110,9 @@ class Financial_plan extends BaseController
     }
 
     /**
-     * Exporta os planos com os mesmos filtros da listagem, sempre na ordem pai -> filho (código contábil).
-     * GET financial/financial_plan/exportar/{csv|xlsx|pdf}?texto=&tipo=&tipo_conta=&ativo=
+     * Exporta os planos com os mesmos filtros da listagem (rápidos e avançado), sempre na ordem pai -> filho (código contábil).
+     * Planilha e CSV seguem as colunas escolhidas na lista; o PDF mantém o layout do relatório.
+     * GET financial/financial_plan/exportar/{csv|xlsx|pdf}?texto=&tipo=&tipo_conta=&ativo=&avancado=&avancado_texto=&colunas=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -114,24 +124,31 @@ class Financial_plan extends BaseController
             return $negado;
         }
 
-        $opcao = fn(string $nome, array $validos) => array_key_exists((string) $this->request->getGet($nome), $validos) ? (string) $this->request->getGet($nome) : '';
+        $g = fn($nome) => trim((string) $this->request->getGet($nome));
+        $opcao = fn(string $nome, array $validos) => array_key_exists($g($nome), $validos) ? $g($nome) : '';
         $filtros = [
-            'texto'      => trim((string) $this->request->getGet('texto')),
+            'texto'      => $g('texto'),
             'tipo'       => $opcao('tipo', self::TIPOS),
             'tipo_conta' => $opcao('tipo_conta', self::TIPOS_CONTA),
             'ativo'      => $opcao('ativo', self::SITUACOES),
         ];
+        // Colunas da lista do usuário (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
 
         // A busca por texto é aplicada aqui, igual à tela (início do código ou parte da descrição, sem acento)
         $resposta = $this->curl->request('GET', 'plano_financeiro/', [
             'http_errors' => false,
-            'query' => array_diff_key($filtros, ['texto' => '']) + [
+            'query' => array_filter(array_diff_key($filtros, ['texto' => '']) + ['avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'offset' => 0,
                 'limit'  => -1,
                 'ordem'  => json_encode([['campo' => 'cod_contabil', 'ordem' => 'asc']]),
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação do plano financeiro agora. Volte e tente novamente.');
@@ -147,31 +164,36 @@ class Financial_plan extends BaseController
                 || (string) $p->codigo === $filtros['texto']
             ));
         }
-        usort($planos, fn($a, $b) => strnatcmp((string) $a->cod_contabil, (string) $b->cod_contabil));
+        usort($planos, fn($a, $b) => strnatcmp(trim((string) $a->cod_contabil), trim((string) $b->cod_contabil)));
 
         $descricao = [];
         if ($filtros['texto'] !== '') $descricao[] = 'Busca: "' . $filtros['texto'] . '"';
         if ($filtros['tipo'] !== '') $descricao[] = 'Tipo: ' . self::TIPOS[$filtros['tipo']];
         if ($filtros['tipo_conta'] !== '') $descricao[] = 'Tipo de conta: ' . self::TIPOS_CONTA[$filtros['tipo_conta']];
         $descricao[] = 'Situação: ' . (self::SITUACOES[$filtros['ativo']] ?? 'Todos');
+        if ($g('avancado') !== '') {
+            $descricao[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
+        }
         $descricaoFiltros = implode(' · ', $descricao);
 
-        $nivel = fn($p) => substr_count((string) $p->cod_contabil, '.') + 1;
+        $nivel = fn($p) => substr_count(trim((string) $p->cod_contabil), '.') + 1;
+        $receitaDespesa = fn($p) => self::RECEITA_DESPESA[$p->receita_despesa ?? ''] ?? '';
+        $situacao = fn($p) => ($p->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
         $linha = fn($p) => [
-            (string) $p->cod_contabil,
+            trim((string) $p->cod_contabil),
             trim((string) $p->nome),
             $nivel($p),
             self::TIPOS[$p->tipo] ?? $p->tipo,
             self::TIPOS_CONTA[$p->tipo_conta] ?? $p->tipo_conta,
-            self::RECEITA_DESPESA[$p->receita_despesa ?? ''] ?? '',
-            ($p->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo',
+            $receitaDespesa($p),
+            $situacao($p),
         ];
 
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'plano-financeiro-' . date('Ymd-Hi');
 
         if ($formato === 'pdf') {
-            $colunas = [
+            $colunasPdf = [
                 ['titulo' => 'Código', 'largura' => '15%', 'classe' => 'num'],
                 ['titulo' => 'Descrição', 'largura' => '37%'],
                 ['titulo' => 'Nível', 'largura' => '6%', 'classe' => 'num'],
@@ -180,7 +202,25 @@ class Financial_plan extends BaseController
                 ['titulo' => 'Rec./Desp.', 'largura' => '10%'],
                 ['titulo' => 'Situação', 'largura' => '10%'],
             ];
-            return $exportacao->pdf($arquivo, 'Plano financeiro', $colunas, array_map($linha, $planos), $descricaoFiltros, 'landscape');
+            return $exportacao->pdf($arquivo, 'Plano financeiro', $colunasPdf, array_map($linha, $planos), $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na lista
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('planos_financeiros', explode(',', $colunas), $planos, $colunasTexto, [
+                'codigo_plano'    => fn($c) => [['Código', fn($p) => trim((string) $p->cod_contabil), true]],
+                'plano'           => fn($c) => [['Descrição', fn($p) => trim((string) $p->nome), false]],
+                'natureza'        => fn($c) => [['Tipo de conta', fn($p) => self::TIPOS_CONTA[$p->tipo_conta] ?? $p->tipo_conta, false], ['Receita/despesa', $receitaDespesa, false]],
+                'situacao'        => fn($c) => [['Situação', $situacao, false]],
+                'tipo_plano'      => fn($c) => [['Tipo', fn($p) => self::TIPOS[$p->tipo] ?? $p->tipo, false]],
+                'receita_despesa' => fn($c) => [['Receita/despesa', $receitaDespesa, false]],
+                'plano_contas'    => fn($c) => [['Plano de contas', fn($p) => ($p->plano_contas ?? 'P') === 'A' ? 'Alternativo' : 'Padrão', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Plano financeiro', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Descrição', 'Nível', 'Tipo', 'Tipo de conta', 'Receita/Despesa', 'Situação']];

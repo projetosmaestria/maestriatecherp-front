@@ -2,10 +2,22 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
-import { ModalFilial, ModalBancos, ModalConciliadora } from "./buscas.js";
+import { ModalFilial, ModalBancos, ModalConciliadora, ModalVinculo } from "./buscas.js";
 import { preencherConciliadora, dadosConciliadora, carregarCartoes, pendenciasCartoes, salvarCartoes } from "./conciliadora.js";
 
 const urlBase = () => window.base_url || "";
+
+// Campos do cadastro do desktop (CadConta): vínculos com busca, interruptores S/N e textos/números
+const VINCULOS = ["plano_financeiro_pix_id", "centro_custo_pix_id", "conta_contabil_id", "historico_recebimento_id", "historico_pagamento_id"];
+const INTERRUPTORES = ["pix", "valor_automatico", "tef", "gerar_bi"];
+const TEXTOS = ["codigo_carteira", "codigo_convenio", "ofx_banco", "ofx_agencia", "ofx_conta"];
+const ROTULOS = {
+    plano_financeiro_pix_id: "Plano financeiro do Pix", centro_custo_pix_id: "Centro de custo do Pix",
+};
+
+let alterado = false;
+let salvando = false;
+let original = { tipo: "", temCartoes: false };
 
 function formatarMoeda(valor) {
     const num = Number(valor);
@@ -16,11 +28,50 @@ function formatarMoeda(valor) {
 function atualizarVisibilidadeBancaria() {
     const tipo = $("#tipo_conta").val();
     const isBancaria = tipo === "B";
-    if (isBancaria) {
-        $("#rotulo_banco").addClass("obrigatorio");
-        $("#secao_dados_bancarios").show();
-    } else {
-        $("#rotulo_banco").removeClass("obrigatorio");
+    // Conta bancária: banco, agência e conta obrigatórios (regra do desktop, conferida também pela API)
+    $("#rotulo_banco, #rotulo_agencia, #rotulo_conta").toggleClass("obrigatorio", isBancaria);
+    if (isBancaria) $("#secao_dados_bancarios").show();
+    // Limite só para conta bancária (o desktop só habilita o campo nela; a API grava 0 nas demais)
+    $("#grupo_limite").toggle(isBancaria);
+}
+
+function atualizarPix() {
+    const pix = $("#pix").is(":checked");
+    $("#pix_campos").toggle(pix);
+    $("#rotulo_plano_financeiro_pix_id, #rotulo_centro_custo_pix_id").toggleClass("obrigatorio", pix);
+    $("#pix_resumo").text(pix ? "(movimenta Pix)" : "");
+}
+
+/** Campos do desktop vindos de GET /contas_movimento/:id. */
+function preencherDesktop(conta, modo) {
+    const descricoes = conta.desktop_descricoes || {};
+    for (const campo of VINCULOS) {
+        const codigo = Number(conta[campo]) || 0;
+        $("#" + campo).val(codigo > 0 ? codigo : "");
+        $("#" + campo + "-texto").text(codigo > 0 ? descricoes[campo] || String(codigo) : "");
+    }
+    for (const campo of INTERRUPTORES) $("#" + campo).prop("checked", conta[campo] === "S");
+    for (const campo of TEXTOS) $("#" + campo).val(conta[campo] || "");
+    $("#tipo_carteira").val(conta.tipo_carteira === "SR" ? "SR" : "RG");
+    $("#limite").val(Number(conta.limite) ? Number(conta.limite).toFixed(2) : "");
+    $("#nextop_id").val(Number(conta.nextop_id) || "");
+    $("#id_interna").val(Number(conta.id_interna) || "");
+    atualizarPix();
+
+    original = { tipo: conta.tipo_conta || "", temCartoes: !!conta.tem_cartoes };
+    if (modo !== "edit") return;
+    // Como o desktop: tipo de recebimento com cobrança homologada trava os dados da cobrança
+    const h = conta.cobranca_homologada;
+    if (h) {
+        $("#tipo_conta, #agencia, #conta, #codigo_carteira, #codigo_convenio, #tipo_carteira, #banco-buscar").prop("disabled", true);
+        $("#banco-texto").addClass("bloqueado");
+        document.getElementById("tipo_carteira").dispatchEvent(new Event("change"));
+        $("#aviso_homologacao").removeClass("d-none").html(
+            `<i class="fas fa-lock mr-1"></i> O tipo de pagamento/recebimento <b>${String(h.codigo)} - ${$("<span>").text(h.nome || "").html()}</b> usa esta conta e já teve a cobrança homologada no banco: tipo, banco, agência, conta, carteira e convênio não podem ser alterados.`);
+    } else if (original.tipo === "B" && original.temCartoes) {
+        // Conta bancária com cartões não muda de tipo
+        $("#tipo_conta option").not("[value=B]").prop("disabled", true);
+        $("#tipo_conta").closest(".form-group").append('<small class="ajuda d-block">A conta tem cartões cadastrados: o tipo não pode deixar de ser Bancária.</small>');
     }
 }
 
@@ -60,13 +111,16 @@ async function carregarDados(id, modo) {
         $("#titular").val(conta.titular || "");
 
         preencherConciliadora(conta);
+        preencherDesktop(conta, modo);
         const filialCodigo = conta.filial && typeof conta.filial === "object" ? conta.filial.codigo : conta.filial;
         carregarCartoes(id, filialCodigo, modo === "view");
 
         if (modo === "view") {
             $("input, select, textarea").prop("disabled", true);
             $(".input-group-append button").prop("disabled", true);
+            document.getElementById("tipo_carteira").dispatchEvent(new Event("change"));
         }
+        alterado = false;
     } catch (err) {
         console.error("Erro ao carregar conta movimento:", err);
         if (typeof toastr !== "undefined") {
@@ -111,13 +165,44 @@ function validar() {
         if (!banco) {
             pendencias.push({ id: "banco-buscar", mensagem: "Banco é obrigatório para contas bancárias." });
         }
+        if (!($("#agencia").val() || "").trim()) {
+            pendencias.push({ id: "agencia", mensagem: "Agência é obrigatória para contas bancárias." });
+        }
+        if (!($("#conta").val() || "").trim()) {
+            pendencias.push({ id: "conta", mensagem: "Conta corrente é obrigatória para contas bancárias." });
+        }
+    }
+
+    if (tipoConta === "B") {
+        const limite = $("#limite").val();
+        if (limite !== "" && !(Number(limite) >= 0 && Number(limite) <= 99999999.99)) {
+            pendencias.push({ id: "limite", mensagem: "Limite: informe um valor entre 0 e 99.999.999,99." });
+        }
+    }
+
+    // Pix: plano financeiro e centro de custo obrigatórios (regra do desktop, conferida também pela API)
+    if ($("#pix").is(":checked")) {
+        for (const campo of ["plano_financeiro_pix_id", "centro_custo_pix_id"]) {
+            if (!$("#" + campo).val()) pendencias.push({ id: campo + "-buscar", mensagem: `${ROTULOS[campo]} é obrigatório para contas que movimentam Pix.` });
+        }
+    }
+
+    const nextop = $("#nextop_id").val();
+    if (nextop !== "" && !(Number.isInteger(Number(nextop)) && Number(nextop) >= 0 && Number(nextop) <= 999)) {
+        pendencias.push({ id: "nextop_id", mensagem: "ID na Nextop: informe um número inteiro de 0 a 999." });
+    }
+    const idInterna = $("#id_interna").val();
+    if (idInterna !== "" && !(Number.isInteger(Number(idInterna)) && Number(idInterna) >= 0)) {
+        pendencias.push({ id: "id_interna", mensagem: "ID interna: informe um número inteiro." });
     }
 
     for (const p of pendenciasCartoes()) pendencias.push(p);
 
     if (pendencias.length > 0) {
         const primeiro = pendencias[0];
-        if ($("#" + primeiro.id).closest("#secao_conciliadora").length) $("#secao_conciliadora").collapse("show");
+        // Seção recolhível do primeiro pendente aberta antes do foco
+        const $secao = $("#" + primeiro.id).closest(".collapse");
+        if ($secao.length) $secao.collapse("show");
         $("#" + primeiro.id).trigger("focus");
 
         const msgHtml = pendencias.map(p => p.mensagem).join("<br>");
@@ -152,6 +237,13 @@ async function salvar(modo, id) {
         titular: ($("#titular").val() || "").trim(),
         ativo: isAtivo,
         ativa: isAtivo,
+        id_interna: $("#id_interna").val() || 0,
+        limite: $("#tipo_conta").val() === "B" ? $("#limite").val() || 0 : 0,
+        tipo_carteira: $("#tipo_carteira").val(),
+        nextop_id: $("#nextop_id").val() || 0,
+        ...Object.fromEntries(INTERRUPTORES.map((c) => [c, $("#" + c).is(":checked") ? "S" : "N"])),
+        ...Object.fromEntries(TEXTOS.map((c) => [c, ($("#" + c).val() || "").trim()])),
+        ...Object.fromEntries(VINCULOS.map((c) => [c, $("#" + c).val() || ""])),
         ...dadosConciliadora()
     };
 
@@ -170,6 +262,8 @@ async function salvar(modo, id) {
         $btnSalvar.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         return;
     }
+
+    salvando = true;
 
     if (typeof toastr !== "undefined") {
         toastr.success(modo === "create"
@@ -191,12 +285,28 @@ function iniciarFormulario(modo) {
         });
 
         $("#banco-buscar, #banco-texto").on("click", function() {
-            if (modo !== "view") ModalBancos();
+            // Travado quando a cobrança da conta já foi homologada
+            if (modo !== "view" && !$("#banco-buscar").prop("disabled")) ModalBancos();
         });
 
         $(".btn-busca-conciliadora, .campo-conciliadora").on("click", function() {
             if (modo !== "view") ModalConciliadora($(this).data("campo"));
         });
+
+        // Pix e Contabilidade
+        $(".btn-busca-vinculo, .campo-vinculo").on("click", function() {
+            if (modo !== "view" && !$(this).closest(".input-group").find("button").prop("disabled")) ModalVinculo($(this).data("campo"));
+        });
+        $("#pix").on("change", atualizarPix);
+        atualizarPix();
+
+        // Aviso de alterações não salvas ao sair
+        if (modo !== "view") {
+            $("#form-conta-movimento, #ativo").on("input change", () => { alterado = true; });
+            window.addEventListener("beforeunload", (e) => {
+                if (alterado && !salvando) { e.preventDefault(); e.returnValue = ""; }
+            });
+        }
 
         // Link do checklist "Falta configurar" (Parâm. da Empresa) abre a seção já aberta
         if (location.hash === "#conciliadora") {
