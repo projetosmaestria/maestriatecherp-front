@@ -407,7 +407,7 @@ $(async function () {
         if (painel) desenharEvolucao();
     });
     $("#pv_kpis").on("click", ".pv-aviso-financeiro", () => avisar(
-        "Você não tem permissão para ver lucro e margem no painel de vendas.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 394 - Dashboard de Vendas &gt; Marcar Visualizar valores financeiros (394.04)</small>"));
+        "Você não tem permissão para ver lucro e margem no painel de vendas.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 394 - Dashboard de Vendas &gt; Marcar Visualizar valores financeiros (394.04)</small>"));
 
     carregar(false);
 });

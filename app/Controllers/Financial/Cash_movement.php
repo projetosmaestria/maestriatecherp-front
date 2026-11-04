@@ -14,7 +14,7 @@ class Cash_movement extends BaseController
 {
     protected $context = [];
 
-    // Parâmetros > Colaboradores > Permissões de Acesso > Aba Financeiro > Movimentação > 156 - Movimento de caixa
+    // Cadastros > Colaboradores > Permissões de Acesso > Aba Financeiro > Movimentação > 156 - Movimento de caixa
     private const ABRIR = '156.01';
 
     public function __construct()

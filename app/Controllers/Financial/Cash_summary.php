@@ -23,7 +23,7 @@ class Cash_summary extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Permissões de Acesso > Aba Financeiro > Movimentação > 155 - Resumo dos caixas
+    // Cadastros > Colaboradores > Permissões de Acesso > Aba Financeiro > Movimentação > 155 - Resumo dos caixas
     private const CONSULTAR = '155.01';
     private const TRANSFERIR = '155.02';
     private const ESTORNAR = '155.03';

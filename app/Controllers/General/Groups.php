@@ -13,7 +13,7 @@ class Groups extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 011 - Grupos
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 011 - Grupos
     private const PERMISSAO_CONSULTAR = '011.01';
     private const PERMISSAO_NOVO = '011.02';
     private const PERMISSAO_ALTERAR = '011.03';

@@ -71,18 +71,18 @@
                     </div>
                     <div class="form-group col-md-10">
                       <label for="nome">Nome</label>
-                      <input type="text" class="form-control" id="nome" name="nome" readonly title="Alterado em Parâmetros > Colaboradores">
+                      <input type="text" class="form-control" id="nome" name="nome" readonly title="Alterado em Cadastros > Colaboradores">
                     </div>
                   </div>
 
                   <div class="form-row">
                     <div class="form-group col-md-2">
                       <label for="cpf">CPF</label>
-                      <input type="text" class="form-control" id="cpf" name="cpf" readonly title="Alterado em Parâmetros > Colaboradores">
+                      <input type="text" class="form-control" id="cpf" name="cpf" readonly title="Alterado em Cadastros > Colaboradores">
                     </div>
                     <div class="form-group col-md-6">
                       <label for="apelido">Apelido</label>
-                      <input type="text" class="form-control" id="apelido" name="apelido" readonly title="Usuário de entrada no sistema: alterado em Parâmetros > Colaboradores">
+                      <input type="text" class="form-control" id="apelido" name="apelido" readonly title="Usuário de entrada no sistema: alterado em Cadastros > Colaboradores">
                     </div>
                     <div class="form-group col-md-4">
                       <label for="data_nasc">Data de Nascimento</label>

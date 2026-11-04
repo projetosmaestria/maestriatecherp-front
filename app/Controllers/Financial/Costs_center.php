@@ -13,7 +13,7 @@ class Costs_center extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Cadastros > 146 - Centros de custo
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Cadastros > 146 - Centros de custo
     private const PERMISSAO_CONSULTAR = '146.01';
     private const PERMISSAO_NOVO = '146.02';
     private const PERMISSAO_ALTERAR = '146.03';

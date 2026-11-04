@@ -19,7 +19,7 @@ class Product_unlock extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 302 - Recálculo de custos, preços e lucros
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 302 - Recálculo de custos, preços e lucros
     private const PERMISSAO = '302.01';
 
     public function __construct() {

@@ -13,7 +13,7 @@ class Brands extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 010 - Editoras / Marcas
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 010 - Editoras / Marcas
     private const PERMISSAO_CONSULTAR = '010.01';
     private const PERMISSAO_NOVO = '010.02';
     private const PERMISSAO_ALTERAR = '010.03';

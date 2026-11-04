@@ -17,7 +17,7 @@ class Departaments extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 409 - Departamentos
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 409 - Departamentos
     private const PERMISSAO_CONSULTAR = '409.01';
     private const PERMISSAO_NOVO = '409.02';
     private const PERMISSAO_ALTERAR = '409.03';

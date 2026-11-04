@@ -18,7 +18,7 @@ class Conciliations extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > Movimento de contas >
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > Movimento de contas >
     // 120 - Conciliação / Lançamentos (as demais funções são conferidas na API e mostradas no clique)
     private const PERMISSAO_CONSULTAR = '120.01';
     private const PERMISSAO_RELATORIOS = '120.05';

@@ -13,7 +13,7 @@ class Vehicles_models extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Veículos > 008 - Modelos
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Veículos > 008 - Modelos
     private const PERMISSAO_CONSULTAR = '008.01';
     private const PERMISSAO_NOVO = '008.02';
     private const PERMISSAO_ALTERAR = '008.03';

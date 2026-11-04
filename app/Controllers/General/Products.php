@@ -13,7 +13,7 @@ class Products extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 009 - Cadastro
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 009 - Cadastro
     private const PERMISSAO_CONSULTAR = '009.01';
     private const PERMISSAO_NOVO = '009.02';
     private const PERMISSAO_ALTERAR = '009.03';

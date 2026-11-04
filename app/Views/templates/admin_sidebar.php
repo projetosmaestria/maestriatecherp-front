@@ -56,6 +56,7 @@
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\General\Order_types",
 				"\App\Controllers\General\User_groups",
 				"\App\Controllers\General\Providers",
@@ -79,6 +80,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
 					<!-- Fornecedores e Dispositivos -->
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
@@ -403,6 +410,7 @@
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Purchase\Departaments",
 				"\App\Controllers\Purchase\Sectors",
 				"\App\Controllers\Purchase\Addressing",
@@ -420,6 +428,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('409.01') ?> href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
 							<i class="fas fa-pallet nav-icon"></i>
@@ -454,6 +468,28 @@
 						<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
 							<i class="fas fa-briefcase nav-icon"></i>
 							<p>Atividades e profissões</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Fornecedores -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\General\Providers",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-truck"></i>
+					<p>
+						Fornecedores
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
+							<i class="fas fa-id-card-alt nav-icon"></i>
+							<p>Fornecedores</p>
 						</a>
 					</li>
 				</ul>
@@ -647,6 +683,7 @@
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Financial\Banks",
 				"\App\Controllers\Financial\Movement_accounts",
 				"\App\Controllers\Financial\Costs_center",
@@ -666,6 +703,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('114.01') ?> href="<?= base_url('financial/banks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Banks") ? 'active' : '' ?>">
 							<i class="fas fa-landmark nav-icon"></i>
@@ -832,6 +875,28 @@
 				</ul>
 			</li>
 
+			<!-- Fornecedores -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\General\Providers",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-truck"></i>
+					<p>
+						Fornecedores
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
+							<i class="fas fa-id-card-alt nav-icon"></i>
+							<p>Fornecedores</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->
@@ -980,6 +1045,28 @@
 				</ul>
 			</li>
 
+			<!-- Cadastros -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-book-open"></i>
+					<p>
+						Cadastros
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
 		?>
 			<!-- Tela Inicial -->
@@ -988,6 +1075,28 @@
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
+			</li>
+
+			<!-- Cadastros -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-book-open"></i>
+					<p>
+						Cadastros
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
+				</ul>
 			</li>
 
 		<?php elseif (session()->get('modulo') == 9): // PPCP 
@@ -1027,6 +1136,7 @@
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Ppcp\StructureImporter",
 				"\App\Controllers\Ppcp\OpGenerator",
 				"\App\Controllers\Ppcp\Routings",
@@ -1042,6 +1152,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
+							<i class="fas fa-user-tie nav-icon"></i>
+							<p>Colaboradores</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
 							<i class="fas fa-file-import nav-icon"></i>
@@ -1078,7 +1194,6 @@
 			<!-- Parâmetros -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Param\Companies",
 				"\App\Controllers\Param\UserLog"
 			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
@@ -1092,12 +1207,6 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('315.01') ?> href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
 							<i class="fas fa-building nav-icon"></i>

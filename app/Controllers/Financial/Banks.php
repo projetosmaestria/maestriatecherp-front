@@ -13,7 +13,7 @@ class Banks extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 114 - Bancos
+    // Cadastros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 114 - Bancos
     private const PERMISSAO_CONSULTAR = '114.01';
     private const PERMISSAO_NOVO = '114.02';
     private const PERMISSAO_ALTERAR = '114.03';

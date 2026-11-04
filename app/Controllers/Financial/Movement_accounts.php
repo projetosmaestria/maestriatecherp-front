@@ -47,7 +47,7 @@ class Movement_accounts extends BaseController
         ];
     }
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 122 - Contas movimento
+    // Cadastros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 122 - Contas movimento
     // (habilitar o Open Finance usa a permissão Alterar; a API confere de novo ao gravar)
     private function semPermissao(string $codigo)
     {

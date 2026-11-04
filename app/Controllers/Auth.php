@@ -330,7 +330,7 @@ class Auth extends BaseController
                             $has_permission = in_array($permissao_inicial, $permissoes, true);
                             if (!$has_permission) {
                                 $tela = !empty($descricao_inicial) ? $descricao_inicial : $permissao_inicial;
-                                $error_message = 'Você não tem permissão para acessar esta tela.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . esc($tela) . '</small>';
+                                $error_message = 'Você não tem permissão para acessar esta tela.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . esc($tela) . '</small>';
                             }
                         }
                     }

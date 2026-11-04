@@ -18,7 +18,7 @@ class Cadastros extends BaseController
 {
     protected $curl;
 
-    // Permissões: Parâmetros > Colaboradores > Permissões de Acesso > Aba PPCP > Cadastro > <item>
+    // Permissões: Cadastros > Colaboradores > Permissões de Acesso > Aba PPCP > Cadastro > <item>
     // (427 a 431 no desktop: .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .06 Relatórios;
     //  1008 e 1009 do SAX Web: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
     public const CADASTROS = [

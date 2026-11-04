@@ -17,7 +17,7 @@ class UserLog extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > 065 - Monitoramento de usuários (LOG)
+    // Cadastros > Colaboradores > Configurar Permissões > 065 - Monitoramento de usuários (LOG)
     private const PERMISSAO_ACESSAR = '065.01';
     private const PERMISSAO_RELATORIOS = '065.03';
 

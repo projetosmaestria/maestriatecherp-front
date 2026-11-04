@@ -261,7 +261,7 @@ function desenharContas(d) {
 
 function desenharAviso(d) {
     const avisos = [];
-    if (d.sem_empresa) avisos.push("Nenhuma empresa está liberada para você, então não há lançamentos para mostrar (peça a liberação em Parâmetros > Colaboradores > Liberação de filial).");
+    if (d.sem_empresa) avisos.push("Nenhuma empresa está liberada para você, então não há lançamentos para mostrar (peça a liberação em Cadastros > Colaboradores > Liberação de filial).");
     $("#ca_aviso").toggleClass("d-none", !avisos.length).html(avisos.map(escapar).join("<br>"));
 }
 

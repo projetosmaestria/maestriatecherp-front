@@ -210,7 +210,7 @@ function desenharFornecedores(d) {
 
 function desenharAviso(d) {
     const avisos = [];
-    if (d.sem_empresa) avisos.push("Nenhuma empresa está liberada para você, então não há títulos para mostrar (peça a liberação em Parâmetros > Colaboradores > Liberação de filial).");
+    if (d.sem_empresa) avisos.push("Nenhuma empresa está liberada para você, então não há títulos para mostrar (peça a liberação em Cadastros > Colaboradores > Liberação de filial).");
     if (d.somente_aprovados) avisos.push("Você vê só os títulos já aprovados para pagamento (para ver os demais, peça a permissão 115.23 - Visualizar pagamento sem aprovação).");
     $("#cp_aviso").toggleClass("d-none", !avisos.length).html(avisos.map(escapar).join("<br>"));
 }

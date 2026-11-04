@@ -13,7 +13,7 @@ class Grade_characteristics extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > Grades > 057 - Características
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > Grades > 057 - Características
     private const PERMISSAO_CONSULTAR = '057.01';
     private const PERMISSAO_NOVO = '057.02';
     private const PERMISSAO_ALTERAR = '057.03';

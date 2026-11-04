@@ -18,7 +18,7 @@ class Clients_bulk extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 1012 - Alterações dinâmicas de clientes
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 1012 - Alterações dinâmicas de clientes
     private const PERMISSAO_ACESSAR = '1012.01';
 
     public function __construct() {

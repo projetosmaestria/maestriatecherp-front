@@ -18,7 +18,7 @@ class Camex extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Legislações > Federais >
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Legislações > Federais >
     // 473 - Tabela CAMEX / CEST (o mesmo item libera a Tabela CEST; não há função de relatórios: exporta quem consulta)
     private const PERMISSAO_CONSULTAR = '473.01';
     private const PERMISSAO_NOVO = '473.02';

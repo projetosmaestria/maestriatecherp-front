@@ -55,7 +55,7 @@ async function usuarios(e) {
     try {
         const d = await consultar(`/empresa/${encodeURIComponent(e.codigo)}/usuarios`);
         $m.find(".modal-body").html(`
-            <p class="text-muted small">Colaboradores com esta empresa liberada em Parâmetros &gt; Colaboradores &gt; Liberação de filial. Supervisores veem todas as empresas mesmo sem a liberação.</p>
+            <p class="text-muted small">Colaboradores com esta empresa liberada em Cadastros &gt; Colaboradores &gt; Liberação de filial. Supervisores veem todas as empresas mesmo sem a liberação.</p>
             ${tabela([["Colaborador"], ["E-mail"], ["Situação"]], d.data.map((u) => `<tr><td><div class="grid-titulo">${escapar(u.apelido || u.nome)}${u.supervisor === "S" ? ' <span class="badge badge-light border">Supervisor</span>' : ""}</div><div class="grid-subtitulo">${escapar(u.nome || "")} · Cód. ${escapar(u.codigo)}</div></td><td>${escapar(u.email || "—")}</td><td>${String(u.ativo || "S").toUpperCase() === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'}</td></tr>`), "Nenhum colaborador tem esta empresa liberada.")}`);
     } catch (r) { falhou($m, r); }
 }

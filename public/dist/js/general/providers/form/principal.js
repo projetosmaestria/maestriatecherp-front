@@ -330,7 +330,7 @@ async function salvar(modo) {
             icon: "warning",
             title: "Sem permissão",
             html: `Seu usuário não tem a permissão <b>${modo === "edit" ? "Alterar (002.03)" : "Novo (002.02)"}</b> em Fornecedores.<br><br>
-                <small>Solicite a um supervisor a liberação em Parâmetros &gt; Colaboradores &gt; Configurar Permissões &gt; Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores.</small>`,
+                <small>Solicite a um supervisor a liberação em Cadastros &gt; Colaboradores &gt; Configurar Permissões &gt; Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores.</small>`,
         });
         return;
     }

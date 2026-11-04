@@ -42,7 +42,7 @@ function htmlTransferidoEncerramento(transferido, antes) {
 export function htmlSaldos(saldos, total, { todos = false, kpis = false, transferido = 0, antes = 0 } = {}) {
     if (!saldos || saldos.bloqueado) {
         const msg = (saldos && saldos.mensagem) || "Os saldos do caixa exigem a permissão Visualizar Saldos (156.03).";
-        const aviso = `${escapar(msg)}<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Financeiro &gt; Movimentação &gt; 156 - Movimento de caixa &gt; Marcar Visualizar Saldos (156.03)</small>`;
+        const aviso = `${escapar(msg)}<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Financeiro &gt; Movimentação &gt; 156 - Movimento de caixa &gt; Marcar Visualizar Saldos (156.03)</small>`;
         return `<a href="#" class="pd-bloqueado d-block border rounded p-2" data-sem-permissao="${escapar(aviso)}"><i class="fas fa-lock mr-1"></i>Saldos: sem permissão</a>`;
     }
     const itens = ESPECIES.filter(([k]) => todos || Number(saldos[k]) !== 0 || ["dinheiro", "pix", "cartao"].includes(k));

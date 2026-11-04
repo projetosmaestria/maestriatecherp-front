@@ -13,7 +13,7 @@ class Financial_plan extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 064 - Plano financeiro
+    // Cadastros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 064 - Plano financeiro
     // (o grupo não tem Excluir: plano em uso é inativado pela edição)
     private const PERMISSAO_CONSULTAR = '064.01';
     private const PERMISSAO_NOVO = '064.02';

@@ -18,7 +18,7 @@ class Price_tables extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 024 - Tabelas de preços
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 024 - Tabelas de preços
     private const PERMISSAO_CONSULTAR = '024.01';
     private const PERMISSAO_NOVO = '024.02';
     private const PERMISSAO_ALTERAR = '024.03';

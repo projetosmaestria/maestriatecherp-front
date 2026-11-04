@@ -58,7 +58,7 @@ class Providers extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 002 - Fornecedores
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 002 - Fornecedores
     private const PERMISSAO_CONSULTAR = '002.01';
     private const PERMISSAO_NOVO = '002.02';
     private const PERMISSAO_ALTERAR = '002.03';

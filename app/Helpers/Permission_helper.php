@@ -636,7 +636,7 @@ if (!function_exists('permissoes_grupos')) {
 if (!function_exists('mensagem_sem_permissao')) {
     function mensagem_sem_permissao(string $acao, string $caminho, string $funcao): string
     {
-        return 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . $caminho . ' &gt; Marcar ' . $funcao . '</small>';
+        return 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . $caminho . ' &gt; Marcar ' . $funcao . '</small>';
     }
 }
 

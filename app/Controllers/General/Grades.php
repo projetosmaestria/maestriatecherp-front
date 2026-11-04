@@ -13,7 +13,7 @@ class Grades extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > Grades > 300 - Cadastro
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > Grades > 300 - Cadastro
     private const PERMISSAO_CONSULTAR = '300.01';
     private const PERMISSAO_NOVO = '300.02';
     private const PERMISSAO_ALTERAR = '300.03';

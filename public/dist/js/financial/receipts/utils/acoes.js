@@ -126,7 +126,7 @@ async function cobranca(t, aoAlterar) {
     async function carregar() {
         let d;
         try { d = await consultar(`/contas_receber/${encodeURIComponent(t.codigo)}/historico_cobranca`); } catch (r) { return falhou($m, r); }
-        const avisoExcluir = d.pode_excluir ? "" : "Você não tem permissão para excluir históricos de cobrança.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral &gt; Marcar Excluir Histórico de Cobrança (102.23)</small>";
+        const avisoExcluir = d.pode_excluir ? "" : "Você não tem permissão para excluir históricos de cobrança.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral &gt; Marcar Excluir Histórico de Cobrança (102.23)</small>";
         $m.find(".modal-body").html(`
             <div class="form-row">
                 <div class="form-group col-md-8">
