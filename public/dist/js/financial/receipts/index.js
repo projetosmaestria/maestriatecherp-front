@@ -187,7 +187,7 @@ $(async function () {
 
     $("#datatable-list-recebimentos").on("change", "#datatable-recebimentos-lista input[type=checkbox]", () => setTimeout(atualizarSelecao));
 
-    // Baixa dos selecionados (dinheiro ou Pix; no caixa aberto ou na conta), sem parcial
+    // Baixa dos selecionados (todas as espécies; no caixa aberto ou na conta; parcial só com um título)
     $("#btnBaixarSelecionados").on("click", () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().map(String);
         if (!ids.length) return toastr["info"]("Marque na primeira coluna os títulos a baixar.");
