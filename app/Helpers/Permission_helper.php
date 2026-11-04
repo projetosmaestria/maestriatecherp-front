@@ -185,6 +185,14 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
             ],
+            '202' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Funcionários &gt; 202 - Histórico',
+                'funcoes' => [
+                    '01' => ['consultar os históricos do colaborador', 'Consulta Histórico'],
+                    '02' => ['incluir históricos no colaborador', 'Inclui Histórico'],
+                    '03' => ['excluir históricos do colaborador', 'Exclui Histórico'],
+                ],
+            ],
             '464' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; 464 - Conta Corrente do Vendedor',
                 'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
@@ -485,7 +493,7 @@ if (!function_exists('permissoes_grupos')) {
             '064' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 064 - Plano financeiro',
                 'objeto' => 'planos financeiros',
-                'funcoes' => ['04' => ['emitir relatórios de planos financeiros', 'Relatórios']],
+                'funcoes' => ['04' => ['emitir relatórios de planos financeiros', 'Relatórios'], '06' => ['excluir planos financeiros', 'Excluir']],
             ],
             '065' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 065 - Monitoramento de usuários (LOG)',

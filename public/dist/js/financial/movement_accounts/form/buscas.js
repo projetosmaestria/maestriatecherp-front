@@ -123,13 +123,33 @@ const BUSCAS_CONCILIADORA = {
     },
 };
 
+// Contabilidade (rotas próprias do cadastro de contas movimento na API)
+const BUSCAS_CONTABEIS = {
+    conta_contabil: {
+        titulo: "Conta contábil", endpoint: "/contas_movimento/busca/conta_contabil", placeholder: "Nome, código contábil ou reduzido",
+        item: (r) => ({
+            codigo: r.codigo, titulo: r.nome, subtitulo: r.cod_contabil || "",
+            detalhes: [{ icone: "fa-hashtag", texto: `Reduzido ${r.codigo}` }, { icone: "fa-link", texto: r.cod_relacional && r.cod_relacional !== "0" ? `Ext. ${r.cod_relacional}` : "" }],
+        }),
+        nome: (r) => [r.cod_contabil, r.nome].filter(Boolean).join(" "),
+    },
+    historico: {
+        titulo: "Histórico contábil", endpoint: "/contas_movimento/busca/historico_contabil", placeholder: "Descrição ou código",
+        item: (r) => ({ codigo: r.codigo, titulo: r.nome, detalhes: [{ icone: "fa-link", texto: r.cod_relacional && r.cod_relacional !== "0" ? `Ext. ${r.cod_relacional}` : "" }] }),
+        nome: (r) => r.nome,
+    },
+};
+
 function buscaDoCampo(campo) {
+    if (campo.startsWith("conta_contabil")) return BUSCAS_CONTABEIS.conta_contabil;
+    if (campo.startsWith("historico")) return BUSCAS_CONTABEIS.historico;
     if (campo.startsWith("fornecedor")) return BUSCAS_CONCILIADORA.fornecedor;
     if (campo.startsWith("plano")) return BUSCAS_CONCILIADORA.plano;
     if (campo.startsWith("centro")) return BUSCAS_CONCILIADORA.centro;
     return BUSCAS_CONCILIADORA.tipo;
 }
 
+// Busca de um campo de vínculo da tela (Conciliadora, Pix e Contabilidade), escolhida pelo nome do campo
 function ModalConciliadora(campoId) {
     const { nome, ...busca } = buscaDoCampo(campoId);
     abrirBusca({
@@ -140,4 +160,4 @@ function ModalConciliadora(campoId) {
     });
 }
 
-export { ModalFilial, ModalBancos, ModalConciliadora };
+export { ModalFilial, ModalBancos, ModalConciliadora, ModalConciliadora as ModalVinculo };
