@@ -649,6 +649,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Banks",
 				"\App\Controllers\Financial\Movement_accounts",
+				"\App\Controllers\Financial\Check_books",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
@@ -676,6 +677,12 @@
 						<a <?= bloqueio_permissao('122.01') ?> href="<?= base_url('financial/movement_accounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Movement_accounts") ? 'active' : '' ?>">
 							<i class="fas fa-sync-alt nav-icon"></i>
 							<p>Contas Movimento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('109.01') ?> href="<?= base_url('financial/check_books') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_books") ? 'active' : '' ?>">
+							<i class="fas fa-money-check nav-icon"></i>
+							<p>Talões de Cheques</p>
 						</a>
 					</li>
 					<li class="nav-item">

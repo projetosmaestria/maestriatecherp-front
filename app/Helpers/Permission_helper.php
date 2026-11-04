@@ -490,6 +490,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '109' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
+                'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],
+            ],
             '076' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 076 - Parâmetros do sistema',
                 'funcoes' => ['01' => ['alterar os parâmetros do sistema', 'Acessar']],
