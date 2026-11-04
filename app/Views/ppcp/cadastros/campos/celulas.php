@@ -98,3 +98,27 @@
         </div>
     </div>
 </div>
+
+<div class="card">
+    <div class="card-header"><h2 class="card-title">Impressora</h2></div>
+    <div class="card-body pb-1">
+        <div class="row">
+            <div class="col-12 col-md-4">
+                <div class="form-group">
+                    <label for="impressora_tipo">Tipo</label>
+                    <select id="impressora_tipo" class="form-control" <?= $bloqueio ?>>
+                        <option value="LOCAL">Local</option>
+                        <option value="IP">Rede (IP)</option>
+                    </select>
+                    <div class="ajuda">Impressora usada pela célula para imprimir as etiquetas.</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-8">
+                <div class="form-group">
+                    <label for="impressora_endereco">Endereço da impressora</label>
+                    <input type="text" class="form-control" id="impressora_endereco" maxlength="100" autocomplete="off" placeholder="Ex.: nome da impressora ou 192.168.0.60" <?= $bloqueio ?>>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
