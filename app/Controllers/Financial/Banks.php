@@ -70,12 +70,17 @@ class Banks extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/financial/banks/index.js';
         $this->context['permissoes'] = $this->permissoesTela();
@@ -111,7 +116,8 @@ class Banks extends BaseController
 
     /**
      * Exporta os bancos com os mesmos filtros e ordem da listagem.
-     * GET financial/banks/exportar/{csv|xlsx|pdf}?texto=&ativo=&ordem=&direcao=
+     * GET financial/banks/exportar/{csv|xlsx|pdf}?texto=&ativo=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * Planilha e CSV seguem as colunas escolhidas na grid; o PDF mantém o layout do relatório.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -127,20 +133,31 @@ class Banks extends BaseController
             'texto' => trim((string) $this->request->getGet('texto')),
             'ativo' => array_key_exists((string) $this->request->getGet('ativo'), self::SITUACOES) ? (string) $this->request->getGet('ativo') : '',
         ];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'codigo';
+        $avancado = trim((string) $this->request->getGet('avancado'));
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'codigo';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'banco/', [
             'http_errors' => false,
-            'query' => [
-                'texto'  => $filtros['texto'],
-                'ativo'  => $filtros['ativo'],
+            'query' => array_merge(array_filter([
+                'texto'    => $filtros['texto'],
+                'ativo'    => $filtros['ativo'],
+                'avancado' => $avancado,
+                'colunas'  => $colunas,
+            ], fn($v) => $v !== ''), [
                 'offset' => 0,
                 'limit'  => -1,
                 'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
-            ],
+            ]),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de bancos agora. Volte e tente novamente.');
@@ -152,6 +169,10 @@ class Banks extends BaseController
         if ($filtros['texto'] !== '') $descricao[] = 'Busca: "' . $filtros['texto'] . '"';
         $descricao[] = 'Situação: ' . (self::SITUACOES[$filtros['ativo']] ?? 'Todos');
         $descricaoFiltros = implode(' · ', $descricao);
+        if ($avancado !== '') {
+            $texto = trim((string) $this->request->getGet('avancado_texto'));
+            $descricaoFiltros .= ' · Filtro avançado: ' . mb_strimwidth($texto !== '' ? $texto : 'sim', 0, 400, '…');
+        }
         $situacao = fn($b) => ($b->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
 
         if ($formato === 'pdf') {
@@ -162,6 +183,18 @@ class Banks extends BaseController
             ];
             $linhas = array_map(fn($b) => [$b->codigo, $b->nome, $situacao($b)], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de bancos', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('bancos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'banco' => fn($c) => [['Banco', fn($b) => $b->nome, false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Bancos', $linhas, $descricaoFiltros, $colunasTexto, 'B2');
+            }
         }
 
         $linhas = [['Código', 'Banco', 'Situação']];

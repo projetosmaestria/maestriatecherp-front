@@ -100,6 +100,7 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
             <div class="card" id="secao_dados_bancarios">
                 <div class="card-header"><h2 class="card-title">Dados Bancários</h2></div>
                 <div class="card-body pb-1">
+                    <div class="alert alert-warning small py-2 d-none" id="aviso_homologacao" role="status"></div>
                     <div class="row">
                         <div class="col-12 col-md-6 col-xl-6">
                             <div class="form-group">
@@ -118,14 +119,14 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
 
                         <div class="col-12 col-md-3 col-xl-3">
                             <div class="form-group">
-                                <label for="agencia">Agência</label>
+                                <label for="agencia" id="rotulo_agencia">Agência</label>
                                 <input type="text" class="form-control" id="agencia" name="agencia" placeholder="Ex: 1234-5" maxlength="10" <?= $bloqueio ?>>
                             </div>
                         </div>
 
                         <div class="col-12 col-md-3 col-xl-3">
                             <div class="form-group">
-                                <label for="conta">Conta Corrente</label>
+                                <label for="conta" id="rotulo_conta">Conta Corrente</label>
                                 <input type="text" class="form-control" id="conta" name="conta" placeholder="Ex: 123456-7" maxlength="20" <?= $bloqueio ?>>
                             </div>
                         </div>
@@ -136,11 +137,168 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                                 <input type="text" class="form-control" id="titular" name="titular" placeholder="Nome do titular ou razão social" maxlength="100" <?= $bloqueio ?>>
                             </div>
                         </div>
+
+                        <div class="col-12 col-md-3 col-xl-3" id="grupo_limite">
+                            <div class="form-group">
+                                <label for="limite">Limite</label>
+                                <input type="number" class="form-control text-right" id="limite" name="limite" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="0,00" <?= $bloqueio ?>>
+                                <small class="ajuda">Limite de crédito da conta (ex.: cheque especial). O disponível é o saldo conciliado mais o limite. Só para conta bancária.</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <?php
+            // Campo de vínculo com busca (texto "código - nome"; o código fica no hidden)
+            $buscaVinculo = function (string $campo, string $rotulo, string $titulo, bool $obrigatorio = false, string $ajuda = '') use ($bloqueio) {
+                return '<div class="form-group"><label for="' . $campo . '-buscar" id="rotulo_' . $campo . '"' . ($obrigatorio ? ' class="obrigatorio"' : '') . '>' . $rotulo . '</label><div class="input-group">'
+                    . '<input type="hidden" id="' . $campo . '" name="' . $campo . '">'
+                    . '<span id="' . $campo . '-texto" class="form-control span_input campo-vinculo" data-campo="' . $campo . '" style="cursor: pointer;" title="Clique para selecionar"></span>'
+                    . '<div class="input-group-append"><button type="button" id="' . $campo . '-buscar" class="btn btn-default btn-busca-vinculo" data-campo="' . $campo . '" title="Buscar ' . $titulo . '" ' . $bloqueio . '><i class="fa fa-search"></i></button></div>'
+                    . '</div>' . ($ajuda ? '<small class="ajuda">' . $ajuda . '</small>' : '') . '</div>';
+            };
+            $interruptor = function (string $campo, string $rotulo, string $ajuda = '') use ($bloqueio) {
+                return '<div class="form-group"><div class="custom-control custom-switch">'
+                    . '<input type="checkbox" class="custom-control-input" id="' . $campo . '" name="' . $campo . '" ' . $bloqueio . '>'
+                    . '<label class="custom-control-label" for="' . $campo . '">' . $rotulo . '</label></div>'
+                    . ($ajuda ? '<small class="ajuda d-block">' . $ajuda . '</small>' : '') . '</div>';
+            };
+            ?>
             <div class="secoes-recolhiveis mt-3">
+                <!-- Cobrança bancária (boletos): carteira e convênio, como no desktop -->
+                <div class="card" id="card_cobranca">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_cobranca" role="button" aria-expanded="false" aria-controls="secao_cobranca">
+                            <span>Cobrança bancária <small class="d-none d-md-inline">· carteira e convênio dos boletos</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_cobranca" class="collapse">
+                        <div class="card-body pb-1">
+                            <p class="ajuda mb-3">Dados do contrato de cobrança com o banco, usados na emissão de boletos e nos arquivos de remessa e retorno. Confira com o banco antes de alterar.</p>
+                            <div class="row">
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="tipo_carteira">Tipo da carteira</label>
+                                        <select id="tipo_carteira" name="tipo_carteira" class="form-control" data-segmentos <?= $bloqueio ?>>
+                                            <option value="RG">Com registro</option>
+                                            <option value="SR">Sem registro</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="codigo_carteira">Código da carteira</label>
+                                        <input type="text" class="form-control" id="codigo_carteira" name="codigo_carteira" maxlength="20" <?= $bloqueio ?>>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="codigo_convenio">Código do convênio</label>
+                                        <input type="text" class="form-control" id="codigo_convenio" name="codigo_convenio" maxlength="20" <?= $bloqueio ?>>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pix: plano financeiro e centro de custo dos recebimentos por Pix -->
+                <div class="card" id="card_pix">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_pix" role="button" aria-expanded="false" aria-controls="secao_pix">
+                            <span>Pix <small class="d-none d-md-inline">· recebimentos por Pix nesta conta <span id="pix_resumo"></span></small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_pix" class="collapse">
+                        <div class="card-body pb-1">
+                            <?= $interruptor('pix', 'Esta conta movimenta Pix', 'Marque para a conta aparecer como destino do Pix na baixa de recebimentos.') ?>
+                            <div class="row" id="pix_campos">
+                                <div class="col-12 col-md-6"><?= $buscaVinculo('plano_financeiro_pix_id', 'Plano financeiro', 'plano financeiro do Pix', true) ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaVinculo('centro_custo_pix_id', 'Centro de custo', 'centro de custo do Pix', true) ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contabilidade: conta contábil e históricos padrão (integração contábil do desktop) -->
+                <div class="card" id="card_contabilidade">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_contabilidade" role="button" aria-expanded="false" aria-controls="secao_contabilidade">
+                            <span>Contabilidade <small class="d-none d-md-inline">· conta contábil e históricos padrão</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_contabilidade" class="collapse">
+                        <div class="card-body pb-1">
+                            <p class="ajuda mb-3">Usado pela integração contábil do SAX desktop (lote contábil): a conta contábil recebe o débito ou o crédito nas baixas de recebimentos e pagamentos desta conta. Deixe em branco se a empresa não usa a contabilidade do SAX.</p>
+                            <div class="row">
+                                <div class="col-12"><?= $buscaVinculo('conta_contabil_id', 'Conta contábil', 'conta contábil', false, 'Conta do plano de contas contábil (só contas analíticas ativas).') ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaVinculo('historico_recebimento_id', 'Histórico padrão no recebimento', 'histórico do recebimento') ?></div>
+                                <div class="col-12 col-md-6"><?= $buscaVinculo('historico_pagamento_id', 'Histórico padrão no pagamento', 'histórico do pagamento') ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opções e integrações -->
+                <div class="card" id="card_integracoes">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_integracoes" role="button" aria-expanded="false" aria-controls="secao_integracoes">
+                            <span>Opções e integrações <small class="d-none d-md-inline">· baixa, extrato OFX, TEF, BI e Nextop</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_integracoes" class="collapse">
+                        <div class="card-body pb-1">
+                            <?= $interruptor('valor_automatico', 'Preencher o valor pago na baixa de recebimento', 'Na baixa de recebimentos do SAX desktop com esta conta, o valor recebido já vem preenchido com o total dos títulos.') ?>
+                            <h3 class="h6 font-weight-bold mb-2 mt-3">Extrato bancário (OFX)</h3>
+                            <p class="ajuda mb-2">Identificação da conta no arquivo OFX do banco, usada para reconhecer a conta ao importar o extrato na conciliação bancária. Preencha como aparece no arquivo (BANKID, BRANCHID e ACCTID).</p>
+                            <div class="row">
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="ofx_banco">ID do banco (OFX)</label>
+                                        <input type="text" class="form-control" id="ofx_banco" name="ofx_banco" maxlength="10" <?= $bloqueio ?>>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="ofx_agencia">ID da agência (OFX)</label>
+                                        <input type="text" class="form-control" id="ofx_agencia" name="ofx_agencia" maxlength="10" <?= $bloqueio ?>>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="ofx_conta">ID da conta (OFX)</label>
+                                        <input type="text" class="form-control" id="ofx_conta" name="ofx_conta" maxlength="20" <?= $bloqueio ?>>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="h6 font-weight-bold mb-2 mt-2">Outras integrações</h3>
+                            <div class="row">
+                                <div class="col-12 col-md-6"><?= $interruptor('tef', 'TEF', 'Conta usada nos pagamentos com cartão por TEF no PDV do SAX desktop.') ?></div>
+                                <div class="col-12 col-md-6"><?= $interruptor('gerar_bi', 'Gerar BI', 'Marca a conta para os indicadores (BI) do SAX, como no cadastro do desktop.') ?></div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="nextop_id">ID na Nextop</label>
+                                        <input type="number" class="form-control" id="nextop_id" name="nextop_id" min="0" max="999" step="1" inputmode="numeric" <?= $bloqueio ?>>
+                                        <small class="ajuda">Só para empresas com a integração Nextop. 0 ou vazio = sem vínculo.</small>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="id_interna">ID interna</label>
+                                        <input type="number" class="form-control" id="id_interna" name="id_interna" min="0" step="1" inputmode="numeric" <?= $bloqueio ?>>
+                                        <small class="ajuda">Código da conta em sistema externo de controle bancário (Ledger). 0 ou vazio = sem.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Conciliadora (XKEY Conciliação): contas da baixa dos cartões e cartões integrados -->
                 <div class="card" id="card_conciliadora">
                     <div class="card-header">
