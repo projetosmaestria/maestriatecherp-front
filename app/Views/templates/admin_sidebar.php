@@ -305,6 +305,30 @@
 				</ul>
 			</li>
 
+			<!-- Serviços -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Service_groups"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tools"></i>
+					<p>
+						Serviços
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Grupos de serviços</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Tributações -->
 			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
