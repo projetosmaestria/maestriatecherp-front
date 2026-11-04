@@ -88,7 +88,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         const maxDesc = !perm("102.17") && p.parametros.desc_max > 0 ? `max="${r2(t.valor * p.parametros.desc_max / 100)}"` : "";
         return `<tr data-i="${i}">
             <td><div class="grid-titulo">${esc(t.cliente_nome || `Cliente ${t.cliente}`)}</div>
-                <div class="grid-subtitulo">Título ${esc(t.codigo)}${t.documento ? ` · doc. ${esc(t.documento)}` : ""} · vence ${dataBr(t.vencimento) || "—"}${t.dias_atraso > 0 ? ` · <span class="text-danger">${t.dias_atraso} dia(s) de atraso</span>` : ""}${t.tipo_recebimento_nome ? ` · ${esc(t.tipo_recebimento_nome)}` : ""}</div></td>
+                <div class="grid-subtitulo">Título ${esc(t.codigo)}${t.documento ? ` · doc. ${esc(t.documento)}` : ""} · vence ${dataBr(t.vencimento) || "—"}${t.dias_atraso > 0 ? ` · <span class="text-danger">${t.dias_atraso} dia(s) de atraso</span>` : ""}${t.tipo_recebimento_nome ? ` · ${esc(t.tipo_recebimento_nome)}` : ""}</div>
+                ${t.originadores && t.originadores.length ? `<div class="small text-info mt-1"><i class="fas fa-object-group mr-1"></i>Gerado por agrupamento/desmembramento: baixa também, proporcionalmente, ${t.originadores.length === 1 ? "o título original" : `os ${t.originadores.length} títulos originais`} ${t.originadores.map((o) => `${esc(o.documento || o.codigo)} (${moeda(o.valor)})`).join(", ")}.</div>` : ""}</td>
             <td class="text-right grid-numero text-nowrap">${moeda(t.valor)}${Number(t.acrescimo) ? `<div class="grid-subtitulo">+ acréscimo ${moeda(t.acrescimo)}</div>` : ""}</td>
             <td style="min-width:110px">${campo("desconto", t.desconto, !podeDesconto, avisoDesconto, maxDesc)}</td>
             <td style="min-width:110px">${campo("juros", t.juros, !podeJuros, aviso("102.22"))}</td>
@@ -502,6 +503,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         const d = resp.dados;
         const detalhes = [];
         if (d.cheques && d.cheques.length) detalhes.push(`${d.cheques.length} cheque(s) cadastrado(s)`);
+        const originais = (d.titulos || []).reduce((s, t) => s + ((t.originadores || []).length), 0);
+        if (originais) detalhes.push(`${originais} título(s) original(is) do agrupamento baixado(s)`);
         if (d.recebiveis && d.recebiveis.length) detalhes.push(`${d.recebiveis.length} recebível(is) de cartão`);
         Swal.fire({ icon: "success", title: d.parcial ? "Baixa parcial feita" : "Baixa feita", html: `${esc(d.message)}${detalhes.length ? `<br><small class="text-muted">${detalhes.join(" · ")}</small>` : ""}`, confirmButtonColor: "#3d5170" });
         if (aoConcluir) aoConcluir(d);
@@ -527,6 +530,7 @@ export async function estornarBaixaReceber({ codigo, documento, aoConcluir }) {
     if (p.cartoes.length) itens.push(`<li>${p.cartoes.length} recebível(is) de cartão excluído(s), total ${moeda(p.cartoes.reduce((s, c) => s + c.valor, 0))}</li>`);
     if (p.creditos.length) itens.push(`<li>Crédito do cliente desfeito: ${p.creditos.map((c) => `${c.tipo === "C" ? "gerado" : "usado"} ${moeda(c.valor)}`).join(", ")}</li>`);
     if (p.antecipados.length) itens.push("<li>O crédito do pagamento antecipado é estornado do cliente.</li>");
+    if (p.originadores && p.originadores.length) itens.push(`<li>${p.originadores.length === 1 ? "O título original" : `Os ${p.originadores.length} títulos originais`} do agrupamento/desmembramento também voltam a ficar em aberto: ${p.originadores.map((o) => `${esc(o.documento || o.codigo)} (${moeda(o.valor)})`).join(", ")}</li>`);
     const c = await Swal.fire({
         icon: "warning", title: "Estornar a baixa?",
         html: `<p class="mb-2">Título ${esc(codigo)}${documento ? ` · doc. ${esc(documento)}` : ""}</p>
