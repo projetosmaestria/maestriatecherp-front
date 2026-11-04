@@ -54,6 +54,76 @@ function empresa_salva(): ?array
     ];
 }
 
+/**
+ * Consulta o CNPJ na API padrão (API_URL, POST auth/empresa): [dados, null] ou [null, mensagem para o usuário].
+ * Cliente com servidor próprio (url_node) vem com 'api' e 'token' da API dele.
+ * $cache = true aceita os dados guardados pela API (até 10 min, conferência periódica da sessão);
+ * o login consulta a Xkey na hora.
+ */
+function empresa_consultar(string $cnpj, bool $cache = false): array
+{
+    try {
+        // Sempre a API padrão, sem o /cnpj/ nem a API própria de um cliente (instância nova do CURLRequest)
+        $client = \Config\Services::curlrequest([
+            'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
+            'timeout' => 15,
+            'connect_timeout' => 5,
+            'verify' => false,
+        ], null, null, false);
+        $response = $client->request('POST', 'auth/empresa', [
+            'json' => ['cnpj' => $cnpj, 'cache' => $cache],
+            'headers' => ['Accept' => 'application/json'],
+            'http_errors' => false, // 404/422 trazem a mensagem para o usuário
+        ]);
+        $body = json_decode($response->getBody());
+
+        if ($response->getStatusCode() !== 200 || empty($body->cnpj)) {
+            return [null, $body->message ?? 'Não foi possível consultar a empresa. Tente novamente ou entre em contato com o suporte.'];
+        }
+        return [$body, null];
+    } catch (\Exception $e) {
+        log_message('error', 'Erro ao consultar a empresa na API: ' . $e->getMessage());
+        return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
+    }
+}
+
+/** Intervalo da conferência do servidor da empresa durante a sessão (segundos) */
+const EMPRESA_CONFERIR_SEG = 300;
+
+/**
+ * Confere, no máximo a cada EMPRESA_CONFERIR_SEG, se a API e o token da empresa logada continuam os mesmos
+ * (ex.: url_node incluído, alterado ou retirado na Xkey). Se mudaram, atualiza o cookie da empresa e devolve
+ * true: a sessão precisa entrar de novo (o JWT é da API antiga), só com usuário e senha, sem refazer o CNPJ.
+ * Sessão de antes desta conferência (sem conferida_em) é conferida no primeiro acesso.
+ * API padrão fora do ar não derruba ninguém: confere de novo no próximo intervalo.
+ */
+function empresa_conferir_sessao(): bool
+{
+    $empresa = session()->get('empresa');
+    if (!multi_empresa() || empty($empresa['cnpj'])) {
+        return false;
+    }
+    if (time() - (int) ($empresa['conferida_em'] ?? 0) < EMPRESA_CONFERIR_SEG) {
+        return false;
+    }
+    $empresa['conferida_em'] = time();
+    session()->set('empresa', $empresa);
+
+    [$dados] = empresa_consultar($empresa['cnpj'], true);
+    if (!$dados) {
+        return false;
+    }
+    $api = (string) ($dados->api ?? '');
+    $api = preg_match('#^https?://#i', $api) ? rtrim($api, '/') : '';
+    $token = $api !== '' ? (string) ($dados->token ?? '') : '';
+    if ($api === (string) ($empresa['api'] ?? '') && $token === (string) ($empresa['token'] ?? '')) {
+        return false;
+    }
+    log_message('info', 'Servidor da empresa ' . $empresa['cnpj'] . ' mudou: de "' . ($empresa['api'] ?? '') . '" para "' . $api . '". Sessão encerrada para novo login.');
+    salvar_empresa($empresa['cnpj'], (string) ($dados->nome ?? $empresa['nome'] ?? ''), $api, $token);
+    return true;
+}
+
 function salvar_empresa(string $cnpj, string $nome, string $api = '', string $token = ''): void
 {
     $valor = json_encode(['cnpj' => empresa_normalizar_cnpj($cnpj), 'nome' => $nome, 'api' => $api, 'token' => $token]);

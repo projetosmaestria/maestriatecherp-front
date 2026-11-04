@@ -20,6 +20,20 @@ class AuthFilter implements FilterInterface
             session()->remove(['logged_in', 'user_data', 'token']);
             return redirect()->to(base_url('auth'))->with('error', 'Faça login novamente.');
         }
+
+        // Servidor da empresa mudou (url_node na Xkey): entra de novo só com usuário e senha, já na API certa.
+        // Só ao abrir uma página (não no meio de chamadas AJAX/fetch, que esperam JSON)
+        if (multi_empresa() && $this->abrindoPagina($request) && empresa_conferir_sessao()) {
+            session()->remove(['logged_in', 'user_data', 'token', 'empresa', 'modulo']);
+            return redirect()->to(base_url('auth'))->with('error', 'O servidor da sua empresa foi atualizado. Entre novamente com o seu usuário e senha.');
+        }
+    }
+
+    private function abrindoPagina(RequestInterface $request): bool
+    {
+        return strtoupper($request->getMethod()) === 'GET'
+            && !(method_exists($request, 'isAJAX') && $request->isAJAX())
+            && stripos($request->getHeaderLine('Accept'), 'text/html') !== false;
     }
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
