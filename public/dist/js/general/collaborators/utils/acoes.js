@@ -38,6 +38,7 @@ const GRUPOS = [
         ["pedidos", "fa-file-invoice", "Pedidos de venda", ""],
         ["notas", "fa-file-alt", "Notas fiscais (faturamentos)", ""],
         ["conta-corrente", "fa-wallet", "Conta corrente", "conta-corrente"],
+        ["historicos", "fa-history", "Históricos", "historicos"],
     ]],
 ];
 
@@ -240,6 +241,58 @@ function contaCorrente(c) {
     return saldo;
 }
 
+// ---------- Históricos (observações sobre o colaborador, como o "Históricos" do desktop) ----------
+
+function historicos(c) {
+    const url = `/colaborador/${encodeURIComponent(c.codigo)}/historicos`;
+    // Sem a permissão os botões continuam visíveis e o clique mostra o aviso (data-sem-permissao)
+    const avisoIncluir = avisoPermissao("historico-incluir");
+    const avisoExcluir = avisoPermissao("historico-excluir");
+    const $m = janela("Históricos", nome(c), "modal-lg");
+    // Formulário dentro da janela: o modal do Bootstrap prende o foco e não deixa digitar numa caixa do SweetAlert
+    const formulario = `
+        <form class="ac-hist-form mb-3" novalidate>
+            <label for="ac_hist_texto" class="mb-1">Novo histórico</label>
+            <textarea id="ac_hist_texto" class="form-control" rows="3" maxlength="4000" placeholder="Observação sobre o colaborador"></textarea>
+            <div class="d-flex justify-content-end mt-2">
+                <button type="submit" class="btn btn-primary" ${avisoIncluir ? `data-sem-permissao="${escapar(avisoIncluir)}"` : ""}><i class="fas fa-plus mr-1"></i> Gravar histórico</button>
+            </div>
+        </form>`;
+    const desenhar = (h) => `
+        <div class="card mb-2" data-id="${escapar(h.id)}">
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-start" style="gap:.5rem">
+                    <div class="grid-subtitulo"><i class="far fa-clock mr-1"></i>${dataBr(h.data)}${h.hora ? ` às ${escapar(h.hora)}` : ""}${h.usuario ? ` · ${escapar(h.usuario)}` : ""}</div>
+                    <button type="button" class="btn btn-sm btn-light border ${avisoExcluir ? "" : "ac-hist-excluir"}" title="Excluir histórico" aria-label="Excluir histórico"
+                        ${avisoExcluir ? `data-sem-permissao="${escapar(avisoExcluir)}"` : ""}><i class="fas fa-trash-alt"></i></button>
+                </div>
+                <div class="mt-1" style="white-space:pre-wrap;overflow-wrap:anywhere">${escapar(h.mensagem || "")}</div>
+            </div>
+        </div>`;
+    const { recarregar } = listaPaginada({
+        $m, url, desenhar, filtros: formulario, vazio: "Nenhum histórico registrado para este colaborador.",
+        resumo: (d) => `${d.total.toLocaleString("pt-BR")} histórico(s), do mais recente para o mais antigo`,
+    });
+    $m.on("shown.bs.modal", () => $m.find("#ac_hist_texto").trigger("focus"));
+
+    $m.on("submit", ".ac-hist-form", async (e) => {
+        e.preventDefault();
+        if (avisoIncluir) return;
+        const $texto = $m.find("#ac_hist_texto");
+        const mensagem = String($texto.val() || "").trim();
+        if (!mensagem) { toastr["warning"]("Escreva o histórico."); $texto.trigger("focus"); return; }
+        const ok = await gravar("POST", url, { mensagem }, "Não foi possível incluir o histórico");
+        if (ok) { toastr["success"](ok.message); $texto.val(""); recarregar(); }
+    });
+    $m.on("click", ".ac-hist-excluir", async function () {
+        const id = $(this).closest("[data-id]").data("id");
+        const r = await Swal.fire({ icon: "question", title: "Excluir o histórico?", text: "A exclusão é definitiva.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar" });
+        if (!r.isConfirmed) return;
+        const ok = await gravar("DELETE", `${url}/${encodeURIComponent(id)}`, null, "Não foi possível excluir o histórico");
+        if (ok) { toastr["success"](ok.message); recarregar(); }
+    });
+}
+
 function atalho(c, destino) {
     const rotulo = `${c.codigo} - ${c.nome || c.apelido || ""}`;
     if (destino === "pedidos") {
@@ -266,6 +319,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
             case "fornecedores": fornecedores(c); break;
             case "copiar": copiarFornecedor(c); break;
             case "conta-corrente": contaCorrente(c); break;
+            case "historicos": historicos(c); break;
             case "pedidos": case "notas": atalho(c, acao); break;
             default: break;
         }
