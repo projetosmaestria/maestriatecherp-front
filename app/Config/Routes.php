@@ -145,6 +145,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('unit_measurement/view/(:num)', 'Unit_measurement::view/$1');
         $routes->get('unit_measurement/exportar/(:alpha)', 'Unit_measurement::exportar/$1');
 
+        $routes->get('environments', 'Environments::index');
+        $routes->get('environments/create', 'Environments::create');
+        $routes->get('environments/edit/(:num)', 'Environments::edit/$1');
+        $routes->get('environments/view/(:num)', 'Environments::view/$1');
+        $routes->get('environments/exportar/(:alpha)', 'Environments::exportar/$1');
+
         $routes->get('products', 'Products::index');
         $routes->get('products/create', 'Products::create');
         $routes->get('products/edit/(:num)', 'Products::edit/$1');

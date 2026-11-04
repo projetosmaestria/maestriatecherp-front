@@ -232,6 +232,7 @@
 				"\App\Controllers\General\Subgroups",
 				"\App\Controllers\General\Categories",
 				"\App\Controllers\General\Unit_measurement",
+				"\App\Controllers\General\Environments",
 				"\App\Controllers\General\Brands",
 				"\App\Controllers\General\Products",
 				"\App\Controllers\General\Grades",
@@ -293,6 +294,12 @@
 						<a <?= bloqueio_permissao('1003.01') ?> href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
 							<i class="fas fa-ruler-combined nav-icon"></i>
 							<p>Unidades de medida</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1015.01') ?> href="<?= base_url('general/environments') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Environments") ? 'active' : '' ?>">
+							<i class="fas fa-couch nav-icon"></i>
+							<p>Ambientes</p>
 						</a>
 					</li>
 				</ul>
