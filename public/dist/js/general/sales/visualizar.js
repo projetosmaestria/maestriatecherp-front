@@ -2,6 +2,7 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { executarAcao, alterarStatus, statusDaFase } from "./utils/acoes_vendas.js";
+import { imprimirVenda } from "./utils/imprimir_venda.js";
 import "./utils/separacao.js";
 
 /*
@@ -17,45 +18,6 @@ window.table = { ajax: { reload: recarregar } };
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-/** Impressão pelo modelo do desktop (configurações do tipo PV), com opção de enviar por WhatsApp. */
-async function imprimir() {
-    // Os modelos vêm do SAX desktop pela API; sem resposta em 20 s, avisa em vez de deixar o usuário esperando
-    Swal.fire({ title: "Carregando os modelos de impressão…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const limite = new Promise((resolver) => setTimeout(() => resolver("tempo"), 20000));
-    const resposta = await Promise.race([api_get("/pedido/imprimir/configuracao").catch(() => null), limite]);
-    if (resposta === "tempo" || resposta === null) {
-        return Swal.fire({ icon: "error", title: "Impressão indisponível", text: "O SAX não respondeu ao buscar os modelos de impressão. Tente de novo em instantes; se continuar, avise o suporte." });
-    }
-    const configuracoes = (Array.isArray(resposta.configuracoes) ? resposta.configuracoes : []).filter((c) => c.tipo_documento === "PV");
-    if (!configuracoes.length) {
-        return Swal.fire({ icon: "warning", title: "Nenhum modelo de impressão", text: "Cadastre um modelo de impressão de pedido (PV) no SAX desktop." });
-    }
-    const opcoes = configuracoes.map((c) => `<option value="${escapar(c.id)}" ${c.padrao === "X" ? "selected" : ""}>${escapar(c.descricao)}</option>`).join("");
-    const escolha = await Swal.fire({
-        title: "Imprimir",
-        html: `
-            <div class="text-left">
-                <label for="imprimir_modelo" class="small font-weight-bold">Modelo</label>
-                <select id="imprimir_modelo" class="form-control mb-3">${opcoes}</select>
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="imprimir_whatsapp">
-                    <label class="custom-control-label" for="imprimir_whatsapp">Enviar também por WhatsApp <i class="fab fa-whatsapp text-success"></i></label>
-                </div>
-            </div>`,
-        showCancelButton: true,
-        confirmButtonText: "Imprimir",
-        cancelButtonText: "Voltar",
-        preConfirm: () => ({ modelo: $("#imprimir_modelo").val(), whatsapp: $("#imprimir_whatsapp").is(":checked") }),
-    });
-    if (!escolha.isConfirmed) return;
-    // A impressão abre em outra aba (POST para Sales::print, que monta o HTML pelo SAX)
-    const $form = $("<form>", { method: "post", action: `${window.base_url || ""}/sales/print`, target: "_blank" }).appendTo("body");
-    $form.append($("<input>", { type: "hidden", name: "sale_id", value: dados.codigo }));
-    $form.append($("<input>", { type: "hidden", name: "imprimir_config", value: escolha.value.modelo }));
-    $form.append($("<input>", { type: "hidden", name: "whatsapp_option", value: String(escolha.value.whatsapp) }));
-    $form.trigger("submit").remove();
 }
 
 async function enviarEmail() {
@@ -133,7 +95,7 @@ $(async function () {
         if (acao === "status") alterarStatus(dados.codigo, await listaStatus, recarregar);
         else executarAcao(acao, dados.codigo, dados.tela, recarregar);
     });
-    $("#btnImprimir").on("click", (e) => { e.preventDefault(); imprimir(); });
+    $("#btnImprimir").on("click", (e) => { e.preventDefault(); imprimirVenda(dados.codigo); });
     $("#btnEnviarEmail").on("click", (e) => { e.preventDefault(); enviarEmail(); });
 
     $(document).on("click", ".foto-os", function () {
