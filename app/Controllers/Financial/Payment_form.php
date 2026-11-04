@@ -17,14 +17,14 @@ class Payment_form extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 004 - Formas de pagamento
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 004 - Formas de pagamento
     private const PERMISSAO_CONSULTAR = '004.01';
     private const PERMISSAO_NOVO = '004.02';
     private const PERMISSAO_ALTERAR = '004.03';
     private const PERMISSAO_EXCLUIR = '004.04';
     private const PERMISSAO_RELATORIOS = '004.05';
 
-    private const ORDENACOES = ['codigo', 'descricao', 'num_parcelas', 'prazo_medio', 'acrescimo', 'desconto', 'ativo'];
+    private const ORDENACOES = ['codigo', 'descricao', 'num_parcelas', 'dias_entrada', 'intervalo', 'prazo_medio', 'acrescimo', 'desconto', 'desc_maximo', 'ativo', 'codigo_externo', 'data_cadastro'];
 
     public function __construct() {
         $this->styles = [
@@ -69,12 +69,17 @@ class Payment_form extends BaseController
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/financial/payment_form/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -128,18 +133,24 @@ class Payment_form extends BaseController
             'parcelamento' => in_array($g('parcelamento'), ['V', 'P'], true) ? $g('parcelamento') : '',
             'site'         => in_array($g('site'), ['S', 'N'], true) ? $g('site') : '',
         ];
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'descricao';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'descricao';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'forma_pagamento/', [
             'http_errors' => false,
-            'query' => array_merge(array_filter($filtros, fn($v) => $v !== ''), [
+            'query' => array_merge(array_filter($filtros + ['avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== ''), [
                 'offset' => 0,
                 'limit'  => -1,
                 'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ]),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de formas de pagamento agora. Volte e tente novamente.');
@@ -148,6 +159,9 @@ class Payment_form extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'formas-de-pagamento-' . date('Ymd-Hi');
         $descricaoFiltros = $this->descreverFiltros($filtros);
+        if ($g('avancado') !== '') {
+            $descricaoFiltros .= ' · Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
+        }
 
         if ($formato === 'pdf') {
             $colunas = [
@@ -169,6 +183,22 @@ class Payment_form extends BaseController
                 ($f->ativo ?? '') === 'N' ? 'Inativa' : 'Ativa',
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de formas de pagamento', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('formas_pagamento', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'forma'    => fn($c) => [['Descrição', fn($f) => $f->descricao, false], ['Parcelamento', fn($f) => self::parcelamento($f), false]],
+                'prazo'    => fn($c) => [['Prazo médio (dias)', fn($f) => (float) ($f->prazo_medio ?? 0), false]],
+                'ajustes'  => fn($c) => [['% de acréscimo', fn($f) => (float) ($f->acrescimo ?? 0), false], ['% de desconto', fn($f) => (float) ($f->desconto ?? 0), false]],
+                'site'     => fn($c) => [['Disponível no site', fn($f) => ($f->site ?? '') === 'S' ? 'Sim' : 'Não', false]],
+                'situacao' => fn($c) => [['Situação', fn($f) => ($f->ativo ?? '') === 'N' ? 'Inativa' : 'Ativa', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Formas de pagamento', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [[
