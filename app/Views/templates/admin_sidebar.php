@@ -625,6 +625,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('029.01') ?> href="<?= base_url('purchase/quotations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Quotations") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Cotações</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Movimentação de Estoque</p>

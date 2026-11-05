@@ -42,6 +42,7 @@ class Dashboard extends BaseController
      */
     private const ATALHOS = [
         ['purchase/purchase_quotes', 'Orçamentos de compra', 'Em aberto, aprovados e recebidos', 'fa-file-invoice-dollar', '027.01'],
+        ['purchase/quotations', 'Cotações de compra', 'Preços dos fornecedores e mapa comparativo', 'fa-balance-scale', '029.01'],
         ['purchase/assembly_batch', 'Lotes de montagem', 'Consultar e acompanhar os lotes', 'fa-tasks', '063.01'],
         ['purchase/stock_movement', 'Movimentação de estoque', 'Entradas e saídas por produto', 'fa-exchange-alt', '051.01'],
         ['general/products', 'Produtos', 'Cadastro, estoque e custos', 'fa-box', '009.01'],

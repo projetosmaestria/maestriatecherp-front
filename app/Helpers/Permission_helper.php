@@ -498,6 +498,15 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 698 - Custos Pedido de Compra',
                 'funcoes' => ['01' => ['consultar os custos do pedido de compra', 'Acessar']],
             ],
+            // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
+            '029' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 029 - Cotação',
+                'objeto' => 'cotações de compra',
+                'funcoes' => [
+                    '03' => ['alterar cotações de compra (respostas, itens escolhidos, reabrir, cancelar e gerar orçamentos)', 'Alterar'],
+                    '05' => ['exportar e imprimir cotações de compra', 'Relatórios'],
+                ],
+            ],
             '027' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 027 - Orçamentos',
                 'objeto' => 'orçamentos de compra',
