@@ -41,11 +41,12 @@ class Modulos extends BaseController
             elseif($id == 9) {
                 return redirect()->to('/ppcp/home');
             }
-            //PARAMETROS: sem painel próprio, abre Empresas ou a primeira tela do menu que o usuário pode abrir
-            elseif($id == 11) {
-                $inicio = tela_inicial_modulo(11);
+            //PARAMETROS e IMOBILIÁRIA: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
+            elseif($id == 11 || $id == 8) {
+                $inicio = tela_inicial_modulo($id);
                 if ($inicio === '') {
-                    session()->setFlashdata('error_permissao', 'Você não tem permissão para nenhuma tela do módulo Parâmetros e Configurações.<br><br><b>Solicite a um supervisor a liberação em Cadastros > Colaboradores > Configurar Permissões.</b>');
+                    $nome = \App\Libraries\MapaTelas::MODULOS[$id][0];
+                    session()->setFlashdata('error_permissao', 'Você não tem permissão para nenhuma tela do módulo ' . $nome . '.<br><br><b>Solicite a um supervisor a liberação em Cadastros > Colaboradores > Configurar Permissões.</b>');
                     return redirect()->to(base_url('modulos'));
                 }
                 session()->keepFlashdata('error_permissao');

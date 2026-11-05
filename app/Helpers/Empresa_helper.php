@@ -87,6 +87,49 @@ function empresa_consultar(string $cnpj, bool $cache = false): array
     }
 }
 
+/**
+ * "Acesso restrito" sem CNPJ: confere o e-mail e a senha na Xkey pela API padrão (API_URL, POST auth/restrito)
+ * e devolve [lista, null] com as empresas habilitadas no SaxWeb ([cnpj, nome, servidor_proprio], ordenadas
+ * pelo nome) ou [null, mensagem para o usuário].
+ */
+function empresa_listar_restrito(string $email, string $senha): array
+{
+    try {
+        $client = \Config\Services::curlrequest([
+            'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
+            'timeout' => 20,
+            'connect_timeout' => 5,
+            'verify' => false,
+        ], null, null, false);
+        $response = $client->request('POST', 'auth/restrito', [
+            'json' => ['usuario' => $email, 'senha' => $senha],
+            'headers' => ['Accept' => 'application/json'],
+            'http_errors' => false, // 401/429/503 trazem a mensagem para o usuário
+        ]);
+        $body = json_decode((string) $response->getBody(), true);
+
+        if ($response->getStatusCode() !== 200 || empty($body['auth']) || !isset($body['empresas']) || !is_array($body['empresas'])) {
+            return [null, $body['mensagem'] ?? $body['message'] ?? 'Não foi possível conferir o acesso. Tente novamente ou entre em contato com o suporte.'];
+        }
+        $lista = [];
+        foreach ($body['empresas'] as $empresa) {
+            $cnpj = empresa_normalizar_cnpj((string) ($empresa['cnpj'] ?? ''));
+            if (strlen($cnpj) !== 14) {
+                continue;
+            }
+            $lista[] = [
+                'cnpj' => $cnpj,
+                'nome' => trim((string) ($empresa['nome'] ?? '')) ?: empresa_formatar_cnpj($cnpj),
+                'servidor_proprio' => !empty($empresa['servidor_proprio']),
+            ];
+        }
+        return [$lista, null];
+    } catch (\Exception $e) {
+        log_message('error', 'Erro ao conferir o acesso restrito na API: ' . $e->getMessage());
+        return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
+    }
+}
+
 /** Intervalo da conferência do servidor da empresa durante a sessão (segundos) */
 const EMPRESA_CONFERIR_SEG = 300;
 

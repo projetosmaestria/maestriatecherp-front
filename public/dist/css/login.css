@@ -79,6 +79,24 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .texto-troca.saindo { opacity: 0; transform: translateY(-6px); }
 .texto-troca.entrando { opacity: 0; transform: translateY(6px); transition: none; }
 
+/* Troca do cartão sem recarregar (login.js, trocarCartao), em transição cruzada: uma cópia do conteúdo antigo
+   (.cartao-antigo) sai por cima enquanto o novo entra e a altura se ajusta, tudo junto (.26s). O título fica parado
+   quando é o mesmo nas duas telas e a faixa vermelha (::before) não é afetada */
+.login-cartao.cartao-ajustando { transition: height .26s cubic-bezier(.2, .8, .2, 1); }
+.cartao-antigo {
+    position: absolute; inset: 0; padding: inherit; pointer-events: none;
+    animation: cartao-sair .2s ease forwards;
+}
+@keyframes cartao-sair {
+    to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes cartao-entrar {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+.login-cartao.cartao-entrando > :not(h1):not(.cartao-antigo),
+.login-cartao.cartao-troca-titulo.cartao-entrando > h1 { animation: cartao-entrar .24s ease both; }
+
 /* Cadeado balança ao abrir e fechar */
 @keyframes cadeado {
     0% { transform: none; }
@@ -133,7 +151,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .botao-principal[aria-busy="true"] { opacity: .8; cursor: progress; }
 .botao-secundario { border: 1px solid var(--borda-campo); background: var(--cartao); color: var(--xk-principal); height: 40px; font-weight: 500; font-size: 14px; }
 .botao-secundario:hover { border-color: var(--xk-principal); background: var(--xk-claro); }
-.botao-restrito[aria-pressed="true"] { color: var(--erro); border-color: #f1c4bf; }
+.botao-restrito[aria-pressed="true"], .botao-restrito.ativo { color: var(--erro); border-color: #f1c4bf; }
 
 /* ---------- Avisos ---------- */
 .aviso {
@@ -163,6 +181,43 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
     color: var(--xk-principal); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
 }
 .empresa-login-trocar:hover { border-color: var(--xk-principal); background: var(--xk-claro); }
+
+/* ---------- Acesso restrito: escolha da empresa ---------- */
+.campo-busca { position: relative; }
+.campo-busca > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--texto-3); font-size: 14px; pointer-events: none; }
+.campo .campo-busca input { padding-left: 36px; }
+.lista-empresas {
+    list-style: none; margin: 0; padding: 4px; max-height: min(52vh, 420px); overflow-y: auto;
+    border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo);
+}
+.lista-empresas li + li { margin-top: 4px; }
+.empresa-opcao {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left;
+    border: 1px solid transparent; border-radius: 8px; background: var(--cartao); cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.empresa-opcao:hover { border-color: var(--xk-principal); background: var(--xk-claro); }
+.empresa-opcao[aria-busy="true"] { opacity: .7; cursor: progress; }
+.empresa-opcao-icone {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--xk-claro); color: var(--xk-principal);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.empresa-opcao-dados { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.empresa-opcao-dados strong { display: block; font-size: 14.5px; font-weight: 600; color: var(--texto); overflow-wrap: anywhere; }
+.empresa-opcao-dados span { display: block; font-size: 12px; color: var(--texto-3); }
+.empresa-opcao-selo {
+    flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    background: #fff4e5; color: #9a5b00; border: 1px solid #fbd9a5;
+}
+.empresa-opcao-seta { flex: 0 0 auto; color: var(--texto-3); font-size: 12px; }
+.lista-empresas-vazia { margin: 8px 0 0; font-size: 14px; color: var(--texto-2); text-align: center; }
+
+@media (max-width: 480px) {
+    .empresa-opcao { flex-wrap: wrap; }
+    .empresa-opcao-dados { flex-basis: calc(100% - 46px); }
+    .empresa-opcao-selo { margin-left: 46px; }
+    .empresa-opcao-seta { display: none; }
+}
 
 /* ---------- Esqueci minha senha ---------- */
 .esqueci { margin-top: 16px; border-top: 1px solid var(--borda); padding-top: 12px; font-size: 14px; }
@@ -229,3 +284,14 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Saída para a tela de módulos ----------
+   Transição entre páginas do navegador (View Transitions; modulos_novo.css tem o mesmo bloco): ao entrar, o login
+   recua e some enquanto a tela de módulos sobe e aparece (e o contrário ao sair do sistema) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: vt-sair .2s ease both; }
+    ::view-transition-new(root) { animation: vt-entrar .34s cubic-bezier(.2, .8, .2, 1) .05s both; }
+}
+@keyframes vt-sair { to { opacity: 0; transform: scale(.985); } }
+@keyframes vt-entrar { from { opacity: 0; transform: translateY(10px); } }

@@ -124,6 +124,24 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('unit_measurement/view/(:num)', 'Unit_measurement::view/$1');
         $routes->get('unit_measurement/exportar/(:alpha)', 'Unit_measurement::exportar/$1');
 
+        $routes->get('environments', 'Environments::index');
+        $routes->get('environments/create', 'Environments::create');
+        $routes->get('environments/edit/(:num)', 'Environments::edit/$1');
+        $routes->get('environments/view/(:num)', 'Environments::view/$1');
+        $routes->get('environments/exportar/(:alpha)', 'Environments::exportar/$1');
+
+        $routes->get('warranties', 'Warranties::index');
+        $routes->get('warranties/create', 'Warranties::create');
+        $routes->get('warranties/edit/(:num)', 'Warranties::edit/$1');
+        $routes->get('warranties/view/(:num)', 'Warranties::view/$1');
+        $routes->get('warranties/exportar/(:alpha)', 'Warranties::exportar/$1');
+
+        $routes->get('service_groups', 'Service_groups::index');
+        $routes->get('service_groups/create', 'Service_groups::create');
+        $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');
+        $routes->get('service_groups/view/(:num)', 'Service_groups::view/$1');
+        $routes->get('service_groups/exportar/(:alpha)', 'Service_groups::exportar/$1');
+
         $routes->get('products', 'Products::index');
         $routes->get('products/create', 'Products::create');
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
@@ -463,6 +481,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
+    // Imobiliária (módulo 8)
+    $routes->group('realty', ["namespace" => "App\Controllers\Realty"], function($routes) {
+        $routes->get('administration_types', 'Administration_types::index');
+        $routes->get('administration_types/create', 'Administration_types::create');
+        $routes->get('administration_types/edit/(:num)', 'Administration_types::edit/$1');
+        $routes->get('administration_types/view/(:num)', 'Administration_types::view/$1');
+        $routes->get('administration_types/exportar/(:alpha)', 'Administration_types::exportar/$1');
+    });
+
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
         $routes->post('request', 'API::request');
@@ -474,6 +501,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)
     $routes->post('auth/empresa', 'Auth::empresa');
     $routes->get('auth/trocar_empresa', 'Auth::trocarEmpresa');
+    // Acesso restrito sem CNPJ: login da Xkey (e-mail e senha) e depois a escolha da empresa
+    $routes->get('auth/restrito', 'Auth::restrito');
+    $routes->get('auth/restrito/sair', 'Auth::restritoSair');
+    $routes->post('auth/restrito', 'Auth::restritoEntrar');
+    $routes->post('auth/restrito/empresa', 'Auth::restritoEmpresa');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });

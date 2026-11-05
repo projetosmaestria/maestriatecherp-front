@@ -26,6 +26,17 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
     <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/sweetalert2/sweetalert2.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('dist/css/modulos_novo.css') ?>?<?= $versaoCss ?>">
+    <?php if (session()->getFlashdata('entrada_login')) : ?>
+        <!-- Vindo do login: sem a transição entre páginas do navegador (View Transitions; Firefox não tem, e o Chrome
+             pula quando a página demora a aparecer), a própria página faz a entrada (.entrada-login em modulos_novo.css) -->
+        <script>
+            (function () {
+                var entrar = function () { document.documentElement.classList.add('entrada-login'); };
+                if (!('onpagereveal' in window)) return entrar();
+                window.addEventListener('pagereveal', function (e) { if (!e.viewTransition) entrar(); }, { once: true });
+            })();
+        </script>
+    <?php endif ?>
     <script>
         (function(h, o, t, j, a, r) {
             h.hj = h.hj || function() { (h.hj.q = h.hj.q || []).push(arguments) };

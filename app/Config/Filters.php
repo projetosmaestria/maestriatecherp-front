@@ -76,8 +76,8 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
-            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha']],
-            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha']],
+            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*']],
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',

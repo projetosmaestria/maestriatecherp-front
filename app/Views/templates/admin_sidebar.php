@@ -239,6 +239,8 @@
 				"\App\Controllers\General\Subgroups",
 				"\App\Controllers\General\Categories",
 				"\App\Controllers\General\Unit_measurement",
+				"\App\Controllers\General\Environments",
+				"\App\Controllers\General\Warranties",
 				"\App\Controllers\General\Brands",
 				"\App\Controllers\General\Products",
 				"\App\Controllers\General\Grades",
@@ -300,6 +302,42 @@
 						<a <?= bloqueio_permissao('1003.01') ?> href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
 							<i class="fas fa-ruler-combined nav-icon"></i>
 							<p>Unidades de medida</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1015.01') ?> href="<?= base_url('general/environments') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Environments") ? 'active' : '' ?>">
+							<i class="fas fa-couch nav-icon"></i>
+							<p>Ambientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1016.01') ?> href="<?= base_url('general/warranties') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Warranties") ? 'active' : '' ?>">
+							<i class="fas fa-shield-alt nav-icon"></i>
+							<p>Garantias</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Serviços -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Service_groups"
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tools"></i>
+					<p>
+						Serviços
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Grupos de serviços</p>
 						</a>
 					</li>
 				</ul>
@@ -704,6 +742,7 @@
 				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Financial\Banks",
 				"\App\Controllers\Financial\Movement_accounts",
+				"\App\Controllers\Financial\Check_books",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
@@ -737,6 +776,12 @@
 						<a <?= bloqueio_permissao('122.01') ?> href="<?= base_url('financial/movement_accounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Movement_accounts") ? 'active' : '' ?>">
 							<i class="fas fa-sync-alt nav-icon"></i>
 							<p>Contas Movimento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('109.01') ?> href="<?= base_url('financial/check_books') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_books") ? 'active' : '' ?>">
+							<i class="fas fa-money-check nav-icon"></i>
+							<p>Talões de Cheques</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1117,7 +1162,99 @@
 				</ul>
 			</li>
 
-		<?php elseif (session()->get('modulo') == 9): // PPCP 
+		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
+		?>
+			<?php
+			// Menu do desktop (u_menuimobiliaria), na mesma ordem. Item com rota abre a tela do SAX Web;
+			// sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Itens ocultos no desktop (Sub-box, Valores dos índices, Provisão de aluguéis, Corretor de arquivos) ficam de fora.
+			// Item: [título, ícone, rota, permissão, controller, método]
+			$menu_imobiliaria = [
+				['Movimentações de clientes', 'fa-user-friends', [
+					['Locatários (clientes)', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Novo locatário (cliente)', 'fa-user-plus', 'general/clients/create', '001.02', '\App\Controllers\General\Clients', 'create'],
+				]],
+				['Movimentações de fornecedores', 'fa-truck', [
+					['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', '\App\Controllers\General\Providers'],
+				]],
+				['Cadastros', 'fa-book-open', [
+					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
+					['Imóveis (boxes)', 'fa-building'],
+					['Ramos de atividade', 'fa-tags'],
+					['Tabela do imposto de renda - pessoa física', 'fa-table'],
+					['Índice financeiro', 'fa-percent'],
+					['Tabela de isenção e redução do IR', 'fa-table'],
+				]],
+				['Contratos de administração', 'fa-file-signature', [
+					['Lista de contratos de administração', 'fa-list'],
+					['Lançamentos extras do proprietário', 'fa-plus-circle'],
+				]],
+				['Contratos de locação', 'fa-file-contract', [
+					['Lista de locações', 'fa-list'],
+					['Lançamentos extras da locação', 'fa-plus-circle'],
+					['Faturamento de loja', 'fa-store'],
+					['Contratos de locação vencidos', 'fa-calendar-times'],
+					['Reajuste anual de aluguel', 'fa-chart-line'],
+				]],
+				['Ordens de faturamento', 'fa-file-invoice-dollar', [
+					['Aluguéis', 'fa-home'],
+					['Repasse', 'fa-exchange-alt'],
+				]],
+				['Recibos', 'fa-receipt', [
+					['Consulta recibos do proprietário', 'fa-search'],
+					['Relatório recibo do proprietário', 'fa-print'],
+				]],
+				['Relatórios gerenciais', 'fa-chart-bar', [
+					['Recebimentos por imóvel', 'fa-file-alt'],
+					['Movimento de aluguel por período', 'fa-file-alt'],
+					['Repasse personalizado', 'fa-file-alt'],
+				]],
+				['Imposto de renda', 'fa-landmark', [
+					['Consulta imposto de renda', 'fa-search-dollar'],
+					['Consulta Dimob', 'fa-search'],
+					['Dimob', 'fa-file-export'],
+					['Informe de rendimentos', 'fa-file-invoice'],
+				]],
+				['Parâmetros gerais', 'fa-sliders-h', [
+					['Parâmetros gerais', 'fa-cog'],
+				]],
+				['Auditoria', 'fa-clipboard-check', [
+					['Auditoria locação', 'fa-user-check'],
+				]],
+			];
+			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
+			foreach ($menu_imobiliaria as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+					<p>
+						<?= $grupo ?>
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Imobiliária > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</li>
+			<?php endforeach; ?>
+
+		<?php elseif (session()->get('modulo') == 9): // PPCP
 		?>
 			<!-- Tela Inicial -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'menu-open' : '' ?>">

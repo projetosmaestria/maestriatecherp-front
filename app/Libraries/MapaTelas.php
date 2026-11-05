@@ -22,6 +22,7 @@ class MapaTelas
         3  => ['Financeiro', 'fa-wallet', 'Recebimentos, pagamentos, conciliações, DRE e painéis'],
         6  => ['CRM e BI', 'fa-chart-pie', 'Painéis de vendas, clientes, estoque e financeiro'],
         7  => ['Gerenciamento de Projetos', 'fa-project-diagram', 'Projetos e acompanhamento das etapas'],
+        8  => ['Imobiliária', 'fa-building', 'Locatários, proprietários e tipos de administração dos imóveis'],
         9  => ['PPCP', 'fa-industry', 'Ordens de produção, apontamentos e roteiros'],
         11 => ['Parâmetros e Configurações', 'fa-sliders-h', 'Colaboradores, empresas, parâmetros e integrações'],
     ];
@@ -30,7 +31,6 @@ class MapaTelas
     public const SO_DESKTOP = [
         4  => ['Contábil e Escrita', 'fa-calculator'],
         5  => ['Pedagogia', 'fa-graduation-cap'],
-        8  => ['Imobiliária', 'fa-building'],
         10 => ['Editora', 'fa-book'],
     ];
 
