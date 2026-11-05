@@ -2,8 +2,10 @@
 <?= $this->section('content') ?>
 <?php
 /**
- * Tela de login (Auth::index). Três passos, conforme a situação:
- *   1. várias empresas sem empresa guardada: CNPJ (POST auth/empresa);
+ * Tela de login (Auth::index). Passos, conforme a situação:
+ *   1. várias empresas sem empresa guardada: CNPJ (POST auth/empresa), com o botão "Acesso restrito" (GET auth/restrito);
+ *   1a. Acesso restrito sem CNPJ: e-mail e senha da Xkey (POST auth/restrito) e depois a escolha da empresa, com
+ *       busca pelo nome (POST auth/restrito/empresa, que entra como o Acesso restrito com CNPJ);
  *   2. troca obrigatória da senha (vencida ou primeiro acesso): POST auth/trocar_senha;
  *   3. usuário e senha (POST auth/check), com "Acesso restrito" (modo=admin) e "Trocar empresa".
  * O painel lateral (só no desktop) mostra a divulgação da XKEY (App\Libraries\BannerXkey, o mesmo banner da tela
@@ -12,12 +14,13 @@
 $validacao = session()->getFlashdata('validation');
 $erro = session()->getFlashdata('error');
 $saiu = ($_GET['access'] ?? '') === 'out';
-$passoCnpj = !empty($multi_empresa) && empty($empresa);
-$troca = $passoCnpj ? null : session()->get('troca_senha');
+$etapaRestrito = (string) ($restrito['etapa'] ?? '');
+$passoCnpj = $etapaRestrito === '' && !empty($multi_empresa) && empty($empresa);
+$troca = ($passoCnpj || $etapaRestrito !== '') ? null : session()->get('troca_senha');
 $banner = \App\Libraries\BannerXkey::atual();
 $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
 ?>
-<div class="login">
+<div class="login<?= $etapaRestrito !== '' ? ' modo-restrito' : '' ?>">
 
     <aside class="login-lado<?= $banner && !$banner['escuro'] ? ' login-lado-claro' : '' ?>"
            style="--lado-cor: <?= esc($banner['cor'] ?? '#375265', 'attr') ?>" aria-label="Divulgação XKEY">
@@ -69,27 +72,59 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
 
         <section class="login-cartao" aria-labelledby="headForm">
 
-            <?php if ($passoCnpj) : ?>
-                <!-- Várias empresas na instalação: primeiro o CNPJ, guardado no navegador para o próximo login -->
-                <h1 id="headForm">Bem-vindo ao SAX Web</h1>
-                <p class="login-subtitulo">Informe o CNPJ da empresa para acessar.</p>
+            <?php if ($etapaRestrito === 'empresa') : ?>
+                <!-- Acesso restrito sem CNPJ, login conferido na Xkey: escolha da empresa (busca pelo nome ou CNPJ) -->
+                <h1 id="headForm">Escolha a empresa</h1>
+                <p class="login-subtitulo">Acesso restrito como <strong><?= esc($restrito['usuario']) ?></strong>. Em qual empresa você quer entrar?</p>
 
                 <?php if (!empty($erro)) : ?>
                     <div class="aviso aviso-erro" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><div><?= esc($erro) ?></div></div>
                 <?php endif; ?>
 
-                <form action="<?= base_url('auth/empresa') ?>" method="post" id="formEmpresa" class="login-form" novalidate>
-                    <?= csrf_field() ?>
+                <div class="login-form">
                     <div class="campo">
-                        <label for="cnpj">CNPJ da empresa</label>
-                        <input type="text" id="cnpj" name="cnpj" placeholder="00.000.000/0000-00"
-                               value="<?= esc(empresa_formatar_cnpj((string) old('cnpj'))) ?>"
-                               autocapitalize="characters" autocomplete="off" inputmode="text" maxlength="18" required
-                               aria-describedby="ajudaCnpj">
-                        <small id="ajudaCnpj" class="ajuda">Fica guardado neste navegador para os próximos acessos.</small>
+                        <label for="buscaEmpresa">Buscar empresa</label>
+                        <div class="campo-busca">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="buscaEmpresa" placeholder="Nome ou CNPJ" autocomplete="off" spellcheck="false"
+                                   aria-controls="listaEmpresas" aria-describedby="qtdEmpresas">
+                        </div>
+                        <small class="ajuda" id="qtdEmpresas" aria-live="polite"
+                               data-total="<?= count($restrito['empresas']) ?>"><?= count($restrito['empresas']) ?> empresa<?= count($restrito['empresas']) === 1 ? '' : 's' ?></small>
                     </div>
-                    <button type="submit" class="botao botao-principal">Continuar <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                </form>
+
+                    <form action="<?= base_url('auth/restrito/empresa') ?>" method="post" id="formEscolhaEmpresa">
+                        <?= csrf_field() ?>
+                        <ul class="lista-empresas" id="listaEmpresas" aria-label="Empresas">
+                            <?php foreach ($restrito['empresas'] as $item) : ?>
+                                <li data-busca="<?= esc(mb_strtolower($item['nome'] . ' ' . $item['cnpj'] . ' ' . empresa_formatar_cnpj($item['cnpj'])), 'attr') ?>">
+                                    <button type="submit" name="cnpj" value="<?= esc($item['cnpj'], 'attr') ?>" class="empresa-opcao">
+                                        <span class="empresa-opcao-icone" aria-hidden="true"><i class="fas fa-building"></i></span>
+                                        <span class="empresa-opcao-dados">
+                                            <strong><?= esc($item['nome']) ?></strong>
+                                            <span>CNPJ <?= esc(empresa_formatar_cnpj($item['cnpj'])) ?></span>
+                                        </span>
+                                        <?php if (!empty($item['servidor_proprio'])) : ?>
+                                            <span class="empresa-opcao-selo" title="O cliente tem servidor próprio (url_node): o acesso vai para a API dele">Servidor próprio</span>
+                                        <?php endif ?>
+                                        <i class="fas fa-chevron-right empresa-opcao-seta" aria-hidden="true"></i>
+                                    </button>
+                                </li>
+                            <?php endforeach ?>
+                        </ul>
+                        <p class="lista-empresas-vazia" id="listaEmpresasVazia" hidden>Nenhuma empresa encontrada com essa busca.</p>
+                    </form>
+
+                    <a class="botao botao-secundario" href="<?= base_url('auth/restrito/sair') ?>" data-efeito-restrito="fechar" data-modelo="modeloCnpj">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Sair do acesso restrito</span>
+                    </a>
+                </div>
+
+            <?php elseif ($etapaRestrito === 'login') : ?>
+                <?= view('auth/partes/restrito_login', ['erro' => $erro ?: ($restrito['aviso'] ?? null)]) ?>
+
+            <?php elseif ($passoCnpj) : ?>
+                <?= view('auth/partes/cnpj', ['erro' => $erro]) ?>
 
             <?php elseif ($troca) : ?>
                 <!-- Troca obrigatória da senha: vencida ou em branco (primeiro acesso), antes de entrar -->
@@ -207,6 +242,12 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                 </details>
             <?php endif; ?>
         </section>
+
+        <?php if ($passoCnpj || $etapaRestrito !== '') : ?>
+            <!-- Modelos para entrar e sair do Acesso restrito sem esperar o servidor (login.js, trocarCartao) -->
+            <template id="modeloRestrito"><?= view('auth/partes/restrito_login', ['erro' => null]) ?></template>
+            <template id="modeloCnpj"><?= view('auth/partes/cnpj', ['erro' => null]) ?></template>
+        <?php endif; ?>
 
         <footer class="login-rodape">
             <span>Tel. (44) 3026-0038 · Maringá/PR</span>

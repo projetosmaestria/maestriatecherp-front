@@ -499,6 +499,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)
     $routes->post('auth/empresa', 'Auth::empresa');
     $routes->get('auth/trocar_empresa', 'Auth::trocarEmpresa');
+    // Acesso restrito sem CNPJ: login da Xkey (e-mail e senha) e depois a escolha da empresa
+    $routes->get('auth/restrito', 'Auth::restrito');
+    $routes->get('auth/restrito/sair', 'Auth::restritoSair');
+    $routes->post('auth/restrito', 'Auth::restritoEntrar');
+    $routes->post('auth/restrito/empresa', 'Auth::restritoEmpresa');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });

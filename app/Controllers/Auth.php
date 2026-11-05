@@ -17,18 +17,185 @@ class Auth extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
+    /** Sessão do "Acesso restrito" sem CNPJ: ['etapa' => 'login'] ou, conferido na Xkey, a escolha da empresa */
+    private const RESTRITO_SESSAO = 'acesso_restrito';
+    /** Chave da senha cifrada guardada só no navegador: a sessão sozinha não abre a senha */
+    private const RESTRITO_COOKIE = 'saxweb_restrito';
+    /** Tempo para escolher a empresa depois de conferir o login (a senha cifrada é apagada depois) */
+    private const RESTRITO_SEGUNDOS = 600;
+
     public function index()
     {
         // Com várias empresas na instalação, o login começa pelo CNPJ (guardado no navegador para o próximo login)
+        // ou pelo "Acesso restrito" sem CNPJ (login da Xkey e depois a escolha da empresa)
         return view('auth/login', [
             'multi_empresa' => multi_empresa(),
             'empresa' => multi_empresa() ? empresa_salva() : null,
+            'restrito' => multi_empresa() ? $this->restritoAtual() : null,
         ]);
+    }
+
+    /* GET auth/restrito: "Acesso restrito" na tela do CNPJ — vai para o login da Xkey (e-mail e senha), sem CNPJ */
+    public function restrito()
+    {
+        $this->limparRestrito();
+        if (multi_empresa()) {
+            session()->set(self::RESTRITO_SESSAO, ['etapa' => 'login']);
+        }
+        return redirect()->to(base_url('auth'));
+    }
+
+    /* GET auth/restrito/sair: volta do Acesso restrito para a tela do CNPJ */
+    public function restritoSair()
+    {
+        $this->limparRestrito();
+        return redirect()->to(base_url('auth'));
+    }
+
+    /* POST auth/restrito: confere o e-mail e a senha na Xkey e mostra a escolha da empresa */
+    public function restritoEntrar()
+    {
+        if (!multi_empresa()) {
+            return redirect()->to(base_url('auth'));
+        }
+        // A tela troca para o login restrito sem esperar o GET auth/restrito (login.js): a etapa é garantida aqui,
+        // para um erro voltar ao login restrito mesmo que aquele GET não tenha terminado
+        session()->set(self::RESTRITO_SESSAO, ['etapa' => 'login']);
+        $email = trim((string) $this->request->getPost('login'));
+        $senha = (string) $this->request->getPost('password');
+        if ($email === '' || $senha === '') {
+            session()->setFlashdata('error', 'Informe o e-mail e a senha.');
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+
+        [$lista, $erro] = empresa_listar_restrito($email, $senha);
+        if ($erro) {
+            session()->setFlashdata('error', $erro);
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+        if (!$lista) {
+            session()->setFlashdata('error', 'Nenhuma empresa está habilitada no SAX Web para acesso.');
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+
+        // A empresa com servidor próprio (url_node) confere o login de novo: a senha fica cifrada até a escolha
+        $senhaCifrada = $this->cifrarSenha($senha);
+        if ($senhaCifrada === null) {
+            session()->setFlashdata('error', 'Não foi possível iniciar o acesso. Tente novamente ou entre em contato com o suporte.');
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+        session()->set(self::RESTRITO_SESSAO, [
+            'etapa' => 'empresa',
+            'usuario' => $email,
+            'senha' => $senhaCifrada,
+            'empresas' => $lista,
+            'expira' => time() + self::RESTRITO_SEGUNDOS,
+            'mobile' => $this->request->getPost('mobile'),
+        ]);
+        return redirect()->to(base_url('auth'));
+    }
+
+    /* POST auth/restrito/empresa { cnpj }: entra na empresa escolhida, como o login do Acesso restrito com CNPJ */
+    public function restritoEmpresa()
+    {
+        $estado = $this->restritoAtual();
+        if (!$estado || $estado['etapa'] !== 'empresa') {
+            return redirect()->to(base_url('auth'));
+        }
+        $cnpj = empresa_normalizar_cnpj((string) $this->request->getPost('cnpj'));
+        if (!in_array($cnpj, array_column($estado['empresas'], 'cnpj'), true)) {
+            session()->setFlashdata('error', 'Escolha uma das empresas da lista.');
+            return redirect()->to(base_url('auth'));
+        }
+        $senha = $this->decifrarSenha((string) $estado['senha']);
+        if ($senha === null) {
+            $this->limparRestrito();
+            session()->set(self::RESTRITO_SESSAO, ['etapa' => 'login']);
+            session()->setFlashdata('error', 'Por segurança, entre de novo com o seu e-mail e senha.');
+            return redirect()->to(base_url('auth'))->with('_ci_old_input', ['post' => ['login' => $estado['usuario']], 'get' => []]);
+        }
+
+        [$dados, $erro] = $this->consultarEmpresa($cnpj);
+        if ($erro) {
+            session()->setFlashdata('error', $erro);
+            return redirect()->to(base_url('auth'));
+        }
+        $this->salvarEmpresa($dados);
+        $this->dadosEmpresa = $dados;
+        $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
+
+        $resposta = $this->autenticar((string) $estado['usuario'], $senha, 'admin', $estado['mobile'] ?? null);
+        if (session()->get('logged_in')) {
+            $this->limparRestrito();
+        } else {
+            // Não entrou (ex.: servidor da empresa fora do ar): continua na escolha, sem guardar a empresa
+            esquecer_empresa();
+        }
+        return $resposta;
+    }
+
+    /** Estado do Acesso restrito; a escolha da empresa vencida volta ao login da Xkey */
+    private function restritoAtual(): ?array
+    {
+        $estado = session()->get(self::RESTRITO_SESSAO);
+        if (!is_array($estado) || empty($estado['etapa'])) {
+            return null;
+        }
+        if ($estado['etapa'] === 'empresa' && (($estado['expira'] ?? 0) < time() || empty($estado['empresas']))) {
+            $this->limparRestrito();
+            $estado = ['etapa' => 'login'];
+            session()->set(self::RESTRITO_SESSAO, $estado);
+            $estado['aviso'] = 'O tempo para escolher a empresa acabou. Entre de novo com o seu e-mail e senha.';
+        }
+        return $estado;
+    }
+
+    private function limparRestrito(): void
+    {
+        session()->remove(self::RESTRITO_SESSAO);
+        if (isset($_COOKIE[self::RESTRITO_COOKIE])) {
+            setcookie(self::RESTRITO_COOKIE, '', empresa_opcoes_cookie(time() - 3600));
+            unset($_COOKIE[self::RESTRITO_COOKIE]);
+        }
+    }
+
+    /** AES-256-GCM: o texto cifrado fica na sessão e a chave num cookie do navegador, só pelo tempo da escolha */
+    private function cifrarSenha(string $senha): ?string
+    {
+        try {
+            $chave = random_bytes(32);
+            $iv = random_bytes(12);
+            $tag = '';
+            $cifrado = openssl_encrypt($senha, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag);
+        } catch (\Throwable $e) {
+            log_message('error', 'Acesso restrito: falha ao cifrar a senha: ' . $e->getMessage());
+            return null;
+        }
+        if ($cifrado === false) {
+            return null;
+        }
+        $valor = base64_encode($chave);
+        setcookie(self::RESTRITO_COOKIE, $valor, empresa_opcoes_cookie(time() + self::RESTRITO_SEGUNDOS));
+        $_COOKIE[self::RESTRITO_COOKIE] = $valor;
+        return base64_encode($iv . $tag . $cifrado);
+    }
+
+    private function decifrarSenha(string $guardada): ?string
+    {
+        $chave = base64_decode((string) ($_COOKIE[self::RESTRITO_COOKIE] ?? ''), true);
+        $dados = base64_decode($guardada, true);
+        if ($chave === false || strlen($chave) !== 32 || $dados === false || strlen($dados) <= 28) {
+            return null;
+        }
+        $senha = openssl_decrypt(substr($dados, 28), 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, substr($dados, 0, 12), substr($dados, 12, 16));
+        return $senha === false ? null : $senha;
     }
 
     /* POST auth/empresa: primeiro passo do login com várias empresas — confere o CNPJ na API */
     public function empresa()
     {
+        // Saiu do Acesso restrito pela tela (login.js troca o cartão sem esperar o GET auth/restrito/sair)
+        $this->limparRestrito();
         $cnpj = empresa_normalizar_cnpj($this->request->getPost('cnpj'));
         if (strlen($cnpj) !== 14) {
             session()->setFlashdata('error', 'Informe o CNPJ da empresa com 14 caracteres.');
@@ -150,234 +317,247 @@ class Auth extends BaseController
 
         if (!$validation) {
             return redirect()->to(base_url('auth'))->with('validation', $this->validator);
-        } else {
-            try {
-                $client = $this->curl;
+        }
 
-                $response = $client->request('POST', 'auth', [
-                    'json' => [
-                        'usuario' => trim($this->request->getPost('login')),
-                        'senha' => $this->request->getPost('password'),
-                        'modo' => $this->request->getPost('modo'),
-                        // A API ajusta o aviso de primeiro acesso/senha vencida: aqui a senha é criada na própria tela
-                        'origem' => 'saxweb',
-                    ],
-                    'timeout' => 10, // Timeout de 10 segundos
-                    'connect_timeout' => 5, // Timeout de conexão de 5 segundos
-                    'http_errors' => false // Permite ler o body mesmo com status 401
-                ]);
+        return $this->autenticar(trim((string) $this->request->getPost('login')), (string) $this->request->getPost('password'),
+            (string) $this->request->getPost('modo'), $this->request->getPost('mobile'));
+    }
 
-                $code = $response->getStatusCode();
-                $reason = $response->getReasonPhrase();
-                $body = $response->getBody();
+    /**
+     * Login na API da empresa já guardada (empresa_salva): usuário e senha ou, no "Acesso restrito" (modo admin),
+     * e-mail e senha da Xkey. Grava a sessão e decide a tela de entrada. Usado pelo formulário (check) e pela
+     * escolha da empresa no Acesso restrito sem CNPJ (restritoEmpresa).
+     */
+    private function autenticar(string $login, string $senha, string $modo, $mobile)
+    {
+        try {
+            $client = $this->curl;
 
-                if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
-                    $body = json_decode($body);
-                }
+            $response = $client->request('POST', 'auth', [
+                'json' => [
+                    'usuario' => $login,
+                    'senha' => $senha,
+                    'modo' => $modo,
+                    // A API ajusta o aviso de primeiro acesso/senha vencida: aqui a senha é criada na própria tela
+                    'origem' => 'saxweb',
+                ],
+                'timeout' => 10, // Timeout de 10 segundos
+                'connect_timeout' => 5, // Timeout de conexão de 5 segundos
+                'http_errors' => false // Permite ler o body mesmo com status 401
+            ]);
 
-                if (empty($body->auth)) {
-                    // Senha vencida ou em branco (primeiro acesso): a API pede a troca antes de entrar
-                    if (!empty($body->troca_obrigatoria) && $this->request->getPost('modo') !== 'admin') {
-                        session()->set('troca_senha', [
-                            'usuario' => (string) ($body->usuario ?? trim($this->request->getPost('login'))),
-                            'motivo'  => (string) ($body->motivo ?? 'vencida'),
-                            'forte'   => !empty($body->regra_forte),
-                        ]);
-                        session()->setFlashdata('aviso_troca', $body->mensagem ?? $body->message ?? 'Crie uma senha nova para entrar.');
-                        return redirect()->to(base_url('auth'));
-                    }
-                    session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Login inválido!');
-                    return redirect()->to(base_url('auth'))->withInput();
-                }
-                session()->remove('troca_senha');
+            $code = $response->getStatusCode();
+            $reason = $response->getReasonPhrase();
+            $body = $response->getBody();
 
-                // Busca as permissões do usuário após autenticação bem-sucedida
-                $res_perm = $client->request('GET', 'auth', [
-                    'headers' => [
-                        'x-access-token' => $body->token
-                    ]
-                ]);
-                $permissoes = json_decode($res_perm->getBody());
+            if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
+                $body = json_decode($body);
+            }
 
-                log_message('debug', 'PERMISSOES LOGIN: ' . print_r($permissoes, true));
-
-                // Login pelo "Acesso restrito" (modo admin, validado na Xkey): acesso total, como supervisor
-                $restrito = $this->request->getPost('modo') === 'admin' || !empty($body->usuario->restrito);
-                $supervisor = $restrito || eh_supervisor($body->usuario->supervisor ?? 'N') ? 'S' : 'N';
-
-                $session_user = [
-                    'logged_in' => true,
-                    'user_data' => [
-                        'id' => $body->usuario->codigo,
-                        'nome' => $body->usuario->nome,
-                        'tipo' => $body->usuario->tipo,
-                        'cpf' => $body->usuario->cpf,
-                        'supervisor' => $supervisor,
-                        'restrito' => $restrito,
-                        'pag_unica' => $body->usuario->pag_unica ?? false,
-                        'departamento_id' => $body->usuario->departamento_id ?? $body->usuario->centro_custo ?? null,
-                        'permissoes' => $permissoes,
-                    ]
-                ];
-
-                session()->set($session_user);
-                session()->set('token', $body->token);
-                if (multi_empresa()) {
-                    // Empresa do login: vai em toda chamada à API (Empresa_helper.php) e separa arquivos e recursos
-                    $salva = empresa_salva();
-                    session()->set('empresa', [
-                        'cnpj' => $salva['cnpj'],
-                        'nome' => $salva['nome'],
-                        // A API própria de um cliente (url_node) pode ser anterior e não devolver a empresa
-                        'prefixo' => $body->empresa->prefixo ?? $this->dadosEmpresa->prefixo ?? '',
-                        'api' => $salva['api'],
-                        'token' => $salva['token'],
-                        // Conferência periódica do servidor da empresa (empresa_conferir_sessao no AuthFilter)
-                        'conferida_em' => time(),
+            if (empty($body->auth)) {
+                // Senha vencida ou em branco (primeiro acesso): a API pede a troca antes de entrar
+                if (!empty($body->troca_obrigatoria) && $modo !== 'admin') {
+                    session()->set('troca_senha', [
+                        'usuario' => (string) ($body->usuario ?? $login),
+                        'motivo'  => (string) ($body->motivo ?? 'vencida'),
+                        'forte'   => !empty($body->regra_forte),
                     ]);
+                    session()->setFlashdata('aviso_troca', $body->mensagem ?? $body->message ?? 'Crie uma senha nova para entrar.');
+                    return redirect()->to(base_url('auth'));
                 }
-                session()->set('mobile', $this->request->getPost('mobile'));
+                session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Login inválido!');
+                return redirect()->to(base_url('auth'))->withInput();
+            }
+            session()->remove('troca_senha');
 
-                $pag_inicial = (!empty($body->usuario->pag_inicial) && $body->usuario->pag_inicial != 0) ? $body->usuario->pag_inicial : null;
-                $pag_unica = (!empty($pag_inicial)) ? ($body->usuario->pag_unica ?? false) : false;
-                $url_inicial = $body->usuario->url_inicial ?? null;
-                $permissao_inicial = $body->usuario->permissao_inicial ?? null;
-                $descricao_inicial = $body->usuario->descricao_inicial ?? null;
+            // Busca as permissões do usuário após autenticação bem-sucedida
+            $res_perm = $client->request('GET', 'auth', [
+                'headers' => [
+                    'x-access-token' => $body->token
+                ]
+            ]);
+            $permissoes = json_decode($res_perm->getBody());
 
-                if ($pag_inicial && $url_inicial) {
-                    $has_permission = true;
-                    $error_message = null;
+            log_message('debug', 'PERMISSOES LOGIN: ' . print_r($permissoes, true));
 
-                    if ($supervisor !== 'S') {
-                        // Mapeamento de dashboards para validação na API de dashboard_permissoes
-                        $dashboard_perm_map = [
-                            '720.01' => 'financeiro',
-                            '721.01' => 'vendedores',
-                            '722.01' => 'competencia',
-                            '723.01' => 'competencia_anual',
-                            '724.01' => 'caixa',
-                            '725.01' => 'caixa_anual',
-                        ];
+            // Login pelo "Acesso restrito" (modo admin, validado na Xkey): acesso total, como supervisor
+            $restrito = $modo === 'admin' || !empty($body->usuario->restrito);
+            $supervisor = $restrito || eh_supervisor($body->usuario->supervisor ?? 'N') ? 'S' : 'N';
 
-                        $url_clean = trim($url_inicial, '/');
-                        $tipo_dashboard = null;
+            $session_user = [
+                'logged_in' => true,
+                'user_data' => [
+                    'id' => $body->usuario->codigo,
+                    'nome' => $body->usuario->nome,
+                    'tipo' => $body->usuario->tipo,
+                    'cpf' => $body->usuario->cpf,
+                    'supervisor' => $supervisor,
+                    'restrito' => $restrito,
+                    'pag_unica' => $body->usuario->pag_unica ?? false,
+                    'departamento_id' => $body->usuario->departamento_id ?? $body->usuario->centro_custo ?? null,
+                    'permissoes' => $permissoes,
+                ]
+            ];
 
-                        if (!empty($permissao_inicial) && isset($dashboard_perm_map[$permissao_inicial])) {
-                            $tipo_dashboard = $dashboard_perm_map[$permissao_inicial];
-                        } else {
-                            if (strpos($url_clean, 'sales/dashboard_sellers') === 0 || strpos($url_clean, 'financial/dashboard_sellers') === 0) {
-                                $tipo_dashboard = 'vendedores';
-                            } elseif (strpos($url_clean, 'financial/dashboard_financial') === 0 || strpos($url_clean, 'financial/dashboard') === 0) {
-                                $tipo_dashboard = 'financeiro';
-                            } elseif (strpos($url_clean, 'financial/dashboard_competence') === 0) {
-                                $tipo_dashboard = 'competencia';
-                            } elseif (strpos($url_clean, 'financial/annual_competent') === 0) {
-                                $tipo_dashboard = 'competencia_anual';
-                            } elseif (strpos($url_clean, 'financial/dashboard_cashier') === 0) {
-                                $tipo_dashboard = 'caixa';
-                            } elseif (strpos($url_clean, 'financial/annual_cashier') === 0) {
-                                $tipo_dashboard = 'caixa_anual';
-                            }
-                        }
+            session()->set($session_user);
+            session()->set('token', $body->token);
+            // A tela de módulos entra com animação quando vem do login (navegador sem a transição entre páginas)
+            session()->setFlashdata('entrada_login', true);
+            if (multi_empresa()) {
+                // Empresa do login: vai em toda chamada à API (Empresa_helper.php) e separa arquivos e recursos
+                $salva = empresa_salva();
+                session()->set('empresa', [
+                    'cnpj' => $salva['cnpj'],
+                    'nome' => $salva['nome'],
+                    // A API própria de um cliente (url_node) pode ser anterior e não devolver a empresa
+                    'prefixo' => $body->empresa->prefixo ?? $this->dadosEmpresa->prefixo ?? '',
+                    'api' => $salva['api'],
+                    'token' => $salva['token'],
+                    // Conferência periódica do servidor da empresa (empresa_conferir_sessao no AuthFilter)
+                    'conferida_em' => time(),
+                ]);
+            }
+            session()->set('mobile', $mobile);
 
-                        if ($tipo_dashboard) {
-                            try {
-                                $res_dash = $client->request('GET', 'dashboard_permissoes/' . $tipo_dashboard, [
-                                    'headers' => [
-                                        'x-access-token' => $body->token
-                                    ],
-                                    'http_errors' => false
-                                ]);
+            $pag_inicial = (!empty($body->usuario->pag_inicial) && $body->usuario->pag_inicial != 0) ? $body->usuario->pag_inicial : null;
+            $pag_unica = (!empty($pag_inicial)) ? ($body->usuario->pag_unica ?? false) : false;
+            $url_inicial = $body->usuario->url_inicial ?? null;
+            $permissao_inicial = $body->usuario->permissao_inicial ?? null;
+            $descricao_inicial = $body->usuario->descricao_inicial ?? null;
 
-                                if ($res_dash->getStatusCode() === 403) {
-                                    $has_permission = false;
-                                    $dash_err = json_decode($res_dash->getBody());
-                                    $error_message = $dash_err->message ?? 'Você não tem permissão para acessar este dashboard.';
-                                } elseif ($res_dash->getStatusCode() !== 200) {
-                                    $has_permission = false;
-                                    $error_message = 'Você não tem permissão para acessar este dashboard.';
-                                }
-                            } catch (\Exception $e) {
-                                log_message('error', 'Erro ao verificar permissão do dashboard na API: ' . $e->getMessage());
-                                if (!empty($permissao_inicial)) {
-                                    $has_permission = in_array($permissao_inicial, $permissoes, true);
-                                    if (!$has_permission) {
-                                        $error_message = 'Você não tem permissão para acessar a sua tela principal configurada.';
-                                    }
-                                }
-                            }
-                        } elseif (!empty($permissao_inicial)) {
-                            $has_permission = in_array($permissao_inicial, $permissoes, true);
-                            if (!$has_permission) {
-                                $tela = !empty($descricao_inicial) ? $descricao_inicial : $permissao_inicial;
-                                $error_message = 'Você não tem permissão para acessar esta tela.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . esc($tela) . '</small>';
-                            }
-                        }
-                    }
+            if ($pag_inicial && $url_inicial) {
+                $has_permission = true;
+                $error_message = null;
 
-                    if (!$has_permission) {
-                        $msg = $error_message ?: 'Você não tem permissão para acessar a sua tela principal configurada.';
-                        session()->setFlashdata('error_permissao', $msg);
-                        session()->setFlashdata('error', $msg);
-                        if ($pag_unica) {
-                            session()->setFlashdata('is_pag_unica_blocked', true);
-                        }
-                        return redirect()->to(base_url('modulos'));
-                    }
+                if ($supervisor !== 'S') {
+                    // Mapeamento de dashboards para validação na API de dashboard_permissoes
+                    $dashboard_perm_map = [
+                        '720.01' => 'financeiro',
+                        '721.01' => 'vendedores',
+                        '722.01' => 'competencia',
+                        '723.01' => 'competencia_anual',
+                        '724.01' => 'caixa',
+                        '725.01' => 'caixa_anual',
+                    ];
 
-                    // Identifica o módulo pela URL para a sidebar carregar as opções corretas
-                    $url_ltrim = ltrim($url_inicial, '/');
-                    if (strpos($url_ltrim, 'sales') === 0) {
-                        session()->set('modulo', 1);
-                    } elseif (strpos($url_ltrim, 'purchase') === 0) {
-                        session()->set('modulo', 2);
-                    } elseif (strpos($url_ltrim, 'financial') === 0) {
-                        session()->set('modulo', 3);
-                    } elseif (strpos($url_ltrim, 'ppcp') === 0) {
-                        session()->set('modulo', 9);
-                    } elseif (strpos($url_ltrim, 'param') === 0) {
-                        session()->set('modulo', 11);
-                    } elseif (strpos($url_ltrim, 'project') === 0) {
-                        session()->set('modulo', 7);
+                    $url_clean = trim($url_inicial, '/');
+                    $tipo_dashboard = null;
+
+                    if (!empty($permissao_inicial) && isset($dashboard_perm_map[$permissao_inicial])) {
+                        $tipo_dashboard = $dashboard_perm_map[$permissao_inicial];
                     } else {
-                        session()->set('modulo', 'AUTO');
+                        if (strpos($url_clean, 'sales/dashboard_sellers') === 0 || strpos($url_clean, 'financial/dashboard_sellers') === 0) {
+                            $tipo_dashboard = 'vendedores';
+                        } elseif (strpos($url_clean, 'financial/dashboard_financial') === 0 || strpos($url_clean, 'financial/dashboard') === 0) {
+                            $tipo_dashboard = 'financeiro';
+                        } elseif (strpos($url_clean, 'financial/dashboard_competence') === 0) {
+                            $tipo_dashboard = 'competencia';
+                        } elseif (strpos($url_clean, 'financial/annual_competent') === 0) {
+                            $tipo_dashboard = 'competencia_anual';
+                        } elseif (strpos($url_clean, 'financial/dashboard_cashier') === 0) {
+                            $tipo_dashboard = 'caixa';
+                        } elseif (strpos($url_clean, 'financial/annual_cashier') === 0) {
+                            $tipo_dashboard = 'caixa_anual';
+                        }
                     }
 
-                    return redirect()->to(base_url($url_ltrim));
-                } elseif ($pag_inicial && !$url_inicial) {
-                    session()->setFlashdata('error_permissao', 'A página inicial configurada não foi encontrada.');
+                    if ($tipo_dashboard) {
+                        try {
+                            $res_dash = $client->request('GET', 'dashboard_permissoes/' . $tipo_dashboard, [
+                                'headers' => [
+                                    'x-access-token' => $body->token
+                                ],
+                                'http_errors' => false
+                            ]);
+
+                            if ($res_dash->getStatusCode() === 403) {
+                                $has_permission = false;
+                                $dash_err = json_decode($res_dash->getBody());
+                                $error_message = $dash_err->message ?? 'Você não tem permissão para acessar este dashboard.';
+                            } elseif ($res_dash->getStatusCode() !== 200) {
+                                $has_permission = false;
+                                $error_message = 'Você não tem permissão para acessar este dashboard.';
+                            }
+                        } catch (\Exception $e) {
+                            log_message('error', 'Erro ao verificar permissão do dashboard na API: ' . $e->getMessage());
+                            if (!empty($permissao_inicial)) {
+                                $has_permission = in_array($permissao_inicial, $permissoes, true);
+                                if (!$has_permission) {
+                                    $error_message = 'Você não tem permissão para acessar a sua tela principal configurada.';
+                                }
+                            }
+                        }
+                    } elseif (!empty($permissao_inicial)) {
+                        $has_permission = in_array($permissao_inicial, $permissoes, true);
+                        if (!$has_permission) {
+                            $tela = !empty($descricao_inicial) ? $descricao_inicial : $permissao_inicial;
+                            $error_message = 'Você não tem permissão para acessar esta tela.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . esc($tela) . '</small>';
+                        }
+                    }
+                }
+
+                if (!$has_permission) {
+                    $msg = $error_message ?: 'Você não tem permissão para acessar a sua tela principal configurada.';
+                    session()->setFlashdata('error_permissao', $msg);
+                    session()->setFlashdata('error', $msg);
                     if ($pag_unica) {
                         session()->setFlashdata('is_pag_unica_blocked', true);
                     }
                     return redirect()->to(base_url('modulos'));
                 }
 
-                return redirect()->to(base_url('modulos'));
-
-            } catch (HTTPException $e) {
-                // Log do erro para depuração
-                log_message('error', 'Erro de conexão com API: ' . $e->getMessage());
-
-                // Tratamento específico para erros de conexão
-                if (strpos($e->getMessage(), 'Failed to connect') !== false ||
-                    strpos($e->getMessage(), 'Connection refused') !== false ||
-                    strpos($e->getMessage(), 'timed out') !== false) {
-
-                    session()->setFlashdata('error', 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.');
-                    return redirect()->to(base_url('auth'))->withInput();
+                // Identifica o módulo pela URL para a sidebar carregar as opções corretas
+                $url_ltrim = ltrim($url_inicial, '/');
+                if (strpos($url_ltrim, 'sales') === 0) {
+                    session()->set('modulo', 1);
+                } elseif (strpos($url_ltrim, 'purchase') === 0) {
+                    session()->set('modulo', 2);
+                } elseif (strpos($url_ltrim, 'financial') === 0) {
+                    session()->set('modulo', 3);
+                } elseif (strpos($url_ltrim, 'ppcp') === 0) {
+                    session()->set('modulo', 9);
+                } elseif (strpos($url_ltrim, 'param') === 0) {
+                    session()->set('modulo', 11);
+                } elseif (strpos($url_ltrim, 'project') === 0) {
+                    session()->set('modulo', 7);
+                } else {
+                    session()->set('modulo', 'AUTO');
                 }
 
-                // Para outros erros HTTP
-                session()->setFlashdata('error', 'Ocorreu um erro no sistema. Por favor, tente novamente ou entre em contato com o suporte.');
-                return redirect()->to(base_url('auth'))->withInput();
+                return redirect()->to(base_url($url_ltrim));
+            } elseif ($pag_inicial && !$url_inicial) {
+                session()->setFlashdata('error_permissao', 'A página inicial configurada não foi encontrada.');
+                if ($pag_unica) {
+                    session()->setFlashdata('is_pag_unica_blocked', true);
+                }
+                return redirect()->to(base_url('modulos'));
+            }
 
-            } catch (\Exception $e) {
-                // Captura qualquer outra exceção
-                log_message('error', 'Erro inesperado no login: ' . $e->getMessage());
+            return redirect()->to(base_url('modulos'));
 
-                session()->setFlashdata('error', 'Ocorreu um erro inesperado. Por favor, entre em contato com o suporte técnico.');
+        } catch (HTTPException $e) {
+            // Log do erro para depuração
+            log_message('error', 'Erro de conexão com API: ' . $e->getMessage());
+
+            // Tratamento específico para erros de conexão
+            if (strpos($e->getMessage(), 'Failed to connect') !== false ||
+                strpos($e->getMessage(), 'Connection refused') !== false ||
+                strpos($e->getMessage(), 'timed out') !== false) {
+
+                session()->setFlashdata('error', 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.');
                 return redirect()->to(base_url('auth'))->withInput();
             }
+
+            // Para outros erros HTTP
+            session()->setFlashdata('error', 'Ocorreu um erro no sistema. Por favor, tente novamente ou entre em contato com o suporte.');
+            return redirect()->to(base_url('auth'))->withInput();
+
+        } catch (\Exception $e) {
+            // Captura qualquer outra exceção
+            log_message('error', 'Erro inesperado no login: ' . $e->getMessage());
+
+            session()->setFlashdata('error', 'Ocorreu um erro inesperado. Por favor, entre em contato com o suporte técnico.');
+            return redirect()->to(base_url('auth'))->withInput();
         }
     }
 

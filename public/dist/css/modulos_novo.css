@@ -359,3 +359,21 @@ body > .h-widget-container, body > .h-widget-modal, .h-widget-container-backdrop
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* ---------- Entrada vindo do login ----------
+   Transição entre páginas do navegador (View Transitions; login.css tem o mesmo bloco): o login recua e some
+   enquanto esta tela sobe e aparece. Navegador sem ela (ex.: Firefox): a classe .entrada-login, posta no <head>
+   só quando a página vem do login (Auth::autenticar), faz a mesma entrada no conteúdo */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: vt-sair .2s ease both; }
+    ::view-transition-new(root) { animation: vt-entrar .34s cubic-bezier(.2, .8, .2, 1) .05s both; }
+
+    .entrada-login .topo,
+    .entrada-login .pagina,
+    .entrada-login .rodape { animation: vt-entrar .38s cubic-bezier(.2, .8, .2, 1) both; }
+    .entrada-login .pagina { animation-delay: .05s; }
+    .entrada-login .rodape { animation-delay: .1s; }
+}
+@keyframes vt-sair { to { opacity: 0; transform: scale(.985); } }
+@keyframes vt-entrar { from { opacity: 0; transform: translateY(10px); } }
