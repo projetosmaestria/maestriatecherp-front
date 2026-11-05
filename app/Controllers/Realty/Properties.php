@@ -117,18 +117,7 @@ class Properties extends BaseController
             return $negado;
         }
 
-        $sn = fn($v) => in_array($v, ['S', 'N'], true) ? $v : '';
-        $tipo = (string) $this->request->getGet('tipo_admin');
-        $filtros = [
-            'texto'    => trim((string) $this->request->getGet('texto')),
-            'filial'   => (int) $this->request->getGet('filial') > 0 ? (string) (int) $this->request->getGet('filial') : '',
-            'filial_nome' => trim((string) $this->request->getGet('filial_nome')),
-            'ativo'    => $sn((string) $this->request->getGet('ativo')),
-            'locacao'  => $sn((string) $this->request->getGet('locacao')),
-            'tipo_admin' => isset(self::TIPOS[$tipo]) || $tipo === 'sem' ? $tipo : '',
-            'avancado' => trim((string) $this->request->getGet('avancado')),
-            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
-        ];
+        $filtros = $this->lerFiltros();
         // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
         $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
         $ordem = (string) $this->request->getGet('ordem');
@@ -216,6 +205,93 @@ class Properties extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Imóveis', $linhas, $descricaoFiltros, [2], 'C2');
+    }
+
+    /**
+     * Relatórios da listagem em PDF, com os modelos do desktop (consulta de imóveis > Imprimir):
+     *   imoveis       — Relação de imóveis (relatorioImoveis.fr3): por empresa, com os proprietários (opcional);
+     *   proprietarios — Imóveis por proprietário (relatorioBoxPorProprietario.fr3).
+     * Usam os filtros da tela ou só os imóveis selecionados (ids). A rota termina em /exportar/<modelo>/pdf para
+     * acima de 1.000 imóveis ser gerada em segundo plano (Notificacoes::exportar), como as exportações.
+     * GET realty/properties/exportar/{imoveis|proprietarios}/pdf?<filtros da listagem>&ids=&proprietario=&proprietario_nome=&mostrar_proprietarios=S&mostrar_coeficientes=S
+     */
+    public function relatorio($modelo = '', $formato = 'pdf')
+    {
+        $titulos = ['imoveis' => 'Relação de imóveis', 'proprietarios' => 'Imóveis por proprietário'];
+        if (!isset($titulos[$modelo]) || strtolower((string) $formato) !== 'pdf') {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $filtros = $this->lerFiltros();
+        $ids = preg_match('/^[0-9,]+$/', (string) $this->request->getGet('ids')) ? trim((string) $this->request->getGet('ids'), ',') : '';
+        $proprietario = (int) $this->request->getGet('proprietario');
+        $resposta = $this->curl->request('GET', 'imovel/relatorio', [
+            'http_errors' => false,
+            'timeout' => 180,
+            'query' => array_filter([
+                'texto' => $filtros['texto'], 'filial' => $filtros['filial'], 'ativo' => $filtros['ativo'], 'locacao' => $filtros['locacao'],
+                'tipo_admin' => $filtros['tipo_admin'], 'avancado' => $filtros['avancado'], 'ids' => $ids, 'proprietario' => $proprietario ?: '',
+            ], fn($v) => $v !== ''),
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 403) {
+            return $this->response->setStatusCode(403)->setBody(strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Sem permissão.')));
+        }
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e gere de novo.');
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->imoveis)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar o relatório de imóveis agora. Volte e tente novamente.');
+        }
+
+        // Selecionados: os filtros da tela não valem (a API recebe só os códigos)
+        $descricao = $ids !== '' ? 'Imóveis selecionados na listagem (' . count(explode(',', $ids)) . ')' : $this->descreverFiltros($filtros);
+        if ($proprietario) {
+            $nome = trim((string) $this->request->getGet('proprietario_nome'));
+            $descricao .= ' · Proprietário: ' . ($nome !== '' ? mb_strimwidth($nome, 0, 80, '…') : $proprietario);
+        }
+        $corpo = $modelo === 'imoveis'
+            ? view('realty/properties/relatorio_imoveis', [
+                'imoveis' => $dados->imoveis,
+                'proprietarios' => $this->request->getGet('mostrar_proprietarios') !== 'N',
+                'coeficientes' => !empty($dados->shopping) && $this->request->getGet('mostrar_coeficientes') !== 'N',
+            ])
+            : view('realty/properties/relatorio_proprietarios', ['imoveis' => $dados->imoveis, 'proprietario' => $proprietario]);
+        $estilos = '.grupo { margin: 10px 0 4px; padding: 4px 6px; background: #e8edf3; border-left: 3px solid #3d5170; font-weight: bold; font-size: 9pt; }
+            .proprietario { margin: 12px 0 4px; padding: 4px 6px; background: #e8edf3; border-left: 3px solid #3d5170; page-break-after: avoid; }
+            .proprietario-nome { font-weight: bold; font-size: 9pt; }
+            .totais { margin: 3px 0 8px; padding: 3px 6px; border-top: 1px solid #3d5170; font-weight: bold; text-align: right; }
+            .totais.geral { margin-top: 12px; border-top-width: 2px; font-size: 9pt; }
+            table.lista.agrupada tr:nth-child(even) td { background: transparent; }
+            table.lista.agrupada tr.socios td { padding-top: 0; background: #f3f6fa; }
+            table.lista.agrupada tr.imovel td { border-bottom: 0; }
+            .socio { padding: 1px 0; }';
+
+        return (new Exportacao($this->curl))->pdf(
+            ($modelo === 'imoveis' ? 'relacao-de-imoveis-' : 'imoveis-por-proprietario-') . date('Ymd-Hi'),
+            $titulos[$modelo], [], [], $descricao, 'portrait',
+            ['corpo' => $corpo, 'estilos' => $estilos, 'total' => count($dados->imoveis)]
+        );
+    }
+
+    /** Filtros da listagem vindos na URL (exportação e relatórios). */
+    private function lerFiltros(): array
+    {
+        $sn = fn($v) => in_array($v, ['S', 'N'], true) ? $v : '';
+        $tipo = (string) $this->request->getGet('tipo_admin');
+        return [
+            'texto'    => trim((string) $this->request->getGet('texto')),
+            'filial'   => (int) $this->request->getGet('filial') > 0 ? (string) (int) $this->request->getGet('filial') : '',
+            'filial_nome' => trim((string) $this->request->getGet('filial_nome')),
+            'ativo'    => $sn((string) $this->request->getGet('ativo')),
+            'locacao'  => $sn((string) $this->request->getGet('locacao')),
+            'tipo_admin' => isset(self::TIPOS[$tipo]) || $tipo === 'sem' ? $tipo : '',
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
+        ];
     }
 
     private function descreverFiltros(array $filtros): string

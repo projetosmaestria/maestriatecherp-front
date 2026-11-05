@@ -512,6 +512,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/edit/(:num)', 'Properties::edit/$1');
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
+        $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
     });
 
     $routes->group('api', function($routes) {

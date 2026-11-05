@@ -20,6 +20,10 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <h6 class="dropdown-header">Relatórios (selecionados ou filtrados)</h6>
+                        <a class="dropdown-item btn-relatorio" href="#" data-modelo="imoveis"><i class="fas fa-building text-primary mr-2"></i>Relação de imóveis</a>
+                        <a class="dropdown-item btn-relatorio" href="#" data-modelo="proprietarios"><i class="fas fa-user-tie text-primary mr-2"></i>Imóveis por proprietário</a>
                     </div>
                 </div>
                 <a <?= bloqueio_permissao('445.02') ?> href="<?= base_url('realty/properties/create') ?>" class="btn btn-primary">
@@ -107,6 +111,59 @@
                     </button>
                 </div>
                 <div id="datatable-list-properties"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal_relatorio" tabindex="-1" role="dialog" aria-labelledby="titulo_relatorio" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="titulo_relatorio">Relatório</h5>
+                    <div class="grid-subtitulo" id="subtitulo_relatorio"></div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="d-block">Imóveis</label>
+                    <div class="custom-control custom-radio">
+                        <input type="radio" class="custom-control-input" id="rel_filtrados" name="rel_abrangencia" value="filtrados" checked>
+                        <label class="custom-control-label" for="rel_filtrados">Todos os filtrados <span class="text-muted" id="rel_qtd_filtrados"></span></label>
+                    </div>
+                    <div class="custom-control custom-radio">
+                        <input type="radio" class="custom-control-input" id="rel_selecionados" name="rel_abrangencia" value="selecionados">
+                        <label class="custom-control-label" for="rel_selecionados">Só os selecionados na grid <span class="text-muted" id="rel_qtd_selecionados"></span></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="rel_proprietario_texto">Proprietário <span class="text-muted font-weight-normal">(opcional)</span></label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="rel_proprietario_texto" readonly placeholder="Todos os proprietários">
+                        <input type="hidden" id="rel_proprietario">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-secondary" id="rel_buscar_proprietario" title="Buscar fornecedor"><i class="fas fa-search"></i></button>
+                            <button type="button" class="btn btn-outline-secondary" id="rel_limpar_proprietario" title="Todos os proprietários"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                    <div class="ajuda">Só os imóveis em que o fornecedor é proprietário.</div>
+                </div>
+                <div id="rel_opcoes_imoveis">
+                    <div class="custom-control custom-checkbox mb-1">
+                        <input type="checkbox" class="custom-control-input" id="rel_mostrar_proprietarios" checked>
+                        <label class="custom-control-label" for="rel_mostrar_proprietarios">Mostrar os proprietários de cada imóvel (quota, taxa do 13º e principal)</label>
+                    </div>
+                    <div class="custom-control custom-checkbox mb-1 d-none" id="rel_linha_coeficientes">
+                        <input type="checkbox" class="custom-control-input" id="rel_mostrar_coeficientes" checked>
+                        <label class="custom-control-label" for="rel_mostrar_coeficientes">Mostrar os coeficientes de condomínio e de publicidade</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn_gerar_relatorio"><i class="fas fa-file-pdf mr-1"></i> Gerar PDF</button>
             </div>
         </div>
     </div>
