@@ -333,6 +333,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_quotes/create', 'Purchase_quotes::create');
         $routes->get('purchase_quotes/edit/(:num)', 'Purchase_quotes::edit/$1');
         $routes->get('purchase_quotes/view/(:num)', 'Purchase_quotes::view/$1');
+        // Cotações de compra (029)
+        $routes->get('quotations', 'Quotations::index');
+        $routes->get('quotations/create', 'Quotations::create');
+        $routes->get('quotations/edit/(:num)', 'Quotations::edit/$1');
+        $routes->get('quotations/view/(:num)', 'Quotations::view/$1');
+        $routes->get('quotations/exportar/(:alpha)', 'Quotations::exportar/$1');
+        $routes->post('quotations/link/(:num)/(:num)', 'Quotations::link/$1/$2');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');
@@ -510,3 +517,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });
+
+// Página do fornecedor na cotação de compra, SEM login (código opaco do link; ver App\Controllers\CotacaoFornecedor).
+// Fora dos grupos auth/modulo e nas exceções deles em app/Config/Filters.php. Gravações só por POST com JSON.
+$routes->post('cotacao/dados', 'CotacaoFornecedor::dados');
+$routes->post('cotacao/rascunho', 'CotacaoFornecedor::rascunho');
+$routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
+$routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
+$routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
