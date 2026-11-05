@@ -211,6 +211,8 @@ if (!function_exists('permissoes_grupos')) {
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
             '1015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1015 - Ambientes', 'objeto' => 'ambientes'],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
+            // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
+            '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
             '024' => [
@@ -738,12 +740,12 @@ if (!function_exists('tela_inicial_modulo')) {
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
-        if ($modulo === 11) {
-            if (has_permission('315.01')) {
+        if ($modulo === 11 || $modulo === 8) {
+            if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }
             foreach (\App\Libraries\MapaTelas::telas() as $tela) {
-                if ($tela['m'] === 11 && $tela['bloqueio'] === '') {
+                if ($tela['m'] === $modulo && $tela['bloqueio'] === '') {
                     return $tela['rota'];
                 }
             }

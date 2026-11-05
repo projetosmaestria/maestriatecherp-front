@@ -473,6 +473,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
+    // Imobiliária (módulo 8)
+    $routes->group('realty', ["namespace" => "App\Controllers\Realty"], function($routes) {
+        $routes->get('administration_types', 'Administration_types::index');
+        $routes->get('administration_types/create', 'Administration_types::create');
+        $routes->get('administration_types/edit/(:num)', 'Administration_types::edit/$1');
+        $routes->get('administration_types/view/(:num)', 'Administration_types::view/$1');
+        $routes->get('administration_types/exportar/(:alpha)', 'Administration_types::exportar/$1');
+    });
+
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
         $routes->post('request', 'API::request');
