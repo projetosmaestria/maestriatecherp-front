@@ -68,6 +68,9 @@
 				"\App\Controllers\General\Vehicles_models",
 				"\App\Controllers\General\Vehicles",
 				"\App\Controllers\General\Transactions",
+				"\App\Controllers\General\Series",
+				"\App\Controllers\General\Insurers",
+				"\App\Controllers\General\Distribution_centers",
 				"\App\Controllers\General\Boxes",
 			]);
 			?>
@@ -161,6 +164,24 @@
 						<a <?= bloqueio_permissao('035.01') ?> href="<?= base_url('general/transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Transactions") ? 'active' : '' ?>">
 							<i class="fa fa-exchange-alt nav-icon"></i>
 							<p>Transações</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('037.01') ?> href="<?= base_url('general/series') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Series") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Séries</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1018.01') ?> href="<?= base_url('general/insurers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Insurers") ? 'active' : '' ?>">
+							<i class="fas fa-file-contract nav-icon"></i>
+							<p>Seguradoras</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1019.01') ?> href="<?= base_url('general/distribution_centers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Distribution_centers") ? 'active' : '' ?>">
+							<i class="fas fa-warehouse nav-icon"></i>
+							<p>Centros de distribuição</p>
 						</a>
 					</li>
 				</ul>
@@ -344,7 +365,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -364,6 +385,30 @@
 						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/camex') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Camex") ? 'active' : '' ?>">
 							<i class="fas fa-globe-americas nav-icon"></i>
 							<p>Tabela Camex</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('699.01') ?> href="<?= base_url('general/gnre_revenues') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_revenues") ? 'active' : '' ?>">
+							<i class="fas fa-receipt nav-icon"></i>
+							<p>Receitas GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('700.01') ?> href="<?= base_url('general/gnre_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_products") ? 'active' : '' ?>">
+							<i class="fas fa-box nav-icon"></i>
+							<p>Produtos GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('711.01') ?> href="<?= base_url('general/gnre_details') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_details") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Detalhamentos GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('702.01') ?> href="<?= base_url('general/gnre_extra_fields') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_extra_fields") ? 'active' : '' ?>">
+							<i class="fas fa-list-alt nav-icon"></i>
+							<p>Campos extras GNRe</p>
 						</a>
 					</li>
 				</ul>
@@ -1185,7 +1230,7 @@
 				]],
 				['Cadastros', 'fa-book-open', [
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
-					['Imóveis (boxes)', 'fa-building'],
+					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
 					['Ramos de atividade', 'fa-tags'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table'],
 					['Índice financeiro', 'fa-percent'],

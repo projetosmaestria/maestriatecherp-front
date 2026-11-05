@@ -36,6 +36,9 @@ class UserLog extends BaseController
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
+        'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
+        'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
+        'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
         'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],
         // PPCP > Cadastros auxiliares (App\Controllers\Ppcp\Cadastros)
@@ -62,6 +65,7 @@ class UserLog extends BaseController
         'garantia' => ['nome' => 'Garantias', 'tela' => 'general/warranties/view/'],
         'cad_sgru' => ['nome' => 'Grupos de serviços', 'tela' => 'general/service_groups/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
+        'boxes' => ['nome' => 'Imóveis (Imobiliária)', 'tela' => 'realty/properties/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],
         'tab_precos' => ['nome' => 'Tabelas de preços', 'tela' => 'purchase/price_tables/view/'],
@@ -88,6 +92,10 @@ class UserLog extends BaseController
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],
         'camex' => ['nome' => 'Tabela Camex', 'tela' => 'general/camex/view/'],
+        'receitas_gnre' => ['nome' => 'Receitas GNRe', 'tela' => 'general/gnre_revenues/view/'],
+        'produtos_gnre' => ['nome' => 'Produtos GNRe', 'tela' => 'general/gnre_products/view/'],
+        'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
+        'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
         'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
         // Cotações de compra: cadastro, respostas digitadas, itens escolhidos, geração de orçamentos, reabrir/cancelar

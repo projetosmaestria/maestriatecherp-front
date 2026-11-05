@@ -214,6 +214,10 @@ if (!function_exists('permissoes_grupos')) {
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
+            // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
+            '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
+            '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
+            '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
             '024' => [
@@ -284,6 +288,30 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 473 - Tabela CAMEX / CEST',
                 'objeto' => 'a tabela Camex',
                 'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
+            ],
+            // A 699 não tem "Relatórios": a exportação da tela usa a 699.01
+            '699' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 699 - Receitas GNRe',
+                'objeto' => 'receitas GNRe',
+                'funcoes' => ['01' => ['consultar e exportar receitas GNRe', 'Consulta']],
+            ],
+            // A 700 não tem "Relatórios": a exportação da tela usa a 700.01
+            '700' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 700 - Produtos GNRe',
+                'objeto' => 'produtos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar produtos GNRe', 'Consulta']],
+            ],
+            // A 702 não tem "Relatórios": a exportação da tela usa a 702.01
+            '702' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 702 - Campos Extras GNRe',
+                'objeto' => 'campos extras GNRe',
+                'funcoes' => ['01' => ['consultar e exportar campos extras GNRe', 'Consulta']],
+            ],
+            // A 711 não tem "Relatórios": a exportação da tela usa a 711.01
+            '711' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 711 - Detalhamentos GNRe',
+                'objeto' => 'detalhamentos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
             // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
@@ -411,6 +439,9 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
+            '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
+            '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
+            '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
             '017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',

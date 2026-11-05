@@ -136,6 +136,24 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('warranties/view/(:num)', 'Warranties::view/$1');
         $routes->get('warranties/exportar/(:alpha)', 'Warranties::exportar/$1');
 
+        $routes->get('series', 'Series::index');
+        $routes->get('series/create', 'Series::create');
+        $routes->get('series/edit/(:num)', 'Series::edit/$1');
+        $routes->get('series/view/(:num)', 'Series::view/$1');
+        $routes->get('series/exportar/(:alpha)', 'Series::exportar/$1');
+
+        $routes->get('insurers', 'Insurers::index');
+        $routes->get('insurers/create', 'Insurers::create');
+        $routes->get('insurers/edit/(:num)', 'Insurers::edit/$1');
+        $routes->get('insurers/view/(:num)', 'Insurers::view/$1');
+        $routes->get('insurers/exportar/(:alpha)', 'Insurers::exportar/$1');
+
+        $routes->get('distribution_centers', 'Distribution_centers::index');
+        $routes->get('distribution_centers/create', 'Distribution_centers::create');
+        $routes->get('distribution_centers/edit/(:num)', 'Distribution_centers::edit/$1');
+        $routes->get('distribution_centers/view/(:num)', 'Distribution_centers::view/$1');
+        $routes->get('distribution_centers/exportar/(:alpha)', 'Distribution_centers::exportar/$1');
+
         $routes->get('service_groups', 'Service_groups::index');
         $routes->get('service_groups/create', 'Service_groups::create');
         $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');
@@ -203,6 +221,30 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('camex/edit/(:num)', 'Camex::edit/$1');
         $routes->get('camex/view/(:num)', 'Camex::view/$1');
         $routes->get('camex/exportar/(:alpha)', 'Camex::exportar/$1');
+
+        $routes->get('gnre_revenues', 'Gnre_revenues::index');
+        $routes->get('gnre_revenues/create', 'Gnre_revenues::create');
+        $routes->get('gnre_revenues/edit/(:num)', 'Gnre_revenues::edit/$1');
+        $routes->get('gnre_revenues/view/(:num)', 'Gnre_revenues::view/$1');
+        $routes->get('gnre_revenues/exportar/(:alpha)', 'Gnre_revenues::exportar/$1');
+
+        $routes->get('gnre_products', 'Gnre_products::index');
+        $routes->get('gnre_products/create', 'Gnre_products::create');
+        $routes->get('gnre_products/edit/(:num)', 'Gnre_products::edit/$1');
+        $routes->get('gnre_products/view/(:num)', 'Gnre_products::view/$1');
+        $routes->get('gnre_products/exportar/(:alpha)', 'Gnre_products::exportar/$1');
+
+        $routes->get('gnre_details', 'Gnre_details::index');
+        $routes->get('gnre_details/create', 'Gnre_details::create');
+        $routes->get('gnre_details/edit/(:num)', 'Gnre_details::edit/$1');
+        $routes->get('gnre_details/view/(:num)', 'Gnre_details::view/$1');
+        $routes->get('gnre_details/exportar/(:alpha)', 'Gnre_details::exportar/$1');
+
+        $routes->get('gnre_extra_fields', 'Gnre_extra_fields::index');
+        $routes->get('gnre_extra_fields/create', 'Gnre_extra_fields::create');
+        $routes->get('gnre_extra_fields/edit/(:num)', 'Gnre_extra_fields::edit/$1');
+        $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
+        $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
 
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
@@ -496,6 +538,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('administration_types/edit/(:num)', 'Administration_types::edit/$1');
         $routes->get('administration_types/view/(:num)', 'Administration_types::view/$1');
         $routes->get('administration_types/exportar/(:alpha)', 'Administration_types::exportar/$1');
+        $routes->get('properties', 'Properties::index');
+        $routes->get('properties/create', 'Properties::create');
+        $routes->get('properties/edit/(:num)', 'Properties::edit/$1');
+        $routes->get('properties/view/(:num)', 'Properties::view/$1');
+        $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
     });
 
     $routes->group('api', function($routes) {
