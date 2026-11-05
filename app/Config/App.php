@@ -54,25 +54,10 @@ class App extends BaseConfig
             }
             $dir = implode('/', $cleanParts);
 
-            // Se o servidor estiver sob proxy ou alias onde SCRIPT_NAME nao reflete a subpasta do tenant na URI
-            if (empty($dir) && !empty($_SERVER['REQUEST_URI'])) {
-                $knownRoutes = [
-                    'css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel',
-                    'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general',
-                    'admin', 'api', 'financial', 'purchase', 'purchases', 'products', 'costs_center',
-                    'users', 'param', 'sales', 'ppcp', 'project', 'crm', 'configs', 'clientes', 'dashboard',
-                    'upload', 'notificacoes', 'index.php', 'favicon.ico', 'robots.txt'
-                ];
-                $uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
-                $uriSegments = array_values(array_filter(explode('/', trim($uriPath, '/'))));
-                if (!empty($uriSegments)) {
-                    $firstSeg = strtolower($uriSegments[0]);
-                    if (!in_array($firstSeg, $knownRoutes) && strpos($firstSeg, '.') === false) {
-                        $dir = '/' . $uriSegments[0];
-                    }
-                }
-            }
-            
+            // A subpasta vem só do SCRIPT_NAME (instalação numa pasta de verdade). Não adivinhe pela URL: a instalação
+            // é única na raiz (erp.xkeysti.com.br, empresa pelo CNPJ do login; as pastas antigas por cliente são
+            // redirecionadas no .htaccess). Adivinhar pelo 1º trecho da URL tratava toda pasta de telas fora de uma
+            // lista (ex.: /realty) como pasta de cliente e quebrava o template (/realty/realty//dist/...).
             $this->baseURL = $protocol . $host . $dir . '/';
         }
     }

@@ -20,7 +20,8 @@ class AutoPathFilter implements FilterInterface
             return;
         }
 
-        // Lista de pastas estaticas e rotas conhecidas do projeto
+        // Pastas estáticas e rotas cujos links absolutos (http://host/pasta/...) viram caminhos relativos ("/pasta/...")
+        // no HTML. Uma pasta nova fora da lista só fica com o link absoluto, que também funciona.
         $folders = [
             'css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 
             'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general', 
@@ -54,20 +55,9 @@ class AutoPathFilter implements FilterInterface
             }
         }
 
-        // Se ainda estiver vazio, detecta dinamicamente via REQUEST_URI (util para proxy reverso multi-tenant)
-        if ($subfolder === '' && !empty($_SERVER['REQUEST_URI'])) {
-            $uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
-            $uriSegments = array_values(array_filter(explode('/', trim($uriPath, '/'))));
-            if (!empty($uriSegments)) {
-                $firstSegment = strtolower($uriSegments[0]);
-                $knownRoots = array_merge($folders, ['index.php', 'home', 'login', 'logout', 'favicon.ico', 'robots.txt']);
-                // Se o primeiro segmento nao for uma rota ou arquivo conhecido, trata-se da subpasta do tenant
-                if (!in_array($firstSegment, $knownRoots) && strpos($firstSegment, '.') === false) {
-                    $subfolder = '/' . $uriSegments[0];
-                }
-            }
-        }
-        
+        // Não adivinhe a subpasta pelo 1º trecho da URL (REQUEST_URI): a instalação é única na raiz e isso tratava
+        // toda pasta de telas fora da lista acima (ex.: /realty) como pasta de cliente (/realty/realty//dist/...).
+
         // Define o protocolo: usa o esquema real da requisição (respeita HTTPS local via TLS ou proxy),
         // e só cai para HTTP quando for localhost/127.0.0.1 servido sem TLS.
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
