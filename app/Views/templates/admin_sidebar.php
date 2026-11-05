@@ -1144,7 +1144,31 @@
 				</ul>
 			</li>
 
-		<?php elseif (session()->get('modulo') == 9): // PPCP 
+		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
+		?>
+			<!-- Cadastros -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\Realty\Administration_types",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-book-open"></i>
+					<p>
+						Cadastros
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('444.01') ?> href="<?= base_url('realty/administration_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\Realty\Administration_types") ? 'active' : '' ?>">
+							<i class="fas fa-key nav-icon"></i>
+							<p>Tipos de administração</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+		<?php elseif (session()->get('modulo') == 9): // PPCP
 		?>
 			<!-- Tela Inicial -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'menu-open' : '' ?>">
