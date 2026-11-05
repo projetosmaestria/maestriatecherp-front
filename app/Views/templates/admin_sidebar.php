@@ -1224,7 +1224,7 @@
 				]],
 				['Cadastros', 'fa-book-open', [
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
-					['Imóveis (boxes)', 'fa-building'],
+					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
 					['Ramos de atividade', 'fa-tags'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table'],
 					['Índice financeiro', 'fa-percent'],
