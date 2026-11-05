@@ -395,6 +395,24 @@
 					<p>Expedição</p>
 				</a>
 			</li>
+			<?php $menu_relatorios_vendas_open = $controller == "\App\Controllers\Sales\Separation_occurrences"; ?>
+			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-chart-bar"></i>
+					<p>
+						Relatórios gerenciais
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1017.01') ?> href="<?= base_url('sales/separation_occurrences') ?>" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
+							<i class="fas fa-barcode nav-icon"></i>
+							<p>Ocorrências da separação</p>
+						</a>
+					</li>
+				</ul>
+			</li>
 
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>

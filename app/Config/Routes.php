@@ -46,6 +46,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
+        $routes->get('separation_occurrences', 'Separation_occurrences::index');
+        $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {
