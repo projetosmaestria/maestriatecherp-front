@@ -59,6 +59,7 @@ class UserLog extends BaseController
         'cad_categ' => ['nome' => 'Categorias de produtos', 'tela' => 'general/categories/view/'],
         'cad_unid' => ['nome' => 'Unidades de medida', 'tela' => 'general/unit_measurement/view/'],
         'ambientes' => ['nome' => 'Ambientes', 'tela' => 'general/environments/view/'],
+        'garantia' => ['nome' => 'Garantias', 'tela' => 'general/warranties/view/'],
         'cad_sgru' => ['nome' => 'Grupos de serviços', 'tela' => 'general/service_groups/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],

@@ -240,6 +240,7 @@
 				"\App\Controllers\General\Categories",
 				"\App\Controllers\General\Unit_measurement",
 				"\App\Controllers\General\Environments",
+				"\App\Controllers\General\Warranties",
 				"\App\Controllers\General\Brands",
 				"\App\Controllers\General\Products",
 				"\App\Controllers\General\Grades",
@@ -307,6 +308,12 @@
 						<a <?= bloqueio_permissao('1015.01') ?> href="<?= base_url('general/environments') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Environments") ? 'active' : '' ?>">
 							<i class="fas fa-couch nav-icon"></i>
 							<p>Ambientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1016.01') ?> href="<?= base_url('general/warranties') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Warranties") ? 'active' : '' ?>">
+							<i class="fas fa-shield-alt nav-icon"></i>
+							<p>Garantias</p>
 						</a>
 					</li>
 				</ul>
