@@ -289,6 +289,30 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a tabela Camex',
                 'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
             ],
+            // A 699 não tem "Relatórios": a exportação da tela usa a 699.01
+            '699' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 699 - Receitas GNRe',
+                'objeto' => 'receitas GNRe',
+                'funcoes' => ['01' => ['consultar e exportar receitas GNRe', 'Consulta']],
+            ],
+            // A 700 não tem "Relatórios": a exportação da tela usa a 700.01
+            '700' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 700 - Produtos GNRe',
+                'objeto' => 'produtos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar produtos GNRe', 'Consulta']],
+            ],
+            // A 702 não tem "Relatórios": a exportação da tela usa a 702.01
+            '702' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 702 - Campos Extras GNRe',
+                'objeto' => 'campos extras GNRe',
+                'funcoes' => ['01' => ['consultar e exportar campos extras GNRe', 'Consulta']],
+            ],
+            // A 711 não tem "Relatórios": a exportação da tela usa a 711.01
+            '711' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 711 - Detalhamentos GNRe',
+                'objeto' => 'detalhamentos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
+            ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
             // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
             '004' => [
@@ -473,6 +497,15 @@ if (!function_exists('permissoes_grupos')) {
             '698' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 698 - Custos Pedido de Compra',
                 'funcoes' => ['01' => ['consultar os custos do pedido de compra', 'Acessar']],
+            ],
+            // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
+            '029' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 029 - Cotação',
+                'objeto' => 'cotações de compra',
+                'funcoes' => [
+                    '03' => ['alterar cotações de compra (respostas, itens escolhidos, reabrir, cancelar e gerar orçamentos)', 'Alterar'],
+                    '05' => ['exportar e imprimir cotações de compra', 'Relatórios'],
+                ],
             ],
             '027' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 027 - Orçamentos',

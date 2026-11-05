@@ -365,7 +365,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -385,6 +385,30 @@
 						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/camex') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Camex") ? 'active' : '' ?>">
 							<i class="fas fa-globe-americas nav-icon"></i>
 							<p>Tabela Camex</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('699.01') ?> href="<?= base_url('general/gnre_revenues') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_revenues") ? 'active' : '' ?>">
+							<i class="fas fa-receipt nav-icon"></i>
+							<p>Receitas GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('700.01') ?> href="<?= base_url('general/gnre_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_products") ? 'active' : '' ?>">
+							<i class="fas fa-box nav-icon"></i>
+							<p>Produtos GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('711.01') ?> href="<?= base_url('general/gnre_details') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_details") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Detalhamentos GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('702.01') ?> href="<?= base_url('general/gnre_extra_fields') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_extra_fields") ? 'active' : '' ?>">
+							<i class="fas fa-list-alt nav-icon"></i>
+							<p>Campos extras GNRe</p>
 						</a>
 					</li>
 				</ul>
@@ -446,6 +470,12 @@
 				<a href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-receipt"></i>
 					<p>Faturamentos</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Mdfe") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-truck-moving"></i>
+					<p>MDF-e</p>
 				</a>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\General\Expedition") ? 'menu-open' : '' ?>">
@@ -592,6 +622,12 @@
 						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Orçamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('029.01') ?> href="<?= base_url('purchase/quotations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Quotations") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Cotações</p>
 						</a>
 					</li>
 					<li class="nav-item">

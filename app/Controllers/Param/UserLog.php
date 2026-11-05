@@ -36,6 +36,7 @@ class UserLog extends BaseController
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
+        'cad_mdfe' => ['nome' => 'MDF-e', 'tela' => 'sales/mdfe/view/'],
         'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
         'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
@@ -92,8 +93,14 @@ class UserLog extends BaseController
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],
         'camex' => ['nome' => 'Tabela Camex', 'tela' => 'general/camex/view/'],
+        'receitas_gnre' => ['nome' => 'Receitas GNRe', 'tela' => 'general/gnre_revenues/view/'],
+        'produtos_gnre' => ['nome' => 'Produtos GNRe', 'tela' => 'general/gnre_products/view/'],
+        'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
+        'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
         'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
+        // Cotações de compra: cadastro, respostas digitadas, itens escolhidos, geração de orçamentos, reabrir/cancelar
+        'cad_cota' => ['nome' => 'Cotações de compra', 'tela' => 'purchase/quotations/view/'],
         'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão

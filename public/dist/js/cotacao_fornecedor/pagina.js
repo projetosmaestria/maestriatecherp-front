@@ -1,0 +1,504 @@
+/*
+ * Página do fornecedor na cotação de compra (cotacao/<código>, sem login). Carrega os dados por POST cotacao/dados
+ * (o HTML não traz nada da cotação), monta o formulário (itens + condições gerais + contato), salva rascunho
+ * automaticamente (ao sair de cada campo, com espera e intervalo mínimo), envia a proposta (com confirmação e resumo)
+ * ou registra a recusa. Depois de enviada, o fornecedor pode corrigir até o prazo ("Enviar correção").
+ * Gravações: POST JSON com o código e o token do formulário (X-Token-Form) emitido ao abrir. Sem jQuery nem bibliotecas.
+ * Todo texto vindo do servidor é escapado.
+ */
+
+const raiz = document.getElementById("cf");
+const codigo = raiz ? raiz.dataset.codigo : "";
+const endereco = (rota) => new URL(rota, location.href).toString();
+
+let d = null;               // resposta de cotacao/dados
+let formulario = "";        // token do formulário
+let situacao = "V";         // V visto, R rascunho, C enviada, D recusou
+let alterado = false;       // há mudança não salva (rascunho) ou não enviada (depois de enviada)
+let salvando = false;
+let timer = null;
+let ultimoSalvo = 0;
+let salvoEm = "";
+const ESPERA_RASCUNHO = 1500;
+const INTERVALO_MINIMO = 8000;
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dataBr = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || "")) ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
+const dataHoraBr = (v) => (dataBr(v) ? `${dataBr(v)} às ${String(v).slice(11, 16)}` : "");
+const hojeIso = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+
+function numeroTexto(v, casas = 2, minimo = casas) {
+    if (v === null || v === undefined || v === "" || !Number(v)) return "";
+    return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: minimo, maximumFractionDigits: casas });
+}
+const moeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** "1.234,56", "1234.56", "R$ 10" -> número; vazio -> null; inválido -> NaN. */
+function lerNumero(t) {
+    let s = String(t ?? "").replace(/R\$|\s|%/g, "");
+    if (!s) return null;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
+    return Number(s);
+}
+
+/* ---------------------------------------------------------------- comunicação */
+
+async function post(rota, corpo = {}) {
+    try {
+        const r = await fetch(endereco(rota), {
+            method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+            headers: { "Content-Type": "application/json", Accept: "application/json", "X-Token-Form": formulario },
+            body: JSON.stringify({ codigo, ...corpo }),
+        });
+        let json = {};
+        try { json = await r.json(); } catch (e) { json = {}; }
+        return { status: r.status, ok: r.ok, dados: json };
+    } catch (e) {
+        return { status: 0, ok: false, dados: { message: "Sem conexão com a internet. Confira a rede e tente de novo." } };
+    }
+}
+
+function telaFim(titulo, texto) {
+    alterado = false;
+    raiz.setAttribute("aria-busy", "false");
+    raiz.innerHTML = `<div class="cf-card cf-fim"><div class="cf-fim-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <h1>${esc(titulo)}</h1><p>${esc(texto)}</p></div>`;
+}
+
+/** Respostas que encerram a página (link inválido, limite) ou pedem recarregar. Devolve true se tratou. */
+function tratarFalha(r) {
+    if (r.status === 404) { telaFim("Link inválido ou expirado", "Este link de cotação não está mais disponível. Peça um novo link ao comprador."); return true; }
+    if (r.status === 429) { aviso("erro", "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."); return true; }
+    if (r.dados && r.dados.recarregar) {
+        aviso("alerta", r.dados.message || "Recarregue a página.", [], true);
+        return true;
+    }
+    return false;
+}
+
+/* ---------------------------------------------------------------- montagem */
+
+function campo({ id, rotulo, valor = "", tipo = "text", modo = "", max = 0, classe = "", ajuda = "", obrigatorio = false, extra = "" }) {
+    return `<div class="cf-campo ${classe}">
+        <label for="${id}"${obrigatorio ? ' class="obrigatorio"' : ""}>${rotulo}</label>
+        <input type="${tipo}" id="${id}" value="${esc(valor)}"${modo ? ` inputmode="${modo}"` : ""}${max ? ` maxlength="${max}"` : ""} autocomplete="off" ${extra}>
+        ${ajuda ? `<span class="cf-ajuda">${ajuda}</span>` : ""}
+    </div>`;
+}
+
+function htmlItem(i, n, r) {
+    const casas = d.cotacao.casas_preco;
+    const naoTem = r && r.disponivel === "N";
+    const L = d.limites;
+    const p = `it_${n}`;
+    const detalhes = [
+        i.referencia ? `Ref.: ${esc(i.referencia)}` : "",
+        i.codigo_fornecedor ? `Seu código no nosso cadastro: ${esc(i.codigo_fornecedor)}` : "",
+        i.data_desejada ? `Para ${dataBr(i.data_desejada)}` : "",
+    ].filter(Boolean).join(" · ");
+    const temExtra = r && (r.marca || r.codigo_fornecedor || r.observacao || r.desconto);
+    return `<div class="cf-item${naoTem ? " nao-tenho" : ""}" data-n="${n}">
+        <div class="cf-item-topo">
+            <div><div class="cf-item-nome">${n + 1}. ${esc(i.descricao)}</div>${detalhes ? `<div class="cf-muted">${detalhes}</div>` : ""}</div>
+            <div class="cf-item-qtd">${esc(Number(i.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: d.cotacao.casas_quantidade }))} <span class="cf-sub">${esc(i.unidade)}</span></div>
+        </div>
+        <label class="cf-check"><input type="checkbox" id="${p}_naotem" ${naoTem ? "checked" : ""}> Não tenho / não vou cotar este item</label>
+        <div class="cf-item-valores">
+            <div class="cf-grade">
+                ${campo({ id: `${p}_preco`, rotulo: `Preço unitário (R$ por ${esc(i.unidade)})`, valor: r ? numeroTexto(r.preco, casas, 2) : "", modo: "decimal", max: 20, classe: "meio", extra: naoTem ? "disabled" : "" })}
+                ${campo({ id: `${p}_ipi`, rotulo: "IPI (%)", valor: r ? numeroTexto(r.perc_ipi, 2, 0) : "", modo: "decimal", max: 6, extra: naoTem ? "disabled" : "" })}
+                ${campo({ id: `${p}_prazo`, rotulo: "Entrega (dias)", valor: r && r.prazo_entrega_dias ? r.prazo_entrega_dias : "", modo: "numeric", max: 3, extra: naoTem ? "disabled" : "" })}
+            </div>
+            <details${temExtra ? " open" : ""}>
+                <summary>Desconto, marca, seu código e observação</summary>
+                <div class="cf-grade" style="margin-top:8px">
+                    ${campo({ id: `${p}_desconto`, rotulo: "Desconto por unidade (R$)", valor: r ? numeroTexto(r.desconto, 2, 2) : "", modo: "decimal", max: 20, extra: naoTem ? "disabled" : "" })}
+                    ${campo({ id: `${p}_marca`, rotulo: "Marca", valor: r ? r.marca : "", max: L.marca, extra: naoTem ? "disabled" : "" })}
+                    ${campo({ id: `${p}_codigo`, rotulo: "Seu código do produto", valor: r ? r.codigo_fornecedor : "", max: L.codigo, classe: "meio", extra: naoTem ? "disabled" : "" })}
+                    ${campo({ id: `${p}_obs`, rotulo: "Observação do item", valor: r ? r.observacao : "", max: L.observacaoItem, classe: "largo" })}
+                </div>
+            </details>
+            <div class="cf-item-total" id="${p}_total"></div>
+        </div>
+    </div>`;
+}
+
+function montar() {
+    const e = d.empresa || {};
+    const c = d.cotacao;
+    const r = d.resposta || {};
+    const comp = d.comprador || {};
+    const porItem = new Map((r.itens || []).map((x) => [x.item, x]));
+    const local = [e.cidade, e.uf].filter(Boolean).join("/");
+    const L = d.limites;
+    const tel = (t) => String(t || "").replace(/\D/g, "");
+    raiz.setAttribute("aria-busy", "false");
+    raiz.innerHTML = `
+        <header class="cf-topo">
+            ${e.logo ? `<img class="cf-logo" src="${esc(e.logo)}" alt="">` : ""}
+            <div><h1>${esc(e.nome || "Cotação de compra")}</h1><div class="cf-sub">${esc(local)}${e.telefone ? `${local ? " · " : ""}${esc(e.telefone)}` : ""}</div></div>
+        </header>
+        <section class="cf-card">
+            <div class="cf-cotacao">
+                <div><div class="cf-sub">Cotação de compra</div><div class="cf-destaque">nº ${esc(c.numero)}</div><div class="cf-sub">Para: ${esc(d.fornecedor.nome)}</div></div>
+                <div><div class="cf-sub">Responder até</div><div class="cf-destaque">${c.prazo_resposta ? esc(dataHoraBr(c.prazo_resposta)) : "—"}</div></div>
+            </div>
+            ${c.mensagem ? `<div class="cf-mensagem" style="margin-top:12px">${esc(c.mensagem)}</div>` : ""}
+            ${comp.nome ? `<div style="margin-top:12px"><div class="cf-sub">Comprador: <strong>${esc(comp.nome)}</strong></div>
+                <div class="cf-contatos">${comp.telefone ? `<a href="tel:${esc(tel(comp.telefone))}">${esc(comp.telefone)}</a>` : ""}${comp.email ? `<a href="mailto:${esc(comp.email)}">${esc(comp.email)}</a>` : ""}</div></div>` : ""}
+        </section>
+        <div id="cf-avisos"></div>
+        <section class="cf-card">
+            <h2>Itens (${d.itens.length})</h2>
+            <p class="cf-sub" style="margin:0 0 12px">Informe o preço de cada item na unidade indicada, ou marque "Não tenho". O total já considera o desconto e o IPI.</p>
+            ${d.itens.map((i, n) => htmlItem(i, n, porItem.get(i.item))).join("")}
+        </section>
+        <section class="cf-card">
+            <h2>Condições da proposta</h2>
+            <div class="cf-grade">
+                ${campo({ id: "g_prazos", rotulo: "Prazos de pagamento (dias)", valor: r.prazos_dias, max: 60, classe: "meio", ajuda: "Ex.: 30/60/90 ou 0 para à vista" })}
+                ${campo({ id: "g_condicao", rotulo: "Condição de pagamento", valor: r.condicao_pagamento, max: L.condicao, classe: "meio", ajuda: "Opcional, ex.: boleto, desconto à vista" })}
+                <div class="cf-campo meio"><span class="cf-rotulo" id="g_frete_rotulo">Frete</span>
+                    <div class="cf-segmentos" role="radiogroup" aria-labelledby="g_frete_rotulo">
+                        <label><input type="radio" name="g_frete" value="C" ${r.tipo_frete === "C" ? "checked" : ""}><span>CIF (por sua conta)</span></label>
+                        <label><input type="radio" name="g_frete" value="F" ${r.tipo_frete === "F" ? "checked" : ""}><span>FOB (por nossa conta)</span></label>
+                    </div></div>
+                ${campo({ id: "g_frete_valor", rotulo: "Valor do frete cobrado (R$)", valor: numeroTexto(r.valor_frete, 2, 2), modo: "decimal", max: 16 })}
+                ${campo({ id: "g_entrega", rotulo: "Prazo de entrega (dias)", valor: r.prazo_entrega_dias || "", modo: "numeric", max: 3 })}
+                ${campo({ id: "g_validade", rotulo: "Validade da proposta", valor: r.validade_proposta, tipo: "date", classe: "meio", extra: `min="${hojeIso()}"` })}
+                <div class="cf-campo largo"><label for="g_obs">Observação</label><textarea id="g_obs" maxlength="${L.observacaoGeral}" rows="3">${esc(r.observacao)}</textarea></div>
+            </div>
+        </section>
+        <section class="cf-card">
+            <h2>Quem está respondendo</h2>
+            <div class="cf-grade">
+                ${campo({ id: "g_contato", rotulo: "Seu nome", valor: r.contato_nome, max: L.contato, classe: "meio", obrigatorio: true })}
+                ${campo({ id: "g_telefone", rotulo: "Telefone", valor: r.contato_telefone, tipo: "tel", modo: "tel", max: L.telefone })}
+                ${campo({ id: "g_email", rotulo: "E-mail", valor: r.contato_email, tipo: "email", modo: "email", max: L.email })}
+            </div>
+        </section>
+        <p class="cf-rodape">Este link é pessoal e vale só para esta cotação. Não encaminhe a outras pessoas.</p>
+        <div class="cf-barra"><div class="cf-barra-dentro">
+            <div class="cf-barra-status"><span id="cf-status" aria-live="polite"></span><span>Total: <strong id="cf-total">R$ 0,00</strong></span></div>
+            <button type="button" class="cf-btn perigo" id="cf-recusar">Recusar cotação</button>
+            <button type="button" class="cf-btn primario" id="cf-enviar">Enviar proposta</button>
+        </div></div>`;
+    situacao = r.situacao || "V";
+    if (r.alterada_em && situacao === "R") salvoEm = r.alterada_em;
+    ligar();
+    recalcular();
+    atualizarEstado();
+}
+
+/* ---------------------------------------------------------------- leitura do formulário */
+
+const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+const numeroOuTexto = (id) => { const t = val(id); const n = lerNumero(t); return n === null ? "" : (Number.isNaN(n) ? t : n); };
+
+function coletar() {
+    const frete = raiz.querySelector('input[name="g_frete"]:checked');
+    return {
+        contato_nome: val("g_contato"), contato_telefone: val("g_telefone"), contato_email: val("g_email"),
+        prazos_dias: val("g_prazos"), condicao_pagamento: val("g_condicao"), tipo_frete: frete ? frete.value : "",
+        valor_frete: numeroOuTexto("g_frete_valor"), validade_proposta: val("g_validade"), prazo_entrega_dias: numeroOuTexto("g_entrega"),
+        observacao: val("g_obs"),
+        itens: d.itens.map((i, n) => {
+            const p = `it_${n}`;
+            const naoTem = document.getElementById(`${p}_naotem`).checked;
+            return {
+                item: i.item, disponivel: naoTem ? "N" : "S", preco: naoTem ? "" : numeroOuTexto(`${p}_preco`), desconto: naoTem ? "" : numeroOuTexto(`${p}_desconto`),
+                perc_ipi: naoTem ? "" : numeroOuTexto(`${p}_ipi`), prazo_entrega_dias: naoTem ? "" : numeroOuTexto(`${p}_prazo`),
+                marca: val(`${p}_marca`), codigo_fornecedor: val(`${p}_codigo`), observacao: val(`${p}_obs`),
+            };
+        }),
+    };
+}
+
+function totalItem(i, x) {
+    if (x.disponivel === "N") return 0;
+    const preco = typeof x.preco === "number" ? x.preco : 0;
+    const desc = typeof x.desconto === "number" ? x.desconto : 0;
+    const ipi = typeof x.perc_ipi === "number" ? x.perc_ipi : 0;
+    return Math.max(0, preco - desc) * (1 + ipi / 100) * Number(i.quantidade || 0);
+}
+
+function recalcular() {
+    const r = coletar();
+    let total = 0;
+    d.itens.forEach((i, n) => {
+        const t = totalItem(i, r.itens[n]);
+        total += t;
+        const el = document.getElementById(`it_${n}_total`);
+        if (el) el.textContent = t > 0 ? `Total do item: ${moeda(t)}` : "";
+    });
+    const frete = typeof r.valor_frete === "number" ? r.valor_frete : 0;
+    document.getElementById("cf-total").textContent = moeda(total + frete);
+    return { total: total + frete, itens: total, frete, resposta: r };
+}
+
+/* ---------------------------------------------------------------- avisos e estado */
+
+function aviso(tipo, texto, lista = [], recarregar = false) {
+    const caixa = document.getElementById("cf-avisos");
+    if (!caixa) { telaFim("Atenção", texto); return; }
+    caixa.innerHTML = texto ? `<div class="cf-aviso ${tipo}" role="${tipo === "erro" ? "alert" : "status"}">${esc(texto)}
+        ${lista.length ? `<ul>${lista.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${recarregar ? '<div><button type="button" class="cf-btn" id="cf-recarregar">Recarregar a página</button></div>' : ""}</div>` : "";
+    const b = document.getElementById("cf-recarregar");
+    if (b) b.addEventListener("click", () => { alterado = false; location.reload(); });
+    if (texto && tipo !== "ok") caixa.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function atualizarEstado() {
+    const prazo = d.cotacao.prazo_resposta ? `até ${dataHoraBr(d.cotacao.prazo_resposta)}` : "enquanto a cotação estiver aberta";
+    const r = d.resposta || {};
+    const enviar = document.getElementById("cf-enviar");
+    const recusar = document.getElementById("cf-recusar");
+    let banner = "";
+    let tipo = "ok";
+    if (situacao === "C") {
+        const porComprador = r.enviada_por === "comprador";
+        banner = porComprador
+            ? `O comprador já registrou a sua proposta em ${dataHoraBr(r.enviada_em)}. Se quiser mudar algo, ajuste os campos e use "Enviar correção" (${prazo}).`
+            : `Proposta enviada em ${dataHoraBr(r.enviada_em)}. Você pode corrigir ${prazo}: ajuste os campos e use "Enviar correção".`;
+        enviar.textContent = "Enviar correção";
+        recusar.classList.add("cf-oculto");
+    } else if (situacao === "D") {
+        banner = `Você recusou esta cotação em ${dataHoraBr(r.enviada_em)}${r.motivo_recusa ? ` (${r.motivo_recusa})` : ""}. Se mudar de ideia ${prazo}, preencha os preços e use "Enviar proposta".`;
+        tipo = "alerta";
+        enviar.textContent = "Enviar proposta";
+        recusar.classList.add("cf-oculto");
+    } else {
+        enviar.textContent = "Enviar proposta";
+        recusar.classList.remove("cf-oculto");
+    }
+    const caixa = document.getElementById("cf-avisos");
+    if (banner && caixa && !caixa.querySelector(".erro")) caixa.innerHTML = `<div class="cf-aviso ${tipo}" role="status">${esc(banner)}</div>`;
+    mostrarStatus();
+}
+
+function mostrarStatus() {
+    const el = document.getElementById("cf-status");
+    if (!el) return;
+    if (salvando) { el.textContent = "Salvando…"; return; }
+    if (["C", "D"].includes(situacao)) { el.textContent = alterado ? "Alterações não enviadas" : (situacao === "C" ? "Proposta enviada" : "Cotação recusada"); return; }
+    if (alterado) { el.textContent = "Alterações não salvas"; return; }
+    el.textContent = salvoEm ? `Rascunho salvo às ${String(salvoEm).slice(11, 16)}` : "O rascunho é salvo sozinho";
+}
+
+/* ---------------------------------------------------------------- rascunho */
+
+function agendarRascunho() {
+    alterado = true;
+    mostrarStatus();
+    if (["C", "D"].includes(situacao)) return; // depois de enviada, só "Enviar correção"
+    clearTimeout(timer);
+    const espera = Math.max(ESPERA_RASCUNHO, INTERVALO_MINIMO - (Date.now() - ultimoSalvo));
+    timer = setTimeout(salvarRascunho, espera);
+}
+
+async function salvarRascunho() {
+    if (!alterado || salvando || ["C", "D"].includes(situacao)) return;
+    salvando = true;
+    mostrarStatus();
+    alterado = false;
+    const r = await post("rascunho", { resposta: coletar() });
+    salvando = false;
+    ultimoSalvo = Date.now();
+    if (r.ok) {
+        salvoEm = `${hojeIso()} ${r.dados.salvo_em ? String(r.dados.salvo_em).slice(11, 16) : ""}`;
+        situacao = "R";
+        const caixa = document.getElementById("cf-avisos");
+        if (caixa && caixa.querySelector(".erro")) caixa.innerHTML = "";
+    } else if (!tratarFalha(r)) {
+        alterado = true;
+        if (r.status === 409 && r.dados.enviada) { situacao = "C"; atualizarEstado(); }
+        else if (r.status === 422) aviso("erro", "Confira estes campos (o rascunho não foi salvo):", r.dados.erros || []);
+        else aviso("erro", r.dados.message || "Não foi possível salvar o rascunho agora. Tentaremos de novo.");
+    }
+    mostrarStatus();
+}
+
+/* ---------------------------------------------------------------- envio e recusa */
+
+function marcar(id) { const el = document.getElementById(id); if (el) el.classList.add("invalido"); return el; }
+
+/** Confere no navegador o mesmo que a API confere (a API confere de novo). */
+function pendencias(r) {
+    raiz.querySelectorAll(".invalido").forEach((x) => x.classList.remove("invalido"));
+    const lista = [];
+    let primeiro = null;
+    const prob = (id, texto) => { lista.push(texto); const el = marcar(id); if (!primeiro && el) primeiro = el; };
+    const L = d.limites;
+    const faixa = (v, max) => v === "" || (typeof v === "number" && v >= 0 && v <= max);
+    if (!r.contato_nome) prob("g_contato", "Informe o seu nome (quem está respondendo).");
+    if (r.contato_email && !/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(r.contato_email)) prob("g_email", "E-mail: informe um e-mail válido.");
+    if (r.prazos_dias && !/^[\d\s/,;+-]+$/.test(r.prazos_dias)) prob("g_prazos", "Prazos de pagamento: use só números de dias (ex.: 30/60/90).");
+    if (!faixa(r.valor_frete, L.frete)) prob("g_frete_valor", "Valor do frete: informe um valor válido.");
+    if (!(r.prazo_entrega_dias === "" || (Number.isInteger(r.prazo_entrega_dias) && r.prazo_entrega_dias >= 0 && r.prazo_entrega_dias <= L.prazo))) prob("g_entrega", `Prazo de entrega: de 0 a ${L.prazo} dias.`);
+    if (r.validade_proposta && r.validade_proposta < hojeIso()) prob("g_validade", "Validade da proposta: informe hoje ou uma data futura.");
+    let comPreco = 0;
+    d.itens.forEach((i, n) => {
+        const x = r.itens[n];
+        const p = `it_${n}`;
+        const nome = `Item ${n + 1} (${i.descricao})`;
+        if (x.disponivel === "N") return;
+        if (!(typeof x.preco === "number" && x.preco > 0)) { prob(`${p}_preco`, `${nome}: informe o preço ou marque "Não tenho".`); return; }
+        if (x.preco > L.preco) prob(`${p}_preco`, `${nome}: preço acima do permitido.`);
+        comPreco++;
+        if (!faixa(x.perc_ipi, L.ipi)) prob(`${p}_ipi`, `${nome}: IPI de 0 a 100%.`);
+        if (!faixa(x.desconto, L.desconto) || (typeof x.desconto === "number" && x.desconto >= x.preco && x.desconto > 0)) prob(`${p}_desconto`, `${nome}: o desconto por unidade precisa ser menor que o preço.`);
+        if (!(x.prazo_entrega_dias === "" || (Number.isInteger(x.prazo_entrega_dias) && x.prazo_entrega_dias <= L.prazo && x.prazo_entrega_dias >= 0))) prob(`${p}_prazo`, `${nome}: prazo de entrega de 0 a ${L.prazo} dias.`);
+    });
+    if (!lista.length && !comPreco) lista.push('Nenhum item tem preço. Se não vai cotar nenhum item, use "Recusar cotação".');
+    return { lista, primeiro };
+}
+
+function janela(html, botoes) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "cf-janela";
+    dlg.innerHTML = `<div class="cf-janela-corpo">${html}</div><div class="cf-janela-acoes">${botoes}</div>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener("close", () => dlg.remove());
+    dlg.showModal();
+    return dlg;
+}
+
+async function enviar() {
+    clearTimeout(timer);
+    const calc = recalcular();
+    const r = calc.resposta;
+    const { lista, primeiro } = pendencias(r);
+    if (lista.length) {
+        aviso("erro", "Antes de enviar, confira:", lista);
+        if (primeiro) setTimeout(() => primeiro.focus({ preventScroll: false }), 350);
+        return;
+    }
+    const cotados = r.itens.filter((x) => x.disponivel !== "N" && x.preco > 0).length;
+    const naoTem = r.itens.filter((x) => x.disponivel === "N").length;
+    const correcao = situacao === "C";
+    const dlg = janela(`<h2>${correcao ? "Enviar a correção da proposta?" : "Enviar a proposta?"}</h2>
+        <table class="cf-resumo"><tbody>
+            <tr><td>Itens cotados</td><td>${cotados} de ${d.itens.length}</td></tr>
+            ${naoTem ? `<tr><td>Itens que você não tem</td><td>${naoTem}</td></tr>` : ""}
+            <tr><td>Total dos itens (com desconto e IPI)</td><td>${moeda(calc.itens)}</td></tr>
+            ${r.tipo_frete || calc.frete ? `<tr><td>Frete${r.tipo_frete ? ` ${r.tipo_frete === "C" ? "CIF" : "FOB"}` : ""}</td><td>${calc.frete ? moeda(calc.frete) : "—"}</td></tr>` : ""}
+            ${r.prazos_dias ? `<tr><td>Pagamento</td><td>${esc(r.prazos_dias)} dias</td></tr>` : ""}
+            <tr><td class="cf-total">Total</td><td class="cf-total">${moeda(calc.total)}</td></tr>
+        </tbody></table>
+        <p class="cf-sub" style="margin:0">Depois de enviada, você ainda pode corrigir até o prazo para resposta.</p>`,
+    '<button type="button" class="cf-btn" value="nao">Voltar</button><button type="button" class="cf-btn primario" value="sim">Enviar</button>');
+    dlg.querySelector('[value="nao"]').addEventListener("click", () => dlg.close());
+    dlg.querySelector('[value="sim"]').addEventListener("click", async (ev) => {
+        ev.target.disabled = true;
+        const resp = await post("enviar", { resposta: r });
+        dlg.close();
+        if (resp.ok) {
+            alterado = false;
+            situacao = "C";
+            const anterior = correcao && d.resposta && d.resposta.enviada_por === "fornecedor" ? d.resposta.enviada_em : "";
+            d.resposta = { ...(d.resposta || {}), enviada_em: anterior || `${hojeIso()} ${String(resp.dados.enviada_em || "").slice(11, 16)}`, enviada_por: "fornecedor" };
+            atualizarEstado();
+            const caixa = document.getElementById("cf-avisos");
+            caixa.insertAdjacentHTML("afterbegin", `<div class="cf-aviso ok" role="status"><strong>${esc(resp.dados.message || "Proposta enviada.")}</strong></div>`);
+            caixa.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        if (tratarFalha(resp)) return;
+        if (resp.status === 422) aviso("erro", "Antes de enviar, confira:", resp.dados.erros || []);
+        else aviso("erro", resp.dados.message || "Não foi possível enviar agora. Tente de novo em alguns minutos.");
+    });
+}
+
+function recusar() {
+    const L = d.limites;
+    const dlg = janela(`<h2>Recusar a cotação?</h2>
+        <p class="cf-sub">O comprador será avisado de que você não vai cotar estes itens.</p>
+        <div class="cf-campo" style="margin-top:10px"><label for="rc_motivo">Motivo (opcional)</label>
+            <textarea id="rc_motivo" maxlength="${L.motivo}" rows="3" placeholder="Ex.: sem estoque destes itens"></textarea></div>
+        <div class="cf-campo" style="margin-top:10px"><label for="rc_nome">Seu nome (opcional)</label>
+            <input type="text" id="rc_nome" maxlength="${L.contato}" value="${esc(val("g_contato"))}"></div>`,
+    '<button type="button" class="cf-btn" value="nao">Voltar</button><button type="button" class="cf-btn primario" value="sim">Recusar cotação</button>');
+    dlg.querySelector('[value="nao"]').addEventListener("click", () => dlg.close());
+    dlg.querySelector('[value="sim"]').addEventListener("click", async (ev) => {
+        ev.target.disabled = true;
+        clearTimeout(timer);
+        const motivo = dlg.querySelector("#rc_motivo").value.trim();
+        const resp = await post("recusar", { motivo, contato_nome: dlg.querySelector("#rc_nome").value.trim() });
+        dlg.close();
+        if (resp.ok) {
+            alterado = false;
+            situacao = "D";
+            d.resposta = { ...(d.resposta || {}), enviada_em: `${hojeIso()} ${String(resp.dados.enviada_em || "").slice(11, 16)}`, motivo_recusa: motivo };
+            raiz.querySelectorAll('[id$="_naotem"]').forEach((x) => { x.checked = false; });
+            atualizarEstado();
+            document.getElementById("cf-avisos").insertAdjacentHTML("afterbegin", `<div class="cf-aviso ok" role="status"><strong>${esc(resp.dados.message || "Recusa registrada.")}</strong></div>`);
+            return;
+        }
+        if (tratarFalha(resp)) return;
+        aviso("erro", resp.dados.message || "Não foi possível registrar a recusa agora.", resp.dados.erros || []);
+    });
+}
+
+/* ---------------------------------------------------------------- eventos */
+
+function ligar() {
+    raiz.addEventListener("input", (ev) => {
+        if (ev.target.matches("input, textarea")) {
+            ev.target.classList.remove("invalido");
+            alterado = true;
+            mostrarStatus();
+            if (/_(preco|desconto|ipi)$|^g_frete_valor$/.test(ev.target.id)) recalcular();
+        }
+    });
+    raiz.addEventListener("change", (ev) => {
+        const alvo = ev.target;
+        if (alvo.id && alvo.id.endsWith("_naotem")) {
+            const item = alvo.closest(".cf-item");
+            item.classList.toggle("nao-tenho", alvo.checked);
+            item.querySelectorAll(".cf-item-valores input").forEach((x) => { if (!x.id.endsWith("_obs")) x.disabled = alvo.checked; });
+        }
+        // Valores: reescreve no formato brasileiro ao sair do campo
+        if (/_(preco|desconto)$|^g_frete_valor$/.test(alvo.id)) {
+            const n = lerNumero(alvo.value);
+            if (typeof n === "number" && !Number.isNaN(n)) alvo.value = numeroTexto(n, alvo.id.endsWith("_preco") ? d.cotacao.casas_preco : 2, 2) || (n === 0 ? "0,00" : "");
+        }
+        recalcular();
+        agendarRascunho();
+    });
+    document.getElementById("cf-enviar").addEventListener("click", enviar);
+    document.getElementById("cf-recusar").addEventListener("click", recusar);
+    window.addEventListener("beforeunload", (ev) => {
+        if (!alterado) return;
+        ev.preventDefault();
+        ev.returnValue = "";
+    });
+    // Ao sair/trocar de aba com rascunho pendente, salva em segundo plano
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "hidden" || !alterado || ["C", "D"].includes(situacao) || salvando) return;
+        clearTimeout(timer);
+        try {
+            fetch(endereco("rascunho"), {
+                method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
+                headers: { "Content-Type": "application/json", "X-Token-Form": formulario },
+                body: JSON.stringify({ codigo, resposta: coletar() }),
+            }).then((r) => { if (r.ok) { alterado = false; mostrarStatus(); } }).catch(() => {});
+        } catch (e) { /* sem keepalive: fica para o próximo campo */ }
+    });
+}
+
+async function iniciar() {
+    if (!raiz || !codigo) return;
+    const r = await post("dados");
+    if (!r.ok) {
+        if (r.status === 404) return telaFim("Link inválido ou expirado", "Este link de cotação não está mais disponível. Peça um novo link ao comprador.");
+        if (r.status === 429) return telaFim("Muitas tentativas", "Foram feitas muitas tentativas seguidas. Aguarde e tente de novo mais tarde.");
+        return telaFim("Indisponível no momento", (r.dados && r.dados.message) || "Não foi possível abrir a cotação agora. Tente de novo em alguns minutos.");
+    }
+    d = r.dados;
+    formulario = d.formulario || "";
+    montar();
+}
+
+iniciar();

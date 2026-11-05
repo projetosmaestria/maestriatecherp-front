@@ -48,6 +48,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
+
+        $routes->get('mdfe', 'Mdfe::index');
+        $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
+        $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {
@@ -222,6 +226,30 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('camex/view/(:num)', 'Camex::view/$1');
         $routes->get('camex/exportar/(:alpha)', 'Camex::exportar/$1');
 
+        $routes->get('gnre_revenues', 'Gnre_revenues::index');
+        $routes->get('gnre_revenues/create', 'Gnre_revenues::create');
+        $routes->get('gnre_revenues/edit/(:num)', 'Gnre_revenues::edit/$1');
+        $routes->get('gnre_revenues/view/(:num)', 'Gnre_revenues::view/$1');
+        $routes->get('gnre_revenues/exportar/(:alpha)', 'Gnre_revenues::exportar/$1');
+
+        $routes->get('gnre_products', 'Gnre_products::index');
+        $routes->get('gnre_products/create', 'Gnre_products::create');
+        $routes->get('gnre_products/edit/(:num)', 'Gnre_products::edit/$1');
+        $routes->get('gnre_products/view/(:num)', 'Gnre_products::view/$1');
+        $routes->get('gnre_products/exportar/(:alpha)', 'Gnre_products::exportar/$1');
+
+        $routes->get('gnre_details', 'Gnre_details::index');
+        $routes->get('gnre_details/create', 'Gnre_details::create');
+        $routes->get('gnre_details/edit/(:num)', 'Gnre_details::edit/$1');
+        $routes->get('gnre_details/view/(:num)', 'Gnre_details::view/$1');
+        $routes->get('gnre_details/exportar/(:alpha)', 'Gnre_details::exportar/$1');
+
+        $routes->get('gnre_extra_fields', 'Gnre_extra_fields::index');
+        $routes->get('gnre_extra_fields/create', 'Gnre_extra_fields::create');
+        $routes->get('gnre_extra_fields/edit/(:num)', 'Gnre_extra_fields::edit/$1');
+        $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
+        $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
@@ -351,6 +379,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_quotes/create', 'Purchase_quotes::create');
         $routes->get('purchase_quotes/edit/(:num)', 'Purchase_quotes::edit/$1');
         $routes->get('purchase_quotes/view/(:num)', 'Purchase_quotes::view/$1');
+        // Cotações de compra (029)
+        $routes->get('quotations', 'Quotations::index');
+        $routes->get('quotations/create', 'Quotations::create');
+        $routes->get('quotations/edit/(:num)', 'Quotations::edit/$1');
+        $routes->get('quotations/view/(:num)', 'Quotations::view/$1');
+        $routes->get('quotations/exportar/(:alpha)', 'Quotations::exportar/$1');
+        $routes->post('quotations/link/(:num)/(:num)', 'Quotations::link/$1/$2');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');
@@ -534,3 +569,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });
+
+// Página do fornecedor na cotação de compra, SEM login (código opaco do link; ver App\Controllers\CotacaoFornecedor).
+// Fora dos grupos auth/modulo e nas exceções deles em app/Config/Filters.php. Gravações só por POST com JSON.
+$routes->post('cotacao/dados', 'CotacaoFornecedor::dados');
+$routes->post('cotacao/rascunho', 'CotacaoFornecedor::rascunho');
+$routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
+$routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
+$routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');

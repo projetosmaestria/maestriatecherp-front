@@ -88,7 +88,7 @@
 <?php if ($pode_excluir): ?>
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
-        <p class="mb-2">Remover definitivamente o(s) centro de distribuição(s) selecionado(s)?</p>
+        <p class="mb-2">Remover definitivamente o(s) centro(s) de distribuição selecionado(s)?</p>
         <p class="text-muted small mb-0">Centros de distribuição usados pelas integrações não podem ser removidos (inative-os); nesse caso nenhum é removido.</p>
     </div>
     <?= $this->endSection() ?>

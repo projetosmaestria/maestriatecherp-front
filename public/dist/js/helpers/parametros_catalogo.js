@@ -26,6 +26,10 @@ function controle(nivel, c, valor) {
         </select>`;
     }
     if (c.tipo === "texto") {
+        // Textos longos (ex.: mensagem padrão das cotações) em caixa de várias linhas
+        if ((c.max || 255) > 255) {
+            return `<textarea class="form-control campo-parametro" ${attrs} rows="3" maxlength="${c.max}" aria-label="${escapar(c.rotulo)}">${escapar(valor)}</textarea>`;
+        }
         return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
     }
     const passo = c.tipo === "moeda" ? 'step="0.01" inputmode="decimal"' : 'step="1" inputmode="numeric"';

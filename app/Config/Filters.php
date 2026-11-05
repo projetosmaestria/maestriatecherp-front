@@ -76,15 +76,17 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
-            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*']],
-            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*']],
+            // cotacao/*: página do fornecedor na cotação de compra, sem login (App\Controllers\CotacaoFornecedor)
+            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'cotacao', 'cotacao/*']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'cotacao', 'cotacao/*']],
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
         ],
         'after' => [
-            // Reescreve as URLs de assets para a subpasta da instalação; o toolbar roda depois, pela lista $required
-            'autopath',
+            // Reescreve as URLs de assets para a subpasta da instalação; o toolbar roda depois, pela lista $required.
+            // A página do fornecedor (cotacao/*) usa caminhos relativos e não recebe o <script> inline (CSP sem inline)
+            'autopath' => ['except' => ['cotacao', 'cotacao/*']],
             // 'honeypot',
             // 'secureheaders',
         ],
