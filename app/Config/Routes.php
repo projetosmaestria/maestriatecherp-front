@@ -134,6 +134,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('warranties/view/(:num)', 'Warranties::view/$1');
         $routes->get('warranties/exportar/(:alpha)', 'Warranties::exportar/$1');
 
+        $routes->get('series', 'Series::index');
+        $routes->get('series/create', 'Series::create');
+        $routes->get('series/edit/(:num)', 'Series::edit/$1');
+        $routes->get('series/view/(:num)', 'Series::view/$1');
+        $routes->get('series/exportar/(:alpha)', 'Series::exportar/$1');
+
         $routes->get('service_groups', 'Service_groups::index');
         $routes->get('service_groups/create', 'Service_groups::create');
         $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');

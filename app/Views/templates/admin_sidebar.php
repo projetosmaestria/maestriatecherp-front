@@ -68,6 +68,7 @@
 				"\App\Controllers\General\Vehicles_models",
 				"\App\Controllers\General\Vehicles",
 				"\App\Controllers\General\Transactions",
+				"\App\Controllers\General\Series",
 				"\App\Controllers\General\Boxes",
 			]);
 			?>
@@ -161,6 +162,12 @@
 						<a <?= bloqueio_permissao('035.01') ?> href="<?= base_url('general/transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Transactions") ? 'active' : '' ?>">
 							<i class="fa fa-exchange-alt nav-icon"></i>
 							<p>Transações</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('037.01') ?> href="<?= base_url('general/series') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Series") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Séries</p>
 						</a>
 					</li>
 				</ul>

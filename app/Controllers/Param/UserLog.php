@@ -36,6 +36,7 @@ class UserLog extends BaseController
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
+        'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
         'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],
         // PPCP > Cadastros auxiliares (App\Controllers\Ppcp\Cadastros)
