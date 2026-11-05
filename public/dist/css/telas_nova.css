@@ -556,3 +556,6 @@ body.tela-nova .pilulas .btn { border-radius: 999px; font-weight: 500; }
 body.tela-nova .pilulas .btn-secondary,
 body.tela-nova .pilulas .btn[aria-pressed="true"] { background: var(--tn-principal); border-color: var(--tn-principal); color: #fff; }
 body.tela-nova .pilulas .btn-secondary:hover { background: var(--tn-principal-hover); border-color: var(--tn-principal-hover); color: #fff; }
+/* Menu lateral: item que ainda só existe no SAX desktop (data-so-desktop, ver admin_sidebar.php) */
+body.tela-nova .nav-sidebar .so-desktop { opacity: .7; }
+body.tela-nova .nav-sidebar .so-desktop .badge { font-weight: 500; text-transform: lowercase; }
