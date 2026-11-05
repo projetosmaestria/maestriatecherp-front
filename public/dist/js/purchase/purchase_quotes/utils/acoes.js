@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
+import { imprimirOrcamentos } from "./impressao.js";
 
 /*
  * Menu "Mais ações" do orçamento/pedido de compra (linha da listagem e prévia), com as ações do menu de contexto da
@@ -31,6 +32,7 @@ function grupos(o) {
     if (ehPedido(o)) {
         return [
             ["Consultar", [
+                ["imprimir-pedido", "fa-print", "Imprimir pedido (PDF)"],
                 ["observacoes-pedido", "fa-comments", "Observações"],
                 ["dados-pedido", "fa-truck", "Dados do pedido"],
                 ["custos", "fa-coins", "Custos do pedido"],
@@ -49,6 +51,7 @@ function grupos(o) {
     }
     return [
         ["Consultar", [
+            ["imprimir", "fa-print", "Imprimir orçamento (PDF)"],
             ["observacoes", "fa-comments", "Observações"],
             ["dados", "fa-truck", "Dados do orçamento"],
         ]],
@@ -319,6 +322,7 @@ export function ligarAcoesCompra({ alterou } = {}) {
         const o = registros.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         if (negado(acao)) return;
         switch (acao) {
+            case "imprimir": case "imprimir-pedido": imprimirOrcamentos([{ ...o, tipo: acao === "imprimir-pedido" ? "pedido" : "orcamento" }]); break;
             case "observacoes": case "observacoes-pedido": observacoes(o, acao.endsWith("-pedido")); break;
             case "dados": case "dados-pedido": dados(o, acao.endsWith("-pedido")); break;
             case "custos": custos(o); break;

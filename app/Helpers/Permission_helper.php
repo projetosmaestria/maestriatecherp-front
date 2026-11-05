@@ -460,6 +460,7 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['incluir observações e destacar pedidos de compra', 'Inserir observações adicionais'],
                     '13' => ['excluir observações de pedidos de compra', 'Excluir observações adicionais'],
                     '14' => ['editar os dados e o status de pedidos de compra', 'Editar dados do pedido'],
+                    '04' => ['imprimir pedidos de compra', 'Visualizar'],
                 ],
             ],
             '698' => [
@@ -480,6 +481,7 @@ if (!function_exists('permissoes_grupos')) {
                     '13' => ['excluir observações de orçamentos de compra', 'Excluir observações adicionais'],
                     '14' => ['editar os dados de orçamentos de compra', 'Editar observações'],
                     '16' => ['cancelar orçamentos e pedidos de compra', 'Cancelar'],
+                    '06' => ['imprimir orçamentos de compra', 'Visualizar'],
                 ],
             ],
             '051' => [

@@ -9,7 +9,7 @@ use Dompdf\Options;
 
 /**
  * Compras > Orçamentos: listagem, cadastro (criar/editar/visualizar), aprovação/reprovação, exportação e
- * relatório "Análise de compras".
+ * relatórios "Análise de compras" e impressão do orçamento (PDF para o fornecedor).
  * Dados na API (/orcamentos_compra, tabelas cad_comp, pro_comp e par_comp do SAX desktop).
  */
 class Purchase_quotes extends BaseController
@@ -25,9 +25,14 @@ class Purchase_quotes extends BaseController
     private const PERMISSAO_NOVO = '027.02';
     private const PERMISSAO_ALTERAR = '027.03';
     private const PERMISSAO_RELATORIOS = '027.05';
+    // Imprimir (Visualizar no desktop): orçamento 027.06, pedido 028.04 - Compra > 028 - Pedidos
+    private const PERMISSAO_IMPRIMIR_ORCAMENTO = '027.06';
+    private const PERMISSAO_IMPRIMIR_PEDIDO = '028.04';
 
     // Análise de compras: no máximo 10 orçamentos por relatório, para não sobrecarregar o servidor
     public const LIMITE_ANALISE = 10;
+    // Impressão para o fornecedor: até 10 orçamentos por PDF (um por página)
+    public const LIMITE_IMPRESSAO = 10;
 
     private const ORDENACOES = ['codigo', 'data_cadastro', 'data_recebimento', 'fornecedor', 'comprador', 'total_geral', 'situacao', 'empresa'];
 
@@ -100,6 +105,7 @@ class Purchase_quotes extends BaseController
         );
         $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/index.js';
         $this->context['limite_analise'] = self::LIMITE_ANALISE;
+        $this->context['limite_impressao'] = self::LIMITE_IMPRESSAO;
         return $this->tela('purchase/purchase_quotes/index');
     }
 
@@ -285,6 +291,87 @@ class Purchase_quotes extends BaseController
         return $this->response->setContentType('application/pdf')
             ->setHeader('Content-Disposition', 'inline; filename="' . $nome . '.pdf"')
             ->setBody($pdf->output());
+    }
+
+    /**
+     * Impressão do orçamento/pedido de compra em PDF (para enviar ao fornecedor ou imprimir), um por página.
+     * GET purchase/purchase_quotes/imprimir?codigos=1,2,3&precos=1 (até 10; precos=0 = sem valores, pedido de cotação).
+     * Permissão do desktop para imprimir: 027.06 (orçamento) e 028.04 (pedido), conferida de novo na API por registro.
+     * Os erros (permissão, empresa não liberada, limite) aparecem numa página simples na aba aberta para o PDF.
+     */
+    public function imprimir()
+    {
+        if (!has_permission(self::PERMISSAO_IMPRIMIR_ORCAMENTO) && !has_permission(self::PERMISSAO_IMPRIMIR_PEDIDO)) {
+            return $this->paginaErro(403, aviso_permissao(self::PERMISSAO_IMPRIMIR_ORCAMENTO));
+        }
+
+        $codigos = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $this->request->getGet('codigos'))))));
+        if (!$codigos) {
+            return $this->paginaErro(422, 'Escolha os orçamentos que serão impressos.');
+        }
+        if (count($codigos) > self::LIMITE_IMPRESSAO) {
+            return $this->paginaErro(422, 'A impressão aceita até ' . self::LIMITE_IMPRESSAO . ' orçamentos por vez. Volte e selecione menos orçamentos.');
+        }
+        $comPrecos = (string) $this->request->getGet('precos') !== '0';
+
+        $resposta = $this->curl->request('GET', 'orcamentos_compra/impressao', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => ['codigos' => implode(',', $codigos)],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            $status = in_array($resposta->getStatusCode(), [403, 404, 422], true) ? $resposta->getStatusCode() : 502;
+            return $this->paginaErro($status, $dados->message ?? 'Não foi possível gerar a impressão agora. Feche esta aba e tente novamente.');
+        }
+
+        $logos = [];
+        foreach ((array) ($dados->logos ?? []) as $filial => $logo) {
+            $logos[$filial] = $logo ? Exportacao::logoDataUri($logo->mime ?? '', $logo->base64 ?? '') : null;
+        }
+
+        $html = view('purchase/purchase_quotes/impressao_pdf', [
+            'orcamentos' => $dados->data,
+            'logos'      => $logos,
+            'comPrecos'  => $comPrecos,
+            'emissao'    => date('d/m/Y H:i'),
+            'usuario'    => session()->get('user_data')['nome'] ?? '',
+        ]);
+
+        $opcoes = new Options();
+        $opcoes->set('defaultFont', 'DejaVu Sans');
+        $opcoes->set('isRemoteEnabled', false);
+        $pdf = new Dompdf($opcoes);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4', 'portrait');
+        $pdf->render();
+
+        $canvas = $pdf->getCanvas();
+        $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text($canvas->get_width() - 92, $canvas->get_height() - 30, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 6.8, [0.27, 0.27, 0.27]);
+
+        $primeiro = $dados->data[0];
+        $nome = count($dados->data) === 1
+            ? ($primeiro->tipo === 'pedido' ? 'pedido-de-compra-' : ($comPrecos ? 'orcamento-de-compra-' : 'cotacao-de-compra-')) . $primeiro->codigo
+            : 'orcamentos-de-compra-' . date('Ymd-Hi');
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $nome . '.pdf"')
+            ->setBody($pdf->output());
+    }
+
+    /** Página simples de erro na aba aberta para o PDF (a mensagem da API pode trazer <br>, <b> e <small>). */
+    private function paginaErro(int $status, string $mensagem)
+    {
+        $mensagem = strip_tags($mensagem, '<br><b><small><ul><li>');
+        $html = '<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<title>Impressão do orçamento de compra</title><style>'
+            . 'body{font-family:Poppins,Arial,sans-serif;background:#f4f6f8;color:#1f2937;margin:0;padding:16px}'
+            . '.caixa{max-width:560px;margin:10vh auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}'
+            . 'h1{font-size:18px;margin:0 0 12px;color:#375265}p{line-height:1.5;margin:0 0 16px}'
+            . 'button{background:#375265;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer}</style></head><body>'
+            . '<div class="caixa" role="alert"><h1>' . ($status === 403 ? 'Acesso Negado' : 'Não foi possível imprimir') . '</h1>'
+            . '<p>' . $mensagem . '</p><button type="button" onclick="window.close()">Fechar esta aba</button></div></body></html>';
+        return $this->response->setStatusCode($status)->setContentType('text/html')->setBody($html);
     }
 
     /** Filtros e ordem da listagem vindos da URL: [filtros para a API, situações escolhidas]. */

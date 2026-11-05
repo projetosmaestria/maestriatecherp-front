@@ -313,6 +313,7 @@ body.tela-nova table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-contro
 }
 body.tela-nova table.dataTable > tbody > tr.child ul.dtr-details > li { border-bottom-color: var(--tn-borda-suave); }
 body.tela-nova table.dataTable > tbody > tr.child span.dtr-title { font-weight: 500; color: var(--tn-texto-2); font-size: 12.5px; }
+body.tela-nova .tela table.dataTable > tbody > tr.child span.dtr-data { white-space: normal; overflow-wrap: anywhere; }
 
 /* Selos (situação): só no padrão (nas telas antigas os selos continuam como estão) */
 body.tela-nova .tela .badge,

@@ -363,6 +363,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
         $routes->get('purchase_quotes/analise', 'Purchase_quotes::analise');
+        $routes->get('purchase_quotes/imprimir', 'Purchase_quotes::imprimir');
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');

@@ -85,7 +85,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 4 },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 1, className: "all" },
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,

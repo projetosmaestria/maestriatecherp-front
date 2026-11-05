@@ -4,6 +4,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { SITUACOES, corStatus } from "../utils/listagem.js";
+import { imprimirOrcamentos } from "../utils/impressao.js";
 
 /*
  * Compras > Orçamentos: formulário único (create/edit/view) do orçamento de compra (cad_comp, pro_comp e
@@ -629,6 +630,7 @@ async function carregar() {
     }
     preencher(o);
     mostrarCabecalho(o);
+    registroAtual = { codigo: o.codigo, situacao: o.situacao, data_pedido: o.data_pedido };
 
     if (modo === "view") {
         desenharItensLeitura(o.itens || [], o.fornecedor_codigo);
@@ -869,6 +871,9 @@ function ligarEventos() {
     });
 }
 
+// Orçamento carregado (situação decide a permissão de impressão: orçamento 027.06, pedido 028.04)
+let registroAtual = null;
+
 export function iniciarFormulario(modoTela) {
     modo = modoTela;
     $(async function () {
@@ -876,6 +881,7 @@ export function iniciarFormulario(modoTela) {
         if (modo === "view") {
             $("#btn_aprovar").on("click", () => decidir(true));
             $("#btn_reprovar").on("click", () => decidir(false));
+            $("#btn_imprimir").on("click", () => imprimirOrcamentos([registroAtual || { codigo: $("#id").val() }]));
             iniciarHistorico({ tabela: "cad_comp", registroId: $("#id").val() });
             await carregarListas();
             await carregar();
