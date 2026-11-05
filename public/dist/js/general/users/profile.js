@@ -139,7 +139,7 @@ $(function () {
   }
 
   // O próprio usuário altera só a foto e os dados pessoais de contato e endereço (PUT /colaborador/perfil);
-  // nome, documentos, tipo e situação ficam em Parâmetros > Colaboradores
+  // nome, documentos, tipo e situação ficam em Cadastros > Colaboradores
   $("#save-btn").click(async function() {
     if (!userId) {
       toastr.error("ID do usuário não disponível para salvar", "Erro");

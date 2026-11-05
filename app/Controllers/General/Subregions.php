@@ -13,7 +13,7 @@ class Subregions extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 348 - Subregiões
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 348 - Subregiões
     private const PERMISSAO_CONSULTAR = '348.01';
     private const PERMISSAO_NOVO = '348.02';
     private const PERMISSAO_ALTERAR = '348.03';

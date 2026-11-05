@@ -45,7 +45,7 @@ class Modulos extends BaseController
             elseif($id == 11) {
                 $inicio = tela_inicial_modulo(11);
                 if ($inicio === '') {
-                    session()->setFlashdata('error_permissao', 'Você não tem permissão para nenhuma tela do módulo Parâmetros e Configurações.<br><br><b>Solicite a um supervisor a liberação em Módulo Parâmetros e Configurações > Colaboradores > Configurar Permissões.</b>');
+                    session()->setFlashdata('error_permissao', 'Você não tem permissão para nenhuma tela do módulo Parâmetros e Configurações.<br><br><b>Solicite a um supervisor a liberação em Cadastros > Colaboradores > Configurar Permissões.</b>');
                     return redirect()->to(base_url('modulos'));
                 }
                 session()->keepFlashdata('error_permissao');

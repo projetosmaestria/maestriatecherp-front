@@ -13,7 +13,7 @@ class Categories extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 1002 - Categorias
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 1002 - Categorias
     private const PERMISSAO_CONSULTAR = '1002.01';
     private const PERMISSAO_NOVO = '1002.02';
     private const PERMISSAO_ALTERAR = '1002.03';

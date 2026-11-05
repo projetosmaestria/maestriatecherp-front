@@ -31,7 +31,7 @@ class Status extends BaseController
     ];
     private const ORDENACOES = ['codigo', 'descricao', 'ordem', 'situacao'];
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 1004 - Status
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 1004 - Status
     private const PERMISSAO_CONSULTAR = '1004.01';
     private const PERMISSAO_NOVO = '1004.02';
     private const PERMISSAO_ALTERAR = '1004.03';

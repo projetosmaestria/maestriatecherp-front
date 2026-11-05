@@ -8,7 +8,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesColaborador, lembrar } from "./utils/acoes.js";
 
-/* Parâmetros > Colaboradores: listagem com filtros, colunas, filtro avançado, exportação, prévia e Mais ações. */
+/* Cadastros > Colaboradores: listagem com filtros, colunas, filtro avançado, exportação, prévia e Mais ações. */
 
 const CHAVE_FILTROS = "colaboradores_filtros";
 const CHAVE_AVANCADO = "colaboradores_filtro_avancado";

@@ -20,7 +20,7 @@ class Purchase_quotes extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Compra > 027 - Orçamentos
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Compra > 027 - Orçamentos
     private const PERMISSAO_CONSULTAR = '027.01';
     private const PERMISSAO_NOVO = '027.02';
     private const PERMISSAO_ALTERAR = '027.03';

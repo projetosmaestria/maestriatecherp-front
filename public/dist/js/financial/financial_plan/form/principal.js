@@ -9,8 +9,16 @@ import { compararCodigos, codigoPai, escapar } from "../utils/listagem.js";
 const FORMATO_CODIGO = /^\d+(\.\d+)*$/;
 const TIPOS = { T: "Titular", O: "Operacional" };
 const TIPOS_CONTA = { A: "Ativo", P: "Passivo", R: "Resultado" };
+const RECEITA_DESPESA = { R: "Receita", D: "Despesa" };
+const AVISO_CUIDADO = "Essa alteração deve ser feita com cuidado, pois afeta a natureza da conta e todos os lançamentos anteriores vinculados a essa conta passam a ter essa nova informação como vínculo.";
 
 let alterado = false;
+let modoAtual = "create";
+// Edição: como o plano foi carregado (para avisar ao trocar o superior ou o código)
+let original = { id: "", cod: "", lancamentos: [], qtdDescendentes: 0, receitaDespesa: "" };
+// Superior e código ficam travados na edição até o usuário confirmar o aviso (uma vez por campo)
+const liberado = { superior: false, codigo: false };
+let perguntando = false;
 
 function urlBase() {
     return window.base_url || "";
@@ -38,7 +46,7 @@ function filhosDiretos(planos, codPai) {
 
 // Próximo código da sequência abaixo do superior, com o mesmo número de dígitos dos irmãos (ex.: 01.01.004 -> 01.01.005)
 async function sugerirCodigo(codPai) {
-    const irmaos = filhosDiretos(await buscarPlanos(codPai), codPai);
+    const irmaos = filhosDiretos(await buscarPlanos(codPai), codPai).filter((p) => String(p.codigo) !== String(original.id));
     const nivel = codPai ? codPai.split(".").length + 1 : 1;
     const ultimo = irmaos.length ? irmaos[irmaos.length - 1].cod_contabil.split(".").pop() : "";
     const digitos = ultimo ? ultimo.length : nivel <= 2 ? 2 : 3;
@@ -47,6 +55,44 @@ async function sugerirCodigo(codPai) {
     $("#cod_ajuda").text(irmaos.length
         ? `Próximo da sequência: o último abaixo deste superior é ${irmaos[irmaos.length - 1].cod_contabil}. Pode ser alterado.`
         : "Primeiro plano abaixo deste superior. Pode ser alterado.");
+}
+
+/**
+ * Receita/despesa só vale para conta de Resultado: com Ativo ou Passivo fica desabilitada e em branco (como no desktop).
+ * Ao voltar para Resultado, recupera o que estava gravado (ou o herdado do superior).
+ */
+function aplicarNatureza(sugestao = null) {
+    if (modoAtual === "view") return;
+    const resultado = $("#tipo_conta").val() === "R";
+    const $rd = $("#receita_despesa");
+    if (!resultado) {
+        if ($rd.val()) $rd.data("guardado", $rd.val());
+        $rd.val("").prop("disabled", true);
+    } else {
+        $rd.prop("disabled", false);
+        const volta = sugestao !== null ? sugestao : $rd.data("guardado") || "";
+        if (!$rd.val() && volta) $rd.val(volta);
+    }
+    // Obrigatório em conta de Resultado (os painéis de caixa e competência somam por receita/despesa)
+    $("label[for=receita_despesa]").toggleClass("obrigatorio", resultado);
+    $rd.find("option[value='']").text(resultado ? "Selecione" : "Não se aplica");
+    $("#rd_ajuda").text(resultado ? "Obrigatório na conta de Resultado: receita ou despesa." : "Só para conta de Resultado: com Ativo ou Passivo fica em branco.");
+    avisoLegado();
+}
+
+// Plano antigo gravado como Ativo/Passivo com receita/despesa (o desktop não grava assim): explica o que acontece ao salvar
+function avisoLegado() {
+    const tipoConta = $("#tipo_conta").val();
+    const legado = original.receitaDespesa && ["A", "P"].includes(tipoConta);
+    const $alerta = $("#rd_alerta");
+    if (!legado) {
+        $alerta.addClass("d-none").text("");
+        return;
+    }
+    const rd = RECEITA_DESPESA[original.receitaDespesa] || original.receitaDespesa;
+    $alerta.removeClass("d-none").addClass("text-warning").text(modoAtual === "view"
+        ? `Este plano está como ${TIPOS_CONTA[tipoConta]} com "${rd}" gravado, mas Receita/despesa só vale para conta de Resultado.`
+        : `Este plano estava gravado como ${TIPOS_CONTA[tipoConta]} com "${rd}", mas Receita/despesa só vale para conta de Resultado. Se ele é uma conta de receita ou despesa, mude o tipo de conta para Resultado; se ficar como ${TIPOS_CONTA[tipoConta]}, Receita/despesa será limpa ao salvar e o plano deixa de ser somado como receita/despesa nos painéis de caixa e de competência.`);
 }
 
 function itemPlano(p) {
@@ -58,45 +104,95 @@ function itemPlano(p) {
     };
 }
 
-// O superior escolhido define o código sugerido e herda o tipo de conta e receita/despesa
+// O superior escolhido define o código sugerido e herda o tipo de conta (e receita/despesa, se for Resultado)
 function ModalSuperior() {
     abrirBusca({
         titulo: "Plano superior",
         endpoint: "/plano_financeiro/",
-        params: { tipo: "T" },
+        params: { tipo: "T", ativo: "S" },
         placeholder: "Descrição ou código (ex.: 03.02)",
         ordem: { campo: "cod_contabil", ordem: "asc" },
         item: itemPlano,
         aoSelecionar: (p) => {
             const pai = { ...p, cod_contabil: String(p.cod_contabil || "").trim() };
+            // Sem ciclo: o superior não pode ser o próprio plano nem um plano abaixo dele
+            if (original.cod && (pai.cod_contabil === original.cod || pai.cod_contabil.startsWith(original.cod + "."))) {
+                Swal.fire({ icon: "warning", title: "Plano superior inválido", text: `O plano superior não pode ser o próprio plano ${original.cod} nem um plano abaixo dele.` });
+                return;
+            }
+            const mesmoSuperior = pai.cod_contabil === $("#superior_cod").val() && modoAtual === "edit";
             mostrarSuperior(pai);
             if (pai.tipo_conta) $("#tipo_conta").val(pai.tipo_conta);
-            if (pai.receita_despesa !== undefined) $("#receita_despesa").val(pai.receita_despesa || "");
-            if (pai.plano_contas) $("#plano_contas").val(pai.plano_contas);
-            sugerirCodigo(pai.cod_contabil);
+            if (pai.plano_contas && modoAtual === "create") $("#plano_contas").val(pai.plano_contas);
+            aplicarNatureza(pai.tipo_conta === "R" ? pai.receita_despesa || "" : "");
+            if (mesmoSuperior && codigoPai($("#cod_contabil").val().trim()) === pai.cod_contabil) return;
+            if (modoAtual === "edit" && pai.cod_contabil === codigoPai(original.cod)) $("#cod_contabil").val(original.cod);
+            else sugerirCodigo(pai.cod_contabil);
             alterado = true;
         },
         aoLimpar: () => {
             mostrarSuperior(null);
-            sugerirCodigo("");
+            aplicarNatureza();
+            if (modoAtual === "edit" && !codigoPai(original.cod)) $("#cod_contabil").val(original.cod);
+            else sugerirCodigo("");
             alterado = true;
         },
         temValor: () => !!$("#superior_cod").val(),
     });
 }
 
+/** Aviso antes de liberar o superior ou o código na edição (uma vez por campo). Devolve true se liberado. */
+async function confirmarCuidado(campo) {
+    if (modoAtual !== "edit" || liberado[campo]) return true;
+    if (perguntando) return false;
+    perguntando = true;
+    const itens = [];
+    if (original.lancamentos.length) itens.push(`Lançamentos ligados a este plano: ${original.lancamentos.join(", ")}.`);
+    else itens.push("Este plano ainda não tem lançamentos.");
+    if (original.qtdDescendentes) {
+        itens.push(`Os ${original.qtdDescendentes} plano(s) abaixo dele mudam junto (o código deles passa a começar pelo novo código), mantendo os próprios lançamentos.`);
+    }
+    itens.push("Modelos de DRE que usam estes códigos acompanham a troca.");
+    const resposta = await Swal.fire({
+        icon: "warning",
+        title: campo === "codigo" ? "Alterar o código do plano" : "Alterar o plano superior",
+        html: `<p class="text-left">${escapar(AVISO_CUIDADO)}</p><ul class="text-left small mb-0">${itens.map((i) => `<li>${escapar(i)}</li>`).join("")}</ul>`,
+        showCancelButton: true,
+        confirmButtonText: "Entendi, liberar",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#375265",
+        returnFocus: false,
+    });
+    perguntando = false;
+    if (!resposta.isConfirmed) return false;
+    liberado[campo] = true;
+    // Trocar o superior sugere um novo código: o aviso vale para os dois
+    if (campo === "superior") liberado.codigo = true;
+    $("#cod_contabil").prop("readonly", false);
+    return true;
+}
+
 function preencher(p) {
     const cod = String(p.cod_contabil || "").trim();
+    original = {
+        id: String(p.codigo),
+        cod,
+        lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
+        qtdDescendentes: Number(p.qtd_descendentes) || 0,
+        receitaDespesa: p.receita_despesa || "",
+    };
     $("#titulo_codigo").text(cod);
     $("#cod_contabil").val(cod);
     $("#nome").val(String(p.nome || "").trim());
     $("#tipo").val(p.tipo || "O");
     $("#tipo_conta").val(p.tipo_conta || "A");
-    $("#receita_despesa").val(p.receita_despesa || "");
+    $("#receita_despesa").val(p.receita_despesa || "").data("guardado", p.receita_despesa || "");
     $("#plano_contas").val(p.plano_contas || "P");
     $("#cod_relacional").val(p.cod_relacional && p.cod_relacional !== "0" ? p.cod_relacional : "");
     $("#ativo").prop("checked", p.ativo !== "N");
     $("#total_result").prop("checked", p.total_result !== "N");
+    aplicarNatureza();
+    avisoLegado();
 
     const contabil = p.plano_contabil;
     $("#conta_contabil").text(contabil ? [contabil.cod_contabil, contabil.nome].filter(Boolean).join(" · ") : "Não vinculada");
@@ -130,12 +226,14 @@ async function carregarArredores(cod) {
         </tr>`).join(""));
 }
 
+const codigoMudou = () => modoAtual === "edit" && $("#cod_contabil").val().trim() !== original.cod;
+
 // Lista todos os campos pendentes numa única mensagem e foca o primeiro
-function validar(modo) {
+function validar() {
     $(".is-invalid").removeClass("is-invalid");
     const pendentes = [];
 
-    if (modo === "create") {
+    if (modoAtual === "create" || codigoMudou()) {
         const cod = $("#cod_contabil").val().trim();
         const pai = $("#superior_cod").val();
         if (!FORMATO_CODIGO.test(cod)) pendentes.push(["#cod_contabil", "Código só com números separados por ponto (ex.: 01.01.001)"]);
@@ -144,6 +242,7 @@ function validar(modo) {
         }
     }
     if (!$("#nome").val().trim()) pendentes.push(["#nome", "Descrição"]);
+    if ($("#tipo_conta").val() === "R" && !$("#receita_despesa").val()) pendentes.push(["#receita_despesa", "Receita ou despesa (obrigatório em conta de Resultado)"]);
 
     if (!pendentes.length) return true;
 
@@ -156,24 +255,45 @@ function validar(modo) {
     return false;
 }
 
-async function salvar(modo) {
-    if (!validar(modo)) return;
+async function salvar() {
+    if (!validar()) return;
 
-    const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const dados = {
         nome: $("#nome").val().trim().replace(/\s+/g, " "),
         tipo: $("#tipo").val(),
         tipo_conta: $("#tipo_conta").val(),
-        receita_despesa: $("#receita_despesa").val(),
+        receita_despesa: $("#tipo_conta").val() === "R" ? $("#receita_despesa").val() : "",
         plano_contas: $("#plano_contas").val(),
         cod_relacional: $("#cod_relacional").val().trim(),
         ativo: $("#ativo").is(":checked") ? "S" : "N",
         total_result: $("#total_result").is(":checked") ? "S" : "N",
     };
-    if (modo === "create") dados.cod_contabil = $("#cod_contabil").val().trim();
+    if (modoAtual === "create") dados.cod_contabil = $("#cod_contabil").val().trim();
 
-    // A API valida a permissão (064.02 / 064.03), o código, o superior e a duplicidade; em erro os dados ficam na tela
-    const resultado = modo === "edit"
+    // Troca de código/superior: confirma o resultado antes de gravar (o ID e os lançamentos continuam os mesmos)
+    if (codigoMudou()) {
+        const novo = $("#cod_contabil").val().trim();
+        const abaixo = original.qtdDescendentes
+            ? `<li>Os ${original.qtdDescendentes} plano(s) abaixo dele passam de ${escapar(original.cod)}.… para ${escapar(novo)}.…</li>` : "";
+        const resposta = await Swal.fire({
+            icon: "question",
+            title: "Confirmar a mudança do plano",
+            html: `<ul class="text-left mb-2"><li>Código: <b>${escapar(original.cod)}</b> → <b>${escapar(novo)}</b></li>
+                <li>Plano superior: <b>${escapar(codigoPai(original.cod) || "nenhum")}</b> → <b>${escapar(codigoPai(novo) || "nenhum")}</b></li>${abaixo}</ul>
+                <p class="text-left small mb-0">${escapar(AVISO_CUIDADO)}</p>`,
+            showCancelButton: true,
+            confirmButtonText: "Gravar a mudança",
+            cancelButtonText: "Voltar",
+            confirmButtonColor: "#375265",
+        });
+        if (!resposta.isConfirmed) return;
+        dados.cod_contabil = novo;
+        if (original.qtdDescendentes) dados.levar_subplanos = true;
+    }
+
+    const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
+    // A API valida a permissão (064.02 / 064.03), o código, o superior, a natureza e a duplicidade; em erro os dados ficam na tela
+    const resultado = modoAtual === "edit"
         ? await api_requisicao("PUT", "/plano_financeiro/" + $("#id").val(), dados)
         : await api_requisicao("POST", "/plano_financeiro/", dados);
 
@@ -184,8 +304,11 @@ async function salvar(modo) {
     }
 
     alterado = false;
-    toastr["success"](modo === "edit" ? "Plano financeiro atualizado." : "Plano financeiro cadastrado.", "Sucesso");
-    setTimeout(() => (location.href = urlBase() + "/financial/financial_plan"), 600);
+    const movidos = resultado.dados && Number(resultado.dados.descendentes_movidos);
+    toastr["success"](modoAtual === "edit"
+        ? `Plano financeiro atualizado.${movidos ? ` ${movidos} plano(s) abaixo dele acompanharam o novo código.` : ""}`
+        : "Plano financeiro cadastrado.", "Sucesso");
+    setTimeout(() => (location.href = urlBase() + "/financial/financial_plan"), 900);
 }
 
 async function carregar() {
@@ -207,30 +330,44 @@ async function iniciarCriacao() {
     mostrarSuperior(superior);
     if (superior) {
         $("#tipo_conta").val(superior.tipo_conta || "A");
-        $("#receita_despesa").val(superior.receita_despesa || "");
         $("#plano_contas").val(superior.plano_contas || "P");
     }
+    aplicarNatureza(superior && superior.tipo_conta === "R" ? superior.receita_despesa || "" : "");
     await sugerirCodigo(superior ? superior.cod_contabil : "");
     $("#nome").trigger("focus");
 }
 
+// Edição: o código fica travado até o aviso ser confirmado (no primeiro clique ou na primeira tecla)
+function ligarTravaCodigo() {
+    const teclasLivres = new Set(["Tab", "Shift", "Escape", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Control", "Alt", "Meta"]);
+    $("#cod_contabil").on("mousedown touchstart keydown", async function (e) {
+        if (liberado.codigo) return;
+        if (e.type === "keydown" && (teclasLivres.has(e.key) || e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        if (await confirmarCuidado("codigo")) $(this).trigger("focus").trigger("select");
+    });
+}
+
 export function iniciarFormulario(modo) {
+    modoAtual = modo;
     $(function () {
         mostrarSuperior(null);
         if (modo !== "create") carregar();
         if (modo === "view") return;
 
-        if (modo === "create") {
-            iniciarCriacao();
-            $("#superior-buscar").on("click", ModalSuperior);
-        }
+        if (modo === "create") iniciarCriacao();
+        if (modo === "edit") ligarTravaCodigo();
+        $("#superior-buscar").on("click", async () => {
+            if (await confirmarCuidado("superior")) ModalSuperior();
+        });
+        $("#tipo_conta").on("change", () => aplicarNatureza());
 
         $("#form-plano").on("input change", () => (alterado = true));
-        $("#btn_salvar").on("click", () => salvar(modo));
+        $("#btn_salvar").on("click", salvar);
         $("#form-plano").on("keydown", "input", (e) => {
             if (e.key === "Enter") {
                 e.preventDefault();
-                salvar(modo);
+                salvar();
             }
         });
         $(window).on("beforeunload", (e) => {

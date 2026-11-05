@@ -13,7 +13,7 @@ class Group_mesh extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 351 - Redes/Grupos
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 351 - Redes/Grupos
     private const PERMISSAO_CONSULTAR = '351.01';
     private const PERMISSAO_NOVO = '351.02';
     private const PERMISSAO_ALTERAR = '351.03';

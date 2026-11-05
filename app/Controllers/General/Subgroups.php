@@ -13,7 +13,7 @@ class Subgroups extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 012 - Subgrupos
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 012 - Subgrupos
     private const PERMISSAO_CONSULTAR = '012.01';
     private const PERMISSAO_NOVO = '012.02';
     private const PERMISSAO_ALTERAR = '012.03';

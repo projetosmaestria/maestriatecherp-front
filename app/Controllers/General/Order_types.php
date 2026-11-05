@@ -13,7 +13,7 @@ class Order_types extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > 432 - Tipos de Pedidos (não há o item Relatórios)
+    // Cadastros > Colaboradores > Configurar Permissões > 432 - Tipos de Pedidos (não há o item Relatórios)
     private const PERMISSAO_CONSULTAR = '432.01';
     private const PERMISSAO_NOVO = '432.02';
     private const PERMISSAO_ALTERAR = '432.03';

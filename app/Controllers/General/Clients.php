@@ -15,7 +15,7 @@ class Clients extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 001 - Cadastro
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 001 - Cadastro
     private const PERMISSAO_CONSULTAR = '001.01';
     private const PERMISSAO_NOVO = '001.02';
     private const PERMISSAO_ALTERAR = '001.03';

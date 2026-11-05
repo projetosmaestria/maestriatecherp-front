@@ -63,7 +63,7 @@ async function desenharSemCaixa(d) {
                                 </div>
                             </div>
                             <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-door-open mr-1"></i> Abrir caixa</button>
-                        </form>` : `<div class="alert alert-light border mb-0">Nenhum caixa disponível para você agora: todos estão abertos por outros operadores ou nenhum foi liberado. Peça a liberação em Parâmetros &gt; Colaboradores &gt; Contas do colaborador.</div>`}
+                        </form>` : `<div class="alert alert-light border mb-0">Nenhum caixa disponível para você agora: todos estão abertos por outros operadores ou nenhum foi liberado. Peça a liberação em Cadastros &gt; Colaboradores &gt; Contas do colaborador.</div>`}
                     </div>
                 </section>
             </div>

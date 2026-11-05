@@ -14,7 +14,7 @@ class Dashboard extends BaseController
     private const ATALHOS = [
         ['financial/receipts', 'Recebimentos', 'Contas a receber e baixas', 'fa-hand-holding-usd', '102.01'],
         ['financial/payments', 'Pagamentos', 'Contas a pagar e aprovação', 'fa-money-bill-wave', '115.01'],
-        ['financial/conciliations', 'Conciliações', 'Conciliação bancária', 'fa-university', '120.01'],
+        ['financial/conciliations', 'Conciliação bancária', 'Extrato OFX/Open Finance e lançamentos', 'fa-university', '120.01'],
         ['financial/card_reconciliation', 'Conciliação de cartões', 'Vendas e recebimentos de cartão', 'fa-credit-card', '433.87'],
         ['financial/billings', 'Faturamentos', 'Gerenciador de faturamentos', 'fa-file-invoice', '033.01'],
         ['financial/dre', 'DRE Gerencial', 'Resultado do período', 'fa-chart-area', '149.01'],

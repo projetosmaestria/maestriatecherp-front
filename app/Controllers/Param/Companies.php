@@ -18,7 +18,7 @@ class Companies extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Supervisor > 315 - Cadastro/parâmetros de empresas
+    // Cadastros > Colaboradores > Configurar Permissões > Supervisor > 315 - Cadastro/parâmetros de empresas
     private const PERMISSAO_CONSULTAR = '315.01';
     private const PERMISSAO_ALTERAR = '315.03';
     private const PERMISSAO_EXCLUIR = '315.04';

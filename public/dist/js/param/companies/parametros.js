@@ -405,6 +405,7 @@ function carregarParametrosEmpresa(id) {
             $("#permitir_encerrar_pendente").prop("checked", permitirPendente);
             $("#habilitar_separacao_caixa").prop("checked", habilitarCaixa);
             $("#nomenclatura_caixa").val(nomenclatura);
+            $("#foto_obrigatoria_faturamento_entrada").prop("checked", params.foto_obrigatoria_faturamento_entrada === 'S');
 
             if (params.status_iniciar_separacao !== undefined && params.status_iniciar_separacao !== null) {
                 $("#status_iniciar_separacao").val(params.status_iniciar_separacao).trigger('change');
@@ -470,6 +471,7 @@ async function salvarParametrosCompletos(empresaId) {
             status_iniciar_separacao: $("#status_iniciar_separacao").val() || null,
             status_finalizar_separacao: $("#status_finalizar_separacao").val() || null,
             status_separacao: statusSeparacaoGrid.map(s => parseInt(s.codigo || s.id || s.status_id, 10)),
+            foto_obrigatoria_faturamento_entrada: $("#foto_obrigatoria_faturamento_entrada").is(":checked") ? 'S' : 'N',
             ...dadosWhatsapp()
         };
 

@@ -1,11 +1,12 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { abrirBaixaReceber, estornarBaixaReceber } from "./receber.js";
 
 /*
  * Baixa de títulos pelo SAX Web (Recebimentos e Pagamentos), sobre o serviço único da API (POST /baixa_titulos e
- * /baixa_titulos/estorno). Só dinheiro e Pix (Pix só no recebimento) e sem baixa parcial: o valor pago é sempre o
- * total (valor − desconto + juros + multa + acréscimo). Com o caixa do usuário aberto (Movimento de caixa/balcão), a
- * baixa entra no caixa; sem caixa aberto, na conta escolhida (GET /baixa_titulos/destino diz qual dos dois).
- * Cheque, cartão, crédito e baixa parcial continuam no SAX desktop.
+ * /baixa_titulos/estorno). Recebimentos (tipo "R") usam a janela de receber.js, com todas as espécies (dinheiro, Pix,
+ * cheque, cartão e crédito do cliente), troco, baixa parcial e a mais. Pagamentos (tipo "P"): só dinheiro e sem baixa
+ * parcial (o valor pago é sempre o total: valor − desconto + juros + multa + acréscimo). Com o caixa do usuário aberto
+ * (Movimento de caixa/balcão), a baixa entra no caixa; sem caixa aberto, na conta escolhida (GET /baixa_titulos/destino).
  *
  *   abrirBaixa({ tipo: "R" | "P", codigos: [..], aoConcluir })
  *   estornarBaixa({ tipo, codigo, documento, aoConcluir })
@@ -73,6 +74,7 @@ function recalcular($m) {
 
 /** Modal de baixa de um ou mais títulos (a receber "R" ou a pagar "P"). */
 export async function abrirBaixa({ tipo, codigos, aoConcluir }) {
+    if (tipo === "R") return abrirBaixaReceber({ codigos, aoConcluir });
     const n = NOMES[tipo];
     const lista = [...new Set((codigos || []).map(String))].filter(Boolean);
     if (!lista.length) return toastr["info"]("Selecione ao menos um título.");
@@ -210,9 +212,10 @@ export async function abrirBaixa({ tipo, codigos, aoConcluir }) {
 
 /** Estorno da baixa de um título: ele volta a ficar em aberto e o lançamento sai do caixa ou da conta. */
 export async function estornarBaixa({ tipo, codigo, documento, aoConcluir }) {
+    if (tipo === "R") return estornarBaixaReceber({ codigo, documento, aoConcluir });
     const c = await Swal.fire({
         icon: "warning", title: "Estornar a baixa?",
-        html: `<p class="mb-2">Título ${esc(codigo)}${documento ? ` · doc. ${esc(documento)}` : ""}</p><p class="small text-muted mb-0">O título volta a ficar em aberto e o lançamento da baixa é excluído do caixa (ou da conta) em que entrou. Baixas com cheque, cartão ou crédito são estornadas no SAX desktop.</p>`,
+        html: `<p class="mb-2">Título ${esc(codigo)}${documento ? ` · doc. ${esc(documento)}` : ""}</p><p class="small text-muted mb-0">O título volta a ficar em aberto e o lançamento da baixa é excluído do caixa (ou da conta) em que entrou.</p>`,
         showCancelButton: true, confirmButtonText: "Estornar baixa", cancelButtonText: "Cancelar", confirmButtonColor: "#b42318",
     });
     if (!c.isConfirmed) return;

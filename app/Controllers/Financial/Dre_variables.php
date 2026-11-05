@@ -52,7 +52,7 @@ class Dre_variables extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1006 - Variáveis de DRE
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1006 - Variáveis de DRE
     // A tela é só de consulta (as variáveis são calculadas pela API); a gravação na API exige 1006.02/.03/.04.
     private const PERMISSAO_CONSULTAR = '1006.01';
     private const PERMISSAO_RELATORIOS = '1006.05';

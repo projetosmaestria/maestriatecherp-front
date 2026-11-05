@@ -13,7 +13,7 @@ class Regions extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 347 - Regiões
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Clientes > 347 - Regiões
     private const PERMISSAO_CONSULTAR = '347.01';
     private const PERMISSAO_NOVO = '347.02';
     private const PERMISSAO_ALTERAR = '347.03';

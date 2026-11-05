@@ -16,7 +16,7 @@ class Activities extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 005 - Atividades / Profissões
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 005 - Atividades / Profissões
     private const PERMISSAO_CONSULTAR = '005.01';
     private const PERMISSAO_NOVO = '005.02';
     private const PERMISSAO_ALTERAR = '005.03';

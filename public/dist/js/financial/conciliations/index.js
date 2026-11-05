@@ -1,807 +1,372 @@
-import { criarListagem, formatarMoeda } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
-import { inicializarModuloOfx, gravarApi } from "./ofx.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { moeda, dataBr, escapar } from "../../helpers/acoes_registro.js";
+import { criarGradeExtrato, desenharCards } from "./utils/extrato.js";
+import { criarGradeLancamentos } from "./utils/lancamentos.js";
+import { ligarAcoes, confirmarLinhas, abrirLinha } from "./utils/acoes.js";
+import { abrirRegras } from "./utils/regras.js";
 
-const CHAVE_FILTROS = "conciliacoes_filtros";
-let cacheContas = [];
-let painelSaldosForcado = false;
-
-function lerFiltros() {
-    const contas = $("#filtro_conta").val();
-    const contaId = Array.isArray(contas) ? contas.filter(Boolean).join(",") : (contas || "");
-
-    return {
-        texto: ($("#filtro_texto").val() || "").trim(),
-        conta_id: contaId,
-        conciliado: $("#filtro_conciliado").val() ?? "N",
-        origem: $("#filtro_origem").val() || "todas",
-        tipo: $("#filtro_tipo").val() || "",
-        data_inicial: $("#filtro_data_inicial").val() || "",
-        data_final: $("#filtro_data_final").val() || "",
-    };
-}
-
-function guardarFiltros() {
-    try {
-        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros()));
-    } catch (e) {
-        /* sessionStorage indisponível */
-    }
-}
-
-function restaurarFiltros() {
-    try {
-        const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
-        if (!salvos) return;
-        if (salvos.texto !== undefined) $("#filtro_texto").val(salvos.texto);
-        if (salvos.conciliado !== undefined) $("#filtro_conciliado").val(salvos.conciliado);
-        if (salvos.origem !== undefined) $("#filtro_origem").val(salvos.origem);
-        if (salvos.tipo !== undefined) $("#filtro_tipo").val(salvos.tipo);
-        if (salvos.data_inicial !== undefined) $("#filtro_data_inicial").val(salvos.data_inicial);
-        if (salvos.data_final !== undefined) $("#filtro_data_final").val(salvos.data_final);
-    } catch (e) {
-        /* sessionStorage indisponível */
-    }
-}
-
-function formatarDataSimples(dataStr) {
-    if (!dataStr) return "-";
-    const partes = String(dataStr).substring(0, 10).split("-");
-    if (partes.length === 3) {
-        return `${partes[2]}/${partes[1]}/${partes[0]}`;
-    }
-    return dataStr;
-}
-
-function escapar(texto) {
-    return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-    }[c]));
-}
-
-function descreverFiltros(total) {
-    const f = lerFiltros();
-    const partes = [];
-
-    if (f.conciliado === "S") {
-        partes.push("conciliados");
-    } else if (f.conciliado === "N") {
-        partes.push("não conciliados");
-    } else {
-        partes.push("todos");
-    }
-
-    if (f.conta_id) {
-        const ids = f.conta_id.split(",").filter(Boolean);
-        if (ids.length === 1) {
-            const cObj = cacheContas.find((c) => String(c.codigo || c.CODIGO) === ids[0]);
-            partes.push(cObj ? (cObj.nome || cObj.NOME) : "1 conta");
-        } else if (ids.length > 1) {
-            partes.push(`${ids.length} contas selecionadas`);
-        }
-    }
-
-    if (f.origem === "R") {
-        partes.push("recebimentos");
-    } else if (f.origem === "P") {
-        partes.push("pagamentos");
-    } else if (f.origem === "D") {
-        partes.push("lanç. diretos");
-    }
-
-    if (f.tipo === "C") {
-        partes.push("entradas");
-    } else if (f.tipo === "R") {
-        partes.push("saídas");
-    }
-
-    if (f.data_inicial && f.data_final) {
-        partes.push(`${formatarDataSimples(f.data_inicial)} a ${formatarDataSimples(f.data_final)}`);
-    } else if (f.data_inicial) {
-        partes.push(`a partir de ${formatarDataSimples(f.data_inicial)}`);
-    } else if (f.data_final) {
-        partes.push(`até ${formatarDataSimples(f.data_final)}`);
-    }
-
-    if (f.texto) {
-        partes.push(`"${f.texto}"`);
-    }
-
-    const qtd = total.toLocaleString("pt-BR");
-    const nome = total === 1 ? "lançamento" : "lançamentos";
-    $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
-}
-
-/**
- * Renderiza a tabela de saldos bancários (Saldo Sistema x Saldo Conciliado x Diferença)
- * Aparece automaticamente quando contas são selecionadas no filtro ou sob demanda.
+/*
+ * Financeiro > Conciliação bancária: abas Extrato do banco (OFX e Open Finance) e Lançamentos da conta, sempre por conta
+ * e período. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Filtros, aba e
+ * conta ficam no sessionStorage ("conciliacao_*"). Links do Log de usuário: ?linha=, ?lancamento=, ?regra=.
  */
-function renderizarTabelaSaldos(forcarExibicao = false) {
-    const $painel = $("#painel-saldos-contas");
-    const $tbody = $("#corpo-saldos-contas");
-    const $tfoot = $("#rodape-saldos-contas");
-    const $titulo = $("#titulo-painel-saldos");
-    const $subtitulo = $("#subtitulo-painel-saldos");
 
-    const contasVal = $("#filtro_conta").val();
-    const idsSelecionados = Array.isArray(contasVal) ? contasVal.filter(Boolean) : [];
+const CHAVE_FILTROS = "conciliacao_filtros";
+const CHAVE_AVANCADO = "conciliacao_filtro_avancado";
+const hoje = () => new Date().toLocaleDateString("en-CA");
+const somaDias = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
+const PADRAO = () => ({ aba: "extrato", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
 
-    if (forcarExibicao) {
-        painelSaldosForcado = true;
+const estado = {
+    aba: "extrato", contas: [], openFinance: {}, ultimaResposta: null,
+    tabelas: { extrato: null, lancamentos: null }, ordenacao: { extrato: {}, lancamentos: {} }, colunas: {}, avancado: {},
+};
+window._conciliacao = estado;
+
+function guardar(chave, valor) { try { sessionStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento */ } }
+function ler(chave) { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } }
+
+/** Filtros comuns + os da aba (sem o avançado). */
+function filtrosRapidos(aba = estado.aba) {
+    const f = { conta: String($("#filtro_conta").val() || ""), data_inicial: $("#filtro_data_inicial").val(), data_final: $("#filtro_data_final").val(), texto: String($("#filtro_texto").val() || "").trim() };
+    if (aba === "extrato") f.situacao = $("#filtro_situacao").val();
+    else { f.situacao = $("#filtro_situacao_lanc").val(); f.tipo = $("#filtro_tipo").val(); }
+    return f;
+}
+function filtros(aba = estado.aba) {
+    const f = filtrosRapidos(aba);
+    const d = estado.avancado[aba] && estado.avancado[aba].definicao();
+    if (d) f.avancado = JSON.stringify(d);
+    return f;
+}
+export function contaAtual() { return estado.contas.find((c) => String(c.codigo) === String($("#filtro_conta").val())) || null; }
+
+function salvarFiltros() {
+    guardar(CHAVE_FILTROS, { aba: estado.aba, ...filtrosRapidos("extrato"), situacao_lanc: $("#filtro_situacao_lanc").val(), tipo: $("#filtro_tipo").val() });
+    guardar(CHAVE_AVANCADO, { extrato: estado.avancado.extrato && estado.avancado.extrato.estado(), lancamentos: estado.avancado.lancamentos && estado.avancado.lancamentos.estado() });
+}
+
+export function recarregar(manterPagina = false) {
+    salvarFiltros();
+    const t = estado.tabelas[estado.aba];
+    if (!$("#filtro_conta").val()) return;
+    if (t) t.ajax.reload(null, !manterPagina);
+}
+
+function trocarAba(aba) {
+    estado.aba = aba === "lancamentos" ? "lancamentos" : "extrato";
+    $(".conc-abas .nav-link").each(function () { const a = $(this).data("aba") === estado.aba; $(this).toggleClass("active", a).attr("aria-selected", a ? "true" : "false"); });
+    $(".so-extrato").toggleClass("d-none", estado.aba !== "extrato");
+    $(".so-lancamentos").toggleClass("d-none", estado.aba !== "lancamentos");
+    $("#area_extrato").toggleClass("d-none", estado.aba !== "extrato");
+    $("#area_lancamentos").toggleClass("d-none", estado.aba !== "lancamentos");
+    salvarFiltros();
+    montarGrade(estado.aba);
+}
+
+/** Saldos (banco x conciliado no SAX) e Open Finance da conta escolhida. */
+function desenharBarra(resposta) {
+    const s = resposta && resposta.saldos;
+    const c = contaAtual();
+    if (!s) { $("#barra_saldos").html(""); }
+    else {
+        const dif = s.diferenca;
+        const classe = dif === null ? "" : Math.abs(dif) < 0.005 ? "boa" : "ruim";
+        $("#barra_saldos").html(`
+            <span>Saldo do banco${s.data_banco ? ` em ${dataBr(s.data_banco)}` : ""}: <strong>${s.banco === null ? "—" : moeda(s.banco)}</strong></span>
+            <span>Conciliado no SAX${s.data_referencia ? ` até ${dataBr(s.data_referencia)}` : ""}: <strong>${moeda(s.conciliado_sax)}</strong></span>
+            <span class="conc-diferenca ${classe}">Diferença: <strong>${dif === null ? "—" : moeda(dif)}</strong> ${classe === "ruim" ? '<i class="fas fa-exclamation-triangle text-warning" title="Ainda há linhas do extrato sem conciliar ou lançamentos conciliados que não estão no banco"></i>' : classe === "boa" ? '<i class="fas fa-check-circle text-success"></i>' : ""}</span>
+            ${Math.abs(s.divergencia_gravado || 0) >= 0.01 ? `<span class="small text-muted" title="O saldo conciliado gravado na conta (usado pelo desktop) difere da soma dos lançamentos conciliados. A correção dessa conta é feita à parte."><i class="fas fa-info-circle"></i> saldo conciliado gravado na conta difere da soma em ${moeda(s.divergencia_gravado)}</span>` : ""}`);
     }
-
-    // Se nenhuma conta foi selecionada e não foi solicitado forçar exibição, oculta o painel
-    if (idsSelecionados.length === 0 && !painelSaldosForcado) {
-        $painel.slideUp(180);
+    if (!c || Number(c.open_finance) !== 1) {
+        $("#barra_open_finance").html(c ? '<i class="fas fa-plug mr-1"></i>Open Finance não habilitado nesta conta (Financeiro &gt; Contas movimento). Use "Importar OFX".' : "");
+        $("#btnSincronizar").prop("disabled", !c || Number(c.open_finance) !== 1);
         return;
     }
+    $("#btnSincronizar").prop("disabled", false);
+    const sit = { O: '<i class="fas fa-check-circle text-success mr-1"></i>', E: '<i class="fas fa-exclamation-circle text-danger mr-1"></i>', P: '<span class="spinner-border spinner-border-sm mr-1"></span>' }[c.of_situacao] || '<i class="fas fa-plug mr-1"></i>';
+    const venc = c.of_consentimento_ate;
+    const vencendo = venc && venc <= somaDias(hoje(), 15);
+    $("#barra_open_finance").html(`${sit}Open Finance: ${c.of_ultima_sinc ? `sincronizado em ${dataBr(c.of_ultima_sinc)}` : "ainda não sincronizado"}${c.of_mensagem ? ` · ${escapar(c.of_mensagem)}` : ""}${venc ? ` · <span class="${vencendo ? "text-danger font-weight-bold" : ""}">consentimento até ${dataBr(venc)}</span>` : ""}`);
+}
 
-    let contasParaExibir = [];
-    if (idsSelecionados.length > 0) {
-        contasParaExibir = cacheContas.filter((c) => idsSelecionados.includes(String(c.codigo || c.CODIGO)));
-        $titulo.html(`<i class="fas fa-university text-primary mr-1"></i> Saldos das Contas Selecionadas (${contasParaExibir.length})`);
-        $subtitulo.text("Comparativo em tempo real do Saldo Sistema e Saldo Conciliado para as contas filtradas");
-    } else {
-        contasParaExibir = [...cacheContas];
-        $titulo.html(`<i class="fas fa-university text-primary mr-1"></i> Saldos de Todas as Contas Bancárias (${contasParaExibir.length})`);
-        $subtitulo.text("Listagem geral de saldos das contas bancárias ativas da empresa");
+export async function carregarContas(selecionada) {
+    const r = await api_requisicao("GET", "/conciliacao_bancaria/contas");
+    if (!r.ok) { avisarErroApi(r, "Não foi possível carregar as contas"); return; }
+    estado.contas = r.dados.contas || [];
+    estado.openFinance = r.dados.open_finance || {};
+    $("#aviso_listagem").toggleClass("d-none", !r.dados.aviso).text(r.dados.aviso || "");
+    const atual = selecionada || $("#filtro_conta").val();
+    $("#filtro_conta").html(estado.contas.map((c) => `<option value="${c.codigo}">${escapar(c.nome)}${c.pendentes ? ` (${c.pendentes} pendente${c.pendentes === 1 ? "" : "s"})` : ""}</option>`).join(""));
+    if (atual && estado.contas.some((c) => String(c.codigo) === String(atual))) $("#filtro_conta").val(String(atual));
+    else {
+        const comPendencia = estado.contas.find((c) => c.pendentes > 0);
+        $("#filtro_conta").val(String((comPendencia || estado.contas[0] || {}).codigo || ""));
     }
+}
 
-    if (contasParaExibir.length === 0) {
-        $tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">Nenhuma conta encontrada.</td></tr>');
-        $tfoot.hide();
-        $painel.slideDown(200);
-        return;
-    }
-
-    let totalSistema = 0;
-    let totalConciliado = 0;
-    let linhasHtml = "";
-
-    contasParaExibir.forEach((c) => {
-        const cod = c.codigo || c.CODIGO;
-        const nome = c.nome || c.NOME || "Conta Bancária";
-        const banco = c.banco || c.BANCO || "";
-        const agencia = c.agencia || c.AGENCIA || "";
-        const numConta = c.conta || c.CONTA || "";
-        const titular = c.titular || c.TITULAR || "-";
-        const filial = c.filial || c.FILIAL || "-";
-
-        let detalhesConta = [];
-        if (banco) detalhesConta.push(`Banco: ${banco}`);
-        if (agencia) detalhesConta.push(`Ag: ${agencia}`);
-        if (numConta) detalhesConta.push(`CC: ${numConta}`);
-
-        const saldoSistema = parseFloat(c.saldo_sistema) || 0;
-        const saldoConciliado = parseFloat(c.saldo_conciliado) || 0;
-
-        totalSistema += saldoSistema;
-        totalConciliado += saldoConciliado;
-
-        linhasHtml += `
-            <tr>
-                <td>
-                    <div class="grid-titulo">${escapar(nome)}</div>
-                    <div class="grid-subtitulo">${escapar(detalhesConta.join(" | "))}</div>
-                </td>
-                <td class="text-center font-weight-bold text-muted">${escapar(filial)}</td>
-                <td class="small text-muted">${escapar(titular)}</td>
-                <td class="text-right">
-                    <span class="grid-numero font-weight-bold ${saldoSistema >= 0 ? "text-dark" : "text-danger"}">
-                        ${formatarMoeda(saldoSistema)}
-                    </span>
-                </td>
-                <td class="text-right">
-                    <span class="grid-numero font-weight-bold text-primary">
-                        ${formatarMoeda(saldoConciliado)}
-                    </span>
-                </td>
-            </tr>`;
+/** Contagens no seletor de situação (Pendentes 12, Sugeridas 8...). */
+function desenharContagens(contagens) {
+    if (!contagens) return;
+    const $grupo = $("#filtro_situacao").closest(".form-group");
+    $("#filtro_situacao option").each(function () {
+        const v = this.value;
+        const texto = $(this).text().replace(/\s*\(\d+\)$/, "");
+        const n = contagens[v];
+        $grupo.find(`.tn-segmento[data-valor="${v}"]`).html(`${escapar(texto)}${n !== undefined ? ` <span class="badge badge-light border ml-1">${n}</span>` : ""}`);
     });
+}
 
-    $tbody.html(linhasHtml);
+function descrever(total, aba) {
+    const f = filtrosRapidos(aba);
+    const c = contaAtual();
+    const nome = aba === "extrato" ? (total === 1 ? "linha" : "linhas") : (total === 1 ? "lançamento" : "lançamentos");
+    const partes = [c ? c.nome : "", (f.data_inicial || f.data_final) ? `${dataBr(f.data_inicial)} a ${dataBr(f.data_final)}` : ""];
+    if (f.texto) partes.push(`"${f.texto}"`);
+    if (estado.avancado[aba] && estado.avancado[aba].definicao()) partes.push("filtro avançado");
+    $("#resumo_filtros").text(`${Number(total).toLocaleString("pt-BR")} ${nome} · ${partes.filter(Boolean).join(" · ")}`);
+}
 
-    // Se houver mais de uma conta exibida, inclui rodapé com somatório consolidado
-    if (contasParaExibir.length > 1) {
-        $tfoot.html(`
-            <tr>
-                <td colspan="3" class="text-right font-weight-bold text-uppercase">
-                    Total Consolidado (${contasParaExibir.length} contas):
-                </td>
-                <td class="text-right grid-numero font-weight-bold ${totalSistema >= 0 ? "text-dark" : "text-danger"}">
-                    ${formatarMoeda(totalSistema)}
-                </td>
-                <td class="text-right grid-numero font-weight-bold text-primary">
-                    ${formatarMoeda(totalConciliado)}
-                </td>
-            </tr>
-        `).show();
+export function atualizarSelecao() {
+    if (estado.aba === "extrato") {
+        const t = estado.tabelas.extrato;
+        const ids = t ? t.column(0).checkboxes.selected().toArray().map(Number) : [];
+        const linhas = ids.map((i) => estado.linhas.get(i)).filter(Boolean);
+        const pend = linhas.filter((l) => l.situacao !== "conciliada" && l.situacao !== "ignorada");
+        const comSug = pend.filter((l) => l.sugestao);
+        const conc = linhas.filter((l) => l.situacao === "conciliada");
+        const ign = linhas.filter((l) => l.situacao === "ignorada");
+        $("#qtd_selecionadas").text(ids.length ? `Selecionadas: ${ids.length}` : "Marque as linhas na primeira coluna");
+        $("#btnConfirmarSelecionadas").prop("disabled", !comSug.length).html(`<i class="fas fa-check mr-1"></i> Confirmar sugestões${comSug.length ? ` (${comSug.length})` : ""}`);
+        $("#btnIgnorarSelecionadas").prop("disabled", !(pend.length || ign.length)).html(`<i class="fas fa-eye-slash mr-1"></i> ${ign.length && !pend.length ? "Voltar a considerar" : "Ignorar"}${pend.length || ign.length ? ` (${pend.length || ign.length})` : ""}`);
+        $("#btnDesfazerSelecionadas").prop("disabled", !conc.length).html(`<i class="fas fa-undo mr-1"></i> Desfazer${conc.length ? ` (${conc.length})` : ""}`);
+        $("#cards_extrato .cc-marcar").each(function () { this.checked = ids.includes(Number($(this).data("codigo"))); });
     } else {
-        $tfoot.hide();
+        const t = estado.tabelas.lancamentos;
+        const ids = t ? t.column(0).checkboxes.selected().toArray().map(Number) : [];
+        const sel = ids.map((i) => estado.lancamentos.get(i)).filter(Boolean);
+        const nao = sel.filter((l) => l.conciliado !== "S").length;
+        const sim = sel.filter((l) => l.conciliado === "S").length;
+        $("#qtd_selecionados_lanc").text(ids.length ? `Selecionados: ${ids.length}` : "Marque os lançamentos na primeira coluna");
+        $("#btnConciliarLanc").prop("disabled", !nao).html(`<i class="fas fa-check mr-1"></i> Conciliar${nao ? ` (${nao})` : ""}`);
+        $("#btnDesconciliarLanc").prop("disabled", !sim).html(`<i class="fas fa-undo mr-1"></i> Desconciliar${sim ? ` (${sim})` : ""}`);
     }
-
-    $painel.slideDown(200);
 }
 
-async function carregarContasFiltro() {
-    try {
-        const response = await api_get("/contas_movimento/", {
-            ativa: "S",
-            tipo_conta: "B,F",
-            limit: -1,
+estado.linhas = new Map();
+estado.lancamentos = new Map();
+
+function montarGrade(aba) {
+    if (!estado.colunas[aba]) return;
+    if (estado.tabelas[aba]) { estado.tabelas[aba].destroy(); estado.tabelas[aba] = null; }
+    const colunas = colunasEscolhidas(estado.colunas[aba]);
+    if (aba === "extrato") {
+        const r = criarGradeExtrato({
+            container: "#grade_extrato", colunas, getFiltros: () => filtros("extrato"),
+            aoCarregar: (resposta) => {
+                estado.ultimaResposta = resposta;
+                estado.linhas = new Map((resposta.data || []).map((l) => [Number(l.codigo), l]));
+                desenharBarra(resposta);
+                desenharContagens(resposta.contagens);
+                desenharCards("#cards_extrato", resposta.data || [], estado.tabelas.extrato);
+            },
         });
-        const contas = (response && response.data) || [];
-        cacheContas = contas;
-
-        const $select = $("#filtro_conta");
-        const valorAtual = $select.val() || [];
-
-        $select.empty();
-
-        contas.forEach((c) => {
-            const cod = String(c.codigo || c.CODIGO);
-            const nome = c.nome || c.NOME || "Conta Bancária";
-            const banco = c.banco || c.BANCO || "";
-            const agencia = c.agencia || c.AGENCIA || "";
-            const numConta = c.conta || c.CONTA || "";
-            const filial = c.filial || c.FILIAL || "";
-
-            let detalhes = [];
-            if (filial) detalhes.push(`Filial ${filial}`);
-            if (banco) detalhes.push(banco);
-            if (agencia) detalhes.push(`Ag: ${agencia}`);
-            if (numConta) detalhes.push(`CC: ${numConta}`);
-
-            const label = detalhes.length ? `${nome} (${detalhes.join(" | ")})` : nome;
-            $select.append(`<option value="${cod}">${label}</option>`);
+        estado.tabelas.extrato = r.tabela;
+        estado.ordenacao.extrato = r.ordenacao;
+        r.tabela.on("draw", () => { descrever(r.tabela.page.info().recordsDisplay, "extrato"); atualizarSelecao(); });
+        r.tabela.on("select deselect", atualizarSelecao);
+    } else {
+        const r = criarGradeLancamentos({
+            container: "#grade_lancamentos", colunas, getFiltros: () => filtros("lancamentos"),
+            aoCarregar: (resposta) => { estado.lancamentos = new Map((resposta.data || []).map((l) => [Number(l.codigo), l])); },
         });
+        estado.tabelas.lancamentos = r.tabela;
+        estado.ordenacao.lancamentos = r.ordenacao;
+        r.tabela.on("draw", () => { descrever(r.tabela.page.info().recordsDisplay, "lancamentos"); atualizarSelecao(); });
+        r.tabela.on("select deselect", atualizarSelecao);
+    }
+    if ($("#filtro_conta").val()) estado.tabelas[aba].ajax.reload();
+}
 
-        // Restaura valores selecionados anteriormente
-        let valoresParaSelecionar = Array.isArray(valorAtual) && valorAtual.length ? valorAtual : [];
-        if (!valoresParaSelecionar.length) {
-            try {
-                const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
-                if (salvos && salvos.conta_id) {
-                    valoresParaSelecionar = salvos.conta_id.split(",").filter(Boolean);
-                }
-            } catch (e) {}
-        }
-        if (valoresParaSelecionar.length) {
-            $select.val(valoresParaSelecionar);
-        }
+/** Depois de gravar: recarrega a aba (mantendo a página) e as contas (pendências e Open Finance). */
+export async function aposGravar() {
+    const t = estado.tabelas[estado.aba];
+    if (t) { t.column(0).checkboxes.deselectAll(); t.ajax.reload(null, false); }
+    await carregarContas($("#filtro_conta").val());
+}
 
-        // Inicializa o Select2 com multi-seleção e busca digitada
-        if ($.fn.select2) {
-            if ($select.data("select2")) {
-                $select.select2("destroy");
-            }
-            $select.select2({
-                theme: "bootstrap4",
-                width: "100%",
-                placeholder: "Selecione uma ou mais contas bancárias...",
-                allowClear: true,
-                closeOnSelect: false,
-                language: {
-                    noResults: function () {
-                        return "Nenhuma conta bancária encontrada";
-                    },
-                },
+function criarAvancados() {
+    const definir = (aba, tela, catalogo, nomeSingular, nomePlural) => criarFiltroAvancado({
+        tela, catalogo, nomeSingular, nomePlural,
+        painel: `#painel_filtro_avancado_${aba}`, botao: `#btnFiltroAvancado_${aba}`, menuSalvos: `#menu_filtros_salvos_${aba}`, etiquetas: `#etiquetas_filtro_avancado_${aba}`,
+        contar: (definicao) => {
+            const p = { ...filtrosRapidos(aba), avancado: JSON.stringify(definicao), somente_total: 1 };
+            Object.keys(p).forEach((k) => p[k] === "" && delete p[k]);
+            return api_get(`/conciliacao_bancaria/${aba}`, p).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
+        },
+        aoAplicar: () => { if (estado.aba === aba) recarregar(); },
+    });
+    estado.avancado.extrato = definir("extrato", "conciliacao_extrato", "/conciliacao_bancaria/extrato/filtros", "linha", "linhas");
+    estado.avancado.lancamentos = definir("lancamentos", "conciliacao_lancamentos", "/conciliacao_bancaria/lancamentos/filtros", "lançamento", "lançamentos");
+}
+
+/** Importação do OFX: a conta vem do arquivo; se não identificar, pede a conta e manda de novo. */
+async function importar(arquivo, contaEscolhida = "") {
+    const conteudo = await new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = () => {
+            // OFX costuma vir em Windows-1252: relê nessa codificação quando o cabeçalho diz
+            const texto = String(leitor.result || "");
+            if (/CHARSET:\s*(1252|CP1252|ISO-8859-1)/i.test(texto.slice(0, 600))) {
+                const l2 = new FileReader();
+                l2.onload = () => resolve(String(l2.result || ""));
+                l2.onerror = reject;
+                l2.readAsText(arquivo, "windows-1252");
+            } else resolve(texto);
+        };
+        leitor.onerror = reject;
+        leitor.readAsText(arquivo, "utf-8");
+    });
+    const r = await api_requisicao("POST", "/conciliacao_bancaria/importar_ofx", { conteudo, arquivo: arquivo.name, conta: contaEscolhida || undefined });
+    if (!r.ok) {
+        if (r.status === 422 && r.dados && r.dados.precisa_conta) {
+            const opcoes = Object.fromEntries(estado.contas.map((c) => [c.codigo, c.nome]));
+            const escolha = await Swal.fire({
+                icon: "question", title: "De qual conta é este extrato?", html: `<p class="text-left small">${escapar(r.mensagem)}</p>`,
+                input: "select", inputOptions: opcoes, inputValue: $("#filtro_conta").val(), showCancelButton: true, confirmButtonText: "Importar nesta conta", cancelButtonText: "Cancelar",
             });
-        }
-
-        // Renderiza a tabela de saldos se houver contas selecionadas
-        renderizarTabelaSaldos();
-    } catch (e) {
-        console.warn("Erro ao carregar contas para o filtro:", e);
-    }
-}
-
-async function verificarBotaoOpenFinance() {
-    try {
-        const response = await api_get("/contas_movimento/", {
-            ativa: "S",
-            limit: -1,
-        });
-        const contas = (response && response.data) ? response.data : [];
-        const temContaOpenFinance = contas.some((conta) => {
-            return conta.open_finance === true || conta.open_finance === 1 || conta.open_finance === "1" || conta.open_finance === "S";
-        });
-
-        if (temContaOpenFinance) {
-            $("#btnOpenFinance").prop("disabled", false).attr("title", "Abrir painel de contas Open Finance");
-        } else {
-            $("#btnOpenFinance").prop("disabled", true).attr("title", "Nenhuma conta bancária habilitada no Open Finance");
-        }
-    } catch (error) {
-        console.warn("Erro ao verificar contas com Open Finance:", error);
-        $("#btnOpenFinance").prop("disabled", true);
-    }
-}
-
-async function carregarResumoContasOpenFinance() {
-    const $tbody = $("#corpoContasOpenFinance");
-    const $total = $("#totalGeralPendentesOpenFinance");
-    const $info = $("#infoContasOpenFinance");
-
-    $tbody.html(`
-        <tr>
-            <td colspan="7" class="text-center text-muted py-4">
-                <div class="spinner-border text-info spinner-border-sm mr-2" role="status"></div>
-                Carregando contas integradas...
-            </td>
-        </tr>
-    `);
-
-    try {
-        const response = await api_get("/conciliacoes/open_finance/contas");
-        if (!response || !response.success) {
-            throw new Error((response && response.message) ? response.message : "Falha ao buscar contas Open Finance");
-        }
-
-        const totalGeral = response.totalGeralPendentes || 0;
-        if (totalGeral > 0) {
-            $total.removeClass("badge-success badge-light").addClass("badge-warning text-dark").text(`${totalGeral} pendente(s)`);
-        } else {
-            $total.removeClass("badge-warning text-dark").addClass("badge-success text-white").text("0 pendentes");
-        }
-
-        const contas = response.contas || [];
-        $info.text(`${contas.length} conta(s) habilitada(s) encontrada(s)`);
-
-        if (contas.length === 0) {
-            $tbody.html(`
-                <tr>
-                    <td colspan="7" class="text-center text-muted py-4">
-                        <i class="fas fa-info-circle mr-1"></i> Nenhuma conta bancária habilitada no Open Finance foi encontrada.
-                    </td>
-                </tr>
-            `);
+            if (escolha.isConfirmed && escolha.value) return importar(arquivo, escolha.value);
             return;
         }
+        return avisarErroApi(r, "Não foi possível importar o arquivo");
+    }
+    await Swal.fire({ icon: r.dados.novas ? "success" : "info", title: r.dados.novas ? "Extrato importado" : "Nada novo no arquivo", text: r.dados.message });
+    await carregarContas(r.dados.conta.codigo);
+    $("#filtro_conta").val(String(r.dados.conta.codigo));
+    if (r.dados.inicio) { $("#filtro_data_inicial").val(r.dados.inicio); $("#filtro_data_final").val(r.dados.fim); }
+    $("#filtro_situacao").val("pendentes");
+    if (estado.aba !== "extrato") trocarAba("extrato"); else recarregar();
+}
 
-        let linhasHtml = "";
-        contas.forEach((c) => {
-            const pendentes = parseInt(c.pendentes || 0, 10);
-            const totalLinhas = parseInt(c.totalLinhas || 0, 10);
+/** Depois de mudar uma regra: recalcula as sugestões das linhas pendentes no período e recarrega. */
+export async function recalcularSugestoes() {
+    const f = filtrosRapidos("extrato");
+    if (!f.conta) return;
+    await api_requisicao("POST", "/conciliacao_bancaria/sugestoes", { conta: f.conta, data_inicial: f.data_inicial, data_final: f.data_final });
+    recarregar(true);
+}
 
-            let pendentesBadge = "";
-            if (pendentes > 0) {
-                pendentesBadge = `
-                    <span class="badge badge-warning text-dark px-2 py-1 font-weight-bold" style="font-size: 0.85rem;">
-                        <i class="fas fa-clock mr-1"></i> ${pendentes} pendente(s)
-                    </span>`;
-            } else if (totalLinhas > 0) {
-                pendentesBadge = `
-                    <span class="badge badge-success px-2 py-1 font-weight-bold" style="font-size: 0.82rem;">
-                        <i class="fas fa-check-circle mr-1"></i> Conciliado
-                    </span>`;
-            } else {
-                pendentesBadge = `
-                    <span class="badge badge-light border text-muted px-2 py-1 font-weight-normal" style="font-size: 0.82rem;">
-                        <i class="fas fa-minus mr-1"></i> Sem transações
-                    </span>`;
-            }
-
-            const bancoInfo = `
-                <div class="font-weight-bold text-dark" style="font-size: 0.875rem;">${c.banco || "-"}</div>
-                <div class="text-muted small" style="font-size: 0.75rem;">Ag: ${c.agencia || "-"} | CC: ${c.conta || "-"}</div>
-            `;
-
-            const syncInfo = c.dataImportacao
-                ? `<span class="font-weight-bold text-dark">${formatarDataSimples(c.dataImportacao)}</span>`
-                : '<span class="text-muted small">Nunca</span>';
-
-            let btnAcao = "";
-            const baseUrl = window.base_url || "";
-            if (c.extratoId) {
-                btnAcao = `
-                    <a href="${baseUrl}/financial/conciliations/ofx/${c.extratoId}?origem=open_finance" 
-                       class="btn btn-xs btn-primary font-weight-bold px-2 py-1"
-                       title="Abrir tela de conciliação desta conta">
-                        <i class="fas fa-check-double mr-1"></i> Conciliar
-                    </a>`;
-            } else {
-                btnAcao = `
-                    <button type="button" class="btn btn-xs btn-light border text-muted px-2 py-1" disabled title="Nenhum extrato sincronizado ainda">
-                        <i class="fas fa-ban mr-1"></i> Sem dados
-                    </button>`;
-            }
-
-            linhasHtml += `
-                <tr>
-                    <td class="text-center font-weight-bold text-muted" style="vertical-align: middle; font-size: 0.85rem;">${c.codigo}</td>
-                    <td style="vertical-align: middle;">
-                        <div class="font-weight-bold text-dark" style="font-size: 0.875rem;">${c.filialNome || "Filial " + c.filial}</div>
-                        <div class="small text-muted" style="font-size: 0.75rem;">Filial ${c.filial}</div>
-                    </td>
-                    <td style="vertical-align: middle;">
-                        <span class="font-weight-bold text-dark" style="font-size: 0.875rem;">${c.nome || "-"}</span>
-                    </td>
-                    <td style="vertical-align: middle;">${bancoInfo}</td>
-                    <td class="text-center" style="vertical-align: middle;">${pendentesBadge}</td>
-                    <td class="text-center" style="vertical-align: middle; font-size: 0.85rem;">${syncInfo}</td>
-                    <td class="text-center" style="vertical-align: middle;">${btnAcao}</td>
-                </tr>`;
-        });
-
-        $tbody.html(linhasHtml);
-    } catch (error) {
-        console.error("Erro ao carregar resumo de contas Open Finance:", error);
-        $tbody.html(`
-            <tr>
-                <td colspan="7" class="text-center text-danger py-4">
-                    <i class="fas fa-exclamation-triangle mr-1"></i> Falha ao carregar contas Open Finance: ${error.message}
-                </td>
-            </tr>`);
-        $total.removeClass("badge-warning").addClass("badge-light text-muted").text("0");
+/** Links do Log de usuário (financial/conciliations?linha=55 / ?lancamento=900 / ?regra=3). */
+async function abrirPeloLink() {
+    const p = new URLSearchParams(location.search);
+    if (p.get("regra")) return abrirRegras({ editar: Number(p.get("regra")), aoMudar: recalcularSugestoes });
+    if (p.get("linha")) {
+        const r = await api_requisicao("GET", `/conciliacao_bancaria/extrato/linhas/${Number(p.get("linha"))}`);
+        if (!r.ok) return avisarErroApi(r, "Linha do extrato");
+        $("#filtro_conta").val(String(r.dados.conta.codigo));
+        $("#filtro_data_inicial").val(somaDias(r.dados.data, -3)); $("#filtro_data_final").val(somaDias(r.dados.data, 3));
+        $("#filtro_situacao").val(r.dados.situacao === "conciliada" ? "conciliadas" : r.dados.situacao === "ignorada" ? "ignoradas" : "pendentes");
+        if (estado.aba !== "extrato") trocarAba("extrato"); else recarregar();
+        return abrirLinha(r.dados);
+    }
+    if (p.get("lancamento")) {
+        const r = await api_requisicao("GET", `/conciliacao_bancaria/lancamentos/${Number(p.get("lancamento"))}`);
+        if (!r.ok) return avisarErroApi(r, "Lançamento");
+        $("#filtro_conta").val(String(r.dados.conta.codigo));
+        $("#filtro_texto").val(String(r.dados.codigo));
+        $("#filtro_situacao_lanc").val("todos");
+        $("#filtro_data_inicial").val(""); $("#filtro_data_final").val("");
+        trocarAba("lancamentos");
     }
 }
 
 $(async function () {
-    restaurarFiltros();
-    await carregarContasFiltro();
+    const salvos = { ...PADRAO(), ...(ler(CHAVE_FILTROS) || {}) };
+    $("#filtro_data_inicial").val(salvos.data_inicial); $("#filtro_data_final").val(salvos.data_final);
+    $("#filtro_texto").val(salvos.texto || ""); $("#filtro_situacao").val(salvos.situacao || "pendentes");
+    $("#filtro_situacao_lanc").val(salvos.situacao_lanc || "pendentes"); $("#filtro_tipo").val(salvos.tipo || "");
+    $("#data_conciliacao").val(hoje());
+    criarAvancados();
+    const av = ler(CHAVE_AVANCADO) || {};
+    const [ec, el] = await Promise.all([
+        carregarColunasGrid("conciliacao_extrato"), carregarColunasGrid("conciliacao_lancamentos"),
+        estado.avancado.extrato.restaurar(av.extrato || null), estado.avancado.lancamentos.restaurar(av.lancamentos || null), carregarContas(salvos.conta),
+    ]);
+    estado.colunas.extrato = ec;
+    estado.colunas.lancamentos = el;
+    ligarAcoes({ estado, recarregar: aposGravar, recalcular: recalcularSugestoes, contaAtual });
+    trocarAba(new URLSearchParams(location.search).get("lancamento") ? "lancamentos" : salvos.aba);
+    abrirPeloLink();
 
-    let tabela;
-
-    // Sem a permissão (Conciliar 120.06 / Desconciliar 120.07) o botão fica sempre clicável: o clique mostra
-    // o "Acesso Negado" antes de pedir seleção ou data (ver data-sem-permissao no template).
-    const semPermissao = (seletor) => $(seletor).is("[data-sem-permissao]");
-
-    const atualizarBotoesAcao = () => {
-        if (!tabela) return;
-        const qtd = tabela.column(0).checkboxes.selected().count();
-        const situacao = $("#filtro_conciliado").val();
-        const dataConciliacao = $("#dataConciliacao").val();
-
-        if (situacao === "S") {
-            $("#btnDesconciliar")
-                .show()
-                .prop("disabled", qtd === 0 && !semPermissao("#btnDesconciliar"))
-                .html(`<i class="fas fa-undo mr-1"></i> Desconciliar${qtd ? ` (${qtd})` : ""}`);
-            $("#btnConciliar").hide();
-            $("#dataConciliacao").hide();
-            $("#saldoAnteriorContainer").removeClass("d-none").addClass("d-flex");
-        } else if (situacao === "N") {
-            $("#btnConciliar")
-                .show()
-                .prop("disabled", (qtd === 0 || !dataConciliacao) && !semPermissao("#btnConciliar"))
-                .html(`<i class="fas fa-check mr-1"></i> Conciliar${qtd ? ` (${qtd})` : ""}`);
-            $("#btnDesconciliar").hide();
-            $("#dataConciliacao").show();
-            $("#saldoAnteriorContainer").removeClass("d-flex").addClass("d-none");
-        } else {
-            // "Todos"
-            $("#btnConciliar").show().prop("disabled", !semPermissao("#btnConciliar")).html('<i class="fas fa-check mr-1"></i> Conciliar');
-            $("#btnDesconciliar").hide();
-            $("#dataConciliacao").show();
-            $("#saldoAnteriorContainer").removeClass("d-flex").addClass("d-none");
-        }
-    };
-
-    const atualizarSaldoAnterior = (saldo) => {
-        const formatado = formatarMoeda(saldo);
-        $("#saldoAnteriorValor").text(formatado);
-    };
-
-    tabela = criarListagem({
-        getFiltros: lerFiltros,
-        aoCarregar: descreverFiltros,
-        aoAtualizarSaldo: atualizarSaldoAnterior,
-    });
-
-    const recarregar = () => {
-        guardarFiltros();
-        atualizarBotoesAcao();
-        renderizarTabelaSaldos();
-        tabela.ajax.reload();
-    };
-
+    $(document).on("conc:selecao", atualizarSelecao);
+    $(".conc-abas").on("click", ".nav-link", function (e) { e.preventDefault(); trocarAba($(this).data("aba")); });
     let temporizador = null;
-    $("#filtro_texto").on("input", () => {
-        clearTimeout(temporizador);
-        temporizador = setTimeout(recarregar, 350);
-    });
-
-    $("#filtro_conta, #filtro_conciliado, #filtro_origem, #filtro_tipo, #filtro_data_inicial, #filtro_data_final").on(
-        "change",
-        recarregar
-    );
-
-    // Alternar visibilidade da tabela de saldos de todas as contas
-    $("#btnToggleTabelaTodasContas").on("click", (e) => {
-        e.preventDefault();
-        const $painel = $("#painel-saldos-contas");
-        if ($painel.is(":visible")) {
-            painelSaldosForcado = false;
-            $painel.slideUp(180);
-        } else {
-            renderizarTabelaSaldos(true);
-        }
-    });
-
-    // Fechar painel de saldos
-    $("#btnFecharPainelSaldos").on("click", (e) => {
-        e.preventDefault();
-        painelSaldosForcado = false;
-        $("#painel-saldos-contas").slideUp(180);
-    });
-
+    $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => recarregar(), 350); });
+    $("#filtro_conta, #filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_situacao_lanc, #filtro_tipo").on("change", () => recarregar());
     $("#btnLimparFiltros").on("click", () => {
-        painelSaldosForcado = false;
-        $("#filtro_texto").val("");
-        if ($.fn.select2 && $("#filtro_conta").data("select2")) {
-            $("#filtro_conta").val([]).trigger("change.select2");
-        } else {
-            $("#filtro_conta").val("");
-        }
-        $("#filtro_conciliado").val("N");
-        $("#filtro_origem").val("todas");
-        $("#filtro_tipo").val("");
-        $("#filtro_data_inicial").val("");
-        $("#filtro_data_final").val("");
-        $("#painel-saldos-contas").slideUp(180);
+        const p = PADRAO();
+        estado.avancado[estado.aba].limpar();
+        $("#filtro_data_inicial").val(p.data_inicial); $("#filtro_data_final").val(p.data_final); $("#filtro_texto").val("");
+        $("#filtro_situacao").val(p.situacao); $("#filtro_situacao_lanc").val(p.situacao_lanc); $("#filtro_tipo").val("");
         recarregar();
-        $("#filtro_texto").trigger("focus");
+    });
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({
+        tela: estado.aba === "extrato" ? "conciliacao_extrato" : "conciliacao_lancamentos", estado: estado.colunas[estado.aba],
+        aoAplicar: () => montarGrade(estado.aba),
+    }));
+
+    $("#btnImportarOfx").on("click", () => $("#arquivo_ofx").val("").trigger("click"));
+    $("#arquivo_ofx").on("change", function () { if (this.files && this.files[0]) importar(this.files[0]); });
+
+    $("#btnSincronizar").on("click", async () => {
+        const c = contaAtual();
+        if (!c) return;
+        const r = await api_requisicao("POST", "/conciliacao_bancaria/open_finance/sincronizar", { conta: c.codigo });
+        if (!r.ok) return avisarErroApi(r, "Não foi possível sincronizar");
+        toastr.info(r.dados.message, "Open Finance");
+        // Acompanha a situação da conta até terminar (o sino também avisa)
+        for (let i = 0; i < 40; i++) {
+            await new Promise((ok) => setTimeout(ok, 1500));
+            await carregarContas(c.codigo);
+            desenharBarra(estado.ultimaResposta);
+            const atual = contaAtual();
+            if (!atual || atual.of_situacao !== "P") break;
+        }
+        const fim = contaAtual();
+        if (fim && fim.of_situacao === "E") Swal.fire({ icon: "error", title: "Open Finance", text: fim.of_mensagem || "A sincronização falhou." });
+        else if (fim) toastr.success(fim.of_mensagem || "Sincronização concluída.", "Open Finance");
+        recarregar(true);
     });
 
-    // Monitora seleção de checkboxes para habilitar/desabilitar botões
-    tabela.on("select deselect draw", () => setTimeout(atualizarBotoesAcao));
-    $("#datatable-conciliations").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotoesAcao));
-    $("#dataConciliacao").on("input change", atualizarBotoesAcao);
+    $("#btnRegras").on("click", () => abrirRegras({ aoMudar: recalcularSugestoes }));
 
-    // Conciliar lançamentos selecionados
-    $("#btnConciliar").on("click", async () => {
-        const ids = tabela.column(0).checkboxes.selected().toArray();
-        const dataConciliacao = $("#dataConciliacao").val();
-
-        if (!dataConciliacao) {
-            Swal.fire("Atenção", "Informe a data de conciliação.", "warning");
-            return;
-        }
-
-        if (ids.length === 0) {
-            Swal.fire("Atenção", "Selecione ao menos um lançamento para conciliar.", "warning");
-            return;
-        }
-
-        const confirm = await Swal.fire({
-            title: "Confirmar Conciliação",
-            html: `Deseja conciliar <b>${ids.length}</b> lançamento(s) na data <b>${formatarDataSimples(dataConciliacao)}</b>?`,
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Sim, conciliar",
-            cancelButtonText: "Cancelar",
-        });
-
-        if (!confirm.isConfirmed) return;
-
-        Swal.fire({
-            title: "Processando...",
-            text: `Conciliando 0 de ${ids.length} lançamentos`,
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading(),
-        });
-
-        let sucesso = 0;
-        let erros = 0;
-        const avisos = [];
-
-        for (let i = 0; i < ids.length; i++) {
-            const id = ids[i];
-            Swal.update({ text: `Conciliando ${i + 1} de ${ids.length} lançamentos` });
-            const res = await api_requisicao("PUT", "/conciliacoes/conciliar/" + id, {
-                data_conciliacao: dataConciliacao,
-                conciliacao: "S",
-            });
-            // Sem permissão (Conciliar, data diferente de hoje ou mês anterior): para e mostra o caminho
-            if (res.status === 403) {
-                tabela.ajax.reload(null, false);
-                avisarErroApi(res, "Acesso Negado");
-                return;
-            }
-            if (res.ok) {
-                sucesso++;
-            } else {
-                erros++;
-                if (res.mensagem) avisos.push(res.mensagem);
-            }
-        }
-
-        if (avisos.length) {
-            Swal.fire({
-                title: sucesso ? "Concluído com avisos" : "Nenhum lançamento conciliado",
-                html: `Conciliados: <b>${sucesso}</b><br>Não conciliados: <b>${erros}</b><ul class="text-left small mt-2 mb-0">${avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>`,
-                icon: "warning",
-            });
-        } else if (erros === 0) {
-            Swal.fire({
-                title: "Sucesso!",
-                html: `Todos os <b>${sucesso}</b> lançamento(s) foram conciliados com sucesso.`,
-                icon: "success",
-            });
-        } else if (sucesso > 0) {
-            Swal.fire({
-                title: "Concluído com avisos",
-                html: `Conciliados: <b>${sucesso}</b><br>Erros: <b>${erros}</b>`,
-                icon: "warning",
-            });
-        } else {
-            Swal.fire("Falha", "Não foi possível conciliar os lançamentos selecionados.", "error");
-        }
-
-        tabela.column(0).checkboxes.deselectAll();
-        tabela.ajax.reload(null, false);
-        atualizarBotoesAcao();
+    $("#btnRecalcular").on("click", async () => {
+        const f = filtrosRapidos("extrato");
+        const r = await api_requisicao("POST", "/conciliacao_bancaria/sugestoes", { conta: f.conta, data_inicial: f.data_inicial, data_final: f.data_final });
+        if (!r.ok) return avisarErroApi(r, "Não foi possível atualizar as sugestões");
+        toastr.success(`${r.dados.sugeridas || 0} linha(s) com sugestão.`, "Sugestões atualizadas");
+        recarregar(true);
     });
 
-    // Desconciliar lançamentos selecionados
-    $("#btnDesconciliar").on("click", async () => {
-        const ids = tabela.column(0).checkboxes.selected().toArray();
-
-        if (ids.length === 0) {
-            Swal.fire("Atenção", "Selecione ao menos um lançamento para desconciliar.", "warning");
-            return;
-        }
-
-        const confirm = await Swal.fire({
-            title: "Confirmar Desconciliação",
-            html: `Deseja desconciliar <b>${ids.length}</b> lançamento(s)?`,
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Sim, desconciliar",
-            cancelButtonText: "Cancelar",
-        });
-
-        if (!confirm.isConfirmed) return;
-
-        Swal.fire({
-            title: "Processando...",
-            text: `Desconciliando 0 de ${ids.length} lançamentos`,
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading(),
-        });
-
-        let sucesso = 0;
-        let erros = 0;
-        const avisos = [];
-
-        for (let i = 0; i < ids.length; i++) {
-            const id = ids[i];
-            Swal.update({ text: `Desconciliando ${i + 1} de ${ids.length} lançamentos` });
-            const res = await api_requisicao("PUT", "/conciliacoes/desconciliar/" + id, { desconciliar: true });
-            // Sem permissão (Desconciliar ou mês anterior ao atual): para e mostra o caminho
-            if (res.status === 403) {
-                tabela.ajax.reload(null, false);
-                avisarErroApi(res, "Acesso Negado");
-                return;
-            }
-            if (res.ok) {
-                sucesso++;
-            } else {
-                erros++;
-                if (res.mensagem) avisos.push(res.mensagem);
-            }
-        }
-
-        if (avisos.length) {
-            Swal.fire({
-                title: sucesso ? "Concluído com avisos" : "Nenhum lançamento desconciliado",
-                html: `Desconciliados: <b>${sucesso}</b><br>Não desconciliados: <b>${erros}</b><ul class="text-left small mt-2 mb-0">${avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>`,
-                icon: "warning",
-            });
-        } else if (erros === 0) {
-            Swal.fire({
-                title: "Sucesso!",
-                html: `Todos os <b>${sucesso}</b> lançamento(s) foram desconciliados com sucesso.`,
-                icon: "success",
-            });
-        } else if (sucesso > 0) {
-            Swal.fire({
-                title: "Concluído com avisos",
-                html: `Desconciliados: <b>${sucesso}</b><br>Erros: <b>${erros}</b>`,
-                icon: "warning",
-            });
-        } else {
-            Swal.fire("Falha", "Não foi possível desconciliar os lançamentos selecionados.", "error");
-        }
-
-        tabela.column(0).checkboxes.deselectAll();
-        tabela.ajax.reload(null, false);
-        atualizarBotoesAcao();
+    $("#btnConfirmarSelecionadas").on("click", () => {
+        const ids = estado.tabelas.extrato.column(0).checkboxes.selected().toArray().map(Number);
+        const linhas = ids.map((i) => estado.linhas.get(i)).filter((l) => l && l.sugestao && l.situacao !== "conciliada" && l.situacao !== "ignorada");
+        confirmarLinhas(linhas);
     });
 
-    // Módulo OFX
-    inicializarModuloOfx();
-
-    // Verificação de contas Open Finance
-    verificarBotaoOpenFinance();
-
-    $("#btnOpenFinance").on("click", (e) => {
+    $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
-        $("#modalContasOpenFinance").modal("show");
-        carregarResumoContasOpenFinance();
+        const aba = estado.aba;
+        const t = estado.tabelas[aba];
+        const [coluna, direcao] = (t && t.order()[0]) || [1, "asc"];
+        const f = filtros(aba);
+        const extras = { aba, colunas: (estado.colunas[aba].atuais || []).join(","), ordem: estado.ordenacao[aba][coluna] || "data", direcao };
+        if (f.avancado) extras.avancado_texto = estado.avancado[aba].descricao();
+        const url = `${window.base_url || ""}/financial/conciliations/exportar/${$(this).data("formato")}?${new URLSearchParams({ ...f, ...extras })}`;
+        abrirExportacao({ url, formato: $(this).data("formato"), tabela: t, titulo: `Conciliação bancária - ${aba === "extrato" ? "extrato" : "lançamentos"}` });
     });
-
-    $("#btnRecarregarContasOpenFinance").on("click", (e) => {
-        e.preventDefault();
-        carregarResumoContasOpenFinance();
-    });
-
-    $("#btnSincronizarOpenFinanceAgora").on("click", async function (e) {
-        e.preventDefault();
-        const $btn = $(this);
-        const $icon = $("#iconSyncOpenFinance");
-
-        const confirm = await Swal.fire({
-            title: "Sincronizar Extratos Open Finance?",
-            text: "A rotina irá consultar a API bancária para todas as contas habilitadas e importar as movimentações.",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: '<i class="fas fa-sync-alt mr-1"></i> Sincronizar Agora',
-            cancelButtonText: "Cancelar",
-            confirmButtonColor: "#17a2b8",
-        });
-
-        if (!confirm.isConfirmed) return;
-
-        try {
-            $btn.prop("disabled", true);
-            $icon.addClass("fa-spin");
-
-            Swal.fire({
-                title: "Sincronizando extratos...",
-                text: "Consultando API bancária e processando transações. Por favor, aguarde.",
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: () => Swal.showLoading(),
-            });
-
-            const res = await gravarApi("POST", "/conciliacoes/open_finance/sincronizar", {});
-
-            let msgComplementar = "";
-            if (res && res.resultados && res.resultados.length > 0) {
-                const totalNovas = res.resultados.reduce((acc, r) => acc + (r.novasTransacoes || r.novas || 0), 0);
-                const totalIgnoradas = res.resultados.reduce((acc, r) => acc + (r.transacoesIgnoradas || r.ignoradas || 0), 0);
-                const protocolosCriados = res.resultados.filter((r) => r.status === "protocolo_solicitado").length;
-                const protocolosProcessando = res.resultados.filter((r) => r.status === "protocolo_em_processamento").length;
-
-                let detalhes = [];
-                if (totalNovas > 0) detalhes.push(`<strong>Novas transações:</strong> ${totalNovas}`);
-                if (totalIgnoradas > 0) detalhes.push(`<strong>Já importadas:</strong> ${totalIgnoradas}`);
-                if (protocolosCriados > 0) detalhes.push(`<strong>Protocolos solicitados:</strong> ${protocolosCriados}`);
-                if (protocolosProcessando > 0) detalhes.push(`<strong>Em processamento bancário:</strong> ${protocolosProcessando}`);
-
-                if (detalhes.length > 0) {
-                    msgComplementar = `<div class="mt-2 text-left small text-muted border-top pt-2">${detalhes.join("<br>")}</div>`;
-                }
-            }
-
-            Swal.fire({
-                title: "Sincronização Concluída!",
-                html: `<p class="mb-1">${res.message || "Extratos sincronizados com sucesso!"}</p>${msgComplementar}`,
-                icon: "success",
-            });
-
-            await carregarResumoContasOpenFinance();
-        } catch (error) {
-            console.error("Erro na sincronização manual:", error);
-            if (error.status === 403) { avisarErroApi({ status: 403, mensagem: error.message }); return; } // sem permissão: mensagem da API com o caminho
-            Swal.fire({
-                title: "Erro na Sincronização",
-                text: error.message || "Ocorreu um erro ao comunicar com a API do Open Finance.",
-                icon: "error",
-            });
-        } finally {
-            $btn.prop("disabled", false);
-            $icon.removeClass("fa-spin");
-        }
-    });
-
-    atualizarBotoesAcao();
-    $("#filtro_texto").trigger("focus");
 });

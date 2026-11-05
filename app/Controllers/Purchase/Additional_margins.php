@@ -17,7 +17,7 @@ class Additional_margins extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 339 - Composições da margem
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 339 - Composições da margem
     private const PERMISSAO_CONSULTAR = '339.01';
     private const PERMISSAO_NOVO = '339.02';
     private const PERMISSAO_ALTERAR = '339.03';

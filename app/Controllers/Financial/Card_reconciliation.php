@@ -18,7 +18,7 @@ class Card_reconciliation extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Aba Venda e Faturamento > Configurações > 433 - Integrações SAX
+    // Cadastros > Colaboradores > Configurar Permissões > Aba Venda e Faturamento > Configurações > 433 - Integrações SAX
     // (.87 Conciliar Dados XKEY Conciliação: a mesma da tela do desktop, também para exportar a prévia)
     private const PERMISSAO_CONSULTAR = '433.87';
 

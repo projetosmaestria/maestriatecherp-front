@@ -225,8 +225,10 @@ function mostrarDetalhe(i) {
             partes.push(`<p class="text-left small">Há um lançamento com o mesmo NSU e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita na integração. Confira o valor lançado no SAX. Se ele estiver certo, vincule para aceitar a diferença.</p>`);
             partes.push(tabelaComparacao(i, l));
             if (!l.baixado) acoes.push(`<button type="button" class="btn btn-sm btn-primary conc-vincular" data-mov="${l.id}"><i class="fas fa-check mr-1"></i>Aceitar a diferença e vincular</button>`);
+            else partes.push('<p class="text-left small">Esse lançamento já está baixado e não pode receber este pagamento. Se a venda foi lançada com outro NSU, use "Buscar outro lançamento".</p>');
         } else if (i.motivo === "varios_lancamentos") {
-            partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm este NSU (ou autorização) e parcela, e o valor não decide entre eles. Escolha o certo:</p>`);
+            const todosBaixados = (i.candidatos || []).every((l) => l.baixado);
+            partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm este NSU (ou autorização) e parcela, e o valor não decide entre eles. ${todosBaixados ? "Todos já estão baixados, então nenhum pode receber este pagamento: se a venda foi lançada com outro NSU, use \"Buscar outro lançamento\"." : "Escolha o certo:"}</p>`);
             partes.push(`<ul class="list-unstyled text-left small mb-2">${(i.candidatos || []).map((l) => `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-1"><span>${escapar(documento(l))} · ${escapar(l.conta)} · ${escapar(l.cartao)} · aut. ${escapar(l.autorizacao || "—")} · parcela ${l.parcela} · <b>${reais(l.valor_bruto)}</b> · lançado em ${data(l.data_lancamento)}${l.baixado ? " · baixado" : ""}</span>${botaoVincular(l)}</li>`).join("")}</ul>`);
         }
         acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Buscar outro lançamento</button>');

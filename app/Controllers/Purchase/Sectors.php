@@ -17,7 +17,7 @@ class Sectors extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 050 - Setores
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 050 - Setores
     private const PERMISSAO_CONSULTAR = '050.01';
     private const PERMISSAO_NOVO = '050.02';
     private const PERMISSAO_ALTERAR = '050.03';

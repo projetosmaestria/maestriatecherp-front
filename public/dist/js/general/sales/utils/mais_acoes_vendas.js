@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao, tabela } from "../../../helpers/acoes_registro.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { imprimirVenda } from "./imprimir_venda.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -55,7 +56,8 @@ function grupos(r, tela) {
         ]],
         ["Ações", acoes],
         ["Enviar ao cliente", [
-            ["email", "fa-envelope", "Enviar por e-mail"],
+            ["imprimir", "fa-print", "Imprimir / enviar por WhatsApp"],
+            ["email","fa-envelope", "Enviar por e-mail"],
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
         ]],
     ];
@@ -241,6 +243,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "duplicar": duplicar(codigo, tela, regras(), r).then((feito) => { if (feito) aoConcluir(); }); break;
             case "vendedor": alterarVendedor(codigo, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
+            case "imprimir": imprimirVenda(codigo); break;
             case "email": email(codigo); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             default: break;

@@ -13,7 +13,7 @@ class Unit_measurement extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 1003 - Unidades de medida
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Produtos > 1003 - Unidades de medida
     private const PERMISSAO_CONSULTAR = '1003.01';
     private const PERMISSAO_NOVO = '1003.02';
     private const PERMISSAO_ALTERAR = '1003.03';

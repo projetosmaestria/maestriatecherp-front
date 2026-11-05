@@ -13,7 +13,7 @@ class User_groups extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > 407 - Grupos de Usuários
+    // Cadastros > Colaboradores > Configurar Permissões > 407 - Grupos de Usuários
     private const PERMISSAO_CONSULTAR = '407.01';
     private const PERMISSAO_NOVO = '407.02';
     private const PERMISSAO_ALTERAR = '407.03';

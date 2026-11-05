@@ -50,7 +50,7 @@ class Configs extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'categoria', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -84,7 +84,7 @@ class Configs extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'grupo', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -118,7 +118,7 @@ class Configs extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'subgrupo', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {

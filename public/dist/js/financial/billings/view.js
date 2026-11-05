@@ -3,6 +3,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { Transmitir } from "./transmitir.js";
 import { SITUACOES_NFE } from "./utils/listagem.js";
+import { lerExif } from "../../helpers/exif.js";
 
 /*
  * Financeiro > Gerenciador de faturamentos > visualização: cabeçalho, itens, resumo, parcelas com a
@@ -15,6 +16,7 @@ let nota = null;
 let fotos = [];
 let fotoAberta = -1;
 const urlsFotos = new Map(); // id da foto -> objectURL da imagem (carregada com os headers da API)
+const metasFotos = new Map(); // id da foto -> metadados EXIF (data/hora, localização, aparelho) ou null
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -235,9 +237,34 @@ async function urlFoto(foto) {
     if (urlsFotos.has(foto.id)) return urlsFotos.get(foto.id);
     const resposta = await fetch(api_url + foto.url, { headers: headersApi() });
     if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-    const url = URL.createObjectURL(await resposta.blob());
+    const blob = await resposta.blob();
+    metasFotos.set(foto.id, await lerExif(blob));
+    const url = URL.createObjectURL(blob);
     urlsFotos.set(foto.id, url);
     return url;
+}
+
+/** Data/hora e local gravados pelo aparelho na foto (EXIF), quando existem. */
+function textoExif(meta, comMapa) {
+    if (!meta) return "";
+    const partes = [];
+    if (meta.data) partes.push(`<span title="Data e hora gravadas pelo aparelho na foto"><i class="far fa-clock mr-1"></i>Tirada em ${escapar(data(meta.data))}${meta.hora ? " às " + escapar(meta.hora.slice(0, 5)) : ""}</span>`);
+    if (meta.latitude !== null) {
+        const coord = `${meta.latitude.toFixed(6)}, ${meta.longitude.toFixed(6)}`;
+        partes.push(comMapa
+            ? `<a href="https://www.google.com/maps?q=${meta.latitude},${meta.longitude}" target="_blank" rel="noopener" title="Abrir o local no mapa"><i class="fas fa-map-marker-alt mr-1"></i>${coord}</a>`
+            : `<span title="Localização gravada na foto"><i class="fas fa-map-marker-alt mr-1"></i>${coord}</span>`);
+    }
+    if (comMapa && meta.aparelho) partes.push(`<span title="Aparelho"><i class="fas fa-mobile-alt mr-1"></i>${escapar(meta.aparelho)}</span>`);
+    return partes.join(" · ");
+}
+
+function mostrarExifModal(f) {
+    const meta = metasFotos.get(f.id);
+    const html = metasFotos.has(f.id)
+        ? (textoExif(meta, true) || '<span class="text-muted">A foto não traz data, hora nem localização gravadas pelo aparelho.</span>')
+        : "";
+    $("#modal_foto_exif").html(html);
 }
 
 function podeAlterarFotos() {
@@ -256,12 +283,16 @@ function preencherFotos(lista) {
             <figcaption>
                 <div class="text-truncate" title="${escapar(f.nome)}">${escapar(f.nome)}</div>
                 <div class="grid-subtitulo">${escapar(dataHora(f.data))}${f.usuario ? " · " + escapar(f.usuario) : ""}</div>
+                <div class="grid-subtitulo foto-exif" data-foto="${f.id}"></div>
             </figcaption>
         </figure>`).join(""));
 
     fotos.forEach((f) => {
         urlFoto(f)
-            .then((url) => $(`#galeria_fotos img[data-foto="${f.id}"]`).attr("src", url))
+            .then((url) => {
+                $(`#galeria_fotos img[data-foto="${f.id}"]`).attr("src", url);
+                $(`#galeria_fotos .foto-exif[data-foto="${f.id}"]`).html(textoExif(metasFotos.get(f.id), false));
+            })
             .catch(() => $(`#galeria_fotos img[data-foto="${f.id}"]`).replaceWith('<div class="text-muted small py-5">Imagem indisponível</div>'));
     });
 }
@@ -273,12 +304,14 @@ async function abrirFoto(indice) {
     $("#modal_foto_titulo").text(f.nome);
     $("#modal_foto_detalhes").text([`Foto ${fotoAberta + 1} de ${fotos.length}`, dataHora(f.data), f.usuario, tamanho(f.tamanho)].filter(Boolean).join(" · "));
     $("#modal_foto_imagem").attr({ src: "", alt: f.nome });
+    $("#modal_foto_exif").html("");
     $("#modal_foto_anterior, #modal_foto_proxima").prop("disabled", fotos.length < 2);
     const aviso = podeAlterarFotos();
     $("#modal_foto_remover").attr("data-sem-permissao", aviso || null);
     $("#modal-foto").modal("show");
     try {
         $("#modal_foto_imagem").attr("src", await urlFoto(f));
+        if (fotos[fotoAberta] === f) mostrarExifModal(f);
     } catch (e) {
         $("#modal_foto_detalhes").text("Não foi possível carregar a imagem agora.");
     }

@@ -18,7 +18,7 @@ class Stock_movement extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Estoque > 051 - Produtos nos setores
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Estoque > 051 - Produtos nos setores
     private const PERMISSAO_CONSULTAR = '051.01';  // Consultar
     private const PERMISSAO_RELATORIOS = '051.02'; // Relatórios (exportar XLSX/CSV/PDF)
 

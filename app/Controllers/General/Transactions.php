@@ -13,7 +13,7 @@ class Transactions extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > 035 - Transações
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > 035 - Transações
     private const PERMISSAO_CONSULTAR = '035.01';
     private const PERMISSAO_NOVO = '035.02';
     private const PERMISSAO_ALTERAR = '035.03';

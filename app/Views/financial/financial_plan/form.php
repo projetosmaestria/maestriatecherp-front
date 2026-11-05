@@ -34,7 +34,7 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                                 <input type="hidden" id="superior_cod" name="superior_cod">
                                 <div class="input-group">
                                     <span id="superior-texto" class="form-control" data-placeholder="Nenhum (primeiro nível)"></span>
-                                    <?php if ($method == 'create'): ?>
+                                    <?php if ($method != 'view'): ?>
                                         <div class="input-group-append">
                                             <button type="button" id="superior-buscar" class="btn btn-outline-secondary" title="Escolher o plano superior">
                                                 <i class="fa fa-search"></i>
@@ -44,16 +44,18 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                                 </div>
                                 <div class="ajuda">
                                     <?= $method == 'create'
-                                        ? 'Escolha o plano titular onde este ficará. Sem plano superior, ele entra no primeiro nível.'
-                                        : 'Definido pelo código. Para mudar de lugar, use o utilitário Renumerar plano financeiro do SAX.' ?>
+                                        ? 'Escolha o plano titular onde este ficará. Sem plano superior, ele entra no primeiro nível. O tipo de conta vem do superior.'
+                                        : ($method == 'edit'
+                                            ? 'Para mudar de lugar, escolha outro plano titular: o código é sugerido abaixo dele e o ID do plano continua o mesmo.'
+                                            : 'Definido pelo código (01.01.001 fica abaixo de 01.01).') ?>
                                 </div>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-md-4">
                             <div class="form-group">
                                 <label for="cod_contabil" class="obrigatorio">Código</label>
-                                <input type="text" class="form-control" id="cod_contabil" name="cod_contabil" maxlength="50" autocomplete="off" placeholder="00.00.000" <?= $method == 'create' ? '' : 'disabled' ?>>
-                                <div class="ajuda" id="cod_ajuda"><?= $method == 'create' ? 'Sugerido pelo próximo da sequência; pode ser alterado.' : 'O código não muda depois de gravado.' ?></div>
+                                <input type="text" class="form-control" id="cod_contabil" name="cod_contabil" maxlength="50" autocomplete="off" placeholder="00.00.000" <?= $method == 'create' ? '' : ($method == 'edit' ? 'readonly' : 'disabled') ?>>
+                                <div class="ajuda" id="cod_ajuda"><?= $method == 'create' ? 'Sugerido pelo próximo da sequência; pode ser alterado.' : ($method == 'edit' ? 'Pode ser alterado com cuidado: os lançamentos continuam ligados a este plano.' : '') ?></div>
                             </div>
                         </div>
                     </div>
@@ -99,6 +101,7 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                                     <option value="P">Passivo</option>
                                     <option value="R">Resultado</option>
                                 </select>
+                                <div class="ajuda">Herdado do plano superior. Receita/despesa só vale para Resultado.</div>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-md-4">
@@ -109,6 +112,8 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                                     <option value="R">Receita</option>
                                     <option value="D">Despesa</option>
                                 </select>
+                                <div class="ajuda" id="rd_ajuda">Só para conta de Resultado.</div>
+                                <div class="campo-alerta d-none" id="rd_alerta" role="status"></div>
                             </div>
                         </div>
                     </div>

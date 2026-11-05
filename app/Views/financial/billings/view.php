@@ -165,6 +165,7 @@
             <div class="modal-body text-center p-2 bg-light">
                 <img id="modal_foto_imagem" src="" alt="" class="img-fluid" style="max-height: 75vh">
                 <div class="grid-subtitulo mt-2" id="modal_foto_detalhes"></div>
+                <div class="small mt-1" id="modal_foto_exif" aria-live="polite"></div>
             </div>
             <div class="modal-footer justify-content-between">
                 <div>

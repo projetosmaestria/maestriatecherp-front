@@ -1,12 +1,17 @@
-import { inicializarGrid, TIPOS_CONTA } from "./utils/listagem.js";
+import { criarListagem, escapar, TIPOS_CONTA } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_post } from "../../helpers/api/post.js";
-import { avisarErroApi } from "../../helpers/api/requisicao.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
-const CHAVE_STORAGE = "filtros_contas_movimento";
+const CHAVE_FILTROS = "filtros_contas_movimento";
+const CHAVE_AVANCADO = "contas_movimento_filtro_avancado";
+const PADRAO = { texto: "", filial: "", tipo_conta: "", ativa: "S" };
 
 let dataTable = null;
-let temporizadorBusca = null;
+let filtroAvancado = null;
 
 function enableLocalhostWebchat() {
     if (window.location.hostname !== "xkeysti.com.br" && !window.location.hostname.endsWith(".xkeysti.com.br")) {
@@ -182,125 +187,198 @@ async function verificarOpenFinance() {
     }
 }
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     return {
         texto: ($("#filtro_texto").val() || "").trim(),
         filial: $("#filtro_filial").val() || "",
         tipo_conta: $("#filtro_tipo_conta").val() || "",
-        ativo: $("#filtro_ativo").val() || ""
+        ativa: $("#filtro_ativa").val() || "",
     };
 }
 
-function salvarFiltros(filtros) {
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
+}
+
+function aplicarFiltros(f) {
+    $("#filtro_texto").val(f.texto || "");
+    $("#filtro_filial").val(f.filial || "");
+    $("#filtro_tipo_conta").val(f.tipo_conta || "");
+    $("#filtro_ativa").val(f.ativa ?? "S");
+}
+
+function lerFiltrosSalvos() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null"); } catch (e) { return null; }
+}
+
+function guardarFiltros() {
     try {
-        sessionStorage.setItem(CHAVE_STORAGE, JSON.stringify(filtros));
-    } catch (e) {}
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
 }
 
-function restaurarFiltros() {
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
+}
+
+function descreverFiltros(total) {
+    const f = lerFiltros();
+    const partes = [];
+    if (f.ativa === "S") partes.push("ativas");
+    if (f.ativa === "N") partes.push("inativas");
+    if (f.filial) partes.push($("#filtro_filial option:selected").text());
+    if (f.tipo_conta) partes.push(TIPOS_CONTA[f.tipo_conta] || f.tipo_conta);
+    if (f.texto) partes.push(`"${f.texto}"`);
+    if (f.avancado) partes.push("filtro avançado");
+
+    const qtd = total.toLocaleString("pt-BR");
+    const nome = total === 1 ? "conta movimento" : "contas movimento";
+    $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
+}
+
+// Empresas liberadas ao usuário (a API só devolve essas)
+async function carregarFiliaisFiltro() {
     try {
-        const salvos = sessionStorage.getItem(CHAVE_STORAGE);
-        if (!salvos) return;
-        const f = JSON.parse(salvos);
-        if (f.texto !== undefined) $("#filtro_texto").val(f.texto);
-        if (f.filial !== undefined) $("#filtro_filial").val(f.filial);
-        if (f.tipo_conta !== undefined) $("#filtro_tipo_conta").val(f.tipo_conta);
-        if (f.ativo !== undefined) $("#filtro_ativo").val(f.ativo);
-    } catch (e) {}
-}
-
-function atualizarResumo(total, filtros) {
-    const badges = [];
-
-    if (filtros.texto) {
-        badges.push(`<span>Busca: <strong>"${filtros.texto}"</strong></span>`);
-    }
-
-    if (filtros.filial) {
-        const filialNome = $("#filtro_filial option:selected").text();
-        badges.push(`<span>Filial: <strong>${filialNome}</strong></span>`);
-    }
-
-    if (filtros.tipo_conta) {
-        const tipoNome = TIPOS_CONTA[filtros.tipo_conta] || filtros.tipo_conta;
-        badges.push(`<span>Tipo: <strong>${tipoNome}</strong></span>`);
-    }
-
-    if (filtros.ativo === "S") {
-        badges.push(`<span>Situação: <strong>Ativas</strong></span>`);
-    } else if (filtros.ativo === "N") {
-        badges.push(`<span>Situação: <strong>Inativas</strong></span>`);
-    }
-
-    const totalTxt = total === 1 ? "1 conta movimento encontrada" : `${total.toLocaleString("pt-BR")} contas movimento encontradas`;
-    const resumoHtml = `
-        <div class="d-flex align-items-center justify-content-between flex-wrap">
-            <span class="text-muted font-weight-bold">${totalTxt}</span>
-            <div class="tela-resumo-filtros">${badges.join(" ")}</div>
-        </div>
-    `;
-
-    $("#resumo_filtros").html(resumoHtml);
-}
-
-function recarregarGrid() {
-    if (!dataTable) return;
-    salvarFiltros(lerFiltros());
-    dataTable.ajax.reload();
-}
-
-function carregarFiliaisFiltro() {
-    api_get("/empresa/", { limit: 100, situacao: "A" }).then((response) => {
-        const filialSelect = document.getElementById("filtro_filial");
-        if (filialSelect && response && response.data) {
-            filialSelect.innerHTML = '<option value="">Todas</option>';
-            response.data.forEach((empresa) => {
-                const option = document.createElement("option");
-                option.value = empresa.codigo;
-                option.textContent = empresa.codigo + " - " + (empresa.nome_reduz || empresa.nome_fantasia || empresa.razao_social);
-                filialSelect.appendChild(option);
-            });
-
-            // Restaura a filial salva após popular o select
-            const salvos = sessionStorage.getItem(CHAVE_STORAGE);
-            if (salvos) {
-                try {
-                    const f = JSON.parse(salvos);
-                    if (f.filial) $("#filtro_filial").val(f.filial);
-                } catch (e) {}
-            }
-        }
-    }).catch((err) => {
+        const response = await api_get("/empresa/", { limit: 100, situacao: "A" });
+        const select = document.getElementById("filtro_filial");
+        if (!select || !response || !Array.isArray(response.data)) return;
+        select.innerHTML = '<option value="">Todas</option>';
+        response.data.forEach((empresa) => {
+            const option = document.createElement("option");
+            option.value = empresa.codigo;
+            option.textContent = empresa.codigo + " - " + (empresa.nome_reduz || empresa.nome_fantasia || empresa.razao_social);
+            select.appendChild(option);
+        });
+        const salvos = lerFiltrosSalvos();
+        if (salvos && salvos.filial) $("#filtro_filial").val(salvos.filial);
+    } catch (err) {
         console.error("Erro ao carregar empresas para o filtro:", err);
+    }
+}
+
+/** Contas em uso (409 da API): nenhuma das selecionadas foi removida. */
+function avisarBloqueados(bloqueados, mensagem, selecionados) {
+    const lista = (itens) => `<ul class="text-left small mb-2">${itens.map((i) => `<li>${escapar(i)}</li>`).join("")}</ul>`;
+    const html = (bloqueados.length
+            ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhuma das selecionadas foi removida. Estão em uso:" : "Está em uso:"}</b></p>${lista(bloqueados)}`
+            : `<p>${escapar(mensagem)}</p>`)
+        + `<p class="text-left small mb-0">Conta movimento com lançamentos ou vínculos não pode ser removida: desmarque-a e remova as demais, ou abra o cadastro e desmarque "Cadastro ativo".</p>`;
+    return Swal.fire({
+        icon: "warning",
+        title: "Conta movimento em uso",
+        html,
+        confirmButtonColor: "#758da6",
+        confirmButtonText: "Entendi",
     });
 }
 
-$(document).ready(function() {
-    restaurarFiltros();
+$(async function () {
+    const salvos = lerFiltrosSalvos();
+    if (salvos) aplicarFiltros(salvos);
+    await carregarFiliaisFiltro();
 
-    dataTable = inicializarGrid("#datatable-list-movement_accounts", lerFiltros, atualizarResumo, () => filiaisOpenFinance);
+    let ordenacao = {};
+    const recarregar = () => {
+        guardarFiltros();
+        if (dataTable) dataTable.ajax.reload();
+    };
 
-    carregarFiliaisFiltro();
+    // Filtro avançado: condições com qualquer campo da conta (inclusive fora da grid), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: "contas_movimento",
+        catalogo: "/contas_movimento/filtros",
+        nomeSingular: "conta movimento",
+        nomePlural: "contas movimento",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/contas_movimento/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: recarregar,
+    });
+    const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("contas_movimento")]);
 
-    // Eventos dos filtros
-    $("#filtro_texto").on("input", function() {
-        clearTimeout(temporizadorBusca);
-        temporizadorBusca = setTimeout(recarregarGrid, 400);
+    const atualizarBotaoRemover = () => {
+        const qtd = dataTable.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionadas"}`
+        );
+    };
+
+    // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrid = () => {
+        if (dataTable) dataTable.destroy();
+        ({ tabela: dataTable, ordenacao } = criarListagem({
+            getFiltros: lerFiltros,
+            aoCarregar: descreverFiltros,
+            colunas: colunasEscolhidas(colunasGrid),
+            filiaisOpenFinance: () => filiaisOpenFinance,
+        }));
+        dataTable.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "contas_movimento", estado: colunasGrid, aoAplicar: montarGrid }));
+
+    let temporizador = null;
+    $("#filtro_texto").on("input", () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(recarregar, 350);
+    });
+    $("#filtro_filial, #filtro_tipo_conta, #filtro_ativa").on("change", recarregar);
+
+    $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
+        aplicarFiltros(PADRAO);
+        recarregar();
+        $("#filtro_texto").trigger("focus");
     });
 
-    $("#filtro_filial, #filtro_tipo_conta, #filtro_ativo").on("change", function() {
-        recarregarGrid();
+    // Clique na linha abre a conta; caixa de seleção e botões mantêm o próprio comportamento
+    $("#datatable-list-movement_accounts").on("click", "#datatable-contas_movimento tbody tr", function (e) {
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+        const dados = dataTable.row(this).data();
+        if (dados) location.href = (window.base_url || "") + "/financial/movement_accounts/view/" + dados[0];
     });
 
-    $("#btnLimparFiltros").on("click", function() {
-        $("#filtro_texto").val("");
-        $("#filtro_filial").val("");
-        $("#filtro_tipo_conta").val("");
-        $("#filtro_ativo").val("S");
-        try {
-            sessionStorage.removeItem(CHAVE_STORAGE);
-        } catch (e) {}
-        recarregarGrid();
+    $("#datatable-list-movement_accounts").on("change", "#datatable-contas_movimento input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    $("#btnRemover").on("click", async () => {
+        const ids = dataTable.column(0).checkboxes.selected().toArray().join(",");
+        if (!ids) return;
+
+        // Se alguma selecionada estiver em uso, a API não remove nenhuma e responde 409 com onde é usada
+        const resultado = await api_requisicao("DELETE", "/contas_movimento/" + ids);
+        if (!resultado.ok) {
+            if (resultado.status === 409) {
+                return avisarBloqueados((resultado.dados && resultado.dados.bloqueados) || [], resultado.mensagem, ids.split(",").length);
+            }
+            return avisarErroApi(resultado, "Não foi possível remover");
+        }
+
+        toastr["success"](resultado.mensagem || "Conta(s) movimento removida(s).", "Sucesso");
+        dataTable.column(0).checkboxes.deselectAll();
+        dataTable.ajax.reload(null, false);
+    });
+
+    // Exporta todas as contas com os filtros e a ordem atuais da grid
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = dataTable.order()[0] || [2, "asc"];
+        const filtros = lerFiltros();
+        // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "nome", direcao });
+        const url = `${window.base_url || ""}/financial/movement_accounts/exportar/${formato}?${params}`;
+
+        abrirExportacao({ url, formato, tabela: dataTable, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
     // Webchat
@@ -491,7 +569,7 @@ $(document).ready(function() {
                 toastr.success(responseConfirm.message || "Conta ativada com sucesso para o Open Finance!");
             }
 
-            recarregarGrid();
+            dataTable.ajax.reload(null, false);
             verificarOpenFinance();
         } catch (errConfirm) {
             console.error("Erro ao confirmar Open Finance:", errConfirm);

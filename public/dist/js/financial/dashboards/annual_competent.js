@@ -101,26 +101,34 @@ function CarregarDadosAnuais() {
   // Buscar dados para todos os meses do ano selecionado
   const mesesParaBuscar = obterMesesParaBuscar(ano);
   
-  // Array para armazenar todas as promessas
-  const promises = mesesParaBuscar.map(mes => {
-    return api_get("/dashboard_competence/", {
-      filial,
-      projeto,
-      mes: mes.numero,
-      ano,
-      todos_planos: todosPlanos ? "S" : "N",
-      competencia_pagamento: competenciaPagamento ? "S" : "N" // NOVO PARÂMETRO
-    });
-  });
-
-  // Executar todas as requisições em paralelo
-  Promise.all(promises)
-    .then(responses => {
+  // Todos os meses em uma só requisição (a API soma pagar/receber por mês e plano de uma vez)
+  api_get("/dashboard_competence/anual", {
+    filial,
+    projeto,
+    ano,
+    meses: mesesParaBuscar.map(mes => mes.numero).join(","),
+    todos_planos: todosPlanos ? "S" : "N",
+    competencia_pagamento: competenciaPagamento ? "S" : "N"
+  })
+    .then(response => {
       if (requestId !== currentRequestId) {
         return;
       }
 
-      // Processar todas as respostas
+      if (!response || !response.success || !response.data || !Array.isArray(response.data.meses)) {
+        const motivo = typeof response === "string" ? response : (response && response.message) || "resposta inválida";
+        alert("Erro ao carregar dados do dashboard anual: " + motivo);
+        return;
+      }
+
+      // Uma resposta por mês, no formato que o processamento já espera
+      const porMes = {};
+      response.data.meses.forEach(m => { porMes[m.mes] = m; });
+      const responses = mesesParaBuscar.map(mes => ({
+        success: true,
+        data: porMes[mes.numero] || { planos: [] }
+      }));
+
       const dadosAnuais = processarDadosAnuais(responses, mesesParaBuscar, ano);
       PreencherTabelaAnual(dadosAnuais);
     })

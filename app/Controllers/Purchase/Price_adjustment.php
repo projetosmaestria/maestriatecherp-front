@@ -25,7 +25,7 @@ class Price_adjustment extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > Reajuste > 055
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > Reajuste > 055
     private const PERMISSAO = '055.01';
     private const LIMITE_PLANILHA = 20000;
 

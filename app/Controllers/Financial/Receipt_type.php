@@ -13,7 +13,7 @@ class Receipt_type extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 101 - Tipos de pagamento/recebimento
+    // Cadastros > Colaboradores > Configurar Permissões > Aba Financeiro > Cadastros > 101 - Tipos de pagamento/recebimento
     private const PERMISSAO_CONSULTAR = '101.01';
     private const PERMISSAO_NOVO = '101.02';
     private const PERMISSAO_ALTERAR = '101.03';

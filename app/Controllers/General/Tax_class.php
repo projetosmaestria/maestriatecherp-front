@@ -17,7 +17,7 @@ class Tax_class extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Legislações > Federais > 087
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Legislações > Federais > 087
     private const PERMISSAO_CONSULTAR = '087.01';
     private const PERMISSAO_NOVO = '087.02';
     private const PERMISSAO_ALTERAR = '087.03';

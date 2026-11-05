@@ -56,13 +56,37 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .login-atalhos i { font-size: 16px; }
 
 .login-cartao {
+    position: relative; overflow: hidden;
     width: 100%; max-width: 440px; background: var(--cartao); border: 1px solid var(--borda);
     border-radius: var(--raio); box-shadow: var(--sombra); padding: 24px 20px;
+    transition: box-shadow .4s ease, border-color .4s ease;
 }
-.login-cartao h1 { font-size: 22px; color: var(--xk-escuro); transition: color .2s; }
+.login-cartao h1 { font-size: 22px; color: var(--xk-escuro); transition: color .3s ease; }
 .login-subtitulo { margin: 4px 0 20px; color: var(--texto-2); font-size: 14px; }
-.modo-restrito .login-cartao { border-top: 3px solid var(--erro); }
+
+/* Acesso restrito: a faixa vermelha cresce do centro para as pontas e o cartão ganha uma sombra avermelhada */
+.login-cartao::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #e8958d, var(--erro) 50%, #e8958d);
+    transform: scaleX(0); transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.modo-restrito .login-cartao { border-color: #f6d4d0; box-shadow: 0 10px 28px -14px rgba(180, 35, 24, .35); }
+.modo-restrito .login-cartao::before { transform: scaleX(1); }
 .modo-restrito .login-cartao h1 { color: var(--erro); }
+
+/* Troca dos textos (login.js): o texto antigo sobe e some, o novo entra de baixo */
+.texto-troca { transition: opacity .16s ease, transform .16s ease; }
+.texto-troca.saindo { opacity: 0; transform: translateY(-6px); }
+.texto-troca.entrando { opacity: 0; transform: translateY(6px); transition: none; }
+
+/* Cadeado balança ao abrir e fechar */
+@keyframes cadeado {
+    0% { transform: none; }
+    35% { transform: rotate(-16deg) scale(1.18); }
+    65% { transform: rotate(9deg) scale(1.05); }
+    100% { transform: none; }
+}
+.botao-restrito i.balancando { animation: cadeado .5s ease; }
 
 .login-rodape {
     width: 100%; max-width: 440px; margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center;
@@ -102,7 +126,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .botao {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px;
     padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
-    transition: background .15s, color .15s, border-color .15s;
+    transition: background .25s, color .25s, border-color .25s;
 }
 .botao-principal { border: 1px solid var(--xk-principal); background: var(--xk-principal); color: #fff; margin-top: 4px; }
 .botao-principal:hover { background: var(--xk-escuro); border-color: var(--xk-escuro); }
@@ -203,5 +227,5 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * { transition: none !important; animation: none !important; }
 }

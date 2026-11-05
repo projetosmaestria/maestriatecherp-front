@@ -1,10 +1,12 @@
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 /*
  * Listagem do Plano financeiro em duas formas (utils/datatable.js segue como modal de outras telas):
- *  - lista: pai seguido dos filhos, com recuo pelo nível;
+ *  - lista: pai seguido dos filhos, com recuo pelo nível, com as colunas escolhidas pelo usuário e a caixa de seleção;
  *  - árvore: cada plano abre os filhos em cascata.
+ * A ordem é sempre a da hierarquia (sem ordenação por coluna).
  * A hierarquia vem do código contábil (01.01.001 fica abaixo de 01.01): a coluna SUPERIOR guarda o nível, não o pai.
  */
 
@@ -73,13 +75,17 @@ function montarHierarquia(planos) {
     return { lista, porCodigo, filhos, raizes };
 }
 
-/** Planos que atendem aos filtros e o conjunto a exibir na árvore (resultados + superiores para situá-los). */
-function aplicarFiltros(hierarquia, filtros) {
+/**
+ * Planos que atendem aos filtros e o conjunto a exibir na árvore (resultados + superiores para situá-los).
+ * avancados: IDs que atendem ao filtro avançado (null = sem filtro avançado).
+ */
+function aplicarFiltros(hierarquia, filtros, avancados = null) {
     const termo = semAcento(filtros.texto);
     const atende = (p) =>
         (!filtros.tipo || p.tipo === filtros.tipo) &&
         (!filtros.tipo_conta || p.tipo_conta === filtros.tipo_conta) &&
         (!filtros.ativo || (p.ativo || "S") === filtros.ativo) &&
+        (!avancados || avancados.has(String(p.codigo))) &&
         (!termo || p.cod_contabil.startsWith(filtros.texto.trim()) || semAcento(p.nome).includes(termo) || String(p.codigo) === filtros.texto.trim());
 
     const resultados = new Set(hierarquia.lista.filter(atende).map((p) => p.cod_contabil));
@@ -119,22 +125,52 @@ function botoesAcao(p) {
 
 // ---------- Lista ----------
 
-function criarLista(seletor) {
+function celulaCodigo(p, termo) {
+    return `<span class="grid-numero">${destacar(p.cod_contabil, termo && p.cod_contabil.startsWith(termo) ? termo : "")}</span>`;
+}
+
+function celulaPlano(p, hierarquia, filtrados, termo) {
+    const recuo = (p.nivel - 1) * 1.25;
+    const pai = p.pai ? hierarquia.porCodigo.get(p.pai) : null;
+    // Com filtro, a linha pode aparecer sem o superior: o caminho mostra onde ela fica
+    const caminho = pai && !filtrados.resultados.has(pai.cod_contabil) ? `<div class="plano-caminho">em ${escapar(pai.cod_contabil)} · ${escapar(pai.nome)}</div>` : "";
+    const qtdFilhos = (hierarquia.filhos.get(p.cod_contabil) || []).length;
+    return `<div class="plano-celula ${p.tipo === "T" ? "titular" : ""}" style="--recuo:${recuo}rem">
+            <div class="grid-titulo">${destacar(p.nome, termo)} ${selos(p)}</div>
+            <div class="grid-subtitulo">${escapar(TIPOS[p.tipo] || p.tipo)}${qtdFilhos ? ` · ${qtdFilhos} ${qtdFilhos === 1 ? "subplano" : "subplanos"}` : ""}</div>
+            ${caminho}
+        </div>`;
+}
+
+// Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    natureza: (p) => escapar([TIPOS_CONTA[p.tipo_conta] || p.tipo_conta, RECEITA_DESPESA[p.receita_despesa]].filter(Boolean).join(" · ")),
+    situacao: (p) => ((p.ativo || "S") === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+    tipo_plano: (p) => escapar(TIPOS[p.tipo] || p.tipo),
+    receita_despesa: (p) => (RECEITA_DESPESA[p.receita_despesa] ? escapar(RECEITA_DESPESA[p.receita_despesa]) : '<span class="grid-subtitulo">—</span>'),
+    plano_contas: (p) => (p.plano_contas === "A" ? "Alternativo" : "Padrão"),
+};
+// O plano é a principal (última a ir para o "+"); as demais seguem a ordem escolhida
+const PRIORIDADE = { plano: 1, cod_contabil: 4 };
+const DIREITA = new Set(["moeda", "quantidade", "numero"]);
+
+/** Cria a lista com as colunas escolhidas (metadados de GET /grid_preferencia/planos_financeiros, na ordem). */
+function criarLista(seletor, colunas) {
     $(seletor).html(`
         <table id="datatable-plano-lista" class="table grid-padrao">
             <thead>
                 <tr>
-                    <th>Código</th>
-                    <th>Plano</th>
-                    <th>Tipo de conta</th>
-                    <th>Situação</th>
+                    <th></th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
             <tbody></tbody>
         </table>`);
 
-    // Sem ordenação por coluna: a ordem é sempre a da hierarquia (pai seguido dos filhos)
+    const ultima = colunas.length + 1;
+    // Sem ordenação por coluna: a ordem é sempre a da hierarquia (pai seguido dos filhos).
+    // Caixa de seleção sempre visível (padrão de telas); sem a permissão o botão Remover mostra o aviso.
     const tabela = $("#datatable-plano-lista").DataTable({
         responsive: true,
         autoWidth: false,
@@ -145,12 +181,15 @@ function criarLista(seletor) {
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, responsivePriority: 2, className: "text-nowrap" },
-            { targets: 1, responsivePriority: 1 },
-            { targets: 2, responsivePriority: 5 },
-            { targets: 3, responsivePriority: 4 },
-            { targets: 4, responsivePriority: 3, className: "text-right text-nowrap" },
+            { targets: 0, checkboxes: { selectRow: true }, responsivePriority: 3, className: "dt-checkboxes-cell" },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["data", "codigo_plano"].includes(c.tipo) ? "text-nowrap" : "",
+            })),
+            { targets: ultima, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
+        select: { style: "multi", selector: "td:first-child" },
         data: [],
     });
     // As linhas entram depois da criação da grid: recalcula as colunas que cabem (no celular esconde as demais)
@@ -164,27 +203,19 @@ function criarLista(seletor) {
     return tabela;
 }
 
-function preencherLista(tabela, hierarquia, filtrados, termo) {
+function desenharCelula(c, p, hierarquia, filtrados, termo) {
+    if (c.coluna === "cod_contabil") return celulaCodigo(p, termo);
+    if (c.coluna === "plano") return celulaPlano(p, hierarquia, filtrados, termo);
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](p);
+    return formatarValor(c, p[c.dado]);
+}
+
+/** Preenche a lista (a seleção é desfeita: nunca fica marcado um plano que saiu da tela pelo filtro). */
+function preencherLista(tabela, hierarquia, filtrados, termo, colunas) {
     const linhas = hierarquia.lista
         .filter((p) => filtrados.resultados.has(p.cod_contabil))
-        .map((p) => {
-            const recuo = (p.nivel - 1) * 1.25;
-            const pai = p.pai ? hierarquia.porCodigo.get(p.pai) : null;
-            // Com filtro, a linha pode aparecer sem o superior: o caminho mostra onde ela fica
-            const caminho = pai && !filtrados.resultados.has(pai.cod_contabil) ? `<div class="plano-caminho">em ${escapar(pai.cod_contabil)} · ${escapar(pai.nome)}</div>` : "";
-            const qtdFilhos = (hierarquia.filhos.get(p.cod_contabil) || []).length;
-            return [
-                `<span class="grid-numero">${destacar(p.cod_contabil, termo && p.cod_contabil.startsWith(termo) ? termo : "")}</span>`,
-                `<div class="plano-celula ${p.tipo === "T" ? "titular" : ""}" style="--recuo:${recuo}rem">
-                    <div class="grid-titulo">${destacar(p.nome, termo)} ${selos(p)}</div>
-                    <div class="grid-subtitulo">${escapar(TIPOS[p.tipo] || p.tipo)}${qtdFilhos ? ` · ${qtdFilhos} ${qtdFilhos === 1 ? "subplano" : "subplanos"}` : ""}</div>
-                    ${caminho}
-                </div>`,
-                escapar([TIPOS_CONTA[p.tipo_conta] || p.tipo_conta, RECEITA_DESPESA[p.receita_despesa]].filter(Boolean).join(" · ")),
-                (p.ativo || "S") === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>',
-                botoesAcao(p),
-            ];
-        });
+        .map((p) => [String(p.codigo), ...colunas.map((c) => desenharCelula(c, p, hierarquia, filtrados, termo)), botoesAcao(p)]);
+    if (tabela.column(0).checkboxes) tabela.column(0).checkboxes.deselectAll();
     tabela.clear().rows.add(linhas).draw();
 }
 

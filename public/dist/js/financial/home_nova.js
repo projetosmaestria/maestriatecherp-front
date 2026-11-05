@@ -188,7 +188,7 @@ function desenharAvisos(rec, pag) {
     if (rec.ok && rec.dados.restrito_ao_proprio) avisos.push("Contas a receber: você vê só os títulos em que é o vendedor (sem a permissão 102.14).");
     if (rec.ok && rec.dados.ocultar_baixados) avisos.push("Contas a receber: os títulos baixados não aparecem para você (142.04).");
     if (pag.ok && pag.dados.somente_aprovados) avisos.push("Contas a pagar: você vê só os títulos aprovados (sem a permissão 115.23).");
-    if (pag.ok && pag.dados.sem_empresa) avisos.push("Nenhuma empresa está liberada para você (Parâmetros > Colaboradores > Liberação de filial).");
+    if (pag.ok && pag.dados.sem_empresa) avisos.push("Nenhuma empresa está liberada para você (Cadastros > Colaboradores > Liberação de filial).");
     $("#tf_avisos").toggleClass("d-none", !avisos.length).html(avisos.map(escapar).join("<br>"));
 }
 

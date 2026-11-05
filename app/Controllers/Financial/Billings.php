@@ -18,7 +18,7 @@ class Billings extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Faturamento
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Faturamento
     private const PERMISSAO_CONSULTAR = '033.01';   // 033 - Gerenciador de faturamentos > Consultar
     private const PERMISSAO_RELATORIOS = '033.05';  // 033 - Gerenciador de faturamentos > Relatórios
     private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Entradas > Acessar (lançar a nota e incluir/remover fotos)

@@ -19,7 +19,7 @@ class Receipts extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Recebimentos > Lançamentos/baixas > 102 - Geral
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Recebimentos > Lançamentos/baixas > 102 - Geral
     private const PERMISSAO_CONSULTAR = '102.01';
     private const PERMISSAO_NOVO = '102.02';
     private const PERMISSAO_ALTERAR = '102.03';

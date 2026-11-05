@@ -32,7 +32,7 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-contas-a-receber', 'a tela de contas a receber') ?>
-                <button type="button" class="btn btn-outline-success" <?= has_permission('102.08') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('102.08') ?> title="Baixar em dinheiro ou Pix os títulos selecionados (no caixa aberto ou na conta)">
+                <button type="button" class="btn btn-outline-success" <?= has_permission('102.08') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('102.08') ?> title="Receber os títulos selecionados em dinheiro, Pix, cheque, cartão ou crédito do cliente (no caixa aberto ou na conta)">
                     <i class="fas fa-hand-holding-usd mr-1"></i> Baixar selecionados
                 </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('102.04') ?>>

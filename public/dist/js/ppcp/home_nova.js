@@ -215,7 +215,7 @@ function desenharMotivos(d) {
 
 function desenharAviso(d) {
     const avisos = [];
-    if (d.sem_empresa) avisos.push("Nenhuma empresa está liberada para você, então não há ordens de produção para mostrar (peça a liberação em Parâmetros > Colaboradores > Liberação de filial).");
+    if (d.sem_empresa) avisos.push("Nenhuma empresa está liberada para você, então não há ordens de produção para mostrar (peça a liberação em Cadastros > Colaboradores > Liberação de filial).");
     if (d.so_proprias) avisos.push("Você vê só as ordens de produção que criou. Para ver as de todos, peça a permissão \"Visualiza Todas as Produções\" (Aba PPCP > Cadastro > 400 - Lista de Operações, 400.12).");
     $("#ti_aviso").toggleClass("d-none", !avisos.length).html(avisos.map(escapar).join("<br>"));
 }

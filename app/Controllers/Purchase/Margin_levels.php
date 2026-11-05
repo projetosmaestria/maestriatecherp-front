@@ -16,7 +16,7 @@ class Margin_levels extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 372 - Níveis
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 372 - Níveis
     // (o desktop confere a 005 por engano; o SAX Web usa a 372)
     private const PERMISSAO_CONSULTAR = '372.01';
     private const PERMISSAO_NOVO = '372.02';

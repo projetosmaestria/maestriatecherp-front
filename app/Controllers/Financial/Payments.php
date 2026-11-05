@@ -18,7 +18,7 @@ class Payments extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Pagamentos > Lançamentos/baixas > 115 - Geral
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Pagamentos > Lançamentos/baixas > 115 - Geral
     private const PERMISSAO_CONSULTAR = '115.01';
     private const PERMISSAO_NOVO = '115.02';
     private const PERMISSAO_ALTERAR = '115.03';

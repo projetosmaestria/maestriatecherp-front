@@ -13,7 +13,7 @@ class Vehicles_brands extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Cadastros > Veículos > 007 - Marcas
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Veículos > 007 - Marcas
     private const PERMISSAO_CONSULTAR = '007.01';
     private const PERMISSAO_NOVO = '007.02';
     private const PERMISSAO_ALTERAR = '007.03';

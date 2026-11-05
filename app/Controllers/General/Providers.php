@@ -58,7 +58,7 @@ class Providers extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 002 - Fornecedores
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 002 - Fornecedores
     private const PERMISSAO_CONSULTAR = '002.01';
     private const PERMISSAO_NOVO = '002.02';
     private const PERMISSAO_ALTERAR = '002.03';
@@ -149,7 +149,7 @@ class Providers extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'fornecedor/'.$id, ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
         
         $body = json_decode($body);

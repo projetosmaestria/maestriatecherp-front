@@ -6,7 +6,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Parâmetros > Colaboradores (cad_vend). Listagem com filtros, colunas, filtro avançado, exportação e prévia;
+ * Cadastros > Colaboradores (cad_vend). Listagem com filtros, colunas, filtro avançado, exportação e prévia;
  * cadastro em página única. As regras (permissões por campo, só supervisor, RH com 1011) valem na API.
  */
 class Collaborators extends BaseController
@@ -17,13 +17,13 @@ class Collaborators extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Funcionários > 003
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Funcionários > 003
     private const PERMISSAO_CONSULTAR = '003.01';
     private const PERMISSAO_NOVO = '003.02';
     private const PERMISSAO_ALTERAR = '003.03';
     private const PERMISSAO_EXCLUIR = '003.04';
     private const PERMISSAO_RELATORIOS = '003.05';
-    private const AVISO_SUPERVISOR = 'Somente um supervisor tem acesso a esta opção, como no SAX desktop.<br><br><b>Peça a um supervisor</b> para fazer a alteração ou para marcar você como supervisor em Parâmetros &gt; Colaboradores.';
+    private const AVISO_SUPERVISOR = 'Somente um supervisor tem acesso a esta opção, como no SAX desktop.<br><br><b>Peça a um supervisor</b> para fazer a alteração ou para marcar você como supervisor em Cadastros &gt; Colaboradores.';
 
     public const TIPOS = ['V' => 'Vendedor', 'F' => 'Funcionário', 'I' => 'Indicação', 'T' => 'Técnico', 'P' => 'Professor'];
     private const ORDENACOES = ['codigo', 'nome', 'apelido', 'tipo', 'cpf', 'telefone', 'cidade', 'acesso', 'ativo', 'rg', 'celular', 'email', 'bairro', 'supervisor', 'comissionado', 'data_cadastro', 'data_ativacao'];

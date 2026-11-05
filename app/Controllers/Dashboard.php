@@ -47,7 +47,7 @@ class Dashboard extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'dashboardDropship', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -67,7 +67,7 @@ class Dashboard extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'produtoDropshipDashboard', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -83,7 +83,7 @@ class Dashboard extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'pedidoDropshipDashboard', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
@@ -136,7 +136,7 @@ class Dashboard extends BaseController
         $client = $this->curl;
         $response = $client->request('GET', 'situacaoProdutoDropship', ['form_params' => $params]);
         $code = $response->getStatusCode(); // 200
-        $reason = $response->getReason(); // OK
+        $reason = $response->getReasonPhrase(); // OK
         $body = $response->getBody();
 
         if (strpos($response->getHeader('content-type'), 'application/json') !== false) {

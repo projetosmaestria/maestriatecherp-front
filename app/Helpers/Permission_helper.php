@@ -185,6 +185,14 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
             ],
+            '202' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Funcionários &gt; 202 - Histórico',
+                'funcoes' => [
+                    '01' => ['consultar os históricos do colaborador', 'Consulta Histórico'],
+                    '02' => ['incluir históricos no colaborador', 'Inclui Histórico'],
+                    '03' => ['excluir históricos do colaborador', 'Exclui Histórico'],
+                ],
+            ],
             '464' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; 464 - Conta Corrente do Vendedor',
                 'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
@@ -291,18 +299,28 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
                 'funcoes' => ['01' => ['acessar o DRE Gerencial', 'Acessar']],
             ],
+            // Financeiro > Conciliação bancária (extrato OFX/Open Finance e lançamentos)
             '120' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 120 - Conciliação / Lançamentos',
                 'objeto' => 'lançamentos de conta',
                 'funcoes' => [
                     '01' => ['consultar a conciliação bancária', 'Consultar'],
-                    '02' => ['importar extratos bancários (OFX / Open Finance)', 'Novo'],
-                    '06' => ['conciliar lançamentos', 'Conciliar'],
+                    '02' => ['importar extratos (OFX / Open Finance) e fazer lançamentos diretos pela conciliação', 'Novo'],
+                    '03' => ['alterar o plano financeiro e o histórico de lançamentos', 'Alterar'],
+                    '04' => ['excluir lançamentos diretos', 'Excluir'],
+                    '05' => ['exportar a conciliação bancária', 'Relatórios'],
+                    '06' => ['conciliar lançamentos e linhas do extrato', 'Conciliar'],
                     '07' => ['desconciliar lançamentos', 'Desconciliar'],
-                    '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
                     '08' => ['ver os detalhes da baixa', 'Detalhes'],
+                    '09' => ['ver a origem do lançamento', 'Origem'],
+                    '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
                     '12' => ['conciliar ou desconciliar em meses anteriores ao atual', 'Permitir conciliação em meses anteriores ao atual'],
+                    '13' => ['alterar o documento do título do lançamento', 'Alterar Documento'],
                 ],
+            ],
+            '125' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 125 - Transferências',
+                'funcoes' => ['01' => ['fazer transferências entre contas', 'Acessar']],
             ],
             '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
             '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
@@ -477,7 +495,7 @@ if (!function_exists('permissoes_grupos')) {
             '064' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 064 - Plano financeiro',
                 'objeto' => 'planos financeiros',
-                'funcoes' => ['04' => ['emitir relatórios de planos financeiros', 'Relatórios']],
+                'funcoes' => ['04' => ['emitir relatórios de planos financeiros', 'Relatórios'], '06' => ['excluir planos financeiros', 'Excluir']],
             ],
             '065' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 065 - Monitoramento de usuários (LOG)',
@@ -632,7 +650,7 @@ if (!function_exists('permissoes_grupos')) {
 if (!function_exists('mensagem_sem_permissao')) {
     function mensagem_sem_permissao(string $acao, string $caminho, string $funcao): string
     {
-        return 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Módulo Parâmetros e Configurações &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . $caminho . ' &gt; Marcar ' . $funcao . '</small>';
+        return 'Você não tem permissão para ' . $acao . '.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; ' . $caminho . ' &gt; Marcar ' . $funcao . '</small>';
     }
 }
 

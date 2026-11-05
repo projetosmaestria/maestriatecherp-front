@@ -55,7 +55,7 @@ class Dre_models extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1005 - Modelos de DRE
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1005 - Modelos de DRE
     private const PERMISSAO_CONSULTAR = '1005.01';
     private const PERMISSAO_RELATORIOS = '1005.05';
     private const PERMISSAO_NOVO = '1005.02';
