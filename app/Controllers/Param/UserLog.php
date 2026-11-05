@@ -91,6 +91,10 @@ class UserLog extends BaseController
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],
         'camex' => ['nome' => 'Tabela Camex', 'tela' => 'general/camex/view/'],
+        'receitas_gnre' => ['nome' => 'Receitas GNRe', 'tela' => 'general/gnre_revenues/view/'],
+        'produtos_gnre' => ['nome' => 'Produtos GNRe', 'tela' => 'general/gnre_products/view/'],
+        'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
+        'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
         'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
         'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],

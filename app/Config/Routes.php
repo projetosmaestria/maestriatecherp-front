@@ -222,6 +222,30 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('camex/view/(:num)', 'Camex::view/$1');
         $routes->get('camex/exportar/(:alpha)', 'Camex::exportar/$1');
 
+        $routes->get('gnre_revenues', 'Gnre_revenues::index');
+        $routes->get('gnre_revenues/create', 'Gnre_revenues::create');
+        $routes->get('gnre_revenues/edit/(:num)', 'Gnre_revenues::edit/$1');
+        $routes->get('gnre_revenues/view/(:num)', 'Gnre_revenues::view/$1');
+        $routes->get('gnre_revenues/exportar/(:alpha)', 'Gnre_revenues::exportar/$1');
+
+        $routes->get('gnre_products', 'Gnre_products::index');
+        $routes->get('gnre_products/create', 'Gnre_products::create');
+        $routes->get('gnre_products/edit/(:num)', 'Gnre_products::edit/$1');
+        $routes->get('gnre_products/view/(:num)', 'Gnre_products::view/$1');
+        $routes->get('gnre_products/exportar/(:alpha)', 'Gnre_products::exportar/$1');
+
+        $routes->get('gnre_details', 'Gnre_details::index');
+        $routes->get('gnre_details/create', 'Gnre_details::create');
+        $routes->get('gnre_details/edit/(:num)', 'Gnre_details::edit/$1');
+        $routes->get('gnre_details/view/(:num)', 'Gnre_details::view/$1');
+        $routes->get('gnre_details/exportar/(:alpha)', 'Gnre_details::exportar/$1');
+
+        $routes->get('gnre_extra_fields', 'Gnre_extra_fields::index');
+        $routes->get('gnre_extra_fields/create', 'Gnre_extra_fields::create');
+        $routes->get('gnre_extra_fields/edit/(:num)', 'Gnre_extra_fields::edit/$1');
+        $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
+        $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
