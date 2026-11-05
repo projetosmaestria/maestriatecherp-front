@@ -74,11 +74,12 @@ a { color: var(--tn-principal); }
 .cf-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cf-campo label, .cf-rotulo { font-size: .8rem; font-weight: 500; color: var(--tn-texto-2); }
 .cf-campo label.obrigatorio::after { content: " *"; color: var(--tn-erro); }
-.cf input[type="text"], .cf input[type="email"], .cf input[type="tel"], .cf input[type="date"], .cf textarea {
+.cf input[type="text"], .cf input[type="email"], .cf input[type="tel"], .cf input[type="date"], .cf textarea,
+dialog.cf-janela input[type="text"], dialog.cf-janela textarea {
     width: 100%; min-width: 0; height: var(--tn-altura); padding: 8px 12px; font: inherit; font-size: 16px; color: var(--tn-texto);
     border: 1px solid var(--tn-borda-forte); border-radius: var(--tn-raio-campo); background: #fff; appearance: none;
 }
-.cf textarea { height: auto; min-height: 72px; resize: vertical; }
+.cf textarea, dialog.cf-janela textarea { height: auto; min-height: 72px; resize: vertical; }
 .cf input:disabled, .cf textarea:disabled { background: var(--tn-fundo); color: var(--tn-texto-3); }
 .cf .invalido { border-color: var(--tn-erro) !important; background: #fffafa; }
 .cf-ajuda { font-size: .76rem; color: var(--tn-texto-3); }
