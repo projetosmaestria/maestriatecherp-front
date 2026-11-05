@@ -48,6 +48,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
+
+        $routes->get('mdfe', 'Mdfe::index');
+        $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
+        $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {
@@ -543,6 +547,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/edit/(:num)', 'Properties::edit/$1');
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
+        $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
     });
 
     $routes->group('api', function($routes) {

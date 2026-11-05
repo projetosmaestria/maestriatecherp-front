@@ -36,6 +36,7 @@ class UserLog extends BaseController
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
+        'cad_mdfe' => ['nome' => 'MDF-e', 'tela' => 'sales/mdfe/view/'],
         'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
         'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],

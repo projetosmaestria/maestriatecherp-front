@@ -1,6 +1,7 @@
 import { criarListagem } from "./utils/listagem.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { configurarAcoes, ligarAcoesImovel, lembrar } from "./utils/acoes.js";
+import { ligarRelatorios } from "./utils/relatorios.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -175,6 +176,9 @@ $(async function () {
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });
+
+    // Relatórios (Relação de imóveis e Imóveis por proprietário) dos selecionados ou dos filtrados
+    ligarRelatorios({ tabela: () => tabela, lerFiltros, filtroAvancado, shopping: opcoes.shopping });
 
     // Exporta todos os imóveis com os filtros e a ordem atuais da grid
     $(".btn-exportar").on("click", function (e) {
