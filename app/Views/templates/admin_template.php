@@ -856,6 +856,23 @@
             });
         }, true);
 
+        // Itens do menu que ainda só existem no SAX desktop (atributo data-so-desktop com o caminho do menu)
+        document.addEventListener('click', function(e) {
+            var alvo = e.target.closest ? e.target.closest('[data-so-desktop]') : null;
+            if (!alvo) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var caminho = document.createElement('b');
+            caminho.textContent = alvo.getAttribute('data-so-desktop');
+            Swal.fire({
+                icon: 'info',
+                title: 'Disponível no SAX desktop',
+                html: 'Esta tela ainda não está no SAX Web. Use o SAX desktop, no menu:<br>' + caminho.outerHTML,
+                confirmButtonColor: '#758da6',
+                confirmButtonText: 'Entendi'
+            });
+        }, true);
+
         function Logout() {
             localStorage.removeItem('x-access-token')
             location.href = '<?= base_url('auth/logout') ?>'

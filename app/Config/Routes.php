@@ -46,6 +46,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
+        $routes->get('separation_occurrences', 'Separation_occurrences::index');
+        $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {
@@ -367,6 +369,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
         $routes->get('purchase_quotes/analise', 'Purchase_quotes::analise');
+        $routes->get('purchase_quotes/imprimir', 'Purchase_quotes::imprimir');
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
@@ -505,6 +508,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)
     $routes->post('auth/empresa', 'Auth::empresa');
     $routes->get('auth/trocar_empresa', 'Auth::trocarEmpresa');
+    // Acesso restrito sem CNPJ: login da Xkey (e-mail e senha) e depois a escolha da empresa
+    $routes->get('auth/restrito', 'Auth::restrito');
+    $routes->get('auth/restrito/sair', 'Auth::restritoSair');
+    $routes->post('auth/restrito', 'Auth::restritoEntrar');
+    $routes->post('auth/restrito/empresa', 'Auth::restritoEmpresa');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });

@@ -48,7 +48,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('027.10', 'data-aviso-aprovar') ?> <?= bloqueio_permissao('027.07', 'data-aviso-reprovar') ?> <?= bloqueio_permissao('027.03', 'data-aviso-alterar') ?>>
+<div class="content tela" <?= bloqueio_permissao('027.10', 'data-aviso-aprovar') ?> <?= bloqueio_permissao('027.07', 'data-aviso-reprovar') ?> <?= bloqueio_permissao('027.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('027.06', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('028.04', 'data-aviso-imprimir-pedido') ?>>
     <div class="container-fluid">
         <form id="form-orcamento" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>
@@ -300,6 +300,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('purchase/purchase_quotes') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <button type="button" id="btn_imprimir" class="btn btn-outline-secondary" title="PDF para enviar ao fornecedor ou imprimir, com ou sem preços"><i class="fas fa-print mr-1"></i> Imprimir</button>
                     <button type="button" id="btn_reprovar" class="btn btn-outline-danger d-none"><i class="fas fa-times mr-1"></i> Reprovar</button>
                     <a <?= bloqueio_permissao('027.03') ?> href="<?= base_url('purchase/purchase_quotes/edit/' . $id) ?>" id="btn_editar" class="btn btn-outline-primary d-none"><i class="fas fa-pen mr-1"></i> Editar</a>
                     <button type="button" id="btn_aprovar" class="btn btn-success d-none"><i class="fas fa-check mr-1"></i> Aprovar</button>

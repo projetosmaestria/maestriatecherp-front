@@ -228,6 +228,13 @@ class Exportacao
             return null;
         }
         $logo = json_decode((string) $resposta->getBody());
+        return self::logoDataUri($logo->mime ?? '', $logo->base64 ?? '');
+    }
+
+    /** Logo em base64 (como a API devolve) para o <img> do Dompdf; BMP vira PNG. Null se o formato não servir. */
+    public static function logoDataUri(string $mime, string $base64): ?string
+    {
+        $logo = (object) ['mime' => $mime, 'base64' => $base64];
         if (empty($logo->base64) || empty($logo->mime)) {
             return null;
         }

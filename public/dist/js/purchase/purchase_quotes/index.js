@@ -6,6 +6,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesCompra } from "./utils/acoes.js";
+import { imprimirOrcamentos } from "./utils/impressao.js";
 
 const CHAVE_FILTROS = "orcamentos_compra_filtros";
 const CHAVE_AVANCADO = "orcamentos_compra_filtro_avancado";
@@ -116,7 +117,7 @@ $(async function () {
     const selecionados = () => tabela.column(0).checkboxes.selected().toArray();
     const atualizarBotaoAnalise = () => {
         const qtd = selecionados().length;
-        $("#qtd_analise").text(qtd ? `(${qtd})` : "");
+        $("#qtd_analise, #qtd_impressao").text(qtd ? `(${qtd})` : "");
     };
 
     // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -191,6 +192,18 @@ $(async function () {
             params = new URLSearchParams({ ...lerFiltros(), colunas: colunasGrid.atuais.join(","), ordem: ordenacao[coluna] || "codigo", direcao });
         }
         window.open(`${window.base_url || ""}/purchase/purchase_quotes/analise?${params}`, "_blank");
+    });
+
+    // Impressão para o fornecedor: os marcados na grid (até o limite), um por página, com ou sem preços
+    $("#btnImprimirSelecionados").on("click", function () {
+        const codigos = selecionados();
+        if (!codigos.length) {
+            Swal.fire({ icon: "info", title: "Imprimir orçamentos", html: `Marque na grid os orçamentos ou pedidos que serão impressos (até <b>${Number($(this).data("limite")) || 10}</b>, um por página).<br><br><small class="text-muted">Para um só, use também <b>Mais ações &gt; Imprimir</b> na linha.</small>`, confirmButtonColor: "#758da6" });
+            return;
+        }
+        const linhas = tabela.rows().data().toArray();
+        const registros = codigos.map((c) => linhas.find((l) => String(l.codigo) === String(c)) || { codigo: c });
+        imprimirOrcamentos(registros, { limite: Number($(this).data("limite")) || 10 });
     });
 
     // Exporta todos os orçamentos com os filtros e a ordem atuais da grid

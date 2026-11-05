@@ -12,6 +12,10 @@
                     title="Preço e histórico de compras de cada item dos orçamentos selecionados (ou dos primeiros filtrados), até <?= $limite_analise ?> por vez">
                     <i class="fas fa-chart-line mr-1"></i> Análise de compras <span id="qtd_analise"></span>
                 </button>
+                <button type="button" id="btnImprimirSelecionados" class="btn btn-outline-secondary" data-limite="<?= $limite_impressao ?>"
+                    title="PDF dos orçamentos marcados na grid (até <?= $limite_impressao ?>, um por página), com ou sem preços, para enviar ao fornecedor ou imprimir">
+                    <i class="fas fa-print mr-1"></i> Imprimir <span id="qtd_impressao"></span>
+                </button>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('027.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -41,6 +45,8 @@ $avisosAcoes = [
     'observacoes-pedido' => '028.11', 'dados-pedido' => '028.11', 'obs-inserir-pedido' => '028.12', 'obs-excluir-pedido' => '028.13',
     'dados-editar-pedido' => '028.14', 'status-pedido' => '028.14', 'destacar-pedido' => '028.12',
     'baixar' => '028.07', 'reabrir' => '028.08', 'custos' => '698.01',
+    // Imprimir (Visualizar no desktop): orçamento 027.06, pedido 028.04
+    'imprimir' => '027.06', 'imprimir-pedido' => '028.04',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>

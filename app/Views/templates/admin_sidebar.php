@@ -440,6 +440,24 @@
 					<p>Expedição</p>
 				</a>
 			</li>
+			<?php $menu_relatorios_vendas_open = $controller == "\App\Controllers\Sales\Separation_occurrences"; ?>
+			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-chart-bar"></i>
+					<p>
+						Relatórios gerenciais
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1017.01') ?> href="<?= base_url('sales/separation_occurrences') ?>" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
+							<i class="fas fa-barcode nav-icon"></i>
+							<p>Ocorrências da separação</p>
+						</a>
+					</li>
+				</ul>
+			</li>
 
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
@@ -1153,27 +1171,95 @@
 
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>
-			<!-- Cadastros -->
-			<?php $menu_open = in_array($controller, [
-				"\App\Controllers\Realty\Administration_types",
-			]); ?>
+			<?php
+			// Menu do desktop (u_menuimobiliaria), na mesma ordem. Item com rota abre a tela do SAX Web;
+			// sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Itens ocultos no desktop (Sub-box, Valores dos índices, Provisão de aluguéis, Corretor de arquivos) ficam de fora.
+			// Item: [título, ícone, rota, permissão, controller, método]
+			$menu_imobiliaria = [
+				['Movimentações de clientes', 'fa-user-friends', [
+					['Locatários (clientes)', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Novo locatário (cliente)', 'fa-user-plus', 'general/clients/create', '001.02', '\App\Controllers\General\Clients', 'create'],
+				]],
+				['Movimentações de fornecedores', 'fa-truck', [
+					['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', '\App\Controllers\General\Providers'],
+				]],
+				['Cadastros', 'fa-book-open', [
+					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
+					['Imóveis (boxes)', 'fa-building'],
+					['Ramos de atividade', 'fa-tags'],
+					['Tabela do imposto de renda - pessoa física', 'fa-table'],
+					['Índice financeiro', 'fa-percent'],
+					['Tabela de isenção e redução do IR', 'fa-table'],
+				]],
+				['Contratos de administração', 'fa-file-signature', [
+					['Lista de contratos de administração', 'fa-list'],
+					['Lançamentos extras do proprietário', 'fa-plus-circle'],
+				]],
+				['Contratos de locação', 'fa-file-contract', [
+					['Lista de locações', 'fa-list'],
+					['Lançamentos extras da locação', 'fa-plus-circle'],
+					['Faturamento de loja', 'fa-store'],
+					['Contratos de locação vencidos', 'fa-calendar-times'],
+					['Reajuste anual de aluguel', 'fa-chart-line'],
+				]],
+				['Ordens de faturamento', 'fa-file-invoice-dollar', [
+					['Aluguéis', 'fa-home'],
+					['Repasse', 'fa-exchange-alt'],
+				]],
+				['Recibos', 'fa-receipt', [
+					['Consulta recibos do proprietário', 'fa-search'],
+					['Relatório recibo do proprietário', 'fa-print'],
+				]],
+				['Relatórios gerenciais', 'fa-chart-bar', [
+					['Recebimentos por imóvel', 'fa-file-alt'],
+					['Movimento de aluguel por período', 'fa-file-alt'],
+					['Repasse personalizado', 'fa-file-alt'],
+				]],
+				['Imposto de renda', 'fa-landmark', [
+					['Consulta imposto de renda', 'fa-search-dollar'],
+					['Consulta Dimob', 'fa-search'],
+					['Dimob', 'fa-file-export'],
+					['Informe de rendimentos', 'fa-file-invoice'],
+				]],
+				['Parâmetros gerais', 'fa-sliders-h', [
+					['Parâmetros gerais', 'fa-cog'],
+				]],
+				['Auditoria', 'fa-clipboard-check', [
+					['Auditoria locação', 'fa-user-check'],
+				]],
+			];
+			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
+			foreach ($menu_imobiliaria as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo);
+			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
 					<p>
-						Cadastros
+						<?= $grupo ?>
 						<i class="right fas fa-angle-left"></i>
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('444.01') ?> href="<?= base_url('realty/administration_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\Realty\Administration_types") ? 'active' : '' ?>">
-							<i class="fas fa-key nav-icon"></i>
-							<p>Tipos de administração</p>
-						</a>
-					</li>
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Imobiliária > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
 				</ul>
 			</li>
+			<?php endforeach; ?>
 
 		<?php elseif (session()->get('modulo') == 9): // PPCP
 		?>
