@@ -507,6 +507,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('administration_types/edit/(:num)', 'Administration_types::edit/$1');
         $routes->get('administration_types/view/(:num)', 'Administration_types::view/$1');
         $routes->get('administration_types/exportar/(:alpha)', 'Administration_types::exportar/$1');
+        $routes->get('properties', 'Properties::index');
+        $routes->get('properties/create', 'Properties::create');
+        $routes->get('properties/edit/(:num)', 'Properties::edit/$1');
+        $routes->get('properties/view/(:num)', 'Properties::view/$1');
+        $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
     });
 
     $routes->group('api', function($routes) {
