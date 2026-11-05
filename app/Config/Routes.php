@@ -148,6 +148,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('insurers/view/(:num)', 'Insurers::view/$1');
         $routes->get('insurers/exportar/(:alpha)', 'Insurers::exportar/$1');
 
+        $routes->get('distribution_centers', 'Distribution_centers::index');
+        $routes->get('distribution_centers/create', 'Distribution_centers::create');
+        $routes->get('distribution_centers/edit/(:num)', 'Distribution_centers::edit/$1');
+        $routes->get('distribution_centers/view/(:num)', 'Distribution_centers::view/$1');
+        $routes->get('distribution_centers/exportar/(:alpha)', 'Distribution_centers::exportar/$1');
+
         $routes->get('service_groups', 'Service_groups::index');
         $routes->get('service_groups/create', 'Service_groups::create');
         $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');

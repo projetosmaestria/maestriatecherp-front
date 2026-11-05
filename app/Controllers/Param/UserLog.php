@@ -38,6 +38,7 @@ class UserLog extends BaseController
         'transacoes' => ['nome' => 'Transações', 'tela' => 'general/transactions/view/'],
         'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
+        'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
         'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],
         // PPCP > Cadastros auxiliares (App\Controllers\Ppcp\Cadastros)

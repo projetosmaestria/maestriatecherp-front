@@ -413,6 +413,7 @@ if (!function_exists('permissoes_grupos')) {
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
             '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
+            '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
             '017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',

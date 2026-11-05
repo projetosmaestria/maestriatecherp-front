@@ -70,6 +70,7 @@
 				"\App\Controllers\General\Transactions",
 				"\App\Controllers\General\Series",
 				"\App\Controllers\General\Insurers",
+				"\App\Controllers\General\Distribution_centers",
 				"\App\Controllers\General\Boxes",
 			]);
 			?>
@@ -175,6 +176,12 @@
 						<a <?= bloqueio_permissao('1018.01') ?> href="<?= base_url('general/insurers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Insurers") ? 'active' : '' ?>">
 							<i class="fas fa-file-contract nav-icon"></i>
 							<p>Seguradoras</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1019.01') ?> href="<?= base_url('general/distribution_centers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Distribution_centers") ? 'active' : '' ?>">
+							<i class="fas fa-warehouse nav-icon"></i>
+							<p>Centros de distribuição</p>
 						</a>
 					</li>
 				</ul>
