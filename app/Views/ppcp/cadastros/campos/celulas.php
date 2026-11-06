@@ -114,7 +114,18 @@
                     <div class="ajuda">Impressora usada pela célula para imprimir as etiquetas.</div>
                 </div>
             </div>
-            <div class="col-12 col-md-8">
+            <div class="col-12 col-md-4">
+                <div class="form-group">
+                    <label for="impressora_linguagem">Linguagem da etiqueta</label>
+                    <select id="impressora_linguagem" class="form-control" <?= $bloqueio ?>>
+                        <option value="ZPL">Zebra (ZPL)</option>
+                        <option value="ESCPOS">Epson (ESC/POS)</option>
+                        <option value="PPLA">Argox (PPLA)</option>
+                    </select>
+                    <div class="ajuda">Padrão da célula: quem imprime não precisa escolher. Argox OS-214: PPLA.</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
                 <div class="form-group">
                     <label for="impressora_endereco" id="rotulo_impressora_endereco">Endereço da impressora</label>
                     <input type="text" class="form-control" id="impressora_endereco" maxlength="100" autocomplete="off" placeholder="Ex.: nome da impressora ou 192.168.0.60" <?= $bloqueio ?>>

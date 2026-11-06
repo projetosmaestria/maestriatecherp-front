@@ -39,6 +39,14 @@ $(document).ready(function () {
       return;
     }
     impressora = r.dados;
+    // Linguagem padrão da célula (Células de trabalho > Impressora): o usuário não precisa escolher
+    const $grupoLinguagem = $("#select-linguagem").closest(".form-group");
+    if (impressora.impressora_linguagem) {
+      $("#select-linguagem").val(impressora.impressora_linguagem);
+      $grupoLinguagem.hide();
+    } else {
+      $grupoLinguagem.show();
+    }
     if (!impressora.celula) {
       $aviso.addClass("alert-danger");
       $texto.text("O seu usuário não tem célula de trabalho cadastrada (Cadastros > Colaboradores). Sem ela não é possível imprimir.");
