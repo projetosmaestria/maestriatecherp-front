@@ -115,6 +115,18 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
+    // Buscar agora: botão ou Enter no campo de busca (sem esperar o tempo da busca automática)
+    const buscarAgora = () => {
+        clearTimeout(temporizador);
+        recarregar();
+    };
+    $("#btnBuscar").on("click", buscarAgora);
+    $("#filtro_texto").on("keydown", (evento) => {
+        if (evento.key === "Enter") {
+            evento.preventDefault();
+            buscarAgora();
+        }
+    });
     Object.keys(FILTROS).forEach((campo) => $("#filtro_" + campo).on("change", recarregar));
 
     $("#btnLimparFiltros").on("click", () => {
