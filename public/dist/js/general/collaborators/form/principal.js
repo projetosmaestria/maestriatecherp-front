@@ -17,7 +17,7 @@ const TEXTOS = [
     "cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado", "cod_cidade_ibge", "cod_barras",
     "limite_conta_corrente_negativo", "prazo_meses_conta_corrente",
 ];
-const LISTAS = ["grupo_usuario_id", "departamento_id", "centro_custo", "setor", "tipo_pedido", "comissao_centro_custo_id", "comissao_plano_contas_id"];
+const LISTAS = ["grupo_usuario_id", "departamento_id", "centro_custo", "setor", "tipo_pedido", "celula_trab_id", "comissao_centro_custo_id", "comissao_plano_contas_id"];
 const BUSCAS = ["cliente_id", "colaborador_supervisor_id", "comissao_fornecedor_id"];
 const CHAVES = [
     "ativo", "comissionado", "mobile", "acesso", "supervisor", "bloqueado", "gerar_pagamento", "gestor_equipe", "gerar_ranque_vendas",
@@ -44,10 +44,11 @@ function cnpjValido(c) {
 // ---------- listas e buscas ----------
 
 async function carregarListas() {
-    const [catalogo, tipos, planos] = await Promise.all([
+    const [catalogo, tipos, planos, celulas] = await Promise.all([
         api_get("/colaborador/filtros", {}).catch(() => null),
         api_get("/tipo_pedido/", { limit: -1, ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]) }).catch(() => null),
         api_get("/plano_financeiro/", { limit: -1, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }).catch(() => null),
+        api_get("/celula_trabalho/", { limit: -1, ativo: "S" }).catch(() => null),
     ]);
     const opcoes = (campo) => ((catalogo && catalogo.campos) || []).find((c) => c.campo === campo)?.opcoes || [];
     const encher = (id, lista) => lista.forEach((o) => $("#" + id).append(new Option(o.texto, o.valor)));
@@ -57,7 +58,8 @@ async function carregarListas() {
     encher("comissao_centro_custo_id", opcoes("centro_custo"));
     encher("setor", opcoes("setor"));
     encher("tipo_pedido", ((tipos && tipos.data) || []).map((t) => ({ valor: t.codigo, texto: `${t.codigo} - ${t.descricao || t.tipo}` })));
-    encher("comissao_plano_contas_id", ((planos && planos.data) || []).filter((p) => p.tipo_conta !== "S").map((p) => ({ valor: p.codigo, texto: `${p.cod_contabil ? p.cod_contabil + " " : ""}${p.nome}` })));
+    encher("celula_trab_id", ((celulas && celulas.data) || []).map((c) => ({ valor: c.codigo, texto: `${c.codigo} - ${c.nome}` })));
+    encher("comissao_plano_contas_id",((planos && planos.data) || []).filter((p) => p.tipo_conta !== "S").map((p) => ({ valor: p.codigo, texto: `${p.cod_contabil ? p.cod_contabil + " " : ""}${p.nome}` })));
 }
 
 // Valor gravado que não está na lista (inativo ou de outra tela) continua visível
