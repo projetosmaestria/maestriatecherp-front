@@ -2,7 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { SITUACOES, corStatus } from "./listagem.js";
-import { itensMenu, lembrar } from "./acoes.js";
+import { itensMenu, lembrar, urlRegistro } from "./acoes.js";
 
 /*
  * Prévia do orçamento/pedido de compra na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -141,9 +141,9 @@ export function desenharResumo(o) {
         <section class="pd-secao"><h3>Notas de entrada</h3>${notas(o)}</section>`;
 
     const rodape = rodapePrevia({
-        abrir: `${base()}/purchase/purchase_quotes/view/${encodeURIComponent(o.codigo)}`,
+        abrir: urlRegistro(o),
         rotuloAbrir: `Abrir ${tipo.toLowerCase()}`,
-        editar: o.situacao === "EA" ? linkPermitido(`${base()}/purchase/purchase_quotes/edit/${encodeURIComponent(o.codigo)}`, "alterar") : "",
+        editar: o.situacao === "EA" ? linkPermitido(urlRegistro(o, "edit"), "alterar") : "",
         menu: itensMenu(o),
     });
     return { titulo, subtitulo, corpo, rodape };

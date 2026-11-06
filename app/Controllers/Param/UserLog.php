@@ -100,9 +100,12 @@ class UserLog extends BaseController
         'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
         'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
-        'cad_comp' => ['nome' => 'Orçamentos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
+        // Orçamentos e pedidos de compra: o link abre a tela certa (pedido redireciona para purchase_orders)
+        'cad_comp' => ['nome' => 'Orçamentos e pedidos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
         // Cotações de compra: cadastro, respostas digitadas, itens escolhidos, geração de orçamentos, reabrir/cancelar
         'cad_cota' => ['nome' => 'Cotações de compra', 'tela' => 'purchase/quotations/view/'],
+        // Solicitações de compra: inclusão, alteração, exclusão e mudança de situação (inclusive atendida pela cotação)
+        'solic_compra' => ['nome' => 'Solicitações de compra', 'tela' => 'purchase/purchase_requests/view/'],
         'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão

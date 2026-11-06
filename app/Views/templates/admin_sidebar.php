@@ -605,7 +605,10 @@
 			<!-- Compras -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchase\Quotations",
 				"\App\Controllers\Purchase\Purchase_quotes",
+				"\App\Controllers\Purchase\Purchase_orders",
+				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Stock_movement",
 			]);
 			?>
@@ -618,16 +621,29 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Orçamentos</p>
-						</a>
-					</li>
+					<?php // Ordem do desktop: Cotações, Orçamentos, Pedidos e Solicitações de compra (orçamentos e pedidos em telas separadas, 027 e 028) ?>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('029.01') ?> href="<?= base_url('purchase/quotations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Quotations") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
 							<p>Cotações</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Orçamentos de compra</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('028.01') ?> href="<?= base_url('purchase/purchase_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_orders") ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Pedidos de compra</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('343.01') ?> href="<?= base_url('purchase/purchase_requests') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_requests") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-list nav-icon"></i>
+							<p>Solicitações de compra</p>
 						</a>
 					</li>
 					<li class="nav-item">

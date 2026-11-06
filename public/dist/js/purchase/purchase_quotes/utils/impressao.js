@@ -34,7 +34,7 @@ export async function imprimirOrcamentos(registros, { limite = LIMITE_IMPRESSAO 
     const lista = (registros || []).filter((r) => r && r.codigo !== undefined && r.codigo !== null && r.codigo !== "");
     if (!lista.length) return;
     if (lista.length > limite) {
-        Swal.fire({ icon: "warning", title: "Muitos orçamentos selecionados", html: `A impressão aceita até <b>${limite}</b> orçamentos por vez. Desmarque ${lista.length - limite} e imprima de novo.`, confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "warning", title: "Muitos registros selecionados", html: `A impressão aceita até <b>${limite}</b> registros por vez. Desmarque ${lista.length - limite} e imprima de novo.`, confirmButtonColor: "#758da6" });
         return;
     }
     const pedidos = lista.filter(ehPedido).length;
@@ -42,6 +42,12 @@ export async function imprimirOrcamentos(registros, { limite = LIMITE_IMPRESSAO 
     if ((orcamentos && negado("imprimir")) || (pedidos && negado("imprimir-pedido"))) return;
 
     const um = lista.length === 1;
+    // Parcelas e vencimentos saem só na impressão do pedido; no orçamento, o fornecedor ainda vai propor as condições
+    const textoComPrecos = !pedidos
+        ? "Unitário, descontos, totais e forma de pagamento (sem parcelas e vencimentos): para registrar a proposta do fornecedor."
+        : orcamentos
+            ? "Unitário, descontos e totais; nos pedidos, também as parcelas e os vencimentos."
+            : "Unitário, descontos, totais, parcelas e vencimentos: para enviar o pedido ou registrar o combinado com o fornecedor.";
     const nome = um ? `${pedidos ? "pedido" : "orçamento"} ${lista[0].codigo}` : `${lista.length} registros (um por página)`;
     const escolha = await Swal.fire({
         icon: "question",
@@ -50,7 +56,7 @@ export async function imprimirOrcamentos(registros, { limite = LIMITE_IMPRESSAO 
             <div class="text-left" role="radiogroup" aria-label="Valores na impressão">
                 <div class="custom-control custom-radio mb-2">
                     <input type="radio" id="impr_com_precos" name="impr_precos" value="1" class="custom-control-input" checked>
-                    <label class="custom-control-label" for="impr_com_precos"><b>Com preços</b><br><small class="text-muted">Unitário, descontos, totais e parcelas: para enviar o pedido ou registrar o combinado com o fornecedor.</small></label>
+                    <label class="custom-control-label" for="impr_com_precos"><b>Com preços</b><br><small class="text-muted">${textoComPrecos}</small></label>
                 </div>
                 <div class="custom-control custom-radio">
                     <input type="radio" id="impr_sem_precos" name="impr_precos" value="0" class="custom-control-input">
