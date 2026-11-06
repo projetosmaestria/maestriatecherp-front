@@ -902,6 +902,7 @@
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
+				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial"
 			]);
 			?>
@@ -924,6 +925,18 @@
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('135.01') ?> href="<?= base_url('financial/title_grouping/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'receipts') ? 'active' : '' ?>">
+							<i class="fas fa-object-group nav-icon"></i>
+							<p>Agrupar recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('136.01') ?> href="<?= base_url('financial/title_grouping/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'payments') ? 'active' : '' ?>">
+							<i class="fas fa-object-ungroup nav-icon"></i>
+							<p>Agrupar pagamentos</p>
 						</a>
 					</li>
 					<li class="nav-item">

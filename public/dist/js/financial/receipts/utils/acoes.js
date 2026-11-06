@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
+import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -28,6 +29,8 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar título"],
+        ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
+        ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
     ]],
 ];
 
@@ -232,6 +235,10 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
                 break;
             }
             case "duplicar": duplicar(t); break;
+            case "agrupar":
+                if (recebido(t) || t.situacao === "agrupado") return toastr["info"]("Só títulos em aberto e ainda não agrupados podem ser agrupados ou desmembrados.");
+                abrirAgrupamento("R", t); break;
+            case "cancelar-agrupamento": cancelarAgrupamento("R", t, aoAlterar); break;
             default: break;
         }
     });

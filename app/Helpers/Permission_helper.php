@@ -420,7 +420,17 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['baixar pagamentos', 'Baixar'],
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
+                    '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
                 ],
+            ],
+            // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar (árvore do desktop: 135 em Recebimentos, 136 em Pagamentos)
+            '135' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 135 - Agrupar/desmembrar',
+                'funcoes' => ['01' => ['agrupar ou desmembrar títulos a receber', 'Acessar']],
+            ],
+            '136' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 136 - Agrupar/desmembrar',
+                'funcoes' => ['01' => ['agrupar ou desmembrar títulos a pagar', 'Acessar']],
             ],
             // Financeiro > Movimentação > Resumo de caixa/balcão e Movimento de caixa/balcão
             '155' => [
@@ -618,6 +628,7 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['ver o agrupamento de títulos', 'Origem'],
                     '08' => ['baixar recebimentos', 'Baixar'],
                     '09' => ['estornar baixas de recebimentos', 'Estornar'],
+                    '12' => ['cancelar agrupamentos/desmembramentos de recebimentos', 'Cancelar agrup./desmemb.'],
                     '13' => ['alterar a data de lançamento de títulos a receber', 'Alterar data de lançamento'],
                     '14' => ['ver os recebimentos de outros vendedores do seu departamento', 'Ver recebimentos de outros vend. mesmo Departamento'],
                     '15' => ['emitir recibo de títulos ainda não baixados', 'Emitir Recibo (não-baixados)'],

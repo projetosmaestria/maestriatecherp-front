@@ -308,6 +308,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('provider_credits/view/(:num)', 'Provider_credits::view/$1');
         $routes->get('provider_credits/exportar/(:alpha)', 'Provider_credits::exportar/$1');
 
+        // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
+        $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
+        $routes->get('title_grouping/payments', 'Title_grouping::payments');
+
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');
