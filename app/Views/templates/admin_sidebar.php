@@ -372,7 +372,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Anp_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Anp_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -422,6 +422,12 @@
 						<a <?= bloqueio_permissao('702.01') ?> href="<?= base_url('general/gnre_extra_fields') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_extra_fields") ? 'active' : '' ?>">
 							<i class="fas fa-list-alt nav-icon"></i>
 							<p>Campos extras GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('701.01') ?> href="<?= base_url('general/gnre_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_documents") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Documentos GNRe</p>
 						</a>
 					</li>
 					<li class="nav-item">

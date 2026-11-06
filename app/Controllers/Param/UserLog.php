@@ -105,6 +105,7 @@ class UserLog extends BaseController
         'produtos_gnre' => ['nome' => 'Produtos GNRe', 'tela' => 'general/gnre_products/view/'],
         'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
         'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
+        'documentos_gnre' => ['nome' => 'Documentos GNRe', 'tela' => 'general/gnre_documents/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
         // Orçamentos e pedidos de compra: o link abre a tela certa (pedido redireciona para purchase_orders)
         'cad_comp' => ['nome' => 'Orçamentos e pedidos de compra', 'tela' => 'purchase/purchase_quotes/view/'],

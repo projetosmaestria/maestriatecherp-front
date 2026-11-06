@@ -321,6 +321,12 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'campos extras GNRe',
                 'funcoes' => ['01' => ['consultar e exportar campos extras GNRe', 'Consulta']],
             ],
+            // A 701 não tem "Relatórios": a exportação da tela usa a 701.01
+            '701' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 701 - Documentos GNRe',
+                'objeto' => 'documentos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar documentos GNRe', 'Consulta']],
+            ],
             // A 711 não tem "Relatórios": a exportação da tela usa a 711.01
             '711' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 711 - Detalhamentos GNRe',
