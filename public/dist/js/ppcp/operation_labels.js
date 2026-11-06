@@ -25,7 +25,7 @@ $(document).ready(function () {
 
   // ----- impressora da célula do usuário -----
 
-  const podeEnviar = () => !!impressora && impressora.impressora_tipo === "IP" && !!impressora.impressora_endereco;
+  const podeEnviar = () => !!impressora && ["IP", "API"].includes(impressora.impressora_tipo) && !!impressora.impressora_endereco;
 
   async function carregarImpressora() {
     const r = await api_requisicao("GET", "/celula_trabalho/impressora/usuario");
@@ -45,9 +45,12 @@ $(document).ready(function () {
     } else if (!impressora.impressora_endereco) {
       $aviso.addClass("alert-danger");
       $texto.text(`A célula "${impressora.celula_nome}" não tem impressora cadastrada (PPCP > Cadastros > Células de trabalho).`);
+    } else if (impressora.impressora_tipo === "API") {
+      $aviso.addClass("alert-success");
+      $texto.html(`Impressão por fila: célula <strong>${escapar(impressora.celula_nome)}</strong>, serviço <strong>${escapar(impressora.impressora_endereco)}</strong>. As etiquetas saem em até 1 minuto, quando o agente de impressão buscar a fila.`);
     } else if (impressora.impressora_tipo !== "IP") {
       $aviso.addClass("alert-danger");
-      $texto.text(`A impressora da célula "${impressora.celula_nome}" é local (ligada a um computador): o envio só funciona para impressora de rede (IP).`);
+      $texto.text(`A impressora da célula "${impressora.celula_nome}" é local (ligada a um computador): o envio só funciona para impressora de rede (IP) ou serviço de impressão (API).`);
     } else {
       $aviso.addClass("alert-success");
       $texto.html(`Impressão para a célula <strong>${escapar(impressora.celula_nome)}</strong> — impressora <strong>${escapar(impressora.impressora_endereco)}</strong>.`);
@@ -191,7 +194,9 @@ $(document).ready(function () {
       carregando(false);
       atualizarSelecao();
     }
-    if (enviadas) toastr["success"](`${enviadas} operação(ões) da produção ${ordem.id} enviada(s) para a impressora da célula.`, "Etiquetas");
+    if (enviadas) toastr["success"](impressora && impressora.impressora_tipo === "API"
+      ? `${enviadas} operação(ões) da produção ${ordem.id} na fila do serviço de impressão.`
+      : `${enviadas} operação(ões) da produção ${ordem.id} enviada(s) para a impressora da célula.`, "Etiquetas");
   }
 
   function limpar() {

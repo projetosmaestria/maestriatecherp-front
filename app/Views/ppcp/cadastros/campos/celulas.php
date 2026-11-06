@@ -109,14 +109,16 @@
                     <select id="impressora_tipo" class="form-control" <?= $bloqueio ?>>
                         <option value="LOCAL">Local</option>
                         <option value="IP">Rede (IP)</option>
+                        <option value="API">API (serviço de impressão)</option>
                     </select>
                     <div class="ajuda">Impressora usada pela célula para imprimir as etiquetas.</div>
                 </div>
             </div>
             <div class="col-12 col-md-8">
                 <div class="form-group">
-                    <label for="impressora_endereco">Endereço da impressora</label>
+                    <label for="impressora_endereco" id="rotulo_impressora_endereco">Endereço da impressora</label>
                     <input type="text" class="form-control" id="impressora_endereco" maxlength="100" autocomplete="off" placeholder="Ex.: nome da impressora ou 192.168.0.60" <?= $bloqueio ?>>
+                    <div class="ajuda d-none" id="ajuda_impressora_endereco">As etiquetas ficam numa fila e o agente de impressão do computador local busca as pendentes desse serviço a cada minuto e imprime na impressora dele. Use o mesmo nome no .env do agente.</div>
                 </div>
             </div>
         </div>
