@@ -288,6 +288,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('client_credits/view/(:num)', 'Client_credits::view/$1');
         $routes->get('client_credits/exportar/(:alpha)', 'Client_credits::exportar/$1');
 
+        // Financeiro > Fornecedores > Créditos de fornecedores
+        $routes->get('provider_credits', 'Provider_credits::index');
+        $routes->get('provider_credits/create', 'Provider_credits::create');
+        $routes->get('provider_credits/edit/(:num)', 'Provider_credits::edit/$1');
+        $routes->get('provider_credits/view/(:num)', 'Provider_credits::view/$1');
+        $routes->get('provider_credits/exportar/(:alpha)', 'Provider_credits::exportar/$1');
+
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');
