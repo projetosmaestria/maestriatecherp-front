@@ -343,7 +343,8 @@
 			<!-- Serviços -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Service_groups"
+				"\App\Controllers\General\Service_groups",
+				"\App\Controllers\General\Service_types"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -361,11 +362,17 @@
 							<p>Grupos de serviços</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('054.01') ?> href="<?= base_url('general/service_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_types") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Tipos de serviços</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Iss_rules"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -409,6 +416,12 @@
 						<a <?= bloqueio_permissao('702.01') ?> href="<?= base_url('general/gnre_extra_fields') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_extra_fields") ? 'active' : '' ?>">
 							<i class="fas fa-list-alt nav-icon"></i>
 							<p>Campos extras GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1020.01') ?> href="<?= base_url('general/iss_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Iss_rules") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Regras de ISS</p>
 						</a>
 					</li>
 				</ul>
@@ -1251,7 +1264,7 @@
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
 					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
 					['Ramos de atividade', 'fa-tags'],
-					['Tabela do imposto de renda - pessoa física', 'fa-table'],
+					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
 					['Tabela de isenção e redução do IR', 'fa-table'],
 				]],
