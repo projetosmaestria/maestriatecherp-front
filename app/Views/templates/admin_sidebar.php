@@ -1354,7 +1354,7 @@
 				['Cadastros', 'fa-book-open', [
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
 					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
-					['Ramos de atividade', 'fa-tags'],
+					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
 					['Tabela de isenção e redução do IR', 'fa-table'],
