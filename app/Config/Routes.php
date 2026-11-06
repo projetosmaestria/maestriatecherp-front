@@ -250,6 +250,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
         $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
 
+        $routes->get('iss_rules', 'Iss_rules::index');
+        $routes->get('iss_rules/create', 'Iss_rules::create');
+        $routes->get('iss_rules/edit/(:num)', 'Iss_rules::edit/$1');
+        $routes->get('iss_rules/view/(:num)', 'Iss_rules::view/$1');
+        $routes->get('iss_rules/duplicate/(:num)', 'Iss_rules::duplicate/$1');
+        $routes->get('iss_rules/exportar/(:alpha)', 'Iss_rules::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
