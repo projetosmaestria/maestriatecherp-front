@@ -343,7 +343,8 @@
 			<!-- Serviços -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Service_groups"
+				"\App\Controllers\General\Service_groups",
+				"\App\Controllers\General\Service_types"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -359,6 +360,12 @@
 						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Grupos de serviços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('054.01') ?> href="<?= base_url('general/service_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_types") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Tipos de serviços</p>
 						</a>
 					</li>
 				</ul>

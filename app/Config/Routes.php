@@ -164,6 +164,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('service_groups/view/(:num)', 'Service_groups::view/$1');
         $routes->get('service_groups/exportar/(:alpha)', 'Service_groups::exportar/$1');
 
+        $routes->get('service_types', 'Service_types::index');
+        $routes->get('service_types/create', 'Service_types::create');
+        $routes->get('service_types/edit/(:num)', 'Service_types::edit/$1');
+        $routes->get('service_types/view/(:num)', 'Service_types::view/$1');
+        $routes->get('service_types/exportar/(:alpha)', 'Service_types::exportar/$1');
+
         $routes->get('products', 'Products::index');
         $routes->get('products/create', 'Products::create');
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
