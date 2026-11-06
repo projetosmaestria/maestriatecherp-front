@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { janela } from "../../../helpers/acoes_registro.js";
@@ -284,21 +285,15 @@ function incluirFornecedor(r) {
 }
 
 function buscarFornecedor() {
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js), com o e-mail (a cotação vai por e-mail) e se já está na cotação
     abrirBusca({
-        titulo: "Adicionar fornecedor", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => {
-            const fantasia = textoValido(r.nome_fantasia);
-            const razao = textoValido(r.razao_social);
-            return {
-                codigo: r.codigo, titulo: fantasia || razao, subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-                detalhes: [
-                    { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") },
-                    { icone: "fa-envelope", texto: r.email },
-                    { icone: "fa-check", texto: fornecedores.some((f) => f.fornecedor === Number(r.codigo)) ? "Já está na cotação" : "" },
-                ],
-            };
-        },
+        ...configBuscaFornecedor({
+            titulo: "Adicionar fornecedor",
+            extras: (r) => [
+                { icone: "fa-envelope", texto: r.email },
+                { icone: "fa-check", texto: fornecedores.some((f) => f.fornecedor === Number(r.codigo)) ? "Já está na cotação" : "" },
+            ],
+        }),
         aoSelecionar: (r) => {
             if (!incluirFornecedor(r)) { toastr["info"]("Este fornecedor já está na cotação."); return; }
             desenharFornecedores();

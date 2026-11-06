@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente, textoCliente } from "../../../helpers/buscas/cliente.js";
+import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { janela, consultar, falhou, tabela, moeda, dataBr, escapar, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
@@ -15,7 +16,6 @@ import { abrirRegras } from "./regras.js";
 
 let ctx = null;
 const titulos = (l) => (l.tipo === "C" ? { pr: "R", nome: "a receber", pessoa: "Cliente", endpointPessoa: "/cliente/" } : { pr: "P", nome: "a pagar", pessoa: "Fornecedor", endpointPessoa: "/fornecedor/" });
-const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 const hoje = () => new Date().toLocaleDateString("en-CA");
 const PERMISSAO_BOTAO = { detalhes: "detalhes", origem: "origem", vinculo: "", historico: "", historico_lanc: "" };
 
@@ -174,8 +174,8 @@ const campoBusca = (id, rotulo, obrigatorio = false) => `
 const BUSCAS = {
     // Busca de cliente única do projeto (helpers/buscas/cliente.js)
     cliente: { ...configBuscaCliente({ titulo: "Cliente" }), texto: textoCliente },
-    fornecedor: { titulo: "Fornecedor", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ ou código", ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => ({ codigo: r.codigo, titulo: textoValido(r.nome_fantasia) || textoValido(r.razao_social), subtitulo: textoValido(r.razao_social), detalhes: [{ icone: "fa-id-card", texto: r.cnpj }] }), texto: (r) => `${r.codigo} - ${textoValido(r.nome_fantasia) || textoValido(r.razao_social)}` },
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
+    fornecedor: { ...configBuscaFornecedor({ titulo: "Fornecedor" }), texto: textoFornecedor },
     plano: { titulo: "Plano financeiro", endpoint: "/plano_financeiro/", params: { ativo: "S" }, placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" },
         item: (r) => ({ codigo: r.codigo, titulo: r.nome, selo: r.receita_despesa === "R" ? { texto: "Receita", cor: "success" } : r.receita_despesa === "D" ? { texto: "Despesa", cor: "danger" } : null }), texto: (r) => `${r.codigo} - ${r.nome}` },
     centro: { titulo: "Centro de custo", endpoint: "/centro_custo/", params: { ativo: "S" }, placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" }, item: (r) => ({ codigo: r.codigo, titulo: r.nome }), texto: (r) => `${r.codigo} - ${r.nome}` },

@@ -70,6 +70,17 @@ function contato(f, acao) {
 
 function credito(f) {
     const $m = janela("Crédito do fornecedor", `${titulo(f)} · créditos e débitos lançados`, "modal-lg");
+    // Extrato completo e lançamentos em Financeiro > Fornecedores > Créditos de fornecedores (111)
+    $m.find(".modal-footer").prepend(`
+        <a class="btn btn-outline-primary mr-auto" id="credito_abrir_tela" href="${base()}/financial/provider_credits"><i class="fas fa-list-ul mr-1"></i>Abrir em Créditos de fornecedores</a>
+        <a class="btn btn-outline-secondary" href="${base()}/financial/provider_credits/create?fornecedor=${encodeURIComponent(f.codigo)}"><i class="fas fa-plus mr-1"></i>Novo lançamento</a>`);
+    // A tela abre com o extrato do fornecedor, todas as datas
+    $m.find("#credito_abrir_tela").on("click", () => {
+        try {
+            sessionStorage.setItem("creditos_fornecedores_filtros", JSON.stringify({ fornecedor: String(f.codigo), fornecedor_texto: `${f.codigo} - ${nomeDe(f)}`, data_inicial: "", data_final: "" }));
+            sessionStorage.removeItem("creditos_fornecedores_filtro_avancado");
+        } catch (e) { /* armazenamento indisponível */ }
+    });
     listaPaginada({
         $m, url: `/fornecedor/${encodeURIComponent(f.codigo)}/credito`, vazio: "Nenhum lançamento de crédito.",
         cabecalho: [["Data"], ["Tipo"], ["Histórico"], ["Valor", 1]],

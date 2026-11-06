@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { SITUACOES, corStatus } from "../utils/listagem.js";
@@ -77,10 +78,6 @@ function configCampo(id, formatar, depois) {
     };
 }
 
-function nomeFornecedor(f) {
-    return textoValido(f.nome_fantasia) || textoValido(f.razao_social);
-}
-
 function mostrarFornecedor(f) {
     if (!f) {
         $("#fornecedor_info").addClass("d-none").text("");
@@ -96,27 +93,10 @@ function itemColaborador(r) {
 }
 
 const BUSCAS = {
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
     fornecedor: () => abrirBusca({
-        titulo: "Fornecedor",
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => {
-            const fantasia = textoValido(r.nome_fantasia);
-            const razao = textoValido(r.razao_social);
-            return {
-                codigo: r.codigo,
-                titulo: fantasia || razao,
-                subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-                detalhes: [
-                    { icone: "fa-id-card", texto: r.cnpj },
-                    { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") },
-                ],
-            };
-        },
-        ...configCampo("fornecedor", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${nomeFornecedor(r)}` }), mostrarFornecedor),
+        ...configBuscaFornecedor({ titulo: "Fornecedor" }),
+        ...configCampo("fornecedor", (r) => ({ valor: r.codigo, texto: textoFornecedor(r) }), mostrarFornecedor),
     }),
     comprador: () => abrirBusca({
         titulo: "Comprador",

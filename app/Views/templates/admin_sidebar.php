@@ -1018,6 +1018,7 @@
 			<!-- Fornecedores -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Providers",
+				"\App\Controllers\Financial\Provider_credits",
 			]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -1032,6 +1033,12 @@
 						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
 							<i class="fas fa-id-card-alt nav-icon"></i>
 							<p>Fornecedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('111.01') ?> href="<?= base_url('financial/provider_credits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Provider_credits") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Créditos de fornecedores</p>
 						</a>
 					</li>
 				</ul>

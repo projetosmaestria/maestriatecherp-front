@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 /*
  * Financeiro > Pagamentos: formulário único (create/edit/view) do título de contas a pagar.
@@ -73,40 +74,16 @@ function configCampo(id, formatar, depois) {
     };
 }
 
-function nomeFornecedor(f) {
-    const fantasia = textoValido(f.nome_fantasia);
-    const razao = textoValido(f.razao_social);
-    return fantasia || razao;
-}
-
 function mostrarPix(f) {
     const pix = f ? textoValido(f.chave_pix) : "";
     $("#fornecedor_pix").toggleClass("d-none", !pix).html(pix ? `<i class="fas fa-qrcode mr-1"></i>Chave PIX do fornecedor: <strong>${escapar(pix)}</strong>` : "");
 }
 
 const BUSCAS = {
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js), com a chave PIX no cartão
     fornecedor: () => abrirBusca({
-        titulo: "Fornecedor",
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => {
-            const fantasia = textoValido(r.nome_fantasia);
-            const razao = textoValido(r.razao_social);
-            return {
-                codigo: r.codigo,
-                titulo: fantasia || razao,
-                subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-                detalhes: [
-                    { icone: "fa-id-card", texto: r.cnpj },
-                    { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") },
-                    { icone: "fa-qrcode", texto: textoValido(r.chave_pix) ? "PIX " + r.chave_pix : "" },
-                ],
-            };
-        },
-        ...configCampo("fornecedor", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${nomeFornecedor(r)}` }), mostrarPix),
+        ...configBuscaFornecedor({ titulo: "Fornecedor", extras: (r) => [{ icone: "fa-qrcode", texto: textoValido(r.chave_pix) ? "PIX " + r.chave_pix : "" }] }),
+        ...configCampo("fornecedor", (r) => ({ valor: r.codigo, texto: textoFornecedor(r) }), mostrarPix),
     }),
     plano_financeiro: () => abrirBusca({
         titulo: "Plano financeiro",
