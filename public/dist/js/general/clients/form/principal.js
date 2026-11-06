@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, telefoneValido, textoValido } from "../utils/listagem.js";
@@ -284,20 +285,10 @@ const BUSCAS = {
         aoLimpar: () => { definir("rede_grupo_id", 0, ""); alterado = true; },
         temValor: () => !!Number($("#rede_grupo_id").val()),
     }),
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
     transportadora_id: () => abrirBusca({
-        titulo: "Transportadora",
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (f) => ({
-            codigo: f.codigo,
-            titulo: textoValido(f.nome_fantasia) || f.razao_social,
-            subtitulo: textoValido(f.nome_fantasia) && f.razao_social !== f.nome_fantasia ? f.razao_social : "",
-            detalhes: [{ icone: "fa-id-card", texto: f.cnpj }, { icone: "fa-map-marker-alt", texto: [f.cidade, f.estado].filter(Boolean).join(" - ") }],
-        }),
-        aoSelecionar: (f) => { definir("transportadora_id", f.codigo, `${f.codigo} - ${textoValido(f.nome_fantasia) || f.razao_social}`); alterado = true; },
+        ...configBuscaFornecedor({ titulo: "Transportadora" }),
+        aoSelecionar: (f) => { definir("transportadora_id", f.codigo, textoFornecedor(f)); alterado = true; },
         aoLimpar: () => { definir("transportadora_id", 0, ""); alterado = true; },
         temValor: () => !!Number($("#transportadora_id").val()),
     }),

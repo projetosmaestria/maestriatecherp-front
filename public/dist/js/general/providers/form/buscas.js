@@ -1,5 +1,7 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
+// Busca de fornecedor única do projeto (transportadora e marketplace também são fornecedores)
+import { configBuscaFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 // Buscas do cadastro de fornecedor. Cada uma grava o código no campo oculto e o texto no mesmo formato
 // usado ao carregar um fornecedor salvo (ver CarregaOutrosDados, CarregaBancos e CarregaIntegracao).
@@ -7,11 +9,6 @@ import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 const data = (d) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10).split("-").reverse().join("/") : "");
 const periodo = (inicio, fim) => [data(inicio), data(fim)].filter(Boolean).join(" a ");
-
-function telefone(t) {
-    const d = String(t ?? "").replace(/\D/g, "");
-    return d.length >= 10 && !/^0+$/.test(d.slice(2)) ? t : "";
-}
 
 function documento(doc) {
     const d = String(doc ?? "").replace(/\D/g, "");
@@ -42,21 +39,6 @@ function campo(idCampo, idTexto, extras = {}) {
 
 // ---------- Itens (o que aparece em cada cartão) ----------
 
-const itemFornecedor = (r) => {
-    const fantasia = textoValido(r.nome_fantasia);
-    const razao = textoValido(r.razao_social);
-    return {
-        codigo: r.codigo,
-        titulo: fantasia || razao,
-        subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-        detalhes: [
-            { icone: "fa-id-card", texto: documento(r.cnpj) },
-            { icone: "fa-map-marker-alt", texto: cidadeUf(r) },
-            { icone: "fa-phone-alt", texto: telefone(r.telefone) },
-        ],
-        selo: r.ativo === "N" ? { texto: "Inativo", cor: "secondary" } : null,
-    };
-};
 
 const itemSimples = (r) => ({ codigo: r.codigo, titulo: r.nome });
 
@@ -146,13 +128,7 @@ function ModalClientes() {
 
 function ModalTransportadoras() {
     abrirBusca({
-        titulo: "Transportadora",
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: itemFornecedor,
+        ...configBuscaFornecedor({ titulo: "Transportadora" }),
         ...campo("transportadora_id", "transportadora-texto", { formatar: codigoRazao }),
     });
 }
@@ -262,13 +238,7 @@ function ModalBancos() {
 
 function ModalMarketplace() {
     abrirBusca({
-        titulo: "Marketplace/Intermediador",
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: itemFornecedor,
+        ...configBuscaFornecedor({ titulo: "Marketplace/Intermediador" }),
         ...campo("marketplace_id", "marketplace_id-texto", { formatar: codigoRazao }),
     });
 }

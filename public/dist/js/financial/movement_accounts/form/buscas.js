@@ -1,4 +1,5 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 
@@ -88,27 +89,10 @@ const itemPlano = (r) => ({
     selo: r.receita_despesa === "R" ? { texto: "Receita", cor: "success" } : r.receita_despesa === "D" ? { texto: "Despesa", cor: "danger" } : null,
 });
 
-const itemFornecedor = (r) => {
-    const fantasia = textoValido(r.nome_fantasia);
-    const razao = textoValido(r.razao_social);
-    return {
-        codigo: r.codigo,
-        titulo: fantasia || razao || `Fornecedor ${r.codigo}`,
-        subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-        detalhes: [
-            { icone: "fa-id-card", texto: documento(r.cnpj) },
-            { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") },
-        ],
-    };
-};
-
 // Buscas da seção Conciliadora (texto "código - nome", o mesmo formato devolvido pela API ao carregar)
 const BUSCAS_CONCILIADORA = {
-    fornecedor: {
-        titulo: "Fornecedor da taxa", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" }, item: itemFornecedor,
-        nome: (r) => textoValido(r.nome_fantasia) || textoValido(r.razao_social),
-    },
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
+    fornecedor: { ...configBuscaFornecedor({ titulo: "Fornecedor da taxa" }), nome: nomeFornecedor },
     plano: {
         titulo: "Plano financeiro", endpoint: "/plano_financeiro/", params: { ativo: "S" }, placeholder: "Nome ou código",
         ordem: { campo: "nome", ordem: "asc" }, item: itemPlano, nome: (r) => r.nome,

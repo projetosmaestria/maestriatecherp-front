@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
+import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 /*
  * Cadastro de colaborador (criar, editar e visualizar) em página única. As regras valem na API: campos só de
@@ -82,12 +83,8 @@ const BUSCA_CONFIG = {
         item: (r) => ({ codigo: r.codigo, titulo: r.nome, subtitulo: r.apelido, detalhes: [{ icone: "fa-phone", texto: r.celular || r.telefone }] }),
         texto: (r) => `${r.codigo} - ${r.nome}`,
     }),
-    comissao_fornecedor_id: () => ({
-        titulo: "Selecionar fornecedor da comissão", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ/CPF ou código",
-        ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => ({ codigo: r.codigo, titulo: r.nome_fantasia || r.razao_social, subtitulo: r.razao_social, detalhes: [{ icone: "fa-id-card", texto: r.cnpj }] }),
-        texto: (r) => `${r.codigo} - ${r.nome_fantasia || r.razao_social}`,
-    }),
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
+    comissao_fornecedor_id: () => ({ ...configBuscaFornecedor({ titulo: "Selecionar fornecedor da comissão" }), texto: textoFornecedor }),
 };
 
 function abrirBuscaCampo(campo) {
