@@ -916,6 +916,7 @@
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
+				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
@@ -965,6 +966,12 @@
 						<a <?= bloqueio_permissao('155.01') ?> href="<?= base_url('financial/cash_summary') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_summary") ? 'active' : '' ?>">
 							<i class="fas fa-calculator nav-icon"></i>
 							<p>Resumo de caixa</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('financial/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_flow") ? 'active' : '' ?>">
+							<i class="fas fa-water nav-icon"></i>
+							<p>Fluxo de caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">

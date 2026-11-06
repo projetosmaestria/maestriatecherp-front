@@ -681,7 +681,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 154 - Cadastrados manualmente',
                 'funcoes' => ['01' => ['ver os títulos a receber lançados manualmente', 'Visualizar']],
             ],
-            // CRM e BI > Financeiro > Fluxo de caixa realizado
+            // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
