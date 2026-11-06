@@ -348,6 +348,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payables_import', 'Payables_import::index');
         $routes->get('payables_import/modelo', 'Payables_import::modelo');
         $routes->post('payables_import/ler', 'Payables_import::ler');
+        $routes->get('cash_flow', 'Cash_flow::index');
+        $routes->get('cash_flow/exportar/(:alpha)', 'Cash_flow::exportar/$1');
 
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
