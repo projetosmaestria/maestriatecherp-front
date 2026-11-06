@@ -343,8 +343,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cash_summary/tipo_recebimento', 'Cash_summary::tipo_recebimento');
         $routes->get('cash_movement', 'Cash_movement::index');
 
-        // DRE Gerencial
+        // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');
+        $routes->get('dre/exportar/(:alpha)', 'Dre::exportar/$1');
 
         $routes->get('dre_models', 'Dre_models::index');
         $routes->get('dre_models/create', 'Dre_models::create');

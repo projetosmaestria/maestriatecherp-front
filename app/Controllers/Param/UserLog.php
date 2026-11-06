@@ -84,6 +84,7 @@ class UserLog extends BaseController
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
         'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
         'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],
+        'dre_variavel_valor' => ['nome' => 'Valores digitados no DRE Gerencial', 'tela' => null],
         // Conciliação bancária: conciliar/desconciliar, baixa de títulos e linhas do extrato (sem tela própria do registro)
         // Financeiro > Conciliação bancária (a tela é uma só; o registro abre na aba correspondente)
         'mv_conta' => ['nome' => 'Lançamentos de conta (conciliação bancária)', 'tela' => 'financial/conciliations?lancamento='],
