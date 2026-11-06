@@ -312,6 +312,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
         $routes->get('title_grouping/payments', 'Title_grouping::payments');
 
+        // Financeiro > Utilitários > Recalcular créditos e saldos
+        $routes->get('recalculations/clients', 'Recalculations::clients');
+        $routes->get('recalculations/providers', 'Recalculations::providers');
+        $routes->get('recalculations/accounts', 'Recalculations::accounts');
+
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');

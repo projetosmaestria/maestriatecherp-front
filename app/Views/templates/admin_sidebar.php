@@ -1057,6 +1057,32 @@
 				</ul>
 			</li>
 
+			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
+			<?php $menu_open = $controller == "\App\Controllers\Financial\Recalculations"; ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tools"></i>
+					<p>
+						Utilitários
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ([
+						['clients', '132.01', 'fa-user-check', 'Recalcular crédito dos clientes'],
+						['providers', '133.01', 'fa-truck-loading', 'Recalcular crédito de fornecedores'],
+						['accounts', '131.01', 'fa-balance-scale', 'Recalcular saldo das contas'],
+					] as [$rota, $permissao, $icone, $rotulo]): ?>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao($permissao) ?> href="<?= base_url('financial/recalculations/' . $rota) ?>" class="nav-link <?= ($menu_open && $method == $rota) ? 'active' : '' ?>">
+								<i class="fas <?= $icone ?> nav-icon"></i>
+								<p><?= $rotulo ?></p>
+							</a>
+						</li>
+					<?php endforeach ?>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->
