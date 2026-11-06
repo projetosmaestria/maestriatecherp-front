@@ -1,40 +1,37 @@
 import { api_get } from "../../../helpers/api/get.js";
 
-let contasCache = null;
-let variaveisCache = null;
+/*
+ * Editor dos blocos do modelo de DRE. As contas são guardadas pelo código interno do plano financeiro; conta ou
+ * variável inativa já usada no bloco continua na lista com o selo "inativa" e é mantida ao salvar. A fórmula só
+ * usa blocos anteriores (a API confere de novo).
+ */
+
+let contas = [];
+let variaveis = [];
 let blockKeySeq = 0;
 let readonlyMode = false;
+let aoAlterar = () => {};
 
-function loadPlanoFinanceiroContas() {
-  if (contasCache) return Promise.resolve(contasCache);
-  return api_get('/plano_financeiro/', { ativo: 'S', limit: 1000 }).then((response) => {
-    contasCache = (response && Array.isArray(response.data)) ? response.data : [];
-    return contasCache;
-  }).catch(() => {
-    contasCache = [];
-    return contasCache;
-  });
+const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SELO = ' <span class="badge badge-secondary selo-inativa">inativa</span>';
+
+function carregarContas() {
+  return api_get("/dre_modelo/contas", {}).then((r) => {
+    contas = r && Array.isArray(r.data) ? r.data : [];
+  }).catch(() => { contas = []; });
 }
 
-function loadVariaveis() {
-  if (variaveisCache) return Promise.resolve(variaveisCache);
-  return api_get('/dre_variavel/', { ativo: 'S', limit: 1000 }).then((response) => {
-    variaveisCache = (response && Array.isArray(response.data)) ? response.data : [];
-    return variaveisCache;
-  }).catch(() => {
-    variaveisCache = [];
-    return variaveisCache;
-  });
+function carregarVariaveis() {
+  return api_get("/dre_variavel/", { ativo: "", limit: 1000, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }).then((r) => {
+    variaveis = r && Array.isArray(r.data) ? r.data : [];
+  }).catch(() => { variaveis = []; });
 }
 
 function getTemplate(id, disabled) {
-  const raw = document.getElementById(id).innerHTML;
-  return raw.replace(/__DISABLED__/g, disabled ? 'disabled' : '');
+  return document.getElementById(id).innerHTML.replace(/__DISABLED__/g, disabled ? "disabled" : "");
 }
 
-function allCards() {
-  return $("#blocos-container > .bloco-card");
-}
+const allCards = () => $("#blocos-container > .bloco-card");
 
 function updateEmptyState() {
   $("#blocos-vazio").toggle(allCards().length === 0);
@@ -46,68 +43,88 @@ function renumberBlocks() {
   });
 }
 
-function fillContasSelect($select, selectedCodes) {
+/** Contas: as ativas e, das inativas, só as já escolhidas no bloco (com o selo). */
+function fillContasSelect($select, escolhidas) {
+  const marcadas = new Set((escolhidas || []).map(Number));
   $select.empty();
-  (contasCache || []).forEach((conta) => {
-    const label = conta.cod_contabil + ' - ' + conta.nome;
-    const option = new Option(label, conta.cod_contabil, false, (selectedCodes || []).indexOf(conta.cod_contabil) !== -1);
-    $select.append(option);
+  contas.forEach((c) => {
+    if (c.ativo === "N" && !marcadas.has(Number(c.codigo))) return;
+    const opcao = new Option(`${c.cod_contabil} - ${c.nome}${c.ativo === "N" ? " (inativa)" : ""}`, c.codigo, false, marcadas.has(Number(c.codigo)));
+    opcao.dataset.inativa = c.ativo === "N" ? "1" : "";
+    $select.append(opcao);
   });
-  if (!readonlyMode) {
-    $select.select2({ theme: 'bootstrap4', width: '100%' });
-  }
-  $select.trigger('change.select2');
+  // Conta escolhida que nem existe mais no plano
+  marcadas.forEach((id) => {
+    if (!contas.some((c) => Number(c.codigo) === id)) {
+      const opcao = new Option(`(conta ${id} removida do plano)`, id, false, true);
+      opcao.dataset.inativa = "1";
+      $select.append(opcao);
+    }
+  });
+  const desenhar = (item) => {
+    if (!item.id) return item.text;
+    const inativa = item.element && item.element.dataset.inativa === "1";
+    return $(`<span>${escapar(String(item.text).replace(/ \(inativa\)$/, ""))}${inativa ? SELO : ""}</span>`);
+  };
+  $select.select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Escolha as contas", disabled: readonlyMode, templateResult: desenhar, templateSelection: desenhar });
 }
 
-function fillVariavelSelect($select, selectedId) {
-  $select.empty();
-  $select.append(new Option('Selecione...', '', true, false));
-  (variaveisCache || []).forEach((variavel) => {
-    $select.append(new Option(variavel.nome, variavel.codigo, false, String(variavel.codigo) === String(selectedId)));
+/** Variáveis: as ativas e a inativa já escolhida (com o selo). */
+function fillVariavelSelect($select, escolhida) {
+  $select.empty().append(new Option("Selecione...", "", true, false));
+  variaveis.forEach((v) => {
+    const marcada = String(v.codigo) === String(escolhida);
+    if (v.ativo === "N" && !marcada) return;
+    const origem = v.origem === "C" ? "calculada pelo sistema" : "digitada no DRE";
+    $select.append(new Option(`${v.nome} (${v.identificador}, ${origem})${v.ativo === "N" ? " — inativa" : ""}`, v.codigo, false, marcada));
   });
+  explicarVariavel($select);
 }
 
+function explicarVariavel($select) {
+  const v = variaveis.find((x) => String(x.codigo) === String($select.val()));
+  const $ajuda = $select.closest(".bloco-tipo-variavel").find(".bloco-variavel-ajuda");
+  if (!v) return $ajuda.text("");
+  $ajuda.html(`${v.origem === "C" ? "O DRE calcula o valor sozinho." : "O valor é digitado no DRE Gerencial, por mês e empresa."}${v.ativo === "N" ? SELO : ""}`);
+}
+
+/** Opções de cada referência de fórmula: só os blocos anteriores ao bloco da fórmula. */
 function refreshFormulaRefs() {
   const cards = allCards();
-  cards.each(function () {
+  cards.each(function (posicao) {
     const $card = $(this);
-    const ownKey = $card.attr('data-block-key');
     $card.find(".formula-ref-bloco").each(function () {
-      const $refSelect = $(this);
-      const currentVal = $refSelect.val();
-      $refSelect.empty();
+      const $ref = $(this);
+      const atual = $ref.val() || $ref.data("ref");
+      $ref.empty().append(new Option("Selecione...", "", false, false));
       cards.each(function (idx) {
-        const $otherCard = $(this);
-        const otherKey = $otherCard.attr('data-block-key');
-        if (otherKey === ownKey) return;
-        const nome = $otherCard.find(".bloco-nome").val() || ('Bloco ' + (idx + 1));
-        $refSelect.append(new Option((idx + 1) + ' - ' + nome, otherKey, false, otherKey === currentVal));
+        if (idx >= posicao) return;
+        const key = $(this).attr("data-block-key");
+        const nome = $(this).find(".bloco-nome").val() || `Bloco ${idx + 1}`;
+        $ref.append(new Option(`${idx + 1} - ${nome}`, key, false, key === atual));
       });
+      // Referência que ficou depois do bloco (ao mover): continua visível para o usuário corrigir
+      if (atual && !$ref.find(`option[value="${atual}"]`).length) {
+        const idx = cards.index(cards.filter(`[data-block-key="${atual}"]`));
+        if (idx >= 0) $ref.append(new Option(`${idx + 1} - ⚠ precisa ser um bloco anterior`, atual, false, true));
+      }
+      $ref.data("ref", $ref.val());
     });
   });
 }
 
 function addFormulaRefRow($card, data) {
-  const $refs = $card.find(".formula-refs");
-  const html = getTemplate('template-formula-ref', readonlyMode);
-  const $row = $(html.trim());
-  $refs.append($row);
-
-  if (!readonlyMode) {
-    $row.find(".btn-remover-formula-ref").on('click', function () {
-      $row.remove();
-    });
-  }
-
-  refreshFormulaRefs();
-
+  const $row = $(getTemplate("template-formula-ref", readonlyMode).trim());
+  $card.find(".formula-refs").append($row);
   if (data) {
-    $row.find(".formula-ref-operador").val(data.operador || '+');
-    if (data._refKey) {
-      $row.find(".formula-ref-bloco").val(data._refKey);
-    }
+    $row.find(".formula-ref-operador").val(data.operador || "+");
+    if (data._refKey) $row.find(".formula-ref-bloco").data("ref", data._refKey);
   }
-
+  if (!readonlyMode) {
+    $row.find(".btn-remover-formula-ref").on("click", () => { $row.remove(); aoAlterar(); });
+    $row.find(".formula-ref-bloco").on("change", function () { $(this).data("ref", $(this).val()); });
+  }
+  refreshFormulaRefs();
   return $row;
 }
 
@@ -119,162 +136,133 @@ function toggleTipoFields($card) {
 
 function addBlockCard(data) {
   data = data || {};
-  const key = 'block_' + (++blockKeySeq);
-  const html = getTemplate('template-bloco-card', readonlyMode)
-    .replace(/__KEY__/g, key)
-    .replace(/__ORDEM__/g, (allCards().length + 1));
-
+  const key = "block_" + (++blockKeySeq);
+  const html = getTemplate("template-bloco-card", readonlyMode).replace(/__KEY__/g, key).replace(/__ORDEM__/g, allCards().length + 1);
   const $card = $(html.trim());
   $("#blocos-container").append($card);
 
-  $card.find(".bloco-nome").val(data.nome || '');
-  $card.find(".bloco-tipo").val(data.tipo || 'contas');
-  $card.find(".bloco-sinal").val(data.sinal || '+');
-  $card.find(".bloco-destaque").prop('checked', !!data.destaque);
-
+  $card.find(".bloco-nome").val(data.nome || "");
+  $card.find(".bloco-tipo").val(data.tipo || "contas");
+  $card.find(".bloco-sinal").val(data.sinal || "+");
+  $card.find(".bloco-destaque").prop("checked", !!data.destaque);
+  $card.find(".bloco-base").prop("checked", !!data.base_percentual);
   fillContasSelect($card.find(".select2-contas"), data.contas || []);
   fillVariavelSelect($card.find(".bloco-variavel"), data.variavel_id);
-
-  (data.formula || []).forEach((ref) => {
-    addFormulaRefRow($card, ref);
-  });
-
   toggleTipoFields($card);
 
   if (!readonlyMode) {
-    $card.find(".bloco-tipo").on('change', function () {
-      toggleTipoFields($card);
+    $card.find(".bloco-tipo").on("change", () => toggleTipoFields($card));
+    $card.find(".bloco-nome").on("input", refreshFormulaRefs);
+    $card.find(".bloco-variavel").on("change", function () { explicarVariavel($(this)); });
+    // Só um bloco é a base do %
+    $card.find(".bloco-base").on("change", function () {
+      if ($(this).is(":checked")) allCards().find(".bloco-base").not(this).prop("checked", false);
     });
-
-    $card.find(".bloco-nome").on('input', function () {
-      refreshFormulaRefs();
-    });
-
-    $card.find(".btn-remover-bloco").on('click', function () {
+    $card.find(".btn-remover-bloco").on("click", () => {
       $card.remove();
       renumberBlocks();
       refreshFormulaRefs();
       updateEmptyState();
+      aoAlterar();
     });
-
-    $card.find(".btn-mover-up").on('click', function () {
+    $card.find(".btn-mover-up").on("click", () => {
       const $prev = $card.prev(".bloco-card");
       if ($prev.length) $card.insertBefore($prev);
       renumberBlocks();
       refreshFormulaRefs();
+      aoAlterar();
     });
-
-    $card.find(".btn-mover-down").on('click', function () {
+    $card.find(".btn-mover-down").on("click", () => {
       const $next = $card.next(".bloco-card");
       if ($next.length) $card.insertAfter($next);
       renumberBlocks();
       refreshFormulaRefs();
+      aoAlterar();
     });
-
-    $card.find(".btn-add-formula-ref").on('click', function () {
-      addFormulaRefRow($card, null);
-    });
+    $card.find(".btn-add-formula-ref").on("click", () => { addFormulaRefRow($card, null); aoAlterar(); });
   }
 
   renumberBlocks();
   refreshFormulaRefs();
   updateEmptyState();
-
   return $card;
 }
 
 function renderBlocks(blocos, options) {
-  options = options || {};
-  readonlyMode = !!options.readonly;
-
+  readonlyMode = !!(options && options.readonly);
   $("#blocos-container").empty();
+  const ordenados = (blocos || []).slice().sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
 
-  const sorted = (blocos || []).slice().sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-
-  // primeira passada: cria os blocos (sem resolver as referências de fórmula ainda)
-  const cardsByOrdem = {};
-  sorted.forEach((bloco) => {
-    const $card = addBlockCard({
-      nome: bloco.nome,
-      tipo: bloco.tipo,
-      sinal: bloco.sinal,
-      destaque: bloco.destaque,
-      contas: bloco.contas,
-      variavel_id: bloco.variavel_id
-    });
-    cardsByOrdem[bloco.ordem] = $card;
-  });
-
-  // segunda passada: resolve as referências de fórmula (bloco_ordem -> block-key)
-  sorted.forEach((bloco) => {
-    if (bloco.tipo !== 'formula' || !Array.isArray(bloco.formula)) return;
-    const $card = cardsByOrdem[bloco.ordem];
-    bloco.formula.forEach((ref) => {
-      const $refCard = cardsByOrdem[ref.bloco_ordem];
-      addFormulaRefRow($card, {
-        operador: ref.operador,
-        _refKey: $refCard ? $refCard.attr('data-block-key') : null
-      });
+  // Primeira passada: os blocos; segunda: as referências das fórmulas (ordem -> chave do cartão)
+  const cartoes = {};
+  ordenados.forEach((b) => { cartoes[b.ordem] = addBlockCard(b); });
+  ordenados.forEach((b) => {
+    if (b.tipo !== "formula" || !Array.isArray(b.formula)) return;
+    b.formula.forEach((ref) => {
+      const $ref = cartoes[ref.bloco_ordem];
+      addFormulaRefRow(cartoes[b.ordem], { operador: ref.operador, _refKey: $ref ? $ref.attr("data-block-key") : null });
     });
   });
-
+  refreshFormulaRefs();
   updateEmptyState();
 }
 
 function initBlocksEditor(options) {
-  options = options || {};
-  readonlyMode = !!options.readonly;
+  readonlyMode = !!(options && options.readonly);
+  aoAlterar = (options && options.aoAlterar) || (() => {});
+  if (!readonlyMode) $("#btnAdicionarBloco").on("click", () => { addBlockCard({}); aoAlterar(); });
+  return Promise.all([carregarContas(), carregarVariaveis()]);
+}
 
-  if (!readonlyMode) {
-    $("#btnAdicionarBloco").on('click', function () {
-      addBlockCard({});
-    });
-  }
-
-  return Promise.all([loadPlanoFinanceiroContas(), loadVariaveis()]);
+/** Problemas dos blocos para a mensagem única de validação (a API confere de novo). */
+function problemasBlocos() {
+  const problemas = [];
+  const posicao = {};
+  allCards().each(function (i) { posicao[$(this).attr("data-block-key")] = i + 1; });
+  allCards().each(function (i) {
+    const $card = $(this);
+    const ordem = i + 1;
+    const nome = $card.find(".bloco-nome").val().trim();
+    const rotulo = `Bloco ${ordem}${nome ? ` (${nome})` : ""}`;
+    if (!nome) problemas.push({ texto: `Bloco ${ordem}: informe o nome`, $campo: $card.find(".bloco-nome") });
+    const tipo = $card.find(".bloco-tipo").val();
+    if (tipo === "contas" && !($card.find(".select2-contas").val() || []).length) problemas.push({ texto: `${rotulo}: escolha ao menos uma conta`, $campo: $card.find(".select2-contas") });
+    if (tipo === "variavel" && !$card.find(".bloco-variavel").val()) problemas.push({ texto: `${rotulo}: selecione a variável`, $campo: $card.find(".bloco-variavel") });
+    if (tipo === "formula") {
+      const refs = $card.find(".formula-ref-bloco").map(function () { return $(this).val(); }).get();
+      if (!refs.length) problemas.push({ texto: `${rotulo}: adicione ao menos um bloco à fórmula`, $campo: $card.find(".btn-add-formula-ref") });
+      const vistos = new Set();
+      refs.forEach((r) => {
+        if (!r) problemas.push({ texto: `${rotulo}: escolha o bloco de cada linha da fórmula`, $campo: $card.find(".formula-ref-bloco") });
+        else if (!(posicao[r] < ordem)) problemas.push({ texto: `${rotulo}: a fórmula só pode usar blocos anteriores`, $campo: $card.find(".formula-ref-bloco") });
+        else if (vistos.has(r)) problemas.push({ texto: `${rotulo}: o bloco ${posicao[r]} aparece mais de uma vez na fórmula`, $campo: $card.find(".formula-ref-bloco") });
+        vistos.add(r);
+      });
+    }
+  });
+  return problemas;
 }
 
 function serializeBlocks() {
-  const blocos = [];
-  const keyToOrdem = {};
-
-  allCards().each(function (index) {
-    keyToOrdem[$(this).attr('data-block-key')] = index + 1;
-  });
-
-  allCards().each(function (index) {
+  const posicao = {};
+  allCards().each(function (i) { posicao[$(this).attr("data-block-key")] = i + 1; });
+  return allCards().map(function (i) {
     const $card = $(this);
     const tipo = $card.find(".bloco-tipo").val();
-
-    const bloco = {
-      ordem: index + 1,
-      nome: $card.find(".bloco-nome").val(),
-      tipo: tipo,
+    return {
+      ordem: i + 1,
+      nome: $card.find(".bloco-nome").val().trim(),
+      tipo,
       sinal: $card.find(".bloco-sinal").val(),
       destaque: $card.find(".bloco-destaque").is(":checked"),
-      contas: [],
-      variavel_id: null,
-      formula: []
+      base_percentual: $card.find(".bloco-base").is(":checked"),
+      contas: tipo === "contas" ? ($card.find(".select2-contas").val() || []).map(Number) : [],
+      variavel_id: tipo === "variavel" ? $card.find(".bloco-variavel").val() || null : null,
+      formula: tipo === "formula" ? $card.find(".formula-ref-row").map(function () {
+        return { bloco_ordem: posicao[$(this).find(".formula-ref-bloco").val()] || null, operador: $(this).find(".formula-ref-operador").val() };
+      }).get() : [],
     };
-
-    if (tipo === 'contas') {
-      bloco.contas = $card.find(".select2-contas").val() || [];
-    } else if (tipo === 'variavel') {
-      bloco.variavel_id = $card.find(".bloco-variavel").val() || null;
-    } else if (tipo === 'formula') {
-      $card.find(".formula-ref-row").each(function () {
-        const refKey = $(this).find(".formula-ref-bloco").val();
-        bloco.formula.push({
-          bloco_ordem: keyToOrdem[refKey] || null,
-          operador: $(this).find(".formula-ref-operador").val()
-        });
-      });
-    }
-
-    blocos.push(bloco);
-  });
-
-  return blocos;
+  }).get();
 }
 
-export { initBlocksEditor, renderBlocks, serializeBlocks };
+export { initBlocksEditor, renderBlocks, serializeBlocks, problemasBlocos };

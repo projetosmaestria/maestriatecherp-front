@@ -5,6 +5,11 @@ use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
+/**
+ * Financeiro > Variáveis de DRE: valores usados nos blocos dos modelos, calculados pelo sistema (CMV) ou digitados
+ * no DRE Gerencial. Monta as páginas e a exportação; a listagem e a gravação são feitas pelo JS na API
+ * (/dre_variavel), que confere as permissões de novo.
+ */
 class Dre_variables extends BaseController
 {
     protected $context = [];
@@ -13,54 +18,31 @@ class Dre_variables extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
+    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1006 - Variáveis de DRE
+    private const PERMISSAO_CONSULTAR = '1006.01';
+    private const PERMISSAO_NOVO = '1006.02';
+    private const PERMISSAO_ALTERAR = '1006.03';
+    private const PERMISSAO_EXCLUIR = '1006.04';
+    private const PERMISSAO_RELATORIOS = '1006.05';
+
+    private const ORDENACOES = ['codigo', 'nome', 'identificador', 'origem', 'descricao', 'data_cadastro', 'ativo'];
+    private const ORIGENS = ['C' => 'Calculada pelo sistema', 'D' => 'Digitada no DRE'];
+    private const TELA = 'financial/dre_variables';
+
     public function __construct() {
-        $this->styles = [
-            '/plugins/toastr/toastr.min.css'
-        ];
-
-        $this->scripts = [
-            '/plugins/datatables/jquery.dataTables.min.js',
-            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
-            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
-            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
-            '/plugins/jszip/jszip.min.js',
-            '/plugins/pdfmake/vfs_fonts.js',
-            '/plugins/datatables-buttons/js/buttons.html5.min.js',
-            '/plugins/datatables-buttons/js/buttons.print.min.js',
-            '/plugins/datatables-buttons/js/buttons.colVis.min.js',
-            '/plugins/datatables-buttons/js/pdfmake.min.js',
-            '/plugins/datatables-buttons/js/vfs_fonts.js',
-            '/plugins/moment/moment.min.js',
-            '/plugins/inputmask/jquery.inputmask.min.js',
-            '/plugins/toastr/toastr.min.js'
-        ];
-
-        $this->scripts_m = [];
+        $this->styles = ['/plugins/toastr/toastr.min.css'];
+        $this->scripts = ['/plugins/toastr/toastr.min.js'];
 
         $this->context = [
-            'pagetitle' => "Variáveis do DRE",
+            'pagetitle' => "Variáveis de DRE",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => $this->styles,
-            'scripts' => $this->scripts,
-            'scripts_m' => $this->scripts_m
         ];
 
         helper(['url', 'Curl']);
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Movimentação > 1006 - Variáveis de DRE
-    // A tela é só de consulta (as variáveis são calculadas pela API); a gravação na API exige 1006.02/.03/.04.
-    private const PERMISSAO_CONSULTAR = '1006.01';
-    private const PERMISSAO_RELATORIOS = '1006.05';
-
-    /**
-     * Redireciona com a mensagem padrão de permissão quando o colaborador não tem o código informado.
-     * Sem acesso à listagem, volta para a página anterior (ou para a escolha de módulos).
-     */
     private function semPermissao(string $codigo)
     {
         if (has_permission($codigo)) {
@@ -70,46 +52,57 @@ class Dre_variables extends BaseController
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
-            return redirect()->to(base_url('financial/dre_variables'));
+            return redirect()->to(base_url(self::TELA));
         }
         $anterior = url_anterior();
-        return redirect()->to($anterior && strpos($anterior, 'financial/dre_variables') === false ? $anterior : base_url('modulos'));
+        return redirect()->to($anterior && strpos($anterior, self::TELA) === false ? $anterior : base_url('modulos'));
     }
 
     public function index() {
         if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
+        );
         $this->scripts_m[] = '/dist/js/financial/dre_variables/index.js';
-        $this->scripts_m[] = '/dist/js/helpers/filters.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        return view('financial/dre_variables/index', $this->context);
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        return $this->tela('financial/dre_variables/index');
     }
 
     public function create() {
-        return redirect()->to(base_url('financial/dre_variables'));
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
+        return $this->formulario('create');
     }
 
     public function edit($id) {
-        return redirect()->to(base_url('financial/dre_variables/view/' . $id));
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
+        return $this->formulario('edit', $id);
     }
 
     public function view($id) {
         if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
-        $this->scripts[] = '/plugins/bootstrap-switch/js/bootstrap-switch.min.js';
-        $this->scripts_m[] = '/dist/js/financial/dre_variables/view.js';
-        $this->context['scripts'] = $this->scripts;
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['id'] = $id;
-        return view('financial/dre_variables/form', $this->context);
+        return $this->formulario('view', $id);
     }
 
     /**
-     * Exporta as variáveis do DRE com os mesmos filtros e ordem da listagem.
-     * GET financial/dre_variables/exportar/{csv|xlsx|pdf}?texto=&ativo=&ordem=&direcao=
+     * Exporta as variáveis com os mesmos filtros e ordem da listagem.
+     * GET financial/dre_variables/exportar/{csv|xlsx|pdf}?texto=&ativo=&origem=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -122,81 +115,117 @@ class Dre_variables extends BaseController
         }
 
         $ativo = (string) ($this->request->getGet('ativo') ?? 'S');
+        $origem = (string) $this->request->getGet('origem');
         $filtros = [
             'texto' => trim((string) $this->request->getGet('texto')),
             'ativo' => in_array($ativo, ['S', 'N'], true) ? $ativo : '',
+            'origem' => isset(self::ORIGENS[$origem]) ? $origem : '',
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
-        $ordem = in_array($this->request->getGet('ordem'), ['codigo', 'nome', 'identificador', 'descricao', 'data_cadastro', 'ativo'], true) ? $this->request->getGet('ordem') : 'codigo';
-        $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'nome';
+        $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
+        $padrao = 'codigo,nome,origem,modelos,data_cadastro,ativo';
+        $pedidas = $formato === 'pdf' ? $padrao : ($colunas ?: $padrao);
 
         $resposta = $this->curl->request('GET', 'dre_variavel/', [
             'http_errors' => false,
-            'query' => [
-                'texto'  => $filtros['texto'],
-                'ativo'  => $filtros['ativo'],
-                'offset' => 0,
-                'limit'  => -1,
-                'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'origem' => $filtros['origem']], fn($v) => $v !== '') + [
+                'texto'   => $filtros['texto'],
+                'ativo'   => $filtros['ativo'],
+                'colunas' => $pedidas,
+                'offset'  => 0,
+                'limit'   => -1,
+                'ordem'   => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
-                ->setBody('Não foi possível gerar a exportação de variáveis do DRE agora. Volte e tente novamente.');
+                ->setBody('Não foi possível gerar a exportação de variáveis de DRE agora. Volte e tente novamente.');
         }
 
         $exportacao = new Exportacao($this->curl);
-        $arquivo = 'variaveis-do-dre-' . date('Ymd-Hi');
+        $arquivo = 'variaveis-de-dre-' . date('Ymd-Hi');
         $descricaoFiltros = $this->descreverFiltros($filtros);
 
         if ($formato === 'pdf') {
-            $colunas = [
+            $colunasPdf = [
                 ['titulo' => 'Cód.', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Variável', 'largura' => '25%'],
-                ['titulo' => 'Identificador', 'largura' => '17%'],
-                ['titulo' => 'Descrição', 'largura' => '30%'],
-                ['titulo' => 'Cadastro', 'largura' => '11%', 'classe' => 'num'],
-                ['titulo' => 'Situação', 'largura' => '10%'],
+                ['titulo' => 'Variável', 'largura' => '38%'],
+                ['titulo' => 'Origem', 'largura' => '20%'],
+                ['titulo' => 'Modelos', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Cadastro', 'largura' => '12%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '13%'],
             ];
-            $linhas = array_map(fn($m) => [
-                $m->codigo,
-                $m->nome,
-                $m->identificador ?: '—',
-                $m->descricao ?: '—',
-                self::data($m->data_cadastro ?? null) ?: '—',
-                self::situacao($m->ativo ?? '', 'a'),
+            $linhas = array_map(fn($v) => [
+                $v->codigo,
+                ['texto' => $v->nome, 'sub' => 'Identificador: ' . ($v->identificador ?? '')],
+                self::ORIGENS[$v->origem ?? 'D'] ?? '',
+                (int) ($v->col_modelos ?? 0),
+                self::data($v->data_cadastro ?? null) ?: '—',
+                ($v->ativo ?? 'S') === 'N' ? 'Inativa' : 'Ativa',
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Variáveis do DRE', $colunas, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, 'Variáveis de DRE', $colunasPdf, $linhas, $descricaoFiltros);
         }
 
-        $linhas = [['Código', 'Nome', 'Identificador', 'Descrição', 'Data de cadastro', 'Situação']];
-        foreach ($dados->data as $m) {
-            $linhas[] = [$m->codigo, $m->nome, $m->identificador ?? '', $m->descricao ?? '', self::data($m->data_cadastro ?? null), self::situacao($m->ativo ?? '', 'a')];
+        $linhas = $exportacao->linhasDasColunas('dre_variaveis', explode(',', $pedidas), $dados->data, $colunasTexto, [
+            'codigo' => fn($c) => [['Código', fn($v) => (int) $v->codigo, false]],
+            'variavel' => fn($c) => [['Variável', fn($v) => (string) $v->nome, false], ['Identificador', fn($v) => (string) ($v->identificador ?? ''), true]],
+            'origem' => fn($c) => [['Origem', fn($v) => self::ORIGENS[$v->origem ?? 'D'] ?? '', false]],
+            'contagem' => fn($c) => [[$c->rotulo, fn($v) => (int) ($v->{$c->dado} ?? 0), false]],
+        ]);
+        if (!$linhas) {
+            $colunasTexto = [3];
+            $linhas = [['Código', 'Variável', 'Identificador', 'Origem', 'Cadastro', 'Situação']];
+            foreach ($dados->data as $v) {
+                $linhas[] = [$v->codigo, $v->nome, $v->identificador ?? '', self::ORIGENS[$v->origem ?? 'D'] ?? '', self::data($v->data_cadastro ?? null), ($v->ativo ?? 'S') === 'N' ? 'Inativa' : 'Ativa'];
+            }
         }
 
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Variáveis do DRE', $linhas, $descricaoFiltros);
+            : $exportacao->xlsx($arquivo, 'Variáveis de DRE', $linhas, $descricaoFiltros, $colunasTexto ?? [], 'C2');
     }
 
     private function descreverFiltros(array $filtros): string
     {
         $partes = [['S' => 'Ativas', 'N' => 'Inativas'][$filtros['ativo']] ?? 'Ativas e inativas'];
+        if ($filtros['origem'] !== '') {
+            $partes[] = 'Origem: ' . self::ORIGENS[$filtros['origem']];
+        }
         if ($filtros['texto'] !== '') {
             $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if ($filtros['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');
         }
         return implode(' · ', $partes);
     }
 
-    private static function situacao($ativo, string $genero = 'o'): string
-    {
-        return $ativo === 'S' ? 'Ativ' . $genero : 'Inativ' . $genero;
-    }
-
-    // Datas "0000-00-00" ficam em branco
     private static function data($data): string
     {
-        return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime($data)) : '';
+        return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime(substr($data, 0, 10))) : '';
     }
 
+    private function formulario(string $modo, $id = null) {
+        $this->scripts_m[] = '/dist/js/financial/dre_variables/' . $modo . '.js';
+        if ($id !== null) {
+            $this->context['id'] = $id;
+        }
+        return $this->tela('financial/dre_variables/form');
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view($view, $this->context);
+    }
 }

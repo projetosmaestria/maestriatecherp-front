@@ -54,14 +54,18 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
     .bloco-tipo-contas, .bloco-tipo-variavel, .bloco-tipo-formula {
         display: none;
     }
+    .selo-inativa {
+        font-size: 11px;
+        margin-left: 4px;
+    }
 </style>
 
 <div class="content-header">
     <div class="container-fluid">
         <div class="tela-cabecalho">
-            <div>
+            <div class="tn-titulo">
                 <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
-                <small class="text-muted">Defina a estrutura contábil, blocos e fórmulas de cálculo do resultado</small>
+                <p>Blocos do DRE Gerencial: contas do plano financeiro, variáveis e fórmulas com os blocos anteriores</p>
             </div>
             <div class="custom-control custom-switch">
                 <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
@@ -73,14 +77,14 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
 
 <div class="content tela">
     <div class="container-fluid">
-        <form method="post" id="formDreModelo" novalidate>
+        <form id="formDreModelo" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
 
             <!-- Dados do Modelo -->
             <div class="card mb-3">
-                <div class="card-header"><h2 class="card-title">Identificação do Modelo</h2></div>
+                <div class="card-header"><h2 class="card-title">Identificação do modelo</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
                         <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -94,15 +98,15 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
 
                         <div class="col-12 <?= ($method == 'view' || $method == 'edit') ? 'col-md-5 col-xl-5' : 'col-md-6 col-xl-6' ?>">
                             <div class="form-group">
-                                <label for="nome" class="obrigatorio">Nome do Modelo</label>
-                                <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: DRE Gerencial Padrão" value="" required <?= $bloqueio ?>>
+                                <label for="nome" class="obrigatorio">Nome do modelo</label>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="150" autocomplete="off" placeholder="Ex.: DRE gerencial mensal" value="" required <?= $bloqueio ?>>
                             </div>
                         </div>
 
                         <div class="col-12 <?= ($method == 'view' || $method == 'edit') ? 'col-md-4 col-xl-5' : 'col-md-6 col-xl-6' ?>">
                             <div class="form-group">
-                                <label for="descricao">Descrição / Finalidade</label>
-                                <input type="text" class="form-control" id="descricao" name="descricao" placeholder="Descrição opcional para identificar o uso deste modelo" value="" <?= $bloqueio ?>>
+                                <label for="descricao">Descrição / finalidade</label>
+                                <input type="text" class="form-control" id="descricao" name="descricao" autocomplete="off" placeholder="Para que serve este modelo" value="" <?= $bloqueio ?>>
                             </div>
                         </div>
                     </div>
@@ -113,18 +117,19 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <div>
-                        <h2 class="card-title m-0">Estrutura e Blocos do DRE</h2>
+                        <h2 class="card-title m-0">Estrutura e blocos do DRE</h2>
                     </div>
                     <?php if (!$leitura): ?>
                         <button type="button" id="btnAdicionarBloco" class="btn btn-sm btn-primary">
-                            <i class="fas fa-plus mr-1"></i> Adicionar Bloco
+                            <i class="fas fa-plus mr-1"></i> Adicionar bloco
                         </button>
                     <?php endif ?>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted small mb-3">
-                        <i class="fas fa-info-circle mr-1"></i> Monte o DRE combinando blocos como Faturamento, Receita Líquida, Custos e Lucro Operacional.
-                        Cada bloco pode somar contas do Plano Financeiro, usar uma Variável cadastrada (ex: CMV), ou calcular uma fórmula combinando outros blocos.
+                    <p class="ajuda mb-3">
+                        <i class="fas fa-info-circle mr-1"></i> Monte o DRE de cima para baixo (Receita bruta, Deduções, Receita líquida, CMV, Lucro bruto...).
+                        Cada bloco soma contas do plano financeiro (receitas menos despesas, com as subcontas), usa uma variável (calculada pelo sistema, como o CMV, ou digitada no DRE)
+                        ou faz uma fórmula com os blocos <b>anteriores</b>. Sinal "−" deixa o bloco sempre negativo. Marque um bloco como base do % (normalmente a Receita líquida).
                     </p>
 
                     <div id="blocos-container"></div>
@@ -132,7 +137,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                     <div id="blocos-vazio" class="text-center text-muted py-5" style="display:none; background: var(--tn-fundo, #f4f6f8); border-radius: var(--tn-raio, 12px); border: 1px dashed var(--tn-borda-forte, #cfd8e2);">
                         <i class="fas fa-cubes fa-2x mb-2 text-muted"></i>
                         <div>Nenhum bloco adicionado até o momento.</div>
-                        <div class="small">Clique em <strong>"Adicionar Bloco"</strong> para começar a montar o DRE.</div>
+                        <div class="small">Clique em <strong>"Adicionar bloco"</strong> para começar a montar o DRE.</div>
                     </div>
                 </div>
             </div>
@@ -150,7 +155,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                     <a <?= bloqueio_permissao('1005.03') ?> href="<?= base_url('financial/dre_models/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('financial/dre_models') ?>" class="btn btn-outline-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary btnSave" id="btnSalvar"><i class="fas fa-save mr-1"></i> Salvar</button>
+                    <button type="button" class="btn btn-primary" id="btnSalvar"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
             </div>
         </form>
@@ -163,7 +168,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         <div class="card-header">
             <div class="d-flex align-items-center flex-grow-1 mr-2">
                 <span class="bloco-ordem-badge">__ORDEM__</span>
-                <input type="text" class="form-control bloco-nome font-weight-bold" placeholder="Nome do bloco (ex: Faturamento Bruto)" style="max-width: 380px;" __DISABLED__>
+                <input type="text" class="form-control bloco-nome font-weight-bold" maxlength="150" placeholder="Nome do bloco (ex.: Receita bruta)" aria-label="Nome do bloco" style="max-width: 380px;" __DISABLED__>
             </div>
             <div class="bloco-acoes">
                 <button type="button" class="btn btn-sm btn-light border btn-mover-up" title="Mover para cima" __DISABLED__><i class="fas fa-arrow-up"></i></button>
@@ -175,20 +180,20 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
             <div class="row">
                 <div class="col-12 col-md-4">
                     <div class="form-group">
-                        <label class="obrigatorio">Tipo do Bloco</label>
+                        <label class="obrigatorio">Tipo do bloco</label>
                         <select class="form-control bloco-tipo" __DISABLED__>
-                            <option value="contas">Contas do Plano Financeiro</option>
+                            <option value="contas">Contas do plano financeiro</option>
                             <option value="variavel">Variável do DRE</option>
-                            <option value="formula">Fórmula (outros blocos)</option>
+                            <option value="formula">Fórmula (blocos anteriores)</option>
                         </select>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="form-group">
-                        <label class="obrigatorio">Sinal na Apuração</label>
+                        <label class="obrigatorio">Sinal na apuração</label>
                         <select class="form-control bloco-sinal" __DISABLED__>
-                            <option value="+">+ Soma (Entrada / Receita)</option>
-                            <option value="-">- Subtrai (Saída / Despesa)</option>
+                            <option value="+">+ Como apurado (receita positiva, despesa negativa)</option>
+                            <option value="-">− Sempre negativo (custo, despesa, dedução)</option>
                         </select>
                     </div>
                 </div>
@@ -199,27 +204,32 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                             <input type="checkbox" class="custom-control-input bloco-destaque" id="destaque___KEY__" __DISABLED__>
                             <label class="custom-control-label font-weight-normal" for="destaque___KEY__">Exibir como subtotal/destaque</label>
                         </div>
+                        <div class="custom-control custom-switch mt-1">
+                            <input type="checkbox" class="custom-control-input bloco-base" id="base___KEY__" __DISABLED__>
+                            <label class="custom-control-label font-weight-normal" for="base___KEY__">Base do % (receita líquida)</label>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="bloco-tipo-contas">
                 <div class="form-group mb-0">
-                    <label>Contas do Plano Financeiro</label>
+                    <label class="obrigatorio">Contas do plano financeiro</label>
                     <select class="form-control select2-contas" multiple style="width: 100%;" __DISABLED__></select>
-                    <div class="ajuda">As contas filhas (subcontas) do código selecionado entram automaticamente na soma.</div>
+                    <div class="ajuda">As subcontas da conta escolhida entram na soma (sem contar duas vezes). Conta inativa já escolhida continua somando e aparece com o selo "inativa".</div>
                 </div>
             </div>
 
             <div class="bloco-tipo-variavel">
                 <div class="form-group mb-0">
-                    <label>Variável</label>
+                    <label class="obrigatorio">Variável</label>
                     <select class="form-control bloco-variavel" __DISABLED__></select>
+                    <div class="ajuda bloco-variavel-ajuda"></div>
                 </div>
             </div>
 
             <div class="bloco-tipo-formula">
-                <label>Combinação de Blocos</label>
+                <label class="obrigatorio">Combinação de blocos anteriores</label>
                 <div class="formula-refs"></div>
                 <button type="button" class="btn btn-sm btn-outline-secondary btn-add-formula-ref" __DISABLED__>
                     <i class="fas fa-plus mr-1"></i> Adicionar referência
@@ -232,9 +242,9 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
 <!-- Template da Linha de Referência da Fórmula -->
 <script id="template-formula-ref" type="text/template">
     <div class="formula-ref-row">
-        <select class="form-control formula-ref-operador" style="max-width: 90px;" __DISABLED__>
-            <option value="+">+ (Soma)</option>
-            <option value="-">- (Subtrai)</option>
+        <select class="form-control formula-ref-operador" style="max-width: 130px;" __DISABLED__>
+            <option value="+">+ Soma</option>
+            <option value="-">− Abate</option>
         </select>
         <select class="form-control formula-ref-bloco" __DISABLED__></select>
         <button type="button" class="btn btn-sm btn-outline-danger btn-remover-formula-ref" title="Remover referência" __DISABLED__><i class="fas fa-times"></i></button>

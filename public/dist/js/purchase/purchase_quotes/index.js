@@ -5,16 +5,31 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
-import { ligarAcoesCompra } from "./utils/acoes.js";
+import { ligarAcoesCompra, urlRegistro } from "./utils/acoes.js";
 import { imprimirOrcamentos } from "./utils/impressao.js";
 
-const CHAVE_FILTROS = "orcamentos_compra_filtros";
-const CHAVE_AVANCADO = "orcamentos_compra_filtro_avancado";
+/*
+ * Listagem de Compras > Orçamentos de compra (027) e de Compras > Pedidos de compra (028): a mesma tela,
+ * parametrizada pelo tipo (data-tipo da .tela), como as abas Orçamentos e Pedidos do desktop (ORCA_PED_COMPRA).
+ * Cada tipo tem os seus filtros guardados, filtros salvos e colunas da grid (tela orcamentos_compra / pedidos_compra).
+ */
+const TIPO = $(".tela").data("tipo") === "pedido" ? "pedido" : "orcamento";
+const CONFIG = {
+    orcamento: {
+        tela: "orcamentos_compra", rota: "purchase/purchase_quotes", situacao: "EA", singular: "orçamento", plural: "orçamentos", data: "cadastro",
+        nomes: { EA: "em aberto", "EA:pendente": "aguardando aprovação", "EA:aprovado": "aprovados (a finalizar)", RE: "reprovados", CA: "cancelados" },
+    },
+    pedido: {
+        tela: "pedidos_compra", rota: "purchase/purchase_orders", situacao: "AI,AP,FP", singular: "pedido", plural: "pedidos", data: "pedido",
+        nomes: { "AI,AP,FP": "a receber", "AI,AP": "aprovados", FP: "faturados em parte", FI: "finalizados", BM: "baixados", CA: "cancelados" },
+    },
+}[TIPO];
+
+const CHAVE_FILTROS = `${CONFIG.tela}_filtros`;
+const CHAVE_AVANCADO = `${CONFIG.tela}_filtro_avancado`;
 let filtroAvancado = null;
-const PADRAO = { texto: "", situacao: "EA", filial: "", data_inicio: "", data_fim: "" };
-const NOMES_SITUACAO = {
-    EA: "em aberto", "AI,AP": "aprovados", "FP,FI": "faturados", RE: "reprovados", "BM,CA": "baixados e cancelados",
-};
+const PADRAO = { texto: "", situacao: CONFIG.situacao, filial: "", data_inicio: "", data_fim: "" };
+const NOMES_SITUACAO = CONFIG.nomes;
 
 // Filtros rápidos da barra (sem o avançado)
 function lerFiltrosRapidos() {
@@ -36,7 +51,9 @@ function lerFiltros() {
 
 function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
-    $("#filtro_situacao").val(f.situacao ?? "EA");
+    // Situação guardada que não existe mais nesta tela (ex.: filtro da tela única antiga) volta ao padrão
+    const situacao = f.situacao ?? CONFIG.situacao;
+    $("#filtro_situacao").val($(`#filtro_situacao option[value="${situacao}"]`).length ? situacao : CONFIG.situacao);
     $("#filtro_filial").val(f.filial || "");
     $("#filtro_data_inicio").val(f.data_inicio || "");
     $("#filtro_data_fim").val(f.data_fim || "");
@@ -65,13 +82,13 @@ function descreverFiltros(total, valorTotal) {
     if (f.situacao) partes.push(NOMES_SITUACAO[f.situacao] || f.situacao);
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.data_inicio || f.data_fim) {
-        partes.push(`cadastro ${f.data_inicio ? "de " + dataBr(f.data_inicio) : ""}${f.data_inicio && f.data_fim ? " " : ""}${f.data_fim ? "até " + dataBr(f.data_fim) : ""}`);
+        partes.push(`${CONFIG.data} ${f.data_inicio ? "de " + dataBr(f.data_inicio) : ""}${f.data_inicio && f.data_fim ? " " : ""}${f.data_fim ? "até " + dataBr(f.data_fim) : ""}`);
     }
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
 
     const qtd = total.toLocaleString("pt-BR");
-    const nome = total === 1 ? "orçamento" : "orçamentos";
+    const nome = total === 1 ? CONFIG.singular : CONFIG.plural;
     const valor = total ? ` · ${valorTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` : "";
     $("#resumo_filtros").text(`${qtd} ${nome}${valor}${partes.length ? " · " + partes.join(" · ") : ""}`);
 }
@@ -94,23 +111,26 @@ $(async function () {
 
     // Filtro avançado: condições com qualquer campo do orçamento (inclusive fora da grid), salvas por usuário ou para todos
     filtroAvancado = criarFiltroAvancado({
-        tela: "orcamentos_compra",
-        catalogo: "/orcamentos_compra/filtros",
-        nomeSingular: "orçamento",
-        nomePlural: "orçamentos",
+        tela: CONFIG.tela,
+        catalogo: `/orcamentos_compra/filtros?tipo=${TIPO}`,
+        nomeSingular: CONFIG.singular,
+        nomePlural: CONFIG.plural,
         painel: "#painel_filtro_avancado",
         botao: "#btnFiltroAvancado",
         menuSalvos: "#menu_filtros_salvos",
         etiquetas: "#etiquetas_filtro_avancado",
         contar: (definicao) => {
             const f = lerFiltrosRapidos();
-            const params = { situacao: f.situacao || "todas", avancado: JSON.stringify(definicao), somente_total: 1 };
+            // "EA:aprovado" = situação + aprovação (orçamento em aberto já aprovado ou ainda pendente)
+            const [situacao, aprovacao] = String(f.situacao || "").split(":");
+            const params = { tipo: TIPO, situacao: situacao || "todas", avancado: JSON.stringify(definicao), somente_total: 1 };
+            if (aprovacao) params.aprovacao = aprovacao;
             ["texto", "filial", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
             return api_get("/orcamentos_compra/", params).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
         },
         aoAplicar: recarregar,
     });
-    const [, , colunasGrid] = await Promise.all([carregarEmpresas(), filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("orcamentos_compra")]);
+    const [, , colunasGrid] = await Promise.all([carregarEmpresas(), filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(CONFIG.tela)]);
     const salvos = filtrosSalvos();
     if (salvos) aplicarFiltros(salvos);
 
@@ -123,11 +143,11 @@ $(async function () {
     // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarListagem({ tipo: TIPO, getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarBotaoAnalise);
     };
     montarGrid();
-    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "orcamentos_compra", estado: colunasGrid, aoAplicar: montarGrid }));
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: CONFIG.tela, estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -143,9 +163,9 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Prévia: o clique na linha abre o painel lateral; duplo clique ou Enter abre o orçamento. Depois de cada ação do
-    // menu "Mais ações", a grid e a prévia são recarregadas
-    const painel = criarPainelDetalhe({ chave: "orcamentos_compra", carregar: carregarResumo, desenhar: desenharResumo });
+    // Prévia: o clique na linha abre o painel lateral; duplo clique ou Enter abre o registro. Depois de cada ação do
+    // menu "Mais ações", a grid e a prévia são recarregadas (o orçamento aprovado/finalizado sai daqui e vai para Pedidos)
+    const painel = criarPainelDetalhe({ chave: CONFIG.tela, carregar: carregarResumo, desenhar: desenharResumo });
     ligarAcoesCompra({
         alterou: (codigo) => {
             if (tabela) tabela.ajax.reload(null, false);
@@ -154,7 +174,7 @@ $(async function () {
     });
     ligarPreviaGrid({
         painel, container: "#datatable-list-orcamentos", grid: "#datatable-orcamentos-lista", tabela: () => tabela,
-        abrir: (codigo) => { location.href = (window.base_url || "") + "/purchase/purchase_quotes/view/" + codigo; },
+        abrir: (codigo) => { location.href = urlRegistro({ codigo, tipo: TIPO }); },
     });
 
     $("#datatable-list-orcamentos").on("change", "#datatable-orcamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoAnalise));
@@ -198,15 +218,15 @@ $(async function () {
     $("#btnImprimirSelecionados").on("click", function () {
         const codigos = selecionados();
         if (!codigos.length) {
-            Swal.fire({ icon: "info", title: "Imprimir orçamentos", html: `Marque na grid os orçamentos ou pedidos que serão impressos (até <b>${Number($(this).data("limite")) || 10}</b>, um por página).<br><br><small class="text-muted">Para um só, use também <b>Mais ações &gt; Imprimir</b> na linha.</small>`, confirmButtonColor: "#758da6" });
+            Swal.fire({ icon: "info", title: `Imprimir ${CONFIG.plural}`, html: `Marque na grid os ${CONFIG.plural} que serão impressos (até <b>${Number($(this).data("limite")) || 10}</b>, um por página).<br><br><small class="text-muted">Para um só, use também <b>Mais ações &gt; Imprimir</b> na linha.</small>`, confirmButtonColor: "#758da6" });
             return;
         }
         const linhas = tabela.rows().data().toArray();
-        const registros = codigos.map((c) => linhas.find((l) => String(l.codigo) === String(c)) || { codigo: c });
+        const registros = codigos.map((c) => ({ tipo: TIPO, ...(linhas.find((l) => String(l.codigo) === String(c)) || { codigo: c }) }));
         imprimirOrcamentos(registros, { limite: Number($(this).data("limite")) || 10 });
     });
 
-    // Exporta todos os orçamentos com os filtros e a ordem atuais da grid
+    // Exporta todos os registros com os filtros e a ordem atuais da grid
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
@@ -216,7 +236,7 @@ $(async function () {
         const extras = { colunas: colunasGrid.atuais.join(",") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
-        const url = `${window.base_url || ""}/purchase/purchase_quotes/exportar/${formato}?${params}`;
+        const url = `${window.base_url || ""}/${CONFIG.rota}/exportar/${formato}?${params}`;
 
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });

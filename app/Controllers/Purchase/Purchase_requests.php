@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Controllers\Purchase;
+use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+/**
+ * Compras > Solicitações de compra: listagem, cadastro (criar com vários produtos / editar / visualizar) e exportação.
+ * Dados na API (/solicitacoes_compra, tabela solic_compra do SAX desktop). Permissão 343.
+ */
+class Purchase_requests extends BaseController
+{
+    protected $context = [];
+    protected $styles = [];
+    protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Compra > 343 - Solicitações de compra
+    private const PERMISSAO_CONSULTAR = '343.01';
+    private const PERMISSAO_NOVO = '343.02';
+    private const PERMISSAO_ALTERAR = '343.03';
+    private const PERMISSAO_RELATORIOS = '343.05';
+
+    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao'];
+
+    public const SITUACOES = [
+        'W' => ['Aguardando', '#f59e0b'],
+        'A' => ['Atendida', '#16a34a'],
+        'R' => ['Rejeitada', '#dc2626'],
+    ];
+
+    public function __construct() {
+        $this->styles = ['/plugins/toastr/toastr.min.css'];
+        $this->scripts = ['/plugins/toastr/toastr.min.js'];
+        $this->context = [
+            'pagetitle' => 'Solicitações de compra',
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+        ];
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    /** Sem a permissão, volta com a mensagem padrão (para a listagem, se puder consultar). */
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('purchase/purchase_requests'));
+        }
+        $anterior = url_anterior();
+        return redirect()->to($anterior && strpos($anterior, 'purchase/purchase_requests') === false ? $anterior : base_url('modulos'));
+    }
+
+    public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
+        );
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/index.js';
+        return $this->tela('purchase/purchase_requests/index');
+    }
+
+    public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/create.js';
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
+    public function edit($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/edit.js';
+        $this->context['id'] = (int) $id;
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
+    public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/view.js';
+        $this->context['id'] = (int) $id;
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
+    /**
+     * Exporta as solicitações com os mesmos filtros e ordem da listagem.
+     * GET purchase/purchase_requests/exportar/{csv|xlsx|pdf}?texto=&situacao=&filial=&solicitante=&em_cotacao=&data_inicio=&data_fim=&avancado=&colunas=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $filtros = $this->filtrosDaListagem();
+        $dados = $this->listar($filtros, -1);
+        if (!isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação de solicitações de compra agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'solicitacoes-de-compra-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Nº', 'largura' => '6%', 'classe' => 'num'],
+                ['titulo' => 'Data', 'largura' => '8%'],
+                ['titulo' => 'Produto', 'largura' => '28%'],
+                ['titulo' => 'Quantidade', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Solicitante / empresa', 'largura' => '18%'],
+                ['titulo' => 'Data esperada', 'largura' => '9%'],
+                ['titulo' => 'Cotação', 'largura' => '7%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '14%'],
+            ];
+            $linhas = array_map(fn($s) => [
+                $s->codigo,
+                self::data($s->data ?? null),
+                ['texto' => trim(($s->produto ?? '') . ' - ' . ($s->descricao ?? '')), 'sub' => self::observacaoCurta($s)],
+                self::quantidade($s->quantidade ?? 0) . ' ' . ($s->unidade ?? ''),
+                ['texto' => $s->solicitante_nome ?? '', 'sub' => $s->empresa ?: ('Empresa ' . $s->filial)],
+                self::data($s->data_expec_receb ?? null),
+                $s->cotacao ?? '',
+                ['texto' => self::situacao($s), 'cor' => self::SITUACOES[$s->situacao][1] ?? '#6b7280'],
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Relação de solicitações de compra', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($filtros['colunas'] !== '') {
+            $linhas = $exportacao->linhasDasColunas('solicitacoes_compra', explode(',', $filtros['colunas']), $dados->data, $colunasTexto, [
+                'numero_solicitacao' => fn($c) => [['Número', fn($o) => (int) $o->codigo, false], ['Data', fn($o) => self::data($o->data ?? null), false]],
+                'produto_solicitado' => fn($c) => [['Código do produto', fn($o) => (int) $o->produto, false], ['Produto', fn($o) => $o->descricao ?? '', true], ['Referência', fn($o) => $o->referencia ?? '', true]],
+                'quantidade_unidade' => fn($c) => [['Quantidade', fn($o) => (float) ($o->quantidade ?? 0), false], ['Unidade', fn($o) => $o->unidade ?? '', true]],
+                'cotacao_ligada'     => fn($c) => [['Cotação', fn($o) => $o->cotacao ?? '', false]],
+                'situacao_solicitacao' => fn($c) => [['Situação', fn($o) => self::situacao($o), false]],
+                'geracao'            => fn($c) => [['Origem', fn($o) => $o->geracao_nome ?? '', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
+        }
+
+        $linhas = [[
+            'Número', 'Data', 'Empresa', 'Solicitante', 'Código do produto', 'Produto', 'Referência', 'Quantidade', 'Unidade',
+            'Data esperada', 'Cotação', 'Situação', 'Motivo da rejeição', 'Origem', 'Observação',
+        ]];
+        foreach ($dados->data as $s) {
+            $linhas[] = [
+                $s->codigo,
+                self::data($s->data ?? null),
+                trim(($s->filial ?: '') . ' - ' . ($s->empresa ?? ''), ' -'),
+                $s->solicitante_nome ?? '',
+                $s->produto,
+                $s->descricao ?? '',
+                $s->referencia ?? '',
+                (float) ($s->quantidade ?? 0),
+                $s->unidade ?? '',
+                self::data($s->data_expec_receb ?? null),
+                $s->cotacao ?? '',
+                self::situacao($s),
+                $s->motivo_rejeicao ?? '',
+                $s->geracao_nome ?? '',
+                $s->observacao ?? '',
+            ];
+        }
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [6, 7, 15], 'B2');
+    }
+
+    /** Filtros e ordem da listagem vindos da URL. */
+    private function filtrosDaListagem(): array
+    {
+        $g = fn($nome) => trim((string) $this->request->getGet($nome));
+        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
+        $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        return [
+            'texto'       => $g('texto'),
+            'situacao'    => $situacoes ? implode(',', $situacoes) : 'todas',
+            'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
+            'solicitante' => ctype_digit($g('solicitante')) ? $g('solicitante') : '',
+            'em_cotacao'  => in_array($g('em_cotacao'), ['S', 'N'], true) ? $g('em_cotacao') : '',
+            'data_inicio' => $data('data_inicio'),
+            'data_fim'    => $data('data_fim'),
+            'avancado'    => $g('avancado'),
+            'colunas'     => $colunas,
+            'ordem'       => in_array($g('ordem'), self::ORDENACOES, true)
+                || ($colunas !== '' && in_array($g('ordem'), explode(',', $colunas), true)) ? $g('ordem') : 'codigo',
+            'direcao'     => $g('direcao') === 'asc' ? 'asc' : 'desc',
+        ];
+    }
+
+    /** Solicitações da listagem da API (limit -1 = todas). */
+    private function listar(array $filtros, int $limite)
+    {
+        $consulta = array_diff_key($filtros, ['ordem' => 1, 'direcao' => 1]);
+        $resposta = $this->curl->request('GET', 'solicitacoes_compra/', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => array_merge(array_filter($consulta, fn($v) => $v !== ''), [
+                'offset' => 0,
+                'limit'  => $limite,
+                'ordem'  => json_encode([['campo' => $filtros['ordem'], 'ordem' => $filtros['direcao']]]),
+            ]),
+        ]);
+        return $resposta->getStatusCode() === 200 ? json_decode((string) $resposta->getBody()) : null;
+    }
+
+    private function descreverFiltros(array $f): string
+    {
+        $nomes = ['W' => 'Aguardando', 'A' => 'Atendidas', 'R' => 'Rejeitadas'];
+        $partes = [$f['situacao'] !== 'todas' ? implode(', ', array_map(fn($s) => $nomes[$s] ?? $s, explode(',', $f['situacao']))) : 'Todas as situações'];
+        if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
+        if ($f['solicitante'] !== '') {
+            $nome = trim((string) $this->request->getGet('solicitante_nome'));
+            $partes[] = 'Solicitante ' . ($nome !== '' ? $nome : $f['solicitante']);
+        }
+        if ($f['em_cotacao'] === 'S') $partes[] = 'em cotação';
+        if ($f['em_cotacao'] === 'N') $partes[] = 'fora de cotação';
+        if ($f['data_inicio'] !== '' || $f['data_fim'] !== '') {
+            $partes[] = 'Solicitadas ' . ($f['data_inicio'] !== '' ? 'de ' . self::data($f['data_inicio']) : '')
+                . ($f['data_inicio'] !== '' && $f['data_fim'] !== '' ? ' ' : '')
+                . ($f['data_fim'] !== '' ? 'até ' . self::data($f['data_fim']) : '');
+        }
+        if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($f['avancado'] !== '') {
+            $texto = trim((string) $this->request->getGet('avancado_texto'));
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($texto !== '' ? $texto : 'sim', 0, 400, '…');
+        }
+        return implode(' · ', $partes);
+    }
+
+    private static function situacao($s): string
+    {
+        $nome = self::SITUACOES[$s->situacao][0] ?? $s->situacao;
+        if (($s->situacao ?? '') === 'R' && !empty($s->motivo_rejeicao)) {
+            $nome .= ': ' . $s->motivo_rejeicao;
+        }
+        return $nome;
+    }
+
+    private static function observacaoCurta($s): string
+    {
+        $obs = trim((string) ($s->observacao ?? ''));
+        return $obs !== '' ? mb_strimwidth($obs, 0, 120, '…') : '';
+    }
+
+    private static function quantidade($valor): string
+    {
+        $v = (float) $valor;
+        $casas = strlen(rtrim(substr(strrchr(number_format($v, 5, '.', ''), '.'), 1), '0'));
+        return number_format($v, $casas, ',', '.');
+    }
+
+    private static function data($data): string
+    {
+        return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime(substr($data, 0, 10))) : '';
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view($view, $this->context);
+    }
+}

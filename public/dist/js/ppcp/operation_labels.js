@@ -1,10 +1,10 @@
 import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 
 /*
- * PPCP > Etiquetas: etiqueta da operação (mesma do app). Abre a OP pelo ID da produção (QR) ou pelo código de barras de
- * uma operação, lista as operações para marcar e envia a etiqueta de cada uma para a impressora de rede da célula de
- * trabalho do usuário logado (POST /celula_trabalho/impressora/imprimir; a API monta o ZPL/ESC-POS e abre a conexão).
- * ?op=<id> na URL abre a OP direto (usado pela lista de Ordens de produção).
+ * PPCP > Etiquetas: etiqueta da OP/produto (uma por ordem de produção, não por etapa; mesma do app). Abre a OP pelo ID da
+ * produção (QR) ou pelo código de barras de uma operação (só para achar a OP) e envia UMA etiqueta para a impressora da
+ * célula de trabalho do usuário logado (POST /celula_trabalho/impressora/imprimir; a API monta o ZPL/ESC-POS/PPLA).
+ * O código da etiqueta é o ID da produção. ?op=<id> na URL abre a OP direto (usado pela lista de Ordens de produção).
  */
 $(document).ready(function () {
   const base = () => window.base_url || "";
@@ -12,8 +12,8 @@ $(document).ready(function () {
   const CHAVE_LINGUAGEM = "ppcp_etiqueta_linguagem";
 
   let impressora = null; // { celula_nome, impressora_tipo, impressora_endereco }
+  let albunsInfo = null; // { albuns: [{ nome, arquivos: [] }], total_arquivos } da pasta de produção, quando a OP tem
   let ordem = null; // { id, cod, produto, produtoDescricao, cliente }
-  let operacoes = [];
   let imprimindo = false;
 
   function carregando(on, msg = "Carregando...") {
@@ -25,7 +25,7 @@ $(document).ready(function () {
 
   // ----- impressora da célula do usuário -----
 
-  const podeEnviar = () => !!impressora && impressora.impressora_tipo === "IP" && !!impressora.impressora_endereco;
+  const podeEnviar = () => !!impressora && ["IP", "API"].includes(impressora.impressora_tipo) && !!impressora.impressora_endereco;
 
   async function carregarImpressora() {
     const r = await api_requisicao("GET", "/celula_trabalho/impressora/usuario");
@@ -39,15 +39,26 @@ $(document).ready(function () {
       return;
     }
     impressora = r.dados;
+    // Linguagem padrão da célula (Células de trabalho > Impressora): o usuário não precisa escolher
+    const $grupoLinguagem = $("#select-linguagem").closest(".form-group");
+    if (impressora.impressora_linguagem) {
+      $("#select-linguagem").val(impressora.impressora_linguagem);
+      $grupoLinguagem.hide();
+    } else {
+      $grupoLinguagem.show();
+    }
     if (!impressora.celula) {
       $aviso.addClass("alert-danger");
       $texto.text("O seu usuário não tem célula de trabalho cadastrada (Cadastros > Colaboradores). Sem ela não é possível imprimir.");
     } else if (!impressora.impressora_endereco) {
       $aviso.addClass("alert-danger");
       $texto.text(`A célula "${impressora.celula_nome}" não tem impressora cadastrada (PPCP > Cadastros > Células de trabalho).`);
+    } else if (impressora.impressora_tipo === "API") {
+      $aviso.addClass("alert-success");
+      $texto.html(`Impressão por fila: célula <strong>${escapar(impressora.celula_nome)}</strong>, serviço <strong>${escapar(impressora.impressora_endereco)}</strong>. As etiquetas saem em até 1 minuto, quando o agente de impressão buscar a fila.`);
     } else if (impressora.impressora_tipo !== "IP") {
       $aviso.addClass("alert-danger");
-      $texto.text(`A impressora da célula "${impressora.celula_nome}" é local (ligada a um computador): o envio só funciona para impressora de rede (IP).`);
+      $texto.text(`A impressora da célula "${impressora.celula_nome}" é local (ligada a um computador): o envio só funciona para impressora de rede (IP) ou serviço de impressão (API).`);
     } else {
       $aviso.addClass("alert-success");
       $texto.html(`Impressão para a célula <strong>${escapar(impressora.celula_nome)}</strong> — impressora <strong>${escapar(impressora.impressora_endereco)}</strong>.`);
@@ -64,77 +75,106 @@ $(document).ready(function () {
     carregando(true, "Abrindo a ordem de produção...");
     try {
       let id = cod;
-      let barrasSelecionado = null;
       if (!ehIdProducao(cod)) {
-        // Código de barras da operação: a produção vem do apontamento e só essa operação já vem marcada
+        // Código de barras de uma operação: serve só para achar a produção (a etiqueta é da OP, não da operação)
         const r = await api_requisicao("GET", `/apontamento/barras/${encodeURIComponent(cod)}`);
         if (!r.ok) return avisarErroApi(r, "Operação não encontrada");
         const dado = r.dados && r.dados.data;
         id = dado && dado.producao_id ? String(dado.producao_id) : "";
         if (!id) return Swal.fire({ icon: "warning", title: "Operação não encontrada", text: `Operação ${cod} não encontrada.` });
-        barrasSelecionado = dado.cod_barras || cod;
       }
 
-      const [ro, rr] = await Promise.all([
-        api_requisicao("GET", `/ordens_producao/${encodeURIComponent(id)}/operacoes`),
-        api_requisicao("GET", `/ordens_producao/${encodeURIComponent(id)}/resumo`),
-      ]);
-      if (!ro.ok) return avisarErroApi(ro, "Não foi possível abrir a ordem de produção");
-      operacoes = ((ro.dados && ro.dados.data) || []).filter((o) => String(o.cod_barras || "").trim() !== "");
-      if (!operacoes.length) return Swal.fire({ icon: "info", title: "Sem operações", text: `A produção ${id} não tem operações para etiquetar.` });
+      const rr = await api_requisicao("GET", `/ordens_producao/${encodeURIComponent(id)}/resumo`);
+      if (!rr.ok || !rr.dados) return avisarErroApi(rr, "Não foi possível abrir a ordem de produção");
+      const resumo = rr.dados;
 
-      const resumo = rr.ok && rr.dados ? rr.dados : null;
+      // Cliente "código - nome" e número da OS (cad_orca.CODIGO) de cada pedido de origem da OP
       const clientes = [];
-      ((resumo && resumo.pedidos) || []).forEach((p) => { const n = String(p.cliente_nome || "").trim(); if (n && !clientes.includes(n)) clientes.push(n); });
+      const ordensServico = [];
+      (resumo.pedidos || []).forEach((p) => {
+        const n = String(p.cliente_nome || "").trim();
+        const c = n ? [p.cliente, n].filter((x) => x !== null && x !== undefined && String(x).trim() !== "" && Number(x) !== 0).join(" - ") : "";
+        if (c && !clientes.includes(c)) clientes.push(c);
+        const os = String(p.pedido || "").trim();
+        if (os && os !== "0" && !ordensServico.includes(os)) ordensServico.push(os);
+      });
       ordem = {
-        id: String((resumo && resumo.codigo) || id),
-        cod: resumo ? String(resumo.cod_producao || "") : "",
-        produto: resumo ? String(resumo.produto || "") : "",
-        produtoDescricao: resumo ? String(resumo.produto_descricao || "") : "",
+        id: String(resumo.codigo || id),
+        cod: String(resumo.cod_producao || ""),
+        produto: String(resumo.produto || ""),
+        produtoDescricao: String(resumo.produto_descricao || ""),
         cliente: clientes.join(" / "),
+        os: ordensServico.join(" / "),
       };
-      desenhar(barrasSelecionado);
-      if (!resumo) toastr["warning"]("Não foi possível consultar os dados da ordem (produto e cliente). As etiquetas saem só com o que se sabe da operação.", "Etiquetas");
+      // Álbuns da OP na pasta de produção do servidor (se não houver, só a etiqueta da OP)
+      albunsInfo = null;
+      const ra = await api_requisicao("GET", `/ordens_producao/${encodeURIComponent(ordem.id)}/albuns`);
+      if (ra.ok && ra.dados && ra.dados.existe && (ra.dados.albuns || []).length) albunsInfo = ra.dados;
+      desenhar();
     } finally {
       carregando(false);
     }
   }
 
-  function desenhar(barrasSelecionado) {
+  function desenhar() {
     const produtoTexto = [ordem.produto, ordem.produtoDescricao].filter(Boolean).join(" - ");
     $("#op-id").text(ordem.id);
     $("#op-cod").text(ordem.cod || "-");
     $("#op-produto").text(produtoTexto || "-");
     $("#op-cliente").text(ordem.cliente || "-");
+    $("#op-os").text(ordem.os || "-");
     $("#link-op").attr("href", `${base()}/ppcp/production_orders/view/${encodeURIComponent(ordem.id)}`);
     $("#card-op, #card-ops").show();
-
-    // Já vêm marcadas as operações que ainda não terminaram (ou só a bipada, quando se leu o código da operação)
-    const linhas = operacoes.map((o, i) => {
-      const situacao = String(o.situacao || "").toUpperCase();
-      const marcada = barrasSelecionado ? String(o.cod_barras) === String(barrasSelecionado) : situacao !== "FINALIZADO";
-      const classe = situacao.replace(/\s+/g, "-");
-      return `<tr>
-        <td class="col-check"><input type="checkbox" class="marca-op" data-i="${i}" ${marcada ? "checked" : ""}></td>
-        <td>${escapar(o.sequencia)}</td>
-        <td>${escapar(o.descricao)}</td>
-        <td><code>${escapar(o.cod_barras)}</code></td>
-        <td><span class="situacao-tag ${escapar(classe)}">${escapar(situacao || "-")}</span></td>
-      </tr>`;
-    });
-    $("#corpo-ops").html(linhas.join(""));
-    $("#marcar-todas").prop("checked", false);
-    atualizarSelecao();
+    desenharAlbuns();
+    $("#btn-imprimir").prop("disabled", imprimindo);
   }
 
-  function selecionadas() {
-    return $(".marca-op:checked").map(function () { return operacoes[Number($(this).data("i"))]; }).get();
+  // ----- álbuns da pasta de produção -----
+
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+  function desenharAlbuns() {
+    const $bloco = $("#bloco-albuns");
+    if (!albunsInfo) {
+      $bloco.hide();
+      return;
+    }
+    const lista = albunsInfo.albuns;
+    const total = albunsInfo.total_arquivos;
+    $("#resumo-albuns").text(`${plural(lista.length, "álbum", "álbuns")} e ${plural(total, "arquivo", "arquivos")} (JPG/PNG) na pasta de produção.`);
+    $("#txt-modo-albuns").text(`Uma etiqueta por álbum (${plural(lista.length, "etiqueta", "etiquetas")})`);
+    $("#txt-modo-arquivos").text(`Uma etiqueta por arquivo de todos os álbuns (${plural(total, "etiqueta", "etiquetas")})`);
+    $("#select-album").html(lista.map((a) => `<option value="${escapar(a.nome)}">${escapar(a.nome)} (${plural(a.arquivos.length, "arquivo", "arquivos")})</option>`).join(""));
+    $("#modo-arquivos").prop("disabled", total === 0);
+    $("#modo-op").prop("checked", true);
+    $("#sub-album").hide();
+    atualizarSubAlbum();
+    $bloco.show();
   }
 
-  function atualizarSelecao() {
-    const n = selecionadas().length;
-    $("#resumo-selecao").text(n ? `${n} operação(ões) marcada(s).` : "Marque as operações que deseja imprimir.");
-    $("#btn-imprimir").prop("disabled", !n || imprimindo);
+  const albumEscolhido = () => (albunsInfo ? albunsInfo.albuns.find((a) => a.nome === $("#select-album").val()) : null);
+
+  function atualizarSubAlbum() {
+    const a = albumEscolhido();
+    const n = a ? a.arquivos.length : 0;
+    $("#txt-sub-arquivos").text(`Uma etiqueta por arquivo do álbum (${plural(n, "etiqueta", "etiquetas")})`);
+    $("#sub-arquivos").prop("disabled", n === 0);
+    if (n === 0 && $("#sub-arquivos").is(":checked")) $("#sub-so-album").prop("checked", true);
+  }
+
+  /** O que o usuário pediu: { modo, album, etiquetas } (etiquetas = quantas serão geradas, sem contar as cópias). */
+  function escolha() {
+    if (!albunsInfo) return { modo: "op", etiquetas: 1 };
+    const modo = $("input[name=modo-impressao]:checked").val() || "op";
+    if (modo === "albuns") return { modo, etiquetas: albunsInfo.albuns.length };
+    if (modo === "arquivos_todos") return { modo, etiquetas: albunsInfo.total_arquivos };
+    if (modo === "album") {
+      const album = $("#select-album").val();
+      const a = albumEscolhido();
+      if ($("input[name=sub-album]:checked").val() === "arquivos_album") return { modo: "arquivos_album", album, etiquetas: a ? a.arquivos.length : 0 };
+      return { modo: "album", album, etiquetas: 1 };
+    }
+    return { modo: "op", etiquetas: 1 };
   }
 
   // ----- imprimir -----
@@ -148,55 +188,70 @@ $(document).ready(function () {
     );
   }
 
+  // Etiqueta da OP/produto (uma, sem etapas) ou, se a OP tem álbuns na pasta de produção, por álbum ou por arquivo.
+  // O código de barras é sempre o ID da produção.
   async function imprimir() {
-    if (imprimindo) return;
-    const marcadas = selecionadas();
-    if (!marcadas.length) return;
+    if (imprimindo || !ordem) return;
     if (!podeEnviar()) {
       return Swal.fire({ icon: "warning", title: "Impressora indisponível", text: $("#texto-impressora").text() });
     }
     const copias = Math.min(Math.max(parseInt($("#input-copias").val(), 10) || 1, 1), 500);
     const linguagem = $("#select-linguagem").val();
     const produtoTexto = [ordem.produto, ordem.produtoDescricao].filter(Boolean).join(" - ");
-    const producaoTexto = [ordem.cod ? `Prod.: ${ordem.cod}` : "", ordem.id ? `ID: ${ordem.id}` : ""].filter(Boolean).join("   ");
+    const pedido = escolha();
+    if (!pedido.etiquetas) return Swal.fire({ icon: "info", title: "Nada para imprimir", text: "A opção escolhida não tem etiquetas." });
+
+    if (pedido.modo !== "op") {
+      const total = pedido.etiquetas * copias;
+      const alvo = pedido.modo === "albuns" ? "um por álbum" : pedido.modo === "arquivos_todos" ? "um por arquivo de todos os álbuns" : pedido.modo === "album" ? `o álbum ${escapar(pedido.album)}` : `um por arquivo do álbum ${escapar(pedido.album)}`;
+      const confirmar = await Swal.fire({
+        icon: "question",
+        title: `Imprimir ${plural(total, "etiqueta", "etiquetas")}?`,
+        html: `Produção <strong>${escapar(ordem.id)}</strong>: ${alvo}${copias > 1 ? `, ${copias} cópias de cada` : ""}.`,
+        showCancelButton: true,
+        confirmButtonText: "Imprimir",
+        cancelButtonText: "Cancelar",
+      });
+      if (!confirmar.isConfirmed) return;
+    }
 
     imprimindo = true;
-    atualizarSelecao();
+    $("#btn-imprimir").prop("disabled", true);
     carregando(true, "Enviando para a impressora...");
-    let enviadas = 0;
     try {
-      for (const o of marcadas) {
-        const rotulo = `${o.sequencia} - ${o.descricao}`;
-        const r = await api_requisicao("POST", "/celula_trabalho/impressora/imprimir", {
-          cod_barras: String(o.cod_barras),
-          produto: produtoTexto,
-          producao: producaoTexto,
-          cliente: ordem.cliente,
-          operacao: rotulo,
-          copias,
-          linguagem,
-        });
-        if (r.ok) {
-          enviadas++;
-          registrar(true, `Produção ${ordem.id} (${rotulo})`, (r.dados && r.dados.message) || `${copias} etiqueta(s) enviada(s).`);
-        } else {
-          registrar(false, `Produção ${ordem.id} (${rotulo})`, r.mensagem || `Falha ao enviar (HTTP ${r.status}).`);
-          carregando(false);
-          await avisarErroApi(r, "Não foi possível imprimir");
-          break; // a impressora não está acessível: não adianta tentar as demais
-        }
+      const r = await api_requisicao("POST", "/celula_trabalho/impressora/imprimir", {
+        modo: pedido.modo,
+        producao_id: Number(ordem.id),
+        album: pedido.album,
+        cod_barras: String(ordem.id),
+        produto: produtoTexto,
+        cliente: ordem.cliente,
+        os: ordem.os,
+        op: ordem.id,
+        copias,
+        linguagem,
+      });
+      const titulo = pedido.modo === "op" ? `Produção ${ordem.id}` : `Produção ${ordem.id} (${plural(pedido.etiquetas, "etiqueta", "etiquetas")})`;
+      if (r.ok) {
+        registrar(true, titulo, (r.dados && r.dados.message) || `${copias} etiqueta(s) enviada(s).`);
+        toastr["success"](impressora && impressora.impressora_tipo === "API"
+          ? `Produção ${ordem.id}: ${plural(pedido.etiquetas, "etiqueta", "etiquetas")} na fila do serviço de impressão.`
+          : `Produção ${ordem.id}: ${plural(pedido.etiquetas, "etiqueta", "etiquetas")} enviada(s) para a impressora da célula.`, "Etiquetas");
+      } else {
+        registrar(false, titulo, r.mensagem || `Falha ao enviar (HTTP ${r.status}).`);
+        carregando(false);
+        await avisarErroApi(r, "Não foi possível imprimir");
       }
     } finally {
       imprimindo = false;
       carregando(false);
-      atualizarSelecao();
+      $("#btn-imprimir").prop("disabled", false);
     }
-    if (enviadas) toastr["success"](`${enviadas} operação(ões) da produção ${ordem.id} enviada(s) para a impressora da célula.`, "Etiquetas");
   }
 
   function limpar() {
     ordem = null;
-    operacoes = [];
+    albunsInfo = null;
     $("#input-codigo").val("").focus();
     $("#card-op, #card-ops").hide();
   }
@@ -206,13 +261,13 @@ $(document).ready(function () {
   $("#btn-buscar").on("click", () => abrir($("#input-codigo").val()));
   $("#input-codigo").on("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); abrir($("#input-codigo").val()); } });
   $("#btn-limpar").on("click", limpar);
-  $("#marcar-todas").on("change", function () { $(".marca-op").prop("checked", this.checked); atualizarSelecao(); });
-  $(document).on("change", ".marca-op", atualizarSelecao);
   $("#btn-imprimir").on("click", imprimir);
+  $("input[name=modo-impressao]").on("change", function () { $("#sub-album").toggle(this.value === "album" && this.checked); });
+  $("#select-album").on("change", atualizarSubAlbum);
 
   try {
     const salva = localStorage.getItem(CHAVE_LINGUAGEM);
-    if (salva === "ZPL" || salva === "ESCPOS") $("#select-linguagem").val(salva);
+    if (salva === "ZPL" || salva === "ESCPOS" || salva === "PPLA") $("#select-linguagem").val(salva);
   } catch (e) { /* sem armazenamento local */ }
   $("#select-linguagem").on("change", function () {
     try { localStorage.setItem(CHAVE_LINGUAGEM, this.value); } catch (e) { /* ignora */ }

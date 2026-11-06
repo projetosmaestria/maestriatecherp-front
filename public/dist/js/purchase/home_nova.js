@@ -112,15 +112,17 @@ function desenharMeses(meses) {
 }
 
 function desenharAcompanhar(d) {
-    const link = `${base()}/purchase/purchase_quotes`;
-    // [quantidade, título, detalhe, pede atenção]
+    // Orçamentos em aberto na tela de orçamentos; aprovados e faturados em parte na de pedidos (telas separadas)
+    const orcamentos = `${base()}/purchase/purchase_quotes`;
+    const pedidos = `${base()}/purchase/purchase_orders`;
+    // [quantidade, título, detalhe, pede atenção, tela]
     const itens = [
-        [d.abertosAntigos.total, "Em aberto há mais de 7 dias", "aguardando aprovação", true],
-        [d.aprovados.total, "Aprovados", "aguardando a entrega", false],
-        [d.parciais.total, "Aprovados parcialmente", "com itens ainda por aprovar", false],
-        [d.faturadosParcial.total, "Faturados parcialmente", "com itens ainda por receber", false],
+        [d.abertosAntigos.total, "Em aberto há mais de 7 dias", "aguardando aprovação", true, orcamentos],
+        [d.aprovados.total, "Aprovados", "aguardando a entrega", false, pedidos],
+        [d.parciais.total, "Aprovados parcialmente", "com itens ainda por aprovar", false, pedidos],
+        [d.faturadosParcial.total, "Faturados parcialmente", "com itens ainda por receber", false, pedidos],
     ];
-    $("#tc_acompanhar").html(itens.map(([qtd, titulo, detalhe, atencao]) => `<a href="${link}">
+    $("#tc_acompanhar").html(itens.map(([qtd, titulo, detalhe, atencao, link]) => `<a href="${link}">
         <span class="ti-hoje-num${!qtd ? " ti-zero" : atencao ? " ti-atencao" : ""}">${inteiro(qtd)}</span>
         <span class="ti-hoje-texto"><strong>${titulo}</strong><small>${detalhe}</small></span></a>`).join(""));
 }

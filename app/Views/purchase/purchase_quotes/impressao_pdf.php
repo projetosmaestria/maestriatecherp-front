@@ -265,7 +265,8 @@ $juntar = fn(array $partes, string $sep = ' · ') => implode($sep, array_filter(
                         <b>Prazo de entrega:</b> <?= $o->entrega->data ? $data($o->entrega->data) . ($o->entrega->hora ? ' às ' . esc($o->entrega->hora) : '') : 'A combinar' ?><br>
                         <b>Local de entrega:</b> <?= esc($juntar([$nomeEmpresa, $e->endereco, $e->bairro, $juntar([$e->cidade, $e->uf], '/')], ', ')) ?><?= $o->setor ? ' (' . esc($o->setor->nome) . ')' : '' ?>
                         <?php if ($o->entrega->info): ?><br><b>Informações da entrega:</b> <?= esc($o->entrega->info) ?><?php endif ?>
-                        <?php if ($comPrecos && $o->parcelas): ?>
+                        <?php /* Parcelas e vencimentos só no pedido; no orçamento o fornecedor ainda vai propor as condições */ ?>
+                        <?php if ($pedido && $comPrecos && $o->parcelas): ?>
                             <table class="parcelas" style="margin-top: 4px; width: auto;">
                                 <tr><th>Parcela</th><th>Vencimento</th><th class="num">Valor</th><th>Tipo</th></tr>
                                 <?php foreach ($o->parcelas as $p): ?>
