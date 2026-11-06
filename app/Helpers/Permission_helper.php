@@ -421,7 +421,13 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
                     '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
+                    '18' => ['importar contas a pagar', 'Importar contas a pagar'],
                 ],
+            ],
+            // Financeiro > Utilitários > Emissão de recibo
+            '071' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 071 - Recibo',
+                'funcoes' => ['01' => ['emitir recibos', 'Acessar']],
             ],
             // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar (árvore do desktop: 135 em Recebimentos, 136 em Pagamentos)
             '135' => [

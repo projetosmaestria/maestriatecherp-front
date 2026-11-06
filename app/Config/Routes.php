@@ -317,6 +317,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('recalculations/providers', 'Recalculations::providers');
         $routes->get('recalculations/accounts', 'Recalculations::accounts');
 
+        // Financeiro > Utilitários > Emissão de recibo e Importar contas a pagar
+        $routes->get('receipt_issue', 'Receipt_issue::index');
+        $routes->post('receipt_issue/pdf', 'Receipt_issue::pdf');
+        $routes->get('payables_import', 'Payables_import::index');
+        $routes->get('payables_import/modelo', 'Payables_import::modelo');
+        $routes->post('payables_import/ler', 'Payables_import::ler');
+
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');

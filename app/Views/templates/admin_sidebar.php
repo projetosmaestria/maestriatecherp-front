@@ -1074,7 +1074,16 @@
 			</li>
 
 			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
-			<?php $menu_open = $controller == "\App\Controllers\Financial\Recalculations"; ?>
+			<?php
+			$utilitarios = [
+				['financial/recalculations/clients', 'Recalculations', 'clients', '132.01', 'fa-user-check', 'Recalcular crédito dos clientes'],
+				['financial/recalculations/providers', 'Recalculations', 'providers', '133.01', 'fa-truck-loading', 'Recalcular crédito de fornecedores'],
+				['financial/recalculations/accounts', 'Recalculations', 'accounts', '131.01', 'fa-balance-scale', 'Recalcular saldo das contas'],
+				['financial/receipt_issue', 'Receipt_issue', 'index', '071.01', 'fa-receipt', 'Emissão de recibo'],
+				['financial/payables_import', 'Payables_import', 'index', '115.18', 'fa-file-import', 'Importar contas a pagar'],
+			];
+			$menu_open = in_array($controller, ["\App\Controllers\Financial\Recalculations", "\App\Controllers\Financial\Receipt_issue", "\App\Controllers\Financial\Payables_import"]);
+			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-tools"></i>
@@ -1084,13 +1093,9 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
-					<?php foreach ([
-						['clients', '132.01', 'fa-user-check', 'Recalcular crédito dos clientes'],
-						['providers', '133.01', 'fa-truck-loading', 'Recalcular crédito de fornecedores'],
-						['accounts', '131.01', 'fa-balance-scale', 'Recalcular saldo das contas'],
-					] as [$rota, $permissao, $icone, $rotulo]): ?>
+					<?php foreach ($utilitarios as [$rota, $classe, $metodo, $permissao, $icone, $rotulo]): ?>
 						<li class="nav-item">
-							<a <?= bloqueio_permissao($permissao) ?> href="<?= base_url('financial/recalculations/' . $rota) ?>" class="nav-link <?= ($menu_open && $method == $rota) ? 'active' : '' ?>">
+							<a <?= bloqueio_permissao($permissao) ?> href="<?= base_url($rota) ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\\" . $classe && $method == $metodo) ? 'active' : '' ?>">
 								<i class="fas <?= $icone ?> nav-icon"></i>
 								<p><?= $rotulo ?></p>
 							</a>
