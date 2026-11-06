@@ -25,7 +25,7 @@ $(document).ready(function () {
 
   // ----- impressora da célula do usuário -----
 
-  const podeEnviar = () => !!impressora && impressora.impressora_tipo === "IP" && !!impressora.impressora_endereco;
+  const podeEnviar = () => !!impressora && ["IP", "API"].includes(impressora.impressora_tipo) && !!impressora.impressora_endereco;
 
   async function carregarImpressora() {
     const r = await api_requisicao("GET", "/celula_trabalho/impressora/usuario");
@@ -39,15 +39,26 @@ $(document).ready(function () {
       return;
     }
     impressora = r.dados;
+    // Linguagem padrão da célula (Células de trabalho > Impressora): o usuário não precisa escolher
+    const $grupoLinguagem = $("#select-linguagem").closest(".form-group");
+    if (impressora.impressora_linguagem) {
+      $("#select-linguagem").val(impressora.impressora_linguagem);
+      $grupoLinguagem.hide();
+    } else {
+      $grupoLinguagem.show();
+    }
     if (!impressora.celula) {
       $aviso.addClass("alert-danger");
       $texto.text("O seu usuário não tem célula de trabalho cadastrada (Cadastros > Colaboradores). Sem ela não é possível imprimir.");
     } else if (!impressora.impressora_endereco) {
       $aviso.addClass("alert-danger");
       $texto.text(`A célula "${impressora.celula_nome}" não tem impressora cadastrada (PPCP > Cadastros > Células de trabalho).`);
+    } else if (impressora.impressora_tipo === "API") {
+      $aviso.addClass("alert-success");
+      $texto.html(`Impressão por fila: célula <strong>${escapar(impressora.celula_nome)}</strong>, serviço <strong>${escapar(impressora.impressora_endereco)}</strong>. As etiquetas saem em até 1 minuto, quando o agente de impressão buscar a fila.`);
     } else if (impressora.impressora_tipo !== "IP") {
       $aviso.addClass("alert-danger");
-      $texto.text(`A impressora da célula "${impressora.celula_nome}" é local (ligada a um computador): o envio só funciona para impressora de rede (IP).`);
+      $texto.text(`A impressora da célula "${impressora.celula_nome}" é local (ligada a um computador): o envio só funciona para impressora de rede (IP) ou serviço de impressão (API).`);
     } else {
       $aviso.addClass("alert-success");
       $texto.html(`Impressão para a célula <strong>${escapar(impressora.celula_nome)}</strong> — impressora <strong>${escapar(impressora.impressora_endereco)}</strong>.`);
@@ -84,14 +95,23 @@ $(document).ready(function () {
       if (!operacoes.length) return Swal.fire({ icon: "info", title: "Sem operações", text: `A produção ${id} não tem operações para etiquetar.` });
 
       const resumo = rr.ok && rr.dados ? rr.dados : null;
+      // Cliente "código - nome" e número da OS (cad_orca.CODIGO) de cada pedido de origem da OP
       const clientes = [];
-      ((resumo && resumo.pedidos) || []).forEach((p) => { const n = String(p.cliente_nome || "").trim(); if (n && !clientes.includes(n)) clientes.push(n); });
+      const ordensServico = [];
+      ((resumo && resumo.pedidos) || []).forEach((p) => {
+        const n = String(p.cliente_nome || "").trim();
+        const c = n ? [p.cliente, n].filter((x) => x !== null && x !== undefined && String(x).trim() !== "" && Number(x) !== 0).join(" - ") : "";
+        if (c && !clientes.includes(c)) clientes.push(c);
+        const os = String(p.pedido || "").trim();
+        if (os && os !== "0" && !ordensServico.includes(os)) ordensServico.push(os);
+      });
       ordem = {
         id: String((resumo && resumo.codigo) || id),
         cod: resumo ? String(resumo.cod_producao || "") : "",
         produto: resumo ? String(resumo.produto || "") : "",
         produtoDescricao: resumo ? String(resumo.produto_descricao || "") : "",
         cliente: clientes.join(" / "),
+        os: ordensServico.join(" / "),
       };
       desenhar(barrasSelecionado);
       if (!resumo) toastr["warning"]("Não foi possível consultar os dados da ordem (produto e cliente). As etiquetas saem só com o que se sabe da operação.", "Etiquetas");
@@ -172,6 +192,7 @@ $(document).ready(function () {
           produto: produtoTexto,
           producao: producaoTexto,
           cliente: ordem.cliente,
+          os: ordem.os,
           operacao: rotulo,
           copias,
           linguagem,
@@ -191,7 +212,9 @@ $(document).ready(function () {
       carregando(false);
       atualizarSelecao();
     }
-    if (enviadas) toastr["success"](`${enviadas} operação(ões) da produção ${ordem.id} enviada(s) para a impressora da célula.`, "Etiquetas");
+    if (enviadas) toastr["success"](impressora && impressora.impressora_tipo === "API"
+      ? `${enviadas} operação(ões) da produção ${ordem.id} na fila do serviço de impressão.`
+      : `${enviadas} operação(ões) da produção ${ordem.id} enviada(s) para a impressora da célula.`, "Etiquetas");
   }
 
   function limpar() {
@@ -212,7 +235,7 @@ $(document).ready(function () {
 
   try {
     const salva = localStorage.getItem(CHAVE_LINGUAGEM);
-    if (salva === "ZPL" || salva === "ESCPOS") $("#select-linguagem").val(salva);
+    if (salva === "ZPL" || salva === "ESCPOS" || salva === "PPLA") $("#select-linguagem").val(salva);
   } catch (e) { /* sem armazenamento local */ }
   $("#select-linguagem").on("change", function () {
     try { localStorage.setItem(CHAVE_LINGUAGEM, this.value); } catch (e) { /* ignora */ }
