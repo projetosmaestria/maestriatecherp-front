@@ -135,6 +135,7 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                         <div class="col-12 col-md-4"><?= $lista('centro_custo', 'Centro de custo') ?></div>
                         <div class="col-12 col-md-4"><?= $lista('setor', 'Setor no orçamento', 'Setor de estoque que já vem nos orçamentos dele.') ?></div>
                         <div class="col-12 col-md-4"><?= $lista('tipo_pedido', 'Tipo de pedido no orçamento') ?></div>
+                        <div class="col-12 col-md-4"><?= $lista('celula_trab_id', 'Célula de trabalho (PPCP)', 'No aplicativo, ao ler o RFID da ordem de produção, o apontamento é da etapa desta célula.') ?></div>
                         <div class="col-12 col-md-4"><?= $busca('cliente_id', 'Cliente vinculado', 'Opcional', 'Cliente usado para gerar crédito ao colaborador.') ?></div>
                         <div class="col-12 col-md-4"><?= $busca('colaborador_supervisor_id', 'Colaborador supervisor', 'Opcional', 'Quem supervisiona este colaborador.') ?></div>
                         <div class="col-6 col-md-4"><?= $texto('cod_barras', 'Código de barras', ['max' => 13, 'modo' => 'numeric', 'ajuda' => 'Em branco, vira o código com 13 dígitos.']) ?></div>

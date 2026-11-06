@@ -343,7 +343,8 @@
 			<!-- Serviços -->
 			<?php
 			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Service_groups"
+				"\App\Controllers\General\Service_groups",
+				"\App\Controllers\General\Service_types"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -361,11 +362,17 @@
 							<p>Grupos de serviços</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('054.01') ?> href="<?= base_url('general/service_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_types") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Tipos de serviços</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Iss_rules"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -409,6 +416,12 @@
 						<a <?= bloqueio_permissao('702.01') ?> href="<?= base_url('general/gnre_extra_fields') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_extra_fields") ? 'active' : '' ?>">
 							<i class="fas fa-list-alt nav-icon"></i>
 							<p>Campos extras GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1020.01') ?> href="<?= base_url('general/iss_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Iss_rules") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Regras de ISS</p>
 						</a>
 					</li>
 				</ul>
@@ -905,6 +918,7 @@
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
+				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial"
 			]);
 			?>
@@ -927,6 +941,18 @@
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('135.01') ?> href="<?= base_url('financial/title_grouping/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'receipts') ? 'active' : '' ?>">
+							<i class="fas fa-object-group nav-icon"></i>
+							<p>Agrupar recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('136.01') ?> href="<?= base_url('financial/title_grouping/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'payments') ? 'active' : '' ?>">
+							<i class="fas fa-object-ungroup nav-icon"></i>
+							<p>Agrupar pagamentos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1021,6 +1047,7 @@
 			<!-- Fornecedores -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Providers",
+				"\App\Controllers\Financial\Provider_credits",
 			]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -1035,6 +1062,12 @@
 						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
 							<i class="fas fa-id-card-alt nav-icon"></i>
 							<p>Fornecedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('111.01') ?> href="<?= base_url('financial/provider_credits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Provider_credits") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Créditos de fornecedores</p>
 						</a>
 					</li>
 				</ul>
@@ -1260,7 +1293,7 @@
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
 					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
 					['Ramos de atividade', 'fa-tags'],
-					['Tabela do imposto de renda - pessoa física', 'fa-table'],
+					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
 					['Tabela de isenção e redução do IR', 'fa-table'],
 				]],
@@ -1364,6 +1397,14 @@
 				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
 					<i class="fas fa-stopwatch nav-icon"></i>
 					<p>Apontamento de Produção</p>
+				</a>
+			</li>
+
+			<!-- Etiquetas das operações -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationLabels") ? 'menu-open' : '' ?>">
+				<a <?= bloqueio_permissao('400.08') ?> href="<?= base_url('ppcp/operation_labels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationLabels") ? 'active' : '' ?>">
+					<i class="fas fa-tags nav-icon"></i>
+					<p>Etiquetas</p>
 				</a>
 			</li>
 

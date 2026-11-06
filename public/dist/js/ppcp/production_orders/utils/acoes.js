@@ -51,7 +51,7 @@ export function itensMenu(op) {
             ["pedidos", "fa-file-invoice", "Pedidos de origem"],
         ]],
         ["Ver desta ordem", [["painel", "fa-th-large", "Ver no Painel de operações"]]],
-        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"]]],
+        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
         ["Produção", producao],
     ];
     if (!encerrada) grupos.push(["Excluir", [["excluir", "fa-trash-alt", "Excluir ordem"]]]);
@@ -335,6 +335,7 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "painel": painel(op); break;
             case "relatorio": relatorio(op); break;
             case "etiquetas": etiquetas(op); break;
+            case "etiquetas_operacao": location.href = `${base()}/ppcp/operation_labels?op=${encodeURIComponent(op.codigo)}`; break;
             case "encerrar": encerrar(op); break;
             case "estornar": estornar(op); break;
             case "excluir": if (await excluirOrdens([op.codigo])) depoisDeExcluir([op.codigo]); break;

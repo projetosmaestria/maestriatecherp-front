@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 /*
  * Cadastro de imóvel (criar, editar e visualizar), como u_cadastroboxes.pas do desktop:
@@ -129,23 +130,9 @@ function limparLinhaProprietario() {
 }
 
 function buscarFornecedor() {
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
     abrirBusca({
-        titulo: "Proprietário (fornecedor)",
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => {
-            const fantasia = textoValido(r.nome_fantasia);
-            const razao = textoValido(r.razao_social);
-            return {
-                codigo: r.codigo,
-                titulo: razao || fantasia || `Fornecedor ${r.codigo}`,
-                subtitulo: fantasia && razao && fantasia !== razao ? fantasia : "",
-                detalhes: [{ icone: "fa-id-card", texto: r.cnpj || "" }, { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") }],
-            };
-        },
+        ...configBuscaFornecedor({ titulo: "Proprietário (fornecedor)" }),
         aoSelecionar: (r) => {
             const nome = textoValido(r.razao_social) || textoValido(r.nome_fantasia) || `Fornecedor ${r.codigo}`;
             $("#prop_codigo").val(r.codigo);

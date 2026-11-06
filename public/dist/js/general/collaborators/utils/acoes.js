@@ -1,6 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
-import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 
 /*
@@ -194,12 +194,11 @@ async function fornecedores(c) {
     $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary ac-gravar"><i class="fas fa-save mr-1"></i>Gravar</button>');
     desenhar();
     $m.on("click", ".ac-tirar", function () { const cod = Number($(this).closest("li").data("codigo")); lista = lista.filter((f) => f.codigo !== cod); desenhar(); });
-    $m.on("click", ".ac-incluir", () => abrirBusca({
-        titulo: "Incluir fornecedor na lista", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ/CPF ou código",
-        ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (f) => ({ codigo: f.codigo, titulo: f.nome_fantasia || f.razao_social, subtitulo: f.razao_social, detalhes: [{ icone: "fa-id-card", texto: f.cnpj }, { icone: "fa-map-marker-alt", texto: [f.cidade, f.estado].filter(Boolean).join(" - ") }] }),
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
+    $m.on("click", ".ac-incluir", () => buscarFornecedor({
+        titulo: "Incluir fornecedor na lista",
         aoSelecionar: (f) => {
-            if (!lista.some((x) => x.codigo === Number(f.codigo))) lista.push({ codigo: Number(f.codigo), nome: String(f.nome_fantasia || f.razao_social || "").trim(), detalhe: [f.cnpj, [f.cidade, f.estado].filter(Boolean).join(" - ")].filter(Boolean).join(" · ") });
+            if (!lista.some((x) => x.codigo === Number(f.codigo))) lista.push({ codigo: Number(f.codigo), nome: nomeFornecedor(f), detalhe: [f.cnpj, [f.cidade, f.estado].filter(Boolean).join(" - ")].filter(Boolean).join(" · ") });
             desenhar();
             setTimeout(() => $("body").addClass("modal-open"), 400);
         },

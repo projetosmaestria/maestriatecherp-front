@@ -1,18 +1,11 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
+import { configBuscaFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 // Buscas do cadastro de veículo. Cada campo é um par: código oculto (#campo) + texto (#campo_texto).
 // O texto gravado é o mesmo formato usado ao carregar o veículo salvo (textos.* abaixo).
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
-const cidadeUf = (r) => [r.cidade, r.estado].filter(Boolean).join(" - ");
-
-function documento(doc) {
-    const d = String(doc ?? "").replace(/\D/g, "");
-    if (d.length === 14) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
-    if (d.length === 11) return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
-    return String(doc ?? "").trim();
-}
 
 const textos = {
     marca: (r) => `${r.codigo} - ${r.descricao}`,
@@ -44,29 +37,9 @@ function campo(nome, formatar, depois) {
 }
 
 
-const itemFornecedor = (r) => {
-    const fantasia = textoValido(r.nome_fantasia);
-    const razao = textoValido(r.razao_social);
-    return {
-        codigo: r.codigo,
-        titulo: fantasia || razao,
-        subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-        detalhes: [{ icone: "fa-id-card", texto: documento(r.cnpj) }, { icone: "fa-map-marker-alt", texto: cidadeUf(r) }],
-        selo: r.ativo === "N" ? { texto: "Inativo", cor: "secondary" } : null,
-    };
-};
-
+// Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js)
 function buscarFornecedor(nome, titulo) {
-    abrirBusca({
-        titulo,
-        endpoint: "/fornecedor/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: itemFornecedor,
-        ...campo(nome, textos.fornecedor),
-    });
+    abrirBusca({ ...configBuscaFornecedor({ titulo }), ...campo(nome, textos.fornecedor) });
 }
 
 // aoTrocarMarca: o formulário limpa o modelo quando a marca muda

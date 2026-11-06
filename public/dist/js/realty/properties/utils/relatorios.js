@@ -1,4 +1,5 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { abrirExportacao } from "../../../helpers/exportacao.js";
 
 /*
@@ -35,18 +36,9 @@ export function ligarRelatorios({ tabela, lerFiltros, filtroAvancado, shopping }
         $("#modal_relatorio").modal("show");
     });
 
+    // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js); inclui inativos (relatório de imóveis antigos)
     $("#rel_buscar_proprietario").on("click", () => abrirBusca({
-        titulo: "Proprietário (fornecedor)",
-        endpoint: "/fornecedor/",
-        placeholder: "Nome, CNPJ, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
-        item: (r) => ({
-            codigo: r.codigo,
-            titulo: textoValido(r.razao_social) || textoValido(r.nome_fantasia) || `Fornecedor ${r.codigo}`,
-            subtitulo: textoValido(r.nome_fantasia) !== textoValido(r.razao_social) ? textoValido(r.nome_fantasia) : "",
-            detalhes: [{ icone: "fa-id-card", texto: r.cnpj || "" }, { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") }],
-        }),
+        ...configBuscaFornecedor({ titulo: "Proprietário (fornecedor)", params: {} }),
         aoSelecionar: (r) => {
             $("#rel_proprietario").val(r.codigo);
             $("#rel_proprietario_texto").val(`${r.codigo} - ${textoValido(r.razao_social) || textoValido(r.nome_fantasia)}`);

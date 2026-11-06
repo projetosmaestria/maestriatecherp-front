@@ -164,6 +164,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('service_groups/view/(:num)', 'Service_groups::view/$1');
         $routes->get('service_groups/exportar/(:alpha)', 'Service_groups::exportar/$1');
 
+        $routes->get('service_types', 'Service_types::index');
+        $routes->get('service_types/create', 'Service_types::create');
+        $routes->get('service_types/edit/(:num)', 'Service_types::edit/$1');
+        $routes->get('service_types/view/(:num)', 'Service_types::view/$1');
+        $routes->get('service_types/exportar/(:alpha)', 'Service_types::exportar/$1');
+
         $routes->get('products', 'Products::index');
         $routes->get('products/create', 'Products::create');
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
@@ -250,6 +256,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
         $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
 
+        $routes->get('iss_rules', 'Iss_rules::index');
+        $routes->get('iss_rules/create', 'Iss_rules::create');
+        $routes->get('iss_rules/edit/(:num)', 'Iss_rules::edit/$1');
+        $routes->get('iss_rules/view/(:num)', 'Iss_rules::view/$1');
+        $routes->get('iss_rules/duplicate/(:num)', 'Iss_rules::duplicate/$1');
+        $routes->get('iss_rules/exportar/(:alpha)', 'Iss_rules::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
@@ -287,6 +300,17 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('client_credits/edit/(:num)', 'Client_credits::edit/$1');
         $routes->get('client_credits/view/(:num)', 'Client_credits::view/$1');
         $routes->get('client_credits/exportar/(:alpha)', 'Client_credits::exportar/$1');
+
+        // Financeiro > Fornecedores > Créditos de fornecedores
+        $routes->get('provider_credits', 'Provider_credits::index');
+        $routes->get('provider_credits/create', 'Provider_credits::create');
+        $routes->get('provider_credits/edit/(:num)', 'Provider_credits::edit/$1');
+        $routes->get('provider_credits/view/(:num)', 'Provider_credits::view/$1');
+        $routes->get('provider_credits/exportar/(:alpha)', 'Provider_credits::exportar/$1');
+
+        // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
+        $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
+        $routes->get('title_grouping/payments', 'Title_grouping::payments');
 
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
@@ -515,6 +539,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['GET', 'POST'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
         $routes->get('operation_appointment', 'OperationAppointment::index');
+        $routes->get('operation_labels', 'OperationLabels::index');
     });
 
     // Alias defensivo caso venha com prefixo indevido de vendas por cache de navegador
@@ -572,6 +597,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
         $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
+        $routes->get('income_tax_tables', 'Income_tax_tables::index');
+        $routes->get('income_tax_tables/create', 'Income_tax_tables::create');
+        $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');
+        $routes->get('income_tax_tables/view/(:num)', 'Income_tax_tables::view/$1');
+        $routes->get('income_tax_tables/exportar/(:alpha)', 'Income_tax_tables::exportar/$1');
     });
 
     $routes->group('api', function($routes) {

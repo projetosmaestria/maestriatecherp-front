@@ -82,9 +82,9 @@ export const CADASTROS = {
         campos: {
             nome: "texto", tipo: "texto", calendario: "texto", tempo_celula: "texto", tipo_tempo: "texto", informar_perda: "sn",
             dispositivo: "sn", dispositivo_tipo: "texto", dispositivo_endereco: "texto", dispositivo_porta: "texto",
-            impressora_tipo: "texto", impressora_endereco: "texto",
+            impressora_tipo: "texto", impressora_endereco: "texto", impressora_linguagem: "texto",
         },
-        padrao: { tipo: "I", tipo_tempo: "CONTINUO", informar_perda: "S", dispositivo: "N", dispositivo_tipo: "IP", impressora_tipo: "LOCAL", tempo_celula: "00:00" },
+        padrao: { tipo: "I", tipo_tempo: "CONTINUO", informar_perda: "S", dispositivo: "N", dispositivo_tipo: "IP", impressora_tipo: "LOCAL", impressora_linguagem: "ZPL", tempo_celula: "00:00" },
         opcoes: { calendario: "calendarios" },
         obrigatorios: [
             ["#nome", "Nome", (d) => d.nome],
@@ -92,12 +92,19 @@ export const CADASTROS = {
             ["#tempo_celula", "Tempo da célula no formato HH:MM (minutos de 00 a 59)", (d) => !d.tempo_celula || /^\d{1,3}:[0-5]\d$/.test(d.tempo_celula)],
             ["#dispositivo_endereco", "Endereço do dispositivo conectado", (d) => d.dispositivo !== "S" || d.dispositivo_endereco],
             ["#dispositivo_porta", "Porta do dispositivo (só números)", (d) => d.dispositivo_tipo !== "IP" || !d.dispositivo_porta || /^\d{1,5}$/.test(d.dispositivo_porta)],
+            ["#impressora_endereco", "Nome do serviço de impressão", (d) => d.impressora_tipo !== "API" || d.impressora_endereco],
+            ["#impressora_endereco", "Nome do serviço de impressão (só letras, números, ponto, sublinhado e hífen, até 50 caracteres)", (d) => d.impressora_tipo !== "API" || !d.impressora_endereco || /^[A-Za-z0-9._-]{1,50}$/.test(d.impressora_endereco)],
         ],
         // Dispositivo: dados só com a opção marcada; a porta só vale para conexão por rede (IP)
         aoMudar() {
             const ligado = $("#dispositivo").is(":checked");
             $("#grupo_dispositivo").toggleClass("d-none", !ligado);
             $("#grupo_porta").toggleClass("d-none", $("#dispositivo_tipo").val() !== "IP");
+            // Impressora tipo API: o campo guarda o nome do serviço de impressão (agente-impressao), não um endereço
+            const api = $("#impressora_tipo").val() === "API";
+            $("#rotulo_impressora_endereco").text(api ? "Nome do serviço de impressão" : "Endereço da impressora");
+            $("#impressora_endereco").attr("placeholder", api ? "Ex.: expedicao-1 (o mesmo nome do .env do agente)" : "Ex.: nome da impressora ou 192.168.0.60");
+            $("#ajuda_impressora_endereco").toggleClass("d-none", !api);
         },
     },
     maquinas: {

@@ -216,6 +216,8 @@ if (!function_exists('permissoes_grupos')) {
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
+            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
+            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
@@ -418,7 +420,17 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['baixar pagamentos', 'Baixar'],
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
+                    '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
                 ],
+            ],
+            // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar (árvore do desktop: 135 em Recebimentos, 136 em Pagamentos)
+            '135' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 135 - Agrupar/desmembrar',
+                'funcoes' => ['01' => ['agrupar ou desmembrar títulos a receber', 'Acessar']],
+            ],
+            '136' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 136 - Agrupar/desmembrar',
+                'funcoes' => ['01' => ['agrupar ou desmembrar títulos a pagar', 'Acessar']],
             ],
             // Financeiro > Movimentação > Resumo de caixa/balcão e Movimento de caixa/balcão
             '155' => [
@@ -443,6 +455,8 @@ if (!function_exists('permissoes_grupos')) {
             '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
+            '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
+            '054' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 054 - Tipos de serviços (Lista de Serviços da Lei Complementar n.º 116/03)', 'objeto' => 'tipos de serviços'],
             // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
             '017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',
@@ -627,6 +641,7 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['ver o agrupamento de títulos', 'Origem'],
                     '08' => ['baixar recebimentos', 'Baixar'],
                     '09' => ['estornar baixas de recebimentos', 'Estornar'],
+                    '12' => ['cancelar agrupamentos/desmembramentos de recebimentos', 'Cancelar agrup./desmemb.'],
                     '13' => ['alterar a data de lançamento de títulos a receber', 'Alterar data de lançamento'],
                     '14' => ['ver os recebimentos de outros vendedores do seu departamento', 'Ver recebimentos de outros vend. mesmo Departamento'],
                     '15' => ['emitir recibo de títulos ainda não baixados', 'Emitir Recibo (não-baixados)'],
@@ -682,6 +697,11 @@ if (!function_exists('permissoes_grupos')) {
             '132' => [
                 'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 132 - Recalcular créditos dos clientes',
                 'funcoes' => ['01' => ['recalcular o crédito dos clientes', 'Acessar']],
+            ],
+            '111' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de créditos/débitos &gt; 111 - Fornecedores', 'objeto' => 'créditos de fornecedores'],
+            '133' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 133 - Recalcular créditos dos fornecedores',
+                'funcoes' => ['01' => ['recalcular o crédito dos fornecedores', 'Acessar']],
             ],
             '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
             '050' => [
