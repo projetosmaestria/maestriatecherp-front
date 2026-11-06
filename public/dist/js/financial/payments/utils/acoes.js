@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
+import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
@@ -26,6 +27,8 @@ const GRUPOS = [
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar título"],
         ["recibo", "fa-print", "Recibo do pagamento"],
+        ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
+        ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
     ]],
 ];
 
@@ -201,6 +204,10 @@ export function ligarAcoesPagar({ aoAlterar } = {}) {
             case "recibo":
                 if (!(Number(t.valor_pago) > 0)) return toastr["info"]("O recibo é emitido para títulos pagos.");
                 recibo(t); break;
+            case "agrupar":
+                if (Number(t.valor_pago) > 0 || t.situacao === "agrupado" || t.situacao === "pago") return toastr["info"]("Só títulos em aberto e ainda não agrupados podem ser agrupados ou desmembrados.");
+                abrirAgrupamento("P", t); break;
+            case "cancelar-agrupamento": cancelarAgrupamento("P", t, aoAlterar); break;
             default: break;
         }
     });

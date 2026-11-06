@@ -6,14 +6,17 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { SITUACOES, corStatus } from "../utils/listagem.js";
 import { imprimirOrcamentos } from "../utils/impressao.js";
+import { itensMenu, ligarAcoesCompra, urlRegistro, avisarQueVirouPedido } from "../utils/acoes.js";
 
 /*
- * Compras > Orçamentos: formulário único (create/edit/view) do orçamento de compra (cad_comp, pro_comp e
- * par_comp). Os totais são recalculados pela API ao gravar; aqui servem para mostrar e gerar as parcelas.
+ * Compras > Orçamentos de compra: formulário único (create/edit/view) do orçamento de compra (cad_comp, pro_comp e
+ * par_comp). Compras > Pedidos de compra usa a mesma tela só para visualizar (data-tipo="pedido" na .tela). Os totais são recalculados pela API ao gravar; aqui servem para mostrar e gerar as parcelas.
  * Na visualização, cada produto mostra a última compra e, ao tocar, as compras anteriores e o giro.
  */
 
 const urlBase = () => window.base_url || "";
+// Tela de orçamentos ou de pedidos (o pedido só é visualizado; nasce de um orçamento aprovado ou finalizado)
+const TIPO_TELA = $(".tela").data("tipo") === "pedido" ? "pedido" : "orcamento";
 let modo = "create";
 let alterado = false;
 let itens = [];               // [{ produto, nome, unidades, item_unidade, quantidade, unitario, desconto, complemento, info }]
@@ -138,7 +141,8 @@ async function carregarListas() {
     const [empresas, listaSetores, status, listaFormas, tipos] = await Promise.all([
         lista("/empresa/", { situacao: "A", limit: 100 }),
         lista("/setor/", {}),
-        lista("/status/", {}),
+        // Como o desktop (_Shared/Status.pas): só status ativos marcados para orçamentos (ou para pedidos)
+        lista("/status/", { uso: TIPO_TELA === "pedido" ? "exibir_em_pedidos" : "exibir_em_orcamentos" }),
         lista("/forma_pagamento/", { ativo: "S", ordem: JSON.stringify([{ campo: "descricao", ordem: "asc" }]) }),
         lista("/tipo_recebimento/", { ativo: "S", ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }),
     ]);
@@ -146,9 +150,7 @@ async function carregarListas() {
     if (empresas.length === 1 && modo === "create") $("#filial").val(empresas[0].codigo);
 
     setores = listaSetores;
-    $("#status").append(status
-        .filter((s) => s.situacao !== "False" && s.exibir_em_orcamentos !== "N")
-        .map((s) => $("<option>").val(s.codigo).text(s.descricao)));
+    $("#status").append(status.map((s) => $("<option>").val(s.codigo).text(s.descricao)));
     formas = listaFormas;
     $("#forma_pagamento").append(formas.map((f) => $("<option>").val(f.codigo).text(f.descricao)));
     $("#tipo_recebimento").append(tipos.map((t) => $("<option>").val(t.codigo).text(`${t.nome}${t.filial ? ` (empresa ${t.filial})` : ""}`)));
@@ -521,7 +523,7 @@ async function decidir(aprovar) {
         ? await Swal.fire({
             icon: "question",
             title: `Aprovar o orçamento ${id}?`,
-            text: "Ele passa a ser um pedido de compra aprovado, com a data de hoje.",
+            text: "Ele continua em aberto, marcado como aprovado; use Finalizar para transformá-lo em pedido.",
             showCancelButton: true,
             confirmButtonText: "Aprovar",
             cancelButtonText: "Cancelar",
@@ -548,7 +550,13 @@ async function decidir(aprovar) {
         if (resultado.status === 409) location.reload();
         return;
     }
-    toastr["success"](resultado.mensagem || (aprovar ? "Orçamento aprovado." : "Orçamento reprovado."), "Sucesso");
+    alterado = false;
+    // Aprovado, o orçamento vira pedido e passa para Compras > Pedidos de compra (a recarga já abre o pedido)
+    if (aprovar && !["EA", "RE"].includes((resultado.dados && resultado.dados.situacao) || "AI")) {
+        if (!(await avisarQueVirouPedido({ codigo: id }, resultado.mensagem))) location.reload();
+        return;
+    }
+    toastr["success"](resultado.mensagem || (aprovar ? "Orçamento aprovado. Use Finalizar para transformá-lo em pedido." : "Orçamento reprovado."), "Sucesso");
     setTimeout(() => location.reload(), 700);
 }
 
@@ -598,11 +606,17 @@ async function carregar() {
     const id = $("#id").val();
     const resultado = await api_requisicao("GET", `/orcamentos_compra/${id}${modo === "edit" ? "?analise=0" : ""}`);
     if (!resultado.ok || !resultado.dados || !resultado.dados.codigo) {
-        await avisarErroApi(resultado.ok ? { status: 404, mensagem: "Orçamento de compra não encontrado." } : resultado, "Orçamento não disponível");
-        location.href = urlBase() + "/purchase/purchase_quotes";
+        const nome = TIPO_TELA === "pedido" ? "Pedido" : "Orçamento";
+        await avisarErroApi(resultado.ok ? { status: 404, mensagem: `${nome} de compra não encontrado.` } : resultado, `${nome} não disponível`);
+        location.href = urlBase() + (TIPO_TELA === "pedido" ? "/purchase/purchase_orders" : "/purchase/purchase_quotes");
         return;
     }
     const o = resultado.dados;
+    // Registro do outro tipo (ex.: aprovado em outra aba): abre na tela certa
+    if (o.tipo && o.tipo !== TIPO_TELA && modo === "view") {
+        location.replace(urlRegistro(o));
+        return;
+    }
     if (modo === "edit" && o.situacao !== "EA") {
         await Swal.fire({ icon: "info", title: "Orçamento não está em aberto", text: `O orçamento ${o.codigo} está ${String(o.situacao_nome || "").toLowerCase()} e não pode mais ser alterado.`, confirmButtonColor: "#758da6" });
         location.href = `${urlBase()}/purchase/purchase_quotes/view/${o.codigo}`;
@@ -610,7 +624,8 @@ async function carregar() {
     }
     preencher(o);
     mostrarCabecalho(o);
-    registroAtual = { codigo: o.codigo, situacao: o.situacao, data_pedido: o.data_pedido };
+    registroAtual = { codigo: o.codigo, situacao: o.situacao, data_pedido: o.data_pedido, tipo: o.tipo };
+    mostrarMaisAcoes(o);
 
     if (modo === "view") {
         desenharItensLeitura(o.itens || [], o.fornecedor_codigo);
@@ -624,8 +639,15 @@ async function carregar() {
         $("#info_parcelas").text(parcelas.length ? `${parcelas.length} ${parcelas.length === 1 ? "parcela" : "parcelas"}${(o.parcelas[0] || {}).tipo_recebimento ? ` · ${o.parcelas[0].tipo_recebimento}` : ""}` : "");
         mostrarObservacoesAdicionais(o.observacoes_adicionais);
         const emAberto = o.situacao === "EA";
-        $("#btn_aprovar, #btn_reprovar, #btn_editar").toggleClass("d-none", !emAberto);
-        if (!emAberto) {
+        // Como o desktop: aprovar mantém o orçamento em aberto (com a data e o usuário da aprovação); o pedido nasce no Finalizar (027.08)
+        const aprovado = emAberto && !!o.data_aprovacao && String(o.data_aprovacao) > "1900";
+        $("#btn_reprovar, #btn_editar").toggleClass("d-none", !emAberto);
+        $("#btn_aprovar").toggleClass("d-none", !emAberto || aprovado);
+        $("#btn_finalizar").attr("data-codigo", o.codigo).toggleClass("d-none", !aprovado);
+        if (aprovado) {
+            $("#aviso_situacao").removeClass("d-none").html(`<i class="fas fa-check-circle text-success mr-1"></i> Aprovado${o.aprovador_nome ? ` por ${escapar(o.aprovador_nome)}` : ""} em ${dataBr(o.data_aprovacao)}. Use <b>Finalizar</b> para transformá-lo em pedido de compra.`);
+        }
+        if (!emAberto && o.tipo !== "pedido") {
             $("#aviso_situacao").removeClass("d-none").html(`<i class="fas fa-info-circle mr-1"></i> Orçamento ${escapar(String(o.situacao_nome || "").toLowerCase())}: só orçamentos em aberto podem ser alterados, aprovados ou reprovados.`);
         }
         return;
@@ -854,10 +876,36 @@ function ligarEventos() {
 // Orçamento carregado (situação decide a permissão de impressão: orçamento 027.06, pedido 028.04)
 let registroAtual = null;
 
+/** "Mais ações" na barra do registro aberto: o mesmo menu da listagem e da prévia (utils/acoes.js). */
+function mostrarMaisAcoes(o) {
+    const $grupo = $("#mais_acoes_registro");
+    if (!$grupo.length) return;
+    const registro = { ...o, destacar: o.destacar, status: o.status_codigo ? { codigo: o.status_codigo, nome: o.status_nome } : null };
+    $grupo.html(`
+        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" data-boundary="window" aria-expanded="false">
+            <i class="fas fa-ellipsis-h mr-1"></i> Mais ações
+        </button>
+        <div class="dropdown-menu dropdown-menu-right menu-acoes-registro">${itensMenu(registro)}</div>`).removeClass("d-none");
+}
+
+/** Depois de uma ação do menu: recarrega a tela (esperando fechar a janela aberta, ex.: observações). */
+function recarregarDepoisDaAcao() {
+    // Editando com alterações não salvas: não recarrega para não perder o que foi digitado
+    if (modo === "edit" && alterado) {
+        toastr["info"]("A ação foi gravada. Salve ou cancele a edição para ver o registro atualizado.");
+        return;
+    }
+    const $aberta = $(".modal.show");
+    alterado = false;
+    if ($aberta.length) $aberta.one("hidden.bs.modal", () => location.reload());
+    else location.reload();
+}
+
 export function iniciarFormulario(modoTela) {
     modo = modoTela;
     $(async function () {
         $("#form-orcamento").data("modo", modo);
+        if (modo !== "create") ligarAcoesCompra({ alterou: recarregarDepoisDaAcao });
         if (modo === "view") {
             $("#btn_aprovar").on("click", () => decidir(true));
             $("#btn_reprovar").on("click", () => decidir(false));

@@ -222,6 +222,33 @@ async function trazerSolicitacoes() {
     });
 }
 
+/**
+ * "Criar cotação com as marcadas" de Compras > Solicitações de compra: a listagem grava { filial, codigos } no
+ * sessionStorage (chave cotacao_compra_solicitacoes) e abre a cotação nova, que traz esses itens ligados às solicitações.
+ */
+async function receberSolicitacoes() {
+    let pedido = null;
+    try {
+        pedido = JSON.parse(sessionStorage.getItem("cotacao_compra_solicitacoes") || "null");
+        sessionStorage.removeItem("cotacao_compra_solicitacoes");
+    } catch (e) { pedido = null; }
+    if (!pedido || !Array.isArray(pedido.codigos) || !pedido.codigos.length || Date.now() - Number(pedido.em || 0) > 10 * 60000) return;
+    if (pedido.filial) { $("#filial").val(pedido.filial); preencherSetores(); }
+    const r = await api_requisicao("GET", `/cotacoes_compra/solicitacoes?filial=${encodeURIComponent($("#filial").val() || "")}&cotacao=0`);
+    if (!r.ok) { Swal.fire({ icon: "warning", title: "Solicitações não incluídas", text: r.mensagem || "Use \"Trazer solicitações de compra pendentes\"." }); return; }
+    const pedidas = new Set(pedido.codigos.map(Number));
+    const achadas = r.dados.data.filter((s) => pedidas.has(Number(s.codigo)));
+    for (const s of achadas) {
+        if (itens.some((i) => Number(i.produto) === Number(s.produto))) continue;
+        itens.push({ produto: Number(s.produto), nome: s.descricao, unidade: s.unidade || "UND", quantidade: Number(s.quantidade), data_previsao: s.data_expec_receb || "", solicitacao: Number(s.codigo), solicitante_nome: s.solicitante_nome });
+    }
+    alterado = achadas.length > 0;
+    desenharItens();
+    const faltaram = pedidas.size - achadas.length;
+    if (faltaram) Swal.fire({ icon: "info", title: `${achadas.length} de ${pedidas.size} solicitações incluídas`, text: "As demais deixaram de estar aguardando ou já entraram em outra cotação.", confirmButtonColor: "#758da6" });
+    else toastr["success"](`${achadas.length} ${achadas.length === 1 ? "solicitação incluída" : "solicitações incluídas"}. Agora escolha os fornecedores.`);
+}
+
 // ---------- Fornecedores ----------
 
 const SELOS_RESPOSTA = { C: "success", D: "danger", N: "light border", E: "info", V: "info", R: "warning", X: "secondary" };
@@ -301,6 +328,28 @@ function buscarFornecedor() {
     });
 }
 
+const moedaTexto = (v) => `R$ ${(parseFloat(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+
+/**
+ * Uma linha por produto da cotação que o fornecedor já vendeu: "Produto — 12 PR a R$ 16,75 em 15/09/2026 (NF 53657)".
+ * Sem nota de compra visível, vale o que está no cadastro do produto ("do cadastro"). Sem 009.11, cadeado no lugar do preço.
+ */
+function ultimasComprasHtml(lista, custoBloqueado) {
+    if (!lista.length) return "";
+    const nomes = new Map(itens.map((i) => [Number(i.produto), i.nome || ""]));
+    const linhas = lista.map((u) => {
+        const nome = escapar(nomes.get(Number(u.produto)) || `Produto ${u.produto}`);
+        const qtd = u.quantidade ? `${qtdTexto(u.quantidade)}${u.unidade ? " " + escapar(u.unidade) : ""} ` : "";
+        const preco = u.unitario !== null && u.unitario !== undefined
+            ? `a ${moedaTexto(u.unitario)}${u.unidade && !u.quantidade ? "/" + escapar(u.unidade) : ""}`
+            : custoBloqueado ? '<a href="#" class="sug-custo-bloqueado text-muted" title="Sem permissão para ver custos"><i class="fas fa-lock"></i></a>' : "";
+        const quando = u.data ? `em ${dataBr(u.data)}` : "";
+        const origem = u.origem === "nota" ? (u.nota ? `(NF ${u.nota})` : "") : "(do cadastro)";
+        return `<li>${nome} — ${[qtd + preco, quando, origem].map((t) => t.trim()).filter(Boolean).join(" ")}</li>`;
+    });
+    return `<span class="d-block small mt-1"><span class="text-muted">Última compra:</span><ul class="mb-0 pl-3">${linhas.join("")}</ul></span>`;
+}
+
 /** Fornecedores ativos que já venderam os produtos da cotação (os que cobrem mais itens primeiro). */
 async function sugerirFornecedores() {
     if (!itens.length) {
@@ -316,7 +365,14 @@ async function sugerirFornecedores() {
         <input type="checkbox" class="sug-item mt-1" value="${s.fornecedor}">
         <span class="flex-grow-1"><span class="grid-titulo" style="font-size:inherit">${escapar(s.nome)}</span>
             <span class="d-block grid-subtitulo">${s.produtos} de ${itens.length} ${itens.length === 1 ? "produto" : "produtos"}${s.ultima_compra ? ` · última compra ${dataBr(s.ultima_compra)}` : ""}${s.cidade ? ` · ${escapar([s.cidade, s.uf].filter(Boolean).join("/"))}` : ""}</span>
-            <span class="d-block small text-muted">${[s.email, s.celular].filter(textoValido).map(escapar).join(" · ") || "sem e-mail e celular no cadastro"}</span></span></label>`).join(""));
+            <span class="d-block small text-muted">${[s.email, s.celular].filter(textoValido).map(escapar).join(" · ") || "sem e-mail e celular no cadastro"}</span>
+            ${ultimasComprasHtml(s.ultimas_compras || [], r.dados.custo_bloqueado)}</span></label>`).join(""));
+    // Preço sem 009.11: o cadeado mostra o caminho da liberação (sem marcar o fornecedor)
+    $m.on("click", ".sug-custo-bloqueado", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        Swal.fire({ icon: "warning", title: "Acesso Negado", html: r.dados.aviso_custo || "Você não tem permissão para ver os custos dos produtos.", confirmButtonColor: "#758da6" });
+    });
     $m.find(".modal-footer").html('<button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="sug_adicionar"><i class="fas fa-plus mr-1"></i>Adicionar marcados</button>');
     $m.on("click", "#sug_adicionar", () => {
         const marcados = new Set($m.find(".sug-item:checked").map((_, e) => Number(e.value)).get());
@@ -512,6 +568,7 @@ export async function iniciarFormulario(modoTela) {
             }
             desenharItens();
             desenharFornecedores();
+            await receberSolicitacoes();
         } else {
             if (!(await recarregar())) return;
             if (modo === "edit" && cotacao.situacao !== "EA") {

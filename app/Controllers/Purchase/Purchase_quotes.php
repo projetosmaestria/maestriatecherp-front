@@ -8,9 +8,11 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 /**
- * Compras > Orçamentos: listagem, cadastro (criar/editar/visualizar), aprovação/reprovação, exportação e
+ * Compras > Orçamentos de compra: listagem, cadastro (criar/editar/visualizar), aprovação/reprovação, exportação e
  * relatórios "Análise de compras" e impressão do orçamento (PDF para o fornecedor).
- * Dados na API (/orcamentos_compra, tabelas cad_comp, pro_comp e par_comp do SAX desktop).
+ * Compras > Pedidos de compra (Purchase_orders) é esta mesma classe com $tipo = 'pedido': as telas são separadas
+ * como as abas Orçamentos/Pedidos do desktop (ORCA_PED_COMPRA), cada uma com as suas permissões (027 / 028).
+ * Dados na API (/orcamentos_compra?tipo=orcamento|pedido, tabelas cad_comp, pro_comp e par_comp do SAX desktop).
  */
 class Purchase_quotes extends BaseController
 {
@@ -20,7 +22,29 @@ class Purchase_quotes extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Compra > 027 - Orçamentos
+    /** 'orcamento' (esta tela) ou 'pedido' (Purchase_orders). */
+    protected $tipo = 'orcamento';
+    /** Configuração da tela do tipo (TELAS[$tipo]). */
+    protected $cfg = [];
+
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Compra > 027 - Orçamentos / 028 - Pedidos
+    protected const TELAS = [
+        'orcamento' => [
+            'rota' => 'purchase/purchase_quotes', 'titulo' => 'Orçamentos de compra', 'tela' => 'orcamentos_compra',
+            'consultar' => '027.01', 'relatorios' => '027.05', 'novo' => '027.02', 'alterar' => '027.03',
+            'ajuda' => ['saxweb-orcamentos-de-compra', 'os orçamentos de compra'], 'arquivo' => 'orcamentos-de-compra',
+            'singular' => 'orçamento', 'plural' => 'orçamentos', 'campo_data' => 'Cadastro',
+            // Como o desktop: em aberto, reprovados e os cancelados que não chegaram a pedido
+            'situacoes' => ['EA', 'RE', 'CA'],
+        ],
+        'pedido' => [
+            'rota' => 'purchase/purchase_orders', 'titulo' => 'Pedidos de compra', 'tela' => 'pedidos_compra',
+            'consultar' => '028.01', 'relatorios' => '028.03', 'novo' => null, 'alterar' => null,
+            'ajuda' => ['saxweb-pedidos-de-compra', 'os pedidos de compra'], 'arquivo' => 'pedidos-de-compra',
+            'singular' => 'pedido', 'plural' => 'pedidos', 'campo_data' => 'Pedido',
+            'situacoes' => ['AI', 'AP', 'FP', 'FI', 'BM', 'CA'],
+        ],
+    ];
     private const PERMISSAO_CONSULTAR = '027.01';
     private const PERMISSAO_NOVO = '027.02';
     private const PERMISSAO_ALTERAR = '027.03';
@@ -48,6 +72,7 @@ class Purchase_quotes extends BaseController
     ];
 
     public function __construct() {
+        $this->cfg = self::TELAS[$this->tipo];
         $this->styles = [
             '/plugins/toastr/toastr.min.css'
         ];
@@ -57,10 +82,13 @@ class Purchase_quotes extends BaseController
         ];
 
         $this->context = [
-            'pagetitle' => "Orçamentos de compra",
+            'pagetitle' => $this->cfg['titulo'],
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
             'situacoes' => self::SITUACOES,
+            'tipo' => $this->tipo,
+            'cfg' => $this->cfg,
+            'atributos_avisos' => self::atributosAvisos(),
         ];
 
         helper(['url', 'Curl']);
@@ -79,15 +107,59 @@ class Purchase_quotes extends BaseController
 
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
-        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
-            return redirect()->to(base_url('purchase/purchase_quotes'));
+        if ($codigo !== $this->cfg['consultar'] && has_permission($this->cfg['consultar'])) {
+            return redirect()->to(base_url($this->cfg['rota']));
         }
         $anterior = url_anterior();
-        return redirect()->to($anterior && strpos($anterior, 'purchase/purchase_quotes') === false ? $anterior : base_url('modulos'));
+        return redirect()->to($anterior && strpos($anterior, $this->cfg['rota']) === false ? $anterior : base_url('modulos'));
+    }
+
+    /**
+     * Ações do "Mais ações" (utils/acoes.js) na listagem e na tela do registro: sem a permissão o item aparece e o
+     * clique mostra o aviso (data-aviso-<ação> da .tela). Orçamento = 027, pedido = 028.
+     */
+    private static function atributosAvisos(): string
+    {
+        $avisos = [
+            'alterar' => '027.03',
+            'observacoes' => '027.11', 'dados' => '027.11', 'obs-inserir' => '027.12', 'obs-excluir' => '027.13', 'dados-editar' => '027.14',
+            'aprovar' => '027.10', 'reprovar' => '027.07', 'finalizar' => '027.08', 'duplicar' => '027.09', 'cancelar' => '027.16',
+            'status' => '027.03', 'destacar' => '027.03',
+            'observacoes-pedido' => '028.11', 'dados-pedido' => '028.11', 'obs-inserir-pedido' => '028.12', 'obs-excluir-pedido' => '028.13',
+            'dados-editar-pedido' => '028.14', 'status-pedido' => '028.14', 'destacar-pedido' => '028.12',
+            'baixar' => '028.07', 'reabrir' => '028.08', 'custos' => '698.01',
+            // Imprimir (Visualizar no desktop): orçamento 027.06, pedido 028.04
+            'imprimir' => '027.06', 'imprimir-pedido' => '028.04',
+        ];
+        return implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
+    }
+
+    /**
+     * Tipo do registro na API ('orcamento' ou 'pedido'; null se não existir ou a API não responder). Os links antigos
+     * (purchase_quotes/view/:id de notificações, notas, cotações, log) abrem a tela certa por aqui.
+     */
+    private function tipoDoRegistro($id): ?string
+    {
+        if (!ctype_digit((string) $id)) {
+            return null;
+        }
+        $resposta = $this->curl->request('GET', 'orcamentos_compra/' . $id . '/tipo', ['http_errors' => false, 'timeout' => 15]);
+        $dados = json_decode((string) $resposta->getBody());
+        return $resposta->getStatusCode() === 200 && isset(self::TELAS[$dados->tipo ?? '']) ? $dados->tipo : null;
+    }
+
+    /** Redireciona para a tela do outro tipo quando o registro é de lá (pedido aberto pela rota de orçamentos e vice-versa). */
+    private function telaDoRegistro($id)
+    {
+        $tipo = $this->tipoDoRegistro($id);
+        if ($tipo && $tipo !== $this->tipo) {
+            return redirect()->to(base_url(self::TELAS[$tipo]['rota'] . '/view/' . $id));
+        }
+        return null;
     }
 
     public function index() {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+        if ($negado = $this->semPermissao($this->cfg['consultar'])) {
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
@@ -103,34 +175,48 @@ class Purchase_quotes extends BaseController
             '/plugins/select2/js/select2.full.min.js',
             '/plugins/select2/js/i18n/pt-BR.js'
         );
-        $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/index.js';
+        $this->scripts_m[] = self::versao('/dist/js/purchase/purchase_quotes/index.js');
         $this->context['limite_analise'] = self::LIMITE_ANALISE;
         $this->context['limite_impressao'] = self::LIMITE_IMPRESSAO;
         return $this->tela('purchase/purchase_quotes/index');
     }
 
     public function create() {
+        // Pedido não é lançado direto: nasce de um orçamento aprovado/finalizado (como no desktop)
+        if ($this->tipo !== 'orcamento') {
+            return redirect()->to(base_url(self::TELAS['orcamento']['rota'] . '/create'));
+        }
         if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
             return $negado;
         }
-        $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/create.js';
+        $this->scripts_m[] = self::versao('/dist/js/purchase/purchase_quotes/create.js');
         return $this->tela('purchase/purchase_quotes/form');
     }
 
     public function edit($id) {
+        // Só orçamento em aberto é alterado: pedido abre a visualização na tela de pedidos
+        if ($this->tipo !== 'orcamento') {
+            return redirect()->to(base_url($this->cfg['rota'] . '/view/' . $id));
+        }
+        if ($outra = $this->telaDoRegistro($id)) {
+            return $outra;
+        }
         if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
             return $negado;
         }
-        $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/edit.js';
+        $this->scripts_m[] = self::versao('/dist/js/purchase/purchase_quotes/edit.js');
         $this->context['id'] = $id;
         return $this->tela('purchase/purchase_quotes/form');
     }
 
     public function view($id) {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+        if ($outra = $this->telaDoRegistro($id)) {
+            return $outra;
+        }
+        if ($negado = $this->semPermissao($this->cfg['consultar'])) {
             return $negado;
         }
-        $this->scripts_m[] = '/dist/js/purchase/purchase_quotes/view.js';
+        $this->scripts_m[] = self::versao('/dist/js/purchase/purchase_quotes/view.js');
         $this->context['id'] = $id;
         return $this->tela('purchase/purchase_quotes/form');
     }
@@ -145,7 +231,7 @@ class Purchase_quotes extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+        if ($negado = $this->semPermissao($this->cfg['relatorios'])) {
             return $negado;
         }
 
@@ -153,17 +239,18 @@ class Purchase_quotes extends BaseController
         $dados = $this->listar($filtros, -1);
         if (!isset($dados->data)) {
             return $this->response->setStatusCode(502)
-                ->setBody('Não foi possível gerar a exportação de orçamentos de compra agora. Volte e tente novamente.');
+                ->setBody('Não foi possível gerar a exportação de ' . mb_strtolower($this->cfg['titulo']) . ' agora. Volte e tente novamente.');
         }
 
         $exportacao = new Exportacao($this->curl);
-        $arquivo = 'orcamentos-de-compra-' . date('Ymd-Hi');
+        $arquivo = $this->cfg['arquivo'] . '-' . date('Ymd-Hi');
+        $pedido = $this->tipo === 'pedido';
         $descricaoFiltros = $this->descreverFiltros($filtros, $situacoes, $dados);
 
         if ($formato === 'pdf') {
             $colunas = [
                 ['titulo' => 'Nº', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Data', 'largura' => '9%'],
+                ['titulo' => $pedido ? 'Pedido' : 'Data', 'largura' => '9%'],
                 ['titulo' => 'Fornecedor', 'largura' => '31%'],
                 ['titulo' => 'Comprador', 'largura' => '16%'],
                 ['titulo' => 'Entrega', 'largura' => '9%'],
@@ -173,7 +260,7 @@ class Purchase_quotes extends BaseController
             ];
             $linhas = array_map(fn($o) => [
                 $o->codigo,
-                self::data($o->data_cadastro ?? null),
+                self::data(($pedido ? $o->data_pedido : $o->data_cadastro) ?? null),
                 ['texto' => $o->fornecedor_nome ?: 'Fornecedor ' . $o->fornecedor_codigo, 'sub' => self::subtituloFornecedor($o)],
                 $o->comprador_nome ?? '',
                 self::data($o->data_recebimento ?? null),
@@ -181,12 +268,12 @@ class Purchase_quotes extends BaseController
                 self::moeda($o->total_geral ?? 0),
                 ['texto' => self::SITUACOES[$o->situacao][0] ?? $o->situacao, 'cor' => self::SITUACOES[$o->situacao][1] ?? '#6b7280'],
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de orçamentos de compra', $colunas, $linhas, $descricaoFiltros, 'landscape');
+            return $exportacao->pdf($arquivo, 'Relação de ' . mb_strtolower($this->cfg['titulo']), $colunas, $linhas, $descricaoFiltros, 'landscape');
         }
 
         // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
         if ($filtros['colunas'] !== '') {
-            $linhas = $exportacao->linhasDasColunas('orcamentos_compra', explode(',', $filtros['colunas']), $dados->data, $colunasTexto, [
+            $linhas = $exportacao->linhasDasColunas($this->cfg['tela'], explode(',', $filtros['colunas']), $dados->data, $colunasTexto, [
                 'numero_compra' => fn($c) => [['Número', fn($o) => (int) $o->codigo, false], ['Data', fn($o) => self::data($o->data_cadastro ?? null), false]],
                 'fornecedor'    => fn($c) => [['Fornecedor', fn($o) => $o->fornecedor_nome ?? '', false], ['Razão social', fn($o) => $o->fornecedor_razao_social ?? '', false]],
                 'situacao'      => fn($c) => [['Situação', fn($o) => self::SITUACOES[$o->situacao][0] ?? $o->situacao, false], ['Status', fn($o) => $o->status_nome ?? '', false]],
@@ -194,7 +281,7 @@ class Purchase_quotes extends BaseController
             if ($linhas) {
                 return $formato === 'csv'
                     ? $exportacao->csv($arquivo, $linhas)
-                    : $exportacao->xlsx($arquivo, 'Orçamentos de compra', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+                    : $exportacao->xlsx($arquivo, $this->cfg['titulo'], $linhas, $descricaoFiltros, $colunasTexto, 'C2');
             }
         }
 
@@ -226,7 +313,7 @@ class Purchase_quotes extends BaseController
 
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Orçamentos de compra', $linhas, $descricaoFiltros, [6, 11], 'B2');
+            : $exportacao->xlsx($arquivo, $this->cfg['titulo'], $linhas, $descricaoFiltros, [6, 11], 'B2');
     }
 
     /**
@@ -307,10 +394,10 @@ class Purchase_quotes extends BaseController
 
         $codigos = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $this->request->getGet('codigos'))))));
         if (!$codigos) {
-            return $this->paginaErro(422, 'Escolha os orçamentos que serão impressos.');
+            return $this->paginaErro(422, 'Escolha os orçamentos ou pedidos que serão impressos.');
         }
         if (count($codigos) > self::LIMITE_IMPRESSAO) {
-            return $this->paginaErro(422, 'A impressão aceita até ' . self::LIMITE_IMPRESSAO . ' orçamentos por vez. Volte e selecione menos orçamentos.');
+            return $this->paginaErro(422, 'A impressão aceita até ' . self::LIMITE_IMPRESSAO . ' registros por vez. Volte e selecione menos.');
         }
         $comPrecos = (string) $this->request->getGet('precos') !== '0';
 
@@ -379,8 +466,12 @@ class Purchase_quotes extends BaseController
     {
         $g = fn($nome) => trim((string) $this->request->getGet($nome));
         $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
-        $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
+        // "EA:aprovado" / "EA:pendente": situação + aprovação (aprovar mantém o orçamento em aberto, como o desktop)
+        [$situacao, $aprovacao] = array_pad(explode(':', $g('situacao'), 2), 2, '');
+        $situacoes = array_values(array_intersect(explode(',', strtoupper($situacao)), $this->cfg['situacoes']));
         $filtros = [
+            'tipo'        => $this->tipo,
+            'aprovacao'   => in_array($aprovacao, ['pendente', 'aprovado'], true) ? $aprovacao : '',
             'texto'       => $g('texto'),
             'situacao'    => $situacoes ? implode(',', $situacoes) : 'todas',
             'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
@@ -415,9 +506,10 @@ class Purchase_quotes extends BaseController
     private function descreverFiltros(array $f, array $situacoes, $dados): string
     {
         $partes = [$situacoes ? implode(', ', array_map(fn($s) => self::SITUACOES[$s][0], $situacoes)) : 'Todas as situações'];
+        if ($f['aprovacao'] !== '') $partes[] = $f['aprovacao'] === 'aprovado' ? 'Aprovados (a finalizar)' : 'Aguardando aprovação';
         if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
         if ($f['data_inicio'] !== '' || $f['data_fim'] !== '') {
-            $partes[] = 'Cadastro ' . ($f['data_inicio'] !== '' ? 'de ' . self::data($f['data_inicio']) : '')
+            $partes[] = $this->cfg['campo_data'] . ' ' . ($f['data_inicio'] !== '' ? 'de ' . self::data($f['data_inicio']) : '')
                 . ($f['data_inicio'] !== '' && $f['data_fim'] !== '' ? ' ' : '')
                 . ($f['data_fim'] !== '' ? 'até ' . self::data($f['data_fim']) : '');
         }
@@ -450,6 +542,12 @@ class Purchase_quotes extends BaseController
     private static function data($data): string
     {
         return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime($data)) : '';
+    }
+
+    /** Script com a data do arquivo na URL: a tela nova (orçamentos/pedidos separados) não fica presa no cache do navegador. */
+    private static function versao(string $arquivo): string
+    {
+        return $arquivo . '?' . @filemtime(FCPATH . ltrim($arquivo, '/'));
     }
 
     private function tela(string $view) {

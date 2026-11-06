@@ -19,7 +19,7 @@ $atividades = array_intersect_key($atividades, array_flip($permissoes['tipos_vis
 // Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'alterar' => '002.03', 'credito' => '002.07', 'produtos' => '002.09', 'vinculados' => '002.09', 'servicos' => '002.10',
-    'pagar' => '115.01', 'notas' => '033.01', 'compras' => '027.01', 'novo-cliente' => ['002.19', '001.02'],
+    'pagar' => '115.01', 'notas' => '033.01', 'compras' => '027.01', 'pedidos' => '028.01', 'novo-cliente' => ['002.19', '001.02'],
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>

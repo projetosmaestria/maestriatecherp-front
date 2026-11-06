@@ -1,0 +1,224 @@
+import { criarListagem } from "./utils/listagem.js";
+import { api_get } from "../../helpers/api/get.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesSolicitacao, excluirSolicitacoes, mudarSituacao, criarCotacao, itensLote, negado } from "./utils/acoes.js";
+
+/*
+ * Compras > Solicitações de compra: listagem no padrão das telas (filtros, filtro avançado, colunas, exportação,
+ * seleção com ações em lote, prévia e Mais ações).
+ */
+
+const CHAVE_FILTROS = "solicitacoes_compra_filtros";
+const CHAVE_AVANCADO = "solicitacoes_compra_filtro_avancado";
+let filtroAvancado = null;
+const PADRAO = { texto: "", situacao: "W", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
+const NOMES_SITUACAO = { W: "aguardando", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
+
+function lerFiltrosRapidos() {
+    return {
+        texto: $("#filtro_texto").val().trim(),
+        situacao: $("#filtro_situacao").val() || "W",
+        filial: $("#filtro_filial").val() || "",
+        solicitante: $("#filtro_solicitante").val() || "",
+        solicitante_nome: $("#filtro_solicitante").val() ? $("#filtro_solicitante_texto").text() : "",
+        em_cotacao: $("#filtro_em_cotacao").val() || "",
+        data_inicio: $("#filtro_data_inicio").val(),
+        data_fim: $("#filtro_data_fim").val(),
+    };
+}
+
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
+}
+
+function definirSolicitante(codigo, texto) {
+    $("#filtro_solicitante").val(codigo || "");
+    $("#filtro_solicitante_texto").text(codigo ? texto : "Todos");
+}
+
+function aplicarFiltros(f) {
+    $("#filtro_texto").val(f.texto || "");
+    $("#filtro_situacao").val(f.situacao || "W");
+    $("#filtro_filial").val(f.filial || "");
+    definirSolicitante(f.solicitante, f.solicitante_nome);
+    $("#filtro_em_cotacao").val(f.em_cotacao || "");
+    $("#filtro_data_inicio").val(f.data_inicio || "");
+    $("#filtro_data_fim").val(f.data_fim || "");
+}
+
+function guardarFiltros() {
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+const lerSalvo = (chave) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } };
+const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
+
+function descreverFiltros(total) {
+    const f = lerFiltrosRapidos();
+    const partes = [NOMES_SITUACAO[f.situacao] || f.situacao];
+    if (f.filial) partes.push($("#filtro_filial option:selected").text());
+    if (f.solicitante) partes.push(`de ${f.solicitante_nome}`);
+    if (f.em_cotacao) partes.push(f.em_cotacao === "S" ? "em cotação" : "fora de cotação");
+    if (f.data_inicio || f.data_fim) {
+        partes.push(`solicitadas ${f.data_inicio ? "de " + dataBr(f.data_inicio) : ""}${f.data_inicio && f.data_fim ? " " : ""}${f.data_fim ? "até " + dataBr(f.data_fim) : ""}`);
+    }
+    if (f.texto) partes.push(`"${f.texto}"`);
+    if (filtroAvancado && filtroAvancado.definicao()) partes.push("filtro avançado");
+    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "solicitação" : "solicitações"} · ${partes.join(" · ")}`);
+}
+
+/** Empresas liberadas para o usuário (o filtro só oferece essas). */
+async function carregarEmpresas() {
+    const r = await api_get("/solicitacoes_compra/padroes", {}).catch(() => null);
+    const lista = r && Array.isArray(r.empresas) ? r.empresas : [];
+    $("#filtro_filial").append(lista.map((e) => $("<option>").val(e.codigo).text(`${e.codigo} - ${e.nome}`)));
+    if (lista.length <= 1) $("#filtro_filial").closest(".form-group").addClass("d-none");
+}
+
+$(async function () {
+    let tabela = null;
+    let ordenacao = {};
+    let linhasPagina = () => [];
+    const recarregar = () => {
+        guardarFiltros();
+        if (tabela) tabela.ajax.reload();
+    };
+
+    filtroAvancado = criarFiltroAvancado({
+        tela: "solicitacoes_compra",
+        catalogo: "/solicitacoes_compra/filtros",
+        nomeSingular: "solicitação",
+        nomePlural: "solicitações",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => {
+            const f = lerFiltros();
+            const params = { situacao: f.situacao || "todas", avancado: JSON.stringify(definicao), somente_total: 1 };
+            ["texto", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
+            return api_get("/solicitacoes_compra/", params).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
+        },
+        aoAplicar: recarregar,
+    });
+    const [, , colunasGrid] = await Promise.all([carregarEmpresas(), filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)), carregarColunasGrid("solicitacoes_compra")]);
+    const salvos = lerSalvo(CHAVE_FILTROS);
+    if (salvos) aplicarFiltros({ ...PADRAO, ...salvos });
+
+    // Seleção múltipla: botões com a quantidade marcada
+    $("#menu_lote").html(itensLote());
+    const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(Number) : []);
+    const atualizarSelecao = () => {
+        const qtd = selecionados().length;
+        $("#qtd_remover, #qtd_lote").text(qtd ? `(${qtd})` : "");
+        $("#btnLote").prop("disabled", !qtd);
+        if (!$("#btnRemoverSelecionados").is("[data-sem-permissao]")) $("#btnRemoverSelecionados").prop("disabled", !qtd);
+    };
+    const depoisDoLote = () => {
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+        atualizarSelecao();
+    };
+
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao, linhas: linhasPagina } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarSelecao);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "solicitacoes_compra", estado: colunasGrid, aoAplicar: montarGrid }));
+
+    let temporizador = null;
+    $("#filtro_texto").on("input", () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(recarregar, 350);
+    });
+    $("#filtro_situacao, #filtro_filial, #filtro_em_cotacao, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
+    const escolherSolicitante = () => buscarColaborador({
+        titulo: "Filtrar pelo solicitante",
+        params: {},
+        aoSelecionar: (r) => { definirSolicitante(r.codigo, textoColaborador(r)); recarregar(); },
+        aoLimpar: () => { definirSolicitante("", ""); recarregar(); },
+        temValor: () => !!$("#filtro_solicitante").val(),
+    });
+    $("#filtro_solicitante_buscar, #filtro_solicitante_texto").on("click", escolherSolicitante);
+    $("#filtro_solicitante_texto").on("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolherSolicitante(); } });
+
+    $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
+        aplicarFiltros(PADRAO);
+        recarregar();
+        $("#filtro_texto").trigger("focus");
+    });
+
+    // Prévia: clique na linha abre o painel; duplo clique ou Enter abre a solicitação
+    const painel = criarPainelDetalhe({ chave: "solicitacoes_compra", carregar: carregarResumo, desenhar: desenharResumo });
+    const alterou = (codigo) => {
+        if (tabela) tabela.ajax.reload(null, false);
+        if (painel.aberto() && String(painel.atual()) === String(codigo)) painel.abrir(codigo);
+    };
+    ligarAcoesSolicitacao({
+        alterou,
+        excluiu: (codigo) => {
+            if (painel.aberto() && String(painel.atual()) === String(codigo)) painel.fechar();
+            if (tabela) tabela.ajax.reload(null, false);
+        },
+    });
+    ligarPreviaGrid({
+        painel, container: "#datatable-list-solicitacoes", grid: "#datatable-solicitacoes-lista", tabela: () => tabela,
+        abrir: (codigo) => { location.href = (window.base_url || "") + "/purchase/purchase_requests/view/" + codigo; },
+    });
+    $("#datatable-list-solicitacoes").on("change", "#datatable-solicitacoes-lista input[type=checkbox]", () => setTimeout(atualizarSelecao));
+
+    // Ações em lote (tudo ou nada: a API lista as que impedem)
+    $("#menu_lote").on("click", "[data-acao-lote]", async function (e) {
+        e.preventDefault();
+        const acao = String($(this).data("acao-lote"));
+        if (negado(acao)) return;
+        const codigos = selecionados();
+        if (!codigos.length) return;
+        const situacao = { atender: "A", rejeitar: "R", aguardar: "W" }[acao];
+        if (situacao) {
+            if (await mudarSituacao(codigos, situacao)) {
+                depoisDoLote();
+                if (painel.aberto() && codigos.includes(Number(painel.atual()))) painel.abrir(painel.atual());
+            }
+        } else if (acao === "cotacao") {
+            criarCotacao(codigos);
+        }
+    });
+    $("#btnRemoverSelecionados").on("click", async function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const codigos = selecionados();
+        if (!codigos.length) return;
+        if (await excluirSolicitacoes(codigos)) {
+            if (painel.aberto() && codigos.includes(Number(painel.atual()))) painel.fechar();
+            depoisDoLote();
+        }
+    });
+
+    // Exporta todas as solicitações com os filtros e a ordem atuais da grid
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
+        const filtros = lerFiltros();
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
+        abrirExportacao({ url: `${window.base_url || ""}/purchase/purchase_requests/exportar/${formato}?${params}`, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
+    });
+
+    $("#filtro_texto").trigger("focus");
+});

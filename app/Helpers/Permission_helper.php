@@ -420,7 +420,17 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['baixar pagamentos', 'Baixar'],
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
+                    '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
                 ],
+            ],
+            // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar (árvore do desktop: 135 em Recebimentos, 136 em Pagamentos)
+            '135' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 135 - Agrupar/desmembrar',
+                'funcoes' => ['01' => ['agrupar ou desmembrar títulos a receber', 'Acessar']],
+            ],
+            '136' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 136 - Agrupar/desmembrar',
+                'funcoes' => ['01' => ['agrupar ou desmembrar títulos a pagar', 'Acessar']],
             ],
             // Financeiro > Movimentação > Resumo de caixa/balcão e Movimento de caixa/balcão
             '155' => [
@@ -485,11 +495,13 @@ if (!function_exists('permissoes_grupos')) {
                     '25' => ['cancelar pedidos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
                 ],
             ],
-            // Compras > Movimentação de estoque (consulta e exportação)
+            // Compras > Pedidos de compra (tela separada dos orçamentos, como a aba Pedidos do desktop)
             '028' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 028 - Pedidos',
                 'objeto' => 'pedidos de compra',
                 'funcoes' => [
+                    '01' => ['consultar pedidos de compra', 'Consultar'],
+                    '03' => ['exportar os pedidos de compra', 'Relatórios'],
                     '07' => ['baixar pedidos de compra', 'Baixar'],
                     '08' => ['reabrir pedidos de compra', 'Reabrir pedido'],
                     '11' => ['consultar as observações e os dados de pedidos de compra', 'Consultar dados do pedido'],
@@ -502,6 +514,17 @@ if (!function_exists('permissoes_grupos')) {
             '698' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 698 - Custos Pedido de Compra',
                 'funcoes' => ['01' => ['consultar os custos do pedido de compra', 'Acessar']],
+            ],
+            // Solicitações de compra (o desktop confere a exclusão com .03 e o relatório com .04; a web usa .04 e .05)
+            '343' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 343 - Solicitações de compra',
+                'objeto' => 'solicitações de compra',
+                'funcoes' => [
+                    '02' => ['incluir solicitações de compra', 'Nova'],
+                    '05' => ['exportar e imprimir solicitações de compra', 'Relatórios'],
+                    '06' => ['atender, rejeitar ou voltar solicitações de compra para aguardando', 'Alterar situação'],
+                    '07' => ['fazer solicitações de compra em nome de outro colaborador', 'Fazer solicitação em nome de outro usuário'],
+                ],
             ],
             // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
             '029' => [
@@ -618,6 +641,7 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['ver o agrupamento de títulos', 'Origem'],
                     '08' => ['baixar recebimentos', 'Baixar'],
                     '09' => ['estornar baixas de recebimentos', 'Estornar'],
+                    '12' => ['cancelar agrupamentos/desmembramentos de recebimentos', 'Cancelar agrup./desmemb.'],
                     '13' => ['alterar a data de lançamento de títulos a receber', 'Alterar data de lançamento'],
                     '14' => ['ver os recebimentos de outros vendedores do seu departamento', 'Ver recebimentos de outros vend. mesmo Departamento'],
                     '15' => ['emitir recibo de títulos ainda não baixados', 'Emitir Recibo (não-baixados)'],
@@ -670,6 +694,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
             '123' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de créditos/débitos &gt; 123 - Clientes', 'objeto' => 'créditos de clientes'],
+            '131' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 131 - Recalcular saldos das contas movimento',
+                'funcoes' => ['01' => ['recalcular os saldos das contas movimento', 'Acessar']],
+            ],
             '132' => [
                 'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 132 - Recalcular créditos dos clientes',
                 'funcoes' => ['01' => ['recalcular o crédito dos clientes', 'Acessar']],
