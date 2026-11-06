@@ -292,6 +292,17 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a tabela Camex',
                 'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
             ],
+            // A 472 não tem "Relatórios": a exportação da tela usa a 472.01
+            '472' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 472 - Tabela ANP',
+                'objeto' => 'a tabela ANP',
+                'funcoes' => [
+                    '01' => ['consultar e exportar a tabela ANP', 'Consultar'],
+                    '02' => ['incluir itens na tabela ANP', 'Nova'],
+                    '03' => ['alterar itens da tabela ANP', 'Alterar'],
+                    '04' => ['excluir itens da tabela ANP', 'Excluir'],
+                ],
+            ],
             // A 699 não tem "Relatórios": a exportação da tela usa a 699.01
             '699' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 699 - Receitas GNRe',
