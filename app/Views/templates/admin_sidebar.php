@@ -1364,6 +1364,14 @@
 				</a>
 			</li>
 
+			<!-- Etiquetas das operações -->
+			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationLabels") ? 'menu-open' : '' ?>">
+				<a <?= bloqueio_permissao('400.08') ?> href="<?= base_url('ppcp/operation_labels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationLabels") ? 'active' : '' ?>">
+					<i class="fas fa-tags nav-icon"></i>
+					<p>Etiquetas</p>
+				</a>
+			</li>
+
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
