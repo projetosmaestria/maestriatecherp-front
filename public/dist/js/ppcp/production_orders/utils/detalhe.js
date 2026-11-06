@@ -1,5 +1,6 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 import { itensMenu, lembrar, seloOperacao } from "./acoes.js";
 import { selosSituacao, dataHora } from "./listagem.js";
 
@@ -27,6 +28,18 @@ export function blocoDatas(op) {
         ${op.situacao === "E" ? linha("Término", `<span class="grid-numero">${dataHora(op.termino) || "—"}</span>`) : ""}`;
 }
 
+/*
+ * Roteiro de origem da OP (operacao_producao.OPERACAO, gravado pelo SAX Web): "Roteiro 1 do produto" ou
+ * "Roteiro 2 do grupo X"; OP do desktop (sem o roteiro gravado) = "Roteiro não informado".
+ */
+export function textoRoteiroOrigem(r) {
+    if (!r) return '<span class="text-muted">Roteiro não informado</span>';
+    if (!r.existe) return `<span class="text-muted">Roteiro excluído (código ${escapar(r.codigo)})</span>`;
+    return r.origem === "grupo"
+        ? `Roteiro ${escapar(r.numero)} <span class="badge badge-info font-weight-normal">do grupo ${escapar(r.grupo)}</span>`
+        : `Roteiro ${escapar(r.numero)} do produto`;
+}
+
 export function blocoOperacoes(op) {
     const o = op.operacoes;
     if (!o || o.bloqueado) return bloqueado("Operações: sem permissão", o && o.mensagem);
@@ -37,7 +50,8 @@ export function blocoOperacoes(op) {
             <div class="grid-subtitulo">${[o.atual.recurso, o.atual.celula ? `Célula ${o.atual.celula}` : ""].filter(Boolean).map(escapar).join(" · ")}</div></div>`
         : "";
     return `<div class="d-flex align-items-center" style="gap:.5rem"><div class="progress flex-grow-1" style="height:8px"><div class="progress-bar${pct === 100 ? " bg-success" : ""}" style="width:${pct}%"></div></div>
-        <strong class="grid-numero">${o.concluidas}/${o.total}</strong></div>${atual}`;
+        <strong class="grid-numero">${o.concluidas}/${o.total}</strong></div>
+        <div class="small text-muted mt-1"><i class="fas fa-route fa-fw"></i> ${textoRoteiroOrigem(op.roteiro)}</div>${atual}`;
 }
 
 export function blocoConsumo(op) {
@@ -92,6 +106,8 @@ export function desenharResumo(op) {
     const rodape = rodapePrevia({
         abrir: `${base()}/ppcp/production_orders/view/${encodeURIComponent(op.codigo)}`,
         rotuloAbrir: "Abrir ordem",
+        // Editar (424.03) só na ordem aberta; sem a permissão, o clique mostra o aviso
+        editar: op.situacao === "E" ? "" : linkPermitido(`${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`, "editar"),
         menu: itensMenu(op),
     });
     return { titulo, subtitulo, corpo, rodape };

@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaCliente, textoCliente } from "../../../helpers/buscas/cliente.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { janela, consultar, falhou, tabela, moeda, dataBr, escapar, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
@@ -171,8 +172,8 @@ const campoBusca = (id, rotulo, obrigatorio = false) => `
     </div>`;
 
 const BUSCAS = {
-    cliente: { titulo: "Cliente", endpoint: "/cliente/", params: { ativo: "S" }, placeholder: "Nome, CNPJ/CPF ou código", ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome", ordem: "asc" },
-        item: (r) => ({ codigo: r.codigo, titulo: textoValido(r.nome) || textoValido(r.apelido), subtitulo: textoValido(r.apelido), detalhes: [{ icone: "fa-id-card", texto: r.doc || r.cpf }] }), texto: (r) => `${r.codigo} - ${textoValido(r.nome) || textoValido(r.apelido)}` },
+    // Busca de cliente única do projeto (helpers/buscas/cliente.js)
+    cliente: { ...configBuscaCliente({ titulo: "Cliente" }), texto: textoCliente },
     fornecedor: { titulo: "Fornecedor", endpoint: "/fornecedor/", params: { ativo: "S" }, placeholder: "Nome, CNPJ ou código", ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome_exibicao", ordem: "asc" },
         item: (r) => ({ codigo: r.codigo, titulo: textoValido(r.nome_fantasia) || textoValido(r.razao_social), subtitulo: textoValido(r.razao_social), detalhes: [{ icone: "fa-id-card", texto: r.cnpj }] }), texto: (r) => `${r.codigo} - ${textoValido(r.nome_fantasia) || textoValido(r.razao_social)}` },
     plano: { titulo: "Plano financeiro", endpoint: "/plano_financeiro/", params: { ativo: "S" }, placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" },

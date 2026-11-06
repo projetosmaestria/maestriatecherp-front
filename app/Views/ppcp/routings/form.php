@@ -46,9 +46,26 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                 <div class="card-header"><h2 class="card-title">Roteiro</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
-                        <div class="col-12 col-md-6">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="tipo"<?= $method == 'create' ? ' class="obrigatorio"' : '' ?>>Roteiro para</label>
+                                <select id="tipo" name="tipo" class="form-control" data-segmentos <?= $method != 'create' ? 'disabled' : '' ?>>
+                                    <option value="P">Produto</option>
+                                    <option value="G">Grupo de produtos</option>
+                                </select>
+                                <div class="ajuda" id="ajuda_tipo"><?= $method == 'create'
+                                    ? 'O roteiro de grupo vale para os produtos do grupo que não têm roteiro próprio. Depois de gravado, não muda (para outro produto ou grupo, use "Duplicar").'
+                                    : 'Não muda depois de gravado (para outro produto ou grupo, use "Duplicar").' ?></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6" id="bloco_produto">
                             <?= $busca('produto_id', 'Produto', 'Selecione o produto fabricado', true,
-                                $method == 'create' ? 'Produto que este roteiro fabrica. Depois de gravado, o produto não muda (para outro produto, use "Duplicar para outro produto").' : 'O produto não muda depois de gravado.',
+                                $method == 'create' ? 'Produto que este roteiro fabrica.' : 'O produto não muda depois de gravado.',
+                                $method != 'create') ?>
+                        </div>
+                        <div class="col-12 col-md-6 d-none" id="bloco_grupo">
+                            <?= $busca('grupo_id', 'Grupo de produtos', 'Selecione o grupo', true,
+                                $method == 'create' ? 'Vale para os produtos do grupo que não têm roteiro próprio (só grupos ativos).' : 'O grupo não muda depois de gravado.',
                                 $method != 'create') ?>
                         </div>
                         <div class="col-6 col-md-2">
@@ -63,6 +80,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                         </div>
                     </div>
                     <div id="info_padrao" class="ajuda mb-3 d-none"></div>
+                    <div id="info_grupo" class="alert alert-light border mb-3 d-none" role="status"></div>
                 </div>
             </div>
 

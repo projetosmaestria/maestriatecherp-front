@@ -33,9 +33,17 @@ function colunaAcoes(r) {
 
 // Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
 const DESENHOS = {
-    produto: (r) => `<div class="grid-titulo">${escapar(r.produto) || `Produto ${escapar(r.produto_id)}`}${r.produto_ativo ? "" : ' <span class="badge badge-secondary">Produto inativo</span>'}</div>
-        <div class="grid-subtitulo">Cód. ${escapar(r.produto_id)}${r.referencia ? ` · Ref. ${escapar(r.referencia)}` : ""}</div>`,
-    roteiro: (r) => `<span class="grid-numero">${escapar(r.roteiro)}</span>${r.roteiro_padrao ? ' <span class="badge badge-light border" title="Roteiro usado ao gerar a OP quando nenhum outro é escolhido">Padrão</span>' : ""}`,
+    // "Aplica-se a": o produto (com referência) ou o grupo de produtos (com quantos produtos usam o roteiro)
+    produto: (r) => (r.tipo === "G"
+        ? `<div class="grid-titulo"><i class="fas fa-layer-group text-muted mr-1" aria-hidden="true"></i>${escapar(r.grupo_nome) || `Grupo ${escapar(r.grupo_id)}`}
+            <span class="badge badge-info font-weight-normal">Grupo de produtos</span>${r.grupo_ativo ? "" : ' <span class="badge badge-secondary">Grupo inativo</span>'}</div>
+            <div class="grid-subtitulo">${r.produtos_usam ? `${r.produtos_usam.toLocaleString("pt-BR")} produto${r.produtos_usam === 1 ? "" : "s"} sem roteiro próprio usa${r.produtos_usam === 1 ? "" : "m"}` : "Nenhum produto usa agora"} · Cód. grupo ${escapar(r.grupo_id)}</div>`
+        : `<div class="grid-titulo">${escapar(r.produto) || `Produto ${escapar(r.produto_id)}`}${r.produto_ativo ? "" : ' <span class="badge badge-secondary">Produto inativo</span>'}</div>
+            <div class="grid-subtitulo">Cód. ${escapar(r.produto_id)}${r.referencia ? ` · Ref. ${escapar(r.referencia)}` : ""}</div>`),
+    // Produtos que usam: só no roteiro de grupo (no roteiro de produto não se aplica)
+    produtos_usam: (r) => (r.tipo === "G" ? `<span class="grid-numero">${Number(r.produtos_usam || 0).toLocaleString("pt-BR")}</span>` : vazio),
+    tipo_roteiro: (r) => (r.tipo === "G" ? '<span class="badge badge-info font-weight-normal">Grupo de produtos</span>' : '<span class="badge badge-light border font-weight-normal">Produto</span>'),
+    roteiro: (r) => `<span class="grid-numero">${escapar(r.roteiro)}</span>${r.roteiro_padrao ? ` <span class="badge badge-light border" title="${r.tipo === "G" ? "Roteiro do grupo usado na OP dos produtos sem roteiro próprio" : "Roteiro usado ao gerar a OP quando nenhum outro é escolhido"}">Padrão${r.tipo === "G" ? " do grupo" : ""}</span>` : ""}`,
     setor: (r) => escapar(r.setor) || vazio,
     tempo: (r, c) => {
         const valor = r[c.dado];
@@ -50,8 +58,8 @@ const DESENHOS = {
     },
 };
 // Prioridade no celular (menor aparece primeiro)
-const PRIORIDADE = { produto: 1, roteiro: 4, etapas: 5, tempo_total: 6, setor: 7, celulas: 8 };
-const DIREITA = new Set(["moeda", "quantidade", "tempo"]);
+const PRIORIDADE = { produto: 1, roteiro: 4, tipo: 5, etapas: 6, tempo_total: 7, setor: 8, celulas: 9 };
+const DIREITA = new Set(["moeda", "quantidade", "tempo", "produtos_usam"]);
 
 function desenharCelula(c, r) {
     if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r, c);

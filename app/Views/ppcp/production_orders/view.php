@@ -18,7 +18,7 @@
 $avisosAcoes = [
     'encerrar' => '424.06', 'parcial' => '424.08', 'estornar_parcial' => '424.09', 'estornar' => '424.07', 'separar' => '424.05',
     'relatorio' => '424.04', 'etiquetas' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
-    'etiquetas_acima' => '703.01', 'saldo' => '424.02',
+    'etiquetas_acima' => '703.01', 'saldo' => '424.02', 'editar' => '424.03', 'duplicar' => '424.02',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -42,6 +42,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                                 <div class="col-6 col-md-4"><div class="form-group"><label>Responsável</label><div id="op_responsavel"></div></div></div>
                                 <div class="col-6 col-md-4"><div class="form-group"><label>Setor do produto acabado</label><div id="op_setor"></div></div></div>
                                 <div class="col-6 col-md-4"><div class="form-group"><label>Lote</label><div id="op_lote"></div></div></div>
+                                <div class="col-12 col-md-8"><div class="form-group"><label>Roteiro de origem</label><div id="op_roteiro"></div></div></div>
                                 <div class="col-12"><div class="form-group"><label>Observações</label><div id="op_observacoes" style="white-space:pre-line"></div></div></div>
                             </div>
                         </div>
@@ -85,6 +86,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
 
         <div class="barra-acoes">
             <a href="<?= base_url('ppcp/production_orders') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+            <a <?= bloqueio_permissao('424.03') ?> href="<?= base_url('ppcp/production_orders/edit/' . $id) ?>" class="btn btn-outline-primary" id="btn_editar_op" title="Editar a ordem de produção"><i class="fas fa-pen mr-1"></i> Editar</a>
             <div class="btn-group dropup">
                 <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="btn_mais_acoes" disabled><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
                 <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_mais_acoes"></div>

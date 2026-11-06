@@ -9,6 +9,7 @@
                 <h1 class="m-0 font-weight-bold text-dark"><i class="fas fa-industry text-primary mr-2"></i>Gerador de Ordens de Produção</h1>
             </div>
             <div class="col-sm-6">
+                <div class="float-sm-right ml-2"><?= botao_ajuda('saxweb-gerador-de-ops', 'o gerador de ordens de produção') ?></div>
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
                     <li class="breadcrumb-item"><a href="<?= base_url('ppcp/dashboard') ?>">PPCP</a></li>
@@ -74,14 +75,13 @@
                             <div class="col-md-4 col-sm-12 mb-3 mb-md-0">
                                 <label class="form-label text-muted font-weight-bold small">SITUAÇÃO DO PEDIDO</label>
                                 <select id="order-status-filter" class="form-control">
-                                    <option value="" selected>Todas as situações</option>
+                                    <?php /* Só as situações que aceitam produção (como o desktop e o serviço da API): aprovado, faturado e baixa manual */ ?>
+                                    <option value="" selected>Todas que aceitam produção</option>
                                     <option value="AI">Aprovado Integral</option>
                                     <option value="AP">Aprovado Parcial</option>
-                                    <option value="RE">Reprovado</option>
                                     <option value="FI">Faturado</option>
                                     <option value="FP">Faturado Parcial</option>
                                     <option value="BM">Baixa Manual</option>
-                                    <option value="CA">Cancelado</option>
                                 </select>
                             </div>
                             <div class="col-md-2 col-sm-12">

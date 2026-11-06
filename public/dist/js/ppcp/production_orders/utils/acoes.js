@@ -1,12 +1,14 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { textoRoteiroOrigem } from "./detalhe.js";
 
 /*
  * Menu "Mais ações" da ordem de produção (linha da listagem, prévia e visualização), com as ações da consulta de
  * ordens de produção do SAX desktop (botões e menu de contexto). Sem a permissão o item aparece e o clique mostra o
  * aviso (data-aviso-<ação> da .tela); a API confere de novo.
  *   Consultas em janela: operações, componentes/empenho, apontamentos e pedidos de origem.
+ *   Editar (424.03, ordem aberta) e Duplicar (424.02), pelo formulário da ordem (ppcp/production_orders/edit|duplicate).
  *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem (424.04), Etiquetas (400.08;
  *   acima da quantidade da OP exige 703.01) e o atalho para o Painel de operações filtrado pela OP.
  *   Encerramento parcial (424.08), Estornar encerramento parcial (424.09) e Separar estoque (424.05) continuam no SAX desktop.
@@ -39,6 +41,9 @@ export function itensMenu(op) {
             ["separar", "fa-dolly", "Separar estoque"],
         ];
     const grupos = [
+        // Editar (424.03, só a ordem aberta) e Duplicar (424.02: nova ordem com o produto, a quantidade, o roteiro, os
+        // componentes e as operações desta, sem os pedidos), pelo formulário da ordem
+        ["Ordem", encerrada ? [["duplicar", "fa-copy", "Duplicar ordem"]] : [["editar", "fa-pen", "Editar ordem"], ["duplicar", "fa-copy", "Duplicar ordem"]]],
         ["Consultar", [
             ["operacoes", "fa-tasks", "Operações"],
             ["componentes", "fa-cubes", "Componentes e empenho"],
@@ -67,7 +72,8 @@ async function operacoes(op) {
         <td class="text-right grid-numero">${escapar(o.tempo_previsto || "—")}</td><td class="text-right grid-numero">${escapar(o.tempo_gasto || "—")}</td>
         <td class="text-right grid-numero">${qtd(o.produzido)}</td><td class="text-right grid-numero">${o.perdido ? `<span class="text-danger">${qtd(o.perdido)}</span>` : "0"}</td>
         <td class="text-nowrap small">${dataHora(o.inicio_previsto)}${o.fim_previsto ? `<br>${dataHora(o.fim_previsto)}` : ""}</td></tr>`);
-    $m.find(".modal-body").html(tabela([["Seq."], ["Operação"], ["Situação"], ["Tempo previsto", 1], ["Tempo gasto", 1], ["Produzido", 1], ["Perdido", 1], ["Programação"]], linhas, "Esta ordem não tem operações."));
+    $m.find(".modal-body").html(`<div class="tela-resumo mb-2"><i class="fas fa-route mr-1"></i>${textoRoteiroOrigem(d.roteiro)}</div>`
+        + tabela([["Seq."], ["Operação"], ["Situação"], ["Tempo previsto", 1], ["Tempo gasto", 1], ["Produzido", 1], ["Perdido", 1], ["Programação"]], linhas, "Esta ordem não tem operações."));
 }
 
 async function componentes(op) {
@@ -332,6 +338,8 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "encerrar": encerrar(op); break;
             case "estornar": estornar(op); break;
             case "excluir": if (await excluirOrdens([op.codigo])) depoisDeExcluir([op.codigo]); break;
+            case "editar": location.href = `${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`; break;
+            case "duplicar": location.href = `${base()}/ppcp/production_orders/duplicate/${encodeURIComponent(op.codigo)}`; break;
             case "parcial": case "estornar_parcial": case "separar": soNoDesktop(acao, op); break;
             default: break;
         }

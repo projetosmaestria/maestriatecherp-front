@@ -1,12 +1,14 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
-import { textos, buscarProduto, buscarSetor, buscarCelula, buscarRecurso, buscarFerramenta, buscarRoteiro } from "./buscas.js";
+import { textos, buscarProduto, buscarGrupo, buscarSetor, buscarCelula, buscarRecurso, buscarFerramenta, buscarRoteiro } from "./buscas.js";
 
 /*
  * Formulário do roteiro de produção (criar, editar e visualizar): cabeçalho (produto, nº do roteiro e setor) e a
  * grade de etapas editável (incluir, remover, reordenar; célula, recurso e ferramenta por modal de busca).
- * Grava tudo de uma vez: POST /operacoes ou PUT /operacoes/:id com { produto_id, roteiro, setor_id, etapas: [...] }.
+ * Grava tudo de uma vez: POST /operacoes ou PUT /operacoes/:id com { tipo, produto_id ou grupo_id, roteiro, setor_id, etapas: [...] }.
+ * "Roteiro para": Produto (P) ou Grupo de produtos (G); o roteiro do grupo vale para os produtos do grupo sem roteiro
+ * próprio. O tipo, o produto e o grupo não mudam depois de gravados.
  */
 
 let modo = "create";
@@ -50,14 +52,40 @@ function definir(campo, valor, texto) {
     $("#" + campo + "_texto").val(valor ? texto : "").removeClass("is-invalid");
 }
 
-async function sugerirNumero(produtoId) {
-    const r = await api_get("/operacoes/proximo", { produto_id: produtoId }).catch(() => null);
+const tipoAtual = () => ($("#tipo").val() === "G" ? "G" : "P");
+
+// Mostra o campo do produto ou do grupo conforme "Roteiro para"
+function mostrarTipo() {
+    const grupo = tipoAtual() === "G";
+    $("#bloco_produto").toggleClass("d-none", grupo);
+    $("#bloco_grupo").toggleClass("d-none", !grupo);
+    if (!grupo) $("#info_grupo").addClass("d-none");
+}
+
+// Aviso do roteiro de grupo: quantos produtos fabricados do grupo vão usá-lo e quantos têm roteiro próprio
+function avisoGrupo(g, { novo = false, usam = null } = {}) {
+    if (!g) { $("#info_grupo").addClass("d-none"); return; }
+    const n = (v) => Number(v || 0).toLocaleString("pt-BR");
+    let usamTexto;
+    if (novo) usamTexto = `${n(g.sem_proprio)} produto${g.sem_proprio === 1 ? "" : "s"} fabricado${g.sem_proprio === 1 ? "" : "s"} do grupo não ${g.sem_proprio === 1 ? "tem" : "têm"} roteiro próprio e ${g.sem_proprio === 1 ? "pode" : "podem"} usar este roteiro`;
+    else if (usam) usamTexto = `${n(usam)} produto${usam === 1 ? "" : "s"} deste grupo ${usam === 1 ? "usa" : "usam"} este roteiro (não ${usam === 1 ? "tem" : "têm"} roteiro próprio)`;
+    else if (g.sem_proprio) usamTexto = `Nenhum produto usa este roteiro agora: ${g.sem_proprio === 1 ? "o produto" : `os ${n(g.sem_proprio)} produtos`} sem roteiro próprio ${g.sem_proprio === 1 ? "usa" : "usam"} o padrão do grupo (ou o de menor número)`;
+    else usamTexto = "Nenhum produto usa este roteiro agora: todos os produtos fabricados do grupo têm roteiro próprio";
+    $("#info_grupo").removeClass("d-none").html(`<i class="fas fa-layer-group mr-1"></i>${usamTexto}; ${n(g.com_proprio)} ${g.com_proprio === 1 ? "tem" : "têm"} roteiro próprio e não ${g.com_proprio === 1 ? "usa" : "usam"}.
+        <span class="text-muted">Produto com roteiro próprio nunca usa o do grupo. Com mais de um roteiro no grupo, a OP sugere o padrão do grupo (ou o de menor número).</span>`);
+}
+
+async function sugerirNumero(codigo) {
+    const grupo = tipoAtual() === "G";
+    const r = await api_get("/operacoes/proximo", grupo ? { grupo_id: codigo } : { produto_id: codigo }).catch(() => null);
     if (!r) return;
     $("#roteiro").val(r.roteiro).removeClass("is-invalid");
     const outros = (r.roteiros || []).map((x) => x.roteiro);
+    const quem = grupo ? "Este grupo" : "Este produto";
     $("#ajuda_roteiro").text(outros.length
-        ? `Este produto já tem o${outros.length > 1 ? "s" : ""} roteiro${outros.length > 1 ? "s" : ""} ${outros.join(", ")}; sugerido o ${r.roteiro}.`
-        : "Primeiro roteiro deste produto.");
+        ? `${quem} já tem o${outros.length > 1 ? "s" : ""} roteiro${outros.length > 1 ? "s" : ""} ${outros.join(", ")}; sugerido o ${r.roteiro}.`
+        : `Primeiro roteiro deste ${grupo ? "grupo" : "produto"}.`);
+    if (grupo) avisoGrupo(r.produtos_grupo, { novo: true });
 }
 
 // ---------- etapas ----------
@@ -175,10 +203,20 @@ function copiarEtapas(lista) {
 function preencher(r, { copia = false } = {}) {
     if (!copia) {
         roteiroCarregado = r;
-        definir("produto_id", r.produto_id, textos.produto({ codigo: r.produto.codigo, descricao: r.produto.descricao }));
+        $("#tipo").val(r.tipo === "G" ? "G" : "P");
+        mostrarTipo();
+        if (r.tipo === "G") {
+            definir("grupo_id", r.grupo.codigo, textos.grupo(r.grupo));
+            avisoGrupo(r.produtos_grupo, { usam: r.produtos_grupo ? r.produtos_grupo.usam : 0 });
+        } else definir("produto_id", r.produto_id, textos.produto({ codigo: r.produto.codigo, descricao: r.produto.descricao }));
         $("#roteiro").val(r.roteiro);
+        if (r.tipo === "G") $("#ajuda_roteiro").text("Um grupo pode ter vários roteiros (ex.: um processo alternativo); a OP sugere o padrão do grupo.");
         definir("setor_id", r.setor_id, textos.simples({ codigo: r.setor.codigo, nome: r.setor.nome }));
-        if (r.roteiro_padrao) $("#info_padrao").removeClass("d-none").html('<i class="fas fa-star mr-1 text-warning"></i>É o roteiro usado ao gerar a OP deste produto quando nenhum outro é escolhido (roteiro padrão do produto).');
+        if (r.roteiro_padrao) {
+            $("#info_padrao").removeClass("d-none").html(r.tipo === "G"
+                ? '<i class="fas fa-star mr-1 text-warning"></i>É o roteiro padrão do grupo: usado ao gerar a OP dos produtos do grupo sem roteiro próprio quando nenhum outro é escolhido.'
+                : '<i class="fas fa-star mr-1 text-warning"></i>É o roteiro usado ao gerar a OP deste produto quando nenhum outro é escolhido (roteiro padrão do produto).');
+        }
         if (r.ops && r.ops.total) {
             $("#aviso_ops").removeClass("d-none").html(`<i class="fas fa-industry mr-1"></i>Este roteiro já gerou <b>${r.ops.total.toLocaleString("pt-BR")}</b> ordem(ns) de produção${r.ops.abertas ? ` (<b>${r.ops.abertas.toLocaleString("pt-BR")}</b> em aberto)` : ""}.
                 ${modo === "edit" ? "As alterações valem para as próximas OPs; as já geradas mantêm as etapas que tinham." : ""}${r.ops.abertas || r.ops.apontamentos ? " Por isso ele não pode ser excluído." : ""}`);
@@ -188,14 +226,17 @@ function preencher(r, { copia = false } = {}) {
         // Duplicar: mesmo setor e etapas; o produto fica para o usuário escolher
         definir("setor_id", r.setor_id, textos.simples({ codigo: r.setor.codigo, nome: r.setor.nome }));
         etapas = copiarEtapas(r.etapas);
-        $("#aviso_copia").removeClass("d-none").html(`<i class="fas fa-copy mr-1"></i>Etapas copiadas do roteiro ${escapar(r.roteiro)} de <b>${escapar(r.produto.descricao)}</b>. Escolha o produto do novo roteiro e revise as etapas antes de salvar.`);
+        const origem = r.tipo === "G" ? `do grupo <b>${escapar(r.grupo.nome)}</b>` : `de <b>${escapar(r.produto.descricao)}</b>`;
+        $("#aviso_copia").removeClass("d-none").html(`<i class="fas fa-copy mr-1"></i>Etapas copiadas do roteiro ${escapar(r.roteiro)} ${origem}. Escolha para quem é o novo roteiro (produto ou grupo de produtos) e revise as etapas antes de salvar.`);
     }
     desenharEtapas();
 }
 
 function coletar() {
     return {
-        produto_id: $("#produto_id").val(),
+        tipo: tipoAtual(),
+        produto_id: tipoAtual() === "P" ? $("#produto_id").val() : "",
+        grupo_id: tipoAtual() === "G" ? $("#grupo_id").val() : "",
         roteiro: $("#roteiro").val(),
         setor_id: $("#setor_id").val(),
         etapas: etapas.map((e) => ({
@@ -209,7 +250,8 @@ function validar() {
     const pendentes = [];
     $(".is-invalid").removeClass("is-invalid");
     const d = coletar();
-    if (!d.produto_id) pendentes.push({ campo: "#produto_id_texto", texto: "Produto" });
+    if (d.tipo === "P" && !d.produto_id) pendentes.push({ campo: "#produto_id_texto", texto: "Produto" });
+    if (d.tipo === "G" && !d.grupo_id) pendentes.push({ campo: "#grupo_id_texto", texto: "Grupo de produtos" });
     if (!(Number(d.roteiro) >= 1 && Number(d.roteiro) <= 9999 && Number.isInteger(Number(d.roteiro)))) pendentes.push({ campo: "#roteiro", texto: "Nº do roteiro (de 1 a 9999)" });
     if (!d.setor_id) pendentes.push({ campo: "#setor_id_texto", texto: "Setor de estoque" });
     if (!d.etapas.length) pendentes.push({ campo: "#btn_incluir_etapa", texto: "Ao menos uma etapa" });
@@ -271,6 +313,13 @@ function ligarEventos() {
                 definir("produto_id", p.codigo, textos.produto(p));
                 alterado = true;
                 sugerirNumero(p.codigo);
+            });
+        }
+        if (campo === "grupo_id") {
+            buscarGrupo({
+                aoSelecionar: (g) => { definir("grupo_id", g.codigo, textos.grupo(g)); alterado = true; sugerirNumero(g.codigo); },
+                aoLimpar: () => { definir("grupo_id", "", ""); alterado = true; avisoGrupo(null); },
+                temValor: () => !!$("#grupo_id").val(),
             });
         }
         if (campo === "setor_id") {
@@ -370,6 +419,15 @@ function ligarEventos() {
     });
 
     $("#roteiro").on("input", function () { $(this).removeClass("is-invalid"); alterado = true; });
+    // Troca de "Roteiro para" no cadastro novo: o número sugerido passa a ser o do produto ou do grupo escolhido
+    $("#tipo").on("change", () => {
+        mostrarTipo();
+        alterado = true;
+        const codigo = tipoAtual() === "G" ? $("#grupo_id").val() : $("#produto_id").val();
+        if (codigo) sugerirNumero(codigo);
+        else { $("#roteiro").val(""); $("#ajuda_roteiro").text(""); }
+        $(tipoAtual() === "G" ? "#grupo_id_texto" : "#produto_id_texto").trigger("focus");
+    });
     $("#btn_salvar").on("click", salvar);
     $form.on("keydown", "input", (e) => {
         if (e.key === "Enter") { e.preventDefault(); salvar(); }

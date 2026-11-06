@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 
 /*
  * Cadastro de colaborador (criar, editar e visualizar) em página única. As regras valem na API: campos só de
@@ -75,12 +76,8 @@ function definirBusca(campo, valor, texto) {
 }
 
 const BUSCA_CONFIG = {
-    cliente_id: () => ({
-        titulo: "Selecionar cliente vinculado", endpoint: "/cliente/", params: { ativo: "S" }, placeholder: "Nome, apelido, CPF/CNPJ ou código",
-        ordem: { campo: "codigo", ordem: "desc" }, ordemBusca: { campo: "nome", ordem: "asc" },
-        item: (r) => ({ codigo: r.codigo, titulo: r.nome, subtitulo: r.apelido, detalhes: [{ icone: "fa-id-card", texto: r.doc }, { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") }] }),
-        texto: (r) => `${r.codigo} - ${r.nome}`,
-    }),
+    // Busca de cliente única do projeto (helpers/buscas/cliente.js)
+    cliente_id: () => ({ ...configBuscaCliente({ titulo: "Selecionar cliente vinculado" }), texto: (r) => `${r.codigo} - ${r.nome}` }),
     colaborador_supervisor_id: () => ({
         titulo: "Selecionar colaborador supervisor", endpoint: "/colaborador/", params: { ativo: "S" }, placeholder: "Nome, apelido ou código",
         ordem: { campo: "nome", ordem: "asc" },

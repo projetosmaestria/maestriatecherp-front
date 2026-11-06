@@ -1,4 +1,5 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 
 // Buscas do cadastro de veículo. Cada campo é um par: código oculto (#campo) + texto (#campo_texto).
 // O texto gravado é o mesmo formato usado ao carregar o veículo salvo (textos.* abaixo).
@@ -42,16 +43,6 @@ function campo(nome, formatar, depois) {
     };
 }
 
-const itemCliente = (r) => {
-    const fantasia = textoValido(r.apelido);
-    const razao = textoValido(r.nome);
-    return {
-        codigo: r.codigo,
-        titulo: fantasia || razao,
-        subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-        detalhes: [{ icone: "fa-id-card", texto: documento(r.doc) }, { icone: "fa-map-marker-alt", texto: cidadeUf(r) }],
-    };
-};
 
 const itemFornecedor = (r) => {
     const fantasia = textoValido(r.nome_fantasia);
@@ -113,14 +104,9 @@ function criarBuscas({ aoTrocarMarca }) {
             item: (t) => ({ codigo: t.codigo || t.id, titulo: t.descricao }),
             ...campo("tipo_veiculo", (t) => `${t.codigo || t.id} - ${t.descricao}`),
         }),
+        // Busca de cliente única do projeto (helpers/buscas/cliente.js)
         cliente_id: () => abrirBusca({
-            titulo: "Cliente dono do veículo",
-            endpoint: "/cliente/",
-            params: { ativo: "S" },
-            placeholder: "Nome, CPF/CNPJ, cidade ou código",
-            ordem: { campo: "codigo", ordem: "desc" },
-            ordemBusca: { campo: "apelido", ordem: "asc" },
-            item: itemCliente,
+            ...configBuscaCliente({ titulo: "Cliente dono do veículo" }),
             ...campo("cliente_id", textos.cliente),
         }),
         transportadora_id: () => buscarFornecedor("transportadora_id", "Transportadora"),

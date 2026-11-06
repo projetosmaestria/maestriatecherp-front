@@ -216,6 +216,8 @@ if (!function_exists('permissoes_grupos')) {
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
+            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
+            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
@@ -254,7 +256,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['imprimir etiquetas de operações', 'Imprimir Etiquetas'],
                     '09' => ['excluir entradas, apontamentos e pausas', 'Excluir Entradas/Apontamentos/Pausas'],
                     '10' => ['iniciar e finalizar apontamentos', 'Iniciar/Finalizar'],
-                    '12' => ['ver as ordens de produção de todos os usuários', 'Visualiza Todas as Produções'],
+                    '12' => ['ver as ordens de produção de todos os usuários e escolher outro responsável pela produção', 'Visualiza Todas as Produções'],
                 ],
             ],
             '424' => [
@@ -262,6 +264,7 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'ordens de produção',
                 'funcoes' => [
                     '02' => ['criar ordens de produção', 'Inserir'],
+                    '03' => ['alterar ordens de produção', 'Alterar'],
                     '04' => ['emitir relatórios de ordens de produção', 'Relatórios'],
                     '05' => ['separar estoque para a produção', 'Separar Estoque'],
                     '06' => ['encerrar ordens de produção', 'Encerrar'],
@@ -442,6 +445,8 @@ if (!function_exists('permissoes_grupos')) {
             '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
+            '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
+            '054' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 054 - Tipos de serviços (Lista de Serviços da Lei Complementar n.º 116/03)', 'objeto' => 'tipos de serviços'],
             // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
             '017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',
@@ -664,6 +669,11 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
+            '123' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de créditos/débitos &gt; 123 - Clientes', 'objeto' => 'créditos de clientes'],
+            '132' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 132 - Recalcular créditos dos clientes',
+                'funcoes' => ['01' => ['recalcular o crédito dos clientes', 'Acessar']],
+            ],
             '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',

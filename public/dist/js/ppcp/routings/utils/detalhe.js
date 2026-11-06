@@ -6,7 +6,7 @@ import { tempoLegivel } from "./listagem.js";
 
 /*
  * Prévia do roteiro na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de GET /operacoes/:id/resumo:
- * produto, setor e os outros roteiros do produto, as etapas na ordem (célula, recurso, ferramenta e tempos) e as
+ * produto (ou grupo de produtos, com os produtos que usam o roteiro), setor e os outros roteiros, as etapas na ordem (célula, recurso, ferramenta e tempos) e as
  * últimas ordens de produção geradas a partir dele (só das empresas liberadas para o usuário).
  */
 
@@ -40,24 +40,56 @@ function ultimasOps(r) {
         </div>`).join("");
 }
 
+// Bloco do roteiro de grupo: padrão, produtos que usam e os primeiros deles
+function blocoGrupo(r) {
+    const g = r.produtos_grupo || {};
+    const lista = (r.produtos_que_usam && r.produtos_que_usam.data) || [];
+    const total = (r.produtos_que_usam && r.produtos_que_usam.total) || 0;
+    const outros = (r.outros_roteiros || []).length ? `O grupo também tem o${r.outros_roteiros.length > 1 ? "s" : ""} roteiro${r.outros_roteiros.length > 1 ? "s" : ""} ${r.outros_roteiros.join(", ")}` : "";
+    return `
+        <section class="pd-secao">
+            <h3>Grupo de produtos</h3>
+            ${linha("Grupo", `${escapar(r.grupo.nome)}${r.grupo.ativo ? "" : ' <span class="badge badge-secondary">Inativo</span>'}`)}
+            ${linha("Código", `<span class="grid-numero">${escapar(r.grupo.codigo)}</span>`)}
+            ${linha("Padrão do grupo", r.roteiro_padrao ? '<i class="fas fa-star text-warning"></i> Sim' : "Não")}
+            ${linha("Setor de estoque", escapar(r.setor.nome || "—"))}
+            ${outros ? `<div class="grid-subtitulo mt-1">${escapar(outros)}</div>` : ""}
+        </section>
+        <section class="pd-secao">
+            <h3>Produtos que usam este roteiro</h3>
+            <p class="grid-subtitulo mb-2">Vale para os produtos do grupo que não têm roteiro próprio${(r.outros_roteiros || []).length ? " (com mais de um roteiro no grupo, vale o padrão do grupo ou o de menor número)" : ""}.</p>
+            ${linha("Usam este roteiro", total.toLocaleString("pt-BR"))}
+            ${g.com_proprio ? linha("Com roteiro próprio (não usam)", g.com_proprio.toLocaleString("pt-BR")) : ""}
+            ${lista.length ? `<ul class="pl-3 mb-0">${lista.map((p) => `<li><span class="font-weight-bold">${escapar(p.descricao)}</span> <span class="grid-subtitulo">Cód. ${escapar(p.codigo)}${p.referencia ? ` · Ref. ${escapar(p.referencia)}` : ""}</span></li>`).join("")}</ul>` : ""}
+            ${total > lista.length ? `<div class="grid-subtitulo mt-1">e mais ${(total - lista.length).toLocaleString("pt-BR")} — veja em "Mais ações" &gt; "Produtos que usam este roteiro".</div>` : ""}
+        </section>`;
+}
+
 export function desenharResumo(r) {
-    const titulo = `${escapar(r.produto.descricao || `Produto ${r.produto_id}`)}`;
-    const subtitulo = `Roteiro ${escapar(r.roteiro)}${r.roteiro_padrao ? " (padrão)" : ""} · Cód. ${escapar(r.codigo)}`;
+    const ehGrupo = r.tipo === "G";
+    const titulo = ehGrupo ? escapar(r.grupo.nome || `Grupo ${r.grupo_id}`) : `${escapar(r.produto.descricao || `Produto ${r.produto_id}`)}`;
+    const subtitulo = `${ehGrupo ? '<span class="badge badge-info font-weight-normal">Grupo de produtos</span> ' : ""}Roteiro ${escapar(r.roteiro)}${r.roteiro_padrao ? (ehGrupo ? " (padrão do grupo)" : " (padrão)") : ""} · Cód. ${escapar(r.codigo)}`;
     const outros = (r.outros_roteiros || []).length ? `Também tem o${r.outros_roteiros.length > 1 ? "s" : ""} roteiro${r.outros_roteiros.length > 1 ? "s" : ""} ${r.outros_roteiros.join(", ")}` : "";
+    const doGrupo = (r.roteiros_do_grupo_do_produto || []).length
+        ? `O grupo ${r.grupo.nome || ""} também tem roteiro (${r.roteiros_do_grupo_do_produto.join(", ")}), que não é usado por este produto porque ele tem roteiro próprio.` : "";
+    const blocoProduto = `
+        <section class="pd-secao">
+            <h3>Produto</h3>
+            ${linha("Código", `<span class="grid-numero">${escapar(r.produto.codigo)}</span>`)}
+            ${linha("Referência", escapar(r.produto.referencia || ""))}
+            ${linha("Grupo", escapar(r.grupo.nome || ""))}
+            ${linha("Situação", r.produto.ativo ? "Ativo" : '<span class="badge badge-secondary">Inativo</span>')}
+            ${linha("Setor de estoque", escapar(r.setor.nome || "—"))}
+            ${outros ? `<div class="grid-subtitulo mt-1">${escapar(outros)}</div>` : ""}
+            ${doGrupo ? `<div class="grid-subtitulo mt-1"><i class="fas fa-layer-group mr-1"></i>${escapar(doGrupo)}</div>` : ""}
+        </section>`;
     const corpo = `
         <div class="pd-indicadores">
             <div class="pd-indicador"><small>Etapas</small><strong>${r.etapas.length}</strong><small>&nbsp;</small></div>
             <div class="pd-indicador"><small>Tempo previsto</small><strong>${tempoLegivel(r.tempo_total) || "—"}</strong><small>soma das etapas</small></div>
             <div class="pd-indicador"><small>Setup</small><strong>${tempoLegivel(r.setup_total) || "—"}</strong><small>por OP</small></div>
         </div>
-        <section class="pd-secao">
-            <h3>Produto</h3>
-            ${linha("Código", `<span class="grid-numero">${escapar(r.produto.codigo)}</span>`)}
-            ${linha("Referência", escapar(r.produto.referencia || ""))}
-            ${linha("Situação", r.produto.ativo ? "Ativo" : '<span class="badge badge-secondary">Inativo</span>')}
-            ${linha("Setor de estoque", escapar(r.setor.nome || "—"))}
-            ${outros ? `<div class="grid-subtitulo mt-1">${escapar(outros)}</div>` : ""}
-        </section>
+        ${ehGrupo ? blocoGrupo(r) : blocoProduto}
         <section class="pd-secao"><h3>Etapas</h3>${etapas(r)}</section>
         <section class="pd-secao">
             <h3>Ordens de produção</h3>
@@ -67,7 +99,7 @@ export function desenharResumo(r) {
     const rodape = rodapePrevia({
         abrir: `${base()}/ppcp/routings/view/${encodeURIComponent(r.codigo)}`,
         editar: linkPermitido(`${base()}/ppcp/routings/edit/${encodeURIComponent(r.codigo)}`, "alterar"),
-        menu: itensMenu({ codigo: r.codigo, produto: r.produto.descricao, roteiro: r.roteiro }),
+        menu: itensMenu({ codigo: r.codigo, tipo: r.tipo, produto: r.produto.descricao, grupo_nome: r.grupo.nome, roteiro: r.roteiro }),
     });
     return { titulo, subtitulo, corpo, rodape };
 }
