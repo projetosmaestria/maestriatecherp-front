@@ -495,11 +495,13 @@ if (!function_exists('permissoes_grupos')) {
                     '25' => ['cancelar pedidos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
                 ],
             ],
-            // Compras > Movimentação de estoque (consulta e exportação)
+            // Compras > Pedidos de compra (tela separada dos orçamentos, como a aba Pedidos do desktop)
             '028' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 028 - Pedidos',
                 'objeto' => 'pedidos de compra',
                 'funcoes' => [
+                    '01' => ['consultar pedidos de compra', 'Consultar'],
+                    '03' => ['exportar os pedidos de compra', 'Relatórios'],
                     '07' => ['baixar pedidos de compra', 'Baixar'],
                     '08' => ['reabrir pedidos de compra', 'Reabrir pedido'],
                     '11' => ['consultar as observações e os dados de pedidos de compra', 'Consultar dados do pedido'],
@@ -512,6 +514,17 @@ if (!function_exists('permissoes_grupos')) {
             '698' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 698 - Custos Pedido de Compra',
                 'funcoes' => ['01' => ['consultar os custos do pedido de compra', 'Acessar']],
+            ],
+            // Solicitações de compra (o desktop confere a exclusão com .03 e o relatório com .04; a web usa .04 e .05)
+            '343' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 343 - Solicitações de compra',
+                'objeto' => 'solicitações de compra',
+                'funcoes' => [
+                    '02' => ['incluir solicitações de compra', 'Nova'],
+                    '05' => ['exportar e imprimir solicitações de compra', 'Relatórios'],
+                    '06' => ['atender, rejeitar ou voltar solicitações de compra para aguardando', 'Alterar situação'],
+                    '07' => ['fazer solicitações de compra em nome de outro colaborador', 'Fazer solicitação em nome de outro usuário'],
+                ],
             ],
             // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
             '029' => [

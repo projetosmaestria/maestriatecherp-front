@@ -4,7 +4,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
 import { imprimirOrcamentos } from "./impressao.js";
 
 /*
- * Menu "Mais ações" do orçamento/pedido de compra (linha da listagem e prévia), com as ações do menu de contexto da
+ * Menu "Mais ações" do orçamento/pedido de compra (linha da listagem, prévia e tela do registro), com as ações do menu de contexto da
  * consulta de orçamentos e pedidos de compra do SAX desktop (ORCA_PED_COMPRA). O menu muda conforme o registro:
  * orçamento (em aberto ou reprovado) ou pedido (aprovado, faturado, finalizado, baixado). Sem a permissão o item
  * aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo e aplica as regras.
@@ -25,6 +25,33 @@ export function ehPedido(o) {
     if (["EA", "RE"].includes(o.situacao)) return false;
     if (o.situacao === "CA") return !!(o.data_pedido && String(o.data_pedido) > "1900");
     return true;
+}
+
+/**
+ * Endereço do registro na tela do tipo dele: orçamento em Compras > Orçamentos de compra (purchase_quotes) e pedido em
+ * Compras > Pedidos de compra (purchase_orders). modo: "view" ou "edit" (edição só existe para orçamento).
+ */
+export function urlRegistro(o, modo = "view") {
+    const rota = ehPedido(o) ? "purchase/purchase_orders" : "purchase/purchase_quotes";
+    return `${base()}/${rota}/${modo}/${encodeURIComponent(o.codigo)}`;
+}
+
+/** Depois de aprovar ou finalizar: o orçamento virou pedido e passa para a tela Pedidos de compra. */
+export async function avisarQueVirouPedido(o, mensagem) {
+    const r = await Swal.fire({
+        icon: "success",
+        title: "Agora é um pedido de compra",
+        html: `${escapar(mensagem || "")}<br><br>O nº ${escapar(o.codigo)} sai de <b>Orçamentos de compra</b> e passa a aparecer em <b>Compras &gt; Pedidos de compra</b>.`,
+        showCancelButton: true,
+        confirmButtonText: "Abrir o pedido",
+        cancelButtonText: "Continuar aqui",
+        confirmButtonColor: "#375265",
+    });
+    if (r.isConfirmed) {
+        location.href = urlRegistro({ codigo: o.codigo, tipo: "pedido" });
+        return true;
+    }
+    return false;
 }
 
 function grupos(o) {
@@ -121,6 +148,24 @@ async function gravar(metodo, url, corpo, falha, o) {
     return r.dados || {};
 }
 
+/** Aprovar e finalizar: o registro vira pedido; avisa e oferece abrir o pedido antes de recarregar a tela. */
+async function gravarVirandoPedido(url, corpo, falha, o) {
+    const r = await api_requisicao("POST", url, corpo);
+    if (!r.ok) {
+        await avisarErroApi(r, falha);
+        if (r.status === 409) aoAlterar(o.codigo);
+        return null;
+    }
+    const situacao = (r.dados && r.dados.situacao) || "AI";
+    if (["EA", "RE"].includes(situacao)) {
+        toastr["success"](r.mensagem || "Pronto.", "Sucesso");
+    } else if (await avisarQueVirouPedido(o, r.mensagem)) {
+        return r.dados || {};
+    }
+    aoAlterar(o.codigo);
+    return r.dados || {};
+}
+
 /* ---------- Andamento ---------- */
 
 async function aprovar(o) {
@@ -129,8 +174,8 @@ async function aprovar(o) {
     if (d.situacao === "EA" && d.aprovacao) {
         return Swal.fire({ icon: "info", title: "Orçamento já aprovado", html: `Este orçamento já foi aprovado em <b>${dataBr(d.aprovacao.data)}</b>${d.aprovacao.usuario ? ` por ${escapar(d.aprovacao.usuario)}` : ""}.<br>Para transformá-lo em pedido, use <b>Finalizar</b>.` });
     }
-    if (!(await confirmar({ titulo: `Aprovar o orçamento ${o.codigo}?`, texto: "Ele passa a ser um pedido de compra aprovado, com a data de hoje.", botao: "Aprovar", cor: "#16a34a" }))) return;
-    await gravar("POST", URL(o.codigo, "/aprovar"), { origem: "web" }, "Não foi possível aprovar", o);
+    if (!(await confirmar({ titulo: `Aprovar o orçamento ${o.codigo}?`, texto: "Ele continua em aberto, marcado como aprovado; use Finalizar para transformá-lo em pedido.", botao: "Aprovar", cor: "#16a34a" }))) return;
+    await gravarVirandoPedido(URL(o.codigo, "/aprovar"), { origem: "web" }, "Não foi possível aprovar", o);
 }
 
 async function reprovar(o) {
@@ -157,7 +202,7 @@ async function finalizar(o) {
     if (d.data_cadastro !== hoje() && d.fornecedor && d.fornecedor.prazo_entrega > 0) {
         corpo.atualizar_previsao = await pergunta("Previsão de entrega", `Deseja atualizar a previsão de entrega do pedido pelo prazo do fornecedor (${d.fornecedor.prazo_entrega} dias a partir de hoje)?`);
     }
-    await gravar("POST", URL(o.codigo, "/finalizar"), corpo, "Não foi possível finalizar", o);
+    await gravarVirandoPedido(URL(o.codigo, "/finalizar"), corpo, "Não foi possível finalizar", o);
 }
 
 async function cancelar(o) {
@@ -192,7 +237,7 @@ async function duplicar(o) {
     aoAlterar(o.codigo);
     const novo = r.dados && r.dados.codigo;
     const abrir = await Swal.fire({ icon: "success", title: "Orçamento duplicado", text: r.mensagem, showCancelButton: !!novo, confirmButtonText: novo ? "Abrir o novo orçamento" : "OK", cancelButtonText: "Ficar na listagem", confirmButtonColor: "#758da6" });
-    if (abrir.isConfirmed && novo) location.href = `${base()}/purchase/purchase_quotes/view/${novo}`;
+    if (abrir.isConfirmed && novo) location.href = urlRegistro({ codigo: novo, tipo: "orcamento" });
 }
 
 async function destacar(o) {
@@ -280,17 +325,23 @@ function dados(o, pedido) {
 
 async function status(o) {
     const $m = janela("Alterar status", titulo(o), "modal-md");
+    // Como o desktop (_Shared/Status.pas): só os status ativos marcados para orçamentos ou para pedidos
+    const pedido = ehPedido(o);
     let lista;
-    try { lista = await consultar("/status/"); } catch (r) { return falhou($m, r); }
+    try { lista = await consultar(`/status/?uso=${pedido ? "exibir_em_pedidos" : "exibir_em_orcamentos"}&limit=-1`); } catch (r) { return falhou($m, r); }
     const atual = registros.get(String(o.codigo)) || o;
     const codigoAtual = String((atual.status && atual.status.codigo) || atual.status_codigo || "");
+    const nomeAtual = (atual.status && atual.status.nome) || atual.status_nome || "";
+    const opcoes = lista.data || [];
+    // O status atual fora da lista (inativo ou desmarcado depois) continua aparecendo para não sumir da tela
+    if (codigoAtual && !opcoes.some((s) => String(s.codigo) === codigoAtual)) opcoes.unshift({ codigo: codigoAtual, descricao: `${nomeAtual || `Status ${codigoAtual}`} (atual)` });
     $m.find(".modal-body").html(`
         <div class="form-group"><label for="ac_status">Status</label>
             <select id="ac_status" class="form-control">
                 <option value="">Nenhum</option>
-                ${(lista.data || []).map((s) => `<option value="${s.codigo}" ${String(s.codigo) === codigoAtual ? "selected" : ""}>${escapar(s.descricao)}</option>`).join("")}
+                ${opcoes.map((s) => `<option value="${s.codigo}" ${String(s.codigo) === codigoAtual ? "selected" : ""}>${escapar(s.descricao)}</option>`).join("")}
             </select>
-            <small class="ajuda">A troca fica no log de status, como no SAX desktop.</small>
+            <small class="ajuda">Só aparecem os status ativos marcados para ${pedido ? "pedidos" : "orçamentos"} no cadastro de status. A troca fica no log de status, como no SAX desktop.</small>
         </div>
         <div class="text-right"><button type="button" class="btn btn-primary" id="ac_status_salvar"><i class="fas fa-save mr-1"></i>Salvar</button></div>`);
     $m.on("click", "#ac_status_salvar", async () => {

@@ -4,7 +4,8 @@
 <?php
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
-$titulo = ['create' => 'Novo orçamento de compra', 'edit' => 'Editar orçamento de compra', 'view' => 'Orçamento de compra'][$method] ?? 'Orçamento de compra';
+$pedido = ($tipo ?? 'orcamento') === 'pedido';
+$titulo = $pedido ? 'Pedido de compra' : (['create' => 'Novo orçamento de compra', 'edit' => 'Editar orçamento de compra', 'view' => 'Orçamento de compra'][$method] ?? 'Orçamento de compra');
 
 // Campo de seleção por busca (código oculto + texto + lupa), no padrão de Fornecedores
 $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string $ajuda = '') use ($leitura) {
@@ -48,7 +49,8 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('027.10', 'data-aviso-aprovar') ?> <?= bloqueio_permissao('027.07', 'data-aviso-reprovar') ?> <?= bloqueio_permissao('027.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('027.06', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('028.04', 'data-aviso-imprimir-pedido') ?>>
+<?php // Avisos de permissão dos botões e do "Mais ações" (utils/acoes.js), montados no controller: orçamento = 027, pedido = 028 ?>
+<div class="content tela" data-tipo="<?= esc($tipo ?? 'orcamento') ?>" <?= $atributos_avisos ?>>
     <div class="container-fluid">
         <form id="form-orcamento" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>
@@ -299,13 +301,20 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
 
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
-                    <a href="<?= base_url('purchase/purchase_quotes') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a href="<?= base_url($cfg['rota']) ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <?php // "Mais ações": o mesmo menu da listagem (utils/acoes.js), preenchido quando o registro carrega ?>
+                    <div class="btn-group dropup d-none" id="mais_acoes_registro"></div>
                     <button type="button" id="btn_imprimir" class="btn btn-outline-secondary" title="PDF para enviar ao fornecedor ou imprimir, com ou sem preços"><i class="fas fa-print mr-1"></i> Imprimir</button>
                     <button type="button" id="btn_reprovar" class="btn btn-outline-danger d-none"><i class="fas fa-times mr-1"></i> Reprovar</button>
                     <a <?= bloqueio_permissao('027.03') ?> href="<?= base_url('purchase/purchase_quotes/edit/' . $id) ?>" id="btn_editar" class="btn btn-outline-primary d-none"><i class="fas fa-pen mr-1"></i> Editar</a>
                     <button type="button" id="btn_aprovar" class="btn btn-success d-none"><i class="fas fa-check mr-1"></i> Aprovar</button>
+                    <?php // Orçamento já aprovado: o Finalizar (027.08) do "Mais ações" transforma em pedido (utils/acoes.js) ?>
+                    <a href="#" id="btn_finalizar" class="btn btn-success d-none" data-acao-compra="finalizar" data-codigo="<?= esc($id) ?>"><i class="fas fa-flag-checkered mr-1"></i> Finalizar</a>
                 <?php else: ?>
                     <a href="<?= base_url('purchase/purchase_quotes' . (isset($id) ? '/view/' . $id : '')) ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <?php if (isset($id)): ?>
+                        <div class="btn-group dropup d-none" id="mais_acoes_registro"></div>
+                    <?php endif ?>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
             </div>

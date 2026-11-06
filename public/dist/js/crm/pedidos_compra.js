@@ -333,7 +333,7 @@ $(async function () {
     $("#pc_grid").on("click", "#pc_tabela tbody tr", function (e) {
         if ($(e.target).closest(".dtr-control").length) return;
         const p = tabela.row(this).data();
-        if (p && p.codigo) window.open(`${base()}/purchase/purchase_quotes/view/${p.codigo}`, "_blank");
+        if (p && p.codigo) window.open(`${base()}/purchase/purchase_orders/view/${p.codigo}`, "_blank");
     });
     $("#pc_limpar").on("click", () => {
         $("#pc_periodo").val("mes");

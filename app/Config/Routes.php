@@ -372,8 +372,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cash_summary/tipo_recebimento', 'Cash_summary::tipo_recebimento');
         $routes->get('cash_movement', 'Cash_movement::index');
 
-        // DRE Gerencial
+        // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');
+        $routes->get('dre/exportar/(:alpha)', 'Dre::exportar/$1');
 
         $routes->get('dre_models', 'Dre_models::index');
         $routes->get('dre_models/create', 'Dre_models::create');
@@ -415,6 +416,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_quotes/create', 'Purchase_quotes::create');
         $routes->get('purchase_quotes/edit/(:num)', 'Purchase_quotes::edit/$1');
         $routes->get('purchase_quotes/view/(:num)', 'Purchase_quotes::view/$1');
+        // Pedidos de compra (028): a aba Pedidos do desktop, separada dos orçamentos (mesmo controller, tipo pedido)
+        $routes->get('purchase_orders', 'Purchase_orders::index');
+        $routes->get('purchase_orders/create', 'Purchase_orders::create');
+        $routes->get('purchase_orders/edit/(:num)', 'Purchase_orders::edit/$1');
+        $routes->get('purchase_orders/view/(:num)', 'Purchase_orders::view/$1');
+        $routes->get('purchase_orders/exportar/(:alpha)', 'Purchase_orders::exportar/$1');
         // Cotações de compra (029)
         $routes->get('quotations', 'Quotations::index');
         $routes->get('quotations/create', 'Quotations::create');
@@ -422,6 +429,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('quotations/view/(:num)', 'Quotations::view/$1');
         $routes->get('quotations/exportar/(:alpha)', 'Quotations::exportar/$1');
         $routes->post('quotations/link/(:num)/(:num)', 'Quotations::link/$1/$2');
+        // Solicitações de compra (343)
+        $routes->get('purchase_requests', 'Purchase_requests::index');
+        $routes->get('purchase_requests/create', 'Purchase_requests::create');
+        $routes->get('purchase_requests/edit/(:num)', 'Purchase_requests::edit/$1');
+        $routes->get('purchase_requests/view/(:num)', 'Purchase_requests::view/$1');
+        $routes->get('purchase_requests/exportar/(:alpha)', 'Purchase_requests::exportar/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');

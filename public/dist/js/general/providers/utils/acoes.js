@@ -23,7 +23,8 @@ const GRUPOS = [
     ["Ver deste fornecedor", [
         ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
         ["notas", "fa-file-import", "Notas de entrada"],
-        ["compras", "fa-shopping-cart", "Orçamentos e pedidos de compra"],
+        ["compras", "fa-shopping-cart", "Orçamentos de compra"],
+        ["pedidos", "fa-truck-loading", "Pedidos de compra"],
     ]],
     ["Contato", [
         ["whatsapp", "fab fa-whatsapp", "Conversar no WhatsApp"],
@@ -53,7 +54,12 @@ function atalho(f, destino) {
     if (destino === "notas") {
         return abrirTelaFiltrada({ chave: "faturamentos", rota: "financial/billings", condicao, filtros: { texto: "", ent_sai: "E", situacao_nfe: "", data_inicial: "", data_final: "" } });
     }
-    return abrirTelaFiltrada({ chave: "orcamentos_compra", rota: "purchase/purchase_quotes", condicao, filtros: { texto: "", situacao: "", filial: "", data_inicio: "", data_fim: "" } });
+    // Orçamentos e pedidos de compra ficam em telas separadas, como no desktop
+    const pedidos = destino === "pedidos";
+    return abrirTelaFiltrada({
+        chave: pedidos ? "pedidos_compra" : "orcamentos_compra", rota: pedidos ? "purchase/purchase_orders" : "purchase/purchase_quotes",
+        condicao, filtros: { texto: "", situacao: "", filial: "", data_inicio: "", data_fim: "" },
+    });
 }
 
 function contato(f, acao) {
@@ -164,7 +170,7 @@ export function ligarAcoesFornecedor() {
             case "credito": credito(f); break;
             case "produtos": case "servicos": compras(f, acao); break;
             case "vinculados": vinculados(f); break;
-            case "pagar": case "notas": case "compras": atalho(f, acao); break;
+            case "pagar": case "notas": case "compras": case "pedidos": atalho(f, acao); break;
             case "whatsapp": case "mapa": case "rota": contato(f, acao); break;
             case "novo-cliente": location.href = `${base()}/general/clients/create?fornecedor=${encodeURIComponent(f.codigo)}`; break;
             default: break;

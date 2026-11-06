@@ -50,7 +50,7 @@ async function resumo(codigo) {
 }
 
 const titulo = (f) => `NF ${escapar(f.numero)} · ${escapar((f.participante && f.participante.nome) || "")}`;
-const urlPedido = (p) => (p.tipo === "C" ? `${base()}/purchase/purchase_quotes/view/${p.pedido}` : `${base()}/sales/details_view/${p.pedido}`);
+const urlPedido = (p) => (p.tipo === "C" ? `${base()}/purchase/purchase_orders/view/${p.pedido}` : `${base()}/sales/details_view/${p.pedido}`);
 
 async function pedidoDeOrigem(codigo, escolhido) {
     if (escolhido) return (location.href = urlPedido(escolhido));

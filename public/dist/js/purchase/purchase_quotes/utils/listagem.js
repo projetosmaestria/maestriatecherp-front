@@ -3,9 +3,12 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { itensMenu } from "./acoes.js";
+import { itensMenu, urlRegistro } from "./acoes.js";
 
-/* Grid da listagem de Compras > Orçamentos (API /orcamentos_compra), com as colunas escolhidas pelo usuário. */
+/*
+ * Grid da listagem de Compras > Orçamentos de compra e de Compras > Pedidos de compra (API /orcamentos_compra com
+ * tipo=orcamento|pedido), com as colunas escolhidas pelo usuário.
+ */
 
 const SITUACOES = {
     EA: ["Em aberto", "warning"],
@@ -53,20 +56,24 @@ function colunaFornecedor(o) {
 }
 
 function colunaNumero(o) {
+    // Pedido: a data do pedido; orçamento: a do cadastro (com os dias em aberto)
+    if (o.tipo === "pedido") {
+        const destaque = o.destacar === "S" ? ' <i class="fas fa-star text-warning" title="Destacado"></i>' : "";
+        return `<div class="grid-titulo grid-numero">${escapar(o.codigo)}${destaque}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data_pedido || o.data_cadastro)}</div>`;
+    }
     const dias = o.situacao === "EA" && o.dias_em_aberto > 0 ? ` · há ${o.dias_em_aberto} ${o.dias_em_aberto === 1 ? "dia" : "dias"}` : "";
     const destaque = o.destacar === "S" ? ' <i class="fas fa-star text-warning" title="Destacado"></i>' : "";
     return `<div class="grid-titulo grid-numero">${escapar(o.codigo)}${destaque}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data_cadastro)}${dias}</div>`;
 }
 
 function colunaAcoes(o) {
-    const base = window.base_url || "";
     // Só orçamento em aberto pode ser editado; sem a permissão Alterar (027.03) o clique mostra o aviso; ▾ = "Mais ações" (utils/acoes.js)
     const editar = o.situacao === "EA"
-        ? `<a ${linkPermitido(`${base}/purchase/purchase_quotes/edit/${o.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`
+        ? `<a ${linkPermitido(urlRegistro(o, "edit"), "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`
         : "";
     return `
         <div class="btn-group">
-            <a href="${base}/purchase/purchase_quotes/view/${o.codigo}" class="btn btn-sm btn-light border">Ver</a>
+            <a href="${urlRegistro(o)}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
             ${botaoMaisAcoes(itensMenu(o))}
         </div>`;
@@ -104,10 +111,10 @@ function htmlTabela(colunas) {
 }
 
 /**
- * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/orcamentos_compra, na ordem).
- * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/<orcamentos_compra|pedidos_compra>, na ordem).
+ * tipo: "orcamento" ou "pedido". Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
  */
-function criarListagem({ getFiltros, aoCarregar, colunas }) {
+function criarListagem({ tipo = "orcamento", getFiltros, aoCarregar, colunas }) {
     $("#datatable-list-orcamentos").html(htmlTabela(colunas));
     let valorTotal = 0;
     const ordenacao = {};
@@ -142,12 +149,16 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
             const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
             const filtros = getFiltros();
             const params = {
+                tipo,
                 offset: data.start,
                 limit: data.length,
                 ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "codigo", ordem: ordem.dir }]),
-                situacao: filtros.situacao || "todas",
+                situacao: String(filtros.situacao || "").split(":")[0] || "todas",
                 colunas: colunas.map((c) => c.coluna).join(","),
             };
+            // "EA:aprovado" / "EA:pendente": orçamentos em aberto já aprovados (a finalizar) ou aguardando aprovação
+            const aprovacao = String(filtros.situacao || "").split(":")[1];
+            if (aprovacao) params.aprovacao = aprovacao;
             ["texto", "filial", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) params[k] = filtros[k]; });
 
             api_get("/orcamentos_compra/", params)
@@ -159,7 +170,8 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                         draw: data.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((o) => {
+                        data: lista.map((item) => {
+                            const o = { ...item, tipo };
                             const linha = { codigo: o.codigo, 0: o.codigo };
                             colunas.forEach((c, i) => { linha[i + 1] = desenharCelula(c, o); });
                             linha[ultima] = colunaAcoes(o);
@@ -169,7 +181,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 })
                 .catch(() => {
                     callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
-                    toastr["error"]("Não foi possível carregar os orçamentos de compra. Tente novamente.");
+                    toastr["error"](`Não foi possível carregar os ${tipo === "pedido" ? "pedidos" : "orçamentos"} de compra. Tente novamente.`);
                 });
         },
     });
