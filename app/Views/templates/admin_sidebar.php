@@ -950,7 +950,8 @@
 				"\App\Controllers\General\Clients_bulk",
 				"\App\Controllers\General\Group_mesh",
 				"\App\Controllers\General\Activities",
-				"\App\Controllers\General\Birthdays"
+				"\App\Controllers\General\Birthdays",
+				"\App\Controllers\Financial\Client_credits"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -990,6 +991,12 @@
 						<a <?= bloqueio_permissao('070.01') ?> href="<?= base_url('general/birthdays') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Birthdays") ? 'active' : '' ?>">
 							<i class="fas fa-birthday-cake nav-icon"></i>
 							<p>Aniversariantes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('123.01') ?> href="<?= base_url('financial/client_credits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Client_credits") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Créditos de clientes</p>
 						</a>
 					</li>
 				</ul>

@@ -664,6 +664,11 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
+            '123' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de créditos/débitos &gt; 123 - Clientes', 'objeto' => 'créditos de clientes'],
+            '132' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 132 - Recalcular créditos dos clientes',
+                'funcoes' => ['01' => ['recalcular o crédito dos clientes', 'Acessar']],
+            ],
             '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
