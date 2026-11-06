@@ -1236,7 +1236,6 @@
 			$menu_imobiliaria = [
 				['Movimentações de clientes', 'fa-user-friends', [
 					['Locatários (clientes)', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
-					['Novo locatário (cliente)', 'fa-user-plus', 'general/clients/create', '001.02', '\App\Controllers\General\Clients', 'create'],
 				]],
 				['Movimentações de fornecedores', 'fa-truck', [
 					['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', '\App\Controllers\General\Providers'],

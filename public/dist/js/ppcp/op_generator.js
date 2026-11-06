@@ -654,9 +654,15 @@ $(document).ready(function() {
     }
 
     // --- TRADUZIR SITUACAO E FORMATAR BADGES ---
+    // Tira o ruído de ponto flutuante (0,8999999 → 0,9) sem truncar casas que importam
+    function arredondarQtd(v) {
+        return Math.round((Number(v) || 0) * 1e6) / 1e6;
+    }
+
     function getStatusExtenso(situacao, tipo) {
         switch(situacao) {
             case 'AI': return { nome: 'Aprovado Integral', class: 'bg-success' };
+            case 'AP': return { nome: 'Aprovado Parcial', class: 'bg-success' };
             case 'EA': 
                 if(tipo === "1") return { nome: 'Orçamento', class: 'bg-info' };
                 else if(tipo === "3") return { nome: 'Ordem de Serviço', class: 'bg-primary' };
@@ -937,7 +943,7 @@ $(document).ready(function() {
             function ajustarQuantidadesProporcionais(itens, pQty) {
                 for (let i = 0; i < itens.length; i++) {
                     const item = itens[i];
-                    item.qty = item.qty_unitaria * pQty;
+                    item.qty = arredondarQtd(item.qty_unitaria * pQty);
                     if (item.children && item.children.length > 0) {
                         ajustarQuantidadesProporcionais(item.children, item.qty);
                     }
@@ -1164,7 +1170,7 @@ $(document).ready(function() {
 
     function recalculateChildrenQty(nodes, parentQty) {
         for (let i = 0; i < nodes.length; i++) {
-            nodes[i].qty = nodes[i].qty_unitaria * parentQty;
+            nodes[i].qty = arredondarQtd(nodes[i].qty_unitaria * parentQty);
             if (nodes[i].children && nodes[i].children.length > 0) {
                 recalculateChildrenQty(nodes[i].children, nodes[i].qty);
             }

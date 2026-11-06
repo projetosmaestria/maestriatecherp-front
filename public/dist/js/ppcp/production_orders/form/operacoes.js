@@ -59,9 +59,9 @@ function htmlOperacao(o, i, datas) {
                         <input type="text" class="form-control campo-op campo-tempo-op" id="op_${i}_setup" data-indice="${i}" data-campo="setup" value="${escapar(o.setup)}" inputmode="numeric" placeholder="00:00:00"${des}>
                     </div>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">${campoBusca(i, "recurso", "Recurso", o.recurso, textos.simples({ codigo: o.recurso, nome: o.recurso_nome }), travada)}</div>
-                <div class="col-12 col-md-6 col-lg-2">${campoBusca(i, "celula", "Célula de trabalho", o.celula, textos.simples({ codigo: o.celula, nome: o.celula_nome }), travada)}</div>
-                <div class="col-12 col-md-6 col-lg-3">${campoBusca(i, "ferramenta", "Ferramenta ou conjunto", o.ferramenta, `${o.ferramenta_tipo === "C" ? "Conjunto " : ""}${textos.simples({ codigo: o.ferramenta, nome: o.ferramenta_nome })}`, travada)}</div>
+                <div class="col-12 col-md-6 col-lg-4">${campoBusca(i, "recurso", "Recurso", o.recurso, textos.simples({ codigo: o.recurso, nome: o.recurso_nome }), travada)}</div>
+                <div class="col-12 col-md-6 col-lg-4">${campoBusca(i, "celula", "Célula de trabalho", o.celula, textos.simples({ codigo: o.celula, nome: o.celula_nome }), travada)}</div>
+                <div class="col-12 col-md-6 col-lg-4">${campoBusca(i, "ferramenta", "Ferramenta ou conjunto", o.ferramenta, `${o.ferramenta_tipo === "C" ? "Conjunto " : ""}${textos.simples({ codigo: o.ferramenta, nome: o.ferramenta_nome })}`, travada)}</div>
             </div>
         </div>
         ${botoes}

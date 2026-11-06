@@ -9,6 +9,7 @@
                 <h1 class="m-0 font-weight-bold text-dark"><i class="fas fa-industry text-primary mr-2"></i>Gerador de Ordens de Produção</h1>
             </div>
             <div class="col-sm-6">
+                <div class="float-sm-right ml-2"><?= botao_ajuda('saxweb-gerador-de-ops', 'o gerador de ordens de produção') ?></div>
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
                     <li class="breadcrumb-item"><a href="<?= base_url('ppcp/dashboard') ?>">PPCP</a></li>
