@@ -14,13 +14,16 @@ use Dompdf\Options;
  * Os dados vêm de GET /ordens_producao/lista, /:id/resumo e das consultas do menu (API, controllers/ppcp/ordens_producao_*.js),
  * que aplicam as empresas liberadas e, sem 400.12, só as OPs do próprio usuário.
  *
- * Permissões (Aba PPCP > Cadastro > 424 - Ordem de Produção): .01 Consultar, .02 Inserir (Gerador de OPs), .04 Relatórios,
+ * Permissões (Aba PPCP > Cadastro > 424 - Ordem de Produção): .01 Consultar, .02 Inserir (Nova ordem, Duplicar e Gerador de
+ * OPs), .03 Alterar (Editar), .04 Relatórios,
  * .05 Separar estoque, .06 Encerrar, .07 Estornar, .08/.09 Encerramento parcial e estorno, .10 Reimprimir, .11 Excluir;
  * 400.01 Consultar operações, 400.08 Imprimir etiquetas, 703.01 Etiquetas acima da quantidade da produção.
  */
 class ProductionOrders extends BaseController
 {
     private const CONSULTAR = '424.01';
+    private const INSERIR = '424.02';
+    private const ALTERAR = '424.03';
     private const RELATORIOS = '424.04';
     private const ETIQUETAS = '400.08';
     private const SITUACOES = ['A' => 'Não iniciada', 'N' => 'Em andamento', 'P' => 'Pausada', 'E' => 'Encerrada'];
@@ -77,6 +80,48 @@ class ProductionOrders extends BaseController
         $this->context['scripts'] = ['/plugins/toastr/toastr.min.js'];
         $this->context['scripts_m'] = ['/dist/js/ppcp/production_orders/view.js'];
         return view('ppcp/production_orders/view', $this->context);
+    }
+
+    /**
+     * Nova ordem de produção (424.02), nos moldes do cadastro de produção do desktop (CadProducao): produto, roteiro do
+     * produto ou do grupo, componentes, operações e pedidos numa página só. Grava pela API (POST /ordens_producao), o
+     * mesmo serviço do Gerador de OPs (a segunda forma de criar, a partir do pedido de venda).
+     */
+    public function create()
+    {
+        if ($negado = sem_permissao(self::INSERIR, 'ppcp/production_orders')) {
+            return $negado;
+        }
+        return $this->formulario('create');
+    }
+
+    /** Editar a ordem (424.03): PUT /ordens_producao/:id; com apontamento, a quantidade e os componentes ficam travados. */
+    public function edit($id)
+    {
+        if ($negado = sem_permissao(self::ALTERAR, 'ppcp/production_orders')) {
+            return $negado;
+        }
+        return $this->formulario('edit', (int) $id);
+    }
+
+    /** Duplicar (424.02): o formulário de nova ordem com o produto, a quantidade, o roteiro, os componentes e as operações da ordem, sem os pedidos. */
+    public function duplicate($id)
+    {
+        if ($negado = sem_permissao(self::INSERIR, 'ppcp/production_orders')) {
+            return $negado;
+        }
+        return $this->formulario('duplicate', (int) $id);
+    }
+
+    private function formulario(string $modo, int $id = 0)
+    {
+        $this->context['modo'] = $modo;
+        $this->context['id'] = $id;
+        $this->context['pagetitle'] = ['create' => 'Nova ordem de produção', 'edit' => 'Editar ordem de produção', 'duplicate' => 'Duplicar ordem de produção'][$modo];
+        $this->context['styles'] = ['/plugins/toastr/toastr.min.css'];
+        $this->context['scripts'] = ['/plugins/toastr/toastr.min.js'];
+        $this->context['scripts_m'] = ['/dist/js/ppcp/production_orders/' . ($modo === 'edit' ? 'edit' : ($modo === 'duplicate' ? 'duplicate' : 'create')) . '.js'];
+        return view('ppcp/production_orders/form', $this->context);
     }
 
     /**

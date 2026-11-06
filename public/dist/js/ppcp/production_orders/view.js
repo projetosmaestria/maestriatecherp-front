@@ -58,6 +58,8 @@ function desenhar(op) {
     $("#op_andamento").html(`${blocoDatas(op)}<hr class="my-2">${blocoOperacoes(op)}<hr class="my-2"><div class="small text-muted mb-1">Consumo dos componentes</div>${blocoConsumo(op)}`);
     $("#op_apontamentos").html(blocoApontamentos(op) + (op.etiquetas_impressas ? `<div class="pd-linha mt-1"><span>Etiquetas impressas</span><span class="grid-numero">${op.etiquetas_impressas}</span></div>` : ""));
     $("#op_pedidos").html(blocoPedidos(op));
+    // Ordem encerrada não se altera (estorne antes): o Editar fica desabilitado
+    if (op.situacao === "E") $("#btn_editar_op").addClass("disabled").attr({ "aria-disabled": "true", tabindex: "-1", title: "Ordem encerrada: estorne o encerramento para alterar" });
     $("#menu_mais_acoes").html(itensMenu(op));
     $("#btn_mais_acoes").prop("disabled", false);
 }

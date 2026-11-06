@@ -254,7 +254,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['imprimir etiquetas de operações', 'Imprimir Etiquetas'],
                     '09' => ['excluir entradas, apontamentos e pausas', 'Excluir Entradas/Apontamentos/Pausas'],
                     '10' => ['iniciar e finalizar apontamentos', 'Iniciar/Finalizar'],
-                    '12' => ['ver as ordens de produção de todos os usuários', 'Visualiza Todas as Produções'],
+                    '12' => ['ver as ordens de produção de todos os usuários e escolher outro responsável pela produção', 'Visualiza Todas as Produções'],
                 ],
             ],
             '424' => [
@@ -262,6 +262,7 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'ordens de produção',
                 'funcoes' => [
                     '02' => ['criar ordens de produção', 'Inserir'],
+                    '03' => ['alterar ordens de produção', 'Alterar'],
                     '04' => ['emitir relatórios de ordens de produção', 'Relatórios'],
                     '05' => ['separar estoque para a produção', 'Separar Estoque'],
                     '06' => ['encerrar ordens de produção', 'Encerrar'],

@@ -8,6 +8,7 @@ import { textoRoteiroOrigem } from "./detalhe.js";
  * ordens de produção do SAX desktop (botões e menu de contexto). Sem a permissão o item aparece e o clique mostra o
  * aviso (data-aviso-<ação> da .tela); a API confere de novo.
  *   Consultas em janela: operações, componentes/empenho, apontamentos e pedidos de origem.
+ *   Editar (424.03, ordem aberta) e Duplicar (424.02), pelo formulário da ordem (ppcp/production_orders/edit|duplicate).
  *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem (424.04), Etiquetas (400.08;
  *   acima da quantidade da OP exige 703.01) e o atalho para o Painel de operações filtrado pela OP.
  *   Encerramento parcial (424.08), Estornar encerramento parcial (424.09) e Separar estoque (424.05) continuam no SAX desktop.
@@ -40,6 +41,9 @@ export function itensMenu(op) {
             ["separar", "fa-dolly", "Separar estoque"],
         ];
     const grupos = [
+        // Editar (424.03, só a ordem aberta) e Duplicar (424.02: nova ordem com o produto, a quantidade, o roteiro, os
+        // componentes e as operações desta, sem os pedidos), pelo formulário da ordem
+        ["Ordem", encerrada ? [["duplicar", "fa-copy", "Duplicar ordem"]] : [["editar", "fa-pen", "Editar ordem"], ["duplicar", "fa-copy", "Duplicar ordem"]]],
         ["Consultar", [
             ["operacoes", "fa-tasks", "Operações"],
             ["componentes", "fa-cubes", "Componentes e empenho"],
@@ -334,6 +338,8 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "encerrar": encerrar(op); break;
             case "estornar": estornar(op); break;
             case "excluir": if (await excluirOrdens([op.codigo])) depoisDeExcluir([op.codigo]); break;
+            case "editar": location.href = `${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`; break;
+            case "duplicar": location.href = `${base()}/ppcp/production_orders/duplicate/${encodeURIComponent(op.codigo)}`; break;
             case "parcial": case "estornar_parcial": case "separar": soNoDesktop(acao, op); break;
             default: break;
         }

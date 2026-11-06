@@ -1,5 +1,6 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 import { itensMenu, lembrar, seloOperacao } from "./acoes.js";
 import { selosSituacao, dataHora } from "./listagem.js";
 
@@ -105,6 +106,8 @@ export function desenharResumo(op) {
     const rodape = rodapePrevia({
         abrir: `${base()}/ppcp/production_orders/view/${encodeURIComponent(op.codigo)}`,
         rotuloAbrir: "Abrir ordem",
+        // Editar (424.03) só na ordem aberta; sem a permissão, o clique mostra o aviso
+        editar: op.situacao === "E" ? "" : linkPermitido(`${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`, "editar"),
         menu: itensMenu(op),
     });
     return { titulo, subtitulo, corpo, rodape };

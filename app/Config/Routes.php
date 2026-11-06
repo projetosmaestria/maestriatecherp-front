@@ -492,6 +492,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('routings/exportar/(:alpha)', 'Routings::exportar/$1');
         $routes->get('production_orders', 'ProductionOrders::index');
         $routes->get('production_orders/view/(:num)', 'ProductionOrders::view/$1');
+        // Nova ordem / Editar / Duplicar (formulário nos moldes do cadastro de produção do desktop)
+        $routes->get('production_orders/create', 'ProductionOrders::create');
+        $routes->get('production_orders/edit/(:num)', 'ProductionOrders::edit/$1');
+        $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');

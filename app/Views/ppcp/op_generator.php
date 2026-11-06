@@ -74,14 +74,13 @@
                             <div class="col-md-4 col-sm-12 mb-3 mb-md-0">
                                 <label class="form-label text-muted font-weight-bold small">SITUAÇÃO DO PEDIDO</label>
                                 <select id="order-status-filter" class="form-control">
-                                    <option value="" selected>Todas as situações</option>
+                                    <?php /* Só as situações que aceitam produção (como o desktop e o serviço da API): aprovado, faturado e baixa manual */ ?>
+                                    <option value="" selected>Todas que aceitam produção</option>
                                     <option value="AI">Aprovado Integral</option>
                                     <option value="AP">Aprovado Parcial</option>
-                                    <option value="RE">Reprovado</option>
                                     <option value="FI">Faturado</option>
                                     <option value="FP">Faturado Parcial</option>
                                     <option value="BM">Baixa Manual</option>
-                                    <option value="CA">Cancelado</option>
                                 </select>
                             </div>
                             <div class="col-md-2 col-sm-12">

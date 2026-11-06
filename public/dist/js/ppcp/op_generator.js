@@ -42,11 +42,20 @@ $(document).ready(function() {
             headers['x-access-token'] = localStorage.getItem("x-access-token");
         }
 
-        // 403 (caminho da permissão), 409 e 422 mostram o aviso da API antes de seguir com o erro
+        // 403 (caminho da permissão), 409 e 422 mostram o aviso da API antes de seguir com o erro; a recusa do serviço
+        // da ordem de produção traz a lista dos problemas de cada produto (erros)
         const r = await api_requisicao("POST", endpoint, body);
         if (!r.ok) {
-            if ([403, 409, 422].includes(r.status)) await avisarErroApi(r, "Não foi possível concluir");
-            throw new Error(r.status === 403 ? "Sem permissão para esta operação." : (r.mensagem || `HTTP error: ${r.status}`));
+            const lista = r.dados && Array.isArray(r.dados.erros) ? r.dados.erros : [];
+            if ([409, 422].includes(r.status) && lista.length) {
+                await Swal.fire({ icon: 'warning', title: 'Nenhuma OP foi gerada', html: `<ul class="text-left small mb-0">${lista.map((t) => `<li>${escaparHtml(t)}</li>`).join('')}</ul>` });
+                const erro = new Error(r.mensagem || `HTTP error: ${r.status}`);
+                erro.avisado = true;
+                throw erro;
+            }
+            const avisado = [403, 409, 422].includes(r.status);
+            if (avisado) await avisarErroApi(r, "Não foi possível concluir");
+            throw Object.assign(new Error(r.status === 403 ? "Sem permissão para esta operação." : (r.mensagem || `HTTP error: ${r.status}`)), { avisado });
         }
         return r.dados;
     }
@@ -533,7 +542,7 @@ $(document).ready(function() {
                             let listHtml = '<ul class="text-left font-weight-bold" style="max-height: 200px; overflow-y: auto;">';
                             response.data.forEach(op => {
                                 const origem = op.roteiro ? ` · roteiro ${op.roteiro.numero} ${op.roteiro.origem === 'grupo' ? `do grupo ${escaparHtml(op.roteiro.grupo)}` : 'do produto'}` : ' · sem roteiro';
-                                listHtml += `<li>OP ${op.codProducao}: ${op.descricao} (${parseFloat(op.quantidade)} itens)<span class="font-weight-normal text-muted">${origem}</span></li>`;
+                                listHtml += `<li>OP ${op.codProducao}: ${escaparHtml(op.descricao)} (${parseFloat(op.quantidade)} itens)<span class="font-weight-normal text-muted">${origem}</span> <a href="${window.base_url || ''}/ppcp/production_orders/view/${encodeURIComponent(op.producaoId)}" target="_blank" rel="noopener" class="font-weight-normal">Abrir</a></li>`;
                             });
                             listHtml += '</ul>';
 
@@ -549,6 +558,8 @@ $(document).ready(function() {
                             Swal.fire('Erro', response.message || 'Erro ao gerar ordens de produção.', 'error');
                         }
                     }).catch(err => {
+                        // Recusa da API já mostrada (lista dos problemas, permissão): não repete o aviso
+                        if (err && err.avisado) return;
                         Swal.close();
                         console.error("Erro de comunicação ao gerar OPs:", err);
                         Swal.fire('Erro', 'Ocorreu um erro de comunicação com o servidor.', 'error');
@@ -683,7 +694,8 @@ $(document).ready(function() {
         if (situacao) {
             params.situacao = situacao;
         } else {
-            params.situacao = 'AI,AP,RE,FI,FP,BM,CA';
+            // Situações que aceitam produção (serviço services/ppcp/ordem_producao.js da API, como o desktop)
+            params.situacao = 'AI,AP,FI,FP,BM';
         }
 
         callApiGet('/pedido', params).then(response => {
