@@ -78,6 +78,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
+                        <button type="button" id="btnBuscar" class="btn btn-primary" title="Buscar agora com os filtros informados (também funciona com Enter no campo de busca)">
+                            <i class="fas fa-search mr-1"></i> Buscar
+                        </button>
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
                                 title="Combine condições com qualquer campo da ordem, inclusive os que não aparecem na grid">
