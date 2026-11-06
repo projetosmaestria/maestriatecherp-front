@@ -292,6 +292,17 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a tabela Camex',
                 'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
             ],
+            // A 472 não tem "Relatórios": a exportação da tela usa a 472.01
+            '472' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 472 - Tabela ANP',
+                'objeto' => 'a tabela ANP',
+                'funcoes' => [
+                    '01' => ['consultar e exportar a tabela ANP', 'Consultar'],
+                    '02' => ['incluir itens na tabela ANP', 'Nova'],
+                    '03' => ['alterar itens da tabela ANP', 'Alterar'],
+                    '04' => ['excluir itens da tabela ANP', 'Excluir'],
+                ],
+            ],
             // A 699 não tem "Relatórios": a exportação da tela usa a 699.01
             '699' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 699 - Receitas GNRe',
@@ -309,6 +320,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 702 - Campos Extras GNRe',
                 'objeto' => 'campos extras GNRe',
                 'funcoes' => ['01' => ['consultar e exportar campos extras GNRe', 'Consulta']],
+            ],
+            // A 701 não tem "Relatórios": a exportação da tela usa a 701.01
+            '701' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 701 - Documentos GNRe',
+                'objeto' => 'documentos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar documentos GNRe', 'Consulta']],
             ],
             // A 711 não tem "Relatórios": a exportação da tela usa a 711.01
             '711' => [
@@ -462,6 +479,11 @@ if (!function_exists('permissoes_grupos')) {
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
+            '391' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 391 - Regras de tributação do Fundo de Combate a Pobreza',
+                'objeto' => 'regras de FCP',
+                'funcoes' => ['02' => ['cadastrar regras de FCP', 'Nova']],
+            ],
             '054' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 054 - Tipos de serviços (Lista de Serviços da Lei Complementar n.º 116/03)', 'objeto' => 'tipos de serviços'],
             // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
             '017' => [

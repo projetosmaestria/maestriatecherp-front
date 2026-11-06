@@ -256,12 +256,31 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
         $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
 
+        $routes->get('gnre_documents', 'Gnre_documents::index');
+        $routes->get('gnre_documents/create', 'Gnre_documents::create');
+        $routes->get('gnre_documents/edit/(:num)', 'Gnre_documents::edit/$1');
+        $routes->get('gnre_documents/view/(:num)', 'Gnre_documents::view/$1');
+        $routes->get('gnre_documents/exportar/(:alpha)', 'Gnre_documents::exportar/$1');
+
         $routes->get('iss_rules', 'Iss_rules::index');
         $routes->get('iss_rules/create', 'Iss_rules::create');
         $routes->get('iss_rules/edit/(:num)', 'Iss_rules::edit/$1');
         $routes->get('iss_rules/view/(:num)', 'Iss_rules::view/$1');
         $routes->get('iss_rules/duplicate/(:num)', 'Iss_rules::duplicate/$1');
         $routes->get('iss_rules/exportar/(:alpha)', 'Iss_rules::exportar/$1');
+
+        $routes->get('fcp_rules', 'Fcp_rules::index');
+        $routes->get('fcp_rules/create', 'Fcp_rules::create');
+        $routes->get('fcp_rules/edit/(:num)', 'Fcp_rules::edit/$1');
+        $routes->get('fcp_rules/view/(:num)', 'Fcp_rules::view/$1');
+        $routes->get('fcp_rules/duplicate/(:num)', 'Fcp_rules::duplicate/$1');
+        $routes->get('fcp_rules/exportar/(:alpha)', 'Fcp_rules::exportar/$1');
+
+        $routes->get('anp_table', 'Anp_table::index');
+        $routes->get('anp_table/create', 'Anp_table::create');
+        $routes->get('anp_table/edit/(:num)', 'Anp_table::edit/$1');
+        $routes->get('anp_table/view/(:num)', 'Anp_table::view/$1');
+        $routes->get('anp_table/exportar/(:alpha)', 'Anp_table::exportar/$1');
 
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');

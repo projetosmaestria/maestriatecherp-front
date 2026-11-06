@@ -43,6 +43,8 @@ class UserLog extends BaseController
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
         'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
         'regras_issqn' => ['nome' => 'Regras de ISS', 'tela' => 'general/iss_rules/view/'],
+        'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
+        'cad_anp' => ['nome' => 'Tabela ANP', 'tela' => 'general/anp_table/view/'],
         'tipos_serv' => ['nome' => 'Tipos de serviços', 'tela' => 'general/service_types/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
         'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],
@@ -103,6 +105,7 @@ class UserLog extends BaseController
         'produtos_gnre' => ['nome' => 'Produtos GNRe', 'tela' => 'general/gnre_products/view/'],
         'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
         'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
+        'documentos_gnre' => ['nome' => 'Documentos GNRe', 'tela' => 'general/gnre_documents/view/'],
         // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
         // Orçamentos e pedidos de compra: o link abre a tela certa (pedido redireciona para purchase_orders)
         'cad_comp' => ['nome' => 'Orçamentos e pedidos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
