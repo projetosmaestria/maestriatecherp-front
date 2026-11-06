@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 
 /*
  * Financeiro > Contas a receber: formulário único (create/edit/view) do título a receber.
@@ -68,27 +69,9 @@ function configCampo(id, formatar, depois) {
 const nomeCliente = (c) => textoValido(c.nome) || textoValido(c.apelido) || `Cliente ${c.codigo}`;
 
 const BUSCAS = {
+    // Busca de cliente única do projeto (helpers/buscas/cliente.js)
     cliente: () => abrirBusca({
-        titulo: "Cliente",
-        endpoint: "/cliente/",
-        params: { ativo: "S" },
-        placeholder: "Nome, apelido, CNPJ/CPF, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "nome", ordem: "asc" },
-        item: (r) => {
-            const razao = textoValido(r.nome);
-            const fantasia = textoValido(r.apelido);
-            return {
-                codigo: r.codigo,
-                titulo: razao || fantasia,
-                subtitulo: fantasia && razao && fantasia !== razao ? fantasia : "",
-                detalhes: [
-                    { icone: "fa-id-card", texto: r.doc || r.cpf },
-                    { icone: "fa-map-marker-alt", texto: [r.cidade, r.estado].filter(Boolean).join(" - ") },
-                    { icone: "fa-phone-alt", texto: r.celular || r.telefone },
-                ],
-            };
-        },
+        ...configBuscaCliente({ titulo: "Cliente" }),
         ...configCampo("cliente", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${nomeCliente(r)}` })),
     }),
     plano_financeiro: () => abrirBusca({
