@@ -1,4 +1,5 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 
 // Buscas do cadastro de fornecedor. Cada uma grava o código no campo oculto e o texto no mesmo formato
 // usado ao carregar um fornecedor salvo (ver CarregaOutrosDados, CarregaBancos e CarregaIntegracao).
@@ -54,21 +55,6 @@ const itemFornecedor = (r) => {
             { icone: "fa-phone-alt", texto: telefone(r.telefone) },
         ],
         selo: r.ativo === "N" ? { texto: "Inativo", cor: "secondary" } : null,
-    };
-};
-
-const itemCliente = (r) => {
-    const fantasia = textoValido(r.apelido);
-    const razao = textoValido(r.nome);
-    return {
-        codigo: r.codigo,
-        titulo: fantasia || razao,
-        subtitulo: fantasia && razao && fantasia !== razao ? razao : "",
-        detalhes: [
-            { icone: "fa-id-card", texto: documento(r.doc) },
-            { icone: "fa-map-marker-alt", texto: cidadeUf(r) },
-            { icone: "fa-phone-alt", texto: telefone(r.telefone) },
-        ],
     };
 };
 
@@ -151,14 +137,9 @@ function ModalAtividades() {
 }
 
 function ModalClientes() {
+    // Busca de cliente única do projeto (helpers/buscas/cliente.js)
     abrirBusca({
-        titulo: "Cliente de origem",
-        endpoint: "/cliente/",
-        params: { ativo: "S" },
-        placeholder: "Nome, CNPJ/CPF, cidade ou código",
-        ordem: { campo: "codigo", ordem: "desc" },
-        ordemBusca: { campo: "apelido", ordem: "asc" },
-        item: itemCliente,
+        ...configBuscaCliente({ titulo: "Cliente de origem" }),
         ...campo("cliente_copia_id", "cliente_copia-texto", { formatar: codigoNome }),
     });
 }

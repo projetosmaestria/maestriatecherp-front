@@ -281,6 +281,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
         $routes->get('costs_center/exportar/(:alpha)', 'Costs_center::exportar/$1');
 
+        // Financeiro > Clientes > Créditos de clientes
+        $routes->get('client_credits', 'Client_credits::index');
+        $routes->get('client_credits/create', 'Client_credits::create');
+        $routes->get('client_credits/edit/(:num)', 'Client_credits::edit/$1');
+        $routes->get('client_credits/view/(:num)', 'Client_credits::view/$1');
+        $routes->get('client_credits/exportar/(:alpha)', 'Client_credits::exportar/$1');
+
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
         $routes->get('financial_plan/edit/(:num)', 'Financial_plan::edit/$1');
