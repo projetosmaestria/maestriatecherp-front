@@ -95,14 +95,23 @@ $(document).ready(function () {
       if (!operacoes.length) return Swal.fire({ icon: "info", title: "Sem operações", text: `A produção ${id} não tem operações para etiquetar.` });
 
       const resumo = rr.ok && rr.dados ? rr.dados : null;
+      // Cliente "código - nome" e número da OS (cad_orca.CODIGO) de cada pedido de origem da OP
       const clientes = [];
-      ((resumo && resumo.pedidos) || []).forEach((p) => { const n = String(p.cliente_nome || "").trim(); if (n && !clientes.includes(n)) clientes.push(n); });
+      const ordensServico = [];
+      ((resumo && resumo.pedidos) || []).forEach((p) => {
+        const n = String(p.cliente_nome || "").trim();
+        const c = n ? [p.cliente, n].filter((x) => x !== null && x !== undefined && String(x).trim() !== "" && Number(x) !== 0).join(" - ") : "";
+        if (c && !clientes.includes(c)) clientes.push(c);
+        const os = String(p.pedido || "").trim();
+        if (os && os !== "0" && !ordensServico.includes(os)) ordensServico.push(os);
+      });
       ordem = {
         id: String((resumo && resumo.codigo) || id),
         cod: resumo ? String(resumo.cod_producao || "") : "",
         produto: resumo ? String(resumo.produto || "") : "",
         produtoDescricao: resumo ? String(resumo.produto_descricao || "") : "",
         cliente: clientes.join(" / "),
+        os: ordensServico.join(" / "),
       };
       desenhar(barrasSelecionado);
       if (!resumo) toastr["warning"]("Não foi possível consultar os dados da ordem (produto e cliente). As etiquetas saem só com o que se sabe da operação.", "Etiquetas");
@@ -183,6 +192,7 @@ $(document).ready(function () {
           produto: produtoTexto,
           producao: producaoTexto,
           cliente: ordem.cliente,
+          os: ordem.os,
           operacao: rotulo,
           copias,
           linguagem,
