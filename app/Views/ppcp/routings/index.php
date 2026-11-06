@@ -39,8 +39,22 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Produto, referência, etapa ou código">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Produto, grupo, referência, etapa ou código">
                         </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_tipo">Roteiro para</label>
+                        <select id="filtro_tipo" class="form-control" data-segmentos>
+                            <option value="">Todos</option>
+                            <option value="P">Produto</option>
+                            <option value="G" data-rotulo="Grupo">Grupo de produtos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_grupo">Grupo de produtos</label>
+                        <select id="filtro_grupo" class="form-control" title="Roteiros do grupo e dos produtos do grupo">
+                            <option value="">Todos</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_setor">Setor de estoque</label>
@@ -97,7 +111,7 @@
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente o(s) roteiro(s) selecionado(s) e as etapas deles?</p>
-        <p class="text-muted small mb-0">Roteiros com ordem de produção em aberto ou com apontamento nas operações geradas a partir deles não podem ser removidos; nesse caso nenhum dos selecionados é removido. As OPs já geradas guardam uma cópia das etapas.</p>
+        <p class="text-muted small mb-0">Roteiros com ordem de produção em aberto ou com apontamento nas operações geradas a partir deles não podem ser removidos; nesse caso nenhum dos selecionados é removido. As OPs já geradas guardam uma cópia das etapas. Ao remover um roteiro de grupo, os produtos do grupo sem roteiro próprio passam a usar outro roteiro do grupo ou ficam sem roteiro (o aviso aparece antes de confirmar).</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

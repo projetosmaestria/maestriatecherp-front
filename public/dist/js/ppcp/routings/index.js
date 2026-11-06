@@ -22,6 +22,8 @@ let filtroAvancado = null;
 function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
+        tipo: $("#filtro_tipo").val(),
+        grupo_id: $("#filtro_grupo").val(),
         setor_id: $("#filtro_setor").val(),
         celula_id: $("#filtro_celula").val(),
         uso: $("#filtro_uso").val(),
@@ -51,6 +53,8 @@ function restaurarFiltros() {
         const salvos = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null");
         if (!salvos) return;
         $("#filtro_texto").val(salvos.texto || "");
+        $("#filtro_tipo").val(salvos.tipo || "");
+        $("#filtro_grupo").val(salvos.grupo_id || "");
         $("#filtro_setor").val(salvos.setor_id || "");
         $("#filtro_celula").val(salvos.celula_id || "");
         $("#filtro_uso").val(salvos.uso || "");
@@ -62,6 +66,8 @@ const textoSelecionado = (id) => ($(id).val() ? $(`${id} option:selected`).text(
 function descreverFiltros(total) {
     const f = lerFiltros();
     const partes = [];
+    if (f.tipo) partes.push(f.tipo === "G" ? "roteiros de grupo" : "roteiros de produto");
+    if (f.grupo_id) partes.push(`grupo ${textoSelecionado("#filtro_grupo")}`);
     if (f.setor_id) partes.push(`setor ${textoSelecionado("#filtro_setor")}`);
     if (f.celula_id) partes.push(`célula ${textoSelecionado("#filtro_celula")}`);
     if (f.uso) partes.push(textoSelecionado("#filtro_uso").toLowerCase());
@@ -72,12 +78,14 @@ function descreverFiltros(total) {
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
 }
 
-// Setores e células para os filtros rápidos (as mesmas listas do filtro avançado)
+// Setores, células e grupos de produtos para os filtros rápidos (as mesmas listas do filtro avançado)
 async function carregarListas() {
-    const [setores, celulas] = await Promise.all([
+    const [setores, celulas, grupos] = await Promise.all([
         api_get("/operacoes/buscas/setores", { limit: 100 }).catch(() => null),
         api_get("/operacoes/buscas/celulas", { limit: 100 }).catch(() => null),
+        api_get("/operacoes/buscas/grupos", { limit: 100, todos: 1 }).catch(() => null),
     ]);
+    ((grupos && grupos.data) || []).forEach((g) => $("#filtro_grupo").append(new Option(`${g.nome}${g.ativo === "N" ? " (inativo)" : ""}`, g.codigo)));
     ((setores && setores.data) || []).forEach((s) => $("#filtro_setor").append(new Option(s.nome, s.codigo)));
     ((celulas && celulas.data) || []).forEach((c) => $("#filtro_celula").append(new Option(c.nome, c.codigo)));
 }
@@ -128,12 +136,12 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_setor, #filtro_celula, #filtro_uso").on("change", recarregar);
+    $("#filtro_tipo, #filtro_grupo, #filtro_setor, #filtro_celula, #filtro_uso").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         $("#filtro_texto").val("");
-        $("#filtro_setor, #filtro_celula, #filtro_uso").val("");
+        $("#filtro_tipo, #filtro_grupo, #filtro_setor, #filtro_celula, #filtro_uso").val("");
         recarregar();
         $("#filtro_texto").trigger("focus");
     });
@@ -158,6 +166,17 @@ $(async function () {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
+        // Roteiro de grupo: avisa antes o que acontece com os produtos do grupo sem roteiro próprio
+        const previa = await api_requisicao("GET", `/operacoes/${ids}/exclusao`);
+        if (previa.ok && previa.dados && (previa.dados.avisos || []).length && !(previa.dados.bloqueios || []).length) {
+            const ok = await Swal.fire({
+                icon: "warning", title: "Produtos do grupo serão afetados",
+                html: `<ul class="text-left mb-2">${previa.dados.avisos.map((a) => `<li>${$("<div>").text(a).html()}</li>`).join("")}</ul><p class="mb-0">Deseja remover mesmo assim?</p>`,
+                showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Cancelar",
+            });
+            if (!ok.isConfirmed) return;
+        }
+
         // A API devolve o motivo (403 com o caminho da permissão, 409 com os roteiros usados em OPs)
         const resultado = await api_requisicao("DELETE", "/operacoes/" + ids);
         if (!resultado.ok) {
@@ -176,7 +195,7 @@ $(async function () {
         const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
         const filtros = lerFiltros();
         // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
-        const extras = { colunas: colunasGrid.atuais.join(","), setor: textoSelecionado("#filtro_setor"), celula: textoSelecionado("#filtro_celula") };
+        const extras = { colunas: colunasGrid.atuais.join(","), setor: textoSelecionado("#filtro_setor"), celula: textoSelecionado("#filtro_celula"), grupo: textoSelecionado("#filtro_grupo") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "produto", direcao });
         const url = `${window.base_url || ""}/ppcp/routings/exportar/${formato}?${params}`;

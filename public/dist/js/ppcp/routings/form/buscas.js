@@ -1,13 +1,14 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 
 /*
- * Modais de busca do cadastro de roteiro. Produto pela busca de produtos; setor, célula, recurso, ferramenta e
+ * Modais de busca do cadastro de roteiro. Produto pela busca de produtos; grupo, setor, célula, recurso, ferramenta e
  * roteiros (para copiar as etapas) por GET /operacoes/buscas/<tipo>. O texto gravado no campo tem o mesmo formato
  * usado ao carregar o roteiro salvo (textos.* abaixo).
  */
 
 export const textos = {
     produto: (p) => `${p.codigo} - ${String(p.descricao || "").trim()}`,
+    grupo: (g) => `${g.codigo} - ${String(g.nome || "").trim()}`,
     simples: (r) => `${r.codigo} - ${String(r.nome || "").trim()}`,
 };
 
@@ -28,6 +29,24 @@ export function buscarProduto(aoSelecionar) {
             detalhes: [{ icone: "fa-tag", texto: p.num_original ? `Ref. ${p.num_original}` : "" }, { icone: "fa-barcode", texto: p.num_fabricante }],
         }),
         aoSelecionar,
+    });
+}
+
+/** Grupo de produtos do roteiro de grupo (só os ativos, como todo vínculo novo). */
+export function buscarGrupo({ aoSelecionar, aoLimpar, temValor }) {
+    abrirBusca({
+        titulo: "Selecionar grupo de produtos",
+        endpoint: "/operacoes/buscas/grupos",
+        placeholder: "Nome, nome reduzido ou código do grupo",
+        ordem: { campo: "nome", ordem: "asc" },
+        item: (g) => ({
+            codigo: g.codigo, titulo: g.nome, subtitulo: g.nome_reduzido || "",
+            detalhes: [
+                { icone: "fa-box", texto: `${Number(g.produtos).toLocaleString("pt-BR")} produto${Number(g.produtos) === 1 ? "" : "s"} ativo${Number(g.produtos) === 1 ? "" : "s"}` },
+                { icone: "fa-route", texto: Number(g.roteiros) ? `${g.roteiros} roteiro${Number(g.roteiros) === 1 ? "" : "s"} do grupo` : "" },
+            ],
+        }),
+        aoSelecionar, aoLimpar, temValor,
     });
 }
 
@@ -105,12 +124,12 @@ export function buscarRoteiro(aoSelecionar) {
     abrirBusca({
         titulo: "Copiar etapas de outro roteiro",
         endpoint: "/operacoes/buscas/roteiros",
-        placeholder: "Produto, referência ou código do produto",
+        placeholder: "Produto, grupo, referência ou código do produto",
         ordem: { campo: "produto", ordem: "asc" },
         item: (r) => ({
             codigo: r.codigo,
-            titulo: r.produto || `Produto ${r.produto_id}`,
-            subtitulo: `Roteiro ${r.roteiro} · Cód. produto ${r.produto_id}${r.referencia ? ` · Ref. ${r.referencia}` : ""}`,
+            titulo: r.tipo === "G" ? `Grupo ${r.grupo || ""}` : r.produto || `Produto ${r.produto_id}`,
+            subtitulo: r.tipo === "G" ? `Roteiro ${r.roteiro} do grupo de produtos` : `Roteiro ${r.roteiro} · Cód. produto ${r.produto_id}${r.referencia ? ` · Ref. ${r.referencia}` : ""}`,
             detalhes: [{ icone: "fa-list-ol", texto: `${r.etapas} etapa${Number(r.etapas) === 1 ? "" : "s"}` }, { icone: "fa-warehouse", texto: r.setor || "" }],
         }),
         aoSelecionar,

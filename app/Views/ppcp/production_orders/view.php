@@ -42,6 +42,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                                 <div class="col-6 col-md-4"><div class="form-group"><label>Responsável</label><div id="op_responsavel"></div></div></div>
                                 <div class="col-6 col-md-4"><div class="form-group"><label>Setor do produto acabado</label><div id="op_setor"></div></div></div>
                                 <div class="col-6 col-md-4"><div class="form-group"><label>Lote</label><div id="op_lote"></div></div></div>
+                                <div class="col-12 col-md-8"><div class="form-group"><label>Roteiro de origem</label><div id="op_roteiro"></div></div></div>
                                 <div class="col-12"><div class="form-group"><label>Observações</label><div id="op_observacoes" style="white-space:pre-line"></div></div></div>
                             </div>
                         </div>

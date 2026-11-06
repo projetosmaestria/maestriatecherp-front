@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { textoRoteiroOrigem } from "./detalhe.js";
 
 /*
  * Menu "Mais ações" da ordem de produção (linha da listagem, prévia e visualização), com as ações da consulta de
@@ -67,7 +68,8 @@ async function operacoes(op) {
         <td class="text-right grid-numero">${escapar(o.tempo_previsto || "—")}</td><td class="text-right grid-numero">${escapar(o.tempo_gasto || "—")}</td>
         <td class="text-right grid-numero">${qtd(o.produzido)}</td><td class="text-right grid-numero">${o.perdido ? `<span class="text-danger">${qtd(o.perdido)}</span>` : "0"}</td>
         <td class="text-nowrap small">${dataHora(o.inicio_previsto)}${o.fim_previsto ? `<br>${dataHora(o.fim_previsto)}` : ""}</td></tr>`);
-    $m.find(".modal-body").html(tabela([["Seq."], ["Operação"], ["Situação"], ["Tempo previsto", 1], ["Tempo gasto", 1], ["Produzido", 1], ["Perdido", 1], ["Programação"]], linhas, "Esta ordem não tem operações."));
+    $m.find(".modal-body").html(`<div class="tela-resumo mb-2"><i class="fas fa-route mr-1"></i>${textoRoteiroOrigem(d.roteiro)}</div>`
+        + tabela([["Seq."], ["Operação"], ["Situação"], ["Tempo previsto", 1], ["Tempo gasto", 1], ["Produzido", 1], ["Perdido", 1], ["Programação"]], linhas, "Esta ordem não tem operações."));
 }
 
 async function componentes(op) {

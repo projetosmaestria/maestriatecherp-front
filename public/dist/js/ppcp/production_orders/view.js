@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../helpers/api/requisicao.js";
 import { escapar, qtd, tabela } from "../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
-import { carregarResumo, blocoDatas, blocoOperacoes, blocoApontamentos, blocoConsumo, blocoPedidos, bloqueado } from "./utils/detalhe.js";
+import { carregarResumo, blocoDatas, blocoOperacoes, blocoApontamentos, blocoConsumo, blocoPedidos, bloqueado, textoRoteiroOrigem } from "./utils/detalhe.js";
 import { itensMenu, ligarAcoesOrdem, seloOperacao } from "./utils/acoes.js";
 import { selosSituacao } from "./utils/listagem.js";
 
@@ -52,6 +52,7 @@ function desenhar(op) {
     $("#op_empresa").html(texto(op.empresa));
     $("#op_responsavel").html(texto(op.responsavel_nome));
     $("#op_setor").html(texto(op.setor_acabado_nome));
+    $("#op_roteiro").html(textoRoteiroOrigem(op.roteiro));
     $("#op_lote").html(texto(op.lote) + (op.lote_producao ? ` <small class="text-muted">· lote de produção ${escapar(op.lote_producao)}</small>` : ""));
     $("#op_observacoes").html(texto(op.observacoes));
     $("#op_andamento").html(`${blocoDatas(op)}<hr class="my-2">${blocoOperacoes(op)}<hr class="my-2"><div class="small text-muted mb-1">Consumo dos componentes</div>${blocoConsumo(op)}`);
