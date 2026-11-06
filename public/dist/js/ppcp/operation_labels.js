@@ -217,7 +217,7 @@ $(document).ready(function () {
 
   try {
     const salva = localStorage.getItem(CHAVE_LINGUAGEM);
-    if (salva === "ZPL" || salva === "ESCPOS") $("#select-linguagem").val(salva);
+    if (salva === "ZPL" || salva === "ESCPOS" || salva === "PPLA") $("#select-linguagem").val(salva);
   } catch (e) { /* sem armazenamento local */ }
   $("#select-linguagem").on("change", function () {
     try { localStorage.setItem(CHAVE_LINGUAGEM, this.value); } catch (e) { /* ignora */ }

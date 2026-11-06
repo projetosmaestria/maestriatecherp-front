@@ -111,6 +111,7 @@
             <select id="select-linguagem" class="form-control">
               <option value="ZPL">Zebra (ZPL)</option>
               <option value="ESCPOS">Epson (ESC/POS)</option>
+              <option value="PPLA">Argox (PPLA)</option>
             </select>
           </div>
           <div class="form-group col-12 col-md-4 mb-2">
