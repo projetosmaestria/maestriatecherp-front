@@ -45,6 +45,7 @@ class UserLog extends BaseController
         'regras_issqn' => ['nome' => 'Regras de ISS', 'tela' => 'general/iss_rules/view/'],
         'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
         'cad_anp' => ['nome' => 'Tabela ANP', 'tela' => 'general/anp_table/view/'],
+        'cad_cest' => ['nome' => 'Tabela CEST', 'tela' => 'general/cest_table/view/'],
         'tipos_serv' => ['nome' => 'Tipos de serviços', 'tela' => 'general/service_types/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
         'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],

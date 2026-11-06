@@ -282,6 +282,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('anp_table/view/(:num)', 'Anp_table::view/$1');
         $routes->get('anp_table/exportar/(:alpha)', 'Anp_table::exportar/$1');
 
+        $routes->get('cest_table', 'Cest_table::index');
+        $routes->get('cest_table/create', 'Cest_table::create');
+        $routes->get('cest_table/edit/(:num)', 'Cest_table::edit/$1');
+        $routes->get('cest_table/view/(:num)', 'Cest_table::view/$1');
+        $routes->get('cest_table/exportar/(:alpha)', 'Cest_table::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');

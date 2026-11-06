@@ -289,8 +289,13 @@ if (!function_exists('permissoes_grupos')) {
             // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
             '473' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 473 - Tabela CAMEX / CEST',
-                'objeto' => 'a tabela Camex',
-                'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
+                'objeto' => 'as tabelas Camex e CEST',
+                'funcoes' => [
+                    '01' => ['consultar e exportar as tabelas Camex e CEST', 'Consultar'],
+                    '02' => ['incluir itens nas tabelas Camex e CEST', 'Nova'],
+                    '03' => ['alterar itens das tabelas Camex e CEST', 'Alterar'],
+                    '04' => ['excluir itens das tabelas Camex e CEST', 'Excluir'],
+                ],
             ],
             // A 472 não tem "Relatórios": a exportação da tela usa a 472.01
             '472' => [
