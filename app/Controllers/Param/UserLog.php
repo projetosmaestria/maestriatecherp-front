@@ -43,6 +43,7 @@ class UserLog extends BaseController
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
         'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
         'regras_issqn' => ['nome' => 'Regras de ISS', 'tela' => 'general/iss_rules/view/'],
+        'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
         'tipos_serv' => ['nome' => 'Tipos de serviços', 'tela' => 'general/service_types/view/'],
         'cad_clie' => ['nome' => 'Clientes', 'tela' => 'general/clients/view/'],
         'cad_vend' => ['nome' => 'Colaboradores', 'tela' => 'general/collaborators/view/'],

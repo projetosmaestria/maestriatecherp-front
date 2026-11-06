@@ -263,6 +263,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('iss_rules/duplicate/(:num)', 'Iss_rules::duplicate/$1');
         $routes->get('iss_rules/exportar/(:alpha)', 'Iss_rules::exportar/$1');
 
+        $routes->get('fcp_rules', 'Fcp_rules::index');
+        $routes->get('fcp_rules/create', 'Fcp_rules::create');
+        $routes->get('fcp_rules/edit/(:num)', 'Fcp_rules::edit/$1');
+        $routes->get('fcp_rules/view/(:num)', 'Fcp_rules::view/$1');
+        $routes->get('fcp_rules/duplicate/(:num)', 'Fcp_rules::duplicate/$1');
+        $routes->get('fcp_rules/exportar/(:alpha)', 'Fcp_rules::exportar/$1');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
