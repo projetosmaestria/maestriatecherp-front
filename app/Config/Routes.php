@@ -559,6 +559,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
         $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
+        $routes->get('income_tax_tables', 'Income_tax_tables::index');
+        $routes->get('income_tax_tables/create', 'Income_tax_tables::create');
+        $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');
+        $routes->get('income_tax_tables/view/(:num)', 'Income_tax_tables::view/$1');
+        $routes->get('income_tax_tables/exportar/(:alpha)', 'Income_tax_tables::exportar/$1');
     });
 
     $routes->group('api', function($routes) {
