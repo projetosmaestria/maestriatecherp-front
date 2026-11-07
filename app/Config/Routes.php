@@ -256,12 +256,37 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('gnre_extra_fields/view/(:num)', 'Gnre_extra_fields::view/$1');
         $routes->get('gnre_extra_fields/exportar/(:alpha)', 'Gnre_extra_fields::exportar/$1');
 
+        $routes->get('gnre_documents', 'Gnre_documents::index');
+        $routes->get('gnre_documents/create', 'Gnre_documents::create');
+        $routes->get('gnre_documents/edit/(:num)', 'Gnre_documents::edit/$1');
+        $routes->get('gnre_documents/view/(:num)', 'Gnre_documents::view/$1');
+        $routes->get('gnre_documents/exportar/(:alpha)', 'Gnre_documents::exportar/$1');
+
         $routes->get('iss_rules', 'Iss_rules::index');
         $routes->get('iss_rules/create', 'Iss_rules::create');
         $routes->get('iss_rules/edit/(:num)', 'Iss_rules::edit/$1');
         $routes->get('iss_rules/view/(:num)', 'Iss_rules::view/$1');
         $routes->get('iss_rules/duplicate/(:num)', 'Iss_rules::duplicate/$1');
         $routes->get('iss_rules/exportar/(:alpha)', 'Iss_rules::exportar/$1');
+
+        $routes->get('fcp_rules', 'Fcp_rules::index');
+        $routes->get('fcp_rules/create', 'Fcp_rules::create');
+        $routes->get('fcp_rules/edit/(:num)', 'Fcp_rules::edit/$1');
+        $routes->get('fcp_rules/view/(:num)', 'Fcp_rules::view/$1');
+        $routes->get('fcp_rules/duplicate/(:num)', 'Fcp_rules::duplicate/$1');
+        $routes->get('fcp_rules/exportar/(:alpha)', 'Fcp_rules::exportar/$1');
+
+        $routes->get('anp_table', 'Anp_table::index');
+        $routes->get('anp_table/create', 'Anp_table::create');
+        $routes->get('anp_table/edit/(:num)', 'Anp_table::edit/$1');
+        $routes->get('anp_table/view/(:num)', 'Anp_table::view/$1');
+        $routes->get('anp_table/exportar/(:alpha)', 'Anp_table::exportar/$1');
+
+        $routes->get('cest_table', 'Cest_table::index');
+        $routes->get('cest_table/create', 'Cest_table::create');
+        $routes->get('cest_table/edit/(:num)', 'Cest_table::edit/$1');
+        $routes->get('cest_table/view/(:num)', 'Cest_table::view/$1');
+        $routes->get('cest_table/exportar/(:alpha)', 'Cest_table::exportar/$1');
 
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
@@ -311,6 +336,20 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
         $routes->get('title_grouping/payments', 'Title_grouping::payments');
+
+        // Financeiro > Utilitários > Recalcular créditos e saldos
+        $routes->get('recalculations/clients', 'Recalculations::clients');
+        $routes->get('recalculations/providers', 'Recalculations::providers');
+        $routes->get('recalculations/accounts', 'Recalculations::accounts');
+
+        // Financeiro > Utilitários > Emissão de recibo e Importar contas a pagar
+        $routes->get('receipt_issue', 'Receipt_issue::index');
+        $routes->post('receipt_issue/pdf', 'Receipt_issue::pdf');
+        $routes->get('payables_import', 'Payables_import::index');
+        $routes->get('payables_import/modelo', 'Payables_import::modelo');
+        $routes->post('payables_import/ler', 'Payables_import::ler');
+        $routes->get('cash_flow', 'Cash_flow::index');
+        $routes->get('cash_flow/exportar/(:alpha)', 'Cash_flow::exportar/$1');
 
         $routes->get('financial_plan', 'Financial_plan::index');
         $routes->get('financial_plan/create', 'Financial_plan::create');
@@ -599,6 +638,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
         $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
+        $routes->get('activity_branches', 'Activity_branches::index');
+        $routes->get('activity_branches/create', 'Activity_branches::create');
+        $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');
+        $routes->get('activity_branches/view/(:num)', 'Activity_branches::view/$1');
+        $routes->get('activity_branches/exportar/(:alpha)', 'Activity_branches::exportar/$1');
         $routes->get('income_tax_tables', 'Income_tax_tables::index');
         $routes->get('income_tax_tables/create', 'Income_tax_tables::create');
         $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');

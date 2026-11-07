@@ -57,7 +57,7 @@
     <!-- Busca da ordem de produção -->
     <div class="card scan-card">
       <div class="card-body">
-        <label for="input-codigo" class="font-weight-bold"><i class="fas fa-qrcode mr-1"></i> ID da produção ou código de barras da operação</label>
+        <label for="input-codigo" class="font-weight-bold"><i class="fas fa-qrcode mr-1"></i> ID da produção (ou código de barras de uma operação da OP)</label>
         <div class="input-group">
           <input type="text" id="input-codigo" class="form-control scan-input" placeholder="Leia o QR da ordem, digite o ID da produção ou bipe a operação e pressione Enter..." autocomplete="off">
           <div class="input-group-append">
@@ -76,34 +76,55 @@
           <div class="col-md-2 mb-2"><div class="info-label">Cód. produção</div><div class="info-value" id="op-cod">-</div></div>
           <div class="col-md-4 mb-2"><div class="info-label">Produto</div><div class="info-value" id="op-produto">-</div></div>
           <div class="col-md-3 mb-2"><div class="info-label">Cliente</div><div class="info-value" id="op-cliente">-</div></div>
+          <div class="col-md-3 mb-2"><div class="info-label">OS</div><div class="info-value" id="op-os">-</div></div>
         </div>
         <a class="btn btn-sm btn-outline-primary" id="link-op" href="#" target="_blank" rel="noopener"><i class="fas fa-external-link-alt mr-1"></i> Ver a OP completa</a>
       </div>
     </div>
 
-    <!-- Operações para imprimir -->
+    <!-- Impressão da etiqueta da OP -->
     <div class="card" id="card-ops">
       <div class="card-header">
-        <h3 class="card-title">Operações da ordem</h3>
+        <h3 class="card-title">Etiqueta da OP</h3>
       </div>
-      <div class="card-body p-0">
-        <table class="table table-sm table-hover mb-0 tabela-ops">
-          <thead>
-            <tr>
-              <th class="col-check"><input type="checkbox" id="marcar-todas" title="Marcar todas"></th>
-              <th>Seq.</th>
-              <th>Operação</th>
-              <th>Código de barras</th>
-              <th>Situação</th>
-            </tr>
-          </thead>
-          <tbody id="corpo-ops"></tbody>
-        </table>
-      </div>
-      <div class="card-footer">
+      <div class="card-body">
+        <div class="small text-muted mb-3">Etiqueta da ordem de produção/produto (não por etapa), com o produto, o cliente, a OS e a OP. O código de barras é o ID da produção.</div>
+
+        <!-- Álbuns da pasta de produção (aparece só quando a OP tem álbuns no servidor) -->
+        <div id="bloco-albuns" class="mb-3" style="display:none;">
+          <div class="font-weight-bold mb-1"><i class="fas fa-images mr-1"></i> Esta OP tem álbuns. O que imprimir?</div>
+          <div class="small text-muted mb-2" id="resumo-albuns"></div>
+          <div class="custom-control custom-radio mb-1">
+            <input type="radio" class="custom-control-input" id="modo-op" name="modo-impressao" value="op" checked>
+            <label class="custom-control-label" for="modo-op">Uma etiqueta da OP (sem álbum)</label>
+          </div>
+          <div class="custom-control custom-radio mb-1">
+            <input type="radio" class="custom-control-input" id="modo-albuns" name="modo-impressao" value="albuns">
+            <label class="custom-control-label" for="modo-albuns" id="txt-modo-albuns">Uma etiqueta por álbum</label>
+          </div>
+          <div class="custom-control custom-radio mb-1">
+            <input type="radio" class="custom-control-input" id="modo-album" name="modo-impressao" value="album">
+            <label class="custom-control-label" for="modo-album">Um álbum específico</label>
+          </div>
+          <div id="sub-album" class="ml-4 mb-2" style="display:none;">
+            <select id="select-album" class="form-control form-control-sm mb-2" style="max-width: 320px;" aria-label="Álbum"></select>
+            <div class="custom-control custom-radio mb-1">
+              <input type="radio" class="custom-control-input" id="sub-so-album" name="sub-album" value="album" checked>
+              <label class="custom-control-label" for="sub-so-album">Só a etiqueta do álbum</label>
+            </div>
+            <div class="custom-control custom-radio">
+              <input type="radio" class="custom-control-input" id="sub-arquivos" name="sub-album" value="arquivos_album">
+              <label class="custom-control-label" for="sub-arquivos" id="txt-sub-arquivos">Uma etiqueta por arquivo do álbum</label>
+            </div>
+          </div>
+          <div class="custom-control custom-radio mb-1">
+            <input type="radio" class="custom-control-input" id="modo-arquivos" name="modo-impressao" value="arquivos_todos">
+            <label class="custom-control-label" for="modo-arquivos" id="txt-modo-arquivos">Uma etiqueta por arquivo de todos os álbuns</label>
+          </div>
+        </div>
         <div class="form-row align-items-end">
           <div class="form-group col-6 col-md-2 mb-2">
-            <label for="input-copias" class="small mb-1">Cópias por operação</label>
+            <label for="input-copias" class="small mb-1">Cópias de cada etiqueta</label>
             <input type="number" id="input-copias" class="form-control" min="1" max="500" value="1">
           </div>
           <div class="form-group col-6 col-md-3 mb-2">
@@ -115,10 +136,9 @@
             </select>
           </div>
           <div class="form-group col-12 col-md-4 mb-2">
-            <button type="button" class="btn btn-success btn-block" id="btn-imprimir"><i class="fas fa-print mr-1"></i> Imprimir selecionadas</button>
+            <button type="button" class="btn btn-success btn-block" id="btn-imprimir"><i class="fas fa-print mr-1"></i> Imprimir etiqueta</button>
           </div>
         </div>
-        <div class="small text-muted" id="resumo-selecao"></div>
       </div>
     </div>
 

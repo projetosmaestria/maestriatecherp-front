@@ -216,6 +216,8 @@ if (!function_exists('permissoes_grupos')) {
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
+            // Imobiliária > Cadastros > Ramos de atividade (no desktop: 446 - Ramo de atividade)
+            '446' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 446 - Ramo de atividade', 'objeto' => 'ramos de atividade'],
             // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
             '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
@@ -289,8 +291,24 @@ if (!function_exists('permissoes_grupos')) {
             // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
             '473' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 473 - Tabela CAMEX / CEST',
-                'objeto' => 'a tabela Camex',
-                'funcoes' => ['02' => ['incluir itens na tabela Camex', 'Nova'], '03' => ['alterar itens da tabela Camex', 'Alterar'], '04' => ['excluir itens da tabela Camex', 'Excluir']],
+                'objeto' => 'as tabelas Camex e CEST',
+                'funcoes' => [
+                    '01' => ['consultar e exportar as tabelas Camex e CEST', 'Consultar'],
+                    '02' => ['incluir itens nas tabelas Camex e CEST', 'Nova'],
+                    '03' => ['alterar itens das tabelas Camex e CEST', 'Alterar'],
+                    '04' => ['excluir itens das tabelas Camex e CEST', 'Excluir'],
+                ],
+            ],
+            // A 472 não tem "Relatórios": a exportação da tela usa a 472.01
+            '472' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 472 - Tabela ANP',
+                'objeto' => 'a tabela ANP',
+                'funcoes' => [
+                    '01' => ['consultar e exportar a tabela ANP', 'Consultar'],
+                    '02' => ['incluir itens na tabela ANP', 'Nova'],
+                    '03' => ['alterar itens da tabela ANP', 'Alterar'],
+                    '04' => ['excluir itens da tabela ANP', 'Excluir'],
+                ],
             ],
             // A 699 não tem "Relatórios": a exportação da tela usa a 699.01
             '699' => [
@@ -309,6 +327,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 702 - Campos Extras GNRe',
                 'objeto' => 'campos extras GNRe',
                 'funcoes' => ['01' => ['consultar e exportar campos extras GNRe', 'Consulta']],
+            ],
+            // A 701 não tem "Relatórios": a exportação da tela usa a 701.01
+            '701' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 701 - Documentos GNRe',
+                'objeto' => 'documentos GNRe',
+                'funcoes' => ['01' => ['consultar e exportar documentos GNRe', 'Consulta']],
             ],
             // A 711 não tem "Relatórios": a exportação da tela usa a 711.01
             '711' => [
@@ -421,7 +445,13 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
                     '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
+                    '18' => ['importar contas a pagar', 'Importar contas a pagar'],
                 ],
+            ],
+            // Financeiro > Utilitários > Emissão de recibo
+            '071' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 071 - Recibo',
+                'funcoes' => ['01' => ['emitir recibos', 'Acessar']],
             ],
             // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar (árvore do desktop: 135 em Recebimentos, 136 em Pagamentos)
             '135' => [
@@ -456,6 +486,11 @@ if (!function_exists('permissoes_grupos')) {
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
+            '391' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 391 - Regras de tributação do Fundo de Combate a Pobreza',
+                'objeto' => 'regras de FCP',
+                'funcoes' => ['02' => ['cadastrar regras de FCP', 'Nova']],
+            ],
             '054' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 054 - Tipos de serviços (Lista de Serviços da Lei Complementar n.º 116/03)', 'objeto' => 'tipos de serviços'],
             // Vendas > Orçamentos e Ordens de serviço (cad_orca em aberto)
             '017' => [
@@ -680,7 +715,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 154 - Cadastrados manualmente',
                 'funcoes' => ['01' => ['ver os títulos a receber lançados manualmente', 'Visualizar']],
             ],
-            // CRM e BI > Financeiro > Fluxo de caixa realizado
+            // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
@@ -699,6 +734,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
             '123' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de créditos/débitos &gt; 123 - Clientes', 'objeto' => 'créditos de clientes'],
+            '131' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 131 - Recalcular saldos das contas movimento',
+                'funcoes' => ['01' => ['recalcular os saldos das contas movimento', 'Acessar']],
+            ],
             '132' => [
                 'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 132 - Recalcular créditos dos clientes',
                 'funcoes' => ['01' => ['recalcular o crédito dos clientes', 'Acessar']],

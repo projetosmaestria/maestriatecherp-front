@@ -372,7 +372,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Iss_rules"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -392,6 +392,18 @@
 						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/camex') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Camex") ? 'active' : '' ?>">
 							<i class="fas fa-globe-americas nav-icon"></i>
 							<p>Tabela Camex</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/cest_table') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cest_table") ? 'active' : '' ?>">
+							<i class="fas fa-barcode nav-icon"></i>
+							<p>Tabela CEST</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('472.01') ?> href="<?= base_url('general/anp_table') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Anp_table") ? 'active' : '' ?>">
+							<i class="fas fa-gas-pump nav-icon"></i>
+							<p>Tabela ANP</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -419,9 +431,21 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('701.01') ?> href="<?= base_url('general/gnre_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_documents") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Documentos GNRe</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('1020.01') ?> href="<?= base_url('general/iss_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Iss_rules") ? 'active' : '' ?>">
 							<i class="fas fa-percent nav-icon"></i>
 							<p>Regras de ISS</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('391.01') ?> href="<?= base_url('general/fcp_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Fcp_rules") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Regras de FCP</p>
 						</a>
 					</li>
 				</ul>
@@ -923,6 +947,7 @@
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
+				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
@@ -972,6 +997,12 @@
 						<a <?= bloqueio_permissao('155.01') ?> href="<?= base_url('financial/cash_summary') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_summary") ? 'active' : '' ?>">
 							<i class="fas fa-calculator nav-icon"></i>
 							<p>Resumo de caixa</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('financial/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_flow") ? 'active' : '' ?>">
+							<i class="fas fa-water nav-icon"></i>
+							<p>Fluxo de caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1077,6 +1108,37 @@
 							<p>Créditos de fornecedores</p>
 						</a>
 					</li>
+				</ul>
+			</li>
+
+			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
+			<?php
+			$utilitarios = [
+				['financial/recalculations/clients', 'Recalculations', 'clients', '132.01', 'fa-user-check', 'Recalcular crédito dos clientes'],
+				['financial/recalculations/providers', 'Recalculations', 'providers', '133.01', 'fa-truck-loading', 'Recalcular crédito de fornecedores'],
+				['financial/recalculations/accounts', 'Recalculations', 'accounts', '131.01', 'fa-balance-scale', 'Recalcular saldo das contas'],
+				['financial/receipt_issue', 'Receipt_issue', 'index', '071.01', 'fa-receipt', 'Emissão de recibo'],
+				['financial/payables_import', 'Payables_import', 'index', '115.18', 'fa-file-import', 'Importar contas a pagar'],
+			];
+			$menu_open = in_array($controller, ["\App\Controllers\Financial\Recalculations", "\App\Controllers\Financial\Receipt_issue", "\App\Controllers\Financial\Payables_import"]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tools"></i>
+					<p>
+						Utilitários
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($utilitarios as [$rota, $classe, $metodo, $permissao, $icone, $rotulo]): ?>
+						<li class="nav-item">
+							<a <?= bloqueio_permissao($permissao) ?> href="<?= base_url($rota) ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\\" . $classe && $method == $metodo) ? 'active' : '' ?>">
+								<i class="fas <?= $icone ?> nav-icon"></i>
+								<p><?= $rotulo ?></p>
+							</a>
+						</li>
+					<?php endforeach ?>
 				</ul>
 			</li>
 
@@ -1299,7 +1361,7 @@
 				['Cadastros', 'fa-book-open', [
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
 					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
-					['Ramos de atividade', 'fa-tags'],
+					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
 					['Tabela de isenção e redução do IR', 'fa-table'],
