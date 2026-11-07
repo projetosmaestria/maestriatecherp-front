@@ -557,7 +557,12 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
                     '02' => ['exportar a movimentação e a evolução do estoque', 'Relatórios'],
+                    '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
+            ],
+            '059' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
+                'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
             ],
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',

@@ -21,6 +21,15 @@ export const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "c
 export const qtd = (v, casas = 3) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
 export const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? String(d).slice(0, 10).split("-").reverse().join("/") + String(d).slice(10, 16).replace("T", " ") : "");
 export const base = () => window.base_url || "";
+/**
+ * Quantidade de um item de nota na unidade do documento ("20 UND") e, quando a unidade tem fator, a quantidade na
+ * unidade base abaixo ("= 125 M2"). Usa os campos quantidade, unidade, fator, quantidade_base e unidade_base da API.
+ */
+export function qtdUnidade(x, casas = 3) {
+    const fator = Number(x && x.fator) || 1;
+    const baseUn = fator !== 1 && x.unidade_base ? `<div class="grid-subtitulo" title="Na unidade base do produto (fator ${qtd(fator, 7)})">= ${qtd(x.quantidade_base, casas)} ${escapar(x.unidade_base)}</div>` : "";
+    return `${qtd(x && x.quantidade, casas)}${x && x.unidade ? " " + escapar(x.unidade) : ""}${baseUn}`;
+}
 
 export function itensMenu(grupos, { atributo, codigo }) {
     return grupos.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {

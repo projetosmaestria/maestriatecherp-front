@@ -28,6 +28,7 @@ class UserLog extends BaseController
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
         'departamento' => ['nome' => 'Departamentos', 'tela' => 'purchase/departaments/view/'],
         'setores' => ['nome' => 'Setores de estoque', 'tela' => 'purchase/sectors/view/'],
+        'lotes_series' => ['nome' => 'Lotes e séries', 'tela' => 'purchase/lot_series?abrir='],
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
         'cred_clie' => ['nome' => 'Créditos de clientes', 'tela' => 'financial/client_credits/view/'],
         'cred_forn' => ['nome' => 'Créditos de fornecedores', 'tela' => 'financial/provider_credits/view/'],

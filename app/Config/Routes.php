@@ -464,6 +464,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
+        $routes->get('lot_series', 'Lot_series::index');
+        $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');

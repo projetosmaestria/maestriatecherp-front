@@ -11,7 +11,13 @@ import { criarGridProdutos, criarGridMovimentos, ORDENACAO_PRODUTOS, ORDENACAO_M
 
 const CHAVE_FILTROS = "estoque_movimentacao_filtros";
 const CHAVE_PAINEL = "estoque_movimentacao_painel"; // "fechado" quando o usuário recolheu indicadores e gráficos
-const CAMPOS = ["filial", "setor", "produto", "tipo", "ent_sai", "data_inicial", "data_final", "texto", "situacao", "ativo"];
+const CAMPOS = ["filial", "setor", "produto", "tipo", "ent_sai", "data_inicial", "data_final", "texto", "situacao", "ativo", "unidade"];
+// Unidade das quantidades (API: base | entrada | saida; vazio = base, a de fator 1 de cada produto)
+const TEXTO_UNIDADE = {
+    "": "Quantidades na unidade base de cada produto (a de fator 1, ex.: M2). As movimentações mostram também a quantidade e a unidade do documento.",
+    entrada: "Quantidades na unidade padrão de entrada de cada produto (a do saldo do setor, ex.: UND = 6,25 M2). Os totais do painel somam as quantidades já convertidas.",
+    saida: "Quantidades na unidade padrão de saída de cada produto, como a consulta de estoque do SAX desktop. Os totais do painel somam as quantidades já convertidas.",
+};
 const ATIVO_PADRAO = "S"; // posição por produto: só produtos ativos, salvo escolha do usuário
 
 let visao = "produtos";
@@ -55,7 +61,9 @@ function descreverFiltros() {
     if (f.produto) partes.push($("#filtro_produto_texto").val());
     if (f.tipo) partes.push(textoSelecionado("filtro_tipo"));
     if (f.ent_sai) partes.push({ E: "entradas", S: "saídas", X: "não movimentou estoque" }[f.ent_sai]);
+    if (f.unidade) partes.push(f.unidade === "entrada" ? "unidade de entrada" : "unidade de saída");
     $("#resumo_filtros").text(partes.join(" · "));
+    $("#aviso_unidade").text(TEXTO_UNIDADE[f.unidade] || TEXTO_UNIDADE[""]);
 }
 
 function descreverGrid(total) {
@@ -131,6 +139,11 @@ async function atualizarPainel() {
         $("#indicadores_posicao, #indicadores_periodo").empty();
         return;
     }
+    // Linhas de setor com saldo e fator zerado: entram com o fator da unidade do setor (a consulta do desktop as zera)
+    const zerado = r.dados.fator_zerado || {};
+    $("#aviso_fator_zerado").prop("hidden", !(zerado.linhas > 0)).text(zerado.linhas > 0
+        ? `${zerado.linhas.toLocaleString("pt-BR")} ${zerado.linhas === 1 ? "linha de setor tem" : "linhas de setor têm"} saldo com o fator da unidade zerado (${zerado.produtos.toLocaleString("pt-BR")} produto${zerado.produtos === 1 ? "" : "s"}). Aqui esse saldo conta com o fator da unidade ligada ao setor (ou 1), como o SAX desktop usa ao gravar o estoque; a consulta de estoque do desktop mostra essas linhas com saldo zero.`
+        : "");
     renderPainel(r.dados, {
         avisoCustos: document.querySelector(".tela")?.getAttribute("data-aviso-custos") || "",
         situacao: $("#filtro_situacao").val(),
@@ -271,7 +284,7 @@ $(async function () {
     const salvos = filtrosSalvos();
     $("#filtro_data_inicial").val(salvos.data_inicial || inicioMes());
     $("#filtro_data_final").val(salvos.data_final || hoje());
-    ["ent_sai", "texto", "situacao"].forEach((c) => $("#filtro_" + c).val(salvos[c] || ""));
+    ["ent_sai", "texto", "situacao", "unidade"].forEach((c) => $("#filtro_" + c).val(salvos[c] || ""));
     $("#filtro_ativo").val(salvos.ativo !== undefined ? salvos.ativo : ATIVO_PADRAO);
     definirProduto(salvos.produto, salvos.produto_texto);
     await Promise.all([carregarEmpresas(salvos.filial), carregarTipos(salvos.tipo)]);
@@ -282,7 +295,7 @@ $(async function () {
     atualizarPainel();
     mostrarVisao(salvos.visao === "movimentos" ? "movimentos" : "produtos");
 
-    $("#filtro_tipo, #filtro_setor").on("change", () => recarregar());
+    $("#filtro_tipo, #filtro_setor, #filtro_unidade").on("change", () => recarregar());
     // "Não movimentou estoque" (ENT_SAI = X) só tem o que mostrar na lista de movimentações
     $("#filtro_ent_sai").on("change", () => {
         if ($("#filtro_ent_sai").val() === "X" && visao !== "movimentos") mostrarVisao("movimentos", false);

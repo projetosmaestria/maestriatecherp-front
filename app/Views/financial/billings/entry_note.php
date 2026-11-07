@@ -396,7 +396,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                 <th width="40%">Descrição</th>
                                 <th width="15%">Custo</th>
                                 <th width="15%">Estoque</th>
-                                <th width="10%">Unidade</th>
+                                <th width="10%">Unidade de entrada</th>
                             </tr>
                         </thead>
                         <tbody id="lista-selecao-produtos"></tbody>
@@ -424,8 +424,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                 <input type="hidden" id="produto-id">
                 <input type="hidden" id="produto-codigo">
                 <input type="hidden" id="produto-descricao">
-                <input type="hidden" id="produto-unidade">
                 <input type="hidden" id="produto-preco-base">
+
+                <div class="form-group">
+                    <label for="produto-unidade">Unidade</label>
+                    <select class="form-control" id="produto-unidade" aria-describedby="produto-unidade-info"></select>
+                    <div class="ajuda" id="produto-unidade-info" hidden></div>
+                </div>
 
                 <div class="row">
                     <div class="col-6">

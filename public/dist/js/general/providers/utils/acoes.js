@@ -1,4 +1,4 @@
-import { escapar, moeda, qtd, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 
 /*
  * Menu "Mais ações" do fornecedor (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -123,10 +123,10 @@ function compras(f, tipo) {
         resumo: (d) => `${d.total.toLocaleString("pt-BR")} ${agrupar ? (servicos ? "serviços" : "produtos") : "compras"}`,
         desenhar: (x) => (agrupar
             ? `<tr><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${escapar(x.codigo_exibido || x.codigo)}${x.unidade ? ` · ${escapar(x.unidade)}` : ""}</div></td>
-                <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)}</td>
-                <td class="text-right grid-numero">${moeda(x.ultimo_preco)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${dataBr(x.ultima)}</td></tr>`
+                <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)}${x.unidade ? ` ${escapar(x.unidade)}` : ""}</td>
+                <td class="text-right grid-numero">${moeda(x.ultimo_preco)}${x.unidade ? `<div class="grid-subtitulo">por ${escapar(x.unidade)}</div>` : ""}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${dataBr(x.ultima)}</td></tr>`
             : `<tr><td class="text-nowrap">${dataBr(x.data)}</td><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${escapar(x.codigo_exibido || x.codigo)}</div></td>
-                <td class="text-right grid-numero">${qtd(x.quantidade)}${x.unidade ? ` ${escapar(x.unidade)}` : ""}</td><td class="text-right grid-numero">${moeda(x.unitario)}</td>
+                <td class="text-right grid-numero">${qtdUnidade(x)}</td><td class="text-right grid-numero">${moeda(x.unitario)}</td>
                 <td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${nota(x)}</td></tr>`),
     });
     let lista = montar();

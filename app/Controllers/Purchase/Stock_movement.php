@@ -29,6 +29,13 @@ class Stock_movement extends BaseController
     private const ENT_SAI = ['E' => 'Entradas', 'S' => 'Saídas', 'X' => 'Não movimentou estoque'];
     private const ENT_SAI_MOVIMENTO = ['E' => 'Entrada', 'S' => 'Saída', 'X' => 'Não movimentou estoque'];
 
+    // Unidade em que a posição e as movimentações são exibidas (API: unidade = base | entrada | saida)
+    private const UNIDADES = [
+        ''        => 'Unidade base (fator 1)',
+        'entrada' => 'Unidade padrão de entrada',
+        'saida'   => 'Unidade padrão de saída',
+    ];
+
     private const SITUACOES = [
         ''              => 'Com saldo ou movimento',
         'positivo'      => 'Estoque positivo',
@@ -80,6 +87,7 @@ class Stock_movement extends BaseController
         );
         $this->scripts_m[] = '/dist/js/purchase/stock_movement/index.js';
         $this->context['situacoes'] = self::SITUACOES;
+        $this->context['unidades'] = self::UNIDADES;
         $this->context['limite_pdf'] = self::LIMITE_PDF_MOVIMENTOS;
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
@@ -90,7 +98,7 @@ class Stock_movement extends BaseController
     /**
      * Exporta a posição por produto ou as movimentações, com todos os registros dos filtros e da ordem atuais.
      * GET purchase/stock_movement/exportar/{produtos|movimentos}/{csv|xlsx|pdf}?filial=&setor=&produto=&tipo=&ent_sai=
-     *     &data_inicial=&data_final=&texto=&situacao=&ordem=&direcao= (+ filial_nome, setor_nome, produto_nome, tipo_nome só para o texto dos filtros)
+     *     &data_inicial=&data_final=&texto=&situacao=&unidade=&ordem=&direcao= (+ filial_nome, setor_nome, produto_nome, tipo_nome só para o texto dos filtros)
      */
     public function exportar($visao = 'produtos', $formato = 'xlsx')
     {
@@ -256,8 +264,9 @@ class Stock_movement extends BaseController
             return $exportacao->pdf($arquivo, 'Movimentações de estoque', $colunas, $linhas, $descricaoFiltros, 'landscape');
         }
 
-        $cabecalho = ['Data', 'Hora', 'Tipo', 'Entrada/saída', 'Código do produto', 'Produto', 'Código de barras', 'Identificação 1', 'Identificação 2', 'Quantidade (unid. de estoque)', 'Unidade',
-            'Quantidade movimentada', 'Unidade movimentada', 'Setor', 'Empresa', 'Documento', 'Cliente/fornecedor/setores', 'CFOP'];
+        // Quantidade na unidade escolhida na tela (base por padrão) e a do documento (unidade e fator do item)
+        $cabecalho = ['Data', 'Hora', 'Tipo', 'Entrada/saída', 'Código do produto', 'Produto', 'Código de barras', 'Identificação 1', 'Identificação 2', 'Quantidade', 'Unidade',
+            'Quantidade no documento', 'Unidade do documento', 'Fator da unidade do documento', 'Setor', 'Empresa', 'Documento', 'Cliente/fornecedor/setores', 'CFOP'];
         if ($custos) {
             array_push($cabecalho, 'Valor total', 'Custo médio');
         }
@@ -265,7 +274,7 @@ class Stock_movement extends BaseController
         foreach ($dados->data as $m) {
             $linha = [
                 self::data($m->data), $m->hora, $m->tipo_nome, self::ENT_SAI_MOVIMENTO[$m->ent_sai] ?? $m->ent_sai, $m->produto, $m->descricao, $m->codigo_barras ?? '', $m->referencia, $m->outro_cod ?? '',
-                (float) $m->quantidade, $m->unidade, (float) $m->quantidade_mov, $m->unidade_mov, $m->setor_nome, $m->filial,
+                (float) $m->quantidade, $m->unidade, (float) $m->quantidade_mov, $m->unidade_mov, (float) ($m->fator_qtde ?? 1), $m->setor_nome, $m->filial,
                 $m->documento->texto ?? '', $m->participante, $m->cfop,
             ];
             if ($custos) {
@@ -276,7 +285,7 @@ class Stock_movement extends BaseController
 
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Movimentações', $linhas, $descricaoFiltros, [7, 8, 9, 18], 'A2');
+            : $exportacao->xlsx($arquivo, 'Movimentações', $linhas, $descricaoFiltros, [7, 8, 9, 19], 'A2');
     }
 
     private function filtros(): array
@@ -295,6 +304,7 @@ class Stock_movement extends BaseController
             'texto'        => mb_substr($g('texto'), 0, 100),
             'situacao'     => array_key_exists($g('situacao'), self::SITUACOES) ? $g('situacao') : '',
             'ativo'        => in_array($g('ativo'), ['S', 'N'], true) ? $g('ativo') : '',
+            'unidade'      => array_key_exists($g('unidade'), self::UNIDADES) ? $g('unidade') : '',
         ];
     }
 
@@ -313,6 +323,7 @@ class Stock_movement extends BaseController
             $partes[] = ['S' => 'Produtos ativos', 'N' => 'Produtos inativos'][$f['ativo']] ?? 'Produtos ativos e inativos';
         }
         if ($f['texto'] !== '') $partes[] = 'Busca "' . $f['texto'] . '"';
+        $partes[] = 'Quantidades na ' . mb_strtolower(self::UNIDADES[$f['unidade']]) . ' de cada produto';
         return implode(' · ', $partes);
     }
 

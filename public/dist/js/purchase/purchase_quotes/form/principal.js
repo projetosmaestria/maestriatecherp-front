@@ -175,6 +175,12 @@ function preencherSetores(selecionado) {
 
 // ---------- Produtos (criar/editar) ----------
 
+// Preço da compra na unidade escolhida: o da nota se for a mesma sigla; senão o da unidade base × fator da unidade
+function precoNaUnidade(compra, unidade) {
+    if (!unidade || compra.unitario_base === undefined || String(compra.unidade || "").toUpperCase() === String(unidade.sigla || "").toUpperCase()) return compra.unitario;
+    return Math.round(compra.unitario_base * (Number(unidade.fator_qtde) || 1) * 10000) / 10000;
+}
+
 function infoProduto(p, fornecedor) {
     const partes = [];
     const ultima = (fornecedor && p.ultima_compra_fornecedor) || p.ultima_compra;
@@ -184,7 +190,7 @@ function infoProduto(p, fornecedor) {
     } else {
         partes.push("Sem compras registradas");
     }
-    if (p.estoque_atual !== null && p.estoque_atual !== undefined) partes.push(`estoque ${qtdTexto(p.estoque_atual)}`);
+    if (p.estoque_atual !== null && p.estoque_atual !== undefined) partes.push(`estoque ${qtdTexto(p.estoque_atual)}${p.unidade_base ? " " + p.unidade_base : ""}`);
     return partes.join(" · ");
 }
 
@@ -238,8 +244,9 @@ async function selecionarProduto(p, indice) {
         unidades: dados.unidades,
         item_unidade: padrao ? padrao.item : 1,
         quantidade: 1,
-        // Preço sugerido: última compra (deste fornecedor, se houver) ou o último custo do produto
-        unitario: ultima ? ultima.unitario : dados.ult_custo || 0,
+        // Preço sugerido: última compra (deste fornecedor, se houver), convertida para a unidade escolhida (a nota pode
+        // ter outra unidade: unitario_base é o preço na unidade base), ou o último custo do produto
+        unitario: ultima ? precoNaUnidade(ultima, padrao) : dados.ult_custo || 0,
         desconto: 0,
         complemento: "",
         info: infoProduto(dados, fornecedor),
@@ -424,6 +431,9 @@ function seloVariacao(v) {
     return `<span class="badge badge-${cor}" title="Preço deste orçamento em relação à última compra">${texto}</span>`;
 }
 
+// Preço da compra na unidade do item (unitario_item, convertido pela API pelo fator), para comparar com o deste item
+const precoComparado = (c) => Number(c.unitario_item !== undefined ? c.unitario_item : c.unitario) || 0;
+
 function analiseItem(i) {
     const g = i.giro || {};
     const ritmo = { mais_cedo: "mais cedo que o normal", normal: "no ritmo normal", mais_espacado: "mais espaçado que o normal" }[g.ritmo] || "";
@@ -431,9 +441,10 @@ function analiseItem(i) {
         `${g.compras || 0} ${g.compras === 1 ? "compra" : "compras"} nos últimos ${g.dias || 180} dias`,
         g.intervalo_medio ? `a cada ${g.intervalo_medio} dias em média` : "",
         g.dias_desde_ultima !== null && g.dias_desde_ultima !== undefined ? `${g.dias_desde_ultima} dias desde a última${ritmo ? ` (${ritmo})` : ""}` : "",
-        g.quantidade_media ? `média de ${qtdTexto(g.quantidade_media)} por compra` : "",
-        `saídas do estoque: ${qtdTexto(g.saidas)}`,
-        g.estoque_atual !== null && g.estoque_atual !== undefined ? `estoque atual: ${qtdTexto(g.estoque_atual)}` : "",
+        // Quantidades do giro na unidade deste item (a API converte compras, saídas e estoque pelo fator)
+        g.quantidade_media ? `média de ${qtdTexto(g.quantidade_media)}${i.unidade ? " " + i.unidade : ""} por compra` : "",
+        `saídas do estoque: ${qtdTexto(g.saidas)}${i.unidade ? " " + i.unidade : ""}`,
+        g.estoque_atual !== null && g.estoque_atual !== undefined ? `estoque atual: ${qtdTexto(g.estoque_atual)}${i.unidade ? " " + i.unidade : ""}` : "",
     ].filter(Boolean).join(" · ");
     const compras = [i.ultima_compra ? { ...i.ultima_compra, ultima: true } : null, ...(i.compras_anteriores || [])].filter(Boolean);
     const linhas = compras.map((c) => `
@@ -441,8 +452,8 @@ function analiseItem(i) {
             <td>${dataBr(c.data)}${c.ultima ? ' <span class="badge badge-light border">última</span>' : ""}<div class="grid-subtitulo d-sm-none">${escapar(textoValido(c.fornecedor_nome))}</div></td>
             <td class="d-none d-sm-table-cell">${escapar(textoValido(c.fornecedor_nome))}${c.numero_nf ? `<div class="grid-subtitulo">NF ${escapar(c.numero_nf)}</div>` : ""}</td>
             <td class="text-right text-nowrap d-none d-sm-table-cell">${qtdTexto(c.quantidade)} ${escapar(c.unidade || "")}</td>
-            <td class="text-right text-nowrap">${moeda(c.unitario)}</td>
-            <td class="text-right">${seloVariacao(c.unitario > 0 ? Math.round(((i.unitario - c.unitario) / c.unitario) * 1000) / 10 : null)}</td>
+            <td class="text-right text-nowrap">${moeda(c.unitario)}${c.unidade ? `/${escapar(c.unidade)}` : ""}${c.unitario_item !== undefined && c.unidade && c.unidade !== i.unidade ? `<div class="grid-subtitulo">${moeda(c.unitario_item)}/${escapar(i.unidade)}</div>` : ""}</td>
+            <td class="text-right">${seloVariacao(precoComparado(c) > 0 ? Math.round(((i.unitario - precoComparado(c)) / precoComparado(c)) * 1000) / 10 : null)}</td>
         </tr>`).join("");
     return `
         <p class="small mb-2"><b>Giro:</b> ${escapar(giro)}</p>
@@ -455,7 +466,7 @@ function desenharItensLeitura(lista, fornecedorCodigo) {
     $("#tabela_itens_leitura tbody").html(lista.map((i, n) => {
         const u = i.ultima_compra;
         const ultima = u
-            ? `<div class="text-nowrap">${dataBr(u.data)} · ${moeda(u.unitario)} ${seloVariacao(u.variacao_preco)}</div>
+            ? `<div class="text-nowrap">${dataBr(u.data)} · ${moeda(u.unitario)}${u.unidade ? `/${escapar(u.unidade)}` : ""} ${seloVariacao(u.variacao_preco)}</div>
                <div class="grid-subtitulo">${escapar(textoValido(u.fornecedor_nome))}${u.fornecedor_diferente ? ' <span class="badge badge-warning">fornecedor diferente</span>' : ""}</div>`
             : '<span class="grid-subtitulo">Sem compras registradas</span>';
         return `

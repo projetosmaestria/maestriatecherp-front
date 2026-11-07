@@ -160,8 +160,9 @@ function colunaQuantidade(m) {
         return `<span class="grid-numero text-muted">${quantidade(m.quantidade)}</span> <small class="text-muted">${escapar(m.unidade)}</small>`;
     }
     const entrada = m.ent_sai === "E";
-    const convertida = m.fator_qtde !== 1 && m.unidade_mov
-        ? `<div class="grid-subtitulo">${quantidade(m.quantidade_mov)} ${escapar(m.unidade_mov)}</div>` : "";
+    // Quantidade do documento (na unidade do item) quando difere da unidade exibida
+    const convertida = m.unidade_mov && (m.unidade_mov !== m.unidade || Math.abs((Number(m.quantidade_mov) || 0) - (Number(m.quantidade) || 0)) > 1e-7)
+        ? `<div class="grid-subtitulo" title="Quantidade e unidade do documento">${quantidade(m.quantidade_mov)} ${escapar(m.unidade_mov)} no documento</div>` : "";
     return `<span class="grid-numero font-weight-bold">${entrada ? "+" : "−"}${quantidade(m.quantidade)}</span> <small class="text-muted">${escapar(m.unidade)}</small>${convertida}`;
 }
 

@@ -1,5 +1,5 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
-import { escapar, moeda, qtd, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
+import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 
 /*
  * Menu "Mais ações" do produto (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -58,7 +58,7 @@ function clientes(p) {
             return `${d.total.toLocaleString("pt-BR")} cliente${d.total === 1 ? "" : "s"}`;
         },
         desenhar: (x) => `<tr><td><div class="grid-titulo">${escapar(x.apelido || x.nome)}</div><div class="grid-subtitulo">Cód. ${escapar(x.cliente)}${x.apelido && x.nome !== x.apelido ? ` · ${escapar(x.nome)}` : ""}${x.cidade ? ` · ${escapar(x.cidade)}/${escapar(x.estado)}` : ""}</div></td>
-            <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)}</td><td class="text-right grid-numero">${moeda(x.ultimo_preco)}</td>
+            <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)} ${escapar(x.unidade || "")}</td><td class="text-right grid-numero">${moeda(x.ultimo_preco)}${x.unidade ? `<div class="grid-subtitulo">por ${escapar(x.unidade)}</div>` : ""}</td>
             <td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${dataBr(x.ultima)}</td></tr>`,
     });
 }
@@ -73,7 +73,7 @@ async function fornecedores(p) {
         <td class="text-right grid-numero">${v.ultimo_custo === null ? cadeado : moeda(v.ultimo_custo)}</td></tr>`), "Nenhum fornecedor vinculado ao produto.");
     const compras = tabela([["Data"], ["Fornecedor"], ["Quantidade", 1], ["Unitário", 1], ["Nota"]], d.compras.map((c) => `
         <tr><td class="text-nowrap">${dataBr(c.data)}</td><td><div class="grid-titulo">${escapar(c.nome)}</div><div class="grid-subtitulo">Cód. ${escapar(c.fornecedor)}</div></td>
-        <td class="text-right grid-numero">${qtd(c.quantidade)} ${escapar(c.unidade)}</td><td class="text-right grid-numero">${c.unitario === null ? cadeado : moeda(c.unitario)}</td>
+        <td class="text-right grid-numero">${qtdUnidade(c)}</td><td class="text-right grid-numero">${c.unitario === null ? cadeado : moeda(c.unitario)}</td>
         <td class="text-nowrap"><a href="${base()}/financial/billings/view/${c.nota_codigo}" target="_blank" rel="noopener">NF ${escapar(c.nota)}</a></td></tr>`), "Nenhuma compra registrada.");
     $m.find(".modal-body").html(`<h6 class="font-weight-bold">Fornecedores vinculados</h6>${vinculos}<h6 class="font-weight-bold mt-4">Últimas compras <small class="text-muted">· até 50</small></h6>${compras}`);
 }

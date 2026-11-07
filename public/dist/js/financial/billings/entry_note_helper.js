@@ -8,10 +8,106 @@ import {
 import { api_post } from "../../helpers/api/post.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { Transmitir } from "./transmitir.js";
+import { distribuirLotes, lotesConferem, resumoLotes } from "../../helpers/buscas/lote_serie.js";
 
 // Tornar produtosSelecionados global
 window.produtosSelecionados = [];
 let cfopsTransacao = [];
+
+/*
+ * Unidade do item (como a nota do desktop): o usuário escolhe entre as unidades do produto, com a padrão de entrada
+ * já marcada, e vê o fator e quanto entra no estoque na unidade base (a de fator 1). A API recebe unidade_id e confere
+ * a unidade, o fracionável e as casas decimais da quantidade. O custo da listagem é por unidade base: o preço sugerido
+ * é o custo × fator da unidade escolhida.
+ */
+const unidadesDosProdutos = new Map(); // código do produto -> unidades da listagem /produto (padrão de entrada primeiro)
+const custoDosProdutos = new Map(); // código do produto -> último custo por unidade base (sem o arredondamento da grid)
+const loteDosProdutos = new Map(); // código do produto -> controla lote/série (cad_prod.CONTR_LOTE_SERIE = 'S')
+
+/** Abre a distribuição em lotes/séries do item (modal compartilhado helpers/buscas/lote_serie.js). */
+async function distribuirLotesDoItem(index) {
+  const item = window.produtosSelecionados[index];
+  if (!item || !item.contr_lote_serie) return;
+  const lotes = await distribuirLotes({
+    produto: { codigo: item.codigo, descricao: item.descricao }, quantidade: item.quantidade, unidade: item.unidade,
+    setor: $("#setor_id").val() || 0, entSai: "E", lotes: item.lotes || [],
+  });
+  if (lotes) {
+    item.lotes = lotes;
+    if (typeof window.atualizarTabelaProdutosHelper === "function") window.atualizarTabelaProdutosHelper();
+  }
+}
+
+const qtdTexto = (v) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+const escaparHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function unidadeBase(unidades) {
+  return (unidades || []).find((u) => Math.abs(Number(u.fator_qtde) - 1) < 1e-7) || null;
+}
+
+/** Texto da unidade para a listagem e a grid: "UND (×6,25 M2)". */
+function rotuloUnidade(u, unidades) {
+  if (!u) return "";
+  const base = unidadeBase(unidades);
+  const fator = Number(u.fator_qtde) || 1;
+  return fator !== 1 && base ? `${u.sigla} (×${qtdTexto(fator)} ${base.sigla})` : u.sigla;
+}
+
+function unidadeEscolhida() {
+  const opcao = $("#produto-unidade option:selected");
+  if (!opcao.length || !opcao.val()) return null;
+  return { id: Number(opcao.val()), sigla: String(opcao.data("sigla") || ""), fator_qtde: Number(opcao.data("fator")) || 1, fracionavel: String(opcao.data("fracionavel") || "S") };
+}
+
+/** Preenche o seletor de unidade do modal (padrão de entrada marcada, ou a gravada no item ao editar). */
+function prepararUnidades(unidades, selecionada) {
+  const lista = unidades || [];
+  const $sel = $("#produto-unidade");
+  $sel.empty();
+  if (!lista.length) {
+    $sel.append('<option value="">Sem unidade cadastrada</option>').prop("disabled", true);
+  } else {
+    lista.forEach((u) => {
+      const marcas = [u.padr_ent === "S" ? "entrada" : "", u.padr_sai === "S" ? "saída" : ""].filter(Boolean).join(" e ");
+      $sel.append($("<option>").val(u.id).text(`${rotuloUnidade(u, lista)}${marcas ? ` · padrão de ${marcas}` : ""}`)
+        .attr({ "data-sigla": u.sigla, "data-fator": u.fator_qtde, "data-fracionavel": u.fracionavel }));
+    });
+    const padrao = lista.find((u) => String(u.id) === String(selecionada)) || lista.find((u) => u.padr_ent === "S") || lista[0];
+    $sel.val(String(padrao.id)).prop("disabled", lista.length === 1);
+  }
+  $sel.data("unidades", lista);
+}
+
+/** Fator, conversão para a unidade base e regra de fracionável abaixo do seletor. */
+function mostrarConversao() {
+  const u = unidadeEscolhida();
+  const lista = $("#produto-unidade").data("unidades") || [];
+  const base = unidadeBase(lista);
+  const quantidade = parseFloat($("#produto-quantidade").val()) || 0;
+  const partes = [];
+  if (u && base && u.fator_qtde !== 1) {
+    partes.push(`1 ${escaparHtml(u.sigla)} = ${qtdTexto(u.fator_qtde)} ${escaparHtml(base.sigla)}.`);
+    if (quantidade > 0) partes.push(`Entram no estoque <b>${qtdTexto(quantidade * u.fator_qtde)} ${escaparHtml(base.sigla)}</b> (${qtdTexto(quantidade)} ${escaparHtml(u.sigla)}).`);
+  }
+  if (u && u.fracionavel === "N") partes.push("Unidade não fracionável: só quantidade inteira.");
+  $("#produto-unidade-info").html(partes.join(" ")).prop("hidden", !partes.length);
+  $("#produto-quantidade").attr({ step: u && u.fracionavel === "N" ? "1" : "any", min: u && u.fracionavel === "N" ? "1" : "0" });
+}
+
+/** Troca de unidade: o preço sugerido acompanha o fator (custo da listagem por unidade base × fator). */
+function aoTrocarUnidade() {
+  const u = unidadeEscolhida();
+  const base = parseFloat($("#produto-preco-base").val()) || 0;
+  if (u && base > 0) $("#produto-preco").val(formatarMoedaUnidade(base * u.fator_qtde));
+  mostrarConversao();
+  calcularTotalProdutoGlobal();
+}
+
+function formatarMoedaUnidade(valor) {
+  return "R$ " + parseFloat(valor).toFixed(2).replace(".", ",");
+}
+
+let calcularTotalProdutoGlobal = () => {};
 
 // Variáveis para armazenar os estados
 let estadoEmpresa = null;
@@ -124,13 +220,19 @@ $(document).ready(function () {
     $(
       "#produto-quantidade, #produto-preco, #produto-desconto-tipo, #produto-desconto-valor",
     ).off("input").on("input", calcularTotalProduto);
+    $("#produto-quantidade").on("input", mostrarConversao);
+    $("#produto-unidade").off("change").on("change", aoTrocarUnidade);
+    calcularTotalProdutoGlobal = calcularTotalProduto;
 
     $("#btn-confirmar-produto").off("click").on("click", function () {
       const btn = $(this);
       if (btn.prop("disabled")) return;
       btn.prop("disabled", true);
 
-      adicionarProduto();
+      if (adicionarProduto() === false) {
+        btn.prop("disabled", false);
+        return;
+      }
       $("#modal-quantidade-preco").modal("hide");
 
       setTimeout(() => {
@@ -219,12 +321,17 @@ $(document).ready(function () {
 
           if (response && Array.isArray(response.data)) {
             $.each(response.data, function (index, value) {
+              // Unidades do produto (padrão de entrada primeiro), usadas no modal de quantidade
+              unidadesDosProdutos.set(String(value.codigo), Array.isArray(value.unidades) ? value.unidades : []);
+              custoDosProdutos.set(String(value.codigo), Number(value.ult_custo) || 0);
+              loteDosProdutos.set(String(value.codigo), String(value.contr_lote_serie || "").toUpperCase() === "S");
+              const entrada = value.unidade_entrada || (value.unidades || [])[0];
               let obj = [];
               obj.push(value.codigo);
               obj.push(value.descricao);
               obj.push(formatarMoeda(value.ult_custo));
-              obj.push(value.estoque_atual || 0);
-              obj.push(value.unidade || "UN");
+              obj.push(value.estoque_atual ?? value.estoque ?? 0);
+              obj.push(entrada ? rotuloUnidade(entrada, value.unidades) : (value.unidade || "UN"));
 
               objs.push(obj);
             });
@@ -255,7 +362,7 @@ $(document).ready(function () {
         { title: "Descrição" },
         { title: "Custo" },
         { title: "Estoque" },
-        { title: "Unidade" },
+        { title: "Unidade de entrada" },
       ],
       createdRow: function (row, data, dataIndex) {
         $(row).css("cursor", "pointer");
@@ -281,11 +388,11 @@ $(document).ready(function () {
             id: rowData[0],
             codigo: rowData[0],
             descricao: rowData[1],
-            preco_venda: parseFloat(
+            preco_venda: custoDosProdutos.has(String(rowData[0])) ? custoDosProdutos.get(String(rowData[0])) : parseFloat(
               rowData[2].replace(/[^\d,]/g, "").replace(",", "."),
             ),
             estoque_atual: rowData[3],
-            unidade: rowData[4],
+            unidades: unidadesDosProdutos.get(String(rowData[0])) || [],
           };
 
           abrirModalQuantidadePreco(produto, produto.preco_venda);
@@ -302,11 +409,14 @@ $(document).ready(function () {
     $("#produto-id").val(produto.id);
     $("#produto-codigo").val(produto.codigo);
     $("#produto-descricao").val(produto.descricao);
-    $("#produto-unidade").val(produto.unidade || "UN");
+    prepararUnidades(produto.unidades, null);
+    // Custo da listagem por unidade base; o preço sugerido é na unidade escolhida (× fator)
     $("#produto-preco-base").val(precoTabela);
+    const unidade = unidadeEscolhida();
 
     $("#produto-quantidade").val(1).focus();
-    $("#produto-preco").val(formatarMoeda(precoTabela));
+    $("#produto-preco").val(formatarMoeda(precoTabela * (unidade ? unidade.fator_qtde : 1)));
+    mostrarConversao();
     $("#produto-desconto-tipo").val("porcentagem");
     $("#produto-desconto-valor").val("0");
 
@@ -347,6 +457,13 @@ $(document).ready(function () {
   }
 
   function adicionarProduto() {
+    // Unidade não fracionável só aceita quantidade inteira (a API confere também as casas decimais da transação/empresa)
+    const unidadeItem = unidadeEscolhida();
+    const qtdDigitada = parseFloat($("#produto-quantidade").val()) || 0;
+    if (unidadeItem && unidadeItem.fracionavel === "N" && !Number.isInteger(qtdDigitada)) {
+      Swal.fire("Quantidade inválida", `A unidade ${escaparHtml(unidadeItem.sigla)} não é fracionável: informe uma quantidade inteira.`, "warning");
+      return false;
+    }
     // Determina o CFOP base (campo 'cfop' do objeto, não o 'codigo')
     let cfopBase = "";
     if (cfopsTransacao.length > 0) {
@@ -363,7 +480,10 @@ $(document).ready(function () {
       id: $("#produto-id").val(),
       codigo: $("#produto-codigo").val(),
       descricao: $("#produto-descricao").val(),
-      unidade: $("#produto-unidade").val(),
+      unidades: $("#produto-unidade").data("unidades") || [],
+      unidade_id: (unidadeEscolhida() || {}).id || null,
+      unidade: (unidadeEscolhida() || {}).sigla || "",
+      fator_qtde: (unidadeEscolhida() || {}).fator_qtde || 1,
       quantidade: parseFloat($("#produto-quantidade").val()) || 0,
       preco:
         parseFloat(
@@ -388,6 +508,8 @@ $(document).ready(function () {
             .replace(",", "."),
         ) || 0,
       cfop: cfopComPrefixo, // CFOP completo com prefixo (ex: "1.101")
+      contr_lote_serie: loteDosProdutos.get(String($("#produto-id").val())) === true,
+      lotes: [],
     };
 
     // Sempre adiciona como nova linha, permitindo o mesmo produto com qtde/preço diferentes
@@ -405,7 +527,13 @@ $(document).ready(function () {
         }
       }
 
-      produto.uniqueKey = window.produtosSelecionados[indexEdicao].uniqueKey;
+      const anterior = window.produtosSelecionados[indexEdicao];
+      produto.uniqueKey = anterior.uniqueKey;
+      // Lotes já distribuídos continuam no item (mesmo produto); se a quantidade mudou, a grid pede para revisar
+      if (anterior.id == produto.id) {
+        produto.contr_lote_serie = produto.contr_lote_serie || !!anterior.contr_lote_serie;
+        produto.lotes = anterior.lotes || [];
+      }
       window.produtosSelecionados[indexEdicao] = produto;
       $("#btn-confirmar-produto").removeData("editando-index");
     } else {
@@ -422,6 +550,12 @@ $(document).ready(function () {
     }
 
     atualizarTabelaProdutos();
+
+    // Produto com lote/série: abre a distribuição assim que o modal da quantidade fechar
+    const indice = typeof indexEdicao !== "undefined" && indexEdicao !== null && indexEdicao !== "" ? indexEdicao : window.produtosSelecionados.length - 1;
+    if (produto.contr_lote_serie && !lotesConferem(produto.lotes, produto.quantidade)) {
+      $("#modal-quantidade-preco").one("hidden.bs.modal", () => distribuirLotesDoItem(indice));
+    }
   }
 
   function atualizarTabelaProdutos() {
@@ -472,10 +606,25 @@ $(document).ready(function () {
       }
 
       tr.append(`<td class="grid-numero">${produto.codigo}</td>`);
-      tr.append(`<td>${produto.descricao}</td>`);
+      const tdDescricao = $("<td>").text(produto.descricao);
+      if (produto.contr_lote_serie) {
+        const ok = lotesConferem(produto.lotes, produto.quantidade);
+        $("<div>").addClass("mt-1").append(
+          $("<button>").attr({ type: "button", title: "Lotes e séries do item" })
+            .addClass(`btn btn-sm ${ok ? "btn-outline-secondary" : "btn-outline-danger"}`)
+            .html(`<i class="fas fa-layer-group mr-1"></i>${ok ? "Lotes" : "Distribuir em lotes"}`)
+            .on("click", () => distribuirLotesDoItem(index)),
+          ok ? $("<span>").addClass("grid-subtitulo ml-2").text(resumoLotes(produto.lotes))
+            : $("<span>").addClass("text-danger small ml-2").text(produto.lotes && produto.lotes.length ? "a soma dos lotes não confere com a quantidade" : "obrigatório: o produto controla lote/série"),
+        ).appendTo(tdDescricao);
+      }
+      tr.append(tdDescricao);
       tr.append(`<td class="text-center">${cfopCell}</td>`);
+      const base = unidadeBase(produto.unidades);
+      const conversao = Number(produto.fator_qtde) !== 1 && base
+        ? `<div class="grid-subtitulo">${qtdTexto(produto.quantidade * produto.fator_qtde)} ${escaparHtml(base.sigla)} no estoque</div>` : "";
       tr.append(
-        `<td class="text-right grid-numero">${formatarNumero(produto.quantidade, 2)} ${produto.unidade}</td>`,
+        `<td class="text-right grid-numero">${qtdTexto(produto.quantidade)} ${escaparHtml(produto.unidade)}${conversao}</td>`,
       );
       tr.append(`<td class="text-right grid-numero">${formatarMoeda(produto.preco)}</td>`);
       tr.append(
@@ -528,8 +677,9 @@ $(document).ready(function () {
     $("#produto-id").val(produto.id);
     $("#produto-codigo").val(produto.codigo);
     $("#produto-descricao").val(produto.descricao);
-    $("#produto-unidade").val(produto.unidade);
-    $("#produto-preco-base").val(produto.preco);
+    prepararUnidades(produto.unidades, produto.unidade_id);
+    // Base do preço sugerido ao trocar a unidade: o preço digitado dividido pelo fator da unidade do item
+    $("#produto-preco-base").val(produto.preco / (Number(produto.fator_qtde) || 1));
 
     $("#produto-quantidade").val(produto.quantidade);
     $("#produto-preco").val(formatarMoeda(produto.preco));
@@ -538,6 +688,7 @@ $(document).ready(function () {
 
     // Armazena o índice de edição para que adicionarProduto saiba que é uma edição
     $("#btn-confirmar-produto").data("editando-index", index);
+    mostrarConversao();
 
     calcularTotalProduto();
     $("#modal-quantidade-preco").modal("show");
@@ -1106,6 +1257,16 @@ function SalvarEntryNote() {
     return;
   }
 
+  // Produtos com lote/série: a soma dos lotes tem de bater com a quantidade (a API confere de novo)
+  const semLotes = window.produtosSelecionados.filter((p) => p.contr_lote_serie && !lotesConferem(p.lotes, p.quantidade));
+  if (semLotes.length) {
+    Swal.fire({
+      icon: "warning", title: "Distribua os lotes",
+      html: `Os produtos abaixo controlam lote/série: use o botão <b>Distribuir em lotes</b> de cada item.<ul class="text-left mt-2 mb-0">${semLotes.map((p) => `<li>${escaparHtml(p.codigo)} - ${escaparHtml(p.descricao)}</li>`).join("")}</ul>`,
+    });
+    return;
+  }
+
   // Aplica o prefixo aos CFOPs dos produtos antes de salvar (garantia)
   aplicarPrefixoCFOPaProdutos();
 
@@ -1200,7 +1361,14 @@ function SalvarEntryNote() {
       valor_desconto: desconto || 0,
       total: produto.preco * produto.quantidade - (desconto || 0),
       cfop: produto.cfop, // CFOP completo com prefixo (ex: "1.101")
-      unidade: produto.unidade || "UN",
+      // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)
+      unidade_id: produto.unidade_id || undefined,
+      unidade: produto.unidade || undefined,
+      // Lotes/séries (produto com controle): a rotina de estoque da API valida, cria o lote novo e grava
+      lotes: produto.contr_lote_serie ? (produto.lotes || []).map((l) => ({
+        lote_serie_id: l.lote_serie_id || undefined, lote: l.lote, serie: l.serie, validade: l.validade || undefined,
+        fabricacao: l.fabricacao || undefined, quantidade: l.quantidade,
+      })) : undefined,
     };
   });
   notaData.tributos = {

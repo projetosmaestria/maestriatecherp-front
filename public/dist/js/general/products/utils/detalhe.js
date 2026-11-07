@@ -52,8 +52,8 @@ function movimento(p) {
     const o = p.orcamentos_abertos;
     return `
         <div class="pd-indicadores">
-            <div class="pd-indicador"><small>Última compra</small><strong>${c ? dataBr(c.data) : "—"}</strong><small>${c ? `${escapar(c.participante)}${c.unitario !== null ? ` · ${moeda(c.unitario)}` : ""}` : "nenhuma"}</small></div>
-            <div class="pd-indicador"><small>Última venda</small><strong>${v ? dataBr(v.data) : "—"}</strong><small>${v ? `${escapar(v.participante)} · ${moeda(v.unitario)}` : "nenhuma"}</small></div>
+            <div class="pd-indicador"><small>Última compra</small><strong>${c ? dataBr(c.data) : "—"}</strong><small>${c ? `${escapar(c.participante)}${c.unitario !== null ? ` · ${moeda(c.unitario)}${c.unidade ? "/" + escapar(c.unidade) : ""}` : ""}` : "nenhuma"}</small></div>
+            <div class="pd-indicador"><small>Última venda</small><strong>${v ? dataBr(v.data) : "—"}</strong><small>${v ? `${escapar(v.participante)} · ${moeda(v.unitario)}${v.unidade ? "/" + escapar(v.unidade) : ""}` : "nenhuma"}</small></div>
             <div class="pd-indicador"><small>Em orçamentos</small><strong>${qtd(o.quantidade)}</strong><small>${o.orcamentos} em aberto</small></div>
         </div>`;
 }

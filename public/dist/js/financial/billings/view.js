@@ -108,6 +108,13 @@ function preencherCabecalho(n) {
 
 // ---------- Itens e resumo ----------
 
+// Quantidade na unidade do documento (como na nota) e, quando a unidade tem fator, a quantidade na unidade base
+function quantidadeItem(i) {
+    const base = parseFloat(i.fator) && parseFloat(i.fator) !== 1 && i.unidade_base
+        ? `<div class="grid-subtitulo" title="Quantidade na unidade base do produto (fator ${numero(i.fator, 4)})">= ${numero(i.quantidade_base, 4)} ${escapar(i.unidade_base)}</div>` : "";
+    return `${numero(i.quantidade, 4)}${i.unidade ? " " + escapar(i.unidade) : ""}${base}`;
+}
+
 function preencherItens(itens) {
     const lista = Array.isArray(itens) ? itens : [];
     $("#itens_total").text(lista.length ? `· ${lista.length} ${lista.length === 1 ? "item" : "itens"}` : "");
@@ -116,7 +123,7 @@ function preencherItens(itens) {
             <td class="grid-numero">${escapar(i.item)}</td>
             <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div></td>
             <td class="grid-numero d-none d-md-table-cell">${escapar(i.cfop || "")}</td>
-            <td class="text-right grid-numero">${numero(i.quantidade)}</td>
+            <td class="text-right grid-numero">${quantidadeItem(i)}</td>
             <td class="text-right grid-numero d-none d-sm-table-cell">${moeda(i.valor_unitario)}</td>
             <td class="text-right grid-numero d-none d-md-table-cell">${parseFloat(i.valor_desconto) ? moeda(i.valor_desconto) : "—"}</td>
             <td class="text-right grid-numero font-weight-bold">${moeda(i.total)}</td>

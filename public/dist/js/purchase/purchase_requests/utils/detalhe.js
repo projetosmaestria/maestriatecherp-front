@@ -64,7 +64,7 @@ function compras(o) {
     const custo = o.custos && o.custos.bloqueado ? bloqueado(o.custos.mensagem) : `<span class="grid-numero">${moeda(o.custos.ultimo_custo)}</span>`;
     const unit = c && c.unitario !== null ? ` · ${moeda(c.unitario)}/${escapar(c.unidade || "un")}` : "";
     return `<section class="pd-secao"><h3>Compras do produto</h3>
-        ${linha("Última compra", c ? `${dataBr(c.data)} · NF ${escapar(c.numero)}<div class="grid-subtitulo">${escapar(c.fornecedor || "")} · ${qtd(c.quantidade)} ${escapar(c.unidade || "")}${unit}</div>` : '<span class="grid-subtitulo">sem compra registrada</span>')}
+        ${linha("Última compra", c ? `${dataBr(c.data)} · NF ${escapar(c.numero)}<div class="grid-subtitulo">${escapar(c.fornecedor || "")} · ${qtd(c.quantidade)} ${escapar(c.unidade || "")}${c.fator && c.fator !== 1 && c.unidade_base ? ` (= ${qtd(c.quantidade_base)} ${escapar(c.unidade_base)})` : ""}${unit}</div>` : '<span class="grid-subtitulo">sem compra registrada</span>')}
         ${linha("Último custo", custo)}
     </section>`;
 }

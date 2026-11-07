@@ -80,12 +80,23 @@
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
                     <div class="form-group">
+                        <label for="filtro_unidade">Unidade</label>
+                        <select id="filtro_unidade" class="form-control" data-segmentos title="Unidade em que as quantidades são exibidas">
+                            <?php foreach ($unidades as $codigo => $nome): ?>
+                                <option value="<?= $codigo ?>" data-rotulo="<?= esc(['' => 'Base', 'entrada' => 'Entrada', 'saida' => 'Saída'][$codigo]) ?>"><?= esc($nome) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
                 <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                <!-- Unidade das quantidades e linhas de setor com fator zerado (preenchido por index.js) -->
+                <p class="ajuda mb-1" id="aviso_unidade"></p>
+                <p class="ajuda mb-1" id="aviso_fator_zerado" hidden></p>
 
                 <!-- Fórmula do estoque real (Parâmetros) -->
                 <div class="formula-estoque">
