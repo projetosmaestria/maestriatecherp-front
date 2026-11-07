@@ -255,7 +255,7 @@ class Stock_movement extends BaseController
             $linhas = array_map(fn($m) => [
                 ['texto' => self::data($m->data), 'sub' => $m->hora],
                 ['texto' => $m->tipo_nome, 'sub' => $m->ent_sai === 'X' ? 'Não movimentou estoque' : ''],
-                ['texto' => $m->produto . ' - ' . $m->descricao, 'sub' => implode(' · ', array_filter(array_merge(self::identificacoes($m), [$m->unidade])))],
+                ['texto' => $m->produto . ' - ' . $m->descricao, 'sub' => implode(' · ', array_filter(array_merge(self::identificacoes($m), [$m->unidade, self::lotes($m) !== '' ? 'Lotes: ' . self::lotes($m) : ''])))],
                 ['texto' => $m->documento->texto ?? '', 'sub' => $m->participante],
                 $m->setor_nome,
                 $m->ent_sai === 'E' ? self::qtd($m->quantidade) : '',
@@ -266,7 +266,7 @@ class Stock_movement extends BaseController
 
         // Quantidade na unidade escolhida na tela (base por padrão) e a do documento (unidade e fator do item)
         $cabecalho = ['Data', 'Hora', 'Tipo', 'Entrada/saída', 'Código do produto', 'Produto', 'Código de barras', 'Identificação 1', 'Identificação 2', 'Quantidade', 'Unidade',
-            'Quantidade no documento', 'Unidade do documento', 'Fator da unidade do documento', 'Setor', 'Empresa', 'Documento', 'Cliente/fornecedor/setores', 'CFOP'];
+            'Quantidade no documento', 'Unidade do documento', 'Fator da unidade do documento', 'Setor', 'Empresa', 'Documento', 'Cliente/fornecedor/setores', 'CFOP', 'Lotes/séries'];
         if ($custos) {
             array_push($cabecalho, 'Valor total', 'Custo médio');
         }
@@ -275,7 +275,7 @@ class Stock_movement extends BaseController
             $linha = [
                 self::data($m->data), $m->hora, $m->tipo_nome, self::ENT_SAI_MOVIMENTO[$m->ent_sai] ?? $m->ent_sai, $m->produto, $m->descricao, $m->codigo_barras ?? '', $m->referencia, $m->outro_cod ?? '',
                 (float) $m->quantidade, $m->unidade, (float) $m->quantidade_mov, $m->unidade_mov, (float) ($m->fator_qtde ?? 1), $m->setor_nome, $m->filial,
-                $m->documento->texto ?? '', $m->participante, $m->cfop,
+                $m->documento->texto ?? '', $m->participante, $m->cfop, self::lotes($m),
             ];
             if ($custos) {
                 array_push($linha, (float) ($m->total ?? 0), (float) ($m->custo_medio ?? 0));
@@ -285,7 +285,7 @@ class Stock_movement extends BaseController
 
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Movimentações', $linhas, $descricaoFiltros, [7, 8, 9, 19], 'A2');
+            : $exportacao->xlsx($arquivo, 'Movimentações', $linhas, $descricaoFiltros, [7, 8, 9, 19, 20], 'A2');
     }
 
     private function filtros(): array
@@ -305,6 +305,7 @@ class Stock_movement extends BaseController
             'situacao'     => array_key_exists($g('situacao'), self::SITUACOES) ? $g('situacao') : '',
             'ativo'        => in_array($g('ativo'), ['S', 'N'], true) ? $g('ativo') : '',
             'unidade'      => array_key_exists($g('unidade'), self::UNIDADES) ? $g('unidade') : '',
+            'lote'         => mb_substr($g('lote'), 0, 50),
         ];
     }
 
@@ -323,8 +324,18 @@ class Stock_movement extends BaseController
             $partes[] = ['S' => 'Produtos ativos', 'N' => 'Produtos inativos'][$f['ativo']] ?? 'Produtos ativos e inativos';
         }
         if ($f['texto'] !== '') $partes[] = 'Busca "' . $f['texto'] . '"';
+        if ($visao === 'movimentos' && $f['lote'] !== '') $partes[] = 'Lote/série "' . $f['lote'] . '"';
         $partes[] = 'Quantidades na ' . mb_strtolower(self::UNIDADES[$f['unidade']]) . ' de cada produto';
         return implode(' · ', $partes);
+    }
+
+    /** Lotes/séries do movimento ("Lote A1 (6), Série S2 (1)"), na unidade do documento. */
+    private static function lotes($m): string
+    {
+        return implode(', ', array_map(function ($l) {
+            $nome = implode(' / ', array_filter([!empty($l->lote) ? 'Lote ' . $l->lote : '', !empty($l->serie) ? 'Série ' . $l->serie : ''])) ?: 'Lote ' . ($l->lote_serie ?? '');
+            return $nome . ' (' . self::qtd($l->quantidade ?? 0) . ')' . (!empty($l->validade) ? ' val. ' . self::data($l->validade) : '');
+        }, (array) ($m->lotes ?? [])));
     }
 
     /** Código de barras, Identificação 1 e Identificação 2 abreviados (mesmo texto da grid). */

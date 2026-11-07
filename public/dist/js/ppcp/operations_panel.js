@@ -1,6 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
+import { distribuirLotes, lotesConferem, resumoLotes } from "../helpers/buscas/lote_serie.js";
 
 // Controle da tela do Painel de Operações (Kanban e Lista) do PPCP
 $(document).ready(function () {
@@ -1572,6 +1573,46 @@ $(document).ready(function () {
   }
 
   // ===== GERAR SOLICITAÇÃO DE TRANSFERÊNCIA =====
+  // Lotes/séries: produto com "Controla lote/série" leva os lotes escolhidos no setor de origem (modal compartilhado
+  // helpers/buscas/lote_serie.js; a API grava em lotes_series_movint e o SAX desktop os aplica ao efetuar)
+  const transfLoteSerie = new Set();   // produtos que controlam lote (POST /operacoes/estoque-setor → lote_serie)
+  const transfLotes = new Map();       // produto -> lotes escolhidos [{ lote_serie_id, lote, serie, quantidade }]
+
+  function desenharLotesTransf($row) {
+    const prodId = Number($row.data("id"));
+    const $cel = $row.find(".transf-lotes");
+    if (!transfLoteSerie.has(prodId)) { $cel.empty(); return; }
+    const qtd = parseFloat($row.find(".input-transf-qtd").val()) || 0;
+    const lotes = transfLotes.get(prodId) || [];
+    const ok = lotesConferem(lotes, qtd);
+    $cel.html(`
+      <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 mt-1 btn-transf-lotes" data-id="${prodId}" title="Lotes e séries do item (saem do setor de origem)">
+        <i class="fas fa-layer-group mr-1"></i>${ok ? "Lotes" : "Escolher lotes"}
+      </button>
+      <div class="${ok ? "text-muted" : "text-danger"}" style="font-size: 0.72rem; white-space: normal;">${ok ? $("<div>").text(resumoLotes(lotes)).html() : (lotes.length ? "a soma dos lotes não confere" : "obrigatório: controla lote/série")}</div>`);
+  }
+
+  async function escolherLotesTransf(prodId) {
+    const $row = $(`#modal-transf-tbody tr.transf-row[data-id="${prodId}"]`);
+    const origemId = parseInt($("#modal-transf-setor-origem").val());
+    const qtd = parseFloat($row.find(".input-transf-qtd").val()) || 0;
+    if (!origemId) { toastr.warning("Selecione o setor de origem antes de escolher os lotes."); return; }
+    if (!(qtd > 0)) { toastr.warning("Informe a quantidade a transferir antes de escolher os lotes."); return; }
+    // O modal de lotes (Bootstrap) fica por baixo deste painel: esconde o painel enquanto escolhe
+    const $overlay = $("#modal-solicitacao-transf-overlay").removeClass("open");
+    try {
+      const lotes = await distribuirLotes({
+        produto: { codigo: prodId, descricao: $row.data("desc") || $row.find(".transf-item-desc").text() },
+        quantidade: qtd, unidade: $row.find(".input-transf-qtd").data("unid") || "", setor: origemId, entSai: "S",
+        lotes: transfLotes.get(prodId) || [],
+      });
+      if (lotes) transfLotes.set(prodId, lotes);
+    } finally {
+      $overlay.addClass("open");
+      desenharLotesTransf($row);
+    }
+  }
+
   // Consulta estoques dos componentes no setor de origem selecionado e recalcula o saldo da origem
   async function atualizarEstoquesOrigemTransf() {
     if (!currentEngResponse || !currentEngResponse.componentes || currentEngResponse.componentes.length === 0) {
@@ -1590,6 +1631,8 @@ $(document).ready(function () {
       const resp = await callApiPost("/operacoes/estoque-setor", { setorId: origemId, produtos: prodIds }, true);
       const estoques = (resp && resp.estoques) ? resp.estoques : {};
       currentTransfEstoquesOrigem = estoques;
+      transfLoteSerie.clear();
+      ((resp && resp.lote_serie) || []).forEach((id) => transfLoteSerie.add(Number(id)));
 
       $("#modal-transf-tbody tr.transf-row").each(function () {
         const prodId = $(this).data("id");
@@ -1617,6 +1660,7 @@ $(document).ready(function () {
             ${saldoOrigem <= 0 ? ' <small class="badge badge-danger py-0 px-1">Falta</small>' : ''}
           </span>
         `);
+        desenharLotesTransf($(this));
       });
     } catch (err) {
       console.warn("[TRANSF] Falha ao atualizar estoques do setor de origem:", err);
@@ -1725,6 +1769,7 @@ $(document).ready(function () {
           <td class="text-right">
             <input type="number" step="any" min="0.0001" class="form-control form-control-sm text-right font-weight-bold input-transf-qtd"
               value="${qtdFormatada}" data-id="${comp.codigo}" data-unid="${comp.unidade || 'UN'}" style="max-width: 120px; display: inline-block;">
+            <div class="transf-lotes"></div>
           </td>
         </tr>
       `;
@@ -1759,7 +1804,10 @@ $(document).ready(function () {
       }
     });
 
+    // Lotes escolhidos valem para o setor de origem: abrir o painel ou trocar a origem limpa a escolha
+    transfLotes.clear();
     $selectOrigem.off("change.transfOrigem").on("change.transfOrigem", function () {
+      transfLotes.clear();
       atualizarEstoquesOrigemTransf();
     });
 
@@ -1812,6 +1860,7 @@ $(document).ready(function () {
 
     const itens = [];
     const itensCriticos = [];
+    const semLotes = [];
 
     $(".chk-transf-item:checked").each(function () {
       const prodId = $(this).data("id");
@@ -1825,11 +1874,17 @@ $(document).ready(function () {
       const saldoOrigem = isNaN(saldoOrigemAttr) ? (estOrigem - qtd) : saldoOrigemAttr;
 
       if (prodId && qtd > 0) {
-        itens.push({
+        const item = {
           produto_id: prodId,
           quantidade: qtd,
           unidade: unid
-        });
+        };
+        if (transfLoteSerie.has(Number(prodId))) {
+          const lotes = transfLotes.get(Number(prodId)) || [];
+          if (!lotesConferem(lotes, qtd)) semLotes.push(`#${prodId} - ${desc}`);
+          item.lotes = lotes.map((l) => ({ lote_serie_id: l.lote_serie_id, quantidade: l.quantidade }));
+        }
+        itens.push(item);
 
         // Se o saldo do produto no setor de origem for negativo ou igual a 0
         if (estOrigem <= 0 || saldoOrigem <= 0) {
@@ -1847,6 +1902,17 @@ $(document).ready(function () {
 
     if (itens.length === 0) {
       toastr.warning("Selecione ao menos um componente com quantidade válida maior que zero.");
+      return;
+    }
+
+    // Produto com lote/série: a soma dos lotes escolhidos tem de bater com a quantidade (a API confere de novo)
+    if (semLotes.length > 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Escolha os lotes",
+        html: `Os produtos abaixo controlam lote/série: use o botão <b>Escolher lotes</b> de cada item para dizer de quais lotes do setor de origem eles saem.<ul class="text-left mt-2 mb-0">${semLotes.map((t) => `<li>${$("<div>").text(t).html()}</li>`).join("")}</ul>`,
+        confirmButtonText: "Entendi",
+      });
       return;
     }
 
@@ -1918,6 +1984,9 @@ $(document).ready(function () {
       }
 
       closeSolicitacaoTransfModal(false);
+      transfLotes.clear();
+      // Lote vencido na escolha: a API aceita e devolve o aviso
+      (response.avisos || []).forEach((aviso) => toastr.warning(aviso, "Lotes e séries", { timeOut: 10000 }));
 
       // Sucesso com Swal.fire em vez de toastr
       await Swal.fire({
@@ -2254,8 +2323,13 @@ $(document).ready(function () {
       atualizarContadorTransf();
     });
 
+    $(document).on("click", ".btn-transf-lotes", function () {
+      escolherLotesTransf(Number($(this).data("id")));
+    });
+
     $(document).on("input change", ".input-transf-qtd", function () {
       const $row = $(this).closest("tr");
+      desenharLotesTransf($row);
       const est = parseFloat($row.attr("data-estoque-origem")) || 0;
       const qtd = parseFloat($(this).val()) || 0;
       const saldo = est - qtd;

@@ -171,6 +171,10 @@
                         <i class="fas fa-search" aria-hidden="true"></i>
                         <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Buscar produto ou documento" aria-label="Buscar na grid">
                     </div>
+                    <div class="campo-busca-icone" id="filtro_lote_caixa" hidden>
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="filtro_lote" class="form-control" autocomplete="off" maxlength="50" placeholder="Lote ou série" aria-label="Filtrar as movimentações por lote ou série" title="Movimentações do lote ou da série (produtos que controlam lote/série)">
+                    </div>
                     <select id="filtro_situacao" class="form-control" aria-label="Situação do estoque">
                         <?php foreach ($situacoes as $codigo => $nome): ?>
                             <option value="<?= $codigo ?>"><?= esc($nome) ?></option>

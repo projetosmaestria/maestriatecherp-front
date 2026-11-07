@@ -11,7 +11,7 @@ import { criarGridProdutos, criarGridMovimentos, ORDENACAO_PRODUTOS, ORDENACAO_M
 
 const CHAVE_FILTROS = "estoque_movimentacao_filtros";
 const CHAVE_PAINEL = "estoque_movimentacao_painel"; // "fechado" quando o usuário recolheu indicadores e gráficos
-const CAMPOS = ["filial", "setor", "produto", "tipo", "ent_sai", "data_inicial", "data_final", "texto", "situacao", "ativo", "unidade"];
+const CAMPOS = ["filial", "setor", "produto", "tipo", "ent_sai", "data_inicial", "data_final", "texto", "situacao", "ativo", "unidade", "lote"];
 // Unidade das quantidades (API: base | entrada | saida; vazio = base, a de fator 1 de cada produto)
 const TEXTO_UNIDADE = {
     "": "Quantidades na unidade base de cada produto (a de fator 1, ex.: M2). As movimentações mostram também a quantidade e a unidade do documento.",
@@ -35,7 +35,7 @@ function lerFiltros() {
 
 /** Filtros do painel (sem a busca e a situação, que são só da grid). */
 function filtrosPainel() {
-    const { texto, situacao, ativo, ...f } = lerFiltros();
+    const { texto, situacao, ativo, lote, ...f } = lerFiltros();
     return f;
 }
 
@@ -75,6 +75,7 @@ function descreverGrid(total) {
         partes.push({ S: "ativos", N: "inativos" }[$("#filtro_ativo").val()] || "ativos e inativos");
     }
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (visao === "movimentos" && f.lote) partes.push(`lote/série "${f.lote}"`);
     $("#resumo_grid").text(partes.join(" · "));
 }
 
@@ -156,6 +157,8 @@ function mostrarVisao(nova, recarregarGrid = true) {
     $("#grid_produtos").prop("hidden", nova !== "produtos");
     $("#grid_movimentos").prop("hidden", nova !== "movimentos");
     $("#filtro_situacao, #filtro_ativo").prop("hidden", nova !== "produtos");
+    // Lote/série: só nas movimentações (mvto_lotes_series)
+    $("#filtro_lote_caixa").prop("hidden", nova !== "movimentos");
     // "306*" (código + caractere especial) busca só aquele produto, nas duas visões
     $("#filtro_texto").attr({
         placeholder: nova === "produtos" ? "Produto, código de barras ou identificação (306* = código exato)" : "Produto ou nº do documento (306* = código exato)",
@@ -237,6 +240,7 @@ function exportar(visaoExportada, formato) {
     const [coluna, direcao] = grid && grid.order()[0] ? grid.order()[0] : [0, visaoExportada === "produtos" ? "asc" : "desc"];
     const f = lerFiltros();
     if (visaoExportada !== visao && visaoExportada === "movimentos") f.situacao = "";
+    if (visaoExportada !== "movimentos") f.lote = "";
     const params = new URLSearchParams({
         ...f,
         ordem: mapa[coluna] || (visaoExportada === "produtos" ? "descricao" : "data"),
@@ -284,7 +288,7 @@ $(async function () {
     const salvos = filtrosSalvos();
     $("#filtro_data_inicial").val(salvos.data_inicial || inicioMes());
     $("#filtro_data_final").val(salvos.data_final || hoje());
-    ["ent_sai", "texto", "situacao", "unidade"].forEach((c) => $("#filtro_" + c).val(salvos[c] || ""));
+    ["ent_sai", "texto", "situacao", "unidade", "lote"].forEach((c) => $("#filtro_" + c).val(salvos[c] || ""));
     $("#filtro_ativo").val(salvos.ativo !== undefined ? salvos.ativo : ATIVO_PADRAO);
     definirProduto(salvos.produto, salvos.produto_texto);
     await Promise.all([carregarEmpresas(salvos.filial), carregarTipos(salvos.tipo)]);
@@ -334,7 +338,7 @@ $(async function () {
     });
 
     let temporizador = null;
-    $("#filtro_texto").on("input", () => {
+    $("#filtro_texto, #filtro_lote").on("input", () => {
         clearTimeout(temporizador);
         temporizador = setTimeout(() => recarregar({ painel: false }), 350);
     });

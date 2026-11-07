@@ -10,7 +10,10 @@ import { itensMenu, base } from "../../../helpers/acoes_registro.js";
 /** HTML dos itens do menu para um lote (linha da API: codigo, produto, produto_descricao). */
 export function menuAcoes(r) {
     return itensMenu([
-        ["Lote / série", [["rastreio", "fa-route", "Rastreio (entradas e saídas)"]]],
+        ["Lote / série", [
+            ["rastreio", "fa-route", "Rastreio (entradas e saídas)"],
+            ["movimentacao-lote", "fa-exchange-alt", "Movimentação de estoque deste lote"],
+        ]],
         ["Produto", [
             ["lotes-produto", "fa-layer-group", "Todos os lotes deste produto"],
             ["produto", "fa-box", "Abrir cadastro do produto"],
@@ -34,9 +37,13 @@ export function ligarAcoes({ registro, abrirPrevia, filtrarProduto }) {
             case "lotes-produto": return filtrarProduto(r.produto, `${r.produto} - ${r.produto_descricao || ""}`);
             case "produto": location.href = `${base()}/general/products/view/${r.produto}`; return;
             case "movimentacao":
+            case "movimentacao-lote":
                 try {
                     const salvos = JSON.parse(sessionStorage.getItem("estoque_movimentacao_filtros") || "null") || {};
-                    sessionStorage.setItem("estoque_movimentacao_filtros", JSON.stringify({ ...salvos, produto: String(r.produto), produto_texto: `${r.produto} - ${r.produto_descricao || ""}`, visao: "movimentos" }));
+                    const filtro = { ...salvos, produto: String(r.produto), produto_texto: `${r.produto} - ${r.produto_descricao || ""}`, visao: "movimentos", lote: "" };
+                    // Do lote: todas as movimentações dele (desde 2000), filtradas pelo número do lote ou da série
+                    if (acao === "movimentacao-lote") Object.assign(filtro, { lote: r.lote || r.serie || "", data_inicial: "2000-01-01", data_final: new Date().toLocaleDateString("sv-SE") });
+                    sessionStorage.setItem("estoque_movimentacao_filtros", JSON.stringify(filtro));
                 } catch (erro) { /* armazenamento indisponível: abre a tela sem o filtro */ }
                 location.href = `${base()}/purchase/stock_movement`;
                 return;
