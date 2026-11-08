@@ -587,6 +587,15 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['imprimir orçamentos de compra', 'Visualizar'],
                 ],
             ],
+            // 049 não tem Alterar nem Excluir (como no desktop): o estorno é um novo acerto e usa o Novo (02)
+            '049' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 049 - Acertos de estoque',
+                'funcoes' => [
+                    '01' => ['consultar os acertos de estoque', 'Consultar'],
+                    '02' => ['lançar e estornar acertos de estoque', 'Novo'],
+                    '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
+                ],
+            ],
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [

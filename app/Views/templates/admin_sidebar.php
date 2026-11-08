@@ -647,6 +647,7 @@
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Stock_movement",
+				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Lot_series",
 			]);
 			?>
@@ -688,6 +689,12 @@
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Movimentação de Estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale-right nav-icon"></i>
+							<p>Acertos de estoque</p>
 						</a>
 					</li>
 					<li class="nav-item">

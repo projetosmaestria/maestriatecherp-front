@@ -508,6 +508,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
         $routes->get('lot_series', 'Lot_series::index');
         $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
+        $routes->get('stock_adjustments', 'Stock_adjustments::index');
+        $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
+        $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
+        $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');

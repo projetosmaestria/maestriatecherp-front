@@ -29,7 +29,7 @@
     </div>
 </div>
 
-<div class="content tela" data-limite-pdf="<?= (int) $limite_pdf ?>" <?= bloqueio_permissao('009.11', 'data-aviso-custos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?>>
+<div class="content tela" data-limite-pdf="<?= (int) $limite_pdf ?>" <?= bloqueio_permissao('009.11', 'data-aviso-custos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?> <?= bloqueio_permissao('049.01', 'data-aviso-acertos') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

@@ -150,6 +150,10 @@ function colunaDocumento(m) {
     if (doc.tipo === "nota") {
         titulo = `<a ${linkPermitido(`${window.base_url || ""}/financial/billings/view/${doc.codigo}`, "notas")}>${titulo}</a>`;
     }
+    // Acerto de estoque: abre a visualização do acerto (Compras > Estoque > Acertos de estoque); o histórico vem como participante
+    if (doc.tipo === "acerto") {
+        titulo = `<a ${linkPermitido(`${window.base_url || ""}/purchase/stock_adjustments/view/${doc.codigo}`, "acertos")}>${titulo}</a>`;
+    }
     const sub = [m.participante, m.cfop ? `CFOP ${m.cfop}` : ""].filter(Boolean).join(" · ");
     return `<div class="grid-titulo">${titulo}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
 }
