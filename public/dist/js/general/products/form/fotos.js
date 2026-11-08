@@ -2,7 +2,8 @@ import { avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar } from "../utils/listagem.js";
 
 /*
- * Fotos do produto, gravadas no banco como no SAX desktop. A primeira é a principal (usada nas vendas e integrações).
+ * Fotos do produto, gravadas como o SAX desktop grava (parâmetro "Como gravar as fotos dos produtos": imagem no banco
+ * ou arquivo na pasta de fotos; a API decide e informa em `situacao`). A primeira é a principal (vendas e integrações).
  * Incluir, remover e mudar a principal grava na hora, sem depender do botão Salvar.
  */
 
@@ -36,7 +37,7 @@ function desenhar() {
     $("#lista_fotos").html(fotos.length
         ? fotos.map((f, i) => `
             <figure class="foto-produto" data-codigo="${f.codigo}">
-                <a href="${urlFoto(f)}" target="_blank" rel="noopener"><img src="${urlFoto(f)}" alt="${escapar(f.descricao || "Foto do produto")}"></a>
+                <a href="${urlFoto(f)}" target="_blank" rel="noopener"${f.arquivo ? ` title="Arquivo na pasta de fotos: ${escapar(f.arquivo)}"` : ""}><img src="${urlFoto(f)}" alt="${escapar(f.descricao || "Foto do produto")}" onerror="this.outerHTML='<div class=&quot;text-muted small py-4&quot;>Imagem não encontrada${f.arquivo ? " na pasta de fotos" : ""}</div>'"></a>
                 <figcaption>
                     ${i === 0 ? '<span class="badge badge-primary">Principal</span>' : ""}
                     ${leitura ? "" : `
@@ -70,10 +71,16 @@ async function enviar(arquivos) {
     $("#btn_adicionar_foto").prop("disabled", false).html('<i class="fas fa-camera mr-1"></i> Adicionar fotos');
 }
 
-export function iniciarFotos({ produto, lista = [], modo }) {
+export function iniciarFotos({ produto, lista = [], modo, situacao = null }) {
     codigo = produto;
     fotos = lista;
     leitura = modo === "view";
+    if (situacao) {
+        $("#fotos_situacao").text(situacao.texto || "").toggleClass("d-none", !situacao.texto);
+        if (situacao.aviso) $("#fotos_aviso").removeClass("d-none").text(situacao.aviso);
+        if (situacao.formatos) $("#fotos_formatos").text(situacao.formatos);
+        if (situacao.accept) $("#foto_arquivo").attr("accept", situacao.accept);
+    }
     desenhar();
     if (leitura) return;
 

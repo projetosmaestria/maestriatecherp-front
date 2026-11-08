@@ -285,11 +285,19 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                             <div class="custom-control custom-switch mb-3">
                                 <input type="checkbox" class="custom-control-input" id="contr_lote_serie" name="contr_lote_serie" ' . $bloqueio . '>
                                 <label class="custom-control-label" for="contr_lote_serie">Controla lote / número de série</label>
+                                <div class="ajuda" id="lote_ajuda">As notas e movimentos pedem a distribuição da quantidade em lotes ou séries. Só muda com o estoque zerado; desligar só é possível enquanto o produto não tem lote ou série cadastrado.</div>
+                                <div class="campo-alerta d-none" id="lote_bloqueio"></div>
                             </div>
                         </div>
                         <div class="col-4 col-md-2">' . $numero('estoque_min', 'Estoque mínimo', '', 3) . '</div>
                         <div class="col-4 col-md-2">' . $numero('estoque_max', 'Estoque máximo', '', 3) . '</div>
                         <div class="col-4 col-md-2">' . $numero('lote_economico', 'Lote econômico', '', 3) . '</div>
+                        <div class="col-6 col-md-3">' . $numero('prazo_dias_lote_mont', 'Prazo de validade do lote (dias)', 'Usado pelo lote de montagem para calcular a validade. Só com o controle de lote/série ligado.', 0) . '</div>
+                    </div>
+                    <div id="lote_resumo" class="d-none mb-3">
+                        <label class="d-block">Lotes e séries com saldo</label>
+                        <div id="lista_lotes"></div>
+                        <button type="button" id="btn_ver_lotes" class="btn btn-sm btn-outline-secondary mt-2"><i class="fas fa-barcode mr-1"></i> Ver em Lotes e séries</button>
                     </div>
                     <div id="estoque_setores" class="d-none">
                         <label class="d-block">Saldo por setor</label>
@@ -404,11 +412,13 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
 
                 <?php if ($method != 'create'): ?>
                     <?= $secao('secao_fotos', 'Fotos', 'a primeira é a principal', '
+                        <p class="ajuda mt-0" id="fotos_situacao"></p>
+                        <div class="campo-alerta d-none mb-2" id="fotos_aviso"></div>
                         <div id="lista_fotos" class="fotos-produto"></div>
                         ' . ($leitura ? '' : '<div class="mt-2">
                             <input type="file" id="foto_arquivo" accept="image/jpeg,image/png,image/gif,image/webp" class="d-none" multiple>
                             <button type="button" id="btn_adicionar_foto" class="btn btn-sm btn-outline-primary" ' . bloqueio_permissao('009.09') . '><i class="fas fa-camera mr-1"></i> Adicionar fotos</button>
-                            <span class="ajuda ml-2">JPG, PNG, GIF ou WebP de até 5 MB. As fotos são gravadas na hora, sem precisar salvar.</span>
+                            <span class="ajuda ml-2"><span id="fotos_formatos">JPG ou PNG</span> de até 5 MB. As fotos são gravadas na hora, sem precisar salvar.</span>
                         </div>')) ?>
 
                     <?= $secao('secao_uso', 'Uso do produto', 'movimentos e vínculos que impedem a exclusão', '

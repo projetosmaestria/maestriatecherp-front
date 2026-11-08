@@ -10,6 +10,7 @@ import { iniciarFotos } from "./fotos.js";
 import { iniciarBeneficios, coletarBeneficios } from "./beneficios.js";
 import { iniciarFornecedores, coletarFornecedores } from "./fornecedores.js";
 import { iniciarEstrutura, coletarEstrutura, perguntarCustoComposicao } from "./estrutura.js";
+import { abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 
 let alterado = false;
 const marcarAlterado = () => (alterado = true);
@@ -17,7 +18,7 @@ const marcarAlterado = () => (alterado = true);
 // Campos simples da tela (id = nome na API)
 const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "outro_cod", "msg_produto", "observacoes", "observacoes2", "observacoes3", "aplicacao", "descricao_ecommerce", "informacao_html", "url_video"];
 // Casas decimais: as de quantidade seguem o parâmetro da empresa (DECIMAL_PROD_QTDE), ajustadas em aplicarRegras()
-const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0, valor_unidade_produzida: 4 };
+const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0, valor_unidade_produzida: 4, prazo_dias_lote_mont: 0 };
 const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "nivel", "cest", "local_produto"];
 const CHAVES = { ativo: "S", mov_saldo: "N", contr_lote_serie: "N", produto_sem_gtin: "N", usar_desc: "N" };
 
@@ -160,6 +161,40 @@ const BUSCAS = {
     }),
 };
 
+// ---------- Controle de lote/série ----------
+
+/**
+ * Como o desktop (CadProdutos.pas): a marca só muda com o estoque zerado e fora da grade (a API confere de novo e
+ * também recusa desligar com lote/série cadastrado); o prazo de validade só é editável com o controle ligado.
+ * Mostra os lotes com saldo, com o atalho para Compras > Estoque > Lotes e séries filtrada pelo produto.
+ */
+function aplicarLote(lc, produto, leitura) {
+    lc = lc || {};
+    const ajustarPrazo = () => $("#prazo_dias_lote_mont").prop("disabled", leitura || !$("#contr_lote_serie").is(":checked"));
+    if (lc.tipo_controle === "L" && lc.exigir_validade) $("label[for=prazo_dias_lote_mont]").addClass("obrigatorio");
+    if (!leitura && lc.pode_alterar === false) {
+        $("#contr_lote_serie").prop("disabled", true);
+        $("#lote_bloqueio").removeClass("d-none").text(lc.motivo || "O controle de lote/série não pode ser alterado.");
+    }
+    ajustarPrazo();
+    $("#contr_lote_serie").on("change", ajustarPrazo);
+
+    const lista = Array.isArray(lc.lotes) ? lc.lotes : [];
+    if (!produto || !lista.length) return;
+    const nome = (l) => [l.lote && `Lote ${l.lote}`, l.serie && `Série ${l.serie}`].filter(Boolean).join(" · ") || "Sem identificação";
+    const validade = (l) => (l.validade ? `${l.vencido ? "Venceu em" : "Validade"} ${l.validade.split("-").reverse().join("/")}` : "Sem validade");
+    const mais = lc.lotes_com_saldo > lista.length ? `<p class="ajuda mb-0">Mostrando ${lista.length} de ${lc.lotes_com_saldo} lotes com saldo (os que vencem primeiro).</p>` : "";
+    $("#lote_resumo").removeClass("d-none");
+    $("#lista_lotes").html(`<table class="table grid-padrao mb-0"><tbody>${lista.map((l) => `
+        <tr><td><div class="grid-titulo">${escapar(nome(l))}</div><div class="grid-subtitulo${l.vencido ? " text-danger" : ""}">${escapar(validade(l))}</div></td>
+        <td class="text-right grid-numero">${formatarNumero(l.saldo, regras.casas_qtde, 0)}</td></tr>`).join("")}</tbody></table>${mais}`);
+    $("#btn_ver_lotes").on("click", () => abrirTelaFiltrada({
+        chave: "lotes_series", rota: "purchase/lot_series",
+        condicao: condicaoEm("produto", produto.codigo, `${produto.codigo} - ${produto.descricao || ""}`),
+        filtros: { texto: "", setor: "", saldo: "com_saldo", validade: "", divergencia: "" },
+    }));
+}
+
 // ---------- Leitura e gravação ----------
 
 function preencher(p) {
@@ -235,6 +270,9 @@ function validar() {
     if ((regras.niveis || []).length && !$("#nivel").val()) pendencias.push({ campo: "#nivel", texto: "Nível" });
     const dados = coletar(pendencias);
     if (dados.estoque_max && dados.estoque_min > dados.estoque_max) pendencias.push({ campo: "#estoque_min", texto: "Estoque mínimo maior que o máximo" });
+    if ($("label[for=prazo_dias_lote_mont]").hasClass("obrigatorio") && dados.contr_lote_serie === "S" && !$("#contr_lote_serie").prop("disabled") && !dados.prazo_dias_lote_mont) {
+        pendencias.push({ campo: "#prazo_dias_lote_mont", texto: "Prazo de validade do lote (dias)" });
+    }
     if (!pendencias.length) return dados;
 
     pendencias.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -308,7 +346,8 @@ export function iniciarFormulario(modo) {
             await Promise.all([carregarSubgrupos(produto.grupo, produto.subgrupo, produto.subgrupo_nome), carregarCategorias(produto.categoria),
                 carregarCests(produto.class_fiscal, produto.cest, produto.cests)]);
             preencher(produto);
-            iniciarFotos({ produto: produto.codigo, lista: produto.fotos, modo });
+            iniciarFotos({ produto: produto.codigo, lista: produto.fotos, modo, situacao: produto.fotos_situacao });
+            aplicarLote(produto.lote_controle, produto, leitura);
             carregarLocais(produto.setores, produto.local_produto);
             iniciarHistorico({ tabela: "cad_prod", registroId: $("#id").val() });
         } else {
@@ -321,6 +360,7 @@ export function iniciarFormulario(modo) {
             $("#nivel").val(regras.nivel_padrao || "");
             $("#mov_saldo").prop("checked", regras.mov_saldo_padrao === "S");
             $("#usar_desc").prop("checked", regras.usar_desc_padrao === "S");
+            aplicarLote(novo.lote_controle, null, leitura);
         }
         const podePrecos = (produto || novo).pode_precos !== false && $("#form-cadastro").data("pode-precos") !== 0;
         iniciarUnidades({ lista: produto ? produto.unidades : [], modo, alterou: marcarAlterado });
