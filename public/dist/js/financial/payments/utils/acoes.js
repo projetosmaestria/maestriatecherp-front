@@ -3,6 +3,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
+import { abrirAlcada } from "./alcada.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
@@ -34,17 +35,25 @@ const GRUPOS = [
 
 export function itensMenu(t) {
     lembrar(t);
+    // Título na aprovação por alçada: "Aprovação por alçada" em Consultar e sem o Aprovar/Retirar antigo (a liberação é da cadeia)
+    if (t.alcada) {
+        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...GRUPOS[0][1]]], GRUPOS[1]];
+        return montarItens(grupos, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}`);
+    }
     // Aprovar / retirar aprovação usa o mesmo tratamento do botão da grid (index.js, .btn-aprovacao)
     const avisoAprovar = avisoPermissao("aprovar");
     const aprovar = avisoAprovar
         ? `<a class="dropdown-item" href="#" data-sem-permissao="${escapar(avisoAprovar)}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`
         : `<a class="dropdown-item btn-aprovacao" href="#" data-codigo="${escapar(t.codigo)}" data-aprovar="${t.aprovado ? 0 : 1}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`;
-    // Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
+    return montarItens(GRUPOS, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
+}
+
+// Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
+function itemBaixa(t) {
     const pago = Number(t.valor_pago) > 0 || /^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01";
     const [acaoBaixa, iconeBaixa, textoBaixa] = pago ? ["estornar-baixa", "fa-undo", "Estornar baixa"] : ["baixar", "fa-hand-holding-usd", "Baixar (dinheiro)"];
     const avisoBaixa = avisoPermissao(acaoBaixa);
-    const baixar = `<a class="dropdown-item" href="#" ${avisoBaixa ? `data-sem-permissao="${escapar(avisoBaixa)}"` : `data-acao-pagar="${acaoBaixa}" data-codigo="${escapar(t.codigo)}"`}><i class="fas ${iconeBaixa} fa-fw mr-2 text-muted"></i>${textoBaixa}</a>`;
-    return montarItens(GRUPOS, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${baixar}${aprovar}`);
+    return `<a class="dropdown-item" href="#" ${avisoBaixa ? `data-sem-permissao="${escapar(avisoBaixa)}"` : `data-acao-pagar="${acaoBaixa}" data-codigo="${escapar(t.codigo)}"`}><i class="fas ${iconeBaixa} fa-fw mr-2 text-muted"></i>${textoBaixa}</a>`;
 }
 
 const titulo = (t) => `Título ${escapar(t.codigo)}${t.documento ? ` · doc. ${escapar(t.documento)}` : ""}`;
@@ -183,12 +192,13 @@ async function recibo(t) {
     w.document.close();
 }
 
-export function ligarAcoesPagar({ aoAlterar } = {}) {
+export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
     $(document).on("click", "[data-acao-pagar]", function (e) {
         e.preventDefault();
         const acao = $(this).data("acao-pagar");
         const t = titulos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         switch (acao) {
+            case "alcada": abrirAlcada(t.codigo, { subtitulo: titulo(t), aoAlterar: aoAlterarAlcada || aoAlterar }); break;
             case "baixa":
                 if (!(Number(t.valor_pago) > 0)) return toastr["info"]("Este título ainda não foi pago.");
                 baixa(t); break;

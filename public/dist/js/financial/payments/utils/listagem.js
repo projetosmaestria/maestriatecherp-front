@@ -4,6 +4,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { seloAlcada, subtituloAlcada } from "./alcada.js";
 
 /*
  * Listagem de Pagamentos (contas a pagar): grade (DataTables) e cards com o essencial para pagar.
@@ -59,13 +60,16 @@ function situacao(t) {
 const pago = (t) => situacao(t).classe === "pago";
 const filialCodigo = (t) => (t.filial && typeof t.filial === "object" ? t.filial.codigo : t.filial);
 
+// Título na aprovação por alçada (t.alcada): selo da cadeia no lugar de Aprovado/Aguardando
 function seloAprovacao(t) {
+    if (t.alcada) return seloAlcada(t.alcada);
     return t.aprovado
         ? '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Aprovado</span>'
         : '<span class="badge badge-warning">Aguardando aprovação</span>';
 }
 
 function quemAprovou(t) {
+    if (t.alcada) return subtituloAlcada(t.alcada, t);
     if (!t.aprovado) return "";
     const nome = t.aprovador ? t.aprovador.nome || `usuário ${t.aprovador.codigo}` : "";
     return [nome ? "por " + nome : "", t.data_aprovacao ? "em " + dataHora(t.data_aprovacao) : ""].filter(Boolean).join(" ");
@@ -73,6 +77,8 @@ function quemAprovou(t) {
 
 /** Botão Aprovar / Retirar aprovação (115.16). Sem a permissão, o clique mostra o aviso. */
 function botaoAprovacao(t, classe = "btn-sm") {
+    // Na alçada a liberação é da cadeia: o botão abre o painel da aprovação (Mais ações > Aprovação por alçada)
+    if (t.alcada) return `<button type="button" class="btn ${classe} btn-outline-primary" data-acao-pagar="alcada" data-codigo="${t.codigo}"><i class="fas fa-sitemap mr-1"></i>Ver aprovação</button>`;
     if (t.aprovado && pago(t)) return "";
     const aviso = avisoPermissao("aprovar");
     const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-codigo="${t.codigo}" data-aprovar="${t.aprovado ? 0 : 1}"`;

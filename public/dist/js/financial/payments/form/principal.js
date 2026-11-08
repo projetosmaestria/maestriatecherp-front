@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { abrirAlcada, seloAlcada, subtituloAlcada, alcadaDaSituacao } from "../utils/alcada.js";
 
 /*
  * Financeiro > Pagamentos: formulário único (create/edit/view) do título de contas a pagar.
@@ -181,7 +182,26 @@ function situacaoPagamento(t) {
     return '<span class="badge badge-light border">A vencer</span>';
 }
 
+/** Título na aprovação por alçada: mostra o estado da cadeia e o botão do painel (sem Aprovar/Retirar). */
+function preencherAlcada(t) {
+    $("#aprovacao_info").html(`${seloAlcada(t.alcada)} <span class="grid-subtitulo">${escapar(subtituloAlcada(t.alcada, t))}</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btn_ver_alcada"><i class="fas fa-sitemap mr-1"></i>Ver aprovação por alçada</button>`);
+    $("#aprovacao_info").siblings(".ajuda").text("Este título está na aprovação por alçada: a liberação do pagamento é feita pela cadeia de aprovadores (painel ao lado ou aplicativo).");
+    $("#pagamento_info").html(situacaoPagamento(t));
+    $("#selos_titulo").html(seloAlcada(t.alcada));
+}
+
+/** Depois de uma ação no painel da alçada: relê a situação e redesenha o bloco. */
+async function atualizarAlcada() {
+    const id = $("#id").val();
+    const r = await api_requisicao("GET", `/alcadas/situacoes?codigos=${encodeURIComponent(id)}`);
+    if (!r.ok || !titulo) return;
+    titulo.alcada = alcadaDaSituacao(r.dados && r.dados[String(id)]);
+    preencherAprovacao(titulo);
+}
+
 function preencherAprovacao(t) {
+    if (t.alcada) return preencherAlcada(t);
     const pago = parseFloat(t.valor_pago) > 0 || dataIso(t.data_pagamento);
     const aviso = avisoPermissao("aprovar");
     const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-aprovar="${t.aprovado ? 0 : 1}"`;
@@ -363,6 +383,7 @@ export function iniciarFormulario(modo) {
             await carregar(modo);
             iniciarHistorico({ tabela: "ct_pagar", registroId: $("#id").val() });
             $(document).on("click", "#btn_aprovacao[data-aprovar]", function () { alterarAprovacao(String($(this).data("aprovar")) === "1"); });
+            $(document).on("click", "#btn_ver_alcada", () => abrirAlcada($("#id").val(), { aoAlterar: atualizarAlcada }));
         } else {
             $("#data_lancamento").val(hoje());
             const d = new Date();

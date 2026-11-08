@@ -360,6 +360,15 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'alçadas de aprovação',
                 'funcoes' => ['03' => ['alterar as alçadas de aprovação e sincronizar a aprovação', 'Alterar']],
             ],
+            // Financeiro > Pagamentos > Aprovação de pagamentos (alçadas): consultar a aprovação de qualquer título e reenviar
+            '1022' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1022 - Aprovação de pagamentos',
+                'objeto' => 'a aprovação de pagamentos',
+                'funcoes' => [
+                    '01' => ['consultar a aprovação por alçada de qualquer título', 'Consultar'],
+                    '02' => ['reenviar títulos para aprovação', 'Reenviar para aprovação'],
+                ],
+            ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
             // Função "DRE" do desktop, no item 149 - Análise financeira

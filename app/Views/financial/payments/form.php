@@ -28,7 +28,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>>
+<div class="content tela" <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?> <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>>
     <div class="container-fluid">
         <form id="form-pagamento" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>
