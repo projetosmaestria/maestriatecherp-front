@@ -13,6 +13,8 @@ import { api_get } from "../api/get.js";
  *              vencido aparece em vermelho com aviso e não é bloqueado.
  *   lotesConferem(lotes, quantidade)   true quando a soma dos lotes é igual à quantidade
  *   resumoLotes(lotes)                 texto curto ("L1 (6), L2 (4)") para a linha da grid
+ *   informarLotesPendentes(pendencias) abre a distribuição de cada item que a API pediu (422 com lotes_necessarios:
+ *       encerramento da ordem de produção, lote de montagem) e devolve [{ ...pendência, lotes }] ou null (cancelado)
  *
  * Tipo do controle (Parâmetros do sistema): L = lote, S = série (cada série vale 1), A = lote e série.
  */
@@ -285,4 +287,22 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
         $m.on("hidden.bs.modal", () => { $m.remove(); resolve(resultado); });
         $m.modal("show");
     });
+}
+
+/**
+ * Lotes que a API pediu ao gravar (422 com `lotes_necessarios`: [{ tipo, ent_sai, item, seq, produto, descricao,
+ * unidade, quantidade, setor, lotes (sugestão) }]): abre a distribuição de cada um, na ordem. Devolve a lista com os
+ * lotes escolhidos ou null quando o usuário cancela algum.
+ */
+export async function informarLotesPendentes(pendencias) {
+    const lista = [];
+    for (const p of pendencias || []) {
+        const lotes = await distribuirLotes({
+            produto: { codigo: p.produto, descricao: `${p.tipo === "acabado" ? "Produto acabado" : "Componente"}: ${p.descricao || ""}` },
+            quantidade: p.quantidade, unidade: p.unidade || "", setor: p.setor || 0, entSai: p.ent_sai === "S" ? "S" : "E", lotes: p.lotes || [],
+        });
+        if (!lotes) return null;
+        lista.push({ ...p, lotes });
+    }
+    return lista;
 }

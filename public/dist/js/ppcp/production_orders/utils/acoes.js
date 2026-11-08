@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { textoRoteiroOrigem } from "./detalhe.js";
+import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
 
 /*
  * Menu "Mais ações" da ordem de produção (linha da listagem, prévia e visualização), com as ações da consulta de
@@ -190,6 +191,9 @@ const TEXTO_CUSTO_MEDIO = "Atenção: o custo médio do produto será alterado. 
  * Encerrar (424.06), como o "Encerrar" da consulta do desktop: a janela traz o ajuste de empenho (utilizado, perdido e
  * setor de cada componente), o setor do produto acabado e a quantidade que entra no estoque; com o parâmetro de custo
  * médio em "Perguntar", a tela pergunta antes de gravar. A API grava tudo numa transação.
+ * Lotes/séries: o produto acabado que controla lote pede os lotes (distribuição compartilhada, como o desktop no
+ * encerramento); o componente que controla lote mostra os lotes que vão sair (os do ajuste de empenho do desktop ou a
+ * escolha automática FIFO do desktop) e o botão "Lotes" troca a escolha. Se a API pedir lotes (422), a tela pergunta.
  */
 async function encerrar(op) {
     const r = await api_requisicao("GET", `/ordens_producao/${encodeURIComponent(op.codigo)}/encerramento`);
@@ -203,7 +207,12 @@ async function encerrar(op) {
         <tr data-i="${i}"><td><div class="grid-titulo">${escapar(c.descricao || `Produto ${c.produto}`)}</div><div class="grid-subtitulo">Cód. ${escapar(c.produto)} · previsto ${qtd(c.previsto)} ${escapar(c.unidade || "")}</div></td>
         <td style="min-width:7rem"><input type="number" min="0" step="any" class="form-control form-control-sm text-right enc-util" value="${c.utilizado > 0 ? c.utilizado : c.previsto}" aria-label="Utilizado"></td>
         <td style="min-width:6rem"><input type="number" min="0" step="any" class="form-control form-control-sm text-right enc-perd" value="${c.perdido}" aria-label="Perdido"></td>
-        <td style="min-width:9rem"><select class="form-control form-control-sm enc-setor" aria-label="Setor">${opcoesSetor(setoresDe(c.setor), c.setor)}</select></td></tr>`).join("");
+        <td style="min-width:9rem"><select class="form-control form-control-sm enc-setor" aria-label="Setor">${opcoesSetor(setoresDe(c.setor), c.setor)}</select></td></tr>
+        ${c.lote_serie ? `<tr data-lotes="${i}"><td colspan="4" class="pt-0 border-top-0"><div class="d-flex flex-wrap align-items-center small" style="gap:.5rem"><span class="badge badge-light border">Lotes/séries</span><span class="enc-lotes-texto text-muted"></span><button type="button" class="btn btn-outline-secondary btn-sm ml-auto enc-lotes-btn" data-i="${i}"><i class="fas fa-layer-group mr-1"></i>Lotes</button></div></td></tr>` : ""}`).join("");
+    // Lotes escolhidos na tela (null = a API decide: ajuste de empenho do desktop ou escolha automática FIFO)
+    const lotesComp = d.componentes.map(() => null);
+    let lotesAcabado = null;
+    const ORIGEM_LOTES = { empenho: "separados no ajuste de empenho", automatico: "escolha automática (FIFO, ordem de cadastro dos lotes)", pendente: "sem saldo suficiente nos lotes do setor: escolha os lotes" };
     const entrada = d.entrada.origem === "parcial"
         ? `${qtd(d.entrada.quantidade)} ${escapar(d.produto.unidade || "")} <small class="text-muted">(a quantidade da ordem menos ${qtd(d.entrada.parcial)} já encerrado parcialmente)</small>`
         : d.entrada.origem === "produzido"
@@ -223,9 +232,46 @@ async function encerrar(op) {
         ${d.componentes.length ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-2"><thead><tr><th>Componente</th><th class="text-right">Utilizado</th><th class="text-right">Perdido</th><th>Setor</th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<p class="text-muted">Esta ordem não tem componentes.</p>'}
         <div class="pd-linha"><span>Entrada do produto acabado</span><span>${entrada}</span></div>
         <div class="pd-linha"><span>Setor do produto acabado</span><span>${setorAcabado}</span></div>
+        ${d.produto.lote_serie ? `<div class="pd-linha"><span>Lotes/séries do produto acabado <span class="text-danger">*</span></span><span><span id="enc_lotes_acabado" class="text-muted small mr-2">não informados</span><button type="button" class="btn btn-outline-secondary btn-sm" id="enc_lotes_acabado_btn"><i class="fas fa-layer-group mr-1"></i>Informar lotes</button></span></div>` : ""}
         <div class="pd-linha"><span>Custo médio do produto</span><span>${{ ALTERAR_AUTOMATICAMENTE: "será recalculado", NAO_ALTERAR: "não será alterado", PERGUNTAR: "a tela pergunta ao encerrar" }[d.custo_medio] || ""}</span></div>
         <p class="small text-muted mt-2 mb-0">As operações em aberto são finalizadas e a ordem passa para Encerrada. O estorno (Mais ações &gt; Estornar encerramento) desfaz o movimento de estoque.</p>`);
     $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary" id="btn_confirmar_encerrar"><i class="fas fa-flag-checkered mr-1"></i>Encerrar</button>');
+    const quantidadeComp = (i) => {
+        const $l = $m.find(`tr[data-i=${i}]`);
+        return Math.round((Number($l.find(".enc-util").val() || 0) + Number($l.find(".enc-perd").val() || 0)) * 1e7) / 1e7;
+    };
+    const desenharLotes = () => {
+        d.componentes.forEach((c, i) => {
+            if (!c.lote_serie) return;
+            const $t = $m.find(`tr[data-lotes=${i}] .enc-lotes-texto`);
+            if (lotesComp[i]) $t.text(`${resumoLotes(lotesComp[i])} (escolhidos)`);
+            else $t.text(c.lotes_sugeridos && c.lotes_sugeridos.length && c.lotes_origem !== "pendente" ? `${resumoLotes(c.lotes_sugeridos)} · ${ORIGEM_LOTES[c.lotes_origem] || ""}` : (ORIGEM_LOTES[c.lotes_origem] || "definidos ao encerrar"));
+        });
+        if (d.produto.lote_serie) $m.find("#enc_lotes_acabado").text(lotesAcabado ? resumoLotes(lotesAcabado) : "não informados");
+    };
+    desenharLotes();
+    // Quantidade ou setor do componente mudou: a escolha feita na tela deixa de valer (a API sugere de novo)
+    $m.on("change", ".enc-util, .enc-perd, .enc-setor", function () {
+        const i = Number($(this).closest("tr").data("i"));
+        if (lotesComp[i]) { lotesComp[i] = null; desenharLotes(); }
+    });
+    $m.on("click", ".enc-lotes-btn", async function () {
+        const i = Number($(this).data("i"));
+        const c = d.componentes[i];
+        const setor = Number($m.find(`tr[data-i=${i}] .enc-setor`).val() || 0);
+        const quantidade = quantidadeComp(i);
+        if (!setor || !(quantidade > 0)) return Swal.fire({ icon: "info", title: "Lotes do componente", text: "Informe o utilizado e o setor do componente antes de escolher os lotes.", confirmButtonColor: "#3d5170" });
+        const atuais = lotesComp[i] || (Number(c.setor) === setor ? (c.lotes_sugeridos || []) : []);
+        const r = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade, unidade: c.unidade || "", setor, entSai: "S", lotes: atuais });
+        if (r) { lotesComp[i] = r; desenharLotes(); }
+    });
+    const pedirLotesAcabado = async () => {
+        const setor = d.setor_acabado.escolher ? Number($m.find("#enc_setor_acabado").val() || 0) : d.setor_acabado.codigo;
+        const r = await distribuirLotes({ produto: { codigo: d.produto.codigo, descricao: d.produto.descricao }, quantidade: d.entrada.quantidade, unidade: d.produto.unidade || "", setor, entSai: "E", lotes: lotesAcabado || [] });
+        if (r) { lotesAcabado = r; desenharLotes(); }
+        return r;
+    };
+    $m.on("click", "#enc_lotes_acabado_btn", pedirLotesAcabado);
     $m.on("click", "#btn_confirmar_encerrar", async () => {
         const componentes = d.componentes.map((c, i) => {
             const $l = $m.find(`tr[data-i=${i}]`);
@@ -242,12 +288,31 @@ async function encerrar(op) {
             Swal.fire({ icon: "warning", title: "Confira o ajuste de empenho", html: `<ul class="text-left small mb-0">${pendentes.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#3d5170" });
             return;
         }
+        if (d.produto.lote_serie && d.entrada.quantidade > 0 && !lotesAcabado && !(await pedirLotesAcabado())) return;
         let alterar_custo_medio = false;
         if (d.custo_medio === "PERGUNTAR") {
             const resp = await Swal.fire({ icon: "warning", title: "Custo médio", text: TEXTO_CUSTO_MEDIO, showCancelButton: true, confirmButtonText: "Sim, movimentar", cancelButtonText: "Não", confirmButtonColor: "#3d5170", allowOutsideClick: false });
             alterar_custo_medio = resp.isConfirmed;
         }
-        const e = await api_requisicao("POST", `/ordens_producao/${encodeURIComponent(op.codigo)}/encerrar`, { componentes, setor_acabado, alterar_custo_medio });
+        const corpoLotes = () => ({
+            lotes_acabado: lotesAcabado || undefined,
+            lotes_componentes: d.componentes.map((c, i) => (lotesComp[i] ? { item: c.item, produto: c.produto, lotes: lotesComp[i] } : null)).filter(Boolean),
+        });
+        let e = await api_requisicao("POST", `/ordens_producao/${encodeURIComponent(op.codigo)}/encerrar`, { componentes, setor_acabado, alterar_custo_medio, ...corpoLotes() });
+        // A API pediu lotes (sem saldo para a escolha automática, por exemplo): a distribuição compartilhada pergunta
+        for (let tentativa = 0; tentativa < 2 && !e.ok && e.status === 422 && e.dados && Array.isArray(e.dados.lotes_necessarios) && e.dados.lotes_necessarios.length; tentativa++) {
+            const escolhidos = await informarLotesPendentes(e.dados.lotes_necessarios);
+            if (!escolhidos) return;
+            escolhidos.forEach((x) => {
+                if (x.tipo === "acabado") lotesAcabado = x.lotes;
+                else {
+                    const i = d.componentes.findIndex((c) => Number(c.item) === Number(x.item) && Number(c.produto) === Number(x.produto));
+                    if (i >= 0) lotesComp[i] = x.lotes;
+                }
+            });
+            desenharLotes();
+            e = await api_requisicao("POST", `/ordens_producao/${encodeURIComponent(op.codigo)}/encerrar`, { componentes, setor_acabado, alterar_custo_medio, ...corpoLotes() });
+        }
         if (!e.ok) return avisarErroApi(e, "Não foi possível encerrar");
         $m.modal("hide");
         toastr["success"](`${e.mensagem || `Ordem ${op.codigo} encerrada.`}${e.dados && e.dados.custo_medio_alterado ? " Custo médio do produto atualizado." : ""}`, "Encerrada");

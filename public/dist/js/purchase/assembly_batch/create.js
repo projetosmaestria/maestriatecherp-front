@@ -2,6 +2,7 @@ import { api_post } from "../../helpers/api/post.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_put } from "../../helpers/api/put.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { informarLotesPendentes } from "../../helpers/buscas/lote_serie.js";
 
 let dtProdutos = null;
 let produtosAdicionados = [];
@@ -1219,11 +1220,35 @@ const timer = 2000;
 let lastClickedButton = null;
 
 /**
+ * POST /lote_montagem/:id/efetivar com os lotes/séries: quando a API pede os lotes (422 com lotes_necessarios: produto
+ * montado e componentes que controlam lote sem separação no lote), abre a distribuição compartilhada de cada item e
+ * repete com eles. Devolve a resposta, ou null quando o usuário cancela (o lote continua aberto).
+ */
+async function efetivarComLotes(codigoLote, corpo) {
+  let lotes = [];
+  let r = null;
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    r = await api_requisicao("POST", `/lote_montagem/${codigoLote}/efetivar`, { ...corpo, lotes });
+    const pedidos = r && !r.ok && r.status === 422 && r.dados && Array.isArray(r.dados.lotes_necessarios) ? r.dados.lotes_necessarios : [];
+    if (!pedidos.length) return r;
+    if (typeof hideGlobalOverlay === "function") hideGlobalOverlay();
+    const escolhidos = await informarLotesPendentes(pedidos);
+    if (!escolhidos) {
+      toastr["warning"]("Os lotes/séries não foram informados: o lote de montagem continua aberto.", "Lote não finalizado");
+      return null;
+    }
+    lotes = [...lotes, ...escolhidos.map((p) => ({ tipo: p.tipo === "acabado" ? "P" : "PU", item: p.item, seq: p.seq, lotes: p.lotes }))];
+  }
+  return r;
+}
+
+/**
  * Finaliza o lote na API (POST /lote_montagem/:id/efetivar): entrada dos produtos e baixa dos componentes
  * (composição gravada no lote) numa única transação, pela rotina de estoque. Em erro, o lote continua aberto.
  */
 async function efetivarLote(codigoLote) {
-  const r = await api_requisicao("POST", `/lote_montagem/${codigoLote}/efetivar`, {});
+  const r = await efetivarComLotes(codigoLote, {});
+  if (r === null) return false;
   if (r.ok) return true;
   hideGlobalOverlay();
   await avisarErroApi(r, `Lote ${codigoLote} gravado, mas não finalizado`);
