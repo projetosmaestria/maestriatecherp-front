@@ -175,6 +175,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
         $routes->get('products/view/(:num)', 'Products::view/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
+        $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
         $routes->get('products/index_simple', 'Products::index_simple');
         $routes->get('products/index_configurable', 'Products::index_configurable');

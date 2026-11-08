@@ -39,6 +39,53 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
 };
 ?>
 
+<?php /* Bloco de preços: demonstrativo do cálculo em linhas (exclusivo desta tela; o restante segue telas.css) */ ?>
+<style>
+    .bloco-precos .pr-custos { display: flex; gap: 1.5rem; justify-content: flex-end; margin-bottom: .5rem; }
+    .bloco-precos .pr-custos > div { display: flex; flex-direction: column; text-align: right; }
+    .bloco-precos .pr-rotulo { font-size: .8rem; color: #6c757d; }
+    .bloco-precos .pr-destaque .grid-numero { font-weight: 600; font-size: 1.05rem; }
+    .bloco-precos .pr-demo { border: 1px solid #e3e7eb; border-radius: 8px; overflow: hidden; }
+    .bloco-precos .pr-linha { display: grid; grid-template-columns: minmax(150px, 1.5fr) repeat(3, minmax(0, 1fr)); gap: .5rem; align-items: center; padding: .3rem .75rem; border-top: 1px solid #eef1f4; }
+    .bloco-precos .pr-linha:first-child { border-top: 0; }
+    .bloco-precos .pr-cabecalho { background: #f6f8fa; font-size: .8rem; color: #6c757d; font-weight: 600; }
+    .bloco-precos .pr-valor, .bloco-precos .pr-perc { text-align: right; font-variant-numeric: tabular-nums; position: relative; }
+    .bloco-precos .pr-sinal { display: inline-block; width: 1.1rem; color: #6c757d; font-weight: 600; }
+    .bloco-precos .pr-subtotal { background: #fafbfc; }
+    .bloco-precos .pr-total { background: #eef4f7; font-size: 1.05rem; }
+    .bloco-precos .pr-discreta { color: #6c757d; font-size: .9rem; }
+    .bloco-precos .pr-sigla { display: none; }
+    .bloco-precos .pr-rotulo-col { display: none; }
+    .bloco-precos .pr-campo { max-width: 9rem; margin-left: auto; }
+    .bloco-precos .pr-alterado { border-color: #375265; background: #f3f8fb; }
+    .bloco-precos .pr-apagado { opacity: .55; }
+    .bloco-precos .pr-unidades { display: grid; gap: .25rem; }
+    .bloco-precos .pr-unidade { display: grid; grid-template-columns: minmax(120px, 1.3fr) repeat(4, minmax(0, 1fr)); gap: .5rem; align-items: center; padding: .3rem .5rem; border: 1px solid #eef1f4; border-radius: 6px; text-align: right; }
+    .bloco-precos .pr-unidade .pr-nome { text-align: left; }
+    .bloco-precos .pr-unidade .pr-rotulo-col { display: block; font-size: .7rem; color: #6c757d; }
+    .bloco-precos .pr-unidade .pr-campo, .bloco-precos .form-group .pr-campo { max-width: none; }
+    .bloco-precos .pr-outras-busca { max-width: 16rem; }
+    .bloco-precos .pr-outra { cursor: pointer; }
+    @media (max-width: 575.98px) {
+        .bloco-precos .pr-custos { justify-content: space-between; }
+        .bloco-precos .pr-linha { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .4rem .5rem; }
+        .bloco-precos .pr-linha .pr-nome { grid-column: 1 / -1; }
+        .bloco-precos .pr-cabecalho .pr-valor, .bloco-precos .pr-cabecalho .pr-perc { display: none; }
+        .bloco-precos .pr-rotulo-col { display: block; font-size: .7rem; color: #6c757d; }
+        .bloco-precos .pr-linha.pr-simples { grid-template-columns: minmax(0, 1fr) auto; }
+        .bloco-precos .pr-linha.pr-simples .pr-nome { grid-column: auto; }
+        .bloco-precos .pr-linha.pr-simples .pr-perc { display: none; }
+        .bloco-precos .pr-linha.pr-simples .pr-valor::before { display: none; }
+        .bloco-precos .pr-linha.pr-simples .pr-campo { width: 9rem; }
+        .bloco-precos .pr-valor::before { content: "R$"; display: block; font-size: .7rem; color: #6c757d; }
+        .bloco-precos .pr-perc:empty, .bloco-precos .pr-linha .pr-perc:not(:has(*)) { visibility: hidden; }
+        .bloco-precos .pr-campo { max-width: none; }
+        .bloco-precos .pr-unidade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .bloco-precos .pr-unidade .pr-nome { grid-column: 1 / -1; }
+        .bloco-precos .pr-outras-busca { max-width: none; }
+    }
+</style>
+
 <div class="content-header">
     <div class="container-fluid">
         <div class="tela-cabecalho">
@@ -56,7 +103,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
 
 <div class="content tela">
     <div class="container-fluid">
-        <form id="form-cadastro" novalidate onsubmit="return false" data-ver-custos="<?= $ver_custos ? 1 : 0 ?>">
+        <form id="form-cadastro" novalidate onsubmit="return false" data-ver-custos="<?= $ver_custos ? 1 : 0 ?>" data-pode-precos="<?= $pode_precos ? 1 : 0 ?>" data-pode-custo-composicao="<?= !empty($pode_custo_composicao) ? 1 : 0 ?>" data-tipo-padrao="<?= (int) $tipo_padrao ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
@@ -100,13 +147,13 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="form-group">
-                                <label for="num_original">Referência</label>
+                                <label for="num_original" id="rotulo_num_original">Referência</label>
                                 <input type="text" class="form-control" id="num_original" name="num_original" maxlength="80" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <div class="form-group">
-                                <label for="outro_cod">Outro código</label>
+                                <label for="outro_cod" id="rotulo_outro_cod">Outro código</label>
                                 <input type="text" class="form-control" id="outro_cod" name="outro_cod" maxlength="150" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
@@ -158,24 +205,33 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Preços</h2></div>
                 <div class="card-body">
-                    <div id="lista_precos" class="lista-editavel"></div>
-                    <div class="row mt-2" id="linha_custos">
+                    <div class="row">
                         <div class="col-6 col-md-3">
-                            <div class="form-group mb-1">
-                                <label>Último custo</label>
-                                <div class="form-control-plaintext grid-numero" id="ult_custo">—</div>
+                            <div class="form-group">
+                                <label for="nivel" class="obrigatorio">Nível</label>
+                                <select class="form-control" id="nivel" name="nivel" <?= $bloqueio ?>>
+                                    <option value="">Selecione</option>
+                                </select>
+                                <div class="ajuda">Nível de margem do produto (Produtos &gt; Níveis).</div>
                             </div>
                         </div>
-                        <div class="col-6 col-md-3">
-                            <div class="form-group mb-1">
-                                <label>Custo médio</label>
-                                <div class="form-control-plaintext grid-numero" id="custo_medio">—</div>
+                        <div class="col-6 col-md-4">
+                            <div class="form-group">
+                                <label class="d-block">Desconto máximo</label>
+                                <div class="custom-control custom-switch mt-2">
+                                    <input type="checkbox" class="custom-control-input" id="usar_desc" name="usar_desc" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="usar_desc">Ativar desconto máximo</label>
+                                </div>
+                                <div class="ajuda">Limita o desconto nas vendas ao desconto máximo de cada tabela de preço.</div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6">
-                            <div class="ajuda mt-md-4" id="ajuda_custos">Os custos são atualizados pelas compras. Margens, lucro e preço mínimo continuam calculados pelo SAX desktop.</div>
-                        </div>
+                        <?php if (!$pode_precos && !$leitura): ?>
+                            <div class="col-12 col-md-5">
+                                <div class="campo-alerta" id="aviso_precos">Para mudar preços, nível e desconto máximo é preciso a permissão "Acessar a guia Custos Preços" (009.17) ou "Preços/promoções do produto" (009.22), em Cadastros &gt; Produtos &gt; 009 - Cadastro. O cálculo continua visível para consulta.</div>
+                            </div>
+                        <?php endif ?>
                     </div>
+                    <div id="bloco_precos" class="bloco-precos"></div>
                 </div>
             </div>
 
@@ -194,17 +250,14 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                                 </select>
                             </div>
                         </div>
-                        <div class="col-6 col-md-3">
+                        <div class="col-12 col-md-6">
                             <div class="form-group">
                                 <label for="cest">CEST</label>
-                                <input type="text" inputmode="numeric" class="form-control" id="cest" name="cest" maxlength="7" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">7 dígitos; só para itens com substituição tributária.</div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="form-group">
-                                <label for="cbenef">Benefício fiscal (cBenef)</label>
-                                <input type="text" class="form-control" id="cbenef" name="cbenef" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                                <select class="form-control" id="cest" name="cest" <?= $bloqueio ?>>
+                                    <option value="">Sem CEST</option>
+                                </select>
+                                <div class="ajuda">Os CEST do NCM escolhido (Tributações &gt; Tabela CEST); só para itens com substituição tributária.</div>
+                                <div class="campo-alerta d-none" id="cest_alerta"></div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6">
@@ -225,8 +278,9 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                     <div class="row">
                         <div class="col-12 col-md-6">
                             <div class="custom-control custom-switch mb-2">
-                                <input type="checkbox" class="custom-control-input" id="mov_saldo" name="mov_saldo" checked ' . $bloqueio . '>
-                                <label class="custom-control-label" for="mov_saldo">Movimenta estoque</label>
+                                <input type="checkbox" class="custom-control-input" id="mov_saldo" name="mov_saldo" ' . $bloqueio . '>
+                                <label class="custom-control-label" for="mov_saldo">Movimenta M.P.T. (mercadoria em poder de terceiros)</label>
+                                <div class="ajuda">Com ele marcado, as notas de transações que movimentam saldo de terceiros registram o saldo deste produto em poder do cliente ou fornecedor. Não muda o estoque, que segue a transação. Produto novo: pelo parâmetro "Produto novo movimenta M.P.T.".</div>
                             </div>
                             <div class="custom-control custom-switch mb-3">
                                 <input type="checkbox" class="custom-control-input" id="contr_lote_serie" name="contr_lote_serie" ' . $bloqueio . '>
@@ -244,7 +298,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
 
                 <?= $secao('secao_medidas', 'Medidas e garantia', 'peso, volume, volumes e garantia', '
                     <div class="row">
-                        <div class="col-6 col-md-3">' . $numero('peso', 'Peso (kg)', '', 4) . '</div>
+                        <div class="col-6 col-md-3">' . $numero('peso', 'Peso', 'Da unidade padrão.', 4) . '</div>
                         <div class="col-6 col-md-3">' . $numero('cm_cubico', 'Volume (cm³)', '', 3) . '</div>
                         <div class="col-6 col-md-3">' . $numero('volumes', 'Volumes', 'Quantidade de volumes por unidade.', 2) . '</div>
                         <div class="col-6 col-md-3">' . $numero('garantia', 'Garantia (meses)', '', 0) . '</div>
@@ -265,15 +319,87 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <input type="url" class="form-control" id="url_video" name="url_video" autocomplete="off" ' . $bloqueio . '>
                     </div>') ?>
 
-                <?= $secao('secao_observacoes', 'Observações', 'mensagem ao vender e anotações internas', '
+                <?= $secao('secao_beneficios', 'Benefício fiscal', 'código cBenef da NF-e por empresa e CST', '
+                    <p class="ajuda mt-0">A NF-e leva o código da linha da <b>empresa emissora</b> que tem o <b>CST do ICMS</b> do item marcado. Cada CST deve estar em uma só linha por empresa.</p>
+                    <div id="lista_beneficios" class="lista-editavel"></div>
+                    ' . ($leitura ? '' : '<button type="button" id="btn_adicionar_beneficio" class="btn btn-sm btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Adicionar benefício</button>')) ?>
+
+                <?= $secao('secao_fornecedores', 'Fornecedores', 'quem fornece o produto e o código dele no fornecedor', '
+                    <p class="ajuda mt-0">O código do produto no fornecedor aparece nos orçamentos e cotações de compra. A última compra e o último custo são atualizados pelas compras.</p>
+                    <div id="lista_fornecedores" class="lista-editavel"></div>
+                    ' . ($leitura ? '' : '<button type="button" id="btn_adicionar_fornecedor" class="btn btn-sm btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Adicionar fornecedor</button>')) ?>
+
+                <div class="card"><div class="card-header">
+                    <a data-toggle="collapse" href="#secao_estrutura" role="button" aria-expanded="false" aria-controls="secao_estrutura">
+                        <span>Estrutura (composição) <small id="resumo_estrutura">· componentes, quantidades, perdas e custo</small></span><i class="fas fa-angle-down"></i></a>
+                </div><div id="secao_estrutura" class="collapse"><div class="card-body">
+                    <p class="ajuda mt-0">Componentes (subprodutos) para fazer <b>uma unidade</b> deste produto, na unidade de saída de cada componente. A ordem de produção do PPCP e o lote de montagem usam a quantidade; o custo pela composição soma (quantidade + perda) × custo médio de cada componente.</p>
+                    <div class="d-flex flex-wrap mb-2" style="gap:.5rem">
+                        <?php if (!$leitura): ?>
+                            <button type="button" id="btn_adicionar_componente" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus mr-1"></i> Adicionar componente</button>
+                            <button type="button" id="btn_copiar_estrutura" class="btn btn-sm btn-outline-secondary"><i class="fas fa-copy mr-1"></i> Copiar estrutura de outro produto</button>
+                        <?php endif ?>
+                        <?php if ($method != 'create'): ?>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-export mr-1"></i> Exportar estrutura</button>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" <?= bloqueio_permissao('009.05') ?> href="<?= base_url('general/products/estrutura/' . $id . '/pdf') ?>" target="_blank" rel="noopener"><i class="fas fa-file-pdf fa-fw mr-2"></i>Relatório em PDF</a>
+                                    <a class="dropdown-item" <?= bloqueio_permissao('009.05') ?> href="<?= base_url('general/products/estrutura/' . $id . '/xlsx') ?>"><i class="fas fa-file-excel fa-fw mr-2"></i>Planilha XLSX</a>
+                                </div>
+                            </div>
+                            <button type="button" id="btn_onde_usado" class="btn btn-sm btn-outline-secondary" <?= bloqueio_permissao('009.08') ?>><i class="fas fa-project-diagram mr-1"></i> Onde é usado</button>
+                            <?php if ($leitura): ?>
+                                <button type="button" id="btn_custo_composicao" class="btn btn-sm btn-outline-secondary" <?= bloqueio_permissao('009.24') ?>><i class="fas fa-calculator mr-1"></i> Atualizar custo pela composição</button>
+                            <?php endif ?>
+                        <?php endif ?>
+                    </div>
+                    <div id="lista_estrutura" class="lista-editavel"></div>
+                    <div id="estrutura_totais" class="tela-resumo mt-2 d-none"></div>
+                    <?php if ($method != 'create'): ?><div id="estrutura_usado_em" class="ajuda mt-2"></div><?php endif ?>
+                    <div class="row mt-3">
+                        <div class="col-6 col-md-3"><?= $numero('valor_unidade_produzida', 'Valor por unidade produzida', 'Pago por unidade no apontamento da produção (PPCP).', 4) ?></div>
+                        <div class="col-6 col-md-3">
+                            <div class="form-group">
+                                <label for="local_produto">Local do produto</label>
+                                <select class="form-control" id="local_produto" name="local_produto" <?= $bloqueio ?>><option value="">Sem local</option></select>
+                                <div class="ajuda">Setor onde o produto fica (PCP).</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="d-block">Roteiro padrão (PCP)</label>
+                            <div id="roteiro_padrao_info" class="text-muted">—</div>
+                        </div>
+                    </div>
+                </div></div></div>
+
+                <?= $secao('secao_observacoes', 'Observações', 'informação, mensagem ao vender e anotações internas', '
+                    <div class="form-group">
+                        <label for="aplicacao">Informação</label>
+                        <textarea class="form-control" id="aplicacao" name="aplicacao" rows="2" ' . $bloqueio . '></textarea>
+                        <div class="ajuda">Texto complementar do produto (no SAX desktop, aba Informação). Se ficar vazio, recebe a descrição ao gravar.</div>
+                    </div>
                     <div class="form-group">
                         <label for="msg_produto">Mensagem ao vender</label>
                         <input type="text" class="form-control" id="msg_produto" name="msg_produto" maxlength="255" autocomplete="off" ' . $bloqueio . '>
                         <div class="ajuda">Aviso exibido ao incluir o produto num pedido.</div>
                     </div>
                     <div class="form-group">
-                        <label for="observacoes">Observações</label>
+                        <label for="observacoes">Observação 1</label>
                         <textarea class="form-control" id="observacoes" name="observacoes" rows="3" ' . $bloqueio . '></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="observacoes2">Observação 2</label>
+                                <textarea class="form-control" id="observacoes2" name="observacoes2" rows="3" ' . $bloqueio . '></textarea>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="observacoes3">Observação 3</label>
+                                <textarea class="form-control" id="observacoes3" name="observacoes3" rows="3" ' . $bloqueio . '></textarea>
+                            </div>
+                        </div>
                     </div>') ?>
 
                 <?php if ($method != 'create'): ?>

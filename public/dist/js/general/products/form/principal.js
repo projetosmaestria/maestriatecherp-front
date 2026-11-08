@@ -4,18 +4,25 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
 import { lerNumero, formatarNumero, ligarCamposNumero } from "./numeros.js";
-import { iniciarUnidades, coletarUnidades } from "./unidades.js";
-import { iniciarPrecos, coletarPrecos } from "./precos.js";
+import { iniciarUnidades, coletarUnidades, conferirUnidadeBase } from "./unidades.js";
+import { iniciarPrecos, coletarPrecos, coletarEdicoesPreco, aplicarNivel } from "./precos.js";
 import { iniciarFotos } from "./fotos.js";
+import { iniciarBeneficios, coletarBeneficios } from "./beneficios.js";
+import { iniciarFornecedores, coletarFornecedores } from "./fornecedores.js";
+import { iniciarEstrutura, coletarEstrutura, perguntarCustoComposicao } from "./estrutura.js";
 
 let alterado = false;
 const marcarAlterado = () => (alterado = true);
 
 // Campos simples da tela (id = nome na API)
-const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "outro_cod", "cest", "cbenef", "msg_produto", "observacoes", "descricao_ecommerce", "informacao_html", "url_video"];
-const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0 };
-const SELECTS = ["tipo", "subgrupo", "categoria", "origem"];
-const CHAVES = { ativo: "S", mov_saldo: "S", contr_lote_serie: "N", produto_sem_gtin: "N" };
+const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "outro_cod", "msg_produto", "observacoes", "observacoes2", "observacoes3", "aplicacao", "descricao_ecommerce", "informacao_html", "url_video"];
+// Casas decimais: as de quantidade seguem o parâmetro da empresa (DECIMAL_PROD_QTDE), ajustadas em aplicarRegras()
+const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0, valor_unidade_produzida: 4 };
+const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "nivel", "cest", "local_produto"];
+const CHAVES = { ativo: "S", mov_saldo: "N", contr_lote_serie: "N", produto_sem_gtin: "N", usar_desc: "N" };
+
+// Parâmetros do cadastro (vêm da API com o produto): nível, M.P.T., casas decimais, rótulos, peso
+let regras = { casas_qtde: 3, casas_unit: 4, niveis: [], nivel_padrao: "", mov_saldo_padrao: "N", usar_desc_padrao: "N" };
 
 function urlBase() {
     return window.base_url || "";
@@ -26,7 +33,49 @@ function definir(campo, valor, texto) {
     $("#" + campo + "_texto").val(Number(valor) ? texto : "");
 }
 
-// ---------- Listas dependentes ----------
+// ---------- Parâmetros e listas dependentes ----------
+
+/** Rótulos, casas decimais e opções de nível pelos parâmetros do sistema e da empresa. */
+function aplicarRegras(r, nivelGravado = "") {
+    regras = { ...regras, ...(r || {}) };
+    $("#rotulo_num_original").text(regras.rotulo_identificacao_1 || "Referência");
+    $("#rotulo_outro_cod").text(regras.rotulo_identificacao_2 || "Outro código");
+    $("label[for=peso]").text(regras.peso_unidade ? `Peso (${regras.peso_unidade})` : "Peso");
+    ["estoque_min", "estoque_max", "lote_economico"].forEach((campo) => {
+        NUMEROS[campo] = regras.casas_qtde;
+        $("#" + campo).attr("data-casas", regras.casas_qtde).data("casas", regras.casas_qtde);
+    });
+    const niveis = (regras.niveis || []).filter((n) => n.ativo !== "N" || n.sigla === nivelGravado);
+    const rotulo = (n) => `${n.sigla}${n.descricao && n.descricao !== n.sigla ? ` - ${n.descricao}` : ""}${n.ativo === "N" ? " (inativo)" : ""}`;
+    $("#nivel").html('<option value="">Selecione</option>' + niveis.map((n) => `<option value="${escapar(n.sigla)}">${escapar(rotulo(n))}</option>`).join(""));
+    if (nivelGravado && !niveis.some((n) => n.sigla === nivelGravado)) $("#nivel").append(`<option value="${escapar(nivelGravado)}">${escapar(nivelGravado)} (não cadastrado)</option>`);
+    if (!(regras.niveis || []).length) $("#nivel").closest(".form-group").find("label").removeClass("obrigatorio");
+}
+
+/** CEST do NCM escolhido; o gravado continua na lista mesmo fora dela (como o desktop). */
+async function carregarCests(classFiscal, selecionado = "", lista = null) {
+    const $cest = $("#cest").html('<option value="">Sem CEST</option>');
+    $("#cest_alerta").addClass("d-none");
+    let cests = lista;
+    if (!cests && Number(classFiscal)) {
+        const resposta = await api_get("/produto/cadastro/cest/" + classFiscal).catch(() => null);
+        cests = resposta && Array.isArray(resposta.lista) ? resposta.lista : [];
+    }
+    cests = cests || [];
+    $cest.append(cests.map((c) => `<option value="${c.cest}">${c.cest}${c.descricao ? ` - ${escapar(c.descricao.length > 90 ? c.descricao.slice(0, 90) + "…" : c.descricao)}` : ""}</option>`).join(""));
+    if (selecionado && !cests.some((c) => c.cest === selecionado)) {
+        $cest.append(`<option value="${escapar(selecionado)}">${escapar(selecionado)} - fora da lista do NCM</option>`);
+        $("#cest_alerta").removeClass("d-none").text("O CEST gravado não está na Tabela CEST deste NCM. Ele continua valendo, mas para trocar o NCM ou o CEST escolha um da lista.");
+    }
+    $cest.val(selecionado || "");
+}
+
+/** Local do produto (PCP): nomes dos setores ativos, como o desktop; o gravado continua na lista. */
+function carregarLocais(setores, gravado = "") {
+    const nomes = (setores || []).map((s) => s.nome);
+    if (gravado && !nomes.includes(gravado)) nomes.push(gravado);
+    $("#local_produto").append(nomes.map((n) => `<option value="${escapar(n)}">${escapar(n)}</option>`).join("")).val(gravado || "");
+}
 
 async function carregarSubgrupos(grupo, selecionado = 0, nomeGravado = "") {
     const $sub = $("#subgrupo").html('<option value="0">Sem subgrupo</option>');
@@ -97,7 +146,17 @@ const BUSCAS = {
             titulo: `${c.ncm}${c.ex && c.ex !== "00" ? ` ex ${c.ex}` : ""}`,
             subtitulo: ultimoTrecho(c.descricao),
         }),
-        aoSelecionar: (c) => { definir("class_fiscal", c.codigo, `${c.ncm} - ${ultimoTrecho(c.descricao)}`); marcarAlterado(); },
+        aoSelecionar: async (c) => {
+            const mudou = Number($("#class_fiscal").val()) !== Number(c.codigo);
+            definir("class_fiscal", c.codigo, `${c.ncm} - ${ultimoTrecho(c.descricao)}`);
+            marcarAlterado();
+            if (!mudou) return;
+            // Como o desktop: trocar o NCM recarrega a lista de CEST; o CEST que não é do NCM novo sai
+            const anterior = $("#cest").val();
+            await carregarCests(c.codigo);
+            if (anterior && $("#cest option[value='" + anterior + "']").length) $("#cest").val(anterior);
+            else if (anterior) toastr["info"](`O CEST ${anterior} não é do NCM ${c.ncm} e foi retirado. Escolha um CEST da lista, se houver.`);
+        },
     }),
 };
 
@@ -108,14 +167,11 @@ function preencher(p) {
     Object.entries(NUMEROS).forEach(([campo, casas]) => $("#" + campo).val(Number(p[campo]) ? formatarNumero(p[campo], casas, 0) : ""));
     Object.entries(CHAVES).forEach(([campo, padrao]) => $("#" + campo).prop("checked", (p[campo] || padrao) === "S"));
     $("#tipo").val(String(p.tipo ?? ""));
+    $("#nivel").val(String(p.nivel || ""));
     $("#origem").val(String(p.origem || "0"));
     definir("grupo", p.grupo, `${p.grupo} - ${p.grupo_nome || ""}`);
     definir("marca", p.marca, `${p.marca} - ${p.marca_nome || ""}`);
     definir("class_fiscal", p.class_fiscal, `${p.ncm || p.class_fiscal} - ${ultimoTrecho(p.class_fiscal_descricao)}`);
-
-    const verCustos = !p.custos_ocultos;
-    $("#ult_custo").text(verCustos ? formatarNumero(p.ult_custo, 4) : "Sem permissão");
-    $("#custo_medio").text(verCustos ? formatarNumero(p.custo_medio, 4) : "Sem permissão");
 
     if (Number(p.grade)) {
         $("#aviso_grade").removeClass("d-none").html(
@@ -127,9 +183,13 @@ function preencher(p) {
     if (estoque.length) {
         $("#estoque_setores").removeClass("d-none");
         $("#lista_estoque").html(`<table class="table grid-padrao mb-0"><tbody>${estoque.map((e) => `
-            <tr><td>${escapar(e.setor_nome || `Setor ${e.setor}`)}</td><td class="text-right grid-numero${Number(e.estoque) < 0 ? " text-danger" : ""}">${formatarNumero(e.estoque, 3, 0)}</td></tr>`).join("")}
+            <tr><td>${escapar(e.setor_nome || `Setor ${e.setor}`)}</td><td class="text-right grid-numero${Number(e.estoque) < 0 ? " text-danger" : ""}">${formatarNumero(e.estoque, regras.casas_qtde, 0)}</td></tr>`).join("")}
         </tbody></table>`);
     }
+
+    $("#roteiro_padrao_info").html(p.roteiro_padrao
+        ? `Roteiro ${escapar(p.roteiro_padrao)} · altere em <a href="${urlBase()}/ppcp/routings">PPCP &gt; Roteiros de produção</a>`
+        : `Sem roteiro padrão no produto (vale o de menor número ou o do grupo) · <a href="${urlBase()}/ppcp/routings">PPCP &gt; Roteiros de produção</a>`);
 
     const usos = Array.isArray(p.usos) ? p.usos : [];
     $("#uso").html(usos.length
@@ -155,7 +215,13 @@ function coletar(pendencias) {
     dados.subgrupo = Number(dados.subgrupo) || 0;
     dados.categoria = Number(dados.categoria) || 0;
     dados.unidades = coletarUnidades(pendencias);
+    conferirUnidadeBase(dados.unidades, pendencias);
+    // Produto novo: preço e promoção por tabela; produto existente: as edições do bloco de preços (uma tabela por vez)
     dados.precos = coletarPrecos(pendencias);
+    dados.precos_edicoes = coletarEdicoesPreco();
+    dados.beneficios = coletarBeneficios(pendencias);
+    dados.fornecedores = coletarFornecedores(pendencias);
+    dados.estrutura = coletarEstrutura(pendencias);
     return dados;
 }
 
@@ -166,8 +232,7 @@ function validar() {
     if ($("#tipo").val() === "") pendencias.push({ campo: "#tipo", texto: "Tipo" });
     if (!Number($("#grupo").val())) pendencias.push({ campo: "#grupo_texto", texto: "Grupo" });
     if (!Number($("#class_fiscal").val())) pendencias.push({ campo: "#class_fiscal_texto", texto: "Classificação fiscal (NCM)" });
-    const cest = $("#cest").val().trim();
-    if (cest && !/^\d{7}$/.test(cest)) pendencias.push({ campo: "#cest", texto: "CEST com 7 dígitos" });
+    if ((regras.niveis || []).length && !$("#nivel").val()) pendencias.push({ campo: "#nivel", texto: "Nível" });
     const dados = coletar(pendencias);
     if (dados.estoque_max && dados.estoque_min > dados.estoque_max) pendencias.push({ campo: "#estoque_min", texto: "Estoque mínimo maior que o máximo" });
     if (!pendencias.length) return dados;
@@ -183,10 +248,10 @@ function validar() {
     return null;
 }
 
-async function salvar(modo, confirmado = false) {
+async function salvar(modo, confirmados = {}) {
     const dados = validar();
     if (!dados) return;
-    if (confirmado) dados.confirmar_codigo_barras = true;
+    Object.assign(dados, confirmados);
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const resultado = modo === "edit"
@@ -194,11 +259,12 @@ async function salvar(modo, confirmado = false) {
         : await api_requisicao("POST", "/produto/", dados);
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
 
-    // Código de barras já usado e o parâmetro do sistema permite repetir: confirma, como no desktop
-    if (!resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.confirmar === "codigo_barras") {
-        const r = await Swal.fire({ icon: "question", title: "Código de barras repetido", text: resultado.mensagem, showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Revisar", confirmButtonColor: "#3d5170" });
-        if (r.isConfirmed) return salvar(modo, true);
-        $("#num_fabricante").trigger("focus");
+    // Código de barras (com o parâmetro que permite repetir) ou referência já usados: confirma, como no desktop
+    const confirmar = !resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.confirmar;
+    if (confirmar) {
+        const r = await Swal.fire({ icon: "question", title: resultado.dados.titulo || "Confirme a gravação", text: resultado.mensagem, showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Revisar", confirmButtonColor: "#3d5170" });
+        if (r.isConfirmed) return salvar(modo, { ...confirmados, ["confirmar_" + confirmar]: true });
+        $(confirmar === "referencia" ? "#num_original" : "#num_fabricante").trigger("focus");
         return;
     }
 
@@ -209,6 +275,8 @@ async function salvar(modo, confirmado = false) {
     alterado = false;
     const codigo = resultado.dados.codigo;
     toastr["success"](modo === "edit" ? "Produto atualizado." : `Produto ${codigo} cadastrado.`, "Sucesso");
+    // Estrutura alterada: como o desktop, pergunta se atualiza o custo médio pela composição (009.24)
+    if (resultado.dados.estrutura_alterada && Number($("#form-cadastro").data("pode-custo-composicao")) === 1) await perguntarCustoComposicao(codigo);
     setTimeout(() => (location.href = urlBase() + "/general/products/view/" + codigo), 600);
 }
 
@@ -222,31 +290,53 @@ async function carregar() {
     return resultado.dados;
 }
 
-async function precosNovos() {
-    // Novo produto: as tabelas ativas, sem preço
+async function dadosNovos() {
+    // Novo produto: as tabelas ativas (sem preço), os parâmetros do cadastro e as empresas
     const resposta = await api_get("/produto/cadastro/novo").catch(() => null);
-    return resposta && Array.isArray(resposta.precos) ? resposta.precos : [];
+    return resposta || {};
 }
 
 export function iniciarFormulario(modo) {
     $(async function () {
         const leitura = modo === "view";
         let produto = null;
+        let novo = {};
         if (modo !== "create") {
             produto = await carregar();
             if (!produto) return;
-            await Promise.all([carregarSubgrupos(produto.grupo, produto.subgrupo, produto.subgrupo_nome), carregarCategorias(produto.categoria)]);
+            aplicarRegras(produto.regras, produto.nivel);
+            await Promise.all([carregarSubgrupos(produto.grupo, produto.subgrupo, produto.subgrupo_nome), carregarCategorias(produto.categoria),
+                carregarCests(produto.class_fiscal, produto.cest, produto.cests)]);
             preencher(produto);
             iniciarFotos({ produto: produto.codigo, lista: produto.fotos, modo });
+            carregarLocais(produto.setores, produto.local_produto);
             iniciarHistorico({ tabela: "cad_prod", registroId: $("#id").val() });
         } else {
+            novo = await dadosNovos();
+            aplicarRegras(novo.regras);
             await carregarCategorias(0);
-            $("#mov_saldo").prop("checked", true);
-            $("#ult_custo, #custo_medio").text("—");
+            carregarLocais(novo.setores);
+            // Valores iniciais do produto novo como o desktop: tipo "Produto para revenda", nível e M.P.T. pelos parâmetros
+            $("#tipo").val(String($("#form-cadastro").data("tipo-padrao") ?? 8));
+            $("#nivel").val(regras.nivel_padrao || "");
+            $("#mov_saldo").prop("checked", regras.mov_saldo_padrao === "S");
+            $("#usar_desc").prop("checked", regras.usar_desc_padrao === "S");
         }
-        if ($("#form-cadastro").data("ver-custos") === 0 && modo === "create") $("#linha_custos").addClass("d-none");
+        const podePrecos = (produto || novo).pode_precos !== false && $("#form-cadastro").data("pode-precos") !== 0;
         iniciarUnidades({ lista: produto ? produto.unidades : [], modo, alterou: marcarAlterado });
-        iniciarPrecos({ lista: produto ? produto.precos : await precosNovos(), modo, alterou: marcarAlterado });
+        iniciarPrecos({
+            produto: produto ? $("#id").val() : "novo", modo, alterou: marcarAlterado, casasValor: regras.casas_unit, bloqueado: !podePrecos,
+            verCustos: produto ? !produto.custos_ocultos : $("#form-cadastro").data("ver-custos") !== 0,
+        });
+        iniciarBeneficios({ lista: produto ? produto.beneficios : [], empresas: (produto || novo).empresas || [], modo, alterou: marcarAlterado });
+        iniciarFornecedores({ lista: produto ? produto.fornecedores : [], modo, alterou: marcarAlterado, casasValor: regras.casas_unit });
+        iniciarEstrutura({
+            lista: produto ? produto.estrutura || [] : [], modo, produto: produto ? produto.codigo : 0, descricao: produto ? produto.descricao : "",
+            alterou: marcarAlterado, casasQuantidade: regras.casas_qtde, casasUnitario: regras.casas_unit, ocultos: produto ? !!produto.custos_ocultos : $("#form-cadastro").data("ver-custos") === 0,
+            usadoEm: produto ? produto.usado_em : 0,
+        });
+        // Sem permissão de preços (009.17 ou 009.22): nível e desconto máximo ficam para consulta (a API confere de novo)
+        if (!podePrecos && modo === "edit") $("#nivel, #usar_desc").prop("disabled", true);
         if (leitura) return;
 
         ligarCamposNumero($("#form-cadastro"));
@@ -259,15 +349,17 @@ export function iniciarFormulario(modo) {
             marcarAlterado();
         });
         $("#subgrupo").on("change", () => $("#subgrupo_alerta").addClass("d-none"));
+        // Como o desktop: trocar o nível aplica o LBV padrão do nível na tabela de preço escolhida
+        $("#nivel").on("change", function () { aplicarNivel($(this).val()); });
 
         $("#btn_salvar").on("click", () => salvar(modo));
-        $("#form-cadastro").on("keydown", "input:not([type=file])", (e) => {
+        $("#form-cadastro").on("keydown", "input:not([type=file]):not(.pr-outras-busca)", (e) => {
             if (e.key === "Enter") {
                 e.preventDefault();
                 salvar(modo);
             }
         });
-        $("#form-cadastro").on("input change", "input:not(#foto_arquivo), select, textarea", marcarAlterado);
+        $("#form-cadastro").on("input change", "input:not(#foto_arquivo):not(.pr-outras-busca), select, textarea", marcarAlterado);
         $("#ativo").on("change", marcarAlterado);
         window.addEventListener("beforeunload", (e) => {
             if (!alterado) return;

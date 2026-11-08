@@ -9,7 +9,9 @@ import { itensMenu } from "./acoes.js";
  * última compra, última venda e orçamentos em aberto.
  */
 
-const TIPOS = { 1: "Produto para revenda", 7: "Produto acabado" }; // os mesmos do cadastro (produto_cadastro.js da API)
+// Tipo do produto: posição na lista do desktop (a mesma de utils/produto_tipos.js da API)
+const TIPOS = ["Consumível", "Matéria-prima", "Material de consumo", "Material de montagem", "Material para construção/reforma", "Material para escritório",
+    "Patrimônio", "Produto acabado", "Produto para revenda", "Produto para locação", "Mão de obra", "Máquina/Ferramenta"];
 
 export async function carregarResumo(codigo) {
     const r = await api_requisicao("GET", `/produto/${encodeURIComponent(codigo)}/resumo`);

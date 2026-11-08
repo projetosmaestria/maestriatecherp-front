@@ -1,11 +1,15 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
+import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 
 /*
  * Menu "Mais ações" do produto (linha da listagem e prévia), com as ações do menu de contexto da consulta de
  * produtos do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  * As consultas abrem numa janela (API /produto/:id/clientes, /fornecedores, /orcamentos, /regras); a movimentação
  * abre Compras > Movimentação de estoque já filtrada pelo produto; duplicar cria o produto novo e abre a edição.
+ * Estrutura do produto (árvore dos componentes) e Onde é usado (produtos que o têm na estrutura): 009.08, como a aba
+ * Subprodutos da consulta de produtos do desktop (utils/estrutura.js).
  */
 
 const produtos = new Map();
@@ -21,6 +25,8 @@ const GRUPOS = [
         ["orcamentos", "fa-file-alt", "Orçamentos em aberto"],
         ["icms", "fa-balance-scale", "Regras de ICMS"],
         ["ipi", "fa-balance-scale-right", "Regras de IPI e II"],
+        ["estrutura", "fa-sitemap", "Estrutura do produto"],
+        ["onde_usado", "fa-project-diagram", "Onde é usado (estruturas)"],
     ]],
     ["Ver deste produto", [
         ["movimentacao", "fa-exchange-alt", "Movimentação de estoque"],
@@ -143,6 +149,8 @@ export function ligarAcoesProduto() {
             case "icms": case "ipi": regras(p, acao); break;
             case "movimentacao": movimentacao(p); break;
             case "duplicar": duplicar(p); break;
+            case "estrutura": abrirEstruturaProduto(p, { avisoRelatorios: avisoPermissao("relatorios") }); break;
+            case "onde_usado": abrirOndeUsado(p); break;
             default: break;
         }
     });

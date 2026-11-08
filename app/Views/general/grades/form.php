@@ -205,7 +205,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-12 col-md-6">
                             <div class="custom-control custom-switch mb-2">
                                 <input type="checkbox" class="custom-control-input" id="mov_saldo" name="mov_saldo" checked ' . $bloqueio . '>
-                                <label class="custom-control-label" for="mov_saldo">Movimenta estoque</label>
+                                <label class="custom-control-label" for="mov_saldo">Movimenta M.P.T. (mercadoria em poder de terceiros)</label>
                             </div>
                             <div class="custom-control custom-switch mb-3">
                                 <input type="checkbox" class="custom-control-input" id="contr_lote_serie" name="contr_lote_serie" ' . $bloqueio . '>
