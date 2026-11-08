@@ -5,7 +5,7 @@
 // "Mais ações" e ações em lote (utils/acoes.js): sem a permissão o item aparece e o clique mostra o aviso; a API confere de novo
 $avisosAcoes = [
     'alterar' => '343.03', 'atender' => '343.06', 'rejeitar' => '343.06', 'aguardar' => '343.06',
-    'excluir' => '343.04', 'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01',
+    'excluir' => '343.04', 'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01', 'associar' => '343.03',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -15,7 +15,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Solicitações de compra</h1>
-                <p>Pedidos de compra feitos pela equipe, do pedido até a cotação e o orçamento</p>
+                <p>Produtos e serviços pedidos pela equipe, do pedido até a cotação e o orçamento</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-solicitacoes-de-compra', 'as solicitações de compra') ?>
@@ -58,8 +58,16 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Número, produto, referência, solicitante, observação ou cotação">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Número (S-12 para serviço), produto, serviço, escopo, solicitante ou cotação">
                         </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_tipo">Tipo do item</label>
+                        <select id="filtro_tipo" class="form-control" data-segmentos>
+                            <option value="" selected>Todos</option>
+                            <option value="P">Produtos</option>
+                            <option value="S">Serviços</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>

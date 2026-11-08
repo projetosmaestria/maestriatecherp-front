@@ -6,8 +6,9 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Compras > Solicitações de compra: listagem, cadastro (criar com vários produtos / editar / visualizar) e exportação.
- * Dados na API (/solicitacoes_compra, tabela solic_compra do SAX desktop). Permissão 343.
+ * Compras > Solicitações de compra: listagem, cadastro (criar com vários produtos e serviços / editar / visualizar) e
+ * exportação. Dados na API (/solicitacoes_compra: produtos em solic_compra do SAX desktop e serviços em solic_servico,
+ * só da web; chaves tipadas P-123 / S-12). Permissão 343 para os dois tipos.
  */
 class Purchase_requests extends BaseController
 {
@@ -23,7 +24,9 @@ class Purchase_requests extends BaseController
     private const PERMISSAO_ALTERAR = '343.03';
     private const PERMISSAO_RELATORIOS = '343.05';
 
-    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao'];
+    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao', 'tipo'];
+
+    public const TIPOS = ['P' => 'Produto', 'S' => 'Serviço'];
 
     public const SITUACOES = [
         'W' => ['Aguardando', '#f59e0b'],
@@ -103,9 +106,32 @@ class Purchase_requests extends BaseController
         return $this->tela('purchase/purchase_requests/form');
     }
 
+    /** Solicitação de serviço (solic_servico): o mesmo formulário, com o tipo fixo. */
+    public function editServico($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/edit.js';
+        $this->context['id'] = (int) $id;
+        $this->context['tipo'] = 'S';
+        $this->context['method'] = 'edit';
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
+    public function viewServico($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/view.js';
+        $this->context['id'] = (int) $id;
+        $this->context['tipo'] = 'S';
+        $this->context['method'] = 'view';
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
     /**
      * Exporta as solicitações com os mesmos filtros e ordem da listagem.
-     * GET purchase/purchase_requests/exportar/{csv|xlsx|pdf}?texto=&situacao=&filial=&solicitante=&em_cotacao=&data_inicio=&data_fim=&avancado=&colunas=&ordem=&direcao=
+     * GET purchase/purchase_requests/exportar/{csv|xlsx|pdf}?tipo=P|S&texto=&situacao=&filial=&solicitante=&em_cotacao=&data_inicio=&data_fim=&avancado=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -132,17 +158,19 @@ class Purchase_requests extends BaseController
             $colunas = [
                 ['titulo' => 'Nº', 'largura' => '6%', 'classe' => 'num'],
                 ['titulo' => 'Data', 'largura' => '8%'],
-                ['titulo' => 'Produto', 'largura' => '28%'],
+                ['titulo' => 'Tipo', 'largura' => '6%'],
+                ['titulo' => 'Item (produto ou serviço)', 'largura' => '24%'],
                 ['titulo' => 'Quantidade', 'largura' => '10%', 'classe' => 'num'],
                 ['titulo' => 'Solicitante / empresa', 'largura' => '18%'],
                 ['titulo' => 'Data esperada', 'largura' => '9%'],
                 ['titulo' => 'Cotação', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Situação', 'largura' => '14%'],
+                ['titulo' => 'Situação', 'largura' => '12%'],
             ];
             $linhas = array_map(fn($s) => [
-                $s->codigo,
+                self::numero($s),
                 self::data($s->data ?? null),
-                ['texto' => trim(($s->produto ?? '') . ' - ' . ($s->descricao ?? '')), 'sub' => self::observacaoCurta($s)],
+                self::TIPOS[$s->tipo ?? 'P'] ?? '',
+                ['texto' => self::item($s), 'sub' => self::observacaoCurta($s)],
                 self::quantidade($s->quantidade ?? 0) . ' ' . ($s->unidade ?? ''),
                 ['texto' => $s->solicitante_nome ?? '', 'sub' => $s->empresa ?: ('Empresa ' . $s->filial)],
                 self::data($s->data_expec_receb ?? null),
@@ -155,8 +183,13 @@ class Purchase_requests extends BaseController
         // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
         if ($filtros['colunas'] !== '') {
             $linhas = $exportacao->linhasDasColunas('solicitacoes_compra', explode(',', $filtros['colunas']), $dados->data, $colunasTexto, [
-                'numero_solicitacao' => fn($c) => [['Número', fn($o) => (int) $o->codigo, false], ['Data', fn($o) => self::data($o->data ?? null), false]],
-                'produto_solicitado' => fn($c) => [['Código do produto', fn($o) => (int) $o->produto, false], ['Produto', fn($o) => $o->descricao ?? '', true], ['Referência', fn($o) => $o->referencia ?? '', true]],
+                'numero_solicitacao' => fn($c) => [['Número', fn($o) => self::numero($o), false], ['Data', fn($o) => self::data($o->data ?? null), false]],
+                'tipo_item'          => fn($c) => [['Tipo do item', fn($o) => self::TIPOS[$o->tipo ?? 'P'] ?? '', false]],
+                'produto_solicitado' => fn($c) => [
+                    ['Código do item', fn($o) => ($o->tipo ?? 'P') === 'S' ? ($o->servico ?: '') : (int) $o->produto, false],
+                    ['Item', fn($o) => ($o->descricao ?? '') . (!empty($o->nao_cadastrado) ? ' (serviço não cadastrado)' : ''), true],
+                    ['Referência', fn($o) => $o->referencia ?? '', true],
+                ],
                 'quantidade_unidade' => fn($c) => [['Quantidade', fn($o) => (float) ($o->quantidade ?? 0), false], ['Unidade', fn($o) => $o->unidade ?? '', true]],
                 'cotacao_ligada'     => fn($c) => [['Cotação', fn($o) => $o->cotacao ?? '', false]],
                 'situacao_solicitacao' => fn($c) => [['Situação', fn($o) => self::situacao($o), false]],
@@ -170,17 +203,19 @@ class Purchase_requests extends BaseController
         }
 
         $linhas = [[
-            'Número', 'Data', 'Empresa', 'Solicitante', 'Código do produto', 'Produto', 'Referência', 'Quantidade', 'Unidade',
-            'Data esperada', 'Cotação', 'Situação', 'Motivo da rejeição', 'Origem', 'Observação',
+            'Número', 'Data', 'Empresa', 'Solicitante', 'Tipo do item', 'Código do item', 'Item', 'Referência', 'Quantidade', 'Unidade',
+            'Data esperada', 'Cotação', 'Situação', 'Motivo da rejeição', 'Origem', 'Observação', 'Escopo do serviço', 'Local de execução',
         ]];
         foreach ($dados->data as $s) {
+            $servico = ($s->tipo ?? 'P') === 'S';
             $linhas[] = [
-                $s->codigo,
+                self::numero($s),
                 self::data($s->data ?? null),
                 trim(($s->filial ?: '') . ' - ' . ($s->empresa ?? ''), ' -'),
                 $s->solicitante_nome ?? '',
-                $s->produto,
-                $s->descricao ?? '',
+                self::TIPOS[$s->tipo ?? 'P'] ?? '',
+                $servico ? ($s->servico ?: '') : $s->produto,
+                ($s->descricao ?? '') . (!empty($s->nao_cadastrado) ? ' (serviço não cadastrado)' : ''),
                 $s->referencia ?? '',
                 (float) ($s->quantidade ?? 0),
                 $s->unidade ?? '',
@@ -190,11 +225,13 @@ class Purchase_requests extends BaseController
                 $s->motivo_rejeicao ?? '',
                 $s->geracao_nome ?? '',
                 $s->observacao ?? '',
+                $s->escopo ?? '',
+                $s->local_execucao ?? '',
             ];
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [6, 7, 15], 'B2');
+            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [7, 8, 16, 17, 18], 'B2');
     }
 
     /** Filtros e ordem da listagem vindos da URL. */
@@ -205,6 +242,7 @@ class Purchase_requests extends BaseController
         $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
         return [
+            'tipo'        => in_array(strtoupper($g('tipo')), ['P', 'S'], true) ? strtoupper($g('tipo')) : '',
             'texto'       => $g('texto'),
             'situacao'    => $situacoes ? implode(',', $situacoes) : 'todas',
             'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
@@ -240,6 +278,7 @@ class Purchase_requests extends BaseController
     {
         $nomes = ['W' => 'Aguardando', 'A' => 'Atendidas', 'R' => 'Rejeitadas'];
         $partes = [$f['situacao'] !== 'todas' ? implode(', ', array_map(fn($s) => $nomes[$s] ?? $s, explode(',', $f['situacao']))) : 'Todas as situações'];
+        if ($f['tipo'] !== '') $partes[] = $f['tipo'] === 'S' ? 'Só serviços' : 'Só produtos';
         if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
         if ($f['solicitante'] !== '') {
             $nome = trim((string) $this->request->getGet('solicitante_nome'));
@@ -269,9 +308,22 @@ class Purchase_requests extends BaseController
         return $nome;
     }
 
+    /** Número exibido: o puro para produto e "S-12" para serviço. */
+    private static function numero($s): string
+    {
+        return (string) ($s->numero ?? (($s->tipo ?? 'P') === 'S' ? 'S-' . $s->codigo : $s->codigo));
+    }
+
+    private static function item($s): string
+    {
+        $codigo = ($s->tipo ?? 'P') === 'S' ? ($s->servico ?: '') : ($s->produto ?? '');
+        $texto = trim($codigo . ' - ' . ($s->descricao ?? ''), ' -');
+        return $texto . (!empty($s->nao_cadastrado) ? ' (serviço não cadastrado)' : '');
+    }
+
     private static function observacaoCurta($s): string
     {
-        $obs = trim((string) ($s->observacao ?? ''));
+        $obs = trim((string) (($s->tipo ?? 'P') === 'S' ? ($s->escopo ?? '') : ($s->observacao ?? '')));
         return $obs !== '' ? mb_strimwidth($obs, 0, 120, '…') : '';
     }
 

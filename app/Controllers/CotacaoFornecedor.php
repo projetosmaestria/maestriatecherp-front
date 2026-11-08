@@ -80,6 +80,15 @@ class CotacaoFornecedor extends BaseController
         ]);
     }
 
+    /**
+     * POST cotacao/anexo { codigo, anexo } — arquivo de uma solicitação de serviço que o comprador marcou para o
+     * fornecedor ({ nome, tipo, conteudo em base64 }); a chave do anexo é opaca e só vale para este link.
+     */
+    public function anexo()
+    {
+        return $this->repassar('anexo', false, fn(array $corpo) => ['anexo' => mb_substr((string) ($corpo['anexo'] ?? ''), 0, 40)]);
+    }
+
     /* ---------------------------------------------------------------- apoio */
 
     /**

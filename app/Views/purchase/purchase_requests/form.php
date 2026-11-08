@@ -4,10 +4,17 @@
 <?php
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
-$titulo = ['create' => 'Nova solicitação de compra', 'edit' => 'Editar solicitação de compra', 'view' => 'Solicitação de compra'][$method] ?? 'Solicitação de compra';
+// Tipo do registro: P (produto, solic_compra) ou S (serviço, solic_servico); na inclusão cada linha escolhe o tipo
+$tipo = ($tipo ?? 'P') === 'S' ? 'S' : 'P';
+$servico = $tipo === 'S';
+$titulo = $servico
+    ? (['edit' => 'Editar solicitação de serviço', 'view' => 'Solicitação de serviço'][$method] ?? 'Solicitação de serviço')
+    : (['create' => 'Nova solicitação', 'edit' => 'Editar solicitação de compra', 'view' => 'Solicitação de compra'][$method] ?? 'Solicitação de compra');
+$numero = isset($id) ? ($servico ? 'S-' . $id : $id) : null;
+$rotaRegistro = 'purchase/purchase_requests/' . ($servico ? 'servico/' : '');
 $avisos = [
     'alterar' => '343.03', 'atender' => '343.06', 'rejeitar' => '343.06', 'aguardar' => '343.06', 'excluir' => '343.04',
-    'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01', 'outro' => '343.07',
+    'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01', 'outro' => '343.07', 'associar' => '343.03',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
 ?>
@@ -17,14 +24,16 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     .item-solicitacao { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: .75rem .75rem .25rem; margin-bottom: .75rem; background: var(--tn-cartao); }
     .item-solicitacao .form-group { margin-bottom: .5rem; }
     .item-solicitacao .is-solicitacao-aviso { font-size: .8rem; }
+    .item-solicitacao .item-tipo { margin-bottom: .5rem; }
+    .item-solicitacao .anexos-servico { border-top: 1px dashed var(--tn-borda); padding-top: .5rem; margin-bottom: .5rem; }
 </style>
 
 <div class="content-header">
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div class="tn-titulo">
-                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
-                <p id="solicitacao_subtitulo"><?= $method == 'create' ? 'O que precisa ser comprado, quanto e para quando' : '' ?></p>
+                <h1><?= $titulo ?><?= $numero !== null ? ' <small class="text-muted">nº ' . esc($numero) . '</small>' : '' ?></h1>
+                <p id="solicitacao_subtitulo"><?= $method == 'create' ? 'O que precisa ser comprado ou contratado, quanto e para quando' : '' ?></p>
             </div>
             <div class="tela-acoes" id="selos_solicitacao"></div>
         </div>
@@ -37,6 +46,11 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
             <?php if (isset($id)): ?>
                 <input type="hidden" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
+            <input type="hidden" id="tipo_registro" value="<?= $tipo ?>">
+            <datalist id="unidades_servico">
+                <option value="UN">Unidade</option><option value="H">Hora</option><option value="DIA">Dia</option>
+                <option value="M²">Metro quadrado</option><option value="M">Metro</option><option value="VB">Verba</option>
+            </datalist>
 
             <div class="alert alert-light border d-none" id="aviso_situacao" role="status"></div>
 
@@ -50,7 +64,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 <select id="filial" class="form-control" <?= $bloqueio ?>>
                                     <option value="">Selecione</option>
                                 </select>
-                                <div class="ajuda">Empresa que vai comprar (e receber) os produtos.</div>
+                                <div class="ajuda">Empresa que vai comprar os produtos ou contratar os serviços.</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-xl-5">
@@ -77,12 +91,13 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
             </div>
 
             <div class="card">
-                <div class="card-header"><h2 class="card-title">Produtos <small class="text-muted" id="resumo_itens"></small></h2></div>
+                <div class="card-header"><h2 class="card-title"><?= $method == 'create' ? 'Produtos e serviços' : ($servico ? 'Serviço' : 'Produto') ?> <small class="text-muted" id="resumo_itens"></small></h2></div>
                 <div class="card-body pb-2">
                     <div id="lista_itens"></div>
                     <?php if ($method == 'create'): ?>
-                        <p class="ajuda mb-2">Cada produto vira uma solicitação. A observação é obrigatória: conte para que é a compra.</p>
+                        <p class="ajuda mb-2">Cada linha vira uma solicitação. Produto: a observação é obrigatória (para que é a compra). Serviço: descreva o escopo (o que deve ser feito); se não achar o serviço no cadastro, descreva-o e o comprador associa ao cadastro.</p>
                         <button type="button" class="btn btn-light border" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
+                        <button type="button" class="btn btn-light border" id="btn_adicionar_servico"><i class="fas fa-tools mr-1"></i> Adicionar serviço</button>
                     <?php endif ?>
                 </div>
             </div>
@@ -104,9 +119,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
                         <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_mais_acoes"></div>
                     </div>
-                    <a <?= bloqueio_permissao('343.03') ?> href="<?= base_url('purchase/purchase_requests/edit/' . $id) ?>" id="btn_editar" class="btn btn-primary d-none"><i class="fas fa-pen mr-1"></i> Editar</a>
+                    <a <?= bloqueio_permissao('343.03') ?> href="<?= base_url($rotaRegistro . 'edit/' . $id) ?>" id="btn_editar" class="btn btn-primary d-none"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
-                    <a href="<?= base_url('purchase/purchase_requests' . (isset($id) ? '/view/' . $id : '')) ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <a href="<?= base_url(isset($id) ? $rotaRegistro . 'view/' . $id : 'purchase/purchase_requests') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
             </div>

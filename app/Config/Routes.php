@@ -469,6 +469,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_requests/create', 'Purchase_requests::create');
         $routes->get('purchase_requests/edit/(:num)', 'Purchase_requests::edit/$1');
         $routes->get('purchase_requests/view/(:num)', 'Purchase_requests::view/$1');
+        $routes->get('purchase_requests/servico/edit/(:num)', 'Purchase_requests::editServico/$1');
+        $routes->get('purchase_requests/servico/view/(:num)', 'Purchase_requests::viewServico/$1');
         $routes->get('purchase_requests/exportar/(:alpha)', 'Purchase_requests::exportar/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
@@ -677,4 +679,5 @@ $routes->post('cotacao/dados', 'CotacaoFornecedor::dados');
 $routes->post('cotacao/rascunho', 'CotacaoFornecedor::rascunho');
 $routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
 $routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
+$routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');

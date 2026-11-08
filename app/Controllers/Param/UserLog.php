@@ -73,6 +73,8 @@ class UserLog extends BaseController
         'ambientes' => ['nome' => 'Ambientes', 'tela' => 'general/environments/view/'],
         'garantia' => ['nome' => 'Garantias', 'tela' => 'general/warranties/view/'],
         'cad_sgru' => ['nome' => 'Grupos de serviços', 'tela' => 'general/service_groups/view/'],
+        // Cadastro de serviços (gravado pela API /servico e pelo "Cadastrar serviço" da solicitação); sem tela de cadastro no SAX Web
+        'cad_serv' => ['nome' => 'Serviços', 'tela' => null],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
@@ -116,6 +118,8 @@ class UserLog extends BaseController
         'cad_cota' => ['nome' => 'Cotações de compra', 'tela' => 'purchase/quotations/view/'],
         // Solicitações de compra: inclusão, alteração, exclusão e mudança de situação (inclusive atendida pela cotação)
         'solic_compra' => ['nome' => 'Solicitações de compra', 'tela' => 'purchase/purchase_requests/view/'],
+        // Solicitações de serviço (mesma tela, tipo do item Serviço): inclusão, alteração, associação ao cadastro, situação e exclusão
+        'solic_servico' => ['nome' => 'Solicitações de serviço', 'tela' => 'purchase/purchase_requests/servico/view/'],
         'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão

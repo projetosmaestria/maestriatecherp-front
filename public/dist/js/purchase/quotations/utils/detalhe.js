@@ -44,6 +44,17 @@ function fornecedores(o) {
         </div>`).join("");
 }
 
+function servicos(o) {
+    const lista = o.servicos || [];
+    if (!lista.length) return "";
+    return `<section class="pd-secao"><h3>Serviços</h3>${lista.map((s) => `
+        <div class="pd-linha">
+            <span><span class="grid-titulo" style="font-size:inherit">${escapar(s.descricao)}</span>
+                <div class="grid-subtitulo">${qtd(s.quantidade)} ${escapar(s.unidade || "")} · ${s.cotacoes ? `${s.cotacoes} ${s.cotacoes === 1 ? "preço" : "preços"}` : "sem preço"}${s.vencedor ? ` · escolhido: ${escapar(s.vencedor)}` : ""}${(s.solicitacoes || []).length ? ` · ${s.solicitacoes.map((x) => `S-${x}`).join(", ")}` : ""}</div></span>
+            <span class="grid-numero text-nowrap">${s.menor_custo ? `${moeda(s.menor_custo)}/un` : ""}</span>
+        </div>`).join("")}${o.total_servicos > lista.length ? `<div class="grid-subtitulo">e mais ${o.total_servicos - lista.length}</div>` : ""}</section>`;
+}
+
 function itens(o) {
     if (!o.itens.length) return '<p class="text-muted mb-0">Sem produtos.</p>';
     const lista = o.itens.map((i) => `
@@ -77,7 +88,8 @@ export function desenharResumo(o) {
             ${linha("Duplicada da", o.origem_cotacao ? `<a href="${base()}/purchase/quotations/view/${o.origem_cotacao}">cotação ${o.origem_cotacao}</a>` : "")}
         </section>
         <section class="pd-secao"><h3>Fornecedores</h3>${fornecedores(o)}</section>
-        <section class="pd-secao"><h3>Principais itens</h3>${itens(o)}</section>
+        ${o.itens.length || !(o.servicos || []).length ? `<section class="pd-secao"><h3>Principais itens</h3>${itens(o)}</section>` : ""}
+        ${servicos(o)}
         ${o.orcamentos.length ? `<section class="pd-secao"><h3>Orçamentos gerados</h3>${o.orcamentos.map((x) => linha(
             `<a href="${base()}/purchase/purchase_quotes/view/${x.codigo}">Orçamento ${x.codigo}</a> · ${escapar(x.nome)}`, `<span class="grid-numero">${x.total !== null ? moeda(x.total) : ""}</span>`)).join("")}</section>` : ""}
         ${textoValido(o.observacoes) ? `<section class="pd-secao"><h3>Observação interna</h3><div class="small" style="white-space:pre-line">${escapar(o.observacoes)}</div></section>` : ""}`;
