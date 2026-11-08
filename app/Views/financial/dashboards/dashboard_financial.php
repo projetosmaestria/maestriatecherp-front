@@ -463,7 +463,7 @@
     }
 
     .form-check {
-        font-size: 13px;
+        font-size: 0.8125rem;
     }
 
     .ver-todos-btn {

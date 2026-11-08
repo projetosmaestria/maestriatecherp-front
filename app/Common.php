@@ -23,3 +23,6 @@ require_once __DIR__ . '/Helpers/Ajuda_helper.php';
 
 // Empresa (cliente) quando a instalação atende várias empresas: CNPJ do login, URL da API, recursos por empresa.
 require_once __DIR__ . '/Helpers/Empresa_helper.php';
+
+// Tamanho das letras do usuário (aplicado no <html> pelos templates).
+require_once __DIR__ . '/Helpers/Fonte_helper.php';

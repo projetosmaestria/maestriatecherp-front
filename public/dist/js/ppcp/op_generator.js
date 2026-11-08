@@ -714,7 +714,7 @@ $(document).ready(function() {
                 tbody.html(`
                     <tr>
                         <td colspan="10" class="text-center py-5 text-muted">
-                            <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
+                            <i class="fas fa-search mb-2" style="font-size: 1.5rem; opacity: 0.5;"></i>
                             <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
                         </td>
                     </tr>
@@ -808,7 +808,7 @@ $(document).ready(function() {
             tbody.html(`
                 <tr>
                     <td colspan="10" class="text-center py-5 text-danger">
-                        <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
+                        <i class="fas fa-exclamation-triangle mb-2" style="font-size: 1.5rem; opacity: 0.8;"></i>
                         <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
                         <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
                     </td>
@@ -1085,7 +1085,7 @@ $(document).ready(function() {
             
             Swal.fire({
                 title: 'Erro',
-                html: `Ocorreu um erro ao construir a árvore de engenharia do pedido. Detalhes técnicos:<br><br><pre class="text-left font-weight-bold p-3 bg-light text-danger" style="font-size: 11.5px; max-height: 250px; overflow-y: auto; white-space: pre-wrap; font-family: monospace;">${detailedError}</pre>`,
+                html: `Ocorreu um erro ao construir a árvore de engenharia do pedido. Detalhes técnicos:<br><br><pre class="text-left font-weight-bold p-3 bg-light text-danger" style="font-size: 0.7188rem; max-height: 250px; overflow-y: auto; white-space: pre-wrap; font-family: monospace;">${detailedError}</pre>`,
                 icon: 'error'
             });
         }
@@ -1500,17 +1500,17 @@ $(document).ready(function() {
     function seloRoteiro(row) {
         const r = row.roteiro;
         const trocar = (row.roteiros || []).length > 1 && !row.disabled
-            ? `<button type="button" class="btn btn-link btn-sm p-0 btn-trocar-roteiro" data-code="${row.code}" style="font-size: 11px;" title="Escolher outro roteiro do produto ou do grupo"><i class="fas fa-exchange-alt mr-1"></i>Trocar roteiro</button>`
+            ? `<button type="button" class="btn btn-link btn-sm p-0 btn-trocar-roteiro" data-code="${row.code}" style="font-size: 0.6875rem;" title="Escolher outro roteiro do produto ou do grupo"><i class="fas fa-exchange-alt mr-1"></i>Trocar roteiro</button>`
             : '';
         if (!r) {
-            return `<span class="badge badge-warning" style="font-size: 11px;" title="O produto não tem roteiro e o grupo dele também não: a OP sai sem operações e, com componentes, não é gerada">
+            return `<span class="badge badge-warning" style="font-size: 0.6875rem;" title="O produto não tem roteiro e o grupo dele também não: a OP sai sem operações e, com componentes, não é gerada">
                 <i class="fas fa-exclamation-triangle mr-1"></i>Sem roteiro</span>`;
         }
         const cor = r.origem === 'grupo' ? 'badge-info' : 'badge-light border text-dark';
         const titulo = r.origem === 'grupo'
             ? 'O produto não tem roteiro próprio: vale o roteiro do grupo dele'
             : 'Roteiro do próprio produto';
-        return `<span class="badge ${cor}" style="font-size: 11px;" title="${titulo}"><i class="fas fa-route mr-1"></i>${textoRoteiro(r)}${r.padrao ? ' · padrão' : ''}</span>${trocar}`;
+        return `<span class="badge ${cor}" style="font-size: 0.6875rem;" title="${titulo}"><i class="fas fa-route mr-1"></i>${textoRoteiro(r)}${r.padrao ? ' · padrão' : ''}</span>${trocar}`;
     }
 
     async function trocarRoteiro(code) {
@@ -1581,7 +1581,7 @@ $(document).ready(function() {
                 }).join('');
                 const celulaSelectHtml = `
                     <div class="op-meta op-celula-wrap" title="Célula de trabalho">
-                        <i class="fas fa-industry" style="color:#6b7280;font-size:10px;"></i>
+                        <i class="fas fa-industry" style="color:#6b7280;font-size:0.625rem;"></i>
                         <select class="select-celula-op"
                             data-code="${row._productCode}"
                             data-seq="${row.seq}"
@@ -1607,7 +1607,7 @@ $(document).ready(function() {
                 }
                 const maquinaSelectHtml = `
                     <div class="op-meta op-maquina-wrap" title="Máquina">
-                        <i class="fas fa-cogs" style="color:#6b7280;font-size:10px;"></i>
+                        <i class="fas fa-cogs" style="color:#6b7280;font-size:0.625rem;"></i>
                         <select class="select-maquina-op"
                             data-code="${row._productCode}"
                             data-seq="${row.seq}"
@@ -1632,7 +1632,7 @@ $(document).ready(function() {
                 }
                 const recursoSelectHtml = `
                     <div class="op-meta op-recurso-wrap" title="Recurso">
-                        <i class="fas fa-tools" style="color:#6b7280;font-size:10px;"></i>
+                        <i class="fas fa-tools" style="color:#6b7280;font-size:0.625rem;"></i>
                         <select class="select-recurso-op"
                             data-code="${row._productCode}"
                             data-seq="${row.seq}"
@@ -1661,7 +1661,7 @@ $(document).ready(function() {
                                         value="${timeValue}"
                                         placeholder="HH:MM:SS"
                                         maxlength="8"
-                                        style="width:80px;border:1px solid #ced4da;border-radius:4px;background:#fff;font-size:11.5px;color:#333;padding:2px 5px;font-weight:600;"
+                                        style="width:80px;border:1px solid #ced4da;border-radius:4px;background:#fff;font-size:0.7188rem;color:#333;padding:2px 5px;font-weight:600;"
                                         ${row.disabled ? 'disabled' : ''}
                                     >
                                 </div>
@@ -1672,26 +1672,26 @@ $(document).ready(function() {
                         </td>
                         <td class="text-center" style="vertical-align: middle;">
                             <div class="op-meta op-start-date-wrap" title="Data/Hora Início da Operação" style="display: inline-flex; align-items: center; gap: 5px; background: #fffdf5; border: 1px solid #fef3c7; border-radius: 4px; padding: 4px 6px; margin: 0 auto;">
-                                <i class="far fa-calendar-alt" style="color:#d97706;font-size:10px;"></i>
+                                <i class="far fa-calendar-alt" style="color:#d97706;font-size:0.625rem;"></i>
                                 <input type="datetime-local"
                                     class="input-op-start-date"
                                     data-code="${row._productCode}"
                                     data-seq="${row.seq}"
                                     value="${dataInicioOpValue}"
-                                    style="border: none; background: transparent; font-size: 11px; color: #b45309; font-weight: 600; outline: none; padding: 0; width: 130px;"
+                                    style="border: none; background: transparent; font-size: 0.6875rem; color: #b45309; font-weight: 600; outline: none; padding: 0; width: 130px;"
                                     ${row.disabled ? 'disabled' : ''}
                                 >
                             </div>
                         </td>
                         <td class="text-center" style="vertical-align: middle;">
                             <div class="op-meta op-end-date-wrap" title="Data/Hora Fim da Operação" style="display: inline-flex; align-items: center; gap: 5px; background: #fdf5f5; border: 1px solid #fecaca; border-radius: 4px; padding: 4px 6px; margin: 0 auto;">
-                                <i class="far fa-calendar-check" style="color:#dc2626;font-size:10px;"></i>
+                                <i class="far fa-calendar-check" style="color:#dc2626;font-size:0.625rem;"></i>
                                 <input type="datetime-local"
                                     class="input-op-end-date"
                                     data-code="${row._productCode}"
                                     data-seq="${row.seq}"
                                     value="${dataFimOpValue}"
-                                    style="border: none; background: transparent; font-size: 11px; color: #b91c1c; font-weight: 600; outline: none; padding: 0; width: 130px;"
+                                    style="border: none; background: transparent; font-size: 0.6875rem; color: #b91c1c; font-weight: 600; outline: none; padding: 0; width: 130px;"
                                     ${row.disabled ? 'disabled' : ''}
                                 >
                             </div>
@@ -1716,7 +1716,7 @@ $(document).ready(function() {
                     const iconClass = row.expanded ? 'fa-chevron-up' : 'fa-chevron-down';
                     toggleBtnHtml = `
                         <button type="button" class="toggle-tree-btn btn-toggle-node" data-code="${row.code}" title="${row.expanded ? 'Recolher' : 'Expandir'}">
-                            <i class="fas ${iconClass}" style="font-size: 10px;"></i>
+                            <i class="fas ${iconClass}" style="font-size: 0.625rem;"></i>
                         </button>
                     `;
                 } else {
@@ -1775,10 +1775,10 @@ $(document).ready(function() {
                                 </div>
                                 <!-- Informações Complementares (Badges) -->
                                 <div class="d-flex align-items-center flex-wrap" style="gap: 6px; padding-left: 21px;">
-                                    ${row.marca_nome ? `<span class="badge badge-light border text-primary" style="font-size: 11px; font-weight: 600;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca_nome}</span>` : ''}
-                                    <span class="badge badge-light border text-muted" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Sax: ${row.codigo_sax}</span>
-                                    <span class="badge badge-light border text-muted" style="font-size: 11px;" title="Identificação 1"><i class="fas fa-tag mr-1"></i>Identificação 1: ${row.num_original || '—'}</span>
-                                    ${row.temOp ? `<span class="badge badge-danger" style="font-size: 11px;"><i class="fas fa-info-circle mr-1"></i>OP já gerada</span>` : ''}
+                                    ${row.marca_nome ? `<span class="badge badge-light border text-primary" style="font-size: 0.6875rem; font-weight: 600;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca_nome}</span>` : ''}
+                                    <span class="badge badge-light border text-muted" style="font-size: 0.6875rem;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Sax: ${row.codigo_sax}</span>
+                                    <span class="badge badge-light border text-muted" style="font-size: 0.6875rem;" title="Identificação 1"><i class="fas fa-tag mr-1"></i>Identificação 1: ${row.num_original || '—'}</span>
+                                    ${row.temOp ? `<span class="badge badge-danger" style="font-size: 0.6875rem;"><i class="fas fa-info-circle mr-1"></i>OP já gerada</span>` : ''}
                                     ${hasChildren ? seloRoteiro(row) : ''}
                                 </div>
                             </div>
@@ -1799,12 +1799,12 @@ $(document).ready(function() {
                                         class="form-control form-control-sm input-product-start-date"
                                         data-code="${row.code}"
                                         value="${row.startDate || ''}"
-                                        style="font-size: 11px; width: 145px; font-weight: 600; color: #b45309; background: #fffdf5; border: 1px solid #fef3c7;"
+                                        style="font-size: 0.6875rem; width: 145px; font-weight: 600; color: #b45309; background: #fffdf5; border: 1px solid #fef3c7;"
                                         ${row.disabled ? 'disabled' : ''}
                                         title="Início Previsto do Produto"
                                     >
                                 </div>
-                            ` : `<span class="text-muted font-italic" style="font-size: 11px;">-</span>`}
+                            ` : `<span class="text-muted font-italic" style="font-size: 0.6875rem;">-</span>`}
                         </td>
                         <td class="text-center" style="vertical-align: middle;">
                             ${hasChildren ? `
@@ -1813,12 +1813,12 @@ $(document).ready(function() {
                                         class="form-control form-control-sm input-product-end-date"
                                         data-code="${row.code}"
                                         value="${row._endDate || ''}"
-                                        style="font-size: 11px; width: 145px; font-weight: 600; color: #b91c1c; background: #fdf5f5; border: 1px solid #fecaca;"
+                                        style="font-size: 0.6875rem; width: 145px; font-weight: 600; color: #b91c1c; background: #fdf5f5; border: 1px solid #fecaca;"
                                         ${row.disabled ? 'disabled' : ''}
                                         title="Fim Previsto do Produto"
                                     >
                                 </div>
-                            ` : `<span class="text-muted font-italic" style="font-size: 11px;">-</span>`}
+                            ` : `<span class="text-muted font-italic" style="font-size: 0.6875rem;">-</span>`}
                         </td>
                     </tr>
                 `;

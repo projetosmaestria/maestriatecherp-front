@@ -28,7 +28,7 @@
 
     font-family: var(--ti-fonte);
     font-weight: 400;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
     color: var(--ti-texto);
     background: var(--ti-fundo);
@@ -41,11 +41,11 @@
 .tela-inicial .ti-pagina { max-width: 1440px; margin: 0 auto; padding: 22px 24px 32px; }
 
 .tela-inicial .ti-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.tela-inicial .ti-titulo h1 { font-size: 26px; line-height: 1.2; }
-.tela-inicial .ti-titulo p { margin: 2px 0 0; color: var(--ti-texto-3); font-size: 13px; }
+.tela-inicial .ti-titulo h1 { font-size: 1.625rem; line-height: 1.2; }
+.tela-inicial .ti-titulo p { margin: 2px 0 0; color: var(--ti-texto-3); font-size: 0.8125rem; }
 .tela-inicial .btn-ajuda {
     display: inline-flex; align-items: center; height: var(--ti-altura); padding: 0 14px; border-radius: var(--ti-raio-campo);
-    font-family: var(--ti-fonte); font-size: 13.5px; font-weight: 500;
+    font-family: var(--ti-fonte); font-size: 0.8438rem; font-weight: 500;
     color: var(--ti-principal); background: var(--ti-cartao); border: 1px solid var(--ti-principal); box-shadow: var(--ti-sombra);
 }
 .tela-inicial .btn-ajuda:hover, .tela-inicial .btn-ajuda:focus { color: #fff; background: var(--ti-principal); border-color: var(--ti-principal); }
@@ -55,11 +55,11 @@
 .tela-inicial .ti-criar { display: flex; flex-wrap: wrap; gap: 8px; }
 .tela-inicial .ti-botao-criar {
     display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--ti-raio-campo);
-    background: var(--ti-principal); color: #fff; font-weight: 500; font-size: 14px; text-decoration: none;
+    background: var(--ti-principal); color: #fff; font-weight: 500; font-size: 0.875rem; text-decoration: none;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .12); transition: background-color .15s ease;
 }
 .tela-inicial .ti-botao-criar:hover, .tela-inicial .ti-botao-criar:focus { background: var(--ti-principal-hover); color: #fff; text-decoration: none; }
-.tela-inicial .ti-botao-criar i { font-size: 12px; opacity: .85; }
+.tela-inicial .ti-botao-criar i { font-size: 0.75rem; opacity: .85; }
 
 .tela-inicial .ti-atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px; }
 .tela-inicial .ti-atalho {
@@ -69,9 +69,9 @@
 .tela-inicial .ti-atalho:hover { border-color: #c8d3de; background: #fafbfc; color: var(--ti-texto); text-decoration: none; }
 .tela-inicial .ti-atalho > i:first-child { color: var(--ti-principal); width: 18px; text-align: center; flex: 0 0 auto; }
 .tela-inicial .ti-atalho-texto { min-width: 0; flex: 1; }
-.tela-inicial .ti-atalho-texto strong { display: block; font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tela-inicial .ti-atalho-texto small { display: block; color: var(--ti-texto-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tela-inicial .ti-cadeado { color: var(--ti-texto-3); font-size: 12px; flex: 0 0 auto; }
+.tela-inicial .ti-atalho-texto strong { display: block; font-weight: 500; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tela-inicial .ti-atalho-texto small { display: block; color: var(--ti-texto-3); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tela-inicial .ti-cadeado { color: var(--ti-texto-3); font-size: 0.75rem; flex: 0 0 auto; }
 
 /* ---------- Filtros ---------- */
 .tela-inicial .ti-filtros-card,
@@ -83,10 +83,10 @@
 .tela-inicial .ti-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
 .tela-inicial .ti-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 0 1 auto; }
 .tela-inicial .ti-campo > label,
-.tela-inicial .ti-rotulo { margin: 0; font-size: 12px; font-weight: 500; color: var(--ti-texto-2); line-height: 1.3; }
+.tela-inicial .ti-rotulo { margin: 0; font-size: 0.75rem; font-weight: 500; color: var(--ti-texto-2); line-height: 1.3; }
 .tela-inicial .ti-campo .form-control {
     height: var(--ti-altura); border-radius: var(--ti-raio-campo); border-color: var(--ti-borda-forte);
-    font-family: var(--ti-fonte); font-size: 13.5px; color: var(--ti-texto); min-width: 160px;
+    font-family: var(--ti-fonte); font-size: 0.8438rem; color: var(--ti-texto); min-width: 160px;
 }
 .tela-inicial .ti-campo .form-control:focus { border-color: #1d6fb8; box-shadow: var(--ti-foco); }
 .tela-inicial .ti-campo-empresa .form-control { max-width: 260px; }
@@ -100,7 +100,7 @@
 }
 .tela-inicial .ti-segmento {
     flex: 1 1 auto; border: 0; background: transparent; padding: 0 12px; border-radius: 7px; cursor: pointer;
-    font-family: var(--ti-fonte); font-size: 13px; font-weight: 400; color: var(--ti-texto-2); white-space: nowrap; line-height: 1.2;
+    font-family: var(--ti-fonte); font-size: 0.8125rem; font-weight: 400; color: var(--ti-texto-2); white-space: nowrap; line-height: 1.2;
 }
 .tela-inicial .ti-segmento:hover { color: var(--ti-texto); background: rgba(55, 82, 101, .06); }
 .tela-inicial .ti-segmento[aria-pressed="true"] {
@@ -108,33 +108,33 @@
 }
 .tela-inicial .ti-segmento[data-aviso] { color: var(--ti-texto-3); }
 .tela-inicial .ti-segmentos-pequenos { height: 34px; }
-.tela-inicial .ti-segmentos-pequenos .ti-segmento { font-size: 12.5px; padding: 0 10px; }
+.tela-inicial .ti-segmentos-pequenos .ti-segmento { font-size: 0.7812rem; padding: 0 10px; }
 
 .tela-inicial .ti-recalcular {
     width: var(--ti-altura); height: var(--ti-altura); margin-left: auto; border: 1px solid transparent; border-radius: var(--ti-raio-campo);
     background: transparent; color: var(--ti-texto-3); cursor: pointer;
 }
 .tela-inicial .ti-recalcular:hover { background: var(--ti-fundo); color: var(--ti-principal); border-color: var(--ti-borda); }
-.tela-inicial .ti-resumo { margin-top: 8px; font-size: 12.5px; color: var(--ti-texto-3); min-height: 19px; }
+.tela-inicial .ti-resumo { margin-top: 8px; font-size: 0.7812rem; color: var(--ti-texto-3); min-height: 19px; }
 
 /* ---------- Indicadores ---------- */
 .tela-inicial .ti-kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 /* Cada linha se completa: os cards crescem para ocupar a largura, sem buraco no fim */
 .tela-inicial .ti-kpi { flex: 1 1 200px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .tela-inicial .ti-kpi-topo { display: flex; align-items: center; gap: 8px; }
-.tela-inicial .ti-kpi-icone { color: var(--ti-medio); font-size: 12px; width: 14px; text-align: center; flex: 0 0 auto; }
-.tela-inicial .ti-kpi-titulo { font-size: 12.5px; font-weight: 400; color: var(--ti-texto-2); line-height: 1.3; }
+.tela-inicial .ti-kpi-icone { color: var(--ti-medio); font-size: 0.75rem; width: 14px; text-align: center; flex: 0 0 auto; }
+.tela-inicial .ti-kpi-titulo { font-size: 0.7812rem; font-weight: 400; color: var(--ti-texto-2); line-height: 1.3; }
 .tela-inicial .ti-kpi-valor {
-    font-family: var(--ti-fonte); font-size: 24px; font-weight: 600; color: var(--ti-escuro); line-height: 1.25; margin: 4px 0 6px;
+    font-family: var(--ti-fonte); font-size: 1.5rem; font-weight: 600; color: var(--ti-escuro); line-height: 1.25; margin: 4px 0 6px;
     font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.tela-inicial .ti-kpi-var { font-size: 12px; line-height: 1.45; color: var(--ti-texto-3); }
+.tela-inicial .ti-kpi-var { font-size: 0.75rem; line-height: 1.45; color: var(--ti-texto-3); }
 .tela-inicial .ti-kpi-var b { font-weight: 600; }
 .tela-inicial .ti-sobe b { color: var(--ti-ok); }
 .tela-inicial .ti-desce b { color: var(--ti-erro); }
 .tela-inicial .ti-neutro b { color: var(--ti-texto-2); }
 .tela-inicial .ti-andamento { margin-top: 2px; }
-.tela-inicial .ti-kpi-bloqueado { border: 0; background: none; padding: 0; margin-top: 6px; text-align: left; color: var(--ti-principal); font-size: 13px; cursor: pointer; }
+.tela-inicial .ti-kpi-bloqueado { border: 0; background: none; padding: 0; margin-top: 6px; text-align: left; color: var(--ti-principal); font-size: 0.8125rem; cursor: pointer; }
 .tela-inicial .ti-kpi-bloqueado:hover { text-decoration: underline; }
 
 /* ---------- Cards e gráficos ---------- */
@@ -147,22 +147,22 @@
 .tela-inicial .ti-card-cabecalho {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px 0;
 }
-.tela-inicial .ti-card-cabecalho h2 { font-size: 15px; }
-.tela-inicial .ti-card-cabecalho h2 small { font-size: 12.5px; font-weight: 400; color: var(--ti-texto-3); }
+.tela-inicial .ti-card-cabecalho h2 { font-size: 0.9375rem; }
+.tela-inicial .ti-card-cabecalho h2 small { font-size: 0.7812rem; font-weight: 400; color: var(--ti-texto-3); }
 .tela-inicial .ti-card-corpo { padding: 12px 18px 16px; }
 .tela-inicial .ti-grafico { position: relative; height: 270px; }
 .tela-inicial .ti-grafico-meio { position: relative; height: 170px; }
 .tela-inicial .ti-grafico-notas { position: relative; height: 120px; }
 .tela-inicial .ti-card-estreito .ti-grafico { height: 316px; } /* mesma altura do card de evolução ao lado */
-.tela-inicial .ti-grafico-rotulo { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ti-texto-2); margin: 0 0 4px; }
+.tela-inicial .ti-grafico-rotulo { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 500; color: var(--ti-texto-2); margin: 0 0 4px; }
 .tela-inicial .ti-legenda { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .tela-inicial .ti-legenda-atual { background: #375265; }
 .tela-inicial .ti-legenda-notas { background: #8fa3b5; }
 
 /* Tabelas de marca e grupo */
-.tela-inicial .ti-tabela { margin: 10px 0 0; font-size: 13px; }
+.tela-inicial .ti-tabela { margin: 10px 0 0; font-size: 0.8125rem; }
 .tela-inicial .ti-tabela th {
-    font-weight: 500; font-size: 12px; color: var(--ti-texto-2); background: #f8fafb;
+    font-weight: 500; font-size: 0.75rem; color: var(--ti-texto-2); background: #f8fafb;
     border-top: 1px solid var(--ti-borda); border-bottom: 1px solid var(--ti-borda); white-space: nowrap; padding: 8px 12px;
 }
 .tela-inicial .ti-tabela td { border-top: 1px solid #eef1f4; padding: 7px 12px; white-space: nowrap; vertical-align: middle; }
@@ -172,7 +172,7 @@
 .tela-inicial .ti-tabela .ti-num { font-variant-numeric: tabular-nums; text-align: right; }
 .tela-inicial .ti-tabela tbody tr:hover { background: #fafbfc; }
 .tela-inicial .ti-tabela tfoot td { font-weight: 600; border-top: 1px solid var(--ti-borda); background: #f8fafb; color: var(--ti-escuro); }
-.tela-inicial .ti-vazio { margin: 12px 18px 16px; padding: 14px; text-align: center; color: var(--ti-texto-3); font-size: 13px; background: var(--ti-fundo); border-radius: 10px; }
+.tela-inicial .ti-vazio { margin: 12px 18px 16px; padding: 14px; text-align: center; color: var(--ti-texto-3); font-size: 0.8125rem; background: var(--ti-fundo); border-radius: 10px; }
 
 /* Para hoje */
 .tela-inicial .ti-hoje { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
@@ -183,16 +183,16 @@
 .tela-inicial .ti-hoje a:hover { border-color: #c8d3de; background: #fafbfc; }
 .tela-inicial .ti-hoje-num {
     flex: 0 0 auto; min-width: 42px; height: 42px; padding: 0 8px; border-radius: 10px;
-    font-family: var(--ti-fonte); font-size: 18px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--ti-fonte); font-size: 1.125rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
     background: var(--ti-claro); color: var(--ti-principal);
 }
 .tela-inicial .ti-hoje-num.ti-zero { background: var(--ti-fundo); color: var(--ti-texto-3); }
 .tela-inicial .ti-hoje-num.ti-atencao { background: #fdecea; color: var(--ti-erro); }
 .tela-inicial .ti-hoje-texto { min-width: 0; }
-.tela-inicial .ti-hoje-texto strong { display: block; font-weight: 500; font-size: 14px; }
-.tela-inicial .ti-hoje-texto small { display: block; color: var(--ti-texto-3); font-size: 12px; }
+.tela-inicial .ti-hoje-texto strong { display: block; font-weight: 500; font-size: 0.875rem; }
+.tela-inicial .ti-hoje-texto small { display: block; color: var(--ti-texto-3); font-size: 0.75rem; }
 
-.tela-inicial .ti-rodape { font-size: 12px; color: var(--ti-texto-3); margin: 4px 0 0; }
+.tela-inicial .ti-rodape { font-size: 0.75rem; color: var(--ti-texto-3); margin: 4px 0 0; }
 .tela-inicial .alert { border-radius: var(--ti-raio); }
 
 /* ---------- Tablet e celular ---------- */
@@ -201,7 +201,7 @@
     .tela-inicial .ti-recalcular { margin-left: 0; }
 }
 @media (max-width: 576px) {
-    .tela-inicial .ti-titulo h1 { font-size: 22px; }
+    .tela-inicial .ti-titulo h1 { font-size: 1.375rem; }
     .tela-inicial .ti-criar { display: grid; grid-template-columns: 1fr 1fr; }
     .tela-inicial .ti-criar .ti-botao-criar { justify-content: center; padding: 0 10px; }
     .tela-inicial .ti-criar .ti-botao-criar:first-child { grid-column: 1 / -1; }
@@ -214,14 +214,14 @@
     .tela-inicial .ti-datas, .tela-inicial .ti-campo-escopo, .tela-inicial .ti-campo-base { grid-column: 1 / -1; }
     .tela-inicial .ti-datas-campos .form-control { width: auto; flex: 1; }
     .tela-inicial .ti-campo .ti-segmentos { display: flex; height: auto; min-height: var(--ti-altura); }
-    .tela-inicial .ti-campo .ti-segmento { flex: 1 1 0; white-space: normal; padding: 4px 6px; font-size: 12.5px; }
+    .tela-inicial .ti-campo .ti-segmento { flex: 1 1 0; white-space: normal; padding: 4px 6px; font-size: 0.7812rem; }
     .tela-inicial .ti-recalcular { position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; }
     .tela-inicial .ti-filtros-card { position: relative; }
 
     .tela-inicial .ti-kpis { gap: 8px; }
     .tela-inicial .ti-kpi { flex: 1 1 calc(50% - 4px); padding: 11px 12px; }
-    .tela-inicial .ti-kpi-valor { font-size: 18px; }
-    .tela-inicial .ti-kpi-var { font-size: 11px; }
+    .tela-inicial .ti-kpi-valor { font-size: 1.125rem; }
+    .tela-inicial .ti-kpi-var { font-size: 0.6875rem; }
     .tela-inicial .ti-andamento-dias { display: none; }
     .tela-inicial .ti-card-largo, .tela-inicial .ti-card-estreito, .tela-inicial .ti-card-metade { flex-basis: 100%; }
     .tela-inicial .ti-card-cabecalho { padding: 12px 14px 0; }
@@ -233,58 +233,58 @@
 
 
 /* ---------- Complementos das telas iniciais dos módulos ---------- */
-.tela-inicial .ti-bloco { font-family: var(--ti-fonte); font-size: 15px; font-weight: 600; color: var(--ti-escuro); margin: 0 0 10px; }
-.tela-inicial .ti-bloco small { font-size: 12.5px; font-weight: 400; color: var(--ti-texto-3); }
-.tela-inicial .ti-kpi-sem-acesso .ti-kpi-valor i { font-size: 16px; color: var(--ti-texto-3); }
+.tela-inicial .ti-bloco { font-family: var(--ti-fonte); font-size: 0.9375rem; font-weight: 600; color: var(--ti-escuro); margin: 0 0 10px; }
+.tela-inicial .ti-bloco small { font-size: 0.7812rem; font-weight: 400; color: var(--ti-texto-3); }
+.tela-inicial .ti-kpi-sem-acesso .ti-kpi-valor i { font-size: 1rem; color: var(--ti-texto-3); }
 .tela-inicial .ti-legendas { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; }
 .tela-inicial .ti-legendas .ti-grafico-rotulo { margin: 0; }
 .tela-inicial .ti-legenda-anterior { background: #a9bccd; }
 .tela-inicial .ti-legenda-neutro { background: #8fa3b5; }
 .tela-inicial .ti-card-terco { flex: 1 1 320px; }
-.tela-inicial .ti-sem-dados { margin: 0; padding: 14px; text-align: center; color: var(--ti-texto-3); font-size: 13px; background: var(--ti-fundo); border-radius: 10px; }
-.tela-inicial .ti-aviso { border-radius: var(--ti-raio); font-size: 13px; }
-.tela-inicial .ti-dropdown .dropdown-menu { border-radius: 10px; border-color: var(--ti-borda); box-shadow: 0 8px 24px rgba(16, 24, 40, .12); font-size: 13.5px; }
+.tela-inicial .ti-sem-dados { margin: 0; padding: 14px; text-align: center; color: var(--ti-texto-3); font-size: 0.8125rem; background: var(--ti-fundo); border-radius: 10px; }
+.tela-inicial .ti-aviso { border-radius: var(--ti-raio); font-size: 0.8125rem; }
+.tela-inicial .ti-dropdown .dropdown-menu { border-radius: 10px; border-color: var(--ti-borda); box-shadow: 0 8px 24px rgba(16, 24, 40, .12); font-size: 0.8438rem; }
 .tela-inicial .ti-botao-cabecalho {
     display: inline-flex; align-items: center; gap: 6px; height: var(--ti-altura); padding: 0 14px; border-radius: var(--ti-raio-campo);
-    font-family: var(--ti-fonte); font-size: 13.5px; font-weight: 500; color: var(--ti-texto-2); background: var(--ti-cartao);
+    font-family: var(--ti-fonte); font-size: 0.8438rem; font-weight: 500; color: var(--ti-texto-2); background: var(--ti-cartao);
     border: 1px solid var(--ti-borda-forte); box-shadow: var(--ti-sombra);
 }
 .tela-inicial .ti-botao-cabecalho:hover, .tela-inicial .ti-botao-cabecalho:focus { color: var(--ti-escuro); border-color: var(--ti-principal); }
 .tela-inicial .ti-cabecalho-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.tela-inicial .ti-atalhos-todos summary { cursor: pointer; font-size: 13px; color: var(--ti-principal); font-weight: 500; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.tela-inicial .ti-atalhos-todos summary { cursor: pointer; font-size: 0.8125rem; color: var(--ti-principal); font-weight: 500; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
 .tela-inicial .ti-atalhos-todos summary::-webkit-details-marker { display: none; }
-.tela-inicial .ti-atalhos-todos summary i { transition: transform .15s ease; font-size: 11px; }
+.tela-inicial .ti-atalhos-todos summary i { transition: transform .15s ease; font-size: 0.6875rem; }
 .tela-inicial .ti-atalhos-todos[open] summary i { transform: rotate(90deg); }
 .tela-inicial .ti-atalhos-todos .ti-atalhos { margin-top: 8px; }
 
 /* Lista "Precisa de atenção" e tabelas de ranking */
 .tela-inicial .ti-tabela td.ti-produto { white-space: normal; min-width: 200px; }
-.tela-inicial .ti-tabela .ti-sub { display: block; font-size: 12px; color: var(--ti-texto-3); font-weight: 400; white-space: normal; }
+.tela-inicial .ti-tabela .ti-sub { display: block; font-size: 0.75rem; color: var(--ti-texto-3); font-weight: 400; white-space: normal; }
 .tela-inicial .ti-atraso { color: var(--ti-erro); font-weight: 600; }
-.tela-inicial .ti-selo { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; line-height: 1.6; }
+.tela-inicial .ti-selo { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 0.7188rem; font-weight: 500; line-height: 1.6; }
 .tela-inicial .ti-selo-alerta { background: #fdecea; color: var(--ti-erro); }
 .tela-inicial .ti-selo-aviso { background: #fff4e5; color: #9a5b00; }
 .tela-inicial .ti-selo-neutro { background: var(--ti-claro); color: var(--ti-principal); }
 .tela-inicial .ti-progresso { height: 6px; background: var(--ti-claro); border-radius: 3px; overflow: hidden; min-width: 70px; }
 .tela-inicial .ti-progresso > span { display: block; height: 100%; background: var(--ti-principal); }
-.tela-inicial .ti-link-acao { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--ti-borda-forte); color: var(--ti-principal); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.tela-inicial .ti-link-acao { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--ti-borda-forte); color: var(--ti-principal); font-size: 0.7812rem; font-weight: 500; white-space: nowrap; }
 .tela-inicial .ti-link-acao:hover { border-color: var(--ti-principal); background: var(--ti-claro); text-decoration: none; }
 
 /* Gerenciamento de Projetos: a tela reaproveita o script atual (mesmos ids) e só ganha o visual */
 .tela-inicial .ti-projeto .card { border: 1px solid var(--ti-borda) !important; border-radius: var(--ti-raio) !important; box-shadow: var(--ti-sombra) !important; }
 .tela-inicial .ti-projeto #projectBanner { background: var(--ti-principal) !important; }
-.tela-inicial .ti-projeto #projectBanner h3 { font-family: var(--ti-fonte); font-weight: 600; font-size: 20px; }
+.tela-inicial .ti-projeto #projectBanner h3 { font-family: var(--ti-fonte); font-weight: 600; font-size: 1.25rem; }
 .tela-inicial .ti-projeto #kpiGrid .info-cards { background: var(--ti-cartao) !important; color: var(--ti-texto) !important; }
-.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-title { color: var(--ti-texto-2) !important; font-size: 12.5px; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0; }
+.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-title { color: var(--ti-texto-2) !important; font-size: 0.7812rem; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0; }
 .tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-value { color: var(--ti-escuro) !important; font-family: var(--ti-fonte); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
 .tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-text { color: var(--ti-texto-3) !important; }
 .tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-icon,
 .tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-icon i { color: var(--ti-medio) !important; opacity: .35; }
 .tela-inicial .ti-projeto .nav-tabs .nav-link { font-family: var(--ti-fonte); font-weight: 500 !important; color: var(--ti-texto-2); }
 .tela-inicial .ti-projeto .nav-tabs .nav-link.active { color: var(--ti-escuro); border-bottom: 2px solid var(--ti-principal); }
-.tela-inicial .ti-projeto .table thead th { font-weight: 500; font-size: 12px; color: var(--ti-texto-2); background: #f8fafb; }
-.tela-inicial .ti-projeto .tab-pane label { text-transform: none !important; font-size: 12px; font-weight: 500 !important; color: var(--ti-texto-2) !important; letter-spacing: 0; }
-.tela-inicial .ti-projeto .tab-pane .form-control { border-radius: var(--ti-raio-campo); border-color: var(--ti-borda-forte); font-family: var(--ti-fonte); font-size: 13.5px; }
+.tela-inicial .ti-projeto .table thead th { font-weight: 500; font-size: 0.75rem; color: var(--ti-texto-2); background: #f8fafb; }
+.tela-inicial .ti-projeto .tab-pane label { text-transform: none !important; font-size: 0.75rem; font-weight: 500 !important; color: var(--ti-texto-2) !important; letter-spacing: 0; }
+.tela-inicial .ti-projeto .tab-pane .form-control { border-radius: var(--ti-raio-campo); border-color: var(--ti-borda-forte); font-family: var(--ti-fonte); font-size: 0.8438rem; }
 .tela-inicial .ti-projeto .badge { font-weight: 500; }
 .tela-inicial .ti-projeto-filtros .ti-campo { flex: 1 1 180px; }
 .tela-inicial .ti-projeto-filtros .ti-campo .form-control { min-width: 0; width: 100%; }

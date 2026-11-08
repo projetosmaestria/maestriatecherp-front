@@ -386,7 +386,7 @@
     .checkbox-container {
         margin-top: 10px;
         flex-shrink: 0;
-        font-size: 13px;
+        font-size: 0.8125rem;
     }
 
     /* Ajuste para alinhar os selects */

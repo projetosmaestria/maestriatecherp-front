@@ -12,9 +12,9 @@
     /* Exclusivo da Loja de integrações: grade de cartões por bloco (o restante vem de telas.css e telas_nova.css) */
     .loja-bloco { margin-top: 1.5rem; }
     .loja-bloco-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin-bottom: .2rem; }
-    .loja-bloco-titulo h2 { font-size: 18px; font-weight: 600; margin: 0; color: var(--tn-escuro); }
+    .loja-bloco-titulo h2 { font-size: 1.125rem; font-weight: 600; margin: 0; color: var(--tn-escuro); }
     .loja-bloco-titulo .badge { font-weight: 500; }
-    .loja-bloco > p { font-size: 13px; color: var(--tn-texto-3); margin-bottom: .6rem; }
+    .loja-bloco > p { font-size: 0.8125rem; color: var(--tn-texto-3); margin-bottom: .6rem; }
     .loja-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
     .loja-cartao { display: flex; flex-direction: column; gap: .55rem; background: var(--tn-cartao); border: 1px solid var(--tn-borda); border-radius: var(--tn-raio); padding: .85rem; box-shadow: var(--tn-sombra); min-width: 0; }
     .loja-cartao.ativada { border-color: #86c5a4; box-shadow: inset 3px 0 0 var(--tn-ok), var(--tn-sombra); }
@@ -23,7 +23,7 @@
     .loja-logo img { max-width: 86%; max-height: 80%; object-fit: contain; }
     .loja-monograma { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; }
     .loja-nome { font-weight: 600; color: var(--tn-escuro); line-height: 1.2; overflow-wrap: anywhere; }
-    .loja-descricao { font-size: 13px; color: var(--tn-texto-2); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.1rem; }
+    .loja-descricao { font-size: 0.8125rem; color: var(--tn-texto-2); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.1rem; }
     .loja-selos { display: flex; flex-wrap: wrap; gap: .25rem; min-height: 1.3rem; }
     .loja-selos .badge { font-weight: 500; white-space: normal; text-align: left; }
     .loja-acoes { display: flex; align-items: center; gap: .4rem; margin-top: auto; }

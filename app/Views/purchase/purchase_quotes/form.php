@@ -33,7 +33,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
        usa o mesmo espaçamento no cabeçalho e nas linhas, para os rótulos ficarem sobre os valores */
     body.tela-nova #tabela_itens_leitura tr.analise-item > td { white-space: normal; }
     body.tela-nova #tabela_itens_leitura .analise-item table th,
-    body.tela-nova #tabela_itens_leitura .analise-item table td { padding: .45rem .6rem; font-size: 12.5px; vertical-align: middle; }
+    body.tela-nova #tabela_itens_leitura .analise-item table td { padding: .45rem .6rem; font-size: 0.7812rem; vertical-align: middle; }
     .linha-produto { cursor: pointer; }
     .item-servico.reprovado { opacity: .65; }
 </style>

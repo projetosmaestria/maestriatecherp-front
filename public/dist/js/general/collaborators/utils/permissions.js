@@ -33,7 +33,7 @@ async function render_permissoes(permissoesAtuais) {
     initBusca();
   } catch (erro) {
     $("#perm-loading").html(
-      '<i class="fas fa-exclamation-triangle text-danger" style="font-size:36px"></i>' +
+      '<i class="fas fa-exclamation-triangle text-danger" style="font-size:2.25rem"></i>' +
         '<p class="mt-2 text-danger">Erro ao carregar permissões. Tente novamente.</p>',
     );
     console.error("Erro ao carregar árvore de permissões:", erro);

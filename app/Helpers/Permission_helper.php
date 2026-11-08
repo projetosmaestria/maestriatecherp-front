@@ -22,7 +22,8 @@ if (!function_exists('eh_supervisor')) {
  * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
  * Supervisor e usuário de acesso restrito (login "Acesso restrito") têm acesso total.
  * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
- * @return array{supervisor: string, restrito: bool, permissoes: string[]}
+ * Traz também o tamanho das letras do usuário (Fonte_helper.php).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -39,6 +40,8 @@ if (!function_exists('acesso_usuario')) {
             'supervisor' => $restritoLogin || eh_supervisor($usuario['supervisor'] ?? 'N') ? 'S' : 'N',
             'restrito'   => $restritoLogin,
             'permissoes' => array_map('strval', (array) ($usuario['permissoes'] ?? [])),
+            // Tamanho das letras (Fonte_helper.php): o último que a API devolveu
+            'tamanho_fonte' => session()->get('tamanho_fonte'),
         ];
         if (!session()->get('token')) {
             return $acesso;
@@ -58,7 +61,12 @@ if (!function_exists('acesso_usuario')) {
                     'supervisor' => $restrito || eh_supervisor($dados['supervisor'] ?? 'N') ? 'S' : 'N',
                     'restrito'   => $restrito,
                     'permissoes' => array_map('strval', $dados['permissoes']),
+                    'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
                 ];
+                // Guarda o tamanho das letras para as páginas em que a API não responder
+                if (!empty($dados['tamanho_fonte']) && session()->get('tamanho_fonte') !== $dados['tamanho_fonte']) {
+                    session()->set('tamanho_fonte', (string) $dados['tamanho_fonte']);
+                }
             } else {
                 log_message('error', 'Permissões: resposta inesperada de auth/acesso (HTTP ' . $resposta->getStatusCode() . '); usando os dados do login');
             }

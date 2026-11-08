@@ -8,7 +8,7 @@
     .tabela-dre tr.destaque td { font-weight: 600; background: var(--tn-claro, #e8eef4); border-top: 1px solid var(--tn-borda-forte, #cfd8e2); }
     .tabela-dre .valor { text-align: right; font-variant-numeric: tabular-nums; }
     .tabela-dre .valor-negativo { color: var(--tn-erro, #b42318); }
-    .tabela-dre .pct { display: block; font-size: 11px; font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
+    .tabela-dre .pct { display: block; font-size: 0.6875rem; font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
     .tabela-dre .linha-titulos { cursor: pointer; }
     .tabela-dre .linha-titulos:hover .nome-linha { text-decoration: underline; }
     .tabela-dre .celula-titulos { cursor: pointer; }
@@ -18,9 +18,9 @@
     .tabela-dre tr.destaque .col-linha { background: var(--tn-claro, #e8eef4); }
     /* Árvore das contas do plano financeiro dentro dos blocos */
     .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
-    .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 11px; }
+    .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 0.6875rem; }
     .tabela-dre .btn-arvore:hover { background: var(--tn-fundo, #f4f6f8); color: var(--tn-primaria, #375265); }
-    .tabela-dre tr.linha-conta td { font-size: 13px; color: var(--tn-texto-2, #5b6b7c); padding-top: .3rem; padding-bottom: .3rem; }
+    .tabela-dre tr.linha-conta td { font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); padding-top: .3rem; padding-bottom: .3rem; }
     .tabela-dre tr.linha-conta td.valor-negativo { color: var(--tn-erro, #b42318); }
     .tabela-dre tr.linha-conta .conta-titulos, .tabela-dre tr.linha-conta .celula-conta { cursor: pointer; }
     .tabela-dre tr.linha-conta .conta-titulos:hover .nome-conta { text-decoration: underline; }

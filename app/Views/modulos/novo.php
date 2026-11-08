@@ -16,10 +16,11 @@ $versaoCss = @filemtime(FCPATH . 'dist/css/modulos_novo.css');
 $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
 ?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br"<?= atributos_tamanho_fonte() ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?= view('includes/tamanho_fonte_head') ?>
     <link rel="icon" href="<?= base_url('xkey-05.png') ?>">
     <title>Início · SAX Web</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap">
@@ -87,6 +88,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
                     <?php if ($multi): ?>
                         <a href="<?= base_url('modulos/trocar_empresa') ?>"><i class="fas fa-exchange-alt" aria-hidden="true"></i>Trocar empresa</a>
                     <?php endif ?>
+                    <button type="button" data-acao="tamanho-fonte"><i class="fas fa-text-height" aria-hidden="true"></i>Tamanho das letras</button>
                     <a href="<?= base_url('auth/logout') ?>" id="link_sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Sair</a>
                 </div>
             </details>
@@ -278,6 +280,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
 <script src="<?= base_url('dist/js/api_config.js') ?>"></script>
 <script src="<?= base_url('plugins/sweetalert2/sweetalert2.all.min.js') ?>"></script>
 <script src="<?= base_url('dist/js/pages/modulos_novo.js') ?>?<?= $versaoJs ?>"></script>
+<script src="<?= base_url('dist/js/helpers/tamanho_fonte.js') ?>?<?= @filemtime(FCPATH . 'dist/js/helpers/tamanho_fonte.js') ?>"></script>
 <?php $erroPermissao = session()->getFlashdata('error_permissao'); ?>
 <?php if (!empty($erroPermissao)): ?>
 <script>

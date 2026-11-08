@@ -13,11 +13,11 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
 <style>
     /* Exclusivo desta tela: barra de saldos, célula da sugestão e cartões do extrato no celular */
     .conc-abas .nav-link { font-weight: 500; }
-    .conc-saldos { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-size: 13px; color: var(--tn-texto-2, #5b6b7c); }
-    .conc-saldos strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; font-size: 15px; }
+    .conc-saldos { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); }
+    .conc-saldos strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
     .conc-saldos .conc-diferenca.ruim strong { color: var(--tn-erro, #b42318); }
     .conc-saldos .conc-diferenca.boa strong { color: var(--tn-ok, #157f3d); }
-    .conc-of { font-size: 12.5px; color: var(--tn-texto-2, #5b6b7c); }
+    .conc-of { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
     .conc-sug { display: flex; gap: .45rem; align-items: flex-start; }
     .conc-sug .conc-ic { width: 18px; text-align: center; margin-top: 2px; }
     .conc-sug.S .conc-ic { color: var(--tn-ok, #157f3d); }
@@ -33,7 +33,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .conc-card.revisar { border-left-color: #d97706; }
     .conc-card.conciliada { opacity: .85; border-left-color: var(--tn-principal, #375265); }
     .conc-card .cc-topo { display: flex; justify-content: space-between; gap: .5rem; align-items: flex-start; }
-    .conc-card .cc-valor { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .conc-card .cc-valor { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .conc-card .cc-acoes { display: flex; gap: 6px; margin-top: 10px; }
     .conc-card .cc-acoes .btn-confirmar { flex: 1 1 auto; min-height: 44px; font-weight: 600; }
     @media (max-width: 767.98px) {

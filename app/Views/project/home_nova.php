@@ -152,7 +152,7 @@
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
                                 <div>
                                     <span class="text-muted small mr-1 font-weight-bold">TOTAL:</span>
-                                    <span id="revTotalChip" class="font-weight-bold text-success" style="font-size:18px;"></span>
+                                    <span id="revTotalChip" class="font-weight-bold text-success" style="font-size:1.125rem;"></span>
                                 </div>
                                 <button class="btn btn-sm btn-outline-success" onclick="window.open('/financial/receipts', '_blank')">Ver todas</button>
                             </div>
@@ -232,7 +232,7 @@
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
                                 <div>
                                     <span class="text-muted small mr-1 font-weight-bold">TOTAL:</span>
-                                    <span id="expTotalChip" class="font-weight-bold text-danger" style="font-size:18px;"></span>
+                                    <span id="expTotalChip" class="font-weight-bold text-danger" style="font-size:1.125rem;"></span>
                                 </div>
                                 <button class="btn btn-sm btn-outline-danger" onclick="window.open('/financial/payments', '_blank')">Ver todas</button>
                             </div>
@@ -293,7 +293,7 @@
                             <div class="text-right pb-1 d-flex align-items-center" style="gap: 12px;">
                                 <div>
                                     <span class="text-muted small mr-1 font-weight-bold">TOTAL APROVADOS:</span>
-                                    <span id="ordTotalChip" class="font-weight-bold text-primary" style="font-size:18px;">—</span>
+                                    <span id="ordTotalChip" class="font-weight-bold text-primary" style="font-size:1.125rem;">—</span>
                                 </div>
                             </div>
                         </div>
@@ -349,7 +349,7 @@
         <!-- Placeholder Inicial -->
         <div id="placeholder" class="card shadow-sm border-0 py-5 bg-white rounded mb-4">
             <div class="card-body text-center py-5">
-                <div style="font-size: 64px;" class="text-muted mb-3">
+                <div style="font-size: 4rem;" class="text-muted mb-3">
                     <i class="far fa-folder-open"></i>
                 </div>
                 <h4 class="font-weight-bold text-dark mb-2">Nenhum projeto selecionado</h4>
@@ -385,7 +385,7 @@
         color: #fff !important;
         padding: 1px 6px !important;
         border-radius: 4px !important;
-        font-size: 11px !important;
+        font-size: 0.6875rem !important;
         margin: 2px 3px 2px 0 !important;
         line-height: 1.4 !important;
         display: inline-flex !important;
@@ -394,7 +394,7 @@
     .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove {
         color: rgba(255, 255, 255, 0.7) !important;
         margin-right: 4px !important;
-        font-size: 11px !important;
+        font-size: 0.6875rem !important;
     }
     .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove:hover {
         color: #fff !important;
@@ -403,7 +403,7 @@
         margin: 2px 0 !important;
         height: 22px !important;
         line-height: 22px !important;
-        font-size: 13px !important;
+        font-size: 0.8125rem !important;
     }
 
     /* Status Badges Customizados */
@@ -413,14 +413,14 @@
     .badge-pausado { background-color: #fef3c7; color: #92400e; }
 
     /* Chips de Categorias */
-    .chip-material { background-color: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-    .chip-servico { background-color: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-    .chip-logistica { background-color: #f3e8ff; color: #6b21a8; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-    .chip-overhead { background-color: #fce7f3; color: #9d174d; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-    .chip-maoobra { background-color: #dcfce7; color: #14532d; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .chip-material { background-color: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; }
+    .chip-servico { background-color: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; }
+    .chip-logistica { background-color: #f3e8ff; color: #6b21a8; padding: 3px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; }
+    .chip-overhead { background-color: #fce7f3; color: #9d174d; padding: 3px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; }
+    .chip-maoobra { background-color: #dcfce7; color: #14532d; padding: 3px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; }
 
     /* Árvore de OPs (Hierarquia) */
-    .prod-tree { font-size: 13px; }
+    .prod-tree { font-size: 0.8125rem; }
     .tree-node { margin: 0; }
     .tree-node-header {
         display: flex;
@@ -464,7 +464,7 @@
         border-radius: 4px;
         background: #ffffff;
         display: flex; align-items: center; justify-content: center;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: bold;
         cursor: pointer;
         flex-shrink: 0;
@@ -483,14 +483,14 @@
     }
     .tree-node-header:hover .tree-node-content { background: #f8f9fb; }
     .tree-node-content .op-id {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         color: #adb5bd;
         min-width: 80px;
     }
     .tree-node-content .op-product { font-weight: 600; flex: 1; min-width: 160px; }
-    .tree-node-content .op-qty { color: #6c757d; font-size: 12.5px; }
-    .tree-node-content .op-date { color: #6c757d; font-size: 12px; white-space: nowrap; }
+    .tree-node-content .op-qty { color: #6c757d; font-size: 0.7812rem; }
+    .tree-node-content .op-date { color: #6c757d; font-size: 0.75rem; white-space: nowrap; }
     .tree-node-content .op-cost { font-weight: 700; color: #28a745; white-space: nowrap; }
     .tree-children { display: block; }
     .tree-children.collapsed { display: none; }
@@ -513,14 +513,14 @@
     .prog-warning { background-color: #ffc107; }
     .prog-info { background-color: #17a2b8; }
     .prog-danger { background-color: #dc3545; }
-    .progress-label { font-size: 11px; font-weight: 700; color: #6c757d; white-space: nowrap; }
+    .progress-label { font-size: 0.6875rem; font-weight: 700; color: #6c757d; white-space: nowrap; }
 
     /* Painel de Operações da Ordem de Produção */
     .ops-toggle-btn {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 11px;
+        font-size: 0.6875rem;
         padding: 4px 10px;
         border: 1px solid #ced4da;
         border-radius: 20px;
@@ -540,11 +540,11 @@
         border-bottom: 1px solid #dee2e6;
     }
     .ops-panel.ops-hidden { display: none; }
-    .ops-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ops-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
     .ops-table th {
         padding: 8px 12px;
         text-align: left;
-        font-size: 10px;
+        font-size: 0.625rem;
         font-weight: 700;
         color: #495057;
         text-transform: uppercase;
@@ -555,7 +555,7 @@
     .ops-table td { padding: 8px 12px; border-bottom: 1px solid #dee2e6; vertical-align: middle; }
     .ops-table tr:last-child td { border-bottom: none; }
     .ops-table tbody tr:hover td { background: #f8f9fc; }
-    .op-seq { font-weight: 700; color: #adb5bd; font-size: 11px; }
+    .op-seq { font-weight: 700; color: #adb5bd; font-size: 0.6875rem; }
 
     /* Sum-bar de Despesas por Categoria */
     .sum-bar {
@@ -564,12 +564,12 @@
         padding: 14px 20px;
         background-color: #f8f9fa;
         border-top: 1px solid #dee2e6;
-        font-size: 13px;
+        font-size: 0.8125rem;
         flex-wrap: wrap;
         border-radius: 0 0 8px 8px;
     }
-    .sum-bar-item .slabel { color: #6c757d; font-size: 11px; font-weight: 600; text-transform: uppercase; }
-    .sum-bar-item .svalue { font-weight: 700; font-size: 15px; }
+    .sum-bar-item .slabel { color: #6c757d; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; }
+    .sum-bar-item .svalue { font-weight: 700; font-size: 0.9375rem; }
 
     /* Blocos de Orçamentos/Pedidos */
     .order-block {
@@ -590,8 +590,8 @@
         flex-wrap: wrap;
         border-bottom: 1px solid #dee2e6;
     }
-    .order-block-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-    .order-meta { font-size: 12.5px; color: #495057; display: flex; gap: 16px; flex-wrap: wrap; }
+    .order-block-title { font-weight: 700; font-size: 0.875rem; display: flex; align-items: center; gap: 8px; }
+    .order-meta { font-size: 0.7812rem; color: #495057; display: flex; gap: 16px; flex-wrap: wrap; }
     .order-meta span { display: flex; align-items: center; gap: 4px; }
 
     /* Estilos de gradientes nos KPIs baseados no dashboard_competence.php */

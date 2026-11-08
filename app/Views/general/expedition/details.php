@@ -97,7 +97,7 @@
         justify-content: center;
         cursor: pointer;
         font-weight: bold;
-        font-size: 20px;
+        font-size: 1.25rem;
         border: 2px solid white;
         box-shadow: 0 2px 5px rgba(0,0,0,0.3);
         z-index: 10000;

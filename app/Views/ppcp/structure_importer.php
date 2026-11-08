@@ -161,7 +161,7 @@
                         <div class="bg-light p-3 rounded mb-4 d-flex align-items-center justify-content-between flex-wrap">
                             <div class="d-flex align-items-center">
                                 <div class="bg-primary text-white p-3 rounded-circle mr-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                    <i class="fas fa-clipboard-list" style="font-size: 20px;"></i>
+                                    <i class="fas fa-clipboard-list" style="font-size: 1.25rem;"></i>
                                 </div>
                                 <div>
                                     <div class="font-weight-bold text-dark h5 mb-1" id="selected-order-badge-id"></div>
@@ -169,7 +169,7 @@
                                 </div>
                             </div>
                             <div>
-                                <span class="badge px-3 py-2 text-white" id="selected-order-status" style="font-size: 13px;"></span>
+                                <span class="badge px-3 py-2 text-white" id="selected-order-status" style="font-size: 0.8125rem;"></span>
                             </div>
                         </div>
 
@@ -203,9 +203,9 @@
                         <div class="card shadow-sm border-0 p-4">
                             <!-- Contexto do Pedido/Produto -->
                             <div class="d-flex align-items-center mb-4 bg-light p-3 rounded justify-content-between">
-                                <div class="d-flex align-items-center text-muted" style="font-size: 14px;">
+                                <div class="d-flex align-items-center text-muted" style="font-size: 0.875rem;">
                                     <span id="upload-context-order" class="font-weight-bold text-dark"></span>
-                                    <i class="fas fa-chevron-right mx-2 text-secondary" style="font-size: 10px;"></i>
+                                    <i class="fas fa-chevron-right mx-2 text-secondary" style="font-size: 0.625rem;"></i>
                                     <span id="upload-context-product" class="text-truncate" style="max-width: 350px;"></span>
                                 </div>
                                 <button class="btn btn-sm btn-light border py-1" id="btn-back-to-products">
@@ -215,7 +215,7 @@
 
                             <div class="text-center mb-4">
                                 <div class="upload-icon mb-3 text-primary d-inline-flex align-items-center justify-content-center" style="width: 70px; height: 70px; background: rgba(55, 82, 101, 0.1); border-radius: 50%;">
-                                    <i class="fas fa-cloud-upload-alt" style="font-size: 32px; color: var(--primary);"></i>
+                                    <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary);"></i>
                                 </div>
                                 <h4 class="font-weight-bold text-dark">Importar Planilha de Engenharia</h4>
                                 <p class="text-muted">Selecione ou arraste a planilha contendo os componentes e as operações de roteiro.</p>
@@ -247,7 +247,7 @@
                             </div>
 
                             <!-- Caixa explicativa sobre layout esperado -->
-                            <div class="bg-light p-4 rounded border-left border-primary" style="font-size: 13.5px;">
+                            <div class="bg-light p-4 rounded border-left border-primary" style="font-size: 0.8438rem;">
                                 <h5 class="font-weight-bold text-primary mb-3"><i class="fas fa-info-circle mr-2"></i>Formato Esperado do Arquivo</h5>
                                 
                                 <div class="row">
@@ -285,7 +285,7 @@
                     <div class="card-body d-flex align-items-center justify-content-between flex-wrap py-3 bg-white rounded">
                         <div>
                             <h4 class="font-weight-bold text-dark mb-1"><i class="fas fa-clipboard-check text-success mr-2"></i>Revisão de Componentes e Operações</h4>
-                            <div class="d-flex align-items-center bg-light p-2 rounded mt-1" style="font-size: 14px; width: fit-content;">
+                            <div class="d-flex align-items-center bg-light p-2 rounded mt-1" style="font-size: 0.875rem; width: fit-content;">
                                 <span class="font-weight-bold text-primary" id="preview-order-product-info"></span>
                             </div>
                         </div>
@@ -398,7 +398,7 @@
                     <div class="col-md-7 col-12">
                         <div class="card shadow-sm border-0 p-5 text-center bg-white rounded">
                             <div class="success-icon mb-4 text-success d-inline-flex align-items-center justify-content-center mx-auto" style="width: 90px; height: 90px; background: rgba(40, 167, 69, 0.1); border-radius: 50%;">
-                                <i class="fas fa-check-circle" style="font-size: 52px; color: #28a745;"></i>
+                                <i class="fas fa-check-circle" style="font-size: 3.25rem; color: #28a745;"></i>
                             </div>
                             <h2 class="font-weight-bold text-success mb-2">Estrutura Importada com Sucesso!</h2>
                             <p class="text-muted mb-4 lead" id="success-screen-text">Os produtos e roteiro de produção foram gravados e estão disponíveis.</p>
@@ -429,12 +429,12 @@
             </div>
             <div class="modal-body text-center p-4">
                 <div class="mb-3 text-success">
-                    <i class="fas fa-check-circle" style="font-size: 48px;"></i>
+                    <i class="fas fa-check-circle" style="font-size: 3rem;"></i>
                 </div>
                 <h5 class="font-weight-bold text-dark mb-2">Gravar Estrutura de Engenharia?</h5>
                 <p class="text-muted mb-4">Os itens e roteiros serão vinculados ao produto base selecionado no sistema de forma permanente.</p>
                 
-                <div class="border rounded p-3 text-left bg-light mb-0" style="font-size: 14px;">
+                <div class="border rounded p-3 text-left bg-light mb-0" style="font-size: 0.875rem;">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Total de componentes:</span><span class="font-weight-bold text-dark" id="confirm-total-products">0</span>
                     </div>
@@ -471,7 +471,7 @@
             </div>
             <div class="modal-body text-center p-4">
                 <div class="mb-3 text-warning">
-                    <i class="fas fa-exclamation-circle" style="font-size: 48px;"></i>
+                    <i class="fas fa-exclamation-circle" style="font-size: 3rem;"></i>
                 </div>
                 <h5 class="font-weight-bold text-dark mb-2">Deseja reiniciar a seleção?</h5>
                 <p class="text-muted mb-0">Esta ação irá descartar a planilha importada atual e retornará à tela de busca de pedidos.</p>
@@ -515,7 +515,7 @@
         background-color: #f1f3f5;
         color: #adb5bd;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 0.9375rem;
         border: 2px solid #e9ecef;
         transition: all 0.3s ease;
     }
@@ -534,7 +534,7 @@
     }
     
     .step-title {
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 500;
         transition: color 0.3s ease;
     }
@@ -566,7 +566,7 @@
     .table thead th {
         font-weight: 700;
         color: #495057;
-        font-size: 12.5px;
+        font-size: 0.7812rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         background-color: #f8f9fa;
@@ -574,7 +574,7 @@
     }
     
     .table td {
-        font-size: 14px;
+        font-size: 0.875rem;
         color: #212529;
         border-bottom: 1px solid #e9ecef;
     }
@@ -615,7 +615,7 @@
     .badge-code {
         font-family: 'Courier New', Courier, monospace;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 0.75rem;
         padding: 4px 8px;
         border-radius: 4px;
         display: inline-block;
@@ -651,7 +651,7 @@
         align-items: center;
         background: #f5f3ff;
         color: #6d28d9;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         padding: 2px 8px;
         border-radius: 4px;
@@ -660,13 +660,13 @@
     }
 
     .op-name {
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: #4b5563;
         font-weight: 500;
     }
 
     .op-meta {
-        font-size: 11.5px;
+        font-size: 0.7188rem;
         color: #6b7280;
         display: inline-flex;
         align-items: center;
@@ -706,7 +706,7 @@
         align-items: center;
         background: #f3f4f6;
         color: #4b5563;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         padding: 2px 8px;
         border-radius: 4px;

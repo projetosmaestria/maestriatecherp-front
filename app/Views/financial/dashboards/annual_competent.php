@@ -28,7 +28,7 @@
     .checkbox-container {
         margin-top: 10px;
         flex-shrink: 0;
-        font-size: 13px;
+        font-size: 0.8125rem;
     }
 
     .card-header {
@@ -325,7 +325,7 @@
     .checkbox-label {
         display: flex;
         align-items: center;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: #5b6b7c;
         font-weight: 500;
         cursor: pointer;

@@ -192,7 +192,7 @@ div.dataTables_wrapper div.dataTables_processing {
 
 .btn-edit-confirm-datatable, .btn-edit-confirm-datatable:hover {
     padding: 5px 10px;
-    font-size: 12px;
+    font-size: 0.75rem;
     color: white;
     text-align: center;
     vertical-align: middle;
@@ -203,7 +203,7 @@ div.dataTables_wrapper div.dataTables_processing {
 
 .btn-edit-cancel-datatable, .btn-edit-cancel-datatable:hover  {
     padding: 5px 10px;
-    font-size: 12px;
+    font-size: 0.75rem;
     color: white;
     text-align: center;
     vertical-align: middle;
@@ -336,10 +336,10 @@ td:has(span#produtos_total) {
   background-color: #f39c12;
 }
 .nav-sidebar .nav-treeview > .nav-item > .nav-link > .nav-icon {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .nav-treeview > .nav-item > .nav-link {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .kanban-container {
