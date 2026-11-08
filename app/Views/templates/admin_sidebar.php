@@ -868,11 +868,13 @@
 				"\App\Controllers\Financial\Movement_accounts",
 				"\App\Controllers\Financial\Check_books",
 				"\App\Controllers\Financial\Costs_center",
+				"\App\Controllers\Financial\Projects",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
 				"\App\Controllers\Financial\Payment_form",
 				"\App\Controllers\Financial\Dre_models",
-				"\App\Controllers\Financial\Dre_variables"
+				"\App\Controllers\Financial\Dre_variables",
+				"\App\Controllers\Financial\Approval_levels"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -915,6 +917,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('financial/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
+							<i class="fas fa-hard-hat nav-icon"></i>
+							<p>Projetos (obras)</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('064.01') ?> href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_plan") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Plano Financeiro</p>
@@ -942,6 +950,12 @@
 						<a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_variables") ? 'active' : '' ?>">
 							<i class="fas fa-cubes nav-icon"></i>
 							<p>Variáveis do DRE</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1021.01') ?> href="<?= base_url('financial/approval_levels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Approval_levels") ? 'active' : '' ?>">
+							<i class="fas fa-user-check nav-icon"></i>
+							<p>Alçadas de aprovação</p>
 						</a>
 					</li>
 				</ul>

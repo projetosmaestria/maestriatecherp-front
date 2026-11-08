@@ -354,6 +354,14 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '1005' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1005 - Modelos de DRE', 'objeto' => 'modelos de DRE'],
             '1006' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1006 - Variáveis de DRE', 'objeto' => 'variáveis de DRE'],
+            // Financeiro > Cadastros > Alçadas de aprovação (níveis, regras, aprovadores, substitutos e motivos de reprovação)
+            '1021' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1021 - Alçadas de aprovação',
+                'objeto' => 'alçadas de aprovação',
+                'funcoes' => ['03' => ['alterar as alçadas de aprovação e sincronizar a aprovação', 'Alterar']],
+            ],
+            // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
+            '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',

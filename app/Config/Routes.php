@@ -320,6 +320,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
         $routes->get('costs_center/exportar/(:alpha)', 'Costs_center::exportar/$1');
 
+        // Financeiro > Cadastros > Projetos (obras) (1023)
+        $routes->get('projects', 'Projects::index');
+        $routes->get('projects/create', 'Projects::create');
+        $routes->get('projects/edit/(:num)', 'Projects::edit/$1');
+        $routes->get('projects/view/(:num)', 'Projects::view/$1');
+        $routes->get('projects/exportar/(:alpha)', 'Projects::exportar/$1');
+
         // Financeiro > Clientes > Créditos de clientes
         $routes->get('client_credits', 'Client_credits::index');
         $routes->get('client_credits/create', 'Client_credits::create');
@@ -416,6 +423,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dre_models/edit/(:num)', 'Dre_models::edit/$1');
         $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
         $routes->get('dre_models/exportar/(:alpha)', 'Dre_models::exportar/$1');
+
+        // Financeiro > Cadastros > Alçadas de aprovação (1021): uma tela com abas; cadastros na API (/alcadas)
+        $routes->get('approval_levels', 'Approval_levels::index');
+        $routes->get('approval_levels/exportar/(:alpha)', 'Approval_levels::exportar/$1');
 
         // Conciliação bancária (extrato OFX/Open Finance e lançamentos)
         $routes->get('conciliations', 'Conciliations::index');

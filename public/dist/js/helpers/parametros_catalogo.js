@@ -32,6 +32,9 @@ function controle(nivel, c, valor) {
         }
         return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
     }
+    if (c.tipo === "data") {
+        return `<input type="date" class="form-control campo-parametro" ${attrs} value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
+    }
     const passo = c.tipo === "moeda" ? 'step="0.01" inputmode="decimal"' : 'step="1" inputmode="numeric"';
     return `<div class="input-group">
         ${c.tipo === "moeda" ? '<div class="input-group-prepend"><span class="input-group-text">R$</span></div>' : ""}
@@ -90,7 +93,8 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             atual = { ...original };
             desenhar();
         },
-        mudancas: () => Object.fromEntries(Object.entries(atual).filter(([k, v]) => String(v) !== String(original[k]))),
+        // null e vazio são o mesmo valor (ex.: data em branco gravada como NULL)
+        mudancas: () => Object.fromEntries(Object.entries(atual).filter(([k, v]) => String(v ?? "") !== String(original[k] ?? ""))),
         alterado() { return Object.keys(this.mudancas()).length > 0; },
         desfazer() { atual = { ...original }; desenhar(); },
     };
