@@ -1,5 +1,5 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
-import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
+import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 
@@ -10,6 +10,9 @@ import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
  * abre Compras > Movimentação de estoque já filtrada pelo produto; duplicar cria o produto novo e abre a edição.
  * Estrutura do produto (árvore dos componentes) e Onde é usado (produtos que o têm na estrutura): 009.08, como a aba
  * Subprodutos da consulta de produtos do desktop (utils/estrutura.js).
+ * Histórico (observações do produto, ObsProduto.pas): consultar 009.27, gravar 009.28, excluir 009.29 (API
+ * /produto/:id/observacoes). Distribuição em lotes e séries (LotesSeriesProd.pas, 009.23): saldo por lote e setor
+ * (API /produto/:id/lotes), com o atalho para Compras > Estoque > Lotes e séries filtrada pelo produto.
  */
 
 const produtos = new Map();
@@ -27,6 +30,8 @@ const GRUPOS = [
         ["ipi", "fa-balance-scale-right", "Regras de IPI e II"],
         ["estrutura", "fa-sitemap", "Estrutura do produto"],
         ["onde_usado", "fa-project-diagram", "Onde é usado (estruturas)"],
+        ["historico", "fa-comment-dots", "Histórico (observações)"],
+        ["lotes", "fa-layer-group", "Distribuição em lotes e séries"],
     ]],
     ["Ver deste produto", [
         ["movimentacao", "fa-exchange-alt", "Movimentação de estoque"],
@@ -38,8 +43,12 @@ const GRUPOS = [
 
 export function itensMenu(p) {
     lembrar(p);
-    return montarItens(GRUPOS, { atributo: "acao-produto", codigo: p.codigo });
+    const html = montarItens(GRUPOS, { atributo: "acao-produto", codigo: p.codigo });
+    // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
+    return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
+
+const SEM_LOTE = "Este produto não controla lote/série.";
 
 const titulo = (p) => `Cód. ${escapar(p.codigo)} · ${escapar(p.descricao || "")}`;
 const cadeado = '<i class="fas fa-lock text-muted" title="Sem a permissão Visualizar custos (009.11)"></i>';
@@ -137,6 +146,108 @@ async function duplicar(p) {
     location.href = `${base()}/general/products/edit/${encodeURIComponent(r.dados.codigo)}`;
 }
 
+// ---------- Histórico (observações) do produto ----------
+
+const LIMITE_OBS = 255;
+
+function historico(p) {
+    const $m = janela("Histórico do produto", `${titulo(p)} · observações`, "modal-lg");
+    const avisoInserir = avisoPermissao("obs_inserir");
+    const avisoExcluir = avisoPermissao("obs_excluir");
+    const bloqueio = (aviso) => (aviso ? `data-sem-permissao="${escapar(aviso)}"` : "");
+    const filtros = `
+        <form class="mb-3 ac-obs-form" onsubmit="return false">
+            <div class="form-group mb-1">
+                <label for="ac_obs_texto" class="obrigatorio">Nova observação</label>
+                <textarea id="ac_obs_texto" class="form-control" rows="3" maxlength="${LIMITE_OBS}" placeholder="Escreva a observação sobre o produto"></textarea>
+                <div class="d-flex justify-content-between"><small class="ajuda mb-0">Fica registrada com a data, a hora e o seu usuário.</small><small class="text-muted ac-obs-contador">0/${LIMITE_OBS}</small></div>
+                <div class="campo-alerta d-none ac-obs-alerta"></div>
+            </div>
+            <div class="text-right"><button type="button" class="btn btn-primary ac-obs-gravar" ${bloqueio(avisoInserir)} disabled><i class="fas fa-save mr-1"></i>Gravar</button></div>
+        </form>`;
+    const usuario = (x) => (x.usuario_nome ? `<div class="grid-titulo">${escapar(x.usuario_nome)}</div><div class="grid-subtitulo">Cód. ${escapar(x.usuario)}</div>` : `Cód. ${escapar(x.usuario)}`);
+    let abrindo = true; // o log de consulta (como o desktop) só na abertura da janela, não a cada recarga
+    const lista = listaPaginada({
+        $m, filtros, url: `/produto/${encodeURIComponent(p.codigo)}/observacoes`,
+        params: () => (abrindo ? ((abrindo = false), { registrar: 1 }) : {}), vazio: "Nenhuma observação registrada para este produto.",
+        cabecalho: [["Data"], ["Usuário"], ["Observação"], [""]],
+        resumo: (d) => `${d.total.toLocaleString("pt-BR")} observaç${d.total === 1 ? "ão" : "ões"}`,
+        desenhar: (x) => `<tr><td class="text-nowrap">${dataBr(x.data)}<div class="grid-subtitulo">${escapar(String(x.hora || "").slice(0, 5))}</div></td><td>${usuario(x)}</td>
+            <td style="white-space:pre-wrap;word-break:break-word">${escapar(x.observacao)}</td>
+            <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger ac-obs-excluir" data-obs="${escapar(x.codigo)}" data-quando="${escapar(`${dataBr(x.data)} às ${String(x.hora || "").slice(0, 5)}`)}" ${bloqueio(avisoExcluir)} title="Excluir a observação" aria-label="Excluir a observação"><i class="fas fa-trash-alt"></i></button></td></tr>`,
+    });
+    const $texto = () => $m.find("#ac_obs_texto");
+    $m.on("shown.bs.modal", () => $texto().trigger("focus"));
+    $m.on("input", "#ac_obs_texto", () => {
+        const t = $texto().val();
+        $m.find(".ac-obs-contador").text(`${t.length}/${LIMITE_OBS}`);
+        $m.find(".ac-obs-alerta").addClass("d-none");
+        if (!avisoInserir) $m.find(".ac-obs-gravar").prop("disabled", !t.trim());
+    });
+    if (avisoInserir) $m.find(".ac-obs-gravar").prop("disabled", false);
+    $m.on("click", ".ac-obs-gravar", async function () {
+        const texto = $texto().val().trim();
+        if (!texto) {
+            $m.find(".ac-obs-alerta").removeClass("d-none").text("Informe a observação.");
+            return $texto().trigger("focus");
+        }
+        const $b = $(this).prop("disabled", true);
+        const r = await api_requisicao("POST", `/produto/${encodeURIComponent(p.codigo)}/observacoes`, { observacao: texto });
+        if (!r.ok) {
+            $b.prop("disabled", false);
+            return avisarErroApi(r, "Não foi possível gravar a observação");
+        }
+        $texto().val("").trigger("input");
+        lista.recarregar();
+    });
+    $m.on("click", ".ac-obs-excluir", async function () {
+        const obs = $(this).data("obs");
+        const linha = $(this).closest("tr");
+        const confirmacao = await Swal.fire({
+            icon: "question", title: "Excluir observação",
+            html: `<p class="mb-2">Tem certeza que deseja excluir a observação de ${escapar($(this).data("quando"))}?</p><p class="small text-muted mb-0" style="white-space:pre-wrap">${escapar(linha.find("td").eq(2).text())}</p>`,
+            showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar", confirmButtonColor: "#c0392b",
+        });
+        if (!confirmacao.isConfirmed) return;
+        const r = await api_requisicao("DELETE", `/produto/${encodeURIComponent(p.codigo)}/observacoes/${encodeURIComponent(obs)}`);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível excluir a observação");
+        lista.recarregar();
+    });
+}
+
+// ---------- Distribuição em lotes e séries ----------
+
+function abrirLotesSeries(p) {
+    abrirTelaFiltrada({
+        chave: "lotes_series", rota: "purchase/lot_series",
+        condicao: condicaoEm("produto", p.codigo, `${p.codigo} - ${p.descricao || ""}`),
+        filtros: { texto: "", setor: "", saldo: "com_saldo", validade: "", divergencia: "" },
+    });
+}
+
+async function lotes(p) {
+    if (p.lote_serie === "N") return Swal.fire({ icon: "info", title: "Lotes e séries", text: SEM_LOTE, confirmButtonColor: "#3d5170" });
+    const $m = janela("Distribuição em lotes e séries", `${titulo(p)} · saldo por lote/série e setor`);
+    let d;
+    try { d = await consultar(`/produto/${encodeURIComponent(p.codigo)}/lotes`); } catch (r) { return falhou($m, r); }
+    if (d.produto && d.produto.descricao) lembrar({ codigo: p.codigo, descricao: d.produto.descricao, lote_serie: d.controla ? "S" : "N" });
+    if (!d.controla) return $m.find(".modal-body").html(`<div class="alert alert-info mb-0">${SEM_LOTE}</div>`);
+    const mostraLote = d.tipo_controle !== "S";
+    const mostraSerie = d.tipo_controle !== "L";
+    const nome = (l) => [mostraLote && l.lote && `Lote ${l.lote}`, mostraSerie && l.serie && `Série ${l.serie}`].filter(Boolean).join(" · ") || "Sem identificação";
+    const validade = (l) => (l.validade ? `<span class="${l.vencido ? "text-danger" : ""}">${dataBr(l.validade)}</span>${l.vencido ? ' <span class="badge badge-danger">Vencido</span>' : ""}` : '<span class="text-muted">Sem validade</span>');
+    const linhas = d.linhas.map((l) => `<tr><td><div class="grid-titulo">${escapar(nome(l))}</div><div class="grid-subtitulo">Cód. ${escapar(l.id)}${l.fornecedor_nome ? ` · ${escapar(l.fornecedor_nome)}` : ""}${l.ativo === "N" ? ' · <span class="badge badge-secondary">Inativo</span>' : ""}</div></td>
+        <td class="text-nowrap">${validade(l)}${l.fabricacao ? `<div class="grid-subtitulo">Fabricação ${dataBr(l.fabricacao)}</div>` : ""}</td>
+        <td>${escapar(l.setor_nome || `Setor ${l.setor}`)}<div class="grid-subtitulo">Cód. ${escapar(l.setor)}</div></td>
+        <td class="text-right grid-numero">${qtd(l.saldo, 4)} ${escapar(l.unidade)}</td></tr>`);
+    $m.find(".modal-body").html(`
+        <div class="tela-resumo mb-2">${d.linhas.length.toLocaleString("pt-BR")} linha${d.linhas.length === 1 ? "" : "s"} com saldo · estoque ${qtd(d.total, 4)}</div>
+        ${tabela([["Lote / série"], ["Validade"], ["Setor"], ["Saldo", 1]], linhas, "Nenhum lote/série com saldo nas empresas liberadas para você.")}
+        <p class="ajuda mt-2 mb-0">Só os setores das empresas liberadas para você. Movimentos, rastreio e lotes sem saldo ficam em Compras &gt; Estoque &gt; Lotes e séries.</p>`);
+    $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary ac-abrir-lotes"><i class="fas fa-external-link-alt mr-1"></i>Abrir em Lotes e séries</button>');
+    $m.on("click", ".ac-abrir-lotes", () => abrirLotesSeries(p));
+}
+
 export function ligarAcoesProduto() {
     $(document).on("click", "[data-acao-produto]", function (e) {
         e.preventDefault();
@@ -151,6 +262,8 @@ export function ligarAcoesProduto() {
             case "duplicar": duplicar(p); break;
             case "estrutura": abrirEstruturaProduto(p, { avisoRelatorios: avisoPermissao("relatorios") }); break;
             case "onde_usado": abrirOndeUsado(p); break;
+            case "historico": historico(p); break;
+            case "lotes": lotes(p); break;
             default: break;
         }
     });

@@ -84,6 +84,7 @@ class UserLog extends BaseController
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],
         'tab_precos' => ['nome' => 'Tabelas de preços', 'tela' => 'purchase/price_tables/view/'],
         'cad_prod' => ['nome' => 'Produtos', 'tela' => 'general/products/view/'],
+        'obs_prod' => ['nome' => 'Histórico (observações) do produto', 'tela' => 'general/products/view/'],
         'producoes' => ['nome' => 'Ordens de produção', 'tela' => 'ppcp/production_orders/view/'],
         'cad_lote' => ['nome' => 'Lotes de montagem', 'tela' => 'purchase/assembly_batch/view/'],
         'operacoes' => ['nome' => 'Roteiros de produção', 'tela' => 'ppcp/routings/view/'],

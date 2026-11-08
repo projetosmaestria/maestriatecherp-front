@@ -201,6 +201,8 @@ if (!function_exists('permissoes_grupos')) {
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
                 '30' => ['ver as regras de IPI e II do produto', 'Regras de tributação do IPI e II aplicáveis a este produto'], '34' => ['ver a movimentação do produto', 'Movimentações'],
+                '23' => ['ver a distribuição do produto nos lotes e séries', 'Distribuição do produto nas(os) Séries/Lotes'], '27' => ['consultar o histórico (observações) do produto', 'Consultar observações'],
+                '28' => ['incluir observações no histórico do produto', 'Inserir observações'], '29' => ['excluir observações do histórico do produto', 'Excluir observações'],
                 '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos']]],
             '300' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 300 - Cadastro', 'objeto' => 'grades de produtos'],
             '057' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 057 - Características', 'objeto' => 'características de grade'],
