@@ -242,60 +242,36 @@
             color: #dc3545;
         }
 
-        /* Menu Hamburguer Animado */
-        .hamburger-menu {
-            position: relative;
-            width: 24px;
-            height: 24px;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        /* Botão de ocultar/mostrar o menu lateral (ícone + texto do que o clique faz) */
+        .main-header .botao-menu-lateral {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            margin-top: 2px;
+            padding: 0 12px !important;
+            border: 1px solid #d7dde4;
+            border-radius: 8px;
+            color: #375265 !important;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1;
+            white-space: nowrap;
+            transition: background-color .2s ease, border-color .2s ease;
         }
-
-        .hamburger-menu .bar {
-            position: absolute;
-            width: 100%;
-            height: 2px;
-            background-color: #333;
-            border-radius: 2px;
-            transition: all 0.3s ease;
-            left: 0;
+        .main-header .botao-menu-lateral:hover,
+        .main-header .botao-menu-lateral:focus-visible {
+            background-color: #eef3f7;
+            border-color: #375265;
         }
-
-        .hamburger-menu .bar:nth-child(1) {
-            top: 4px;
+        .main-header .botao-menu-lateral .botao-menu-icone {
+            width: 14px;
+            text-align: center;
+            font-size: 15px;
         }
-
-        .hamburger-menu .bar:nth-child(2) {
-            top: 11px;
-        }
-
-        .hamburger-menu .bar:nth-child(3) {
-            top: 18px;
-        }
-
-        /* Estado X (menu aberto) */
-        .hamburger-menu.active .bar:nth-child(1) {
-            transform: rotate(45deg);
-            top: 11px;
-        }
-
-        .hamburger-menu.active .bar:nth-child(2) {
-            opacity: 0;
-            transform: translateX(-10px);
-        }
-
-        .hamburger-menu.active .bar:nth-child(3) {
-            transform: rotate(-45deg);
-            top: 11px;
-        }
-
-        /* Efeito hover */
-        .hamburger-menu:hover .bar {
-            background-color: #6E86A9;
-        }
-
-        .hamburger-menu.active:hover .bar {
-            background-color: #dc3545;
+        /* No celular só o ícone e um texto curto */
+        @media (max-width: 575.98px) {
+            .main-header .botao-menu-lateral { padding: 0 10px !important; }
         }
 
         /* Estilos para o modal modernizado */
@@ -393,12 +369,10 @@
             <ul class="navbar-nav">
                 <?php if(!$is_pag_unica): ?>
                 <li class="nav-item">
-                    <a class="nav-link" data-widget="pushmenu" href="#" role="button" id="hamburgerButton">
-                        <div class="hamburger-menu">
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                        </div>
+                    <?php /* Botão de ocultar/mostrar o menu lateral: ícone + texto do que o clique faz (o texto é trocado pelo script conforme o estado) */ ?>
+                    <a class="nav-link botao-menu-lateral" data-widget="pushmenu" href="#" role="button" id="hamburgerButton" title="Ocultar o menu lateral" aria-label="Ocultar o menu lateral" aria-expanded="true">
+                        <i class="fas fa-angle-double-left botao-menu-icone" aria-hidden="true"></i>
+                        <span class="botao-menu-texto">Ocultar menu</span>
                     </a>
                 </li>
                 <?php endif; ?>
@@ -759,20 +733,24 @@
         // Script para animação do menu hamburguer
         document.addEventListener('DOMContentLoaded', function() {
             const hamburgerButton = document.getElementById('hamburgerButton');
-            const hamburgerMenu = hamburgerButton ? hamburgerButton.querySelector('.hamburger-menu') : null;
             const body = document.body;
 
-            // Verificar estado inicial do sidebar
+            // Ícone, texto e dica do botão conforme o estado do menu lateral: o texto diz o que o clique faz.
+            // Abaixo de 992px o AdminLTE abre o menu por cima (classe sidebar-open); acima, ele fica fixo e recolhe com sidebar-collapse.
             function checkSidebarState() {
-                const isCollapsed = body.classList.contains('sidebar-collapse');
-                if (hamburgerMenu) {
-                    if (isCollapsed) {
-                        hamburgerMenu.classList.remove('active');
-                    } else {
-                        hamburgerMenu.classList.add('active');
-                    }
-                }
+                if (!hamburgerButton) return;
+                const celular = window.innerWidth < 992;
+                const aberto = celular ? body.classList.contains('sidebar-open') : !body.classList.contains('sidebar-collapse');
+                const icone = hamburgerButton.querySelector('.botao-menu-icone');
+                const texto = hamburgerButton.querySelector('.botao-menu-texto');
+                const dica = aberto ? 'Ocultar o menu lateral' : 'Mostrar o menu lateral';
+                if (icone) icone.className = 'fas ' + (aberto ? 'fa-angle-double-left' : 'fa-bars') + ' botao-menu-icone';
+                if (texto) texto.textContent = window.innerWidth < 576 ? 'Menu' : (aberto ? 'Ocultar menu' : 'Mostrar menu');
+                hamburgerButton.title = dica;
+                hamburgerButton.setAttribute('aria-label', dica);
+                hamburgerButton.setAttribute('aria-expanded', aberto ? 'true' : 'false');
             }
+            window.addEventListener('resize', checkSidebarState);
 
             // Verificar estado inicial
             checkSidebarState();
