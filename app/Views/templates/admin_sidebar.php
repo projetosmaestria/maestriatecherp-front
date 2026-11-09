@@ -270,6 +270,7 @@
 				"\App\Controllers\General\Warranties",
 				"\App\Controllers\General\Brands",
 				"\App\Controllers\General\Products",
+				"\App\Controllers\General\Standard_kits",
 				"\App\Controllers\General\Grades",
 				"\App\Controllers\General\Grade_characteristics"
 			]);
@@ -287,6 +288,12 @@
 						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products") ? 'active' : '' ?>">
 							<i class="fas fa-box nav-icon"></i>
 							<p>Produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('015.01') ?> href="<?= base_url('general/standard_kits') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Standard_kits") ? 'active' : '' ?>">
+							<i class="fas fa-cubes nav-icon"></i>
+							<p>Padronizados</p>
 						</a>
 					</li>
 					<li class="nav-item">

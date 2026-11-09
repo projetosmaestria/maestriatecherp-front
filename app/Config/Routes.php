@@ -174,6 +174,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('products/create', 'Products::create');
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
         $routes->get('products/view/(:num)', 'Products::view/$1');
+        $routes->get('standard_kits', 'Standard_kits::index');
+        $routes->get('standard_kits/create', 'Standard_kits::create');
+        $routes->get('standard_kits/edit/(:num)', 'Standard_kits::edit/$1');
+        $routes->get('standard_kits/view/(:num)', 'Standard_kits::view/$1');
+        $routes->get('standard_kits/exportar/(:alpha)', 'Standard_kits::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
