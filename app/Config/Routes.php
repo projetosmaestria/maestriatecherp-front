@@ -179,6 +179,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('standard_kits/edit/(:num)', 'Standard_kits::edit/$1');
         $routes->get('standard_kits/view/(:num)', 'Standard_kits::view/$1');
         $routes->get('standard_kits/exportar/(:alpha)', 'Standard_kits::exportar/$1');
+        $routes->get('commission_rules', 'Commission_rules::index');
+        $routes->get('commission_rules/create', 'Commission_rules::create');
+        $routes->get('commission_rules/edit/(:num)', 'Commission_rules::edit/$1');
+        $routes->get('commission_rules/view/(:num)', 'Commission_rules::view/$1');
+        $routes->get('commission_rules/exportar/(:alpha)', 'Commission_rules::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades

@@ -72,6 +72,7 @@
 				"\App\Controllers\General\Insurers",
 				"\App\Controllers\General\Distribution_centers",
 				"\App\Controllers\General\Boxes",
+				"\App\Controllers\General\Commission_rules",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -126,6 +127,12 @@
 						<a <?= bloqueio_permissao('432.01') ?> href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
 							<i class="fa fa-clipboard nav-icon"></i>
 							<p>Tipos de pedido</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('360.01') ?> href="<?= base_url('general/commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Commission_rules") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Regras de comissão</p>
 						</a>
 					</li>
 					<li class="nav-item">
