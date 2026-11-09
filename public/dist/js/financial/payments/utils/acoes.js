@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirAlcada } from "./alcada.js";
+import { abrirEnviosBanco } from "./banco.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
@@ -24,6 +25,7 @@ const GRUPOS = [
         ["rateios", "fa-chart-pie", "Rateio"],
         ["historicos", "fa-comment-dots", "Históricos"],
         ["faturamento", "fa-file-invoice", "Faturamento de origem"],
+        ["envio-banco", "fa-university", "Ver envio ao banco"],
     ]],
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar título"],
@@ -203,6 +205,7 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
                 if (!(Number(t.valor_pago) > 0)) return toastr["info"]("Este título ainda não foi pago.");
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
+            case "envio-banco": abrirEnviosBanco(t.codigo, titulo(t)); break;
             case "rateios": rateios(t); break;
             case "historicos": historicos(t); break;
             case "faturamento":

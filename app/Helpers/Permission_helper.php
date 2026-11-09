@@ -377,6 +377,20 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['reenviar títulos para aprovação', 'Reenviar para aprovação'],
                 ],
             ],
+            // Financeiro > Pagamentos > Pagamentos por remessa (CNAB 240 a pagar, Sicredi)
+            '1024' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1024 - Pagamentos por remessa',
+                'objeto' => 'os pagamentos por remessa',
+                'funcoes' => [
+                    '01' => ['consultar os pagamentos por remessa', 'Consultar'],
+                    '02' => ['gerar ou descartar remessas de pagamento', 'Gerar remessa'],
+                    '03' => ['liberar e baixar o arquivo da remessa', 'Liberar e baixar o arquivo'],
+                    '04' => ['importar o retorno do banco', 'Importar retorno'],
+                    '05' => ['cancelar pagamentos enviados ao banco', 'Cancelar envio ao banco'],
+                    '06' => ['configurar os convênios de pagamento e os feriados bancários', 'Configurar convênios'],
+                    '07' => ['emitir relatórios das remessas', 'Relatórios'],
+                ],
+            ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
             // Função "DRE" do desktop, no item 149 - Análise financeira

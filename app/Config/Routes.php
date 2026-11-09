@@ -406,6 +406,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
 
+        // Pagamentos por remessa (1024): CNAB 240 a pagar (Sicredi); remessas, títulos, retorno e convênios na API (/pagamento_remessa)
+        $routes->get('payment_remittance', 'Payment_remittance::index');
+        $routes->get('payment_remittance/exportar/(:alpha)', 'Payment_remittance::exportar/$1');
+
         // Resumo de caixa/balcão (155) e Movimento de caixa/balcão (156)
         $routes->get('cash_summary', 'Cash_summary::index');
         $routes->get('cash_summary/view/(:segment)', 'Cash_summary::view/$1');

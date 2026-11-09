@@ -5,6 +5,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { abrirAlcada, seloAlcada, subtituloAlcada, alcadaDaSituacao } from "../utils/alcada.js";
+import { iniciarBoleto } from "./boleto.js";
 
 /*
  * Financeiro > Pagamentos: formulário único (create/edit/view) do título de contas a pagar.
@@ -382,6 +383,7 @@ export function iniciarFormulario(modo) {
         if (modo !== "create") {
             await carregar(modo);
             iniciarHistorico({ tabela: "ct_pagar", registroId: $("#id").val() });
+            iniciarBoleto($("#id").val());
             $(document).on("click", "#btn_aprovacao[data-aprovar]", function () { alterarAprovacao(String($(this).data("aprovar")) === "1"); });
             $(document).on("click", "#btn_ver_alcada", () => abrirAlcada($("#id").val(), { aoAlterar: atualizarAlcada }));
         } else {

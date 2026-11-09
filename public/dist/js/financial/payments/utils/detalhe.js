@@ -3,6 +3,7 @@ import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { itensMenu, lembrar } from "./acoes.js";
 import { alcadaDaSituacao, seloAlcada } from "./alcada.js";
+import { situacoesBanco, linhasBanco } from "./banco.js";
 
 /*
  * Prévia do título a pagar na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -12,9 +13,10 @@ import { alcadaDaSituacao, seloAlcada } from "./alcada.js";
 
 export async function carregarResumo(codigo) {
     const id = encodeURIComponent(codigo);
-    const [r, s] = await Promise.all([
+    const [r, s, banco] = await Promise.all([
         api_requisicao("GET", `/contas_pagar/${id}/resumo`),
         api_requisicao("GET", `/alcadas/situacoes?codigos=${id}`),
+        situacoesBanco([codigo]).catch(() => ({})),
     ]);
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
     // Aprovação por alçada (título fora da alçada não vem); com dúvida em aberto, os detalhes dela (quem pode ver o título)
@@ -23,7 +25,7 @@ export async function carregarResumo(codigo) {
         const d = await api_requisicao("GET", `/alcadas/titulos/${id}`);
         alcada.pendencia = d.ok && d.dados ? d.dados.pendencia : null;
     }
-    return { ...r.dados, alcada };
+    return { ...r.dados, alcada, banco: banco[String(codigo)] || null };
 }
 
 // dataBr já acrescenta a hora quando o texto tem (AAAA-MM-DD HH:MM)
@@ -94,6 +96,7 @@ export function desenharResumo(t) {
         <section class="pd-secao">
             <h3>Aprovação e origem</h3>
             ${linhasAprovacao(t)}
+            ${linhasBanco(t.banco)}
             ${t.nota ? linha("Faturamento", `<a href="${base()}/financial/billings/view/${t.nota.codigo}">NF ${escapar(t.nota.numero)} · ${dataBr(t.nota.data)}</a>`) : ""}
             ${t.agrupamento.origem ? linha("Agrupamento", "gerado a partir de outros títulos") : ""}
             ${t.agrupamento.destino ? linha("Agrupamento", "agrupado/desmembrado em outros títulos") : ""}
