@@ -207,6 +207,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
             '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
+            '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],
             '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],

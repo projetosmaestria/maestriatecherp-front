@@ -58,6 +58,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\General\Order_types",
+				"\App\Controllers\General\Os_types",
 				"\App\Controllers\General\User_groups",
 				"\App\Controllers\General\Providers",
 				"\App\Controllers\General\Devices",
@@ -128,6 +129,12 @@
 						<a <?= bloqueio_permissao('432.01') ?> href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
 							<i class="fa fa-clipboard nav-icon"></i>
 							<p>Tipos de pedido</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('058.01') ?> href="<?= base_url('general/os_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Os_types") ? 'active' : '' ?>">
+							<i class="fas fa-tools nav-icon"></i>
+							<p>Tipos de OS</p>
 						</a>
 					</li>
 					<li class="nav-item">
