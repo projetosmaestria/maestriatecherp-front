@@ -7,6 +7,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesPagar } from "./utils/acoes.js";
+import { avisarSeNoBanco } from "./utils/banco.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
@@ -255,8 +256,9 @@ $(async function () {
     $("#datatable-list-pagamentos").on("change", "#datatable-pagamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     // Baixa dos selecionados (dinheiro; no caixa aberto ou na conta), sem parcial
-    $("#btnBaixarSelecionados").on("click", () => {
+    $("#btnBaixarSelecionados").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().map(String);
+        if (await avisarSeNoBanco(ids)) return;
         abrirBaixa({ tipo: "P", codigos: ids, aoConcluir: aposBaixa });
     });
 
@@ -264,6 +266,7 @@ $(async function () {
     $("#btnAbrirRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray();
         if (!ids.length) return;
+        if (await avisarSeNoBanco(ids, "excluir")) return;
         const confirmacao = await Swal.fire({
             icon: "warning",
             title: `Remover ${ids.length === 1 ? "o título" : ids.length + " títulos"}?`,

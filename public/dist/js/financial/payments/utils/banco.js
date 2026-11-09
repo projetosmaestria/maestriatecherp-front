@@ -17,6 +17,26 @@ export async function situacoesBanco(codigos) {
     return r.ok && r.dados && typeof r.dados === "object" ? r.dados : {};
 }
 
+/**
+ * Títulos enviados ao banco e ainda não resolvidos (RE enviado, AG agendado): não são baixados nem excluídos na tela,
+ * a baixa vem do retorno do banco. Mostra o aviso e devolve true quando algum dos códigos está nessa situação.
+ */
+export async function avisarSeNoBanco(codigos, acao = "baixar") {
+    const dados = await situacoesBanco(codigos);
+    const presos = Object.entries(dados).filter(([, s]) => s && ["RE", "AG"].includes(s.situacao));
+    if (!presos.length) return false;
+    const um = presos.length === 1;
+    const lista = presos.slice(0, 10).map(([c, s]) => `<li>Título ${escapar(c)}: ${escapar(s.situacao_nome || "no banco")}${s.data_agendada ? ` para ${dataBr(s.data_agendada)}` : ""}</li>`).join("");
+    await Swal.fire({
+        icon: "warning", title: "Pagamento enviado ao banco",
+        html: `<p>${um ? "Este título foi enviado" : `${presos.length} títulos foram enviados`} ao banco pela remessa de pagamento e não ${um ? "pode" : "podem"} ser ${acao === "excluir" ? (um ? "excluído" : "excluídos") : (um ? "baixado" : "baixados")} aqui: a baixa vem do retorno do banco.</p>
+            <ul class="text-left small mb-2">${lista}${presos.length > 10 ? "<li>…</li>" : ""}</ul>
+            <p class="small text-muted mb-0">Para pagar de outro jeito, cancele antes o envio em Financeiro &gt; Pagamentos &gt; Pagamentos por remessa.</p>`,
+        confirmButtonColor: "#375265",
+    });
+    return true;
+}
+
 /** Selo "no banco" (vazio quando o título nunca foi à remessa). */
 export function seloBanco(s) {
     if (!s || !s.situacao || s.situacao === "NE") return "";

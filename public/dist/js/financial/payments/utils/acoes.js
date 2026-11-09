@@ -4,7 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirAlcada } from "./alcada.js";
-import { abrirEnviosBanco } from "./banco.js";
+import { abrirEnviosBanco, avisarSeNoBanco } from "./banco.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
@@ -211,7 +211,9 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este pagamento não foi gerado a partir de um faturamento.");
                 location.href = `${base()}/financial/billings/view/${encodeURIComponent(t.cad_nf || t.nota.codigo)}`; break;
-            case "baixar": abrirBaixa({ tipo: "P", codigos: [String(t.codigo)], aoConcluir: aoAlterar }); break;
+            case "baixar":
+                avisarSeNoBanco([t.codigo]).then((noBanco) => { if (!noBanco) abrirBaixa({ tipo: "P", codigos: [String(t.codigo)], aoConcluir: aoAlterar }); });
+                break;
             case "estornar-baixa": estornarBaixa({ tipo: "P", codigo: t.codigo, documento: t.documento, aoConcluir: aoAlterar }); break;
             case "duplicar": duplicar(t, aoAlterar); break;
             case "recibo":
