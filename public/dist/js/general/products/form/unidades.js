@@ -183,3 +183,16 @@ export function coletarUnidades(pendencias) {
         return dados;
     });
 }
+
+/** Como o desktop: exatamente uma unidade com fator de valor e quantidade iguais a 1 (a unidade base). */
+export function conferirUnidadeBase(lista, pendencias) {
+    if (!lista.length) return;
+    const base = lista.filter((u) => Number(u.fator_val) === 1 && Number(u.fator_qtde) === 1);
+    if (base.length === 1) return;
+    pendencias.push({
+        campo: "#un_fator_qtde_0",
+        texto: base.length
+            ? `Só uma unidade pode ter quantidade e fator de valor iguais a 1 (hoje: ${base.map((u) => u.sigla).join(", ")})`
+            : "Uma unidade precisa ter quantidade e fator de valor iguais a 1 (a unidade base)",
+    });
+}

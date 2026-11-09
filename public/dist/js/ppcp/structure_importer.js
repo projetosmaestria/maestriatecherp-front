@@ -461,7 +461,7 @@ $(document).ready(function() {
                 tbody.html(`
                     <tr>
                         <td colspan="8" class="text-center py-5 text-muted">
-                            <i class="fas fa-search mb-2" style="font-size: 24px; opacity: 0.5;"></i>
+                            <i class="fas fa-search mb-2" style="font-size: 1.5rem; opacity: 0.5;"></i>
                             <div>Nenhum pedido de venda encontrado para os filtros selecionados.</div>
                         </td>
                     </tr>
@@ -519,7 +519,7 @@ $(document).ready(function() {
             tbody.html(`
                 <tr>
                     <td colspan="8" class="text-center py-5 text-danger">
-                        <i class="fas fa-exclamation-triangle mb-2" style="font-size: 24px; opacity: 0.8;"></i>
+                        <i class="fas fa-exclamation-triangle mb-2" style="font-size: 1.5rem; opacity: 0.8;"></i>
                         <div class="font-weight-bold">Nenhum pedido foi encontrado devido a uma falha na requisição.</div>
                         <div class="text-muted small mt-1">Erro: ${err.message || err}</div>
                     </td>
@@ -1411,7 +1411,7 @@ $(document).ready(function() {
             const badgeClass = lvlNum <= 5 ? `badge-code-${lvlNum}` : 'badge-code-other';
             const badgeHtml = `
                 <div class="d-flex align-items-center">
-                    <span class="badge ${badgeClass} mr-2" style="font-size: 11px;">N${lvlNum + 1}</span>
+                    <span class="badge ${badgeClass} mr-2" style="font-size: 0.6875rem;">N${lvlNum + 1}</span>
                     <span class="small text-dark">Nível ${lvlNum + 1} · <strong>${count}</strong> ${count === 1 ? 'item' : 'itens'}</span>
                 </div>
             `;
@@ -1421,7 +1421,7 @@ $(document).ready(function() {
         if (totalOps > 0) {
             const opLegendHtml = `
                 <div class="d-flex align-items-center mr-3">
-                    <span class="badge mr-2" style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 11px;">
+                    <span class="badge mr-2" style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 0.6875rem;">
                         <i class="fas fa-cog"></i> OP
                     </span>
                     <span class="small text-muted">Etapa do roteiro de produção</span>
@@ -1489,7 +1489,7 @@ $(document).ready(function() {
                     const iconClass = row.expanded ? 'fa-chevron-up' : 'fa-chevron-down';
                     toggleBtnHtml = `
                         <button type="button" class="toggle-tree-btn btn-toggle-node" data-code="${row.code}" title="${row.expanded ? 'Recolher' : 'Expandir'}">
-                            <i class="fas ${iconClass}" style="font-size: 10px;"></i>
+                            <i class="fas ${iconClass}" style="font-size: 0.625rem;"></i>
                         </button>
                     `;
                 } else {
@@ -1542,10 +1542,10 @@ $(document).ready(function() {
                                 <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
                                     ${row.name || '<em class="text-muted">Sem descrição</em>'}
                                 </span>
-                                ${row.codigo_sax ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>` : ''}
-                                ${row.peso ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Peso"><i class="fas fa-weight-hanging mr-1"></i>${row.peso} kg</span>` : ''}
-                                ${row.marca ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca}</span>` : ''}
-                                ${row.modelo ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 11px;" title="Modelo"><i class="fas fa-info-circle mr-1"></i>Mod: ${row.modelo}</span>` : ''}
+                                ${row.codigo_sax ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>` : ''}
+                                ${row.peso ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Peso"><i class="fas fa-weight-hanging mr-1"></i>${row.peso} kg</span>` : ''}
+                                ${row.marca ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca}</span>` : ''}
+                                ${row.modelo ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Modelo"><i class="fas fa-info-circle mr-1"></i>Mod: ${row.modelo}</span>` : ''}
                             </div>
                         </td>
                         ${unitHtml}

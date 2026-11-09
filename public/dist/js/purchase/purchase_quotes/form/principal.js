@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { SITUACOES, corStatus } from "../utils/listagem.js";
@@ -10,7 +11,7 @@ import { itensMenu, ligarAcoesCompra, urlRegistro, avisarQueVirouPedido } from "
 
 /*
  * Compras > Orçamentos de compra: formulário único (create/edit/view) do orçamento de compra (cad_comp, pro_comp e
- * par_comp). Compras > Pedidos de compra usa a mesma tela só para visualizar (data-tipo="pedido" na .tela). Os totais são recalculados pela API ao gravar; aqui servem para mostrar e gerar as parcelas.
+ * par_comp; serviços em ser_comp). Compras > Pedidos de compra usa a mesma tela só para visualizar (data-tipo="pedido" na .tela). Os totais são recalculados pela API ao gravar; aqui servem para mostrar e gerar as parcelas.
  * Na visualização, cada produto mostra a última compra e, ao tocar, as compras anteriores e o giro.
  */
 
@@ -20,6 +21,7 @@ const TIPO_TELA = $(".tela").data("tipo") === "pedido" ? "pedido" : "orcamento";
 let modo = "create";
 let alterado = false;
 let itens = [];               // [{ produto, nome, unidades, item_unidade, quantidade, unitario, desconto, complemento, info }]
+let servicos = [];            // [{ servico, nome, grupo, quantidade, unitario, desconto (R$ da linha), aprovado A|R }]
 let parcelas = [];            // [{ vencimento, valor }]
 let parcelasManuais = false;  // parcelas gravadas ou mexidas pelo usuário: não regerar sozinho
 let ajusteManual = false;     // o usuário editou vencimento ou valor de alguma parcela
@@ -175,6 +177,12 @@ function preencherSetores(selecionado) {
 
 // ---------- Produtos (criar/editar) ----------
 
+// Preço da compra na unidade escolhida: o da nota se for a mesma sigla; senão o da unidade base × fator da unidade
+function precoNaUnidade(compra, unidade) {
+    if (!unidade || compra.unitario_base === undefined || String(compra.unidade || "").toUpperCase() === String(unidade.sigla || "").toUpperCase()) return compra.unitario;
+    return Math.round(compra.unitario_base * (Number(unidade.fator_qtde) || 1) * 10000) / 10000;
+}
+
 function infoProduto(p, fornecedor) {
     const partes = [];
     const ultima = (fornecedor && p.ultima_compra_fornecedor) || p.ultima_compra;
@@ -184,7 +192,7 @@ function infoProduto(p, fornecedor) {
     } else {
         partes.push("Sem compras registradas");
     }
-    if (p.estoque_atual !== null && p.estoque_atual !== undefined) partes.push(`estoque ${qtdTexto(p.estoque_atual)}`);
+    if (p.estoque_atual !== null && p.estoque_atual !== undefined) partes.push(`estoque ${qtdTexto(p.estoque_atual)}${p.unidade_base ? " " + p.unidade_base : ""}`);
     return partes.join(" · ");
 }
 
@@ -238,8 +246,9 @@ async function selecionarProduto(p, indice) {
         unidades: dados.unidades,
         item_unidade: padrao ? padrao.item : 1,
         quantidade: 1,
-        // Preço sugerido: última compra (deste fornecedor, se houver) ou o último custo do produto
-        unitario: ultima ? ultima.unitario : dados.ult_custo || 0,
+        // Preço sugerido: última compra (deste fornecedor, se houver), convertida para a unidade escolhida (a nota pode
+        // ter outra unidade: unitario_base é o preço na unidade base), ou o último custo do produto
+        unitario: ultima ? precoNaUnidade(ultima, padrao) : dados.ult_custo || 0,
         desconto: 0,
         complemento: "",
         info: infoProduto(dados, fornecedor),
@@ -328,23 +337,131 @@ function desenharItens() {
     atualizarTotais();
 }
 
+// ---------- Serviços (ser_comp) ----------
+
+// ser_comp guarda quantidade e unitário com 2 casas (decimal(10,2)); o desconto é o valor total da linha (VDESC_SERV do desktop)
+const brutoServico = (s) => arred(arred(s.quantidade) * arred(s.unitario));
+const totalServico = (s) => Math.max(0, arred(brutoServico(s) - (Number(s.desconto) || 0)));
+const percDesconto = (s) => (brutoServico(s) > 0 ? Math.round(((Number(s.desconto) || 0) * 10000) / brutoServico(s)) / 100 : 0);
+const temMaisDeDuasCasas = (v) => Math.abs(Number(v) * 100 - Math.round(Number(v) * 100)) > 1e-6;
+
+function adicionarServico(indice) {
+    buscarServico({
+        titulo: indice === undefined ? "Adicionar serviço" : "Trocar serviço",
+        detalhe: (sv) => (servicos.some((x) => String(x.servico) === String(sv.codigo)) ? "Já está no orçamento" : ""),
+        aoSelecionar: (sv) => {
+            const novo = { servico: Number(sv.codigo), nome: String(sv.descricao || "").trim(), grupo: sv.grupo || "", quantidade: 1, unitario: Number(sv.valor) || 0, desconto: 0, aprovado: "A" };
+            if (indice === undefined) servicos.push(novo);
+            else servicos[indice] = { ...servicos[indice], servico: novo.servico, nome: novo.nome, grupo: novo.grupo };
+            alterado = true;
+            parcelasManuais = false;
+            desenharServicos();
+            const linha = indice === undefined ? servicos.length - 1 : indice;
+            $(`#lista_servicos .item-servico[data-indice="${linha}"] .servico-quantidade`).trigger("focus").trigger("select");
+        },
+    });
+}
+
+function desenharServicos() {
+    const html = servicos.map((s, n) => `
+        <div class="item-orcamento item-servico${s.aprovado === "R" ? " reprovado" : ""}" data-indice="${n}">
+            <div class="row">
+                <div class="col-12 col-lg-4">
+                    <div class="form-group">
+                        <label>Serviço ${n + 1}</label>
+                        <div class="input-group">
+                            <span class="form-control servico-nome" tabindex="0" role="button" title="Trocar o serviço">${escapar(textoServico({ codigo: s.servico, descricao: s.nome }))}</span>
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-default servico-trocar" title="Trocar o serviço"><i class="fa fa-search"></i></button>
+                                <button type="button" class="btn btn-default servico-remover" title="Remover ${escapar(s.nome)}"><i class="fas fa-trash-alt text-danger"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="form-group">
+                        <label for="servico_quantidade_${n}" class="obrigatorio">Quantidade</label>
+                        <input type="text" id="servico_quantidade_${n}" class="form-control text-right servico-quantidade" inputmode="decimal" value="${valorTexto(s.quantidade)}">
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="form-group">
+                        <label for="servico_unitario_${n}" class="obrigatorio">Unitário</label>
+                        <input type="text" id="servico_unitario_${n}" class="form-control text-right servico-unitario" inputmode="decimal" value="${valorTexto(s.unitario)}">
+                    </div>
+                </div>
+                <div class="col-4 col-lg-1">
+                    <div class="form-group">
+                        <label for="servico_perc_${n}">Desc. %</label>
+                        <input type="text" id="servico_perc_${n}" class="form-control text-right px-1 servico-perc" inputmode="decimal" value="${valorTexto(percDesconto(s))}">
+                    </div>
+                </div>
+                <div class="col-4 col-lg-1">
+                    <div class="form-group">
+                        <label for="servico_desconto_${n}">Desc. R$</label>
+                        <input type="text" id="servico_desconto_${n}" class="form-control text-right px-1 servico-desconto" inputmode="decimal" value="${valorTexto(s.desconto)}">
+                    </div>
+                </div>
+                <div class="col-4 col-lg-2 text-right">
+                    <div class="form-group">
+                        <label>Total</label>
+                        <div class="item-total text-nowrap servico-total">${moeda(totalServico(s))}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="item-info d-flex flex-wrap align-items-center" style="gap:.75rem">
+                <span>${escapar(s.grupo || "")}</span>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input servico-aprovado" id="servico_aprovado_${n}" ${s.aprovado !== "R" ? "checked" : ""}>
+                    <label class="custom-control-label" for="servico_aprovado_${n}">${s.aprovado !== "R" ? "Aprovado (soma no total)" : "Reprovado (não soma no total)"}</label>
+                </div>
+            </div>
+        </div>`).join("");
+    $("#lista_servicos").html(html);
+    $("#servicos_vazio").toggleClass("d-none", servicos.length > 0);
+    atualizarTotais();
+}
+
+function desenharServicosLeitura(lista) {
+    $("#tabela_servicos_leitura tbody").html(lista.map((s) => `
+        <tr>
+            <td>
+                <div class="grid-titulo">${escapar(`${s.servico} - ${s.descricao}`)}</div>${s.grupo ? `<div class="grid-subtitulo">${escapar(s.grupo)}</div>` : ""}
+                <div class="d-md-none mt-1 small">${valorTexto(s.quantidade)} × ${moeda(s.unitario)}${s.aprovado === "R" ? ' <span class="badge badge-secondary">Reprovado</span>' : ""}</div>
+            </td>
+            <td class="text-right text-nowrap grid-numero d-none d-md-table-cell">${valorTexto(s.quantidade)}</td>
+            <td class="text-right text-nowrap grid-numero d-none d-md-table-cell">${moeda(s.unitario)}${s.desconto ? `<div class="grid-subtitulo">desc. ${moeda(s.desconto)}</div>` : ""}</td>
+            <td class="text-right text-nowrap grid-numero">${moeda(s.total)}</td>
+            <td class="d-none d-md-table-cell">${s.aprovado === "R" ? '<span class="badge badge-secondary">Reprovado</span>' : '<span class="badge badge-success">Aprovado</span>'}${Number(s.qtde_faturada) ? `<div class="grid-subtitulo">faturado ${valorTexto(s.qtde_faturada)}</div>` : ""}</td>
+        </tr>`).join(""));
+    $("#resumo_servicos").text(lista.length ? `· ${lista.length} ${lista.length === 1 ? "serviço" : "serviços"}` : "");
+    $("#card_servicos").toggleClass("d-none", !lista.length);
+}
+
 // ---------- Totais e parcelas ----------
 
 function totais() {
     const produtos = arred(itens.reduce((s, i) => s + arred((Number(i.quantidade) || 0) * (Number(i.unitario) || 0)), 0));
     const descontos = arred(itens.reduce((s, i) => s + (Number(i.desconto) || 0), 0));
+    // Serviços: só os aprovados somam (TOTAL_SERVICOS e DESC_SERV do desktop)
+    const aprovados = servicos.filter((s) => s.aprovado !== "R");
+    const totalServicos = arred(aprovados.reduce((t, s) => t + brutoServico(s), 0));
+    const descServicos = arred(aprovados.reduce((t, s) => t + (Number(s.desconto) || 0), 0));
     const frete = $("#tipo_frete").val() === "S" ? 0 : numeroDigitado($("#valor_frete").val());
     const outras = numeroDigitado($("#outras_despesas").val());
-    return { produtos, descontos, frete, outras, geral: arred(produtos - descontos + frete + outras) };
+    return { produtos, descontos, servicos: totalServicos, descServicos, frete, outras, geral: arred(produtos - descontos + totalServicos - descServicos + frete + outras) };
 }
 
 function atualizarTotais() {
     const t = totais();
     $("#total_produtos").text(moeda(t.produtos));
     $("#total_descontos").text(t.descontos ? `− ${moeda(t.descontos)}` : moeda(0));
+    $("#total_servicos").text(moeda(t.servicos));
+    $("#total_desc_servicos").text(t.descServicos ? `− ${moeda(t.descServicos)}` : moeda(0));
     $("#total_frete").text(moeda(t.frete));
     $("#total_outras").text(moeda(t.outras));
     $("#total_geral").text(moeda(t.geral));
+    $("#resumo_servicos").text(servicos.length ? `· ${servicos.length} ${servicos.length === 1 ? "serviço" : "serviços"}` : "");
     $("#resumo_itens").text(itens.length ? `· ${itens.length} ${itens.length === 1 ? "item" : "itens"}` : "");
     if (modo !== "view" && !parcelasManuais) gerarParcelas();
     else conferirParcelas();
@@ -424,6 +541,9 @@ function seloVariacao(v) {
     return `<span class="badge badge-${cor}" title="Preço deste orçamento em relação à última compra">${texto}</span>`;
 }
 
+// Preço da compra na unidade do item (unitario_item, convertido pela API pelo fator), para comparar com o deste item
+const precoComparado = (c) => Number(c.unitario_item !== undefined ? c.unitario_item : c.unitario) || 0;
+
 function analiseItem(i) {
     const g = i.giro || {};
     const ritmo = { mais_cedo: "mais cedo que o normal", normal: "no ritmo normal", mais_espacado: "mais espaçado que o normal" }[g.ritmo] || "";
@@ -431,9 +551,10 @@ function analiseItem(i) {
         `${g.compras || 0} ${g.compras === 1 ? "compra" : "compras"} nos últimos ${g.dias || 180} dias`,
         g.intervalo_medio ? `a cada ${g.intervalo_medio} dias em média` : "",
         g.dias_desde_ultima !== null && g.dias_desde_ultima !== undefined ? `${g.dias_desde_ultima} dias desde a última${ritmo ? ` (${ritmo})` : ""}` : "",
-        g.quantidade_media ? `média de ${qtdTexto(g.quantidade_media)} por compra` : "",
-        `saídas do estoque: ${qtdTexto(g.saidas)}`,
-        g.estoque_atual !== null && g.estoque_atual !== undefined ? `estoque atual: ${qtdTexto(g.estoque_atual)}` : "",
+        // Quantidades do giro na unidade deste item (a API converte compras, saídas e estoque pelo fator)
+        g.quantidade_media ? `média de ${qtdTexto(g.quantidade_media)}${i.unidade ? " " + i.unidade : ""} por compra` : "",
+        `saídas do estoque: ${qtdTexto(g.saidas)}${i.unidade ? " " + i.unidade : ""}`,
+        g.estoque_atual !== null && g.estoque_atual !== undefined ? `estoque atual: ${qtdTexto(g.estoque_atual)}${i.unidade ? " " + i.unidade : ""}` : "",
     ].filter(Boolean).join(" · ");
     const compras = [i.ultima_compra ? { ...i.ultima_compra, ultima: true } : null, ...(i.compras_anteriores || [])].filter(Boolean);
     const linhas = compras.map((c) => `
@@ -441,8 +562,8 @@ function analiseItem(i) {
             <td>${dataBr(c.data)}${c.ultima ? ' <span class="badge badge-light border">última</span>' : ""}<div class="grid-subtitulo d-sm-none">${escapar(textoValido(c.fornecedor_nome))}</div></td>
             <td class="d-none d-sm-table-cell">${escapar(textoValido(c.fornecedor_nome))}${c.numero_nf ? `<div class="grid-subtitulo">NF ${escapar(c.numero_nf)}</div>` : ""}</td>
             <td class="text-right text-nowrap d-none d-sm-table-cell">${qtdTexto(c.quantidade)} ${escapar(c.unidade || "")}</td>
-            <td class="text-right text-nowrap">${moeda(c.unitario)}</td>
-            <td class="text-right">${seloVariacao(c.unitario > 0 ? Math.round(((i.unitario - c.unitario) / c.unitario) * 1000) / 10 : null)}</td>
+            <td class="text-right text-nowrap">${moeda(c.unitario)}${c.unidade ? `/${escapar(c.unidade)}` : ""}${c.unitario_item !== undefined && c.unidade && c.unidade !== i.unidade ? `<div class="grid-subtitulo">${moeda(c.unitario_item)}/${escapar(i.unidade)}</div>` : ""}</td>
+            <td class="text-right">${seloVariacao(precoComparado(c) > 0 ? Math.round(((i.unitario - precoComparado(c)) / precoComparado(c)) * 1000) / 10 : null)}</td>
         </tr>`).join("");
     return `
         <p class="small mb-2"><b>Giro:</b> ${escapar(giro)}</p>
@@ -455,7 +576,7 @@ function desenharItensLeitura(lista, fornecedorCodigo) {
     $("#tabela_itens_leitura tbody").html(lista.map((i, n) => {
         const u = i.ultima_compra;
         const ultima = u
-            ? `<div class="text-nowrap">${dataBr(u.data)} · ${moeda(u.unitario)} ${seloVariacao(u.variacao_preco)}</div>
+            ? `<div class="text-nowrap">${dataBr(u.data)} · ${moeda(u.unitario)}${u.unidade ? `/${escapar(u.unidade)}` : ""} ${seloVariacao(u.variacao_preco)}</div>
                <div class="grid-subtitulo">${escapar(textoValido(u.fornecedor_nome))}${u.fornecedor_diferente ? ' <span class="badge badge-warning">fornecedor diferente</span>' : ""}</div>`
             : '<span class="grid-subtitulo">Sem compras registradas</span>';
         return `
@@ -629,9 +750,12 @@ async function carregar() {
 
     if (modo === "view") {
         desenharItensLeitura(o.itens || [], o.fornecedor_codigo);
+        desenharServicosLeitura(o.servicos || []);
         const t = { produtos: o.total_produtos, descontos: o.desconto_produtos, frete: o.frete, outras: o.outras_despesas, geral: o.total_geral };
         $("#total_produtos").text(moeda(t.produtos));
         $("#total_descontos").text(t.descontos ? `− ${moeda(t.descontos)}` : moeda(0));
+        $("#total_servicos").text(moeda(o.total_servicos));
+        $("#total_desc_servicos").text(o.desconto_servicos ? `− ${moeda(o.desconto_servicos)}` : moeda(0));
         $("#total_frete").text(moeda(t.frete));
         $("#total_outras").text(moeda(t.outras));
         $("#total_geral").text(moeda(t.geral));
@@ -653,6 +777,10 @@ async function carregar() {
         return;
     }
 
+    servicos = (o.servicos || []).map((s) => ({
+        servico: s.servico, nome: s.descricao, grupo: s.grupo || "", quantidade: s.quantidade, unitario: s.unitario, desconto: s.desconto, aprovado: s.aprovado === "R" ? "R" : "A",
+    }));
+    desenharServicos();
     itens = (o.itens || []).map((i) => ({
         produto: i.produto_codigo, nome: i.descricao, unidades: [], item_unidade: i.item_unidade || 1,
         quantidade: i.quantidade, unitario: i.unitario, desconto: i.desconto, complemento: i.complemento || "", info: "",
@@ -713,6 +841,8 @@ function coletar() {
         itens: itens.map((i) => ({
             produto: i.produto, item_unidade: i.item_unidade, quantidade: i.quantidade, unitario: i.unitario, desconto: i.desconto, complemento: i.complemento,
         })),
+        // Sempre enviados (mesmo vazio): o orçamento grava exatamente os serviços da tela
+        servicos: servicos.map((s) => ({ servico: s.servico, quantidade: arred(s.quantidade), unitario: arred(s.unitario), desconto: arred(s.desconto), aprovado: s.aprovado })),
         parcelas: parcelas.map((p) => ({ vencimento: p.vencimento, valor: p.valor })),
     };
 }
@@ -724,7 +854,18 @@ function validar() {
     if (!$("#fornecedor_id").val()) pendentes.push({ campo: "#fornecedor-texto", texto: "Fornecedor" });
     if (!$("#comprador_id").val()) pendentes.push({ campo: "#comprador-texto", texto: "Comprador" });
     if (!$("#setor").val()) pendentes.push({ campo: "#setor", texto: "Setor de estoque" });
-    if (!itens.length) pendentes.push({ campo: "#btn_adicionar_item", texto: "Ao menos um produto" });
+    if (!itens.length && !servicos.length) pendentes.push({ campo: "#btn_adicionar_item", texto: "Ao menos um produto ou um serviço" });
+    if (!itens.length && $("#tipo_frete").val() !== "S" && numeroDigitado($("#valor_frete").val()) > 0) {
+        pendentes.push({ campo: "#valor_frete", texto: "Frete: um orçamento só de serviços não tem frete (o frete é rateado nos produtos)" });
+    }
+    servicos.forEach((s, n) => {
+        const nome = `serviço ${n + 1} (${s.nome})`;
+        if (!(Number(s.quantidade) > 0)) pendentes.push({ campo: `#servico_quantidade_${n}`, texto: `Quantidade do ${nome}` });
+        else if (temMaisDeDuasCasas(s.quantidade)) pendentes.push({ campo: `#servico_quantidade_${n}`, texto: `Quantidade do ${nome}: até 2 casas decimais` });
+        if (!(Number(s.unitario) > 0 || (regras.permitir_unitario_zero && Number(s.unitario) === 0))) pendentes.push({ campo: `#servico_unitario_${n}`, texto: `Preço unitário do ${nome}` });
+        else if (temMaisDeDuasCasas(s.unitario)) pendentes.push({ campo: `#servico_unitario_${n}`, texto: `Preço unitário do ${nome}: até 2 casas decimais` });
+        if (Number(s.desconto) < 0 || arred(s.desconto) > brutoServico(s)) pendentes.push({ campo: `#servico_desconto_${n}`, texto: `Desconto do ${nome} (entre zero e o valor do serviço)` });
+    });
     itens.forEach((i, n) => {
         if (!(Number(i.quantidade) > 0)) pendentes.push({ campo: `#item_quantidade_${n}`, texto: `Quantidade do produto ${n + 1} (${i.nome})` });
         if (!(Number(i.unitario) > 0 || (regras.permitir_unitario_zero && Number(i.unitario) === 0))) pendentes.push({ campo: `#item_unitario_${n}`, texto: `Preço unitário do produto ${n + 1} (${i.nome})` });
@@ -828,6 +969,48 @@ function ligarEventos() {
     $lista.on("blur", ".item-unitario", function () { $(this).val(valorTexto(itens[indice(this)].unitario, 4)); });
     $lista.on("blur", ".item-desconto", function () { $(this).val(valorTexto(itens[indice(this)].desconto)); });
 
+    $("#btn_adicionar_servico").on("click", () => adicionarServico());
+    const $servicos = $("#lista_servicos");
+    const indiceServico = (el) => Number($(el).closest(".item-servico").data("indice"));
+    $servicos.on("click", ".servico-trocar", function () { adicionarServico(indiceServico(this)); });
+    $servicos.on("click keydown", ".servico-nome", function (e) {
+        if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        adicionarServico(indiceServico(this));
+    });
+    $servicos.on("click", ".servico-remover", function () {
+        servicos.splice(indiceServico(this), 1);
+        alterado = true;
+        parcelasManuais = false;
+        desenharServicos();
+    });
+    $servicos.on("change", ".servico-aprovado", function () {
+        servicos[indiceServico(this)].aprovado = $(this).is(":checked") ? "A" : "R";
+        alterado = true;
+        parcelasManuais = false;
+        desenharServicos();
+    });
+    $servicos.on("input", ".servico-quantidade, .servico-unitario, .servico-desconto, .servico-perc", function () {
+        const s = servicos[indiceServico(this)];
+        const $linha = $(this).closest(".item-servico");
+        const v = numeroDigitado($(this).val());
+        if ($(this).hasClass("servico-quantidade")) s.quantidade = v;
+        else if ($(this).hasClass("servico-unitario")) s.unitario = v;
+        else if ($(this).hasClass("servico-desconto")) { s.desconto = arred(v); $linha.find(".servico-perc").val(valorTexto(percDesconto(s))); }
+        else { s.desconto = arred((brutoServico(s) * v) / 100); $linha.find(".servico-desconto").val(valorTexto(s.desconto)); }
+        $linha.find(".servico-total").text(moeda(totalServico(s)));
+        parcelasManuais = false;
+        atualizarTotais();
+    });
+    $servicos.on("blur", ".servico-quantidade", function () { const s = servicos[indiceServico(this)]; if (!temMaisDeDuasCasas(s.quantidade)) $(this).val(valorTexto(s.quantidade)); });
+    $servicos.on("blur", ".servico-unitario", function () { const s = servicos[indiceServico(this)]; if (!temMaisDeDuasCasas(s.unitario)) $(this).val(valorTexto(s.unitario)); });
+    $servicos.on("blur", ".servico-desconto, .servico-perc", function () {
+        const s = servicos[indiceServico(this)];
+        const $linha = $(this).closest(".item-servico");
+        $linha.find(".servico-desconto").val(valorTexto(s.desconto));
+        $linha.find(".servico-perc").val(valorTexto(percDesconto(s)));
+    });
+
     $("#data_recebimento").on("change", () => {
         if (regras.data_parcelas === "DATA_PREVISAO_ENTREGA" && !parcelasManuais) gerarParcelas();
     });
@@ -918,6 +1101,7 @@ export function iniciarFormulario(modoTela) {
 
         ligarEventos();
         desenharItens();
+        desenharServicos();
         await carregarListas();
         if (modo === "edit") {
             iniciarHistorico({ tabela: "cad_comp", registroId: $("#id").val() });

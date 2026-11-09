@@ -1205,7 +1205,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
         <!-- Lightbox das fotos -->
         <div id="lightbox" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 99999;">
             <div style="position: relative;">
-                <button type="button" id="close-lightbox" aria-label="Fechar" style="position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.5); border: none; font-size: 25px; color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-x"></i></button>
+                <button type="button" id="close-lightbox" aria-label="Fechar" style="position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.5); border: none; font-size: 1.5625rem; color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-x"></i></button>
                 <img id="lightbox-img" src="" alt="Foto ampliada" style="max-width: 95vw; max-height: 95vh; border: 5px solid white; display: block;">
             </div>
         </div>

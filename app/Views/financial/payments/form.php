@@ -28,7 +28,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>>
+<div class="content tela" <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?> <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>>
     <div class="container-fluid">
         <form id="form-pagamento" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>
@@ -141,6 +141,46 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                     </div>
                 </div>
             <?php endif ?>
+
+            <!-- Boleto para pagamento pelo banco (Financeiro > Pagamentos por remessa, API /pagamento_remessa) -->
+            <div class="card" id="card_boleto">
+                <div class="card-header"><h2 class="card-title">Boleto para pagamento pelo banco</h2></div>
+                <div class="card-body pb-1">
+                    <?php if ($method == 'create'): ?>
+                        <p class="ajuda mt-0 mb-3"><i class="fas fa-info-circle mr-1"></i>Grave o pagamento primeiro: depois, ao editar ou visualizar o título, informe aqui a linha digitável ou o código de barras do boleto para ele ser pago pela remessa do banco.</p>
+                    <?php else: ?>
+                        <div id="boleto_situacao" class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem"></div>
+                        <div class="row">
+                            <div class="col-12 col-lg-6">
+                                <div class="form-group">
+                                    <label for="boleto_linha">Linha digitável ou código de barras</label>
+                                    <input type="text" id="boleto_linha" class="form-control grid-numero" inputmode="numeric" maxlength="70" autocomplete="off" placeholder="Cole como estiver, com pontos e espaços">
+                                    <div class="ajuda" id="boleto_ajuda">Linha digitável (47 dígitos) ou código de barras (44 dígitos). O sistema confere os dígitos, o valor e o vencimento. Deixe vazio e grave para tirar o boleto.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="form-group">
+                                    <label for="boleto_doc">CPF/CNPJ do beneficiário</label>
+                                    <input type="text" id="boleto_doc" class="form-control" inputmode="numeric" maxlength="18" autocomplete="off">
+                                    <div class="ajuda">Opcional: só se o beneficiário do boleto não for o fornecedor.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="form-group">
+                                    <label for="boleto_nome">Nome do beneficiário</label>
+                                    <input type="text" id="boleto_nome" class="form-control" maxlength="100" autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <button type="button" class="btn btn-outline-primary" id="btn_gravar_boleto" <?= bloqueio_permissao('115.03') ?>><i class="fas fa-barcode mr-1"></i> Gravar boleto</button>
+                                <div id="boleto_avisos" class="mt-2"></div>
+                            </div>
+                        </div>
+                        <h3 class="h6 font-weight-bold">Envios ao banco</h3>
+                        <div id="boleto_envios" class="mb-3"><span class="text-muted">Carregando…</span></div>
+                    <?php endif ?>
+                </div>
+            </div>
 
             <div class="secoes-recolhiveis mt-3">
                 <div class="card">

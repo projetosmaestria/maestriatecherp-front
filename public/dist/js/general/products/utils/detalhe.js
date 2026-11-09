@@ -9,7 +9,9 @@ import { itensMenu } from "./acoes.js";
  * última compra, última venda e orçamentos em aberto.
  */
 
-const TIPOS = { 1: "Produto para revenda", 7: "Produto acabado" }; // os mesmos do cadastro (produto_cadastro.js da API)
+// Tipo do produto: posição na lista do desktop (a mesma de utils/produto_tipos.js da API)
+const TIPOS = ["Consumível", "Matéria-prima", "Material de consumo", "Material de montagem", "Material para construção/reforma", "Material para escritório",
+    "Patrimônio", "Produto acabado", "Produto para revenda", "Produto para locação", "Mão de obra", "Máquina/Ferramenta"];
 
 export async function carregarResumo(codigo) {
     const r = await api_requisicao("GET", `/produto/${encodeURIComponent(codigo)}/resumo`);
@@ -52,8 +54,8 @@ function movimento(p) {
     const o = p.orcamentos_abertos;
     return `
         <div class="pd-indicadores">
-            <div class="pd-indicador"><small>Última compra</small><strong>${c ? dataBr(c.data) : "—"}</strong><small>${c ? `${escapar(c.participante)}${c.unitario !== null ? ` · ${moeda(c.unitario)}` : ""}` : "nenhuma"}</small></div>
-            <div class="pd-indicador"><small>Última venda</small><strong>${v ? dataBr(v.data) : "—"}</strong><small>${v ? `${escapar(v.participante)} · ${moeda(v.unitario)}` : "nenhuma"}</small></div>
+            <div class="pd-indicador"><small>Última compra</small><strong>${c ? dataBr(c.data) : "—"}</strong><small>${c ? `${escapar(c.participante)}${c.unitario !== null ? ` · ${moeda(c.unitario)}${c.unidade ? "/" + escapar(c.unidade) : ""}` : ""}` : "nenhuma"}</small></div>
+            <div class="pd-indicador"><small>Última venda</small><strong>${v ? dataBr(v.data) : "—"}</strong><small>${v ? `${escapar(v.participante)} · ${moeda(v.unitario)}${v.unidade ? "/" + escapar(v.unidade) : ""}` : "nenhuma"}</small></div>
             <div class="pd-indicador"><small>Em orçamentos</small><strong>${qtd(o.quantidade)}</strong><small>${o.orcamentos} em aberto</small></div>
         </div>`;
 }

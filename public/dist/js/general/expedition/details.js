@@ -1655,7 +1655,7 @@ $(function () {
         <div class="text-left">
             <p>Deseja salvar as <b>${totalAcoes}</b> ações realizadas?</p>
             <div style="max-height: 250px; overflow-y: auto; background: #f8f9fa; padding: 10px; border-radius: 5px; border: 1px solid #dee2e6;">
-                <ul style="padding-left: 20px; margin-bottom: 0; font-size: 14px;">
+                <ul style="padding-left: 20px; margin-bottom: 0; font-size: 0.875rem;">
                     ${listaAcoesHTML}
                 </ul>
             </div>

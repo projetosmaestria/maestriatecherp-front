@@ -9,22 +9,22 @@
     .so-rankings { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: .75rem; margin-top: .75rem; }
     .so-ranking { margin: 0; }
     .so-ranking .card-body { padding: 12px 16px; }
-    .so-ranking h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; color: var(--tn-escuro, #2b3a4a); }
-    .so-ranking .so-ajuda { font-size: 12px; color: var(--tn-texto-2, #5b6b7c); margin: 0 0 8px; }
+    .so-ranking h2 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 2px; color: var(--tn-escuro, #2b3a4a); }
+    .so-ranking .so-ajuda { font-size: 0.75rem; color: var(--tn-texto-2, #5b6b7c); margin: 0 0 8px; }
     .so-lista { list-style: none; margin: 0; padding: 0; }
     .so-item { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 8px; color: inherit; cursor: pointer; }
     .so-item:hover, .so-item:focus-visible { background: var(--tn-claro, #e8eef4); outline: none; }
     .so-item.ativo { background: var(--tn-claro, #e8eef4); box-shadow: inset 3px 0 0 var(--tn-principal, #375265); }
     .so-linha { display: flex; align-items: baseline; gap: .5rem; min-width: 0; }
-    .so-pos { flex: 0 0 1.4rem; font-size: 12px; color: var(--tn-texto-3, #8796a5); font-variant-numeric: tabular-nums; }
+    .so-pos { flex: 0 0 1.4rem; font-size: 0.75rem; color: var(--tn-texto-3, #8796a5); font-variant-numeric: tabular-nums; }
     .so-nome { flex: 1 1 auto; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .so-valor { flex: 0 0 auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tn-texto, #1f2a37); }
-    .so-detalhe { display: block; margin: 2px 0 0 1.9rem; font-size: 12px; color: var(--tn-texto-2, #5b6b7c); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .so-detalhe { display: block; margin: 2px 0 0 1.9rem; font-size: 0.75rem; color: var(--tn-texto-2, #5b6b7c); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .so-barra { display: block; height: 6px; margin: 5px 0 0 1.9rem; background: var(--tn-borda-suave, #eef1f4); border-radius: 4px; overflow: hidden; }
     .so-barra > span { display: block; height: 100%; background: var(--tn-principal, #375265); border-radius: 0 4px 4px 0; }
-    .so-vazio { font-size: 13px; color: var(--tn-texto-2, #5b6b7c); padding: 8px; }
+    .so-vazio { font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); padding: 8px; }
     .so-tipos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
-    .so-tipos .badge { font-weight: 500; font-size: 12px; }
+    .so-tipos .badge { font-weight: 500; font-size: 0.75rem; }
     .so-carregando { opacity: .55; transition: opacity .15s; }
 </style>
 

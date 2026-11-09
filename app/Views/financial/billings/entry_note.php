@@ -56,20 +56,20 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
     #campo_bloco_parcelas:has(#tb_parcelas tr) .parcelas-vazio,
     #campo_bloco_parcelas:not(:has(#tb_parcelas tr)) .tabela-parcelas { display: none; }
 
-    .tabela-itens { margin-bottom: 0; font-size: 13.5px; }
-    .tabela-itens th { font-size: 12px; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); white-space: nowrap; border-top: 0; }
+    .tabela-itens { margin-bottom: 0; font-size: 0.8438rem; }
+    .tabela-itens th { font-size: 0.75rem; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); white-space: nowrap; border-top: 0; }
     .tabela-itens td { vertical-align: middle; }
     .tabela-itens .cfop-select { min-width: 6.5rem; }
 
     .resumo-nota { position: sticky; top: 1rem; }
-    .resumo-nota dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin-bottom: .75rem; font-size: 13.5px; }
+    .resumo-nota dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin-bottom: .75rem; font-size: 0.8438rem; }
     .resumo-nota dt { font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
     .resumo-nota dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-    .resumo-nota .total-geral input { text-align: right; font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); background: var(--tn-claro, #e8eef4); font-variant-numeric: tabular-nums; }
+    .resumo-nota .total-geral input { text-align: right; font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); background: var(--tn-claro, #e8eef4); font-variant-numeric: tabular-nums; }
 
     .barra-acoes .barra-total { margin-right: auto; line-height: 1.1; }
-    .barra-acoes .barra-total small { display: block; color: var(--tn-texto-3, #8796a5); font-size: 12px; }
-    .barra-acoes .barra-total strong { font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .barra-acoes .barra-total small { display: block; color: var(--tn-texto-3, #8796a5); font-size: 0.75rem; }
+    .barra-acoes .barra-total strong { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
 
     @media (max-width: 767.98px) {
         .itens-card .card-header .btn { flex: 1 1 auto; }
@@ -83,9 +83,9 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
             padding: .75rem 1rem; border-bottom: 1px solid var(--tn-borda-suave, #eef1f4);
         }
         .tabela-itens tbody td { border: 0; padding: 0; text-align: left !important; }
-        .tabela-itens tbody td::before { display: block; font-size: 11px; color: var(--tn-texto-3, #8796a5); }
+        .tabela-itens tbody td::before { display: block; font-size: 0.6875rem; color: var(--tn-texto-3, #8796a5); }
         #tabela-produtos tbody td:nth-child(2) { grid-column: 1 / 10; grid-row: 1; font-weight: 600; }
-        #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 10; grid-row: 2; font-size: 12px; color: var(--tn-texto-3, #8796a5); }
+        #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 10; grid-row: 2; font-size: 0.75rem; color: var(--tn-texto-3, #8796a5); }
         #tabela-produtos tbody td:nth-child(1)::before { content: "Cód. "; display: inline; font-size: inherit; }
         #tabela-produtos tbody td:nth-child(9) { grid-column: 10 / 13; grid-row: 1 / 3; justify-self: end; }
         #tabela-produtos tbody td:nth-child(3) { grid-column: 1 / 5; grid-row: 3; }
@@ -107,7 +107,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
         .tabela-parcelas tbody td { border: 0; padding: 0; }
         .tabela-parcelas tbody td:nth-child(1) { grid-column: 1 / 3; font-weight: 600; }
         .tabela-parcelas tbody td:nth-child(1)::before { content: "Parcela "; }
-        .tabela-parcelas tbody td:nth-child(4), .tabela-parcelas tbody td:nth-child(5) { font-size: 12px; color: var(--tn-texto-3, #8796a5); }
+        .tabela-parcelas tbody td:nth-child(4), .tabela-parcelas tbody td:nth-child(5) { font-size: 0.75rem; color: var(--tn-texto-3, #8796a5); }
         .tabela-parcelas tbody td:nth-child(5)::before { content: "Prazo: "; }
         .tabela-parcelas tbody td:nth-child(5)::after { content: " dias"; }
         .tabela-parcelas tbody td:nth-child(6) { grid-column: 1 / 3; }
@@ -396,7 +396,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                 <th width="40%">Descrição</th>
                                 <th width="15%">Custo</th>
                                 <th width="15%">Estoque</th>
-                                <th width="10%">Unidade</th>
+                                <th width="10%">Unidade de entrada</th>
                             </tr>
                         </thead>
                         <tbody id="lista-selecao-produtos"></tbody>
@@ -424,8 +424,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                 <input type="hidden" id="produto-id">
                 <input type="hidden" id="produto-codigo">
                 <input type="hidden" id="produto-descricao">
-                <input type="hidden" id="produto-unidade">
                 <input type="hidden" id="produto-preco-base">
+
+                <div class="form-group">
+                    <label for="produto-unidade">Unidade</label>
+                    <select class="form-control" id="produto-unidade" aria-describedby="produto-unidade-info"></select>
+                    <div class="ajuda" id="produto-unidade-info" hidden></div>
+                </div>
 
                 <div class="row">
                     <div class="col-6">

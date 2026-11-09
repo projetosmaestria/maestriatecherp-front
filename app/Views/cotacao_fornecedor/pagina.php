@@ -33,7 +33,7 @@ $mensagens = [
         </div>
     </main>
     <noscript><div class="cf"><div class="cf-card cf-aviso">Ative o JavaScript do navegador para responder a cotação.</div></div></noscript>
-    <script type="module" src="../dist/js/cotacao_fornecedor/pagina.js?v=1"></script>
+    <script type="module" src="../dist/js/cotacao_fornecedor/pagina.js?v=2"></script>
 <?php else: [$titulo, $texto] = $mensagens[$estado] ?? $mensagens['invalido']; ?>
     <main class="cf">
         <div class="cf-card cf-fim">

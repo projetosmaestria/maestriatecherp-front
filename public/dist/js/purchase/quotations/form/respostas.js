@@ -7,7 +7,8 @@ import { avisar } from "../utils/acoes.js";
  * Grade de digitação da resposta de um fornecedor pelo comprador (telefone, PDF recebido): dados gerais (contato,
  * prazos de pagamento em dias, frete, validade, prazo de entrega, observação ou a recusa) e, por item, preço unitário,
  * desconto por unidade, IPI %, prazo, marca, código no fornecedor e "não tem". Enter ou Tab descem para o mesmo
- * campo do item seguinte, para preencher a coluna de preços de uma vez. Grava em PUT /cotacoes_compra/:id/respostas/:fornecedor.
+ * campo do item seguinte, para preencher a coluna de preços de uma vez. Serviços (quando a cotação tem): preço, desconto
+ * por unidade, prazo de execução, observação e "não faz", em 2 casas. Grava em PUT /cotacoes_compra/:id/respostas/:fornecedor.
  */
 
 const numeroTexto = (v, casas) => (Number(v) ? Number(v).toLocaleString("pt-BR", { minimumFractionDigits: Math.min(2, casas), maximumFractionDigits: casas }) : "");
@@ -37,6 +38,22 @@ function linhaItem(item, o, casas, casasQtd) {
     </div>`;
 }
 
+function linhaServico(s, o, casasQtd) {
+    const indisponivel = o && o.disponivel === "N";
+    const campo = (col, valor, extra = "") => `<input type="text" class="form-control gr-campo ${col === "preco" ? "text-right" : ""}" data-col="${col}" value="${escapar(valor)}" ${extra}>`;
+    return `<div class="gr-linha ${indisponivel ? "gr-indisponivel" : ""}" data-servico="${s.servico}">
+        <div class="gr-produto"><div class="grid-titulo" style="font-size:inherit">${escapar(s.descricao)} <span class="badge badge-light border">serviço</span></div>
+            <div class="grid-subtitulo">serviço ${s.servico} · ${qtd(s.quantidade, Math.min(2, casasQtd))} ${escapar(s.unidade || "")}</div></div>
+        <div class="gr-valor"><span class="gr-rotulo">Preço unitário</span>${campo("preco", o && o.preco ? numeroTexto(o.preco, 2) : "", 'inputmode="decimal" aria-label="Preço unitário do serviço"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">Desconto/un (R$)</span>${campo("desconto", o && o.desconto ? numeroTexto(o.desconto, 2) : "", 'inputmode="decimal" aria-label="Desconto por unidade"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">Execução (dias)</span>${campo("prazo_entrega_dias", o && o.prazo_entrega_dias ? o.prazo_entrega_dias : "", 'inputmode="numeric" aria-label="Prazo de execução em dias"')}</div>
+        <div class="gr-valor gr-obs"><span class="gr-rotulo">Observação</span>${campo("observacao", (o && o.observacao) || "", 'maxlength="500" aria-label="Observação do serviço"')}</div>
+        <div class="pt-1"><div class="custom-control custom-checkbox" title="O fornecedor não faz ou não vai cotar este serviço">
+            <input type="checkbox" class="custom-control-input gr-nao-tem" id="gr_nao_s${s.servico}" ${indisponivel ? "checked" : ""}>
+            <label class="custom-control-label small" for="gr_nao_s${s.servico}">Não faz</label></div></div>
+    </div>`;
+}
+
 /**
  * Abre a grade de um fornecedor. `cotacao` é o GET /cotacoes_compra/:id; `aoGravar()` recarrega a tela.
  */
@@ -46,7 +63,9 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
     const casas = cotacao.regras ? cotacao.regras.decimais_unitario : 4;
     const casasQtd = cotacao.regras ? cotacao.regras.decimais_quantidade : 3;
     const r = f.resposta || {};
-    const ofertas = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor).map((o) => [o.produto, o]));
+    const ofertas = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.tipo !== "S").map((o) => [o.produto, o]));
+    const ofertasServico = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.tipo === "S").map((o) => [o.servico, o]));
+    const servicos = cotacao.servicos || [];
     const $m = janela(`Resposta de ${escapar(f.nome)}`, `Cotação ${cotacao.codigo} · digitada pelo comprador (telefone, e-mail ou PDF recebido)`);
     $m.find(".modal-body").html(`
         <div class="row">
@@ -77,8 +96,10 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
         </div>
         <div class="grade-respostas ${r.situacao === "D" ? "d-none" : ""}" id="gr_itens">
             <p class="small text-muted mb-1">Enter ou Tab descem para o próximo item na mesma coluna. Preço na unidade de compra do item; deixe em branco o que o fornecedor não cotou.</p>
-            <div class="gr-linha gr-cabecalho"><div>Item</div><div>Preço unitário</div><div>Desconto/un</div><div>IPI %</div><div>Prazo (dias)</div><div>Marca</div><div>Cód. no fornecedor</div><div></div></div>
-            ${cotacao.itens.map((i) => linhaItem(i, ofertas.get(i.produto), casas, casasQtd)).join("")}
+            ${cotacao.itens.length ? `<div class="gr-linha gr-cabecalho"><div>Item</div><div>Preço unitário</div><div>Desconto/un</div><div>IPI %</div><div>Prazo (dias)</div><div>Marca</div><div>Cód. no fornecedor</div><div></div></div>
+            ${cotacao.itens.map((i) => linhaItem(i, ofertas.get(i.produto), casas, casasQtd)).join("")}` : ""}
+            ${servicos.length ? `<div class="gr-linha gr-cabecalho"><div>Serviço</div><div>Preço unitário</div><div>Desconto/un</div><div>Execução (dias)</div><div class="gr-obs">Observação</div><div></div></div>
+            ${servicos.map((s) => linhaServico(s, ofertasServico.get(s.servico), casasQtd)).join("")}` : ""}
         </div>`);
     $m.find(".modal-footer").html(`
         <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
@@ -98,7 +119,7 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
     $m.on("keydown", ".gr-campo", function (e) {
         if (e.key !== "Enter" && e.key !== "Tab") return;
         const col = $(this).data("col");
-        const linhas = $m.find(".gr-linha[data-produto]");
+        const linhas = $m.find(".gr-linha[data-produto], .gr-linha[data-servico]").filter((_, l) => $(l).find(`[data-col="${col}"]`).length);
         const atual = linhas.index($(this).closest(".gr-linha"));
         const destino = linhas.eq(e.shiftKey ? atual - 1 : atual + 1);
         if ((e.shiftKey && atual === 0) || !destino.length) { if (e.key === "Enter") e.preventDefault(); return; }
@@ -134,7 +155,26 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
                 codigo_fornecedor: $l.find('[data-col="codigo_fornecedor"]').val().trim(),
             });
         });
+        const servicosResposta = [];
+        $m.find(".gr-linha[data-servico]").each(function () {
+            const $l = $(this);
+            const s = servicos.find((x) => x.servico === Number($l.data("servico")));
+            const ler = (col) => {
+                const v = numeroDigitado($l.find(`[data-col="${col}"]`).val());
+                if (Number.isNaN(v)) erros.push(`${s.descricao}: valor inválido.`);
+                return v === "" || Number.isNaN(v) ? 0 : v;
+            };
+            const naoFaz = $l.find(".gr-nao-tem").is(":checked");
+            const preco = Math.round(ler("preco") * 100) / 100;
+            const desconto = Math.round(ler("desconto") * 100) / 100;
+            if (!naoFaz && desconto && desconto >= preco) erros.push(`${s.descricao}: o desconto precisa ser menor que o preço.`);
+            servicosResposta.push({
+                servico: s.servico, disponivel: naoFaz ? "N" : "S", preco, desconto, prazo_entrega_dias: Math.round(ler("prazo_entrega_dias")),
+                observacao: $l.find('[data-col="observacao"]').val().trim(),
+            });
+        });
         const corpo = {
+            servicos: servicosResposta,
             contato_nome: $m.find("#gr_contato").val().trim(), prazos_dias: $m.find("#gr_prazos").val().trim(),
             condicao_pagamento: $m.find("#gr_condicao").val().trim(), tipo_frete: $m.find("#gr_frete").val(),
             valor_frete: valor("#gr_valor_frete", "Valor do frete"), validade_proposta: $m.find("#gr_validade").val(),

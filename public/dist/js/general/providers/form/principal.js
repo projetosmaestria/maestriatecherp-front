@@ -5,6 +5,7 @@ import { api_put } from "../../../helpers/api/put.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd } from "./outros_dados.js";
 import { CarregaBancos, SalvarBancos } from "./banco.js";
+import { carregarDadosPagamento, ligarDadosPagamento, pendenciasDadosPagamento, gravarDadosPagamento } from "./dados_pagamento.js";
 import { CarregaIntegracao, SalvarIntegracao, TransportadoraMercosAdd, MarketplaceAdd } from "./integracoes.js";
 import {
     ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos,
@@ -276,6 +277,13 @@ function validar() {
         pendencias.push("E-mail em formato inválido");
     }
 
+    // Dados para o pagamento pelo banco (tipo da chave PIX, titular da conta): abre a seção para o campo aparecer
+    pendenciasDadosPagamento().forEach((p) => {
+        $(p.campo).addClass("is-invalid");
+        pendencias.push(p.texto);
+        $("#secao_bancos").collapse("show");
+    });
+
     if (pendencias.length) {
         Swal.fire({
             icon: "warning",
@@ -345,6 +353,28 @@ async function salvar(modo) {
         return;
     }
 
+    // Dados para o pagamento pelo banco: gravados depois do fornecedor (o cadastro novo já tem o código)
+    const codigo = modo === "edit" ? $("#id").val() : resposta.codigo;
+    const pagamento = await gravarDadosPagamento(codigo);
+    if (!pagamento.ok) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        const texto = pagamento.dados && Array.isArray(pagamento.dados.erros) && pagamento.dados.erros.length
+            ? `<ul class="text-left mb-0">${pagamento.dados.erros.map((e) => `<li>${$("<div>").text(e).html()}</li>`).join("")}</ul>`
+            : pagamento.status === 403 ? pagamento.mensagem : $("<div>").text(pagamento.mensagem || "Tente novamente.").html();
+        await Swal.fire({
+            icon: "warning",
+            title: modo === "edit" ? "Fornecedor salvo, mas os dados para pagamento não" : "Fornecedor cadastrado, mas os dados para pagamento não",
+            html: `${texto}<p class="small text-muted mt-2 mb-0">Corrija na seção Dados bancários e salve de novo.</p>`,
+        });
+        $("#secao_bancos").collapse("show");
+        // Cadastro novo: segue na edição do fornecedor já criado (salvar de novo aqui duplicaria o cadastro)
+        if (modo !== "edit" && codigo) {
+            alterado = false;
+            location.href = `${urlBase()}/general/providers/edit/${encodeURIComponent(codigo)}`;
+        }
+        return;
+    }
+
     alterado = false;
     toastr["success"](modo === "edit" ? "Fornecedor atualizado." : "Fornecedor cadastrado.", "Sucesso");
     setTimeout(() => (location.href = urlBase() + "/general/providers"), 600);
@@ -387,6 +417,7 @@ async function carregar(view) {
 
     await CarregaOutrosDados(f, !view);
     await CarregaBancos(f);
+    await carregarDadosPagamento($("#id").val());
     await CarregaIntegracao(f, !view);
     alterado = false;
 }
@@ -477,6 +508,7 @@ export function iniciarFormulario(modo) {
 
             $("#btn_consultar_cnpj").on("click", () => consultarReceita(modo === "create"));
             $("#cep").on("blur", consultarCep);
+            ligarDadosPagamento();
             $("#btn_salvar").on("click", () => salvar(modo));
 
             $("#form-fornecedor").on("input change", "input, select, textarea", () => (alterado = true));

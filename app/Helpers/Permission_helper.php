@@ -22,7 +22,8 @@ if (!function_exists('eh_supervisor')) {
  * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
  * Supervisor e usuário de acesso restrito (login "Acesso restrito") têm acesso total.
  * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
- * @return array{supervisor: string, restrito: bool, permissoes: string[]}
+ * Traz também o tamanho das letras do usuário (Fonte_helper.php).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -39,6 +40,8 @@ if (!function_exists('acesso_usuario')) {
             'supervisor' => $restritoLogin || eh_supervisor($usuario['supervisor'] ?? 'N') ? 'S' : 'N',
             'restrito'   => $restritoLogin,
             'permissoes' => array_map('strval', (array) ($usuario['permissoes'] ?? [])),
+            // Tamanho das letras (Fonte_helper.php): o último que a API devolveu
+            'tamanho_fonte' => session()->get('tamanho_fonte'),
         ];
         if (!session()->get('token')) {
             return $acesso;
@@ -58,7 +61,12 @@ if (!function_exists('acesso_usuario')) {
                     'supervisor' => $restrito || eh_supervisor($dados['supervisor'] ?? 'N') ? 'S' : 'N',
                     'restrito'   => $restrito,
                     'permissoes' => array_map('strval', $dados['permissoes']),
+                    'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
                 ];
+                // Guarda o tamanho das letras para as páginas em que a API não responder
+                if (!empty($dados['tamanho_fonte']) && session()->get('tamanho_fonte') !== $dados['tamanho_fonte']) {
+                    session()->set('tamanho_fonte', (string) $dados['tamanho_fonte']);
+                }
             } else {
                 log_message('error', 'Permissões: resposta inesperada de auth/acesso (HTTP ' . $resposta->getStatusCode() . '); usando os dados do login');
             }
@@ -197,10 +205,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; 464 - Conta Corrente do Vendedor',
                 'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
             ],
-            '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
+            '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
-                '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'],
+                '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
                 '30' => ['ver as regras de IPI e II do produto', 'Regras de tributação do IPI e II aplicáveis a este produto'], '34' => ['ver a movimentação do produto', 'Movimentações'],
+                '23' => ['ver a distribuição do produto nos lotes e séries', 'Distribuição do produto nas(os) Séries/Lotes'], '27' => ['consultar o histórico (observações) do produto', 'Consultar observações'],
+                '28' => ['incluir observações no histórico do produto', 'Inserir observações'], '29' => ['excluir observações do histórico do produto', 'Excluir observações'],
                 '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos']]],
             '300' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 300 - Cadastro', 'objeto' => 'grades de produtos'],
             '057' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 057 - Características', 'objeto' => 'características de grade'],
@@ -216,6 +226,8 @@ if (!function_exists('permissoes_grupos')) {
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
+            // Imobiliária > Cadastros > Ramos de atividade (no desktop: 446 - Ramo de atividade)
+            '446' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 446 - Ramo de atividade', 'objeto' => 'ramos de atividade'],
             // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
             '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
@@ -356,6 +368,37 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '1005' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1005 - Modelos de DRE', 'objeto' => 'modelos de DRE'],
             '1006' => ['caminho' => 'Aba Financeiro &gt; Movimentação &gt; 1006 - Variáveis de DRE', 'objeto' => 'variáveis de DRE'],
+            // Financeiro > Cadastros > Alçadas de aprovação (níveis, regras, aprovadores, substitutos e motivos de reprovação)
+            '1021' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1021 - Alçadas de aprovação',
+                'objeto' => 'alçadas de aprovação',
+                'funcoes' => ['03' => ['alterar as alçadas de aprovação e sincronizar a aprovação', 'Alterar']],
+            ],
+            // Financeiro > Pagamentos > Aprovação de pagamentos (alçadas): consultar a aprovação de qualquer título e reenviar
+            '1022' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1022 - Aprovação de pagamentos',
+                'objeto' => 'a aprovação de pagamentos',
+                'funcoes' => [
+                    '01' => ['consultar a aprovação por alçada de qualquer título', 'Consultar'],
+                    '02' => ['reenviar títulos para aprovação', 'Reenviar para aprovação'],
+                ],
+            ],
+            // Financeiro > Pagamentos > Pagamentos por remessa (CNAB 240 a pagar, Sicredi)
+            '1024' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1024 - Pagamentos por remessa',
+                'objeto' => 'os pagamentos por remessa',
+                'funcoes' => [
+                    '01' => ['consultar os pagamentos por remessa', 'Consultar'],
+                    '02' => ['gerar ou descartar remessas de pagamento', 'Gerar remessa'],
+                    '03' => ['liberar e baixar o arquivo da remessa', 'Liberar e baixar o arquivo'],
+                    '04' => ['importar o retorno do banco', 'Importar retorno'],
+                    '05' => ['cancelar pagamentos enviados ao banco', 'Cancelar envio ao banco'],
+                    '06' => ['configurar os convênios de pagamento e os feriados bancários', 'Configurar convênios'],
+                    '07' => ['emitir relatórios das remessas', 'Relatórios'],
+                ],
+            ],
+            // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
+            '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
@@ -591,12 +634,26 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['imprimir orçamentos de compra', 'Visualizar'],
                 ],
             ],
+            // 049 não tem Alterar nem Excluir (como no desktop): o estorno é um novo acerto e usa o Novo (02)
+            '049' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 049 - Acertos de estoque',
+                'funcoes' => [
+                    '01' => ['consultar os acertos de estoque', 'Consultar'],
+                    '02' => ['lançar e estornar acertos de estoque', 'Novo'],
+                    '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
+                ],
+            ],
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
                     '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
                     '02' => ['exportar a movimentação e a evolução do estoque', 'Relatórios'],
+                    '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
+            ],
+            '059' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
+                'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
             ],
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',

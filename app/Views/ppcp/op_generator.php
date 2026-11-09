@@ -146,7 +146,7 @@
                     <div class="col-12">
                         <div class="card shadow-sm border-0 p-4 bg-white rounded">
                             <div class="d-flex align-items-center mb-4 bg-light p-3 rounded justify-content-between">
-                                <div class="d-flex align-items-center text-muted" style="font-size: 14px;">
+                                <div class="d-flex align-items-center text-muted" style="font-size: 0.875rem;">
                                     <span id="selected-order-info" class="font-weight-bold text-dark"></span>
                                 </div>
                                 <button class="btn btn-sm btn-light border py-1" id="btn-back-to-orders">
@@ -155,7 +155,7 @@
                             </div>
 
                             <h4 class="font-weight-bold text-dark mb-2"><i class="fas fa-industry text-primary mr-2"></i>Gerar Ordens de Produção (OP)</h4>
-                            <p class="text-muted mb-4" style="font-size: 13.5px;">Abaixo estão exibidos os produtos do pedido que possuem estrutura de engenharia importada. Expanda os nós e selecione quais subprodutos/componentes deseja fabricar e defina as quantidades.</p>
+                            <p class="text-muted mb-4" style="font-size: 0.8438rem;">Abaixo estão exibidos os produtos do pedido que possuem estrutura de engenharia importada. Expanda os nós e selecione quais subprodutos/componentes deseja fabricar e defina as quantidades.</p>
                             
                             <!-- Barra de ferramentas da TreeTable -->
                             <div class="card shadow-sm border-0 mb-3 bg-light">
@@ -214,7 +214,7 @@
                     <div class="col-md-7 col-12">
                         <div class="card shadow-sm border-0 p-5 text-center bg-white rounded">
                             <div class="success-icon mb-4 text-success d-inline-flex align-items-center justify-content-center mx-auto" style="width: 90px; height: 90px; background: rgba(40, 167, 69, 0.1); border-radius: 50%;">
-                                <i class="fas fa-check-circle" style="font-size: 52px; color: #28a745;"></i>
+                                <i class="fas fa-check-circle" style="font-size: 3.25rem; color: #28a745;"></i>
                             </div>
                             <h2 class="font-weight-bold text-success mb-2">OPs Geradas com Sucesso!</h2>
                             <p class="text-muted mb-4 lead" id="success-screen-text">As ordens de produção foram geradas no sistema para os itens selecionados.</p>
@@ -258,7 +258,7 @@
         background-color: #f1f3f5;
         color: #adb5bd;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 0.9375rem;
         border: 2px solid #e9ecef;
         transition: all 0.3s ease;
     }
@@ -277,7 +277,7 @@
     }
     
     .step-title {
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 500;
         transition: color 0.3s ease;
     }
@@ -308,7 +308,7 @@
     .table thead th {
         font-weight: 700;
         color: #495057;
-        font-size: 12.5px;
+        font-size: 0.7812rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         background-color: #f8f9fa;
@@ -316,7 +316,7 @@
     }
     
     .table td {
-        font-size: 14px;
+        font-size: 0.875rem;
         color: #212529;
         border-bottom: 1px solid #e9ecef;
     }
@@ -343,7 +343,7 @@
     .badge-code {
         font-family: 'Courier New', Courier, monospace;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 0.75rem;
         padding: 4px 8px;
         border-radius: 4px;
         display: inline-block;
@@ -403,7 +403,7 @@
         align-items: center;
         background: #f5f3ff;
         color: #6d28d9;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         padding: 2px 8px;
         border-radius: 4px;
@@ -412,13 +412,13 @@
     }
 
     .op-name {
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: #4b5563;
         font-weight: 500;
     }
 
     .op-meta {
-        font-size: 11.5px;
+        font-size: 0.7188rem;
         color: #6b7280;
         display: inline-flex;
         align-items: center;
@@ -434,7 +434,7 @@
         align-items: center;
         background: #f3f4f6;
         color: #4b5563;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         padding: 2px 8px;
         border-radius: 4px;
@@ -471,7 +471,7 @@
     .input-op-time {
         display: inline-block;
         width: 80px;
-        font-size: 11.5px;
+        font-size: 0.7188rem;
         font-weight: 600;
         color: #4b5563;
         background: #fff;
@@ -531,7 +531,7 @@
     .select-celula-op {
         border: none;
         background: transparent;
-        font-size: 11px;
+        font-size: 0.6875rem;
         color: #166534;
         font-weight: 600;
         cursor: pointer;
@@ -553,7 +553,7 @@
     .select-maquina-op {
         border: none;
         background: transparent;
-        font-size: 11px;
+        font-size: 0.6875rem;
         color: #1d4ed8;
         font-weight: 600;
         cursor: pointer;
@@ -575,7 +575,7 @@
     .select-recurso-op {
         border: none;
         background: transparent;
-        font-size: 11px;
+        font-size: 0.6875rem;
         color: #be185d;
         font-weight: 600;
         cursor: pointer;
@@ -599,7 +599,7 @@
     .op-celula-wrap .select2-container .select2-selection--single .select2-selection__rendered {
         color: #166534;
         font-weight: 600;
-        font-size: 11px;
+        font-size: 0.6875rem;
         line-height: normal;
         padding-left: 2px;
     }
@@ -625,7 +625,7 @@
     .op-maquina-wrap .select2-container .select2-selection--single .select2-selection__rendered {
         color: #1d4ed8;
         font-weight: 600;
-        font-size: 11px;
+        font-size: 0.6875rem;
         line-height: normal;
         padding-left: 2px;
     }
@@ -651,7 +651,7 @@
     .op-recurso-wrap .select2-container .select2-selection--single .select2-selection__rendered {
         color: #be185d;
         font-weight: 600;
-        font-size: 11px;
+        font-size: 0.6875rem;
         line-height: normal;
         padding-left: 2px;
     }
@@ -675,7 +675,7 @@
     /* Reduz tamanho de fonte na TreeTable em telas menores para evitar quebra de linha entre checkbox e descrição */
     @media (max-width: 900px) {
         .product-name {
-            font-size: 10.5px !important;
+            font-size: 0.6562rem !important;
             white-space: nowrap !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
@@ -685,7 +685,7 @@
         }
 
         .badge-code {
-            font-size: 9.5px !important;
+            font-size: 0.5938rem !important;
             padding: 2px 4px !important;
         }
 
@@ -694,11 +694,11 @@
         }
 
         #tree-table-main .table thead th {
-            font-size: 10px !important;
+            font-size: 0.625rem !important;
         }
 
         #tree-table-main .table td {
-            font-size: 10.5px !important;
+            font-size: 0.6562rem !important;
         }
     }
 </style>

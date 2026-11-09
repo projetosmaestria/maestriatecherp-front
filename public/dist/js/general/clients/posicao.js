@@ -71,7 +71,7 @@ function desenhar(c, p) {
 
     $("#pc_produtos").html(p.produtos.length ? `<table class="table table-sm grid-padrao pc-tabela mb-0"><thead><tr><th>Produto</th><th class="text-right">Quantidade</th><th class="text-right">Total</th><th>Última</th></tr></thead><tbody>
         ${p.produtos.map((x) => `<tr><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${x.produto}</div></td>
-            <td class="text-right grid-numero">${Number(x.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: 3 })}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td>${dataBr(x.ultima)}</td></tr>`).join("")}</tbody></table>`
+            <td class="text-right grid-numero">${Number(x.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: 3 })}${x.unidade ? " " + escapar(x.unidade) : ""}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td>${dataBr(x.ultima)}</td></tr>`).join("")}</tbody></table>`
         : '<p class="text-muted p-3 mb-0">Nenhuma compra nos últimos 12 meses.</p>');
     $("#pc_notas").html(p.notas.length ? `<table class="table table-sm grid-padrao pc-tabela mb-0"><thead><tr><th>Nota</th><th>Data</th><th class="text-right">Valor</th></tr></thead><tbody>
         ${p.notas.map((x) => `<tr><td><a href="${base()}/financial/billings/view/${x.codigo}">NF ${escapar(x.numero)}${x.serie ? ` · ${escapar(x.serie)}` : ""}</a></td><td>${dataBr(x.data)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td></tr>`).join("")}</tbody></table>`

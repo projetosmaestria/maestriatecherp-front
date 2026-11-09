@@ -44,7 +44,7 @@
       color: var(--tn-texto-3);
       width: 16px;
       text-align: center;
-      font-size: 12px;
+      font-size: 0.75rem;
     }
     .perm-tree-toggle.collapsed .perm-arrow { transform: rotate(-90deg); }
     .perm-tree-children { display: none; }
@@ -67,8 +67,8 @@
     /* Painel de detalhes */
     .perm-detalhe-card { position: sticky; top: 70px; }
     .perm-detalhe-vazio { text-align: center; padding: 40px 20px; color: var(--tn-texto-3); }
-    .perm-detalhe-vazio i { font-size: 48px; margin-bottom: 10px; display: block; }
-    .perm-detalhe-titulo { font-size: 16px; font-weight: 600; color: var(--tn-escuro); margin-bottom: 15px; }
+    .perm-detalhe-vazio i { font-size: 3rem; margin-bottom: 10px; display: block; }
+    .perm-detalhe-titulo { font-size: 1rem; font-weight: 600; color: var(--tn-escuro); margin-bottom: 15px; }
 
     /* Abas dos módulos */
     .nav-modulos { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; }
@@ -77,7 +77,7 @@
 
     /* Indicador de loading */
     .perm-loading { text-align: center; padding: 60px 20px; }
-    .perm-loading i { font-size: 36px; color: var(--tn-principal); }
+    .perm-loading i { font-size: 2.25rem; color: var(--tn-principal); }
 
     /* Scroll independente */
     .scroll-area {

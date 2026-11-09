@@ -4,6 +4,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { seloAlcada, subtituloAlcada } from "./alcada.js";
+import { preencherSelosBanco } from "./banco.js";
 
 /*
  * Listagem de Pagamentos (contas a pagar): grade (DataTables) e cards com o essencial para pagar.
@@ -59,13 +61,16 @@ function situacao(t) {
 const pago = (t) => situacao(t).classe === "pago";
 const filialCodigo = (t) => (t.filial && typeof t.filial === "object" ? t.filial.codigo : t.filial);
 
+// Título na aprovação por alçada (t.alcada): selo da cadeia no lugar de Aprovado/Aguardando
 function seloAprovacao(t) {
+    if (t.alcada) return seloAlcada(t.alcada);
     return t.aprovado
         ? '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Aprovado</span>'
         : '<span class="badge badge-warning">Aguardando aprovação</span>';
 }
 
 function quemAprovou(t) {
+    if (t.alcada) return subtituloAlcada(t.alcada, t);
     if (!t.aprovado) return "";
     const nome = t.aprovador ? t.aprovador.nome || `usuário ${t.aprovador.codigo}` : "";
     return [nome ? "por " + nome : "", t.data_aprovacao ? "em " + dataHora(t.data_aprovacao) : ""].filter(Boolean).join(" ");
@@ -73,6 +78,8 @@ function quemAprovou(t) {
 
 /** Botão Aprovar / Retirar aprovação (115.16). Sem a permissão, o clique mostra o aviso. */
 function botaoAprovacao(t, classe = "btn-sm") {
+    // Na alçada a liberação é da cadeia: o botão abre o painel da aprovação (Mais ações > Aprovação por alçada)
+    if (t.alcada) return `<button type="button" class="btn ${classe} btn-outline-primary" data-acao-pagar="alcada" data-codigo="${t.codigo}"><i class="fas fa-sitemap mr-1"></i>Ver aprovação</button>`;
     if (t.aprovado && pago(t)) return "";
     const aviso = avisoPermissao("aprovar");
     const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-codigo="${t.codigo}" data-aprovar="${t.aprovado ? 0 : 1}"`;
@@ -89,6 +96,9 @@ function linkFaturamento(t, classe) {
     if (!t.cad_nf) return "";
     return `<a href="${window.base_url || ""}/financial/billings/view/${t.cad_nf}" class="${classe}" title="Abrir o faturamento de origem"><i class="fas fa-file-invoice mr-1"></i>Abrir faturamento${t.numero_nf ? " nº " + escapar(t.numero_nf) : ""}</a>`;
 }
+
+// Selo da situação no banco (Pagamentos por remessa): preenchido depois do desenho, com uma consulta por página
+const seloBancoVazio = (t) => `<span class="selo-banco" data-codigo="${escapar(t.codigo)}"></span>`;
 
 // ---------- Grade ----------
 
@@ -113,7 +123,7 @@ const DESENHOS = {
         return `<div class="grid-numero">${data(t.vencimento)}</div><span class="badge badge-${s.cor}">${s.texto}</span>`;
     },
     valor: (t) => `<span class="grid-numero font-weight-bold">${moeda(t.valor)}</span>`,
-    aprovacao: (t) => `${seloAprovacao(t)}<div class="grid-subtitulo">${escapar(quemAprovou(t))}</div>`,
+    aprovacao: (t) => `${seloAprovacao(t)} ${seloBancoVazio(t)}<div class="grid-subtitulo">${escapar(quemAprovou(t))}</div>`,
     faturamento: (t) => (t.cad_nf ? `<a href="${window.base_url || ""}/financial/billings/view/${t.cad_nf}">NF ${escapar(t.numero_nf || t.cad_nf)}</a>` : '<span class="grid-subtitulo">—</span>'),
 };
 // Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
@@ -211,6 +221,7 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
     });
     // Resumo pelo desenho da grid: o DataTables descarta respostas antigas quando os filtros mudam rápido
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
+    tabela.on("draw", () => preencherSelosBanco("#datatable-list-pagamentos"));
     return { tabela, ordenacao };
 }
 
@@ -241,7 +252,7 @@ function card(t) {
                 <button type="button" class="btn btn-sm btn-outline-primary btn-copiar-pix" data-pix="${escapar(pix)}"><i class="far fa-copy mr-1"></i>Copiar</button>
             </div>` : '<div class="grid-subtitulo"><i class="fas fa-qrcode mr-1"></i>Fornecedor sem chave PIX no cadastro</div>'}
             <div class="pc-aprovacao">
-                ${seloAprovacao(t)}
+                ${seloAprovacao(t)} ${seloBancoVazio(t)}
                 <span class="grid-subtitulo">${escapar(quemAprovou(t))}</span>
                 <span class="ml-auto">${botaoAprovacao(t)}</span>
             </div>
@@ -290,11 +301,13 @@ function criarCards({ getFiltros, aoCarregar }) {
         $("#cards_vazio").toggleClass("d-none", total > 0);
         $("#cards_mais").toggleClass("d-none", carregados >= total).text(`Carregar mais (${(total - carregados).toLocaleString("pt-BR")} restantes)`);
         if (aoCarregar) aoCarregar(total, resposta.data);
+        preencherSelosBanco("#lista_cards");
     }
 
     /** Recarrega só um card (depois de aprovar), sem perder a posição da lista. */
     async function atualizarCard(t) {
         $(`#lista_cards .pagamento-card[data-codigo="${t.codigo}"]`).replaceWith(card(t));
+        preencherSelosBanco("#lista_cards");
     }
 
     return { carregar, atualizarCard };

@@ -54,11 +54,15 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     .grade-respostas .gr-linha .form-control { height: 36px; }
     .grade-respostas .gr-rotulo { display: none; font-size: .75rem; color: var(--tn-texto-3); margin-bottom: .1rem; }
     .grade-respostas .gr-indisponivel .gr-valor { opacity: .4; }
+    /* Serviços na grade: a observação ocupa o lugar de IPI, marca e código */
+    .grade-respostas .gr-obs { grid-column: span 3; }
+    .mapa-bloco-titulo { font-size: .95rem; font-weight: 600; margin: 1rem 0 .4rem; }
     @media (max-width: 991.98px) {
         .grade-respostas .gr-cabecalho { display: none; }
         .grade-respostas .gr-linha { grid-template-columns: 1fr 1fr; }
         .grade-respostas .gr-linha > .gr-produto { grid-column: 1 / -1; }
         .grade-respostas .gr-rotulo { display: block; }
+        .grade-respostas .gr-obs { grid-column: 1 / -1; }
     }
 </style>
 
@@ -145,14 +149,27 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                 </div>
                 <div class="card-body pb-2">
                     <div id="lista_itens"></div>
-                    <p class="text-muted small mb-2 d-none" id="itens_vazio">Nenhum produto. Adicione os produtos que serão cotados ou traga as solicitações de compra pendentes.</p>
+                    <p class="text-muted small mb-2 d-none" id="itens_vazio">Nenhum produto. Adicione os produtos que serão cotados ou traga as solicitações pendentes (a cotação pode ser só de serviços).</p>
                     <?php if (! $leitura): ?>
                         <div class="d-flex flex-wrap" style="gap:.5rem">
                             <button type="button" class="btn btn-light border" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
-                            <button type="button" class="btn btn-light border" id="btn_solicitacoes"><i class="fas fa-clipboard-list mr-1"></i> Trazer solicitações de compra pendentes</button>
+                            <button type="button" class="btn btn-light border" id="btn_solicitacoes"><i class="fas fa-clipboard-list mr-1"></i> Trazer solicitações pendentes (produtos e serviços)</button>
                         </div>
                     <?php endif ?>
-                    <div id="servicos_leitura" class="d-none mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Serviços (ser_cota + escopo da web): um por serviço, como o desktop -->
+            <div class="card" id="card_servicos">
+                <div class="card-header"><h2 class="card-title">Serviços <small class="text-muted" id="resumo_servicos"></small></h2></div>
+                <div class="card-body pb-2">
+                    <div id="lista_servicos"></div>
+                    <p class="text-muted small mb-2 d-none" id="servicos_vazio">Nenhum serviço. Adicione os serviços que serão cotados (com o escopo que o fornecedor vai ver) ou traga as solicitações de serviço pendentes.</p>
+                    <?php if (! $leitura): ?>
+                        <div class="d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-light border" id="btn_adicionar_servico"><i class="fas fa-plus mr-1"></i> Adicionar serviço</button>
+                        </div>
+                    <?php endif ?>
                 </div>
             </div>
 
@@ -165,7 +182,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     <?php if (! $leitura): ?>
                         <div class="d-flex flex-wrap mt-2" style="gap:.5rem">
                             <button type="button" class="btn btn-light border" id="btn_adicionar_fornecedor"><i class="fas fa-plus mr-1"></i> Adicionar fornecedor</button>
-                            <button type="button" class="btn btn-light border" id="btn_sugerir_fornecedores"><i class="fas fa-lightbulb mr-1"></i> Sugerir quem já vendeu estes produtos</button>
+                            <button type="button" class="btn btn-light border" id="btn_sugerir_fornecedores"><i class="fas fa-lightbulb mr-1"></i> Sugerir quem já vendeu ou prestou estes itens</button>
                         </div>
                     <?php endif ?>
                 </div>
@@ -182,7 +199,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         </div>
                     </div>
                     <div class="card-body pb-2">
-                        <p class="ajuda mb-2">Preço líquido por unidade (com desconto e IPI). Em verde, o menor preço do item; escolha o fornecedor de cada item tocando no preço.</p>
+                        <p class="ajuda mb-2">Preço líquido por unidade (com desconto e IPI). Em verde, o menor preço do item; escolha o fornecedor de cada item tocando no preço. Os serviços ficam num bloco próprio, com o prazo de execução.</p>
                         <div id="mapa_conteudo"></div>
                     </div>
                 </div>

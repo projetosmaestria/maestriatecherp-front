@@ -29,7 +29,7 @@
     </div>
 </div>
 
-<div class="content tela" data-limite-pdf="<?= (int) $limite_pdf ?>" <?= bloqueio_permissao('009.11', 'data-aviso-custos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?>>
+<div class="content tela" data-limite-pdf="<?= (int) $limite_pdf ?>" <?= bloqueio_permissao('009.11', 'data-aviso-custos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?> <?= bloqueio_permissao('049.01', 'data-aviso-acertos') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -80,12 +80,23 @@
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
                     <div class="form-group">
+                        <label for="filtro_unidade">Unidade</label>
+                        <select id="filtro_unidade" class="form-control" data-segmentos title="Unidade em que as quantidades são exibidas">
+                            <?php foreach ($unidades as $codigo => $nome): ?>
+                                <option value="<?= $codigo ?>" data-rotulo="<?= esc(['' => 'Base', 'entrada' => 'Entrada', 'saida' => 'Saída'][$codigo]) ?>"><?= esc($nome) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
                 <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                <!-- Unidade das quantidades e linhas de setor com fator zerado (preenchido por index.js) -->
+                <p class="ajuda mb-1" id="aviso_unidade"></p>
+                <p class="ajuda mb-1" id="aviso_fator_zerado" hidden></p>
 
                 <!-- Fórmula do estoque real (Parâmetros) -->
                 <div class="formula-estoque">
@@ -159,6 +170,10 @@
                     <div class="campo-busca-icone">
                         <i class="fas fa-search" aria-hidden="true"></i>
                         <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Buscar produto ou documento" aria-label="Buscar na grid">
+                    </div>
+                    <div class="campo-busca-icone" id="filtro_lote_caixa" hidden>
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="filtro_lote" class="form-control" autocomplete="off" maxlength="50" placeholder="Lote ou série" aria-label="Filtrar as movimentações por lote ou série" title="Movimentações do lote ou da série (produtos que controlam lote/série)">
                     </div>
                     <select id="filtro_situacao" class="form-control" aria-label="Situação do estoque">
                         <?php foreach ($situacoes as $codigo => $nome): ?>

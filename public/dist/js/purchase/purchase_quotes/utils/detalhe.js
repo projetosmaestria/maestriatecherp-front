@@ -53,7 +53,7 @@ function valores(o) {
     return `
         <div class="pd-indicadores">
             <div class="pd-indicador"><small>Total</small><strong>${moeda(v.total)}</strong><small>${o.total_itens} produto${o.total_itens === 1 ? "" : "s"}${o.total_servicos ? ` · ${o.total_servicos} serviço${o.total_servicos === 1 ? "" : "s"}` : ""}</small></div>
-            <div class="pd-indicador"><small>Produtos</small><strong>${moeda(v.produtos + v.servicos)}</strong><small>${v.descontos ? `desconto ${moeda(v.descontos)}` : "sem desconto"}</small></div>
+            <div class="pd-indicador"><small>${v.servicos ? (v.produtos ? "Produtos e serviços" : "Serviços") : "Produtos"}</small><strong>${moeda(v.produtos + v.servicos)}</strong><small>${v.servicos && v.produtos ? `serviços ${moeda(v.servicos)} · ` : ""}${v.descontos ? `desconto ${moeda(v.descontos)}` : "sem desconto"}</small></div>
             <div class="pd-indicador"><small>Frete e despesas</small><strong>${moeda(v.frete + v.outras_despesas)}</strong><small>${escapar(v.tipo_frete || "")}</small></div>
         </div>
         ${linha("IPI / ICMS ST", v.ipi || v.icms_st ? `${moeda(v.ipi)} / ${moeda(v.icms_st)}` : "")}

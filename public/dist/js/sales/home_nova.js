@@ -130,7 +130,7 @@ function desenharIndicadores(d) {
     const i = d.indicadores;
     const semPermissao = (titulo, icone) => `<div class="vn-kpi">
         <div class="vn-kpi-topo"><i class="fas ${icone} vn-kpi-icone" aria-hidden="true"></i><span class="vn-kpi-titulo">${titulo}</span></div>
-        <div class="vn-kpi-valor" aria-hidden="true"><i class="fas fa-lock" style="font-size:16px;color:#8796a5"></i></div>
+        <div class="vn-kpi-valor" aria-hidden="true"><i class="fas fa-lock" style="font-size:1rem;color:#8796a5"></i></div>
         <button type="button" class="vn-kpi-bloqueado pv-aviso-financeiro">Sem permissão para ver</button></div>`;
     const produtos = d.base === "produtos";
     const em = (f) => ({ formato: f });

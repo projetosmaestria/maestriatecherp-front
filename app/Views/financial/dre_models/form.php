@@ -35,7 +35,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         background-color: var(--tn-principal, #375265);
         color: #ffffff;
         font-weight: 600;
-        font-size: 13px;
+        font-size: 0.8125rem;
         margin-right: 12px;
         flex-shrink: 0;
     }
@@ -55,7 +55,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         display: none;
     }
     .selo-inativa {
-        font-size: 11px;
+        font-size: 0.6875rem;
         margin-left: 4px;
     }
 </style>

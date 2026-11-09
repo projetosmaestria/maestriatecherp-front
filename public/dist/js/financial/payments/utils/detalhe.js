@@ -2,6 +2,8 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { itensMenu, lembrar } from "./acoes.js";
+import { alcadaDaSituacao, seloAlcada } from "./alcada.js";
+import { situacoesBanco, linhasBanco } from "./banco.js";
 
 /*
  * Prévia do título a pagar na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -10,9 +12,40 @@ import { itensMenu, lembrar } from "./acoes.js";
  */
 
 export async function carregarResumo(codigo) {
-    const r = await api_requisicao("GET", `/contas_pagar/${encodeURIComponent(codigo)}/resumo`);
+    const id = encodeURIComponent(codigo);
+    const [r, s, banco] = await Promise.all([
+        api_requisicao("GET", `/contas_pagar/${id}/resumo`),
+        api_requisicao("GET", `/alcadas/situacoes?codigos=${id}`),
+        situacoesBanco([codigo]).catch(() => ({})),
+    ]);
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
-    return r.dados;
+    // Aprovação por alçada (título fora da alçada não vem); com dúvida em aberto, os detalhes dela (quem pode ver o título)
+    const alcada = s.ok && s.dados ? alcadaDaSituacao(s.dados[String(codigo)]) : null;
+    if (alcada && alcada.situacao === "P") {
+        const d = await api_requisicao("GET", `/alcadas/titulos/${id}`);
+        alcada.pendencia = d.ok && d.dados ? d.dados.pendencia : null;
+    }
+    return { ...r.dados, alcada, banco: banco[String(codigo)] || null };
+}
+
+// dataBr já acrescenta a hora quando o texto tem (AAAA-MM-DD HH:MM)
+const dataHora = (d) => dataBr(d);
+
+/** Linhas da aprovação na prévia: na alçada, a situação da cadeia; fora dela, Aprovado/Aguardando e o aprovador. */
+function linhasAprovacao(t) {
+    const a = t.alcada;
+    if (!a) {
+        return linha("Aprovação", t.aprovado ? `<span class="badge badge-success">Aprovado</span>${t.data_aprovacao ? ` <small>${dataBr(t.data_aprovacao)}</small>` : ""}` : '<span class="badge badge-warning">Aguardando aprovação</span>')
+            + linha("Aprovador", escapar(t.aprovador));
+    }
+    const p = a.pendencia;
+    return linha("Aprovação", seloAlcada(a))
+        + (a.nivel_atual ? linha("Etapa", `${escapar(a.nivel_atual)} de ${escapar(a.nivel_exigido)} (nível exigido)`) : linha("Nível exigido", escapar(a.nivel_exigido)))
+        + (a.prazo_sla ? linha("Decidir até", `${dataHora(a.prazo_sla)}${a.prazo_vencido ? ' <span class="badge badge-danger">vencido</span>' : ""}`) : "")
+        + (a.situacao === "AP" && t.data_aprovacao ? linha("Autorizado em", dataBr(t.data_aprovacao)) : "")
+        + (p ? linha("Dúvida em aberto", `${escapar(p.duvida)}<br><small>para ${escapar(p.destinatario_rotulo || "")} · até ${dataHora(p.prazo)}${p.vencida ? ' <span class="badge badge-danger">vencida</span>' : ""}</small>`) : "")
+        + (a.situacao === "P" && !p ? linha("Dúvida em aberto", "sim") : "")
+        + `<div class="mt-2"><button type="button" class="btn btn-sm btn-outline-primary" data-acao-pagar="alcada" data-codigo="${escapar(t.codigo)}"><i class="fas fa-sitemap mr-1"></i>Ver aprovação por alçada</button></div>`;
 }
 
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
@@ -21,7 +54,7 @@ const digitos = (t) => String(t || "").replace(/\D/g, "");
 const SITUACOES = { pago: ["Pago", "success"], vencido: ["Vencido", "danger"], aberto: ["A vencer", "warning"], agrupado: ["Agrupado", "secondary"] };
 
 export function desenharResumo(t) {
-    lembrar({ codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null });
+    lembrar({ codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada });
     const f = t.fornecedor || {};
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [f.nome_fantasia, f.razao_social] : [f.razao_social, f.nome_fantasia];
@@ -62,8 +95,8 @@ export function desenharResumo(t) {
         </section>
         <section class="pd-secao">
             <h3>Aprovação e origem</h3>
-            ${linha("Aprovação", t.aprovado ? `<span class="badge badge-success">Aprovado</span>${t.data_aprovacao ? ` <small>${dataBr(t.data_aprovacao)}</small>` : ""}` : '<span class="badge badge-warning">Aguardando aprovação</span>')}
-            ${linha("Aprovador", escapar(t.aprovador))}
+            ${linhasAprovacao(t)}
+            ${linhasBanco(t.banco)}
             ${t.nota ? linha("Faturamento", `<a href="${base()}/financial/billings/view/${t.nota.codigo}">NF ${escapar(t.nota.numero)} · ${dataBr(t.nota.data)}</a>`) : ""}
             ${t.agrupamento.origem ? linha("Agrupamento", "gerado a partir de outros títulos") : ""}
             ${t.agrupamento.destino ? linha("Agrupamento", "agrupado/desmembrado em outros títulos") : ""}
@@ -74,7 +107,7 @@ export function desenharResumo(t) {
         abrir: `${base()}/financial/payments/view/${encodeURIComponent(t.codigo)}`,
         rotuloAbrir: "Abrir título",
         editar: linkPermitido(`${base()}/financial/payments/edit/${encodeURIComponent(t.codigo)}`, "alterar"),
-        menu: itensMenu({ codigo: t.codigo, aprovado: t.aprovado, valor_pago: t.valor_pago, documento: t.documento, cad_nf: t.nota ? t.nota.codigo : null }),
+        menu: itensMenu({ codigo: t.codigo, aprovado: t.aprovado, valor_pago: t.valor_pago, documento: t.documento, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada }),
     });
     return { titulo, subtitulo, corpo, rodape };
 }

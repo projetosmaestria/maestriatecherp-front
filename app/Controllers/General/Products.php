@@ -21,11 +21,30 @@ class Products extends BaseController
     private const PERMISSAO_RELATORIOS = '009.05';
     private const PERMISSAO_INATIVOS = '009.10';
     private const PERMISSAO_CUSTOS = '009.11';
+    // Preços, nível e desconto máximo: 009.17 (aba Custos/Preços do desktop) ou 009.22 (Preços/promoções do produto)
+    private const PERMISSAO_PRECOS_GUIA = '009.17';
+    private const PERMISSAO_PRECOS = '009.22';
+    private const PERMISSAO_CUSTO_COMPOSICAO = '009.24';
 
     private const ORDENACOES = ['codigo', 'descricao', 'num_fabricante', 'grupo_nome', 'marca_nome', 'unidade', 'preco', 'estoque', 'ativo'];
 
-    // Tipo do produto (TIPO 0 a 11): só os confirmados têm descrição; os demais aparecem como "Tipo N"
-    public const TIPOS = [1 => 'Produto para revenda', 7 => 'Produto acabado'];
+    // Tipo do produto (TIPO): posição na lista do cadastro do desktop (CadProdutos.dfm); o mesmo de utils/produto_tipos.js da API
+    public const TIPOS = [
+        0 => 'Consumível',
+        1 => 'Matéria-prima',
+        2 => 'Material de consumo',
+        3 => 'Material de montagem',
+        4 => 'Material para construção/reforma',
+        5 => 'Material para escritório',
+        6 => 'Patrimônio',
+        7 => 'Produto acabado',
+        8 => 'Produto para revenda',
+        9 => 'Produto para locação',
+        10 => 'Mão de obra',
+        11 => 'Máquina/Ferramenta',
+    ];
+    // Produto novo começa como "Produto para revenda", como no desktop
+    public const TIPO_PADRAO = 8;
 
     // Origem da mercadoria (NF-e)
     public const ORIGENS = [
@@ -64,11 +83,7 @@ class Products extends BaseController
     /** Lista completa dos tipos (0 a 11) para filtros e formulário. */
     public static function tiposProduto(): array
     {
-        $tipos = [];
-        for ($i = 0; $i <= 11; $i++) {
-            $tipos[$i] = self::TIPOS[$i] ?? 'Tipo ' . $i;
-        }
-        return $tipos;
+        return self::TIPOS;
     }
 
     private function semPermissao(string $codigo)
@@ -155,6 +170,10 @@ class Products extends BaseController
 
     private function formulario() {
         $this->context['ver_custos'] = has_permission(self::PERMISSAO_CUSTOS);
+        $this->context['pode_precos'] = has_permission(self::PERMISSAO_PRECOS_GUIA) || has_permission(self::PERMISSAO_PRECOS);
+        $this->context['tipo_padrao'] = self::TIPO_PADRAO;
+        // Estrutura: custo médio pela composição ("Alterar custo médio através da composição")
+        $this->context['pode_custo_composicao'] = has_permission(self::PERMISSAO_CUSTO_COMPOSICAO);
         return $this->tela('general/products/form');
     }
 
@@ -271,6 +290,108 @@ class Products extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Produtos', $linhas, $descricaoFiltros, ['D', 'E'], 'C2');
+    }
+
+    /**
+     * Estrutura (composição) de um produto em PDF ou XLSX, com os componentes que têm estrutura própria abertos (item
+     * 1, 1.1...), como "Imprimir estrutura" do cadastro do desktop (CadProdutos.pas, btnImprimirComposicaoClick).
+     * Custos só com "Visualizar custos" (009.11, a API tira os valores). GET general/products/estrutura/{id}/{pdf|xlsx}
+     */
+    public function estrutura($id, $formato = 'pdf')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['xlsx', 'pdf'], true) || !ctype_digit((string) $id)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $resposta = $this->curl->request('GET', 'produto/' . $id . '/estrutura', ['http_errors' => false, 'timeout' => 120, 'query' => ['arvore' => 1]]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 404) {
+            throw PageNotFoundException::forPageNotFound('Produto não encontrado.');
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->linhas)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar a estrutura do produto agora. Volte e tente novamente.');
+        }
+
+        $custos = empty($dados->custos_ocultos);
+        $qtd = fn($v) => rtrim(rtrim(number_format((float) $v, 7, ',', '.'), '0'), ',');
+        $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
+        // Linhas da árvore: [item, nível, linha da API]
+        $itens = [];
+        $percorrer = function (array $linhas, string $prefixo, int $nivel) use (&$percorrer, &$itens) {
+            foreach ($linhas as $i => $l) {
+                $item = $prefixo . ($i + 1);
+                $itens[] = [$item, $nivel, $l];
+                if (!empty($l->filhos)) {
+                    $percorrer($l->filhos, $item . '.', $nivel + 1);
+                }
+            }
+        };
+        $percorrer($dados->linhas, '', 0);
+
+        $produto = $dados->produto;
+        $arquivo = 'estrutura-' . $produto->codigo . '-' . date('Ymd-Hi');
+        $titulo = 'Estrutura do produto ' . $produto->codigo . ' - ' . trim($produto->descricao);
+        $t = $dados->totais;
+        $resumo = count($dados->linhas) . ' componente(s) no 1º nível · quantidade total ' . $qtd($t->quantidade)
+            . ($custos ? ' · custo médio total R$ ' . $moeda($t->custo_medio) . ' · último custo total R$ ' . $moeda($t->ult_custo) : ' · custos ocultos (sem a permissão Visualizar custos)')
+            . (count($itens) > count($dados->linhas) ? ' · os componentes com estrutura própria aparecem abertos (item 1.1, 1.2...), com a quantidade para uma unidade do produto acima' : '');
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Item', 'largura' => '6%'],
+                ['titulo' => 'Código', 'largura' => '7%', 'classe' => 'num'],
+                ['titulo' => 'Componente', 'largura' => $custos ? '35%' : '51%'],
+                ['titulo' => 'Unid.', 'largura' => '6%'],
+                ['titulo' => 'Quantidade', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Perda', 'largura' => '9%', 'classe' => 'num'],
+                ['titulo' => 'Qtde total', 'largura' => '11%', 'classe' => 'num'],
+            ];
+            if ($custos) {
+                $colunas[] = ['titulo' => 'Custo médio', 'largura' => '8%', 'classe' => 'num'];
+                $colunas[] = ['titulo' => 'Total', 'largura' => '8%', 'classe' => 'num'];
+            }
+            $linhas = array_map(function ($x) use ($custos, $qtd, $moeda) {
+                [$item, $nivel, $l] = $x;
+                $sub = trim(implode(' · ', array_filter([
+                    $l->num_fabricante ? 'Cód. barras ' . $l->num_fabricante : '', $l->num_original ? 'Ref. ' . $l->num_original : '',
+                    ($l->ativo ?? 'S') === 'N' ? 'Inativo' : '', !empty($l->ciclo) ? 'Estrutura circular' : '',
+                ])));
+                $linha = [
+                    $item, $l->subproduto,
+                    ['texto' => str_repeat('   ', $nivel) . ($l->descricao ?? 'Produto não encontrado'), 'sub' => $sub],
+                    $l->unidade ?? '', $qtd($l->quantidade),
+                    (float) $l->perda ? $qtd($l->perda) . ((float) $l->perda_percentual ? ' (' . $qtd(round($l->perda_percentual, 2)) . '%)' : '') : '',
+                    $qtd($nivel ? $l->quantidade_acumulada : $l->quantidade_total),
+                ];
+                if ($custos) {
+                    $linha[] = $moeda($l->custo_medio);
+                    $linha[] = $nivel ? '' : $moeda($l->total_custo_medio);
+                }
+                return $linha;
+            }, $itens);
+            return (new Exportacao($this->curl))->pdf($arquivo, $titulo, $colunas, $linhas, $resumo, 'landscape');
+        }
+
+        $cabecalho = ['Item', 'Nível', 'Código', 'Componente', 'Código de barras', 'Referência', 'Unidade', 'Quantidade', 'Perda', 'Perda (%)', 'Qtde total', 'Qtde para 1 unidade do produto', 'Situação'];
+        if ($custos) {
+            array_push($cabecalho, 'Custo médio', 'Total custo médio', 'Último custo', 'Total último custo');
+        }
+        $linhas = [$cabecalho];
+        foreach ($itens as [$item, $nivel, $l]) {
+            $linha = [
+                $item, $nivel + 1, (int) $l->subproduto, $l->descricao ?? '', $l->num_fabricante ?? '', $l->num_original ?? '', $l->unidade ?? '',
+                (float) $l->quantidade, (float) $l->perda, round((float) $l->perda_percentual, 4), (float) $l->quantidade_total, (float) $l->quantidade_acumulada,
+                ($l->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo',
+            ];
+            if ($custos) {
+                array_push($linha, (float) $l->custo_medio, (float) $l->total_custo_medio, (float) $l->ult_custo, (float) $l->total_ult_custo);
+            }
+            $linhas[] = $linha;
+        }
+        return (new Exportacao($this->curl))->xlsx($arquivo, 'Estrutura', $linhas, $titulo . ' · ' . $resumo, [1, 5, 6], 'E2');
     }
 
     /**

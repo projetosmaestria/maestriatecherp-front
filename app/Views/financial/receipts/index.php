@@ -11,12 +11,12 @@
     .recebimento-card.recebido { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .recebimento-card .rc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .recebimento-card .rc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
-    .recebimento-card .rc-valor { font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
-    .recebimento-card .rc-vencimento { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .recebimento-card .rc-valor { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .recebimento-card .rc-vencimento { font-size: 0.9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
     .recebimento-card .rc-acoes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
     .recebimento-card .rc-acoes .btn { flex: 1 1 auto; }
     .alternar-visao .btn.active { background: var(--tn-principal, #375265); color: #fff; border-color: var(--tn-principal, #375265); }
-    .totais-grade { font-size: 12.5px; color: var(--tn-texto-2, #5b6b7c); }
+    .totais-grade { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
     .totais-grade strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
     @media (max-width: 575.98px) {
         .recebimentos-cards { grid-template-columns: 1fr; }

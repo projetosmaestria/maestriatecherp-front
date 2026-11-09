@@ -49,7 +49,7 @@
 
     .column-title {
         font-weight: 600;
-        font-size: 15px;
+        font-size: 0.9375rem;
         display: flex;
         align-items: center;
     }
@@ -59,7 +59,7 @@
         color: var(--tn-texto-2);
         padding: 2px 8px;
         border-radius: 10px;
-        font-size: 12px;
+        font-size: 0.75rem;
         margin-left: 8px;
     }
 
@@ -130,7 +130,7 @@
     }
 
     .card-filial {
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 600;
         background-color: var(--tn-fundo);
         padding: 2px 8px;
@@ -139,12 +139,12 @@
 
     .card-numero {
         font-weight: 600;
-        font-size: 16px;
+        font-size: 1rem;
         color: var(--tn-escuro);
     }
 
     .card-cliente {
-        font-size: 14px;
+        font-size: 0.875rem;
         color: var(--tn-texto-2);
         margin-bottom: 8px;
     }
@@ -153,7 +153,7 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: var(--tn-texto-2);
     }
 
@@ -176,7 +176,7 @@
     }
 
     .card-filial {
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 600;
         background-color: var(--tn-fundo);
         padding: 2px 8px;
@@ -186,7 +186,7 @@
     }
 
     .card-situacao {
-        font-size: 12px;
+        font-size: 0.75rem;
         padding: 2px 8px;
         border-radius: 10px;
         color: white;

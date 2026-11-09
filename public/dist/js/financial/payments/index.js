@@ -7,6 +7,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesPagar } from "./utils/acoes.js";
+import { avisarSeNoBanco } from "./utils/banco.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
@@ -104,6 +105,28 @@ function aposBaixa() {
     if (window._previaPagar && window._previaPagar.aberto()) window._previaPagar.abrir(window._previaPagar.atual());
 }
 
+/** Depois de uma ação da alçada: recarrega a página da lista (mantém a seleção e a página) e a prévia aberta. */
+function aposAlcada(codigo) {
+    if (visao === "cards") cards.carregar(true);
+    else tabela.ajax.reload(null, false);
+    if (window._previaPagar && window._previaPagar.aberto() && String(window._previaPagar.atual()) === String(codigo)) window._previaPagar.abrir(codigo);
+}
+
+// Links das notificações da alçada: ?alcada=aguardando (A e P) | pendentes (P) aplica o filtro; ?codigo=<id> abre a prévia
+const FILTROS_ALCADA = {
+    aguardando: { nome: "Aguardando a cadeia de alçada", valor: ["A", "P"] },
+    pendentes: { nome: "Pendentes na alçada (dúvida)", valor: ["P"] },
+};
+const ROTULOS_ALCADA = { A: "A aprovar", P: "Pendente (dúvida)" };
+const parametrosUrl = new URLSearchParams(location.search);
+
+function filtroAlcadaDoLink() {
+    const f = FILTROS_ALCADA[parametrosUrl.get("alcada")];
+    if (!f) return null;
+    const rotulos = Object.fromEntries(f.valor.map((v) => [v, ROTULOS_ALCADA[v]]));
+    return { aplicado: { op: "E", itens: [{ campo: "alcada", operador: "em", valor: f.valor, rotulos }] }, carregado: { nome: f.nome } };
+}
+
 async function alterarAprovacao(codigo, aprovar) {
     if (!aprovar) {
         const confirmacao = await Swal.fire({
@@ -150,6 +173,9 @@ async function copiarPix(texto, $botao) {
 $(async function () {
     let salvos = {};
     try { salvos = JSON.parse(ler(CHAVE_FILTROS) || "null") || {}; } catch (e) { salvos = {}; }
+    const filtroLink = filtroAlcadaDoLink();
+    // O link da notificação começa dos filtros padrão (a pagar, todas as empresas), só com o filtro da alçada
+    if (filtroLink) salvos = {};
     CAMPOS.filter((c) => c !== "filial").forEach((c) => $("#filtro_" + c).val(salvos[c] ?? PADRAO[c] ?? ""));
     // Filtro avançado: condições com qualquer campo do título (inclusive fora da grade), salvas por usuário ou para todos
     filtroAvancado = criarFiltroAvancado({
@@ -172,6 +198,7 @@ $(async function () {
     });
     let avancadoSalvo = null;
     try { avancadoSalvo = JSON.parse(ler(CHAVE_AVANCADO) || "null"); } catch (e) { avancadoSalvo = null; }
+    if (filtroLink) avancadoSalvo = filtroLink;
     [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_pagar")]);
 
     // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -205,12 +232,21 @@ $(async function () {
     $("#cards_mais").on("click", () => cards.carregar(false));
 
     // Prévia do título: o clique na linha abre o painel lateral; duplo clique ou Enter abre o título
-    ligarAcoesPagar({ aoAlterar: aposBaixa });
+    ligarAcoesPagar({ aoAlterar: aposBaixa, aoAlterarAlcada: aposAlcada });
     window._previaPagar = criarPainelDetalhe({ chave: "pagamentos", carregar: carregarResumo, desenhar: desenharResumo });
-    ligarPreviaGrid({
+    const previaGrid = ligarPreviaGrid({
         painel: window._previaPagar, container: "#datatable-list-pagamentos", grid: "#datatable-pagamentos-lista", tabela: () => tabela,
         abrir: (codigo) => { location.href = (window.base_url || "") + "/financial/payments/view/" + codigo; },
     });
+
+    const codigoLink = parseInt(parametrosUrl.get("codigo"), 10);
+    if (codigoLink > 0) previaGrid.mostrar(String(codigoLink));
+    if (filtroLink || codigoLink > 0) {
+        // Grava o filtro do link (voltar à tela mantém) e tira os parâmetros da barra de endereço
+        guardar(CHAVE_FILTROS, lerFiltrosRapidos());
+        guardar(CHAVE_AVANCADO, filtroAvancado.estado());
+        try { history.replaceState(null, "", location.pathname); } catch (e) { /* navegador antigo */ }
+    }
 
     $(document).on("click", ".btn-aprovacao[data-codigo]", function () {
         alterarAprovacao($(this).data("codigo"), String($(this).data("aprovar")) === "1");
@@ -220,8 +256,9 @@ $(async function () {
     $("#datatable-list-pagamentos").on("change", "#datatable-pagamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     // Baixa dos selecionados (dinheiro; no caixa aberto ou na conta), sem parcial
-    $("#btnBaixarSelecionados").on("click", () => {
+    $("#btnBaixarSelecionados").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().map(String);
+        if (await avisarSeNoBanco(ids)) return;
         abrirBaixa({ tipo: "P", codigos: ids, aoConcluir: aposBaixa });
     });
 
@@ -229,6 +266,7 @@ $(async function () {
     $("#btnAbrirRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray();
         if (!ids.length) return;
+        if (await avisarSeNoBanco(ids, "excluir")) return;
         const confirmacao = await Swal.fire({
             icon: "warning",
             title: `Remover ${ids.length === 1 ? "o título" : ids.length + " títulos"}?`,

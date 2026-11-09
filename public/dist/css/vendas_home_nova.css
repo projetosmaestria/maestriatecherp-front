@@ -28,7 +28,7 @@
 
     font-family: var(--vn-fonte);
     font-weight: 400;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
     color: var(--vn-texto);
     background: var(--vn-fundo);
@@ -41,11 +41,11 @@
 .vendas-nova .vn-pagina { max-width: 1440px; margin: 0 auto; padding: 22px 24px 32px; }
 
 .vendas-nova .vn-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.vendas-nova .vn-titulo h1 { font-size: 26px; line-height: 1.2; }
-.vendas-nova .vn-titulo p { margin: 2px 0 0; color: var(--vn-texto-3); font-size: 13px; }
+.vendas-nova .vn-titulo h1 { font-size: 1.625rem; line-height: 1.2; }
+.vendas-nova .vn-titulo p { margin: 2px 0 0; color: var(--vn-texto-3); font-size: 0.8125rem; }
 .vendas-nova .btn-ajuda {
     display: inline-flex; align-items: center; height: var(--vn-altura); padding: 0 14px; border-radius: var(--vn-raio-campo);
-    font-family: var(--vn-fonte); font-size: 13.5px; font-weight: 500;
+    font-family: var(--vn-fonte); font-size: 0.8438rem; font-weight: 500;
     color: var(--vn-principal); background: var(--vn-cartao); border: 1px solid var(--vn-principal); box-shadow: var(--vn-sombra);
 }
 .vendas-nova .btn-ajuda:hover, .vendas-nova .btn-ajuda:focus { color: #fff; background: var(--vn-principal); border-color: var(--vn-principal); }
@@ -55,11 +55,11 @@
 .vendas-nova .vn-criar { display: flex; flex-wrap: wrap; gap: 8px; }
 .vendas-nova .vn-botao-criar {
     display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--vn-raio-campo);
-    background: var(--vn-principal); color: #fff; font-weight: 500; font-size: 14px; text-decoration: none;
+    background: var(--vn-principal); color: #fff; font-weight: 500; font-size: 0.875rem; text-decoration: none;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .12); transition: background-color .15s ease;
 }
 .vendas-nova .vn-botao-criar:hover, .vendas-nova .vn-botao-criar:focus { background: var(--vn-principal-hover); color: #fff; text-decoration: none; }
-.vendas-nova .vn-botao-criar i { font-size: 12px; opacity: .85; }
+.vendas-nova .vn-botao-criar i { font-size: 0.75rem; opacity: .85; }
 
 .vendas-nova .vn-atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 .vendas-nova .vn-atalho {
@@ -69,9 +69,9 @@
 .vendas-nova .vn-atalho:hover { border-color: #c8d3de; background: #fafbfc; color: var(--vn-texto); text-decoration: none; }
 .vendas-nova .vn-atalho > i:first-child { color: var(--vn-principal); width: 18px; text-align: center; flex: 0 0 auto; }
 .vendas-nova .vn-atalho-texto { min-width: 0; flex: 1; }
-.vendas-nova .vn-atalho-texto strong { display: block; font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vendas-nova .vn-atalho-texto small { display: block; color: var(--vn-texto-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vendas-nova .vn-cadeado { color: var(--vn-texto-3); font-size: 12px; flex: 0 0 auto; }
+.vendas-nova .vn-atalho-texto strong { display: block; font-weight: 500; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vendas-nova .vn-atalho-texto small { display: block; color: var(--vn-texto-3); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vendas-nova .vn-cadeado { color: var(--vn-texto-3); font-size: 0.75rem; flex: 0 0 auto; }
 
 /* ---------- Filtros ---------- */
 .vendas-nova .vn-filtros-card,
@@ -83,10 +83,10 @@
 .vendas-nova .vn-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
 .vendas-nova .vn-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 0 1 auto; }
 .vendas-nova .vn-campo > label,
-.vendas-nova .vn-rotulo { margin: 0; font-size: 12px; font-weight: 500; color: var(--vn-texto-2); line-height: 1.3; }
+.vendas-nova .vn-rotulo { margin: 0; font-size: 0.75rem; font-weight: 500; color: var(--vn-texto-2); line-height: 1.3; }
 .vendas-nova .vn-campo .form-control {
     height: var(--vn-altura); border-radius: var(--vn-raio-campo); border-color: var(--vn-borda-forte);
-    font-family: var(--vn-fonte); font-size: 13.5px; color: var(--vn-texto); min-width: 160px;
+    font-family: var(--vn-fonte); font-size: 0.8438rem; color: var(--vn-texto); min-width: 160px;
 }
 .vendas-nova .vn-campo .form-control:focus { border-color: #1d6fb8; box-shadow: var(--vn-foco); }
 .vendas-nova #pv_filial { max-width: 260px; }
@@ -100,7 +100,7 @@
 }
 .vendas-nova .vn-segmento {
     flex: 1 1 auto; border: 0; background: transparent; padding: 0 12px; border-radius: 7px; cursor: pointer;
-    font-family: var(--vn-fonte); font-size: 13px; font-weight: 400; color: var(--vn-texto-2); white-space: nowrap; line-height: 1.2;
+    font-family: var(--vn-fonte); font-size: 0.8125rem; font-weight: 400; color: var(--vn-texto-2); white-space: nowrap; line-height: 1.2;
 }
 .vendas-nova .vn-segmento:hover { color: var(--vn-texto); background: rgba(55, 82, 101, .06); }
 .vendas-nova .vn-segmento[aria-pressed="true"] {
@@ -108,33 +108,33 @@
 }
 .vendas-nova .vn-segmento[data-aviso] { color: var(--vn-texto-3); }
 .vendas-nova .vn-segmentos-pequenos { height: 34px; }
-.vendas-nova .vn-segmentos-pequenos .vn-segmento { font-size: 12.5px; padding: 0 10px; }
+.vendas-nova .vn-segmentos-pequenos .vn-segmento { font-size: 0.7812rem; padding: 0 10px; }
 
 .vendas-nova .vn-recalcular {
     width: var(--vn-altura); height: var(--vn-altura); margin-left: auto; border: 1px solid transparent; border-radius: var(--vn-raio-campo);
     background: transparent; color: var(--vn-texto-3); cursor: pointer;
 }
 .vendas-nova .vn-recalcular:hover { background: var(--vn-fundo); color: var(--vn-principal); border-color: var(--vn-borda); }
-.vendas-nova .vn-resumo { margin-top: 8px; font-size: 12.5px; color: var(--vn-texto-3); min-height: 19px; }
+.vendas-nova .vn-resumo { margin-top: 8px; font-size: 0.7812rem; color: var(--vn-texto-3); min-height: 19px; }
 
 /* ---------- Indicadores ---------- */
 .vendas-nova .vn-kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 /* Cada linha se completa: os cards crescem para ocupar a largura, sem buraco no fim */
 .vendas-nova .vn-kpi { flex: 1 1 200px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vendas-nova .vn-kpi-topo { display: flex; align-items: center; gap: 8px; }
-.vendas-nova .vn-kpi-icone { color: var(--vn-medio); font-size: 12px; width: 14px; text-align: center; flex: 0 0 auto; }
-.vendas-nova .vn-kpi-titulo { font-size: 12.5px; font-weight: 400; color: var(--vn-texto-2); line-height: 1.3; }
+.vendas-nova .vn-kpi-icone { color: var(--vn-medio); font-size: 0.75rem; width: 14px; text-align: center; flex: 0 0 auto; }
+.vendas-nova .vn-kpi-titulo { font-size: 0.7812rem; font-weight: 400; color: var(--vn-texto-2); line-height: 1.3; }
 .vendas-nova .vn-kpi-valor {
-    font-family: var(--vn-fonte); font-size: 24px; font-weight: 600; color: var(--vn-escuro); line-height: 1.25; margin: 4px 0 6px;
+    font-family: var(--vn-fonte); font-size: 1.5rem; font-weight: 600; color: var(--vn-escuro); line-height: 1.25; margin: 4px 0 6px;
     font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.vendas-nova .vn-kpi-var { font-size: 12px; line-height: 1.45; color: var(--vn-texto-3); }
+.vendas-nova .vn-kpi-var { font-size: 0.75rem; line-height: 1.45; color: var(--vn-texto-3); }
 .vendas-nova .vn-kpi-var b { font-weight: 600; }
 .vendas-nova .vn-sobe b { color: var(--vn-ok); }
 .vendas-nova .vn-desce b { color: var(--vn-erro); }
 .vendas-nova .vn-neutro b { color: var(--vn-texto-2); }
 .vendas-nova .vn-andamento { margin-top: 2px; }
-.vendas-nova .vn-kpi-bloqueado { border: 0; background: none; padding: 0; margin-top: 6px; text-align: left; color: var(--vn-principal); font-size: 13px; cursor: pointer; }
+.vendas-nova .vn-kpi-bloqueado { border: 0; background: none; padding: 0; margin-top: 6px; text-align: left; color: var(--vn-principal); font-size: 0.8125rem; cursor: pointer; }
 .vendas-nova .vn-kpi-bloqueado:hover { text-decoration: underline; }
 
 /* ---------- Cards e gráficos ---------- */
@@ -147,22 +147,22 @@
 .vendas-nova .vn-card-cabecalho {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px 0;
 }
-.vendas-nova .vn-card-cabecalho h2 { font-size: 15px; }
-.vendas-nova .vn-card-cabecalho h2 small { font-size: 12.5px; font-weight: 400; color: var(--vn-texto-3); }
+.vendas-nova .vn-card-cabecalho h2 { font-size: 0.9375rem; }
+.vendas-nova .vn-card-cabecalho h2 small { font-size: 0.7812rem; font-weight: 400; color: var(--vn-texto-3); }
 .vendas-nova .vn-card-corpo { padding: 12px 18px 16px; }
 .vendas-nova .vn-grafico { position: relative; height: 270px; }
 .vendas-nova .vn-grafico-meio { position: relative; height: 170px; }
 .vendas-nova .vn-grafico-notas { position: relative; height: 120px; }
 .vendas-nova .vn-card-estreito .vn-grafico { height: 316px; } /* mesma altura do card de evolução ao lado */
-.vendas-nova .vn-grafico-rotulo { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--vn-texto-2); margin: 0 0 4px; }
+.vendas-nova .vn-grafico-rotulo { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 500; color: var(--vn-texto-2); margin: 0 0 4px; }
 .vendas-nova .vn-legenda { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .vendas-nova .vn-legenda-atual { background: #375265; }
 .vendas-nova .vn-legenda-notas { background: #8fa3b5; }
 
 /* Tabelas de marca e grupo */
-.vendas-nova .vn-tabela { margin: 10px 0 0; font-size: 13px; }
+.vendas-nova .vn-tabela { margin: 10px 0 0; font-size: 0.8125rem; }
 .vendas-nova .vn-tabela th {
-    font-weight: 500; font-size: 12px; color: var(--vn-texto-2); background: #f8fafb;
+    font-weight: 500; font-size: 0.75rem; color: var(--vn-texto-2); background: #f8fafb;
     border-top: 1px solid var(--vn-borda); border-bottom: 1px solid var(--vn-borda); white-space: nowrap; padding: 8px 12px;
 }
 .vendas-nova .vn-tabela td { border-top: 1px solid #eef1f4; padding: 7px 12px; white-space: nowrap; vertical-align: middle; }
@@ -172,7 +172,7 @@
 .vendas-nova .vn-tabela .vn-num { font-variant-numeric: tabular-nums; text-align: right; }
 .vendas-nova .vn-tabela tbody tr:hover { background: #fafbfc; }
 .vendas-nova .vn-tabela tfoot td { font-weight: 600; border-top: 1px solid var(--vn-borda); background: #f8fafb; color: var(--vn-escuro); }
-.vendas-nova .vn-vazio { margin: 12px 18px 16px; padding: 14px; text-align: center; color: var(--vn-texto-3); font-size: 13px; background: var(--vn-fundo); border-radius: 10px; }
+.vendas-nova .vn-vazio { margin: 12px 18px 16px; padding: 14px; text-align: center; color: var(--vn-texto-3); font-size: 0.8125rem; background: var(--vn-fundo); border-radius: 10px; }
 
 /* Para hoje */
 .vendas-nova .vn-hoje { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
@@ -183,16 +183,16 @@
 .vendas-nova .vn-hoje a:hover { border-color: #c8d3de; background: #fafbfc; }
 .vendas-nova .vn-hoje-num {
     flex: 0 0 auto; min-width: 42px; height: 42px; padding: 0 8px; border-radius: 10px;
-    font-family: var(--vn-fonte); font-size: 18px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--vn-fonte); font-size: 1.125rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
     background: var(--vn-claro); color: var(--vn-principal);
 }
 .vendas-nova .vn-hoje-num.vn-zero { background: var(--vn-fundo); color: var(--vn-texto-3); }
 .vendas-nova .vn-hoje-num.vn-atencao { background: #fdecea; color: var(--vn-erro); }
 .vendas-nova .vn-hoje-texto { min-width: 0; }
-.vendas-nova .vn-hoje-texto strong { display: block; font-weight: 500; font-size: 14px; }
-.vendas-nova .vn-hoje-texto small { display: block; color: var(--vn-texto-3); font-size: 12px; }
+.vendas-nova .vn-hoje-texto strong { display: block; font-weight: 500; font-size: 0.875rem; }
+.vendas-nova .vn-hoje-texto small { display: block; color: var(--vn-texto-3); font-size: 0.75rem; }
 
-.vendas-nova .vn-rodape { font-size: 12px; color: var(--vn-texto-3); margin: 4px 0 0; }
+.vendas-nova .vn-rodape { font-size: 0.75rem; color: var(--vn-texto-3); margin: 4px 0 0; }
 .vendas-nova .alert { border-radius: var(--vn-raio); }
 
 /* ---------- Tablet e celular ---------- */
@@ -201,7 +201,7 @@
     .vendas-nova .vn-recalcular { margin-left: 0; }
 }
 @media (max-width: 576px) {
-    .vendas-nova .vn-titulo h1 { font-size: 22px; }
+    .vendas-nova .vn-titulo h1 { font-size: 1.375rem; }
     .vendas-nova .vn-criar { display: grid; grid-template-columns: 1fr 1fr; }
     .vendas-nova .vn-criar .vn-botao-criar { justify-content: center; padding: 0 10px; }
     .vendas-nova .vn-criar .vn-botao-criar:first-child { grid-column: 1 / -1; }
@@ -214,14 +214,14 @@
     .vendas-nova .vn-datas, .vendas-nova .vn-campo-escopo, .vendas-nova .vn-campo-base { grid-column: 1 / -1; }
     .vendas-nova .vn-datas-campos .form-control { width: auto; flex: 1; }
     .vendas-nova .vn-campo .vn-segmentos { display: flex; height: auto; min-height: var(--vn-altura); }
-    .vendas-nova .vn-campo .vn-segmento { flex: 1 1 0; white-space: normal; padding: 4px 6px; font-size: 12.5px; }
+    .vendas-nova .vn-campo .vn-segmento { flex: 1 1 0; white-space: normal; padding: 4px 6px; font-size: 0.7812rem; }
     .vendas-nova .vn-recalcular { position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; }
     .vendas-nova .vn-filtros-card { position: relative; }
 
     .vendas-nova .vn-kpis { gap: 8px; }
     .vendas-nova .vn-kpi { flex: 1 1 calc(50% - 4px); padding: 11px 12px; }
-    .vendas-nova .vn-kpi-valor { font-size: 18px; }
-    .vendas-nova .vn-kpi-var { font-size: 11px; }
+    .vendas-nova .vn-kpi-valor { font-size: 1.125rem; }
+    .vendas-nova .vn-kpi-var { font-size: 0.6875rem; }
     .vendas-nova .vn-andamento-dias { display: none; }
     .vendas-nova .vn-card-largo, .vendas-nova .vn-card-estreito, .vendas-nova .vn-card-metade { flex-basis: 100%; }
     .vendas-nova .vn-card-cabecalho { padding: 12px 14px 0; }

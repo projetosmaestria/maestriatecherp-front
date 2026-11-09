@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<?php /* Tamanho das letras do usuário já no <html> (Fonte_helper.php), antes de desenhar a página */ ?>
+<html lang="pt-br"<?= atributos_tamanho_fonte() ?>>
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?= $this->include('includes/tamanho_fonte_head') ?>
     <link rel="icon" href="<?= base_url() ?>/dist/img/xkey-05.png">
     <title>SAX ERP | <?= $pagetitle ?></title>
 
@@ -118,7 +120,7 @@
 
         .user-avatar-mini .default-avatar {
             color: #333;
-            font-size: 14px;
+            font-size: 0.875rem;
         }
 
         .user-info-header {
@@ -129,14 +131,14 @@
         .username-mini {
             font-weight: 600;
             color: #333;
-            font-size: 14px;
+            font-size: 0.875rem;
             margin-right: 8px;
         }
 
         .dropdown-arrow {
             color: #6E86A9;
             transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            font-size: 12px;
+            font-size: 0.75rem;
         }
 
         /* Conteúdo expandido do dropdown */
@@ -172,17 +174,17 @@
 
         .user-avatar-large .default-avatar-large {
             color: rgba(255, 255, 255, 0.8);
-            font-size: 36px;
+            font-size: 2.25rem;
         }
 
         .user-fullname {
-            font-size: 18px;
+            font-size: 1.125rem;
             font-weight: 600;
             margin-bottom: 4px;
         }
 
         .user-email {
-            font-size: 14px;
+            font-size: 0.875rem;
             opacity: 0.9;
         }
 
@@ -242,60 +244,36 @@
             color: #dc3545;
         }
 
-        /* Menu Hamburguer Animado */
-        .hamburger-menu {
-            position: relative;
-            width: 24px;
-            height: 24px;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        /* Botão de ocultar/mostrar o menu lateral (ícone + texto do que o clique faz) */
+        .main-header .botao-menu-lateral {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            margin-top: 2px;
+            padding: 0 12px !important;
+            border: 1px solid #d7dde4;
+            border-radius: 8px;
+            color: #375265 !important;
+            font-weight: 600;
+            font-size: 0.875rem;
+            line-height: 1;
+            white-space: nowrap;
+            transition: background-color .2s ease, border-color .2s ease;
         }
-
-        .hamburger-menu .bar {
-            position: absolute;
-            width: 100%;
-            height: 2px;
-            background-color: #333;
-            border-radius: 2px;
-            transition: all 0.3s ease;
-            left: 0;
+        .main-header .botao-menu-lateral:hover,
+        .main-header .botao-menu-lateral:focus-visible {
+            background-color: #eef3f7;
+            border-color: #375265;
         }
-
-        .hamburger-menu .bar:nth-child(1) {
-            top: 4px;
+        .main-header .botao-menu-lateral .botao-menu-icone {
+            width: 14px;
+            text-align: center;
+            font-size: 0.9375rem;
         }
-
-        .hamburger-menu .bar:nth-child(2) {
-            top: 11px;
-        }
-
-        .hamburger-menu .bar:nth-child(3) {
-            top: 18px;
-        }
-
-        /* Estado X (menu aberto) */
-        .hamburger-menu.active .bar:nth-child(1) {
-            transform: rotate(45deg);
-            top: 11px;
-        }
-
-        .hamburger-menu.active .bar:nth-child(2) {
-            opacity: 0;
-            transform: translateX(-10px);
-        }
-
-        .hamburger-menu.active .bar:nth-child(3) {
-            transform: rotate(-45deg);
-            top: 11px;
-        }
-
-        /* Efeito hover */
-        .hamburger-menu:hover .bar {
-            background-color: #6E86A9;
-        }
-
-        .hamburger-menu.active:hover .bar {
-            background-color: #dc3545;
+        /* No celular só o ícone e um texto curto */
+        @media (max-width: 575.98px) {
+            .main-header .botao-menu-lateral { padding: 0 10px !important; }
         }
 
         /* Estilos para o modal modernizado */
@@ -393,12 +371,10 @@
             <ul class="navbar-nav">
                 <?php if(!$is_pag_unica): ?>
                 <li class="nav-item">
-                    <a class="nav-link" data-widget="pushmenu" href="#" role="button" id="hamburgerButton">
-                        <div class="hamburger-menu">
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                        </div>
+                    <?php /* Botão de ocultar/mostrar o menu lateral: ícone + texto do que o clique faz (o texto é trocado pelo script conforme o estado) */ ?>
+                    <a class="nav-link botao-menu-lateral" data-widget="pushmenu" href="#" role="button" id="hamburgerButton" title="Ocultar o menu lateral" aria-label="Ocultar o menu lateral" aria-expanded="true">
+                        <i class="fas fa-angle-double-left botao-menu-icone" aria-hidden="true"></i>
+                        <span class="botao-menu-texto">Ocultar menu</span>
                     </a>
                 </li>
                 <?php endif; ?>
@@ -461,6 +437,11 @@
                                     <i class="fas fa-key"></i>
                                     <span>Alterar Senha</span>
                                 </a>
+                                <?php /* dist/js/helpers/tamanho_fonte.js */ ?>
+                                <button type="button" class="dropdown-option" data-acao="tamanho-fonte">
+                                    <i class="fas fa-text-height"></i>
+                                    <span>Tamanho das letras</span>
+                                </button>
                                 <div class="dropdown-divider"></div>
                                 <button class="dropdown-option logout" onclick="Logout()">
                                     <i class="fas fa-sign-out-alt"></i>
@@ -524,11 +505,11 @@
                 <div class="modal-header" style="background: #516480; border-bottom: none;">
                     <div class="d-flex align-items-center w-100">
                         <div class="modal-icon-container mr-3">
-                            <i class="fas fa-key" style="color: white; font-size: 24px;"></i>
+                            <i class="fas fa-key" style="color: white; font-size: 1.5rem;"></i>
                         </div>
                         <div>
                             <h4 class="modal-title mb-0" style="color: white; font-weight: 600;">Alterar Senha</h4>
-                            <p class="mb-0" style="color: rgba(255,255,255,0.8); font-size: 14px;">Atualize sua senha de acesso</p>
+                            <p class="mb-0" style="color: rgba(255,255,255,0.8); font-size: 0.875rem;">Atualize sua senha de acesso</p>
                         </div>
                     </div>
                     <button type="button" class="close" data-dismiss="modal" style="color: white; opacity: 0.8;">
@@ -599,22 +580,22 @@
                     </form>
 
                     <div class="password-requirements mt-3 p-3 bg-light rounded">
-                        <h6 class="mb-2" style="font-size: 14px; font-weight: 600;">Requisitos da senha:</h6>
+                        <h6 class="mb-2" style="font-size: 0.875rem; font-weight: 600;">Requisitos da senha:</h6>
                         <ul class="list-unstyled mb-0 small">
                             <li class="d-flex align-items-center mb-1">
-                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 0.75rem;"></i>
                                 <span>Mínimo de 8 caracteres</span>
                             </li>
                             <li class="d-flex align-items-center mb-1">
-                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 0.75rem;"></i>
                                 <span>Pelo menos uma letra maiúscula</span>
                             </li>
                             <li class="d-flex align-items-center mb-1">
-                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 0.75rem;"></i>
                                 <span>Pelo menos um número</span>
                             </li>
                             <li class="d-flex align-items-center">
-                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 12px;"></i>
+                                <i class="fas fa-check-circle text-success mr-2" style="font-size: 0.75rem;"></i>
                                 <span>Pelo menos um caractere especial</span>
                             </li>
                         </ul>
@@ -637,7 +618,7 @@
             <div class="modal-content text-center">
                 <div class="modal-body py-4">
                     <div class="success-icon mb-3">
-                        <i class="fas fa-check-circle" style="color: #28a745; font-size: 48px;"></i>
+                        <i class="fas fa-check-circle" style="color: #28a745; font-size: 3rem;"></i>
                     </div>
                     <h5 class="mb-2" style="color: #28a745;">Sucesso!</h5>
                     <p class="mb-0">Senha alterada com sucesso!</p>
@@ -667,6 +648,8 @@
     <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/admin.js?<?= VERSION ?>" type="module"></script>
     <script src="<?= base_url() ?>/dist/js/helpers/notificacoes.js?<?= VERSION ?>" type="module"></script>
+    <!-- Tamanho das letras (menu do usuário) -->
+    <script src="<?= base_url() ?>/dist/js/helpers/tamanho_fonte.js?<?= @filemtime(FCPATH . 'dist/js/helpers/tamanho_fonte.js') ?>"></script>
     <!-- Seletor segmentado: select[data-segmentos] vira .tn-segmentos em qualquer tela (ver o cabeçalho do arquivo) -->
     <script src="<?= base_url() ?>/dist/js/helpers/segmentos.js?<?= @filemtime(FCPATH . 'dist/js/helpers/segmentos.js') ?>" type="module"></script>
     <script>
@@ -759,20 +742,24 @@
         // Script para animação do menu hamburguer
         document.addEventListener('DOMContentLoaded', function() {
             const hamburgerButton = document.getElementById('hamburgerButton');
-            const hamburgerMenu = hamburgerButton ? hamburgerButton.querySelector('.hamburger-menu') : null;
             const body = document.body;
 
-            // Verificar estado inicial do sidebar
+            // Ícone, texto e dica do botão conforme o estado do menu lateral: o texto diz o que o clique faz.
+            // Abaixo de 992px o AdminLTE abre o menu por cima (classe sidebar-open); acima, ele fica fixo e recolhe com sidebar-collapse.
             function checkSidebarState() {
-                const isCollapsed = body.classList.contains('sidebar-collapse');
-                if (hamburgerMenu) {
-                    if (isCollapsed) {
-                        hamburgerMenu.classList.remove('active');
-                    } else {
-                        hamburgerMenu.classList.add('active');
-                    }
-                }
+                if (!hamburgerButton) return;
+                const celular = window.innerWidth < 992;
+                const aberto = celular ? body.classList.contains('sidebar-open') : !body.classList.contains('sidebar-collapse');
+                const icone = hamburgerButton.querySelector('.botao-menu-icone');
+                const texto = hamburgerButton.querySelector('.botao-menu-texto');
+                const dica = aberto ? 'Ocultar o menu lateral' : 'Mostrar o menu lateral';
+                if (icone) icone.className = 'fas ' + (aberto ? 'fa-angle-double-left' : 'fa-bars') + ' botao-menu-icone';
+                if (texto) texto.textContent = window.innerWidth < 576 ? 'Menu' : (aberto ? 'Ocultar menu' : 'Mostrar menu');
+                hamburgerButton.title = dica;
+                hamburgerButton.setAttribute('aria-label', dica);
+                hamburgerButton.setAttribute('aria-expanded', aberto ? 'true' : 'false');
             }
+            window.addEventListener('resize', checkSidebarState);
 
             // Verificar estado inicial
             checkSidebarState();

@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
-import { SITUACOES } from "./listagem.js";
+import { SITUACOES, urlDe } from "./listagem.js";
 import { itensMenu, lembrar } from "./acoes.js";
 
 /*
@@ -9,12 +9,17 @@ import { itensMenu, lembrar } from "./acoes.js";
  * GET /solicitacoes_compra/:id/resumo: dados, observação, motivo da rejeição, cotação e orçamento ligados, estoque atual
  * e real por setor (fórmula de Parâmetros), outras solicitações aguardando do produto, última compra e último custo
  * (custos só com 009.11; sem ela o bloco aparece com cadeado).
+ *
+ * Serviço (chave "S-12", GET /solicitacoes_compra/servico/:id/resumo): escopo, local, prazo, anexos, últimas contratações,
+ * fornecedores que já prestaram o serviço (último custo só com 009.11), outras aguardando e a cotação ligada.
  */
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 
-export async function carregarResumo(codigo) {
-    const r = await api_requisicao("GET", `/solicitacoes_compra/${encodeURIComponent(codigo)}/resumo`);
+export async function carregarResumo(chave) {
+    const servico = String(chave).toUpperCase().startsWith("S-");
+    const codigo = String(chave).replace(/^[PS]-/i, "");
+    const r = await api_requisicao("GET", `/solicitacoes_compra/${servico ? "servico/" : ""}${encodeURIComponent(codigo)}/resumo`);
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
     return r.dados;
 }
@@ -64,13 +69,105 @@ function compras(o) {
     const custo = o.custos && o.custos.bloqueado ? bloqueado(o.custos.mensagem) : `<span class="grid-numero">${moeda(o.custos.ultimo_custo)}</span>`;
     const unit = c && c.unitario !== null ? ` · ${moeda(c.unitario)}/${escapar(c.unidade || "un")}` : "";
     return `<section class="pd-secao"><h3>Compras do produto</h3>
-        ${linha("Última compra", c ? `${dataBr(c.data)} · NF ${escapar(c.numero)}<div class="grid-subtitulo">${escapar(c.fornecedor || "")} · ${qtd(c.quantidade)} ${escapar(c.unidade || "")}${unit}</div>` : '<span class="grid-subtitulo">sem compra registrada</span>')}
+        ${linha("Última compra", c ? `${dataBr(c.data)} · NF ${escapar(c.numero)}<div class="grid-subtitulo">${escapar(c.fornecedor || "")} · ${qtd(c.quantidade)} ${escapar(c.unidade || "")}${c.fator && c.fator !== 1 && c.unidade_base ? ` (= ${qtd(c.quantidade_base)} ${escapar(c.unidade_base)})` : ""}${unit}</div>` : '<span class="grid-subtitulo">sem compra registrada</span>')}
         ${linha("Último custo", custo)}
     </section>`;
 }
 
+/* ---------- Serviço ---------- */
+
+const tamanho = (b) => (b >= 1048576 ? `${(b / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+/** Lista de anexos com o botão de abrir (fetch com os headers da API; usado pela prévia e pelo formulário). */
+export function htmlAnexos(o, anexos) {
+    if (!anexos || !anexos.length) return "";
+    return anexos.map((a) => linha(
+        `<a href="#" class="abrir-anexo-servico" data-solicitacao="${escapar(o.codigo)}" data-anexo="${escapar(a.id)}" data-nome="${escapar(a.nome)}"><i class="fas fa-paperclip mr-1"></i>${escapar(a.nome)}</a>`,
+        `<span class="grid-subtitulo text-nowrap">${tamanho(a.tamanho)}${a.enviar_fornecedor === "S" ? ' · <span title="Aparece no link da cotação">vai ao fornecedor</span>' : ""}</span>`)).join("");
+}
+
+/** Baixa o anexo pela API (com o token) e abre numa aba nova. */
+export async function abrirAnexo(solicitacao, anexo, nome) {
+    try {
+        const r = await fetch(`${api_url}/solicitacoes_compra/servico/${encodeURIComponent(solicitacao)}/anexo/${encodeURIComponent(anexo)}`, { headers });
+        if (!r.ok) throw new Error(String(r.status));
+        const url = URL.createObjectURL(await r.blob());
+        const a = document.createElement("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        if (!/\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(nome || "")) a.download = nome || "anexo";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {
+        Swal.fire({ icon: "error", title: "Não foi possível abrir o anexo", text: "Tente de novo em instantes." });
+    }
+}
+$(document).on("click", ".abrir-anexo-servico", function (e) {
+    e.preventDefault();
+    abrirAnexo($(this).data("solicitacao"), $(this).data("anexo"), String($(this).data("nome") || ""));
+});
+
+function cotacaoServico(o) {
+    const k = o.cotacao_info;
+    const perdida = (k && k.servico_saiu) || o.cotacao_perdida;
+    if (!k) return "";
+    const orc = (k.orcamentos || []).map((x) => `<a href="${base()}/purchase/purchase_quotes/view/${x.orcamento}">orçamento ${x.orcamento}</a>${x.fornecedor ? ` · ${escapar(x.fornecedor)}` : ""}`).join("<br>");
+    return `<section class="pd-secao"><h3>Cotação</h3>
+        ${perdida ? '<div class="alert alert-warning py-1 px-2 small mb-2"><i class="fas fa-exclamation-triangle mr-1"></i>O serviço saiu desta cotação (alterada pelo SAX desktop ou cancelada): a solicitação está livre para outra cotação.</div>' : ""}
+        ${linha("Cotação", `<a href="${base()}/purchase/quotations/view/${k.codigo}">${k.codigo}</a> · ${escapar(k.situacao_nome)}`)}
+        ${linha("Quantidade cotada", k.quantidade !== null ? `${qtd(k.quantidade, 2)} <span class="grid-subtitulo">(somada às outras solicitações do serviço)</span>` : "")}
+        ${linha("Orçamento gerado", orc || (o.orcamento ? `<a href="${base()}/purchase/purchase_quotes/view/${o.orcamento}">orçamento ${o.orcamento}</a>` : ""))}
+    </section>`;
+}
+
+function desenharServico(o) {
+    const [nomeSituacao, cor] = SITUACOES[o.situacao] || [o.situacao_nome, "secondary"];
+    const titulo = escapar(o.descricao || "Serviço");
+    const subtitulo = `Solicitação ${escapar(o.numero)} · ${qtd(o.quantidade, 2)} ${escapar(o.unidade || "")}<br>
+        <span class="badge badge-info">Serviço</span> <span class="badge badge-${cor}">${escapar(nomeSituacao)}</span>${o.nao_cadastrado ? ' <span class="badge badge-warning">Serviço não cadastrado</span>' : ""}${o.data_vencida ? ' <span class="badge badge-danger">data desejada vencida</span>' : ""}`;
+    const bloqueado = o.custos && o.custos.bloqueado;
+    const contratacoes = (o.ultimas_contratacoes || []).map((x) => linha(
+        `<a href="${base()}/purchase/purchase_quotes/view/${x.orcamento}">Orçamento ${x.orcamento}</a><div class="grid-subtitulo">${dataBr(x.data)} · ${escapar(x.fornecedor || "")}</div>`,
+        `<span class="grid-numero text-nowrap">${qtd(x.quantidade, 2)}</span>${x.unitario !== null && x.unitario !== undefined ? `<div class="grid-subtitulo text-nowrap">${moeda(x.unitario)}/un</div>` : ""}`)).join("");
+    const fornecedores = (o.fornecedores_servico || []).map((x) => linha(
+        `${escapar(x.fornecedor)}<div class="grid-subtitulo">${[x.cidade && x.uf ? `${escapar(x.cidade)}/${escapar(x.uf)}` : "", x.ultima_compra ? `última em ${dataBr(x.ultima_compra)}` : ""].filter(Boolean).join(" · ")}</div>`,
+        bloqueado ? bloqueado_(o.custos.mensagem) : (x.ultimo_custo ? `<span class="grid-numero">${moeda(x.ultimo_custo)}</span>` : '<span class="grid-subtitulo">—</span>'))).join("");
+    const outrasS = (o.outras_aguardando || []).map((x) => linha(
+        `<a href="${base()}/purchase/purchase_requests/servico/view/${x.codigo}">Solicitação ${escapar(x.numero)}</a><div class="grid-subtitulo">${dataBr(x.data)}${x.solicitante_nome ? ` · ${escapar(x.solicitante_nome)}` : ""}${x.cotacao ? ` · cotação ${x.cotacao}` : ""}</div>`,
+        `<span class="grid-numero text-nowrap">${qtd(x.quantidade, 2)} ${escapar(x.unidade || "")}</span>`)).join("");
+    const corpo = `
+        ${o.nao_cadastrado ? `<div class="alert alert-warning small mb-2"><i class="fas fa-link mr-1"></i>O serviço não está no cadastro. Use <b>Associar ao cadastro</b> (Mais ações) antes de levar para a cotação.</div>` : ""}
+        <section class="pd-secao">
+            ${linha("Serviço", o.servico ? `<span class="grid-numero">${escapar(o.servico)}</span>${o.grupo ? `<div class="grid-subtitulo">${escapar(o.grupo)}</div>` : ""}` : `<span class="grid-subtitulo">descrição livre: ${escapar(o.descricao_livre || "")}</span>`)}
+            ${o.servico && o.descricao_livre ? linha("Pedido original", escapar(o.descricao_livre)) : ""}
+            ${linha("Solicitante", escapar(o.solicitante_nome || ""))}
+            ${linha("Empresa", escapar(o.empresa || `Empresa ${o.filial}`))}
+            ${linha("Solicitada em", dataBr(o.data))}
+            ${linha("Data desejada", o.data_desejada ? dataBr(o.data_desejada) : '<span class="grid-subtitulo">não informada</span>')}
+            ${linha("Local de execução", escapar(o.local_execucao || ""))}
+            ${linha("Setor", o.setor ? escapar(`${o.setor} - ${o.setor_nome || ""}`) : "")}
+            ${linha("Centro de custo", o.centro_custo ? escapar(`${o.centro_custo} - ${o.centro_custo_nome || ""}`) : "")}
+        </section>
+        <section class="pd-secao"><h3>Escopo</h3><div class="small" style="white-space:pre-line">${escapar(o.escopo || "")}</div></section>
+        ${textoValido(o.observacao) ? `<section class="pd-secao"><h3>Observação</h3><div class="small" style="white-space:pre-line">${escapar(o.observacao)}</div></section>` : ""}
+        ${o.situacao === "R" && o.motivo_rejeicao ? `<section class="pd-secao"><h3>Motivo da rejeição</h3><div class="small text-danger" style="white-space:pre-line">${escapar(o.motivo_rejeicao)}</div></section>` : ""}
+        ${o.anexos && o.anexos.length ? `<section class="pd-secao"><h3>Anexos</h3>${htmlAnexos(o, o.anexos)}</section>` : ""}
+        ${cotacaoServico(o)}
+        ${o.servico ? `<section class="pd-secao"><h3>Últimas contratações</h3>${contratacoes || '<p class="text-muted mb-0">Nenhum orçamento ou pedido de compra com este serviço nas empresas liberadas para você.</p>'}</section>
+        <section class="pd-secao"><h3>Fornecedores que já prestaram</h3>${fornecedores || '<p class="text-muted mb-0">Nenhum fornecedor registrado para este serviço.</p>'}</section>` : ""}
+        ${outrasS ? `<section class="pd-secao"><h3>Outras aguardando deste serviço</h3>${outrasS}</section>` : ""}`;
+    const rodape = rodapePrevia({
+        abrir: urlDe(o),
+        rotuloAbrir: "Abrir solicitação",
+        editar: !o.bloqueio_alteracao ? linkPermitido(urlDe(o, "edit"), "alterar") : "",
+        menu: itensMenu(o),
+    });
+    return { titulo, subtitulo, corpo, rodape };
+}
+const bloqueado_ = (m) => bloqueado(m);
+
 export function desenharResumo(o) {
     lembrar(o);
+    if (o.tipo === "S") return desenharServico(o);
     const [nomeSituacao, cor] = SITUACOES[o.situacao] || [o.situacao_nome, "secondary"];
     const casas = o.decimais_quantidade ?? 3;
     const titulo = escapar(o.descricao || `Produto ${o.produto}`);

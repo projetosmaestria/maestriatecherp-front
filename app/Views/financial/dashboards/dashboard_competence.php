@@ -483,7 +483,7 @@
     .checkbox-label {
         display: flex;
         align-items: center;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: #5b6b7c;
         font-weight: 500;
         cursor: pointer;
@@ -528,7 +528,7 @@
 
         .toggle-btn {
             width: 18px;
-            font-size: 14px;
+            font-size: 0.875rem;
         }
 
         .valor-conta {
@@ -641,7 +641,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: 0.75rem;
         opacity: 0;
         transition: opacity 0.3s;
         z-index: 10;
@@ -687,7 +687,7 @@
         }
 
         .form-control {
-            font-size: 16px;
+            font-size: 1rem;
         }
     }
 

@@ -44,13 +44,13 @@
   }
 
   .expedition-card-code {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0.5px;
   }
 
   .expedition-card-badge {
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 500;
     padding: 5px 10px;
     border-radius: 4px;
@@ -66,7 +66,7 @@
   }
 
   .expedition-card-label {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--tn-texto-2);
     font-weight: 500;
     margin-bottom: 3px;
@@ -75,7 +75,7 @@
   }
 
   .expedition-card-value {
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--tn-escuro);
     font-weight: 400;
     line-height: 1.4;
@@ -99,14 +99,14 @@
   }
 
   .expedition-card-total-label {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--tn-texto-2);
     font-weight: 500;
     margin-bottom: 5px;
   }
 
   .expedition-card-total-value {
-    font-size: 18px;
+    font-size: 1.125rem;
     color: var(--tn-ok);
     font-weight: 600;
   }

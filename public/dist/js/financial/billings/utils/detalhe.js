@@ -84,7 +84,7 @@ function valores(f) {
 function itens(f) {
     if (!f.itens.length && !f.servicos.length) return "";
     const linhas = [
-        ...f.itens.map((i) => `<div class="pd-linha"><span style="min-width:0;flex:1 1 auto"><span class="grid-titulo d-block" style="font-size:.9rem">${escapar(i.descricao)}</span><small class="text-muted">${qtd(i.quantidade)} ${escapar(i.unidade)} × ${moeda(i.unitario)}</small></span><span class="grid-numero text-nowrap pl-2">${moeda(i.total)}</span></div>`),
+        ...f.itens.map((i) => `<div class="pd-linha"><span style="min-width:0;flex:1 1 auto"><span class="grid-titulo d-block" style="font-size:.9rem">${escapar(i.descricao)}</span><small class="text-muted">${qtd(i.quantidade)} ${escapar(i.unidade)} × ${moeda(i.unitario)}${i.fator && i.fator !== 1 && i.unidade_base ? ` · = ${qtd(i.quantidade_base)} ${escapar(i.unidade_base)}` : ""}</small></span><span class="grid-numero text-nowrap pl-2">${moeda(i.total)}</span></div>`),
         ...f.servicos.map((s) => `<div class="pd-linha"><span style="min-width:0;flex:1 1 auto"><span class="grid-titulo d-block" style="font-size:.9rem">${escapar(s.descricao)}</span><small class="text-muted">Serviço · ${qtd(s.quantidade)}</small></span><span class="grid-numero text-nowrap pl-2">${moeda(s.total)}</span></div>`),
     ];
     const resto = f.itens_total - f.itens.length;

@@ -150,6 +150,10 @@ function colunaDocumento(m) {
     if (doc.tipo === "nota") {
         titulo = `<a ${linkPermitido(`${window.base_url || ""}/financial/billings/view/${doc.codigo}`, "notas")}>${titulo}</a>`;
     }
+    // Acerto de estoque: abre a visualização do acerto (Compras > Estoque > Acertos de estoque); o histórico vem como participante
+    if (doc.tipo === "acerto") {
+        titulo = `<a ${linkPermitido(`${window.base_url || ""}/purchase/stock_adjustments/view/${doc.codigo}`, "acertos")}>${titulo}</a>`;
+    }
     const sub = [m.participante, m.cfop ? `CFOP ${m.cfop}` : ""].filter(Boolean).join(" · ");
     return `<div class="grid-titulo">${titulo}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
 }
@@ -160,9 +164,23 @@ function colunaQuantidade(m) {
         return `<span class="grid-numero text-muted">${quantidade(m.quantidade)}</span> <small class="text-muted">${escapar(m.unidade)}</small>`;
     }
     const entrada = m.ent_sai === "E";
-    const convertida = m.fator_qtde !== 1 && m.unidade_mov
-        ? `<div class="grid-subtitulo">${quantidade(m.quantidade_mov)} ${escapar(m.unidade_mov)}</div>` : "";
+    // Quantidade do documento (na unidade do item) quando difere da unidade exibida
+    const convertida = m.unidade_mov && (m.unidade_mov !== m.unidade || Math.abs((Number(m.quantidade_mov) || 0) - (Number(m.quantidade) || 0)) > 1e-7)
+        ? `<div class="grid-subtitulo" title="Quantidade e unidade do documento">${quantidade(m.quantidade_mov)} ${escapar(m.unidade_mov)} no documento</div>` : "";
     return `<span class="grid-numero font-weight-bold">${entrada ? "+" : "−"}${quantidade(m.quantidade)}</span> <small class="text-muted">${escapar(m.unidade)}</small>${convertida}`;
+}
+
+/** Lotes/séries do movimento: "Lote A1 · 6" por linha, com a validade; vazio quando o produto não controla lote. */
+function colunaLotes(m) {
+    const lotes = m.lotes || [];
+    if (!lotes.length) return '<span class="text-muted">—</span>';
+    const hojeIso = new Date().toLocaleDateString("sv-SE");
+    return lotes.map((l) => {
+        const nome = [l.lote && `Lote ${l.lote}`, l.serie && `Série ${l.serie}`].filter(Boolean).join(" · ") || `Lote ${l.lote_serie}`;
+        const vencido = l.validade && l.validade < hojeIso;
+        const validade = l.validade ? ` <span class="${vencido ? "text-danger" : "text-muted"}" title="${vencido ? "Vencido" : "Validade"}">val. ${data(l.validade)}</span>` : "";
+        return `<div class="text-nowrap"><span class="grid-titulo">${escapar(nome)}</span> <span class="grid-numero">${quantidade(l.quantidade)}</span>${validade}</div>`;
+    }).join("");
 }
 
 function criarGridMovimentos({ getFiltros, aoCarregar }) {
@@ -176,6 +194,7 @@ function criarGridMovimentos({ getFiltros, aoCarregar }) {
                     <th>Documento</th>
                     <th>Setor</th>
                     <th class="text-right">Quantidade</th>
+                    <th title="Lotes e séries do movimento (produtos que controlam lote/série), na unidade do documento">Lotes/séries</th>
                     <th class="text-right">Valor</th>
                 </tr>
             </thead>
@@ -200,7 +219,8 @@ function criarGridMovimentos({ getFiltros, aoCarregar }) {
             { targets: 3, responsivePriority: 5, orderable: false },
             { targets: 4, responsivePriority: 6 },
             { targets: 5, responsivePriority: 3, className: "text-right text-nowrap" },
-            { targets: 6, responsivePriority: 7, orderable: false, className: "text-right text-nowrap" },
+            { targets: 6, responsivePriority: 8, orderable: false },
+            { targets: 7, responsivePriority: 7, orderable: false, className: "text-right text-nowrap" },
         ],
         ajax: (dt, callback) => {
             obter("/movimentacao_estoque/movimentos", parametros(dt, getFiltros(), ORDENACAO_MOVIMENTOS, "data")).then((r) => {
@@ -216,6 +236,7 @@ function criarGridMovimentos({ getFiltros, aoCarregar }) {
                         colunaDocumento(m),
                         `${escapar(m.setor_nome)}${m.filial ? `<div class="grid-subtitulo">Empresa ${escapar(m.filial)}</div>` : ""}`,
                         colunaQuantidade(m),
+                        colunaLotes(m),
                         r.dados.ver_custos ? (m.tipo === "F" ? `<span class="grid-numero">${moeda(m.total)}</span>` : "—") : cadeado(),
                     ]),
                 });

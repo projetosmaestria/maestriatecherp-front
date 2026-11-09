@@ -653,6 +653,8 @@
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Stock_movement",
+				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Lot_series",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -693,6 +695,18 @@
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Movimentação de Estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale-right nav-icon"></i>
+							<p>Acertos de estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.03') ?> href="<?= base_url('purchase/lot_series') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_series") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Lotes e séries</p>
 						</a>
 					</li>
 				</ul>
@@ -860,11 +874,13 @@
 				"\App\Controllers\Financial\Movement_accounts",
 				"\App\Controllers\Financial\Check_books",
 				"\App\Controllers\Financial\Costs_center",
+				"\App\Controllers\Financial\Projects",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
 				"\App\Controllers\Financial\Payment_form",
 				"\App\Controllers\Financial\Dre_models",
-				"\App\Controllers\Financial\Dre_variables"
+				"\App\Controllers\Financial\Dre_variables",
+				"\App\Controllers\Financial\Approval_levels"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -907,6 +923,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('financial/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
+							<i class="fas fa-hard-hat nav-icon"></i>
+							<p>Projetos (obras)</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('064.01') ?> href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_plan") ? 'active' : '' ?>">
 							<i class="fas fa-chart-line nav-icon"></i>
 							<p>Plano Financeiro</p>
@@ -934,6 +956,12 @@
 						<a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_variables") ? 'active' : '' ?>">
 							<i class="fas fa-cubes nav-icon"></i>
 							<p>Variáveis do DRE</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1021.01') ?> href="<?= base_url('financial/approval_levels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Approval_levels") ? 'active' : '' ?>">
+							<i class="fas fa-user-check nav-icon"></i>
+							<p>Alçadas de aprovação</p>
 						</a>
 					</li>
 				</ul>
@@ -972,6 +1000,12 @@
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1024.01') ?> href="<?= base_url('financial/payment_remittance') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_remittance") ? 'active' : '' ?>">
+							<i class="fas fa-university nav-icon"></i>
+							<p>Pagamentos por remessa</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1360,7 +1394,7 @@
 				['Cadastros', 'fa-book-open', [
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
 					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
-					['Ramos de atividade', 'fa-tags'],
+					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
 					['Tabela de isenção e redução do IR', 'fa-table'],

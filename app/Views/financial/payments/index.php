@@ -11,10 +11,10 @@
     .pagamento-card.pago { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .pagamento-card .pc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .pagamento-card .pc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
-    .pagamento-card .pc-valor { font-size: 20px; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
-    .pagamento-card .pc-vencimento { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .pagamento-card .pc-valor { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .pagamento-card .pc-vencimento { font-size: 0.9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
     .pagamento-card .pc-pix { display: flex; align-items: center; gap: .5rem; background: var(--tn-fundo, #f4f6f8); border: 1px dashed var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio-campo, 10px); padding: .35rem .5rem; }
-    .pagamento-card .pc-pix code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--tn-texto, #1f2a37); font-size: 13px; }
+    .pagamento-card .pc-pix code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--tn-texto, #1f2a37); font-size: 0.8125rem; }
     .pagamento-card .pc-aprovacao { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
     .pagamento-card .pc-acoes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
     .pagamento-card .pc-acoes .btn { flex: 1 1 auto; }
@@ -58,6 +58,7 @@
 <div class="content tela"
      <?= bloqueio_permissao('115.03', 'data-aviso-alterar') ?>
      <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
+     <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
      foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'rateios' => '115.21', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">

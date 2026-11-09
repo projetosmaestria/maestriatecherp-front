@@ -184,7 +184,7 @@ class Payments extends BaseController
                     self::data($t->vencimento ?? null),
                     self::moeda($t->valor ?? 0),
                     trim((string) ($t->chave_pix ?? '')),
-                    ['texto' => $this->aprovacao($t), 'sub' => !empty($t->aprovado) ? trim(($t->aprovador->nome ?? '') . ' ' . self::dataHora($t->data_aprovacao ?? null)) : ''],
+                    ['texto' => $this->aprovacao($t), 'sub' => $this->aprovacaoDetalhe($t)],
                     $this->situacao($t),
                 ];
             }, $dados->data);
@@ -203,6 +203,7 @@ class Payments extends BaseController
                 'vencimento'  => fn($c) => [['Vencimento', fn($t) => self::data($t->vencimento ?? null), false], ['Situação', fn($t) => $this->situacao($t), false]],
                 'valor'       => fn($c) => [['Valor', fn($t) => (float) ($t->valor ?? 0), false]],
                 'aprovacao'   => fn($c) => [
+                    ['Aprovação', fn($t) => $this->aprovacao($t), false],
                     ['Aprovado', fn($t) => !empty($t->aprovado) ? 'Sim' : 'Não', false],
                     ['Aprovado por', fn($t) => $t->aprovador->nome ?? '', false],
                     ['Data da aprovação', fn($t) => self::dataHora($t->data_aprovacao ?? null), false],
@@ -218,7 +219,7 @@ class Payments extends BaseController
 
         $linhas = [[
             'Código', 'Empresa', 'Fornecedor', 'Razão social', 'Chave PIX', 'Documento', 'Parcela', 'Faturamento (nº NF)',
-            'Lançamento', 'Vencimento', 'Valor', 'Valor pago', 'Data do pagamento', 'Situação', 'Aprovado', 'Aprovado por', 'Data da aprovação',
+            'Lançamento', 'Vencimento', 'Valor', 'Valor pago', 'Data do pagamento', 'Situação', 'Aprovação', 'Aprovado', 'Aprovado por', 'Data da aprovação',
             'Competência', 'Histórico',
         ]];
         foreach ($dados->data as $t) {
@@ -238,6 +239,7 @@ class Payments extends BaseController
                 (float) ($t->valor_pago ?? 0),
                 self::data($t->data_pagamento ?? null),
                 $this->situacao($t),
+                $this->aprovacao($t),
                 !empty($t->aprovado) ? 'Sim' : 'Não',
                 $t->aprovador->nome ?? '',
                 self::dataHora($t->data_aprovacao ?? null),
@@ -290,9 +292,33 @@ class Payments extends BaseController
         return [$fantasia ?: $razao, $razao];
     }
 
+    // Aprovação por alçada (t->alcada na resposta de GET /contas_pagar): situação da cadeia no lugar de Aprovado/Aguardando
+    private const SITUACOES_ALCADA = ['A' => 'A aprovar', 'P' => 'Pendente', 'R' => 'Reprovado', 'AP' => 'Autorizado', 'X' => 'Fora da alçada'];
+
     private function aprovacao($t): string
     {
+        $a = $t->alcada ?? null;
+        if (!empty($a->situacao)) {
+            $texto = 'Alçada: ' . (self::SITUACOES_ALCADA[$a->situacao] ?? $a->situacao);
+            if (in_array($a->situacao, ['A', 'P'], true) && (($a->nivel_atual ?? '') !== '' || ($a->nivel_exigido ?? '') !== '')) {
+                $texto .= ' · ' . ($a->nivel_atual ?: '?') . '/' . ($a->nivel_exigido ?: '?');
+            }
+            if (!empty($a->sem_aprovador)) $texto .= ' · sem aprovador';
+            if (!empty($a->prazo_vencido)) $texto .= ' · prazo vencido';
+            return $texto;
+        }
         return !empty($t->aprovado) ? 'Aprovado' : 'Aguardando';
+    }
+
+    /** Linha secundária da aprovação no PDF: quem aprovou (fora da alçada) ou o prazo de decisão (na alçada). */
+    private function aprovacaoDetalhe($t): string
+    {
+        $a = $t->alcada ?? null;
+        if (!empty($a->situacao)) {
+            if (!empty($a->prazo_sla)) return 'decidir até ' . self::dataHora($a->prazo_sla);
+            return $a->situacao === 'AP' ? self::dataHora($t->data_aprovacao ?? null) : '';
+        }
+        return !empty($t->aprovado) ? trim(($t->aprovador->nome ?? '') . ' ' . self::dataHora($t->data_aprovacao ?? null)) : '';
     }
 
     private function situacao($t): string

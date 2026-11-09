@@ -628,7 +628,7 @@ $(function () {
         if (failCount === 0) {
             Swal.fire('Sucesso', `Requisições criadas com sucesso (${successCount})!`, 'success');
         } else {
-            let errorHtml = `Criadas: ${successCount}<br>Falhas: ${failCount}<br><br><ul style="text-align:left; font-size:14px; max-height:150px; overflow-y:auto;">`;
+            let errorHtml = `Criadas: ${successCount}<br>Falhas: ${failCount}<br><br><ul style="text-align:left; font-size:0.875rem; max-height:150px; overflow-y:auto;">`;
             // Remove duplicação das msg iguais
             [...new Set(errorMessages)].forEach(msg => {
                 errorHtml += `<li>${msg}</li>`;

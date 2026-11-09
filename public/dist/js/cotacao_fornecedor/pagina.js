@@ -3,6 +3,9 @@
  * (o HTML não traz nada da cotação), monta o formulário (itens + condições gerais + contato), salva rascunho
  * automaticamente (ao sair de cada campo, com espera e intervalo mínimo), envia a proposta (com confirmação e resumo)
  * ou registra a recusa. Depois de enviada, o fornecedor pode corrigir até o prazo ("Enviar correção").
+ * Serviços (quando a cotação tem): seção própria com o escopo, o local e a data desejada; o fornecedor informa preço,
+ * desconto, prazo de execução e observação (ou "Não faço"), em 2 casas. Anexos que o comprador marcou para o
+ * fornecedor baixam por POST cotacao/anexo (o arquivo vem em base64 e é salvo pelo navegador).
  * Gravações: POST JSON com o código e o token do formulário (X-Token-Form) emitido ao abrir. Sem jQuery nem bibliotecas.
  * Todo texto vindo do servidor é escapado.
  */
@@ -124,12 +127,46 @@ function htmlItem(i, n, r) {
     </div>`;
 }
 
+function htmlServico(s, n, r) {
+    const naoFaz = r && r.disponivel === "N";
+    const L = d.limites;
+    const p = `sv_${n}`;
+    const detalhes = [
+        s.local_execucao ? `Local: ${esc(s.local_execucao)}` : "",
+        s.data_desejada ? `Para ${dataBr(s.data_desejada)}` : "",
+    ].filter(Boolean).join(" · ");
+    const anexos = (d.anexos || []).filter((a) => a.servico === s.item);
+    return `<div class="cf-item${naoFaz ? " nao-tenho" : ""}" data-servico="${n}">
+        <div class="cf-item-topo">
+            <div><div class="cf-item-nome">${n + 1}. ${esc(s.descricao)}</div>${detalhes ? `<div class="cf-muted">${detalhes}</div>` : ""}</div>
+            <div class="cf-item-qtd">${esc(Number(s.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: 2 }))} <span class="cf-sub">${esc(s.unidade || "")}</span></div>
+        </div>
+        ${s.escopo ? `<div class="cf-mensagem" style="margin:8px 0;white-space:pre-line"><strong>O que deve ser feito:</strong>\n${esc(s.escopo)}</div>` : ""}
+        ${anexos.length ? `<div class="cf-contatos" style="margin-bottom:8px">${anexos.map((a) => `<a href="#" class="cf-anexo" data-anexo="${esc(a.anexo)}">📎 ${esc(a.nome)}${a.tamanho ? ` (${Math.max(1, Math.round(a.tamanho / 1024))} KB)` : ""}</a>`).join("")}</div>` : ""}
+        <label class="cf-check"><input type="checkbox" id="${p}_naotem" ${naoFaz ? "checked" : ""}> Não faço / não vou cotar este serviço</label>
+        <div class="cf-item-valores">
+            <div class="cf-grade">
+                ${campo({ id: `${p}_preco`, rotulo: `Preço unitário (R$${s.unidade ? ` por ${esc(s.unidade)}` : ""})`, valor: r ? numeroTexto(r.preco, 2, 2) : "", modo: "decimal", max: 20, classe: "meio", extra: naoFaz ? "disabled" : "" })}
+                ${campo({ id: `${p}_desconto`, rotulo: "Desconto por unidade (R$)", valor: r ? numeroTexto(r.desconto, 2, 2) : "", modo: "decimal", max: 20, extra: naoFaz ? "disabled" : "" })}
+                ${campo({ id: `${p}_prazo`, rotulo: "Prazo de execução (dias)", valor: r && r.prazo_entrega_dias ? r.prazo_entrega_dias : "", modo: "numeric", max: 3, extra: naoFaz ? "disabled" : "" })}
+                ${campo({ id: `${p}_obs`, rotulo: "Observação do serviço", valor: r ? r.observacao : "", max: L.observacaoItem, classe: "largo" })}
+            </div>
+            <div class="cf-item-total" id="${p}_total"></div>
+        </div>
+    </div>`;
+}
+
 function montar() {
     const e = d.empresa || {};
     const c = d.cotacao;
     const r = d.resposta || {};
     const comp = d.comprador || {};
     const porItem = new Map((r.itens || []).map((x) => [x.item, x]));
+    const porServico = new Map((r.servicos || []).map((x) => [x.item, x]));
+    d.servicos = d.servicos || [];
+    const soServicos = !d.itens.length;
+    // Anexos que não são de um serviço específico aparecem no topo dos serviços
+    const anexosGerais = (d.anexos || []).filter((a) => !a.servico || !d.servicos.some((s) => s.item === a.servico));
     const local = [e.cidade, e.uf].filter(Boolean).join("/");
     const L = d.limites;
     const tel = (t) => String(t || "").replace(/\D/g, "");
@@ -149,11 +186,17 @@ function montar() {
                 <div class="cf-contatos">${comp.telefone ? `<a href="tel:${esc(tel(comp.telefone))}">${esc(comp.telefone)}</a>` : ""}${comp.email ? `<a href="mailto:${esc(comp.email)}">${esc(comp.email)}</a>` : ""}</div></div>` : ""}
         </section>
         <div id="cf-avisos"></div>
-        <section class="cf-card">
-            <h2>Itens (${d.itens.length})</h2>
+        ${d.itens.length ? `<section class="cf-card">
+            <h2>${d.servicos.length ? "Produtos" : "Itens"} (${d.itens.length})</h2>
             <p class="cf-sub" style="margin:0 0 12px">Informe o preço de cada item na unidade indicada, ou marque "Não tenho". O total já considera o desconto e o IPI.</p>
             ${d.itens.map((i, n) => htmlItem(i, n, porItem.get(i.item))).join("")}
-        </section>
+        </section>` : ""}
+        ${d.servicos.length ? `<section class="cf-card">
+            <h2>Serviços (${d.servicos.length})</h2>
+            <p class="cf-sub" style="margin:0 0 12px">Leia o escopo de cada serviço e informe o preço unitário e o prazo de execução, ou marque "Não faço".</p>
+            ${anexosGerais.length ? `<div class="cf-contatos" style="margin-bottom:12px">${anexosGerais.map((a) => `<a href="#" class="cf-anexo" data-anexo="${esc(a.anexo)}">📎 ${esc(a.nome)}</a>`).join("")}</div>` : ""}
+            ${d.servicos.map((s, n) => htmlServico(s, n, porServico.get(s.item))).join("")}
+        </section>` : ""}
         <section class="cf-card">
             <h2>Condições da proposta</h2>
             <div class="cf-grade">
@@ -165,7 +208,7 @@ function montar() {
                         <label><input type="radio" name="g_frete" value="F" ${r.tipo_frete === "F" ? "checked" : ""}><span>FOB (por nossa conta)</span></label>
                     </div></div>
                 ${campo({ id: "g_frete_valor", rotulo: "Valor do frete cobrado (R$)", valor: numeroTexto(r.valor_frete, 2, 2), modo: "decimal", max: 16 })}
-                ${campo({ id: "g_entrega", rotulo: "Prazo de entrega (dias)", valor: r.prazo_entrega_dias || "", modo: "numeric", max: 3 })}
+                ${campo({ id: "g_entrega", rotulo: soServicos ? "Prazo para começar (dias)" : "Prazo de entrega (dias)", valor: r.prazo_entrega_dias || "", modo: "numeric", max: 3 })}
                 ${campo({ id: "g_validade", rotulo: "Validade da proposta", valor: r.validade_proposta, tipo: "date", classe: "meio", extra: `min="${hojeIso()}"` })}
                 <div class="cf-campo largo"><label for="g_obs">Observação</label><textarea id="g_obs" maxlength="${L.observacaoGeral}" rows="3">${esc(r.observacao)}</textarea></div>
             </div>
@@ -212,6 +255,14 @@ function coletar() {
                 marca: val(`${p}_marca`), codigo_fornecedor: val(`${p}_codigo`), observacao: val(`${p}_obs`),
             };
         }),
+        servicos: (d.servicos || []).map((s, n) => {
+            const p = `sv_${n}`;
+            const naoFaz = document.getElementById(`${p}_naotem`).checked;
+            return {
+                item: s.item, disponivel: naoFaz ? "N" : "S", preco: naoFaz ? "" : numeroOuTexto(`${p}_preco`), desconto: naoFaz ? "" : numeroOuTexto(`${p}_desconto`),
+                prazo_entrega_dias: naoFaz ? "" : numeroOuTexto(`${p}_prazo`), observacao: val(`${p}_obs`),
+            };
+        }),
     };
 }
 
@@ -231,6 +282,12 @@ function recalcular() {
         total += t;
         const el = document.getElementById(`it_${n}_total`);
         if (el) el.textContent = t > 0 ? `Total do item: ${moeda(t)}` : "";
+    });
+    (d.servicos || []).forEach((s, n) => {
+        const t = totalItem(s, r.servicos[n]);
+        total += t;
+        const el = document.getElementById(`sv_${n}_total`);
+        if (el) el.textContent = t > 0 ? `Total do serviço: ${moeda(t)}` : "";
     });
     const frete = typeof r.valor_frete === "number" ? r.valor_frete : 0;
     document.getElementById("cf-total").textContent = moeda(total + frete);
@@ -351,6 +408,17 @@ function pendencias(r) {
         if (!faixa(x.desconto, L.desconto) || (typeof x.desconto === "number" && x.desconto >= x.preco && x.desconto > 0)) prob(`${p}_desconto`, `${nome}: o desconto por unidade precisa ser menor que o preço.`);
         if (!(x.prazo_entrega_dias === "" || (Number.isInteger(x.prazo_entrega_dias) && x.prazo_entrega_dias <= L.prazo && x.prazo_entrega_dias >= 0))) prob(`${p}_prazo`, `${nome}: prazo de entrega de 0 a ${L.prazo} dias.`);
     });
+    (d.servicos || []).forEach((s, n) => {
+        const x = r.servicos[n];
+        const p = `sv_${n}`;
+        const nome = `Serviço ${n + 1} (${s.descricao})`;
+        if (x.disponivel === "N") return;
+        if (!(typeof x.preco === "number" && x.preco > 0)) { prob(`${p}_preco`, `${nome}: informe o preço ou marque "Não faço".`); return; }
+        if (x.preco > L.preco) prob(`${p}_preco`, `${nome}: preço acima do permitido.`);
+        comPreco++;
+        if (!faixa(x.desconto, L.desconto) || (typeof x.desconto === "number" && x.desconto >= x.preco && x.desconto > 0)) prob(`${p}_desconto`, `${nome}: o desconto por unidade precisa ser menor que o preço.`);
+        if (!(x.prazo_entrega_dias === "" || (Number.isInteger(x.prazo_entrega_dias) && x.prazo_entrega_dias <= L.prazo && x.prazo_entrega_dias >= 0))) prob(`${p}_prazo`, `${nome}: prazo de execução de 0 a ${L.prazo} dias.`);
+    });
     if (!lista.length && !comPreco) lista.push('Nenhum item tem preço. Se não vai cotar nenhum item, use "Recusar cotação".');
     return { lista, primeiro };
 }
@@ -375,14 +443,16 @@ async function enviar() {
         if (primeiro) setTimeout(() => primeiro.focus({ preventScroll: false }), 350);
         return;
     }
-    const cotados = r.itens.filter((x) => x.disponivel !== "N" && x.preco > 0).length;
-    const naoTem = r.itens.filter((x) => x.disponivel === "N").length;
+    const todos = [...r.itens, ...(r.servicos || [])];
+    const cotados = todos.filter((x) => x.disponivel !== "N" && x.preco > 0).length;
+    const naoTem = todos.filter((x) => x.disponivel === "N").length;
+    const totalItens = d.itens.length + (d.servicos || []).length;
     const correcao = situacao === "C";
     const dlg = janela(`<h2>${correcao ? "Enviar a correção da proposta?" : "Enviar a proposta?"}</h2>
         <table class="cf-resumo"><tbody>
-            <tr><td>Itens cotados</td><td>${cotados} de ${d.itens.length}</td></tr>
+            <tr><td>Itens cotados</td><td>${cotados} de ${totalItens}</td></tr>
             ${naoTem ? `<tr><td>Itens que você não tem</td><td>${naoTem}</td></tr>` : ""}
-            <tr><td>Total dos itens (com desconto e IPI)</td><td>${moeda(calc.itens)}</td></tr>
+            <tr><td>Total dos itens${(d.servicos || []).length ? " e serviços" : ""} (com desconto e IPI)</td><td>${moeda(calc.itens)}</td></tr>
             ${r.tipo_frete || calc.frete ? `<tr><td>Frete${r.tipo_frete ? ` ${r.tipo_frete === "C" ? "CIF" : "FOB"}` : ""}</td><td>${calc.frete ? moeda(calc.frete) : "—"}</td></tr>` : ""}
             ${r.prazos_dias ? `<tr><td>Pagamento</td><td>${esc(r.prazos_dias)} dias</td></tr>` : ""}
             <tr><td class="cf-total">Total</td><td class="cf-total">${moeda(calc.total)}</td></tr>
@@ -462,10 +532,16 @@ function ligar() {
         // Valores: reescreve no formato brasileiro ao sair do campo
         if (/_(preco|desconto)$|^g_frete_valor$/.test(alvo.id)) {
             const n = lerNumero(alvo.value);
-            if (typeof n === "number" && !Number.isNaN(n)) alvo.value = numeroTexto(n, alvo.id.endsWith("_preco") ? d.cotacao.casas_preco : 2, 2) || (n === 0 ? "0,00" : "");
+            if (typeof n === "number" && !Number.isNaN(n)) alvo.value = numeroTexto(n, alvo.id.endsWith("_preco") && !alvo.id.startsWith("sv_") ? d.cotacao.casas_preco : 2, 2) || (n === 0 ? "0,00" : "");
         }
         recalcular();
         agendarRascunho();
+    });
+    raiz.addEventListener("click", (ev) => {
+        const a = ev.target.closest(".cf-anexo");
+        if (!a) return;
+        ev.preventDefault();
+        baixarAnexo(a.dataset.anexo, a);
     });
     document.getElementById("cf-enviar").addEventListener("click", enviar);
     document.getElementById("cf-recusar").addEventListener("click", recusar);
@@ -486,6 +562,26 @@ function ligar() {
             }).then((r) => { if (r.ok) { alterado = false; mostrarStatus(); } }).catch(() => {});
         } catch (e) { /* sem keepalive: fica para o próximo campo */ }
     });
+}
+
+/** Baixa o anexo enviado pelo comprador (o conteúdo vem em base64 pela página, nunca direto da API). */
+async function baixarAnexo(anexo, link) {
+    link.setAttribute("aria-busy", "true");
+    const r = await post("anexo", { anexo });
+    link.removeAttribute("aria-busy");
+    if (!r.ok) {
+        if (!tratarFalha(r)) aviso("erro", r.dados.message || "Não foi possível baixar o arquivo agora.");
+        return;
+    }
+    const bytes = Uint8Array.from(atob(r.dados.conteudo || ""), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: r.dados.tipo || "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = r.dados.nome || "anexo";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 async function iniciar() {

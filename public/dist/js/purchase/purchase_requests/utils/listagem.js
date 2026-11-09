@@ -5,7 +5,10 @@ import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.j
 import { botaoMaisAcoes, escapar } from "../../../helpers/acoes_registro.js";
 import { itensMenu } from "./acoes.js";
 
-/* Grid da listagem de Compras > Solicitações de compra (API /solicitacoes_compra), com as colunas escolhidas pelo usuário. */
+/*
+ * Grid da listagem de Compras > Solicitações de compra (API /solicitacoes_compra), com as colunas escolhidas pelo usuário.
+ * Produtos e serviços juntos: a coluna 0 (caixas de seleção, prévia, data-codigo) leva a chave tipada "P-123" / "S-12".
+ */
 
 export const SITUACOES = {
     W: ["Aguardando", "warning"],
@@ -16,6 +19,8 @@ export const SITUACOES = {
 const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) > "1900" ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 const qtd = (v) => (parseFloat(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 5 });
 const base = () => window.base_url || "";
+/** Endereço da solicitação (produto ou serviço). */
+export const urlDe = (o, acao = "view") => `${base()}/purchase/purchase_requests/${o.tipo === "S" ? "servico/" : ""}${acao}/${encodeURIComponent(o.codigo)}`;
 
 /** Selo da situação; rejeitada mostra o motivo abaixo. */
 export function seloSituacao(o) {
@@ -26,9 +31,21 @@ export function seloSituacao(o) {
     return html;
 }
 
-const colunaNumero = (o) => `<div class="grid-titulo grid-numero">${escapar(o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data)}</div>`;
+const colunaNumero = (o) => `<div class="grid-titulo grid-numero">${escapar(o.numero || o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data)}</div>`;
+
+const colunaTipo = (o) => (o.tipo === "S" ? '<span class="badge badge-info">Serviço</span>' : '<span class="badge badge-light border">Produto</span>');
+
+function colunaServico(o) {
+    const titulo = escapar(o.descricao || (o.servico ? `Serviço ${o.servico}` : "Serviço"));
+    const selo = o.nao_cadastrado ? ' <span class="badge badge-warning" title="Associe a solicitação ao cadastro de serviços antes de levar para a cotação">Serviço não cadastrado</span>' : "";
+    const escopo = String(o.escopo || "").trim();
+    const resumo = escopo.length > 140 ? `${escopo.slice(0, 140)}…` : escopo;
+    const codigo = o.servico ? `<span class="grid-numero">${escapar(o.servico)}</span>${resumo ? " · " : ""}` : "";
+    return `<div class="grid-titulo">${titulo}${selo}</div><div class="grid-subtitulo grid-quebra" title="${escapar(escopo)}">${codigo}${escapar(resumo)}</div>`;
+}
 
 function colunaProduto(o) {
+    if (o.tipo === "S") return colunaServico(o);
     const codigos = [`<span class="grid-numero">${escapar(o.produto)}</span>`];
     if (o.referencia) codigos.push(`ref. <span class="grid-numero">${escapar(o.referencia)}</span>`);
     else if (o.num_fabricante) codigos.push(`fab. <span class="grid-numero">${escapar(o.num_fabricante)}</span>`);
@@ -52,11 +69,11 @@ const colunaGeracao = (o) => (o.geracao === "A" ? '<span class="badge badge-info
 
 function colunaAcoes(o) {
     const editar = o.situacao === "W" && !o.em_cotacao
-        ? `<a ${linkPermitido(`${base()}/purchase/purchase_requests/edit/${o.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`
+        ? `<a ${linkPermitido(urlDe(o, "edit"), "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`
         : "";
     return `
         <div class="btn-group">
-            <a href="${base()}/purchase/purchase_requests/view/${o.codigo}" class="btn btn-sm btn-light border">Ver</a>
+            <a href="${urlDe(o)}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
             ${botaoMaisAcoes(itensMenu(o))}
         </div>`;
@@ -65,13 +82,14 @@ function colunaAcoes(o) {
 // Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
 const DESENHOS = {
     numero_solicitacao: colunaNumero,
+    tipo_item: colunaTipo,
     produto_solicitado: colunaProduto,
     quantidade_unidade: colunaQuantidade,
     cotacao_ligada: colunaCotacao,
     situacao_solicitacao: seloSituacao,
     geracao: colunaGeracao,
 };
-const PRIORIDADE = { numero: 4, produto: 1, situacao: 5, quantidade: 6, solicitante: 7, data_expec_receb: 8, cotacao: 9 };
+const PRIORIDADE = { numero: 4, tipo_item: 10, produto: 1, situacao: 5, quantidade: 6, solicitante: 7, data_expec_receb: 8, cotacao: 9 };
 const DIREITA = new Set(["moeda", "quantidade", "quantidade_unidade"]);
 
 function desenharCelula(c, o) {
@@ -79,6 +97,7 @@ function desenharCelula(c, o) {
     if (c.coluna === "data_expec_receb") return colunaDataEsperada(o);
     if (c.coluna === "solicitante") return escapar(o.solicitante_nome || "");
     if (c.coluna === "empresa") return escapar(o.empresa || (o.filial ? `Empresa ${o.filial}` : ""));
+    if (c.coluna === "escopo" || c.coluna === "local_execucao") return `<span class="grid-quebra small">${escapar(o[c.dado] || "")}</span>`;
     if (c.coluna === "observacao") return `<span class="grid-quebra small">${escapar(o.observacao || "")}</span>`;
     return formatarValor(c, o[c.dado]);
 }
@@ -142,7 +161,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 situacao: filtros.situacao || "todas",
                 colunas: colunas.map((c) => c.coluna).join(","),
             };
-            ["texto", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) params[k] = filtros[k]; });
+            ["texto", "tipo", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) params[k] = filtros[k]; });
 
             api_get("/solicitacoes_compra/", params)
                 .then((response) => {
@@ -154,14 +173,16 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                         recordsTotal: total,
                         recordsFiltered: total,
                         data: lista.map((o) => {
-                            const linha = { codigo: o.codigo, 0: o.codigo };
+                            const chave = o.chave || `${o.tipo === "S" ? "S" : "P"}-${o.codigo}`;
+                            const linha = { codigo: chave, 0: chave };
                             colunas.forEach((c, i) => { linha[i + 1] = desenharCelula(c, o); });
                             linha[ultima] = colunaAcoes(o);
                             return linha;
                         }),
                     });
                 })
-                .catch(() => {
+                .catch((erro) => {
+                    console.error("Listagem de solicitações:", erro);
                     callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
                     toastr["error"]("Não foi possível carregar as solicitações de compra. Tente novamente.");
                 });

@@ -525,6 +525,7 @@ $atividades = [
                                                 </div>
                                             </div>
                                         </div>
+                                        <p class="ajuda mt-n2">Informe o dígito da agência e da conta depois do "-" (ex.: agência 0718-2, conta 12345-6): a remessa de pagamento ao banco (Financeiro &gt; Pagamentos por remessa) usa esse dígito.</p>
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
@@ -536,6 +537,40 @@ $atividades = [
                                                 <div class="form-group">
                                                     <label for="chave_pix">Chave PIX <span class="text-danger font-weight-bold"></span></label>
                                                     <input type="text" class="form-control" id="chave_pix" name="chave_pix" value=""    <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Dados para o pagamento pelo banco (API /pagamento_remessa/fornecedor/:id, gravados depois do fornecedor) -->
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="pg_pix_tipo">Tipo da chave PIX</label>
+                                                    <select class="form-control" id="pg_pix_tipo" <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                        <option value="">Escolha</option>
+                                                        <option value="TELEFONE">Telefone</option>
+                                                        <option value="EMAIL">E-mail</option>
+                                                        <option value="CPF_CNPJ">CPF/CNPJ</option>
+                                                        <option value="ALEATORIA">Chave aleatória</option>
+                                                    </select>
+                                                    <div class="ajuda" id="pg_pix_tipo_ajuda">Necessário para pagar por PIX pela remessa do banco.</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="pg_tipo_conta">Tipo de conta</label>
+                                                    <select class="form-control" id="pg_tipo_conta" <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                        <option value="CC">Conta corrente</option>
+                                                        <option value="PG">Conta de pagamento</option>
+                                                        <option value="PP">Poupança</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group">
+                                                    <label for="pg_documento_titular">CPF/CNPJ do titular da conta</label>
+                                                    <input type="text" class="form-control" id="pg_documento_titular" inputmode="numeric" maxlength="18" autocomplete="off" <?= ($method == "view") ? 'disabled' : '' ?>>
+                                                    <div class="ajuda">Só se o titular for diferente do fornecedor.</div>
+                                                    <div class="campo-alerta d-none" id="pg_documento_titular_alerta"></div>
                                                 </div>
                                             </div>
                                         </div>

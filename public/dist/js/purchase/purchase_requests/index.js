@@ -10,18 +10,24 @@ import { ligarAcoesSolicitacao, excluirSolicitacoes, mudarSituacao, criarCotacao
 
 /*
  * Compras > Solicitações de compra: listagem no padrão das telas (filtros, filtro avançado, colunas, exportação,
- * seleção com ações em lote, prévia e Mais ações).
+ * seleção com ações em lote, prévia e Mais ações). Produtos e serviços na mesma grid: cada linha é identificada pela
+ * chave tipada ("P-123" / "S-12"), usada nas caixas de seleção, na prévia e nas ações em lote.
  */
 
 const CHAVE_FILTROS = "solicitacoes_compra_filtros";
 const CHAVE_AVANCADO = "solicitacoes_compra_filtro_avancado";
 let filtroAvancado = null;
-const PADRAO = { texto: "", situacao: "W", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
+const PADRAO = { texto: "", tipo: "", situacao: "W", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
 const NOMES_SITUACAO = { W: "aguardando", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
+const ehServico = (chave) => String(chave).toUpperCase().startsWith("S-");
+const codigoDa = (chave) => String(chave).replace(/^[PS]-/i, "");
+/** Endereço da solicitação pela chave tipada (P-123 / S-12). */
+export const urlSolicitacao = (chave, acao = "view") => `${window.base_url || ""}/purchase/purchase_requests/${ehServico(chave) ? "servico/" : ""}${acao}/${encodeURIComponent(codigoDa(chave))}`;
 
 function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
+        tipo: $("#filtro_tipo").val() || "",
         situacao: $("#filtro_situacao").val() || "W",
         filial: $("#filtro_filial").val() || "",
         solicitante: $("#filtro_solicitante").val() || "",
@@ -46,6 +52,7 @@ function definirSolicitante(codigo, texto) {
 
 function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
+    $("#filtro_tipo").val(f.tipo || "");
     $("#filtro_situacao").val(f.situacao || "W");
     $("#filtro_filial").val(f.filial || "");
     definirSolicitante(f.solicitante, f.solicitante_nome);
@@ -67,6 +74,7 @@ const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 function descreverFiltros(total) {
     const f = lerFiltrosRapidos();
     const partes = [NOMES_SITUACAO[f.situacao] || f.situacao];
+    if (f.tipo) partes.push(f.tipo === "S" ? "só serviços" : "só produtos");
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.solicitante) partes.push(`de ${f.solicitante_nome}`);
     if (f.em_cotacao) partes.push(f.em_cotacao === "S" ? "em cotação" : "fora de cotação");
@@ -107,7 +115,7 @@ $(async function () {
         contar: (definicao) => {
             const f = lerFiltros();
             const params = { situacao: f.situacao || "todas", avancado: JSON.stringify(definicao), somente_total: 1 };
-            ["texto", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
+            ["texto", "tipo", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
             return api_get("/solicitacoes_compra/", params).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
         },
         aoAplicar: recarregar,
@@ -118,7 +126,7 @@ $(async function () {
 
     // Seleção múltipla: botões com a quantidade marcada
     $("#menu_lote").html(itensLote());
-    const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(Number) : []);
+    const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []);
     const atualizarSelecao = () => {
         const qtd = selecionados().length;
         $("#qtd_remover, #qtd_lote").text(qtd ? `(${qtd})` : "");
@@ -144,7 +152,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_situacao, #filtro_filial, #filtro_em_cotacao, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
+    $("#filtro_tipo, #filtro_situacao, #filtro_filial, #filtro_em_cotacao, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
     const escolherSolicitante = () => buscarColaborador({
         titulo: "Filtrar pelo solicitante",
         params: {},
@@ -177,7 +185,7 @@ $(async function () {
     });
     ligarPreviaGrid({
         painel, container: "#datatable-list-solicitacoes", grid: "#datatable-solicitacoes-lista", tabela: () => tabela,
-        abrir: (codigo) => { location.href = (window.base_url || "") + "/purchase/purchase_requests/view/" + codigo; },
+        abrir: (chave) => { location.href = urlSolicitacao(chave); },
     });
     $("#datatable-list-solicitacoes").on("change", "#datatable-solicitacoes-lista input[type=checkbox]", () => setTimeout(atualizarSelecao));
 
@@ -192,7 +200,7 @@ $(async function () {
         if (situacao) {
             if (await mudarSituacao(codigos, situacao)) {
                 depoisDoLote();
-                if (painel.aberto() && codigos.includes(Number(painel.atual()))) painel.abrir(painel.atual());
+                if (painel.aberto() && codigos.includes(String(painel.atual()))) painel.abrir(painel.atual());
             }
         } else if (acao === "cotacao") {
             criarCotacao(codigos);
@@ -203,7 +211,7 @@ $(async function () {
         const codigos = selecionados();
         if (!codigos.length) return;
         if (await excluirSolicitacoes(codigos)) {
-            if (painel.aberto() && codigos.includes(Number(painel.atual()))) painel.fechar();
+            if (painel.aberto() && codigos.includes(String(painel.atual()))) painel.fechar();
             depoisDoLote();
         }
     });

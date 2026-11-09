@@ -54,10 +54,10 @@
     transition: opacity .2s ease;
 }
 .brand-modulo small {
-    font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ml-texto-2);
+    font-size: 0.6562rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ml-texto-2);
 }
 .brand-modulo strong {
-    font-size: 13.5px; font-weight: 600; line-height: 1.2; color: #fff; white-space: normal; overflow: hidden;
+    font-size: 0.8438rem; font-weight: 600; line-height: 1.2; color: #fff; white-space: normal; overflow: hidden;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 @media (min-width: 992px) {
@@ -70,7 +70,7 @@
     margin: 0 -.5rem; padding: .75rem .75rem .65rem;
 }
 .main-sidebar .menu-busca-campo > input.form-control {
-    height: 38px; font-family: var(--ml-fonte); font-size: 13px;
+    height: 38px; font-family: var(--ml-fonte); font-size: 0.8125rem;
     background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: #fff; border-radius: var(--ml-raio);
     transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
@@ -80,7 +80,7 @@
 }
 .main-sidebar .menu-busca-campo > .fa-search { left: .8rem; color: var(--ml-texto-2); }
 .main-sidebar .menu-busca-limpar { color: var(--ml-texto-2); border-radius: 6px; }
-.main-sidebar .menu-busca-vazio { color: var(--ml-texto-2); font-size: 12.5px; }
+.main-sidebar .menu-busca-vazio { color: var(--ml-texto-2); font-size: 0.7812rem; }
 
 /* ---------- Itens ---------- */
 .main-sidebar .nav-sidebar { padding-top: .25rem; }
@@ -92,7 +92,7 @@
 
 /* Primeiro nível (grupos) */
 .main-sidebar.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link {
-    position: relative; color: var(--ml-texto); font-size: 14px; font-weight: 500; padding-top: .55rem; padding-bottom: .55rem;
+    position: relative; color: var(--ml-texto); font-size: 0.875rem; font-weight: 500; padding-top: .55rem; padding-bottom: .55rem;
 }
 .main-sidebar.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link > .nav-icon {
     color: var(--ml-icone); font-size: 1rem; text-align: center; transition: color .15s ease;
@@ -129,10 +129,10 @@
 /* Submenus */
 .main-sidebar.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-treeview { background: transparent; padding-top: 2px; padding-bottom: 6px; }
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link {
-    position: relative; color: var(--ml-texto-2); font-size: 13px; font-weight: 400; padding-top: .42rem; padding-bottom: .42rem;
+    position: relative; color: var(--ml-texto-2); font-size: 0.8125rem; font-weight: 400; padding-top: .42rem; padding-bottom: .42rem;
 }
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link > .nav-icon {
-    font-size: 12px; color: var(--ml-icone); opacity: .85; text-align: center;
+    font-size: 0.75rem; color: var(--ml-icone); opacity: .85; text-align: center;
 }
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link:hover,
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link:focus {
@@ -164,7 +164,7 @@
     display: inline-block; max-width: calc(100% - 2.2rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
 }
 .main-sidebar .nav-sidebar .nav-link[data-sem-permissao] > p::after {
-    content: "\f023"; font-family: "Font Awesome 5 Free"; font-weight: 900; font-size: 10px;
+    content: "\f023"; font-family: "Font Awesome 5 Free"; font-weight: 900; font-size: 0.625rem;
     position: absolute; right: .85rem; top: 50%; transform: translateY(-50%); opacity: .75;
 }
 .main-sidebar .nav-sidebar .nav-link[data-sem-permissao]:hover { color: var(--ml-texto) !important; }
@@ -187,7 +187,7 @@
 /* ---------- Celular (gaveta) ---------- */
 @media (max-width: 991.98px) {
     .main-sidebar.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link { padding-top: .65rem; padding-bottom: .65rem; }
-    .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link { padding-top: .55rem; padding-bottom: .55rem; font-size: 14px; }
+    .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link { padding-top: .55rem; padding-bottom: .55rem; font-size: 0.875rem; }
 }
 
 /* ---------- Movimento ---------- */

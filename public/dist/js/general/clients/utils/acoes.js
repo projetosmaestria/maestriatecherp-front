@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, telefoneValido, textoValido } from "./listagem.js";
+import { qtdUnidade } from "../../../helpers/acoes_registro.js";
 
 /*
  * Menu "Mais ações" do cliente (linha da listagem e prévia), com as ações do menu de contexto da consulta de clientes
@@ -165,10 +166,10 @@ function compras(c, tipo) {
         try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/compras?${params}`); } catch (r) { return falhou($m, r); }
         const linhas = d.data.map((x) => (estado.agrupar
             ? `<tr><td><div class="grid-titulo">${escapar(x.descricao || "")}</div><div class="grid-subtitulo">Cód. ${escapar(x.codigo)}${x.unidade ? ` · ${escapar(x.unidade)}` : ""}</div></td>
-                <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)}</td>
-                <td class="text-right grid-numero">${moeda(x.ultimo_preco)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${dataBr(x.ultima)}</td></tr>`
+                <td class="text-right grid-numero">${x.compras}</td><td class="text-right grid-numero">${qtd(x.quantidade)}${x.unidade ? ` ${escapar(x.unidade)}` : ""}</td>
+                <td class="text-right grid-numero">${moeda(x.ultimo_preco)}${x.unidade ? `<div class="grid-subtitulo">por ${escapar(x.unidade)}</div>` : ""}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap">${dataBr(x.ultima)}</td></tr>`
             : `<tr><td class="text-nowrap">${dataBr(x.data)}</td><td><div class="grid-titulo">${escapar(x.descricao || "")}</div><div class="grid-subtitulo">Cód. ${escapar(x.codigo)}</div></td>
-                <td class="text-right grid-numero">${qtd(x.quantidade)}${x.unidade ? ` ${escapar(x.unidade)}` : ""}</td><td class="text-right grid-numero">${moeda(x.unitario)}</td>
+                <td class="text-right grid-numero">${qtdUnidade(x)}</td><td class="text-right grid-numero">${moeda(x.unitario)}</td>
                 <td class="text-right grid-numero">${moeda(x.valor)}</td><td class="text-nowrap"><a href="${base()}/financial/billings/view/${x.nota_codigo}" target="_blank" rel="noopener">NF ${escapar(x.nota)}${x.serie ? ` · ${escapar(x.serie)}` : ""}</a></td></tr>`));
         const cabecalho = estado.agrupar
             ? [[servicos ? "Serviço" : "Produto"], ["Compras", 1], ["Quantidade", 1], ["Último preço", 1], ["Total", 1], ["Última compra"]]

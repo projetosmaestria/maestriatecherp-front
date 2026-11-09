@@ -175,6 +175,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
         $routes->get('products/view/(:num)', 'Products::view/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
+        $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
         $routes->get('products/index_simple', 'Products::index_simple');
         $routes->get('products/index_configurable', 'Products::index_configurable');
@@ -321,6 +322,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
         $routes->get('costs_center/exportar/(:alpha)', 'Costs_center::exportar/$1');
 
+        // Financeiro > Cadastros > Projetos (obras) (1023)
+        $routes->get('projects', 'Projects::index');
+        $routes->get('projects/create', 'Projects::create');
+        $routes->get('projects/edit/(:num)', 'Projects::edit/$1');
+        $routes->get('projects/view/(:num)', 'Projects::view/$1');
+        $routes->get('projects/exportar/(:alpha)', 'Projects::exportar/$1');
+
         // Financeiro > Clientes > Créditos de clientes
         $routes->get('client_credits', 'Client_credits::index');
         $routes->get('client_credits/create', 'Client_credits::create');
@@ -400,6 +408,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
 
+        // Pagamentos por remessa (1024): CNAB 240 a pagar (Sicredi); remessas, títulos, retorno e convênios na API (/pagamento_remessa)
+        $routes->get('payment_remittance', 'Payment_remittance::index');
+        $routes->get('payment_remittance/exportar/(:alpha)', 'Payment_remittance::exportar/$1');
+
         // Resumo de caixa/balcão (155) e Movimento de caixa/balcão (156)
         $routes->get('cash_summary', 'Cash_summary::index');
         $routes->get('cash_summary/view/(:segment)', 'Cash_summary::view/$1');
@@ -417,6 +429,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dre_models/edit/(:num)', 'Dre_models::edit/$1');
         $routes->get('dre_models/view/(:num)', 'Dre_models::view/$1');
         $routes->get('dre_models/exportar/(:alpha)', 'Dre_models::exportar/$1');
+
+        // Financeiro > Cadastros > Alçadas de aprovação (1021): uma tela com abas; cadastros na API (/alcadas)
+        $routes->get('approval_levels', 'Approval_levels::index');
+        $routes->get('approval_levels/exportar/(:alpha)', 'Approval_levels::exportar/$1');
 
         // Conciliação bancária (extrato OFX/Open Finance e lançamentos)
         $routes->get('conciliations', 'Conciliations::index');
@@ -470,6 +486,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_requests/create', 'Purchase_requests::create');
         $routes->get('purchase_requests/edit/(:num)', 'Purchase_requests::edit/$1');
         $routes->get('purchase_requests/view/(:num)', 'Purchase_requests::view/$1');
+        $routes->get('purchase_requests/servico/edit/(:num)', 'Purchase_requests::editServico/$1');
+        $routes->get('purchase_requests/servico/view/(:num)', 'Purchase_requests::viewServico/$1');
         $routes->get('purchase_requests/exportar/(:alpha)', 'Purchase_requests::exportar/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
@@ -505,6 +523,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
+        $routes->get('lot_series', 'Lot_series::index');
+        $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
+        $routes->get('stock_adjustments', 'Stock_adjustments::index');
+        $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
+        $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
+        $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');
@@ -638,6 +662,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
         $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
+        $routes->get('activity_branches', 'Activity_branches::index');
+        $routes->get('activity_branches/create', 'Activity_branches::create');
+        $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');
+        $routes->get('activity_branches/view/(:num)', 'Activity_branches::view/$1');
+        $routes->get('activity_branches/exportar/(:alpha)', 'Activity_branches::exportar/$1');
         $routes->get('income_tax_tables', 'Income_tax_tables::index');
         $routes->get('income_tax_tables/create', 'Income_tax_tables::create');
         $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');
@@ -671,4 +700,5 @@ $routes->post('cotacao/dados', 'CotacaoFornecedor::dados');
 $routes->post('cotacao/rascunho', 'CotacaoFornecedor::rascunho');
 $routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
 $routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
+$routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');

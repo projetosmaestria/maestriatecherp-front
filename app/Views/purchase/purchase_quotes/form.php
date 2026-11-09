@@ -33,8 +33,9 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
        usa o mesmo espaçamento no cabeçalho e nas linhas, para os rótulos ficarem sobre os valores */
     body.tela-nova #tabela_itens_leitura tr.analise-item > td { white-space: normal; }
     body.tela-nova #tabela_itens_leitura .analise-item table th,
-    body.tela-nova #tabela_itens_leitura .analise-item table td { padding: .45rem .6rem; font-size: 12.5px; vertical-align: middle; }
+    body.tela-nova #tabela_itens_leitura .analise-item table td { padding: .45rem .6rem; font-size: 0.7812rem; vertical-align: middle; }
     .linha-produto { cursor: pointer; }
+    .item-servico.reprovado { opacity: .65; }
 </style>
 
 <div class="content-header">
@@ -136,6 +137,36 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
                 </div>
             </div>
 
+            <!-- Serviços (ser_comp): quantidade e unitário com 2 casas, desconto em R$ da linha, reprovado não soma no total -->
+            <div class="card" id="card_servicos">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h2 class="card-title">Serviços <small class="text-muted" id="resumo_servicos"></small></h2>
+                </div>
+                <div class="card-body pb-2">
+                    <?php if ($leitura): ?>
+                        <div class="table-responsive">
+                            <table class="table table-sm grid-padrao mb-0" id="tabela_servicos_leitura">
+                                <thead>
+                                    <tr>
+                                        <th>Serviço</th>
+                                        <th class="text-right d-none d-md-table-cell">Quantidade</th>
+                                        <th class="text-right d-none d-md-table-cell">Unitário</th>
+                                        <th class="text-right">Total</th>
+                                        <th class="d-none d-md-table-cell">Situação</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    <?php else: ?>
+                        <div id="lista_servicos"></div>
+                        <p class="text-muted small mb-2" id="servicos_vazio">Nenhum serviço. O orçamento pode ter só produtos, só serviços ou os dois.</p>
+                        <button type="button" class="btn btn-light border" id="btn_adicionar_servico"><i class="fas fa-plus mr-1"></i> Adicionar serviço</button>
+                        <div class="ajuda mt-2">Quantidade e preço com até 2 casas decimais. Serviço reprovado fica no orçamento, mas não entra no total.</div>
+                    <?php endif ?>
+                </div>
+            </div>
+
             <!-- Valores e pagamento -->
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Valores e pagamento</h2></div>
@@ -207,7 +238,9 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
                         <div class="col-12 col-lg-5">
                             <dl class="row totais-orcamento mb-3">
                                 <dt class="col-7">Produtos</dt><dd class="col-5" id="total_produtos">R$ 0,00</dd>
-                                <dt class="col-7">Descontos</dt><dd class="col-5" id="total_descontos">R$ 0,00</dd>
+                                <dt class="col-7">Desconto de produtos</dt><dd class="col-5" id="total_descontos">R$ 0,00</dd>
+                                <dt class="col-7">Serviços</dt><dd class="col-5" id="total_servicos">R$ 0,00</dd>
+                                <dt class="col-7">Desconto de serviços</dt><dd class="col-5" id="total_desc_servicos">R$ 0,00</dd>
                                 <dt class="col-7">Frete</dt><dd class="col-5" id="total_frete">R$ 0,00</dd>
                                 <dt class="col-7">Outras despesas</dt><dd class="col-5" id="total_outras">R$ 0,00</dd>
                                 <dt class="col-7 total-geral">Total</dt><dd class="col-5 total-geral" id="total_geral">R$ 0,00</dd>
