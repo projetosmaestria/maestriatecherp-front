@@ -688,6 +688,18 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '117' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 117 - Cheques emitidos',
+                'objeto' => 'cheques emitidos',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar os cheques emitidos', 'Relatórios'],
+                    '06' => ['descontar cheques', 'Descontar cheque'],
+                    '07' => ['cancelar cheques', 'Cancelar cheque'],
+                    '08' => ['imprimir cheques', 'Imprimir cheque'],
+                    '09' => ['consultar o destino dos cheques', 'Destino'],
+                    '10' => ['registrar devolução e reapresentação de cheques', 'Devolução de cheque'],
+                ],
+            ],
             '109' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],

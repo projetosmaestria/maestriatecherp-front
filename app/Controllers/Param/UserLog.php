@@ -101,7 +101,7 @@ class UserLog extends BaseController
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
-        'che_emit' => ['nome' => 'Cheques emitidos (talões)', 'tela' => null],
+        'che_emit' => ['nome' => 'Cheques emitidos', 'tela' => 'financial/issued_checks/view/'],
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
         'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
         'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],

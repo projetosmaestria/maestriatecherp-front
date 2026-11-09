@@ -342,6 +342,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('provider_credits/edit/(:num)', 'Provider_credits::edit/$1');
         $routes->get('provider_credits/view/(:num)', 'Provider_credits::view/$1');
         $routes->get('provider_credits/exportar/(:alpha)', 'Provider_credits::exportar/$1');
+        $routes->get('issued_checks', 'Issued_checks::index');
+        $routes->get('issued_checks/create', 'Issued_checks::create');
+        $routes->get('issued_checks/edit/(:num)', 'Issued_checks::edit/$1');
+        $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
+        $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
+        $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
 
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');

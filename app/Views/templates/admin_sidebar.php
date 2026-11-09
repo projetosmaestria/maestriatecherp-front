@@ -972,6 +972,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
+				"\App\Controllers\Financial\Issued_checks",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
@@ -1006,6 +1007,12 @@
 						<a <?= bloqueio_permissao('1024.01') ?> href="<?= base_url('financial/payment_remittance') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_remittance") ? 'active' : '' ?>">
 							<i class="fas fa-university nav-icon"></i>
 							<p>Pagamentos por remessa</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('117.01') ?> href="<?= base_url('financial/issued_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Issued_checks") ? 'active' : '' ?>">
+							<i class="fas fa-money-check-alt nav-icon"></i>
+							<p>Cheques emitidos</p>
 						</a>
 					</li>
 					<li class="nav-item">
