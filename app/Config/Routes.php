@@ -194,6 +194,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('product_classifications/edit/(:num)', 'Product_classifications::edit/$1');
         $routes->get('product_classifications/view/(:num)', 'Product_classifications::view/$1');
         $routes->get('product_classifications/exportar/(:alpha)', 'Product_classifications::exportar/$1');
+        $routes->get('localities', 'Localities::index');
+        $routes->get('localities/create', 'Localities::create');
+        $routes->get('localities/edit/(:num)', 'Localities::edit/$1');
+        $routes->get('localities/view/(:num)', 'Localities::view/$1');
+        $routes->get('localities/exportar/(:alpha)', 'Localities::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
