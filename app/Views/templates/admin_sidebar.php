@@ -278,6 +278,7 @@
 				"\App\Controllers\General\Brands",
 				"\App\Controllers\General\Products",
 				"\App\Controllers\General\Characteristics",
+				"\App\Controllers\General\Product_classifications",
 				"\App\Controllers\General\Standard_kits",
 				"\App\Controllers\General\Grades",
 				"\App\Controllers\General\Grade_characteristics"
@@ -320,6 +321,12 @@
 						<a <?= bloqueio_permissao('079.01') ?> href="<?= base_url('general/characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Characteristics") ? 'active' : '' ?>">
 							<i class="fas fa-ruler-combined nav-icon"></i>
 							<p>Características</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('009.41') ?> href="<?= base_url('general/product_classifications') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_classifications") ? 'active' : '' ?>">
+							<i class="fas fa-sitemap nav-icon"></i>
+							<p>Classificação de produtos</p>
 						</a>
 					</li>
 					<li class="nav-item">

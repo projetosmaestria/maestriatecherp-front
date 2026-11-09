@@ -93,6 +93,7 @@ class UserLog extends BaseController
         'tab_precos' => ['nome' => 'Tabelas de preços', 'tela' => 'purchase/price_tables/view/'],
         'cad_prod' => ['nome' => 'Produtos', 'tela' => 'general/products/view/'],
         'cad_padr' => ['nome' => 'Padronizados', 'tela' => 'general/standard_kits/view/'],
+        'classificacao_produto' => ['nome' => 'Classificação de produtos', 'tela' => 'general/product_classifications/view/'],
         'caracteristicas' => ['nome' => 'Características de produtos', 'tela' => 'general/characteristics/view/'],
         'regras_comis' => ['nome' => 'Regras de comissão', 'tela' => 'general/commission_rules/view/'],
         'obs_prod' => ['nome' => 'Histórico (observações) do produto', 'tela' => 'general/products/view/'],

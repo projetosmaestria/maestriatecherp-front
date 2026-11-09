@@ -189,6 +189,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('characteristics/edit/(:num)', 'Characteristics::edit/$1');
         $routes->get('characteristics/view/(:num)', 'Characteristics::view/$1');
         $routes->get('characteristics/exportar/(:alpha)', 'Characteristics::exportar/$1');
+        $routes->get('product_classifications', 'Product_classifications::index');
+        $routes->get('product_classifications/create', 'Product_classifications::create');
+        $routes->get('product_classifications/edit/(:num)', 'Product_classifications::edit/$1');
+        $routes->get('product_classifications/view/(:num)', 'Product_classifications::view/$1');
+        $routes->get('product_classifications/exportar/(:alpha)', 'Product_classifications::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
