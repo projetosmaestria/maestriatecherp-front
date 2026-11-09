@@ -206,6 +206,7 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
             ],
             '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
+            '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],

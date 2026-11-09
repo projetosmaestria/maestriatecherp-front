@@ -277,6 +277,7 @@
 				"\App\Controllers\General\Warranties",
 				"\App\Controllers\General\Brands",
 				"\App\Controllers\General\Products",
+				"\App\Controllers\General\Characteristics",
 				"\App\Controllers\General\Standard_kits",
 				"\App\Controllers\General\Grades",
 				"\App\Controllers\General\Grade_characteristics"
@@ -313,6 +314,12 @@
 						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
 							<i class="fas fa-swatchbook nav-icon"></i>
 							<p>Características de grade</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('079.01') ?> href="<?= base_url('general/characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Characteristics") ? 'active' : '' ?>">
+							<i class="fas fa-ruler-combined nav-icon"></i>
+							<p>Características</p>
 						</a>
 					</li>
 					<li class="nav-item">
