@@ -339,6 +339,12 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
+            '488' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
+                'objeto' => 'a parametrização de status da ordem de serviço',
+                'funcoes' => ['01' => ['acessar a parametrização de status da ordem de serviço', 'Acessar']],
+            ],
             // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
             '004' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 004 - Formas de pagamento',

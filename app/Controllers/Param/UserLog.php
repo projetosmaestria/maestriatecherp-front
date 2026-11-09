@@ -25,6 +25,8 @@ class UserLog extends BaseController
     public const CADASTROS = [
         'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
+        // Um único registro (a matriz inteira): o link abre a tela, sem o código
+        'movimento_status_ordem_servico' => ['nome' => 'Status da ordem de serviço', 'tela' => 'general/os_status_flow?'],
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
         'departamento' => ['nome' => 'Departamentos', 'tela' => 'purchase/departaments/view/'],
         'setores' => ['nome' => 'Setores de estoque', 'tela' => 'purchase/sectors/view/'],

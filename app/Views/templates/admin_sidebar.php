@@ -117,6 +117,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('488.01') ?> href="<?= base_url('general/os_status_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Os_status_flow") ? 'active' : '' ?>">
+							<i class="nav-icon fas fa-project-diagram"></i>
+							<p>Status da ordem de serviço</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('432.01') ?> href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
 							<i class="fa fa-clipboard nav-icon"></i>
 							<p>Tipos de pedido</p>

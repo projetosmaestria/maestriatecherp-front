@@ -288,6 +288,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cest_table/view/(:num)', 'Cest_table::view/$1');
         $routes->get('cest_table/exportar/(:alpha)', 'Cest_table::exportar/$1');
 
+        $routes->get('os_status_flow', 'Os_status_flow::index');
+
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
