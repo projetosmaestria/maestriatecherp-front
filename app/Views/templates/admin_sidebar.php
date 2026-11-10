@@ -1495,7 +1495,7 @@
 					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
-					['Tabela de isenção e redução do IR', 'fa-table'],
+					['Tabela de isenção e redução do IR', 'fa-table', 'realty/income_tax_reductions', '447.01', '\App\Controllers\Realty\Income_tax_reductions'],
 				]],
 				['Contratos de administração', 'fa-file-signature', [
 					['Lista de contratos de administração', 'fa-list'],

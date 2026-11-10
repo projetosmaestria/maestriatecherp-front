@@ -233,8 +233,9 @@ if (!function_exists('permissoes_grupos')) {
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
             // Imobiliária > Cadastros > Ramos de atividade (no desktop: 446 - Ramo de atividade)
             '446' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 446 - Ramo de atividade', 'objeto' => 'ramos de atividade'],
-            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
-            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
+            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física e Tabela de isenção e redução do IR
+            // (no desktop as duas usam 447 - Tabela IR PF)
+            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda e de redução do IR'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)

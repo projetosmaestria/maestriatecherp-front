@@ -753,6 +753,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');
         $routes->get('income_tax_tables/view/(:num)', 'Income_tax_tables::view/$1');
         $routes->get('income_tax_tables/exportar/(:alpha)', 'Income_tax_tables::exportar/$1');
+        $routes->get('income_tax_reductions', 'Income_tax_reductions::index');
+        $routes->get('income_tax_reductions/create', 'Income_tax_reductions::create');
+        $routes->get('income_tax_reductions/edit/(:num)', 'Income_tax_reductions::edit/$1');
+        $routes->get('income_tax_reductions/view/(:num)', 'Income_tax_reductions::view/$1');
+        $routes->get('income_tax_reductions/exportar/(:alpha)', 'Income_tax_reductions::exportar/$1');
     });
 
     $routes->group('api', function($routes) {
