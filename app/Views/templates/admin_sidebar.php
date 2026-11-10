@@ -1089,6 +1089,18 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('1027.01') ?> href="<?= base_url('financial/payment_links') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_links") ? 'active' : '' ?>">
+							<i class="fas fa-link nav-icon"></i>
+							<p>Links de pagamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('129.01') ?> href="<?= base_url('financial/bill_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Bill_discounts") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Descontos de duplicatas</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>

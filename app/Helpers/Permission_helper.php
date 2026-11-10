@@ -430,6 +430,33 @@ if (!function_exists('permissoes_grupos')) {
             '1025' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1025 - Redes e bandeiras de cartão', 'objeto' => 'redes e bandeiras de cartão'],
             // Financeiro > Cadastros > Feriados (o desktop não tem permissão para a tela)
             '1026' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1026 - Feriados', 'objeto' => 'feriados'],
+            // Financeiro > Movimentação > Descontos de duplicatas (funções do desktop)
+            '129' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 129 - Descontos de duplicatas',
+                'objeto' => 'descontos de duplicatas',
+                'funcoes' => [
+                    '01' => ['consultar os descontos de duplicatas', 'Acessar'],
+                    '02' => ['cadastrar descontos de duplicatas', 'Novo'],
+                    '03' => ['alterar descontos de duplicatas', 'Alterar'],
+                    '04' => ['efetuar descontos de duplicatas', 'Efetuar'],
+                    '05' => ['estornar descontos de duplicatas', 'Estornar'],
+                    '06' => ['excluir descontos de duplicatas', 'Excluir'],
+                    '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
+            '1027' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento',
+                'objeto' => 'links de pagamento',
+                'funcoes' => [
+                    '01' => ['consultar os links de pagamento', 'Consultar'],
+                    '02' => ['atualizar a situação e efetivar links de pagamento', 'Atualizar situação e efetivar'],
+                    '03' => ['enviar links de pagamento ao cliente', 'Enviar ao cliente'],
+                    '04' => ['excluir links de pagamento', 'Excluir'],
+                    '05' => ['exportar os links de pagamento', 'Relatórios'],
+                    '06' => ['informar o cartão do pagamento de links de pagamento', 'Informar cartão do pagamento'],
+                ],
+            ],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
