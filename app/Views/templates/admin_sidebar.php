@@ -929,7 +929,12 @@
 				"\App\Controllers\Financial\Payment_form",
 				"\App\Controllers\Financial\Dre_models",
 				"\App\Controllers\Financial\Dre_variables",
-				"\App\Controllers\Financial\Approval_levels"
+				"\App\Controllers\Financial\Approval_levels",
+				"\App\Controllers\Financial\Financial_indexes",
+				"\App\Controllers\Financial\Travel_expenses",
+				"\App\Controllers\Financial\Holidays",
+				"\App\Controllers\Financial\Scrap_quotes",
+				"\App\Controllers\Financial\Card_brands"
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1011,6 +1016,36 @@
 						<a <?= bloqueio_permissao('1021.01') ?> href="<?= base_url('financial/approval_levels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Approval_levels") ? 'active' : '' ?>">
 							<i class="fas fa-user-check nav-icon"></i>
 							<p>Alçadas de aprovação</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('066.01') ?> href="<?= base_url('financial/financial_indexes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_indexes") ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Índice financeiro</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/travel_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_expenses") ? 'active' : '' ?>">
+							<i class="fas fa-suitcase-rolling nav-icon"></i>
+							<p>Despesas de viagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1026.01') ?> href="<?= base_url('financial/holidays') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Holidays") ? 'active' : '' ?>">
+							<i class="fas fa-calendar-day nav-icon"></i>
+							<p>Feriados</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('717.01') ?> href="<?= base_url('financial/scrap_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Scrap_quotes") ? 'active' : '' ?>">
+							<i class="fas fa-recycle nav-icon"></i>
+							<p>Cotação de sucata</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1025.01') ?> href="<?= base_url('financial/card_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_brands") ? 'active' : '' ?>">
+							<i class="fas fa-credit-card nav-icon"></i>
+							<p>Redes e bandeiras</p>
 						</a>
 					</li>
 				</ul>

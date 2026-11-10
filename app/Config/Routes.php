@@ -475,6 +475,41 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('approval_levels', 'Approval_levels::index');
         $routes->get('approval_levels/exportar/(:alpha)', 'Approval_levels::exportar/$1');
 
+        // Financeiro > Cadastros > Índice financeiro
+        $routes->get('financial_indexes', 'Financial_indexes::index');
+        $routes->get('financial_indexes/create', 'Financial_indexes::create');
+        $routes->get('financial_indexes/edit/(:num)', 'Financial_indexes::edit/$1');
+        $routes->get('financial_indexes/view/(:num)', 'Financial_indexes::view/$1');
+        $routes->get('financial_indexes/exportar/(:alpha)', 'Financial_indexes::exportar/$1');
+
+        // Financeiro > Cadastros > Despesas de viagem
+        $routes->get('travel_expenses', 'Travel_expenses::index');
+        $routes->get('travel_expenses/create', 'Travel_expenses::create');
+        $routes->get('travel_expenses/edit/(:num)', 'Travel_expenses::edit/$1');
+        $routes->get('travel_expenses/view/(:num)', 'Travel_expenses::view/$1');
+        $routes->get('travel_expenses/exportar/(:alpha)', 'Travel_expenses::exportar/$1');
+
+        // Financeiro > Cadastros > Feriados
+        $routes->get('holidays', 'Holidays::index');
+        $routes->get('holidays/create', 'Holidays::create');
+        $routes->get('holidays/edit/(:num)', 'Holidays::edit/$1');
+        $routes->get('holidays/view/(:num)', 'Holidays::view/$1');
+        $routes->get('holidays/exportar/(:alpha)', 'Holidays::exportar/$1');
+
+        // Financeiro > Cadastros > Cotação de sucata
+        $routes->get('scrap_quotes', 'Scrap_quotes::index');
+        $routes->get('scrap_quotes/create', 'Scrap_quotes::create');
+        $routes->get('scrap_quotes/edit/(:num)', 'Scrap_quotes::edit/$1');
+        $routes->get('scrap_quotes/view/(:num)', 'Scrap_quotes::view/$1');
+        $routes->get('scrap_quotes/exportar/(:alpha)', 'Scrap_quotes::exportar/$1');
+
+        // Financeiro > Cadastros > Redes e bandeiras
+        $routes->get('card_brands', 'Card_brands::index');
+        $routes->get('card_brands/create', 'Card_brands::create');
+        $routes->get('card_brands/edit/(:num)', 'Card_brands::edit/$1');
+        $routes->get('card_brands/view/(:num)', 'Card_brands::view/$1');
+        $routes->get('card_brands/exportar/(:alpha)', 'Card_brands::exportar/$1');
+
         // Conciliação bancária (extrato OFX/Open Finance e lançamentos)
         $routes->get('conciliations', 'Conciliations::index');
         $routes->get('conciliations/exportar/(:alpha)', 'Conciliations::exportar/$1');
