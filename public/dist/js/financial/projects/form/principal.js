@@ -14,7 +14,7 @@ import { escapar } from "../utils/listagem.js";
 let alterado = false;
 let exigirResponsavel = false;
 
-const DATAS = ["data_inicio_estimado", "data_fim_estimado", "data_inicio_real", "data_fim_real"];
+const DATAS = ["data_inicio_estimado", "data_fim_estimado", "data_inicio_real", "data_fim_real", "data_visita_tecnica", "data_survey", "data_projeto"];
 const ROTULOS = {
     descricao: "Descrição", responsavel_id: "Responsável",
     data_inicio_estimado: "Início estimado", data_fim_estimado: "Fim estimado", data_inicio_real: "Início real", data_fim_real: "Fim real",

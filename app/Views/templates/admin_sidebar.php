@@ -648,6 +648,7 @@
 				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Lot_series",
 			]);
 			?>
@@ -695,6 +696,12 @@
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_transfers") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Transferências entre setores</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1503,6 +1510,14 @@
 					<p>Etiquetas</p>
 				</a>
 			</li>
+			<?php if (empresa_recurso('previsao_carregamento')): ?>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('1025.01') ?> href="<?= base_url('ppcp/loading_forecast') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\LoadingForecast") ? 'active' : '' ?>">
+					<i class="fas fa-truck-loading nav-icon"></i>
+					<p>Previsão de carregamento</p>
+				</a>
+			</li>
+			<?php endif ?>
 
 			<!-- Cadastros -->
 			<?php

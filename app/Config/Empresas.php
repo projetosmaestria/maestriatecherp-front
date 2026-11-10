@@ -13,6 +13,8 @@ class Empresas extends BaseConfig
     /** @var array<string, string[]> recurso => prefixos dos bancos que têm o recurso */
     public $recursos = [
         'planilhas_tagliari' => ['tagliari'],
+        // Amplisign: o banco continua com o nome antigo (engepad); demo para os prints da wiki
+        'previsao_carregamento' => ['engepad', 'amplisign', 'demo'],
     ];
 
     /**
@@ -24,6 +26,10 @@ class Empresas extends BaseConfig
         'planilhas_tagliari' => [
             'nome' => 'Planilhas Tagliari',
             'descricao' => 'Planilhas de emplacamento e microrregiões feitas sob medida, com menu próprio.',
+        ],
+        'previsao_carregamento' => [
+            'nome' => 'Previsão de carregamento',
+            'descricao' => 'Painel do PPCP com os itens dos pedidos por cliente, dealer e pedido, a situação de cada item e o checklist de carregamento.',
         ],
     ];
 }

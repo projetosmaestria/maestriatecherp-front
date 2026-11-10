@@ -297,6 +297,16 @@ if (!function_exists('permissoes_grupos')) {
             '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
+            // PPCP > Previsão de carregamento (recurso exclusivo da Amplisign)
+            '1025' => [
+                'caminho' => 'Aba PPCP &gt; Producao &gt; 1025 - Previsão de carregamento',
+                'objeto' => 'a previsão de carregamento',
+                'funcoes' => [
+                    '01' => ['consultar a previsão de carregamento', 'Consultar'],
+                    '02' => ['gerar o checklist de carregamento', 'Checklist de carregamento'],
+                    '03' => ['exportar a previsão de carregamento', 'Relatórios'],
+                ],
+            ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
             // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
             '473' => [
@@ -635,6 +645,23 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar os acertos de estoque', 'Consultar'],
                     '02' => ['lançar e estornar acertos de estoque', 'Novo'],
                     '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
+                ],
+            ],
+            // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
+            '053' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
+                'funcoes' => [
+                    '01' => ['consultar as transferências entre setores', 'Consultar'],
+                    '02' => ['incluir e copiar transferências entre setores', 'Novo'],
+                    '03' => ['alterar transferências entre setores', 'Alterar'],
+                    '04' => ['imprimir e exportar as transferências entre setores', 'Relatórios'],
+                    '05' => ['cancelar e estornar transferências entre setores', 'Cancelar'],
+                    '06' => ['efetuar transferências entre setores', 'Efetuar'],
+                    '07' => ['efetuar transferências com estoque insuficiente na origem', 'Efetuar com estoque insuficiente na origem'],
+                    '08' => ['ver o custo no relatório da transferência', 'Visualizar relatório com o custo médio do produto'],
+                    '09' => ['ver o preço de venda no relatório da transferência', 'Visualizar relatório com o preço de venda do produto'],
+                    '11' => ['efetuar a transferência sendo o responsável', 'Efetuar transferência sendo o Responsável'],
+                    '12' => ['transferir sem informar a ordem de produção', 'Obrigatório informar ordem de produção para efetuar transferência entre setores'],
                 ],
             ],
             '051' => [
