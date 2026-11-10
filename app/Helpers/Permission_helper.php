@@ -189,6 +189,10 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 1012 - Alterações dinâmicas de clientes',
                 'funcoes' => ['01' => ['usar as alterações dinâmicas de clientes', 'Acessar/Efetuar']],
             ],
+            '363' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 363 - Alteração dinâmica',
+                'funcoes' => ['01' => ['usar a alteração dinâmica de produtos', 'Acessar']],
+            ],
             '396' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
@@ -226,6 +230,7 @@ if (!function_exists('permissoes_grupos')) {
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
             '1015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1015 - Ambientes', 'objeto' => 'ambientes'],
             '1016' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1016 - Garantias', 'objeto' => 'garantias'],
+            '013' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 013 - Cadastro', 'objeto' => 'serviços', 'funcoes' => ['05' => ['exportar a lista de serviços', 'Relatórios'], '06' => ['ver os clientes que compraram o serviço', 'Clientes que compraram este serviço'], '07' => ['ver os fornecedores do serviço', 'Fornecedores deste serviço']]],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
@@ -303,6 +308,16 @@ if (!function_exists('permissoes_grupos')) {
             '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
+            // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
+            '1028' => [
+                'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',
+                'objeto' => 'a previsão de carregamento',
+                'funcoes' => [
+                    '01' => ['consultar a previsão de carregamento', 'Consultar'],
+                    '02' => ['gerar o checklist de carregamento', 'Checklist de carregamento'],
+                    '03' => ['exportar a previsão de carregamento', 'Relatórios'],
+                ],
+            ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
             // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
             '473' => [
@@ -431,6 +446,33 @@ if (!function_exists('permissoes_grupos')) {
             '1025' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1025 - Redes e bandeiras de cartão', 'objeto' => 'redes e bandeiras de cartão'],
             // Financeiro > Cadastros > Feriados (o desktop não tem permissão para a tela)
             '1026' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1026 - Feriados', 'objeto' => 'feriados'],
+            // Financeiro > Movimentação > Descontos de duplicatas (funções do desktop)
+            '129' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 129 - Descontos de duplicatas',
+                'objeto' => 'descontos de duplicatas',
+                'funcoes' => [
+                    '01' => ['consultar os descontos de duplicatas', 'Acessar'],
+                    '02' => ['cadastrar descontos de duplicatas', 'Novo'],
+                    '03' => ['alterar descontos de duplicatas', 'Alterar'],
+                    '04' => ['efetuar descontos de duplicatas', 'Efetuar'],
+                    '05' => ['estornar descontos de duplicatas', 'Estornar'],
+                    '06' => ['excluir descontos de duplicatas', 'Excluir'],
+                    '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
+            '1027' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento',
+                'objeto' => 'links de pagamento',
+                'funcoes' => [
+                    '01' => ['consultar os links de pagamento', 'Consultar'],
+                    '02' => ['atualizar a situação e efetivar links de pagamento', 'Atualizar situação e efetivar'],
+                    '03' => ['enviar links de pagamento ao cliente', 'Enviar ao cliente'],
+                    '04' => ['excluir links de pagamento', 'Excluir'],
+                    '05' => ['exportar os links de pagamento', 'Relatórios'],
+                    '06' => ['informar o cartão do pagamento de links de pagamento', 'Informar cartão do pagamento'],
+                ],
+            ],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
@@ -673,6 +715,23 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar os acertos de estoque', 'Consultar'],
                     '02' => ['lançar e estornar acertos de estoque', 'Novo'],
                     '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
+                ],
+            ],
+            // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
+            '053' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
+                'funcoes' => [
+                    '01' => ['consultar as transferências entre setores', 'Consultar'],
+                    '02' => ['incluir e copiar transferências entre setores', 'Novo'],
+                    '03' => ['alterar transferências entre setores', 'Alterar'],
+                    '04' => ['imprimir e exportar as transferências entre setores', 'Relatórios'],
+                    '05' => ['cancelar e estornar transferências entre setores', 'Cancelar'],
+                    '06' => ['efetuar transferências entre setores', 'Efetuar'],
+                    '07' => ['efetuar transferências com estoque insuficiente na origem', 'Efetuar com estoque insuficiente na origem'],
+                    '08' => ['ver o custo no relatório da transferência', 'Visualizar relatório com o custo médio do produto'],
+                    '09' => ['ver o preço de venda no relatório da transferência', 'Visualizar relatório com o preço de venda do produto'],
+                    '11' => ['efetuar a transferência sendo o responsável', 'Efetuar transferência sendo o Responsável'],
+                    '12' => ['transferir sem informar a ordem de produção', 'Obrigatório informar ordem de produção para efetuar transferência entre setores'],
                 ],
             ],
             '051' => [

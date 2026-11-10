@@ -295,6 +295,7 @@
 				"\App\Controllers\General\Product_classifications",
 				"\App\Controllers\General\Product_labels",
 				"\App\Controllers\General\Product_models",
+				"\App\Controllers\General\Products_bulk",
 				"\App\Controllers\General\Standard_kits",
 				"\App\Controllers\General\Grades",
 				"\App\Controllers\General\Grade_characteristics"
@@ -358,6 +359,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('363.01') ?> href="<?= base_url('general/products_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products_bulk") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Alteração dinâmica de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('010.01') ?> href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
 							<i class="far fa-copyright nav-icon"></i>
 							<p>Marcas</p>
@@ -405,6 +412,7 @@
 			<!-- Serviços -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Services",
 				"\App\Controllers\General\Service_groups",
 				"\App\Controllers\General\Service_types"
 			]);
@@ -418,6 +426,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('013.01') ?> href="<?= base_url('general/services') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Services") ? 'active' : '' ?>">
+							<i class="fas fa-wrench nav-icon"></i>
+							<p>Serviços</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
@@ -710,6 +724,7 @@
 				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Lot_series",
 			]);
 			?>
@@ -757,6 +772,12 @@
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_transfers") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Transferências entre setores</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1086,6 +1107,18 @@
 						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
 							<i class="fas fa-download nav-icon"></i>
 							<p>Recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1027.01') ?> href="<?= base_url('financial/payment_links') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_links") ? 'active' : '' ?>">
+							<i class="fas fa-link nav-icon"></i>
+							<p>Links de pagamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('129.01') ?> href="<?= base_url('financial/bill_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Bill_discounts") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Descontos de duplicatas</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1607,6 +1640,14 @@
 					<p>Etiquetas</p>
 				</a>
 			</li>
+			<?php if (empresa_recurso('previsao_carregamento')): ?>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('1028.01') ?> href="<?= base_url('ppcp/loading_forecast') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\LoadingForecast") ? 'active' : '' ?>">
+					<i class="fas fa-truck-loading nav-icon"></i>
+					<p>Previsão de carregamento</p>
+				</a>
+			</li>
+			<?php endif ?>
 
 			<!-- Cadastros -->
 			<?php

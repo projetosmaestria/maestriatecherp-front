@@ -163,6 +163,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');
         $routes->get('service_groups/view/(:num)', 'Service_groups::view/$1');
         $routes->get('service_groups/exportar/(:alpha)', 'Service_groups::exportar/$1');
+        $routes->get('services', 'Services::index');
+        $routes->get('services/create', 'Services::create');
+        $routes->get('services/edit/(:num)', 'Services::edit/$1');
+        $routes->get('services/view/(:num)', 'Services::view/$1');
+        $routes->get('services/exportar/(:alpha)', 'Services::exportar/$1');
 
         $routes->get('service_types', 'Service_types::index');
         $routes->get('service_types/create', 'Service_types::create');
@@ -214,6 +219,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('product_models/edit/(:num)', 'Product_models::edit/$1');
         $routes->get('product_models/view/(:num)', 'Product_models::view/$1');
         $routes->get('product_models/exportar/(:alpha)', 'Product_models::exportar/$1');
+        $routes->get('products_bulk', 'Products_bulk::index');
+        $routes->get('products_bulk/exportar/(:alpha)', 'Products_bulk::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
@@ -447,6 +454,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
 
+        // Descontos de duplicatas
+        $routes->get('bill_discounts', 'Bill_discounts::index');
+        $routes->get('bill_discounts/create', 'Bill_discounts::create');
+        $routes->get('bill_discounts/edit/(:num)', 'Bill_discounts::edit/$1');
+        $routes->get('bill_discounts/view/(:num)', 'Bill_discounts::view/$1');
+        $routes->get('bill_discounts/exportar/(:alpha)', 'Bill_discounts::exportar/$1');
+        $routes->get('bill_discounts/bordero/(:num)', 'Bill_discounts::bordero/$1');
+        $routes->get('bill_discounts/relatorio/(:num)', 'Bill_discounts::relatorio/$1');
+
+        // Links de pagamento (XKEY Pagamentos e PIX Sicredi)
+        $routes->get('payment_links', 'Payment_links::index');
+        $routes->get('payment_links/exportar/(:alpha)', 'Payment_links::exportar/$1');
+
         // Pagamentos (contas a pagar)
         $routes->get('payments', 'Payments::index');
         $routes->get('payments/create', 'Payments::create');
@@ -610,6 +630,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
         $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
+        $routes->get('stock_transfers', 'Stock_transfers::index');
+        $routes->get('stock_transfers/create', 'Stock_transfers::create');
+        $routes->get('stock_transfers/edit/(:num)', 'Stock_transfers::edit/$1');
+        $routes->get('stock_transfers/view/(:num)', 'Stock_transfers::view/$1');
+        $routes->get('stock_transfers/imprimir', 'Stock_transfers::imprimir');
+        $routes->get('stock_transfers/exportar/(:alpha)', 'Stock_transfers::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');
@@ -681,6 +707,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
+        // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
+        $routes->get('loading_forecast', 'LoadingForecast::index');
+        $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
+        $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['GET', 'POST'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
