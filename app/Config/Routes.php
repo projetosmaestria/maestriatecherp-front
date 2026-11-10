@@ -204,6 +204,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('os_types/edit/(:num)', 'Os_types::edit/$1');
         $routes->get('os_types/view/(:num)', 'Os_types::view/$1');
         $routes->get('os_types/exportar/(:alpha)', 'Os_types::exportar/$1');
+        $routes->get('product_labels', 'Product_labels::index');
+        $routes->get('product_labels/create', 'Product_labels::create');
+        $routes->get('product_labels/edit/(:num)', 'Product_labels::edit/$1');
+        $routes->get('product_labels/view/(:num)', 'Product_labels::view/$1');
+        $routes->get('product_labels/exportar/(:alpha)', 'Product_labels::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
