@@ -449,6 +449,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
 
+        // Descontos de duplicatas
+        $routes->get('bill_discounts', 'Bill_discounts::index');
+        $routes->get('bill_discounts/create', 'Bill_discounts::create');
+        $routes->get('bill_discounts/edit/(:num)', 'Bill_discounts::edit/$1');
+        $routes->get('bill_discounts/view/(:num)', 'Bill_discounts::view/$1');
+        $routes->get('bill_discounts/exportar/(:alpha)', 'Bill_discounts::exportar/$1');
+        $routes->get('bill_discounts/bordero/(:num)', 'Bill_discounts::bordero/$1');
+        $routes->get('bill_discounts/relatorio/(:num)', 'Bill_discounts::relatorio/$1');
+
+        // Links de pagamento (XKEY Pagamentos e PIX Sicredi)
+        $routes->get('payment_links', 'Payment_links::index');
+        $routes->get('payment_links/exportar/(:alpha)', 'Payment_links::exportar/$1');
+
         // Pagamentos (contas a pagar)
         $routes->get('payments', 'Payments::index');
         $routes->get('payments/create', 'Payments::create');
