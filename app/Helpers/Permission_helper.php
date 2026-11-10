@@ -189,6 +189,10 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 1012 - Alterações dinâmicas de clientes',
                 'funcoes' => ['01' => ['usar as alterações dinâmicas de clientes', 'Acessar/Efetuar']],
             ],
+            '363' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 363 - Alteração dinâmica',
+                'funcoes' => ['01' => ['usar a alteração dinâmica de produtos', 'Acessar']],
+            ],
             '396' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
@@ -205,13 +209,18 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; 464 - Conta Corrente do Vendedor',
                 'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
             ],
+            '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
+            '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
+            '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],
+            '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
+            '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
                 '30' => ['ver as regras de IPI e II do produto', 'Regras de tributação do IPI e II aplicáveis a este produto'], '34' => ['ver a movimentação do produto', 'Movimentações'],
                 '23' => ['ver a distribuição do produto nos lotes e séries', 'Distribuição do produto nas(os) Séries/Lotes'], '27' => ['consultar o histórico (observações) do produto', 'Consultar observações'],
                 '28' => ['incluir observações no histórico do produto', 'Inserir observações'], '29' => ['excluir observações do histórico do produto', 'Excluir observações'],
-                '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos']]],
+                '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos'], '41' => ['usar a classificação de produtos', 'Classificação de Produtos']]],
             '300' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 300 - Cadastro', 'objeto' => 'grades de produtos'],
             '057' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 057 - Características', 'objeto' => 'características de grade'],
             '010' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 010 - Editoras / Marcas', 'objeto' => 'marcas de produtos'],
@@ -361,6 +370,12 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
+            '488' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
+                'objeto' => 'a parametrização de status da ordem de serviço',
+                'funcoes' => ['01' => ['acessar a parametrização de status da ordem de serviço', 'Acessar']],
+            ],
             // Formas de pagamento (o mesmo item 004 aparece também em Aba Financeiro > Cadastros)
             '004' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 004 - Formas de pagamento',
@@ -403,6 +418,59 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+            '066' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 066 - Índice financeiro',
+                'objeto' => 'índices financeiros',
+                'funcoes' => ['01' => ['acessar o cadastro de índices financeiros', 'Acessar']],
+            ],
+            // Financeiro > Cadastros > Despesas de viagem (desktop: só .01 Cadastra, .02 Altera, .03 Exclui; a consulta é livre)
+            '200' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 200 - Despesas de Viagem',
+                'objeto' => 'despesas de viagem',
+                'funcoes' => [
+                    '01' => ['cadastrar despesas de viagem', 'Cadastra'],
+                    '02' => ['alterar despesas de viagem', 'Altera'],
+                    '03' => ['excluir despesas de viagem', 'Exclui'],
+                ],
+            ],
+            // Financeiro > Cadastros > Cotação de sucata (desktop: .01 Consulta, .02 Novo, .03 Alterar, .04 Excluir; sem Relatórios)
+            '717' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 717 - Cotação de Sucata',
+                'objeto' => 'cotações de sucata',
+                'funcoes' => ['01' => ['consultar as cotações de sucata', 'Consulta']],
+            ],
+            // Financeiro > Cadastros > Redes e bandeiras de cartão (o desktop não tem permissão para a tela)
+            '1025' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1025 - Redes e bandeiras de cartão', 'objeto' => 'redes e bandeiras de cartão'],
+            // Financeiro > Cadastros > Feriados (o desktop não tem permissão para a tela)
+            '1026' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1026 - Feriados', 'objeto' => 'feriados'],
+            // Financeiro > Movimentação > Descontos de duplicatas (funções do desktop)
+            '129' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 129 - Descontos de duplicatas',
+                'objeto' => 'descontos de duplicatas',
+                'funcoes' => [
+                    '01' => ['consultar os descontos de duplicatas', 'Acessar'],
+                    '02' => ['cadastrar descontos de duplicatas', 'Novo'],
+                    '03' => ['alterar descontos de duplicatas', 'Alterar'],
+                    '04' => ['efetuar descontos de duplicatas', 'Efetuar'],
+                    '05' => ['estornar descontos de duplicatas', 'Estornar'],
+                    '06' => ['excluir descontos de duplicatas', 'Excluir'],
+                    '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
+            '1027' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento',
+                'objeto' => 'links de pagamento',
+                'funcoes' => [
+                    '01' => ['consultar os links de pagamento', 'Consultar'],
+                    '02' => ['atualizar a situação e efetivar links de pagamento', 'Atualizar situação e efetivar'],
+                    '03' => ['enviar links de pagamento ao cliente', 'Enviar ao cliente'],
+                    '04' => ['excluir links de pagamento', 'Excluir'],
+                    '05' => ['exportar os links de pagamento', 'Relatórios'],
+                    '06' => ['informar o cartão do pagamento de links de pagamento', 'Informar cartão do pagamento'],
+                ],
+            ],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
@@ -709,6 +777,18 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '117' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 117 - Cheques emitidos',
+                'objeto' => 'cheques emitidos',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar os cheques emitidos', 'Relatórios'],
+                    '06' => ['descontar cheques', 'Descontar cheque'],
+                    '07' => ['cancelar cheques', 'Cancelar cheque'],
+                    '08' => ['imprimir cheques', 'Imprimir cheque'],
+                    '09' => ['consultar o destino dos cheques', 'Destino'],
+                    '10' => ['registrar devolução e reapresentação de cheques', 'Devolução de cheque'],
+                ],
+            ],
             '109' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],

@@ -3,6 +3,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
+import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -31,6 +32,10 @@ const GRUPOS = [
         ["duplicar", "fa-clone", "Duplicar título"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
+    ]],
+    ["Desconto de duplicatas", [
+        ["cancelar-desconto", "fa-ban", "Cancelar desconto (título devolvido pelo banco)"],
+        ["estornar-cancelamento-desconto", "fa-undo", "Estornar cancelamento do desconto"],
     ]],
 ];
 
@@ -239,6 +244,8 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
                 if (recebido(t) || t.situacao === "agrupado") return toastr["info"]("Só títulos em aberto e ainda não agrupados podem ser agrupados ou desmembrados.");
                 abrirAgrupamento("R", t); break;
             case "cancelar-agrupamento": cancelarAgrupamento("R", t, aoAlterar); break;
+            case "cancelar-desconto": cancelarDesconto(t, aoAlterar); break;
+            case "estornar-cancelamento-desconto": estornarCancelamento(t, aoAlterar); break;
             default: break;
         }
     });

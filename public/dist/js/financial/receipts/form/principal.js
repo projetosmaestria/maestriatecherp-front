@@ -3,6 +3,10 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
+import {
+    configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto, configBuscaProjeto, textoProjeto,
+    configBuscaAtividade, textoAtividade,
+} from "../../../helpers/buscas/financeiro.js";
 
 /*
  * Financeiro > Contas a receber: formulário único (create/edit/view) do título a receber.
@@ -74,28 +78,14 @@ const BUSCAS = {
         ...configBuscaCliente({ titulo: "Cliente" }),
         ...configCampo("cliente", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${nomeCliente(r)}` })),
     }),
+    // Buscas compartilhadas dos cadastros financeiros (helpers/buscas/financeiro.js)
     plano_financeiro: () => abrirBusca({
-        titulo: "Plano financeiro",
-        endpoint: "/plano_financeiro/",
-        params: { ativo: "S" },
-        placeholder: "Nome ou código",
-        ordem: { campo: "nome", ordem: "asc" },
-        item: (r) => ({
-            codigo: r.codigo,
-            titulo: r.nome,
-            subtitulo: r.cod_contabil || "",
-            selo: r.receita_despesa === "R" ? { texto: "Receita", cor: "success" } : r.receita_despesa === "D" ? { texto: "Despesa", cor: "danger" } : null,
-        }),
-        ...configCampo("plano_financeiro", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` })),
+        ...configBuscaPlanoFinanceiro(),
+        ...configCampo("plano_financeiro", (r) => ({ valor: r.codigo, texto: textoPlanoFinanceiro(r) })),
     }),
     centro_custo: () => abrirBusca({
-        titulo: "Centro de custo",
-        endpoint: "/centro_custo/",
-        params: { ativo: "S" },
-        placeholder: "Nome ou código",
-        ordem: { campo: "nome", ordem: "asc" },
-        item: (r) => ({ codigo: r.codigo, titulo: r.nome }),
-        ...configCampo("centro_custo", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` })),
+        ...configBuscaCentroCusto(),
+        ...configCampo("centro_custo", (r) => ({ valor: r.codigo, texto: textoCentroCusto(r) })),
     }),
     vendedor: () => abrirBusca({
         titulo: "Vendedor",
@@ -107,25 +97,15 @@ const BUSCAS = {
         ...configCampo("vendedor", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` })),
     }),
     projeto: () => abrirBusca({
-        titulo: "Projeto",
-        endpoint: "/projeto/",
-        params: { ativo: "S" },
-        placeholder: "Descrição do projeto",
-        ordem: { campo: "id_projeto", ordem: "desc" },
-        item: (r) => ({ codigo: r.id_projeto, titulo: r.descricao }),
-        ...configCampo("projeto", (r) => ({ valor: r.id_projeto, texto: `${r.id_projeto} - ${r.descricao}` }), () => campoBusca("atividade", { valor: "", texto: "" })),
+        ...configBuscaProjeto(),
+        ...configCampo("projeto", (r) => ({ valor: r.id_projeto, texto: textoProjeto(r) }), () => campoBusca("atividade", { valor: "", texto: "" })),
     }),
     atividade: () => {
         const projeto = $("#projeto_id").val();
         if (!projeto) return toastr["info"]("Escolha o projeto antes da atividade.");
         abrirBusca({
-            titulo: `Atividades do projeto ${projeto}`,
-            endpoint: "/projeto_atividade/",
-            params: () => ({ id_projeto: projeto }),
-            placeholder: "Descrição da atividade",
-            ordem: { campo: "id_atividade", ordem: "desc" },
-            item: (r) => ({ codigo: r.id_atividade, titulo: r.descricao }),
-            ...configCampo("atividade", (r) => ({ valor: r.id_atividade, texto: `${r.id_atividade} - ${r.descricao}` })),
+            ...configBuscaAtividade(projeto),
+            ...configCampo("atividade", (r) => ({ valor: r.id_atividade, texto: textoAtividade(r) })),
         });
     },
 };
