@@ -209,6 +209,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('product_labels/edit/(:num)', 'Product_labels::edit/$1');
         $routes->get('product_labels/view/(:num)', 'Product_labels::view/$1');
         $routes->get('product_labels/exportar/(:alpha)', 'Product_labels::exportar/$1');
+        $routes->get('product_models', 'Product_models::index');
+        $routes->get('product_models/create', 'Product_models::create');
+        $routes->get('product_models/edit/(:num)', 'Product_models::edit/$1');
+        $routes->get('product_models/view/(:num)', 'Product_models::view/$1');
+        $routes->get('product_models/exportar/(:alpha)', 'Product_models::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
