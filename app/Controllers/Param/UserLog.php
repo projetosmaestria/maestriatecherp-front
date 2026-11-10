@@ -89,7 +89,7 @@ class UserLog extends BaseController
         'garantia' => ['nome' => 'Garantias', 'tela' => 'general/warranties/view/'],
         'cad_sgru' => ['nome' => 'Grupos de serviços', 'tela' => 'general/service_groups/view/'],
         // Cadastro de serviços (gravado pela API /servico e pelo "Cadastrar serviço" da solicitação); sem tela de cadastro no SAX Web
-        'cad_serv' => ['nome' => 'Serviços', 'tela' => null],
+        'cad_serv' => ['nome' => 'Serviços', 'tela' => 'general/services/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
