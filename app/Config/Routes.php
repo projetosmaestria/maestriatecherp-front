@@ -702,7 +702,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
-        // PPCP > Previsão de carregamento (1025, recurso exclusivo: Config\Empresas 'previsao_carregamento')
+        // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
         $routes->get('loading_forecast', 'LoadingForecast::index');
         $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
         $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');

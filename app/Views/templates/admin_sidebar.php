@@ -1635,7 +1635,7 @@
 			</li>
 			<?php if (empresa_recurso('previsao_carregamento')): ?>
 			<li class="nav-item">
-				<a <?= bloqueio_permissao('1025.01') ?> href="<?= base_url('ppcp/loading_forecast') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\LoadingForecast") ? 'active' : '' ?>">
+				<a <?= bloqueio_permissao('1028.01') ?> href="<?= base_url('ppcp/loading_forecast') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\LoadingForecast") ? 'active' : '' ?>">
 					<i class="fas fa-truck-loading nav-icon"></i>
 					<p>Previsão de carregamento</p>
 				</a>

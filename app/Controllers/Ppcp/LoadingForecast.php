@@ -12,13 +12,13 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * VT, survey e projeto do projeto do pedido), a situação de cada item, a exportação e o checklist de carregamento.
  * Os dados vêm de GET /previsao_carregamento e /previsao_carregamento/checklist (API, controllers/ppcp/previsao_carregamento.js).
  *
- * Permissões (Aba PPCP > Producao > 1025 - Previsão de carregamento): .01 Consultar, .02 Checklist de carregamento, .03 Relatórios.
+ * Permissões (Aba PPCP > Producao > 1028 - Previsão de carregamento): .01 Consultar, .02 Checklist de carregamento, .03 Relatórios.
  */
 class LoadingForecast extends BaseController
 {
-    private const CONSULTAR = '1025.01';
-    private const CHECKLIST = '1025.02';
-    private const RELATORIOS = '1025.03';
+    private const CONSULTAR = '1028.01';
+    private const CHECKLIST = '1028.02';
+    private const RELATORIOS = '1028.03';
     private const SITUACOES = ['carregado' => 'Carregado', 'concluido' => 'Concluído', 'aguardando' => 'Aguardando informações', 'pendente' => 'Pendente'];
     private const CORES = ['carregado' => '#0069d9', 'concluido' => '#28a745', 'aguardando' => '#d39e00', 'pendente' => '#dc3545'];
     private const ORDENS = ['pedido', 'data_pedido', 'cliente', 'data_programada'];

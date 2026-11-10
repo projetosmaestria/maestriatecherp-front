@@ -306,9 +306,9 @@ if (!function_exists('permissoes_grupos')) {
             '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
-            // PPCP > Previsão de carregamento (recurso exclusivo da Amplisign)
-            '1025' => [
-                'caminho' => 'Aba PPCP &gt; Producao &gt; 1025 - Previsão de carregamento',
+            // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
+            '1028' => [
+                'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',
                 'objeto' => 'a previsão de carregamento',
                 'funcoes' => [
                     '01' => ['consultar a previsão de carregamento', 'Consultar'],

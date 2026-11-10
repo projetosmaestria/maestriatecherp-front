@@ -4,8 +4,8 @@
 <?php
 // Ações da tela: sem a permissão o botão aparece e o clique mostra o aviso
 $atributosAvisos = implode(' ', array_filter([
-    bloqueio_permissao('1025.02', 'data-aviso-checklist'),
-    bloqueio_permissao('1025.03', 'data-aviso-exportar'),
+    bloqueio_permissao('1028.02', 'data-aviso-checklist'),
+    bloqueio_permissao('1028.03', 'data-aviso-exportar'),
 ]));
 ?>
 
@@ -67,7 +67,7 @@ $atributosAvisos = implode(' ', array_filter([
                     <i class="fas fa-stopwatch mr-1"></i> Apontamento
                 </a>
                 <div class="btn-group tn-exportar">
-                    <button <?= bloqueio_permissao('1025.03') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <button <?= bloqueio_permissao('1028.03') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
@@ -77,7 +77,7 @@ $atributosAvisos = implode(' ', array_filter([
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <button type="button" class="btn btn-primary" id="btnChecklistSelecionados" <?= bloqueio_permissao('1025.02') ?> title="Checklist de carregamento dos pedidos marcados (até 10 por vez)">
+                <button type="button" class="btn btn-primary" id="btnChecklistSelecionados" <?= bloqueio_permissao('1028.02') ?> title="Checklist de carregamento dos pedidos marcados (até 10 por vez)">
                     <i class="fas fa-clipboard-check mr-1"></i> Checklist
                 </button>
             </div>
