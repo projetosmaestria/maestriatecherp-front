@@ -630,6 +630,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
         $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
+        $routes->get('stock_transfers', 'Stock_transfers::index');
+        $routes->get('stock_transfers/create', 'Stock_transfers::create');
+        $routes->get('stock_transfers/edit/(:num)', 'Stock_transfers::edit/$1');
+        $routes->get('stock_transfers/view/(:num)', 'Stock_transfers::view/$1');
+        $routes->get('stock_transfers/imprimir', 'Stock_transfers::imprimir');
+        $routes->get('stock_transfers/exportar/(:alpha)', 'Stock_transfers::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');
@@ -701,6 +707,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
+        // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
+        $routes->get('loading_forecast', 'LoadingForecast::index');
+        $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
+        $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['GET', 'POST'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
