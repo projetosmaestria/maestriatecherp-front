@@ -189,6 +189,10 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 1012 - Alterações dinâmicas de clientes',
                 'funcoes' => ['01' => ['usar as alterações dinâmicas de clientes', 'Acessar/Efetuar']],
             ],
+            '363' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 363 - Alteração dinâmica',
+                'funcoes' => ['01' => ['usar a alteração dinâmica de produtos', 'Acessar']],
+            ],
             '396' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],

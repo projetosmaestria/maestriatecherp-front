@@ -295,6 +295,7 @@
 				"\App\Controllers\General\Product_classifications",
 				"\App\Controllers\General\Product_labels",
 				"\App\Controllers\General\Product_models",
+				"\App\Controllers\General\Products_bulk",
 				"\App\Controllers\General\Standard_kits",
 				"\App\Controllers\General\Grades",
 				"\App\Controllers\General\Grade_characteristics"
@@ -355,6 +356,12 @@
 						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/product_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_models") ? 'active' : '' ?>">
 							<i class="fas fa-shapes nav-icon"></i>
 							<p>Modelos de produto</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('363.01') ?> href="<?= base_url('general/products_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products_bulk") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Alteração dinâmica de produtos</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -214,6 +214,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('product_models/edit/(:num)', 'Product_models::edit/$1');
         $routes->get('product_models/view/(:num)', 'Product_models::view/$1');
         $routes->get('product_models/exportar/(:alpha)', 'Product_models::exportar/$1');
+        $routes->get('products_bulk', 'Products_bulk::index');
+        $routes->get('products_bulk/exportar/(:alpha)', 'Products_bulk::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
