@@ -404,6 +404,32 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+            '066' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 066 - Índice financeiro',
+                'objeto' => 'índices financeiros',
+                'funcoes' => ['01' => ['acessar o cadastro de índices financeiros', 'Acessar']],
+            ],
+            // Financeiro > Cadastros > Despesas de viagem (desktop: só .01 Cadastra, .02 Altera, .03 Exclui; a consulta é livre)
+            '200' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 200 - Despesas de Viagem',
+                'objeto' => 'despesas de viagem',
+                'funcoes' => [
+                    '01' => ['cadastrar despesas de viagem', 'Cadastra'],
+                    '02' => ['alterar despesas de viagem', 'Altera'],
+                    '03' => ['excluir despesas de viagem', 'Exclui'],
+                ],
+            ],
+            // Financeiro > Cadastros > Cotação de sucata (desktop: .01 Consulta, .02 Novo, .03 Alterar, .04 Excluir; sem Relatórios)
+            '717' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 717 - Cotação de Sucata',
+                'objeto' => 'cotações de sucata',
+                'funcoes' => ['01' => ['consultar as cotações de sucata', 'Consulta']],
+            ],
+            // Financeiro > Cadastros > Redes e bandeiras de cartão (o desktop não tem permissão para a tela)
+            '1025' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1025 - Redes e bandeiras de cartão', 'objeto' => 'redes e bandeiras de cartão'],
+            // Financeiro > Cadastros > Feriados (o desktop não tem permissão para a tela)
+            '1026' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1026 - Feriados', 'objeto' => 'feriados'],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
