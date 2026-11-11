@@ -1913,10 +1913,9 @@ $(document).ready(function () {
         elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_vendas').val())
     })*/
 
-  // Os valores de IRRF e INSS vêm do cálculo; as caixas só dizem se saem do total (recalcula em iniciarCamposFiscais)
-  $("#tributos").on("change", () => {
-    $("#dvTributos").toggle($("#tributos").is(":checked"));
-  });
+  // Os valores de IRRF e INSS vêm do cálculo; as caixas só dizem se saem do total (recalcula em iniciarCamposFiscais).
+  // A caixa "Tributos" desmarcada também vai ao cálculo (ICMS, IPI, PIS/COFINS, ISS e retenções zerados; IBS/CBS pela
+  // regra), então o quadro continua visível com o que será gravado
 
   $(".total_geral").on("change", () => {
     TotalGeral();

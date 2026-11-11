@@ -914,7 +914,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             <input class="custom-control-input" type="checkbox" id="tributos" <?= ($novo || $venda->tributos == 'S') ? 'checked' : '' ?>>
                                             <label for="tributos" class="custom-control-label">Calcular tributos</label>
                                         </div>
-                                        <div id="dvTributos" <?= (!$novo && $venda->tributos != 'S') ? 'style="display:none"' : '' ?>>
+                                        <div id="dvTributos">
                                             <?php
                                             // Valores calculados pela API (POST /fiscal/impostos); na gravação ela recalcula e ignora o que a tela mandar
                                             $campoValor = function (string $id, string $rotulo, $conteudo, string $extra = 'readonly') use ($moeda, $novo) { ?>

@@ -89,8 +89,11 @@ let ativo = false;
 function ativarCalculo() { ativo = true; }
 const calculoAtivo = () => ativo;
 
-// "Calcular tributos" ligado; no pedido aprovado (só dados gerais) a tela não recalcula (a API também não)
-const tributosLigados = () => ativo && $("#modo_edicao").val() !== "dados_gerais" && (!$("#tributos").length || $("#tributos").is(":checked"));
+// No pedido aprovado (só dados gerais) a tela não recalcula (a API também não)
+const tributosLigados = () => ativo && $("#modo_edicao").val() !== "dados_gerais";
+// Caixa "Tributos" desmarcada (cad_orca.TRIBUTOS = 'N'): vai ao cálculo como tributos = N, como a gravação (ponto 14 do
+// fiscal: ICMS, IPI, PIS/COFINS, ISS e retenções zerados; IBS/CBS pela regra) — a tela mostra o que será gravado
+const caixaTributos = () => !$("#tributos").length || $("#tributos").is(":checked");
 
 /** Corpo do POST /fiscal/impostos a partir da tela; null quando falta empresa, cliente ou itens. */
 function montarEntrada() {
@@ -109,6 +112,7 @@ function montarEntrada() {
     };
     const transacao = transacaoEfetiva();
     if (transacao > 0) entrada.transacao = transacao;
+    if (!caixaTributos()) entrada.tributos = "N";
     const consumidor = $("#consumidor_final").val();
     if (consumidor === "S" || consumidor === "N") entrada.consumidor_final = consumidor;
     const presenca = presencaNfe($("#indicador_presenca").val());
@@ -137,7 +141,7 @@ function despesasSemProdutos(entrada) {
 
 /**
  * Calcula pela API. Devolve { ok, resultado, erros, avisos, total } (total sem o acréscimo financeiro) ou null quando
- * ainda não dá para calcular (sem empresa, cliente ou itens) ou com "Calcular tributos" desligado.
+ * ainda não dá para calcular (sem empresa, cliente ou itens) ou no pedido aprovado.
  */
 async function GetImpostos() {
     if (!tributosLigados()) return null;
@@ -235,12 +239,6 @@ async function Impostos() {
     clearTimeout(agendado);
     if (!ativo) return null;
     if ($("#modo_edicao").val() === "dados_gerais") return null; // aprovado: mostra o que foi gravado
-    if (!tributosLigados()) {
-        preencherCampos(null);
-        mostrarAvisos();
-        if (funcaoTotal) funcaoTotal();
-        return null;
-    }
     const r = await GetImpostos();
     if (!r) {
         preencherCampos(null);
@@ -273,7 +271,7 @@ async function modalImpostosProduto(sequencia) {
     $corpo.html('<p class="text-muted mb-0"><span class="spinner-border spinner-border-sm mr-2"></span>Calculando os impostos…</p>');
     $("#modal-impostos").modal("show");
     if (!tributosLigados()) {
-        $corpo.html('<p class="mb-0">"Calcular tributos" está desligado: o pedido é gravado sem impostos.</p>');
+        $corpo.html('<p class="mb-0">Pedido aprovado: os impostos gravados não são recalculados.</p>');
         return;
     }
     const r = await GetImpostos();
@@ -293,7 +291,7 @@ async function modalImpostosProduto(sequencia) {
     const icms = it.icms || {}, st = it.icmsSt || {}, fcp = it.fcp || {}, fcpSt = it.fcpSt || {}, difal = it.difal || {};
     const ipi = it.ipi || {}, pis = it.pis || {}, cofins = it.cofins || {}, ibs = it.ibscbs || {};
     const cfop = it.cfop && it.cfop.cfop ? it.cfop.cfop : "—";
-    const avisos = r.avisos || [];
+    const avisos = [...(caixaTributos() ? [] : ['Caixa "Tributos" desmarcada: ICMS, IPI, PIS e COFINS zerados; IBS e CBS calculados pela regra.']), ...(r.avisos || [])];
     $corpo.html(
         `<p class="mb-2"><strong>Item ${escapar(sequencia)}</strong> · produto ${escapar(it.produto)} · valor líquido R$ ${moeda(it.liquido)} · total com impostos R$ ${moeda(it.total)} · CFOP ${escapar(cfop)}</p>`
         + bloco("ICMS", [linha("CST", icms.cst || "—"), linha("Base", `R$ ${moeda(icms.base)}`), linha("Alíquota", pct(icms.aliquota)), linha("Incidência", pct(icms.incidencia)), linha("Valor", `R$ ${moeda(icms.valor)}`), linha("Diferimento", pct(icms.diferimento))])

@@ -710,7 +710,7 @@
                                                                     <label for="tributos" class="form-check-label mb-2">Tributos</label>
                                                                 </div>
                                                             </div>
-                                                            <div id="dvTributos" class="card-body" <?= (isset($venda) && $venda->tributos != 'S') ? "style='display:none'" : '' ?>>
+                                                            <div id="dvTributos" class="card-body">
                                                                 <!-- Tributos Federais -->
                                                                 <div class="card">
                                                                     <div class="card-header">
