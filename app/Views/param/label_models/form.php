@@ -5,7 +5,7 @@
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
 $titulo = ['create' => 'Novo modelo de etiqueta', 'edit' => 'Editar modelo de etiqueta', 'view' => 'Modelo de etiqueta'][$method] ?? 'Modelo de etiqueta';
-$avisosAcoes = ['copiar' => '085.02', 'alterar' => '085.03'];
+$avisosAcoes = ['copiar' => '085.02', 'alterar' => '085.03', 'exportar' => '085.01'];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
 <!-- Fontes com as mesmas medidas das fontes do PDF (Helvetica = Arimo, Times = Tinos, Courier = Cousine) -->
@@ -22,6 +22,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-configuracoes-de-etiquetas', 'as configurações de etiquetas') ?>
                 <?php if ($method != 'create'): ?>
+                    <button type="button" class="btn btn-outline-secondary" id="btn_exportar_configuracao" <?= bloqueio_permissao('085.01') ?> title="Arquivo .json com o layout e a mídia, para importar em outra base"><i class="fas fa-file-code mr-1"></i> Exportar configuração</button>
                     <button type="button" class="btn btn-outline-secondary" id="btn_copiar" <?= bloqueio_permissao('085.02') ?>><i class="fas fa-copy mr-1"></i> Copiar</button>
                 <?php endif ?>
             </div>

@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { avisarErroEtiquetas } from "../../../helpers/etiquetas.js";
 import { svgElemento, svgEtiqueta, ajustarTextos, exemplosDoCatalogo, escapar } from "../utils/desenho.js";
 import { copiarModelo, previaModelo, calibracaoModelo } from "../utils/acoes.js";
+import { exportarConfiguracao } from "../utils/transferencia.js";
 
 /*
  * Editor do modelo de etiqueta (criar, editar e visualizar num módulo só). A etiqueta é um SVG com o viewBox em mm;
@@ -763,6 +764,15 @@ function ligarEventos() {
                 : { midia: m.midia, ajuste_x: num($("#ajuste_x").val()), ajuste_y: num($("#ajuste_y").val()) }, midiaAtual());
     });
     $("#btn_copiar").on("click", () => { if (!avisoPermissao("copiar") && estado.modelo.id) copiarModelo(estado.modelo); });
+    // Exporta a versão gravada do modelo (com alterações não salvas, avisa antes)
+    $("#btn_exportar_configuracao").on("click", async () => {
+        if (avisoPermissao("exportar") || !estado.modelo.id) return;
+        if (estado.alterado && !estado.leitura) {
+            const r = await Swal.fire({ icon: "question", title: "Exportar configuração", text: "Há alterações não salvas. O arquivo sai com a versão gravada do modelo. Exportar assim mesmo?", showCancelButton: true, confirmButtonText: "Exportar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265" });
+            if (!r.isConfirmed) return;
+        }
+        exportarConfiguracao({ ids: [estado.modelo.id] });
+    });
 
     $("#btn_salvar").on("click", salvar);
     $(window).on("beforeunload", (e) => {

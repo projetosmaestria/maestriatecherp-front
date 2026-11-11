@@ -1,6 +1,7 @@
 import { criarListagem } from "./utils/listagem.js";
 import { criarPreviaModelo } from "./utils/detalhe.js";
 import { ligarAcoesModelo, excluirModelos } from "./utils/acoes.js";
+import { exportarConfiguracao, importarConfiguracao, MAX_MODELOS } from "./utils/transferencia.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -9,7 +10,8 @@ import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 
 /*
  * Parâmetros > Configurações de etiquetas: listagem dos modelos (padrão de Cadastros > Fornecedores) com filtros na
- * tela, filtro avançado, colunas escolhidas, exportação, prévia lateral com a miniatura e "Mais ações".
+ * tela, filtro avançado, colunas escolhidas, exportação, prévia lateral com a miniatura e "Mais ações". A configuração
+ * dos modelos (selecionados ou filtrados) é exportada em .json e importada em outra base (utils/transferencia.js).
  */
 
 const TELA = "modelos_etiqueta";
@@ -99,6 +101,7 @@ $(async function () {
     const atualizarBotaoRemover = () => {
         const qtd = selecionados().length;
         $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+        $("#btnExportarConfiguracao span").text(qtd ? `Configuração ${qtd === 1 ? "do modelo selecionado" : `dos ${qtd} selecionados`} (.json)` : "Configuração dos modelos filtrados (.json)");
     };
 
     const montarGrid = () => {
@@ -137,6 +140,19 @@ $(async function () {
             recarregar();
         }
     });
+
+    // Configuração para outra base: os selecionados ou, sem seleção, os filtrados (até 50 por arquivo)
+    $("#btnExportarConfiguracao").on("click", (e) => {
+        e.preventDefault();
+        const ids = selecionados();
+        if (ids.length) return exportarConfiguracao({ ids });
+        const total = tabela.page.info().recordsDisplay;
+        if (total > MAX_MODELOS) {
+            return Swal.fire({ icon: "info", title: "Muitos modelos", text: `Os filtros trazem ${total} modelos e o arquivo leva até ${MAX_MODELOS}. Marque na grid os modelos a exportar ou refine os filtros.`, confirmButtonColor: "#375265" });
+        }
+        exportarConfiguracao({ filtros: lerFiltros() });
+    });
+    $("#btnImportarConfiguracao").on("click", () => importarConfiguracao({ aoConcluir: recarregar }));
 
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();

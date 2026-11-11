@@ -1,10 +1,12 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, base, escapar } from "../../../helpers/acoes_registro.js";
 import { pdfEtiquetas, mostrarPdf, avisarErroEtiquetas } from "../../../helpers/etiquetas.js";
+import { exportarConfiguracao } from "./transferencia.js";
 
 /*
  * Ações dos modelos de etiqueta (menu "Mais ações" da linha e da prévia, e o editor): copiar, pré-visualizar o PDF
- * com os dados de exemplo, folha de calibração, ativar/inativar, tornar padrão e excluir. Sem a permissão o item
+ * com os dados de exemplo, folha de calibração, exportar a configuração (.json para outra base), ativar/inativar,
+ * tornar padrão e excluir. Sem a permissão o item
  * aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo (085.02/.03/.04).
  */
 
@@ -18,6 +20,7 @@ export function menuModelo(m) {
             ["copiar", "fa-copy", m.sistema === "S" ? "Copiar para personalizar" : "Copiar"],
             ["previa", "fa-file-pdf", "Pré-visualizar PDF (dados de exemplo)"],
             ["calibracao", "fa-crosshairs", "Folha de calibração"],
+            ["exportar", "fa-file-download", "Exportar configuração (.json)"],
         ]],
         ["Situação", [
             ...(m.padrao === "S" || m.ativo === "N" ? [] : [["padrao", "fa-star", "Tornar padrão"]]),
@@ -95,6 +98,7 @@ export function ligarAcoesModelo({ aoConcluir }) {
             case "copiar": copiarModelo(m); break;
             case "previa": previaModelo({ modelo_id: m.id, quantidade: m.midia ? Math.min(m.midia.colunas * m.midia.linhas, 3) : 1 }, `Prévia · ${m.nome}`, m.midia); break;
             case "calibracao": calibracaoModelo({ modelo_id: m.id }, m.midia); break;
+            case "exportar": exportarConfiguracao({ ids: [m.id] }); break;
             case "padrao": if (await alterar(m, { padrao: "S" }, `"${m.nome}" agora é o padrão.`)) aoConcluir(); break;
             case "situacao": if (await alterar(m, m.ativo === "N" ? { ativo: "S" } : { ativo: "N", padrao: "N" }, m.ativo === "N" ? "Modelo ativado." : "Modelo inativado.")) aoConcluir(); break;
             case "excluir": if (await excluirModelos([m.id], `o modelo "${escapar(m.nome)}"`)) aoConcluir(); break;

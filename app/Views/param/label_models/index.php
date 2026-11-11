@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 // Ações da linha, da prévia e do menu "Mais ações": sem a permissão o item aparece e o clique mostra o aviso
-$avisosAcoes = ['novo' => '085.02', 'copiar' => '085.02', 'alterar' => '085.03', 'situacao' => '085.03', 'padrao' => '085.03', 'excluir' => '085.04'];
+$avisosAcoes = ['novo' => '085.02', 'copiar' => '085.02', 'exportar' => '085.01', 'alterar' => '085.03', 'situacao' => '085.03', 'padrao' => '085.03', 'excluir' => '085.04'];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
 <!-- Fontes com as medidas das fontes do PDF (Helvetica, Times, Courier) para a miniatura da etiqueta -->
@@ -27,10 +27,16 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         <a <?= bloqueio_permissao('085.05') ?> class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a <?= bloqueio_permissao('085.05') ?> class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a <?= bloqueio_permissao('085.05') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <h6 class="dropdown-header">Configuração para outra base</h6>
+                        <a <?= bloqueio_permissao('085.01') ?> class="dropdown-item" href="#" id="btnExportarConfiguracao" title="Arquivo .json com o layout e a mídia dos modelos, para importar em outra base"><i class="fas fa-file-code text-primary mr-2"></i><span>Configuração dos modelos filtrados (.json)</span></a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-outline-danger tn-remover" <?= $permissoes['pode_excluir'] ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('085.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnImportarConfiguracao" <?= bloqueio_permissao('085.02') ?> title="Criar modelos a partir de um arquivo exportado de outra base">
+                    <i class="fas fa-file-import mr-1"></i> Importar configuração
                 </button>
                 <a <?= bloqueio_permissao('085.02') ?> href="<?= base_url('param/label_models/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo modelo
