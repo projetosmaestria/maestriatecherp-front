@@ -787,6 +787,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
         $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
+        $routes->get('administration_contracts', 'Administration_contracts::index');
+        $routes->get('administration_contracts/create', 'Administration_contracts::create');
+        $routes->get('administration_contracts/edit/(:num)', 'Administration_contracts::edit/$1');
+        $routes->get('administration_contracts/view/(:num)', 'Administration_contracts::view/$1');
+        $routes->get('administration_contracts/exportar/(:alpha)', 'Administration_contracts::exportar/$1');
+        $routes->get('administration_contracts/documento/(:alpha)/(:num)', 'Administration_contracts::documento/$1/$2');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');

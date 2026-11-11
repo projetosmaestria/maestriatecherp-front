@@ -15,6 +15,8 @@ class Empresas extends BaseConfig
         'planilhas_tagliari' => ['tagliari'],
         // Amplisign: o banco continua com o nome antigo (engepad); demo para os prints da wiki
         'previsao_carregamento' => ['engepad', 'amplisign', 'demo'],
+        // Contrato de administração e procuração com o texto do modelo do desktop (Ingá Empreendimentos)
+        'contrato_adm_modelos' => ['ingaempreendimentos'],
     ];
 
     /**
@@ -30,6 +32,10 @@ class Empresas extends BaseConfig
         'previsao_carregamento' => [
             'nome' => 'Previsão de carregamento',
             'descricao' => 'Painel do PPCP com os itens dos pedidos por cliente, dealer e pedido, a situação de cada item e o checklist de carregamento.',
+        ],
+        'contrato_adm_modelos' => [
+            'nome' => 'Contrato de administração e procuração',
+            'descricao' => 'Imprime o instrumento de contrato de administração e a procuração do proprietário com o texto próprio da imobiliária.',
         ],
     ];
 }

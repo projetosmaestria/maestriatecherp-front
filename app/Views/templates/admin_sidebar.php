@@ -1538,7 +1538,7 @@
 					['Tabela de isenção e redução do IR', 'fa-table', 'realty/income_tax_reductions', '447.01', '\App\Controllers\Realty\Income_tax_reductions'],
 				]],
 				['Contratos de administração', 'fa-file-signature', [
-					['Lista de contratos de administração', 'fa-list'],
+					['Lista de contratos de administração', 'fa-list', 'realty/administration_contracts', '448.01', '\App\Controllers\Realty\Administration_contracts'],
 					['Lançamentos extras do proprietário', 'fa-plus-circle'],
 				]],
 				['Contratos de locação', 'fa-file-contract', [

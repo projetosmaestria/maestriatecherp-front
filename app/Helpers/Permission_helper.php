@@ -241,6 +241,12 @@ if (!function_exists('permissoes_grupos')) {
             // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física e Tabela de isenção e redução do IR
             // (no desktop as duas usam 447 - Tabela IR PF)
             '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda e de redução do IR'],
+            // Imobiliária > Contratos de administração (no desktop: 448 - Contrato de Adm)
+            '448' => [
+                'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Adm',
+                'objeto' => 'contratos de administração',
+                'funcoes' => ['06' => ['cancelar contratos de administração', 'Cancelar contrato'], '07' => ['duplicar contratos de administração', 'Duplicar contrato']],
+            ],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
