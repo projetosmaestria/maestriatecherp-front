@@ -146,6 +146,7 @@ Toda tela nova ou refeita inclui a revisão das tabelas que ela usa, apresentada
 Cuidados:
 
 - O SAX desktop usa o mesmo banco e grava `0` para "sem vínculo": não crie chave estrangeira nesses campos. Valide os códigos na API ao gravar (resposta 422 com a lista dos problemas).
+- **Registros órfãos não são excluídos** (padrão em todo script): o campo que faz o vínculo com o registro que não existe mais recebe `NULL` (`UPDATE ... SET CAMPO = NULL WHERE` o código não existe na tabela de origem); se a coluna for `NOT NULL`, o script antes a altera para aceitar nulo. Registros repetidos continuam podendo ser removidos.
 - Mudanças de estrutura vão num script SQL na pasta `api/scripts_banco/` (registrado no `README.md` da pasta: o que faz, ordem de aplicação, impacto no desktop e onde já foi aplicado), parametrizado com `${DB_PREFIX}` e com `USE` em cada seção (o MySQL 5.6 exige banco selecionado em `DELETE` com apelido). Exemplo: `api/scripts_banco/script_vinculos_fornecedor.sql`.
 - Faça backup das tabelas antes de aplicar no banco local e avise o impacto no desktop.
 
