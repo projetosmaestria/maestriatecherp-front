@@ -163,6 +163,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');
         $routes->get('service_groups/view/(:num)', 'Service_groups::view/$1');
         $routes->get('service_groups/exportar/(:alpha)', 'Service_groups::exportar/$1');
+        $routes->get('services', 'Services::index');
+        $routes->get('services/create', 'Services::create');
+        $routes->get('services/edit/(:num)', 'Services::edit/$1');
+        $routes->get('services/view/(:num)', 'Services::view/$1');
+        $routes->get('services/exportar/(:alpha)', 'Services::exportar/$1');
 
         $routes->get('service_types', 'Service_types::index');
         $routes->get('service_types/create', 'Service_types::create');
@@ -792,6 +797,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');
         $routes->get('income_tax_tables/view/(:num)', 'Income_tax_tables::view/$1');
         $routes->get('income_tax_tables/exportar/(:alpha)', 'Income_tax_tables::exportar/$1');
+        $routes->get('income_tax_reductions', 'Income_tax_reductions::index');
+        $routes->get('income_tax_reductions/create', 'Income_tax_reductions::create');
+        $routes->get('income_tax_reductions/edit/(:num)', 'Income_tax_reductions::edit/$1');
+        $routes->get('income_tax_reductions/view/(:num)', 'Income_tax_reductions::view/$1');
+        $routes->get('income_tax_reductions/exportar/(:alpha)', 'Income_tax_reductions::exportar/$1');
     });
 
     $routes->group('api', function($routes) {

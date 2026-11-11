@@ -230,6 +230,7 @@ if (!function_exists('permissoes_grupos')) {
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
             '1015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1015 - Ambientes', 'objeto' => 'ambientes'],
             '1016' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1016 - Garantias', 'objeto' => 'garantias'],
+            '013' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 013 - Cadastro', 'objeto' => 'serviços', 'funcoes' => ['05' => ['exportar a lista de serviços', 'Relatórios'], '06' => ['ver os clientes que compraram o serviço', 'Clientes que compraram este serviço'], '07' => ['ver os fornecedores do serviço', 'Fornecedores deste serviço']]],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
@@ -237,8 +238,9 @@ if (!function_exists('permissoes_grupos')) {
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
             // Imobiliária > Cadastros > Ramos de atividade (no desktop: 446 - Ramo de atividade)
             '446' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 446 - Ramo de atividade', 'objeto' => 'ramos de atividade'],
-            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
-            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
+            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física e Tabela de isenção e redução do IR
+            // (no desktop as duas usam 447 - Tabela IR PF)
+            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda e de redução do IR'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)

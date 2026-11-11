@@ -412,6 +412,7 @@
 			<!-- Serviços -->
 			<?php
 			$menu_open = in_array($controller, [
+				"\App\Controllers\General\Services",
 				"\App\Controllers\General\Service_groups",
 				"\App\Controllers\General\Service_types"
 			]);
@@ -425,6 +426,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('013.01') ?> href="<?= base_url('general/services') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Services") ? 'active' : '' ?>">
+							<i class="fas fa-wrench nav-icon"></i>
+							<p>Serviços</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
@@ -1528,7 +1535,7 @@
 					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
-					['Tabela de isenção e redução do IR', 'fa-table'],
+					['Tabela de isenção e redução do IR', 'fa-table', 'realty/income_tax_reductions', '447.01', '\App\Controllers\Realty\Income_tax_reductions'],
 				]],
 				['Contratos de administração', 'fa-file-signature', [
 					['Lista de contratos de administração', 'fa-list'],
