@@ -631,6 +631,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_transfers/view/(:num)', 'Stock_transfers::view/$1');
         $routes->get('stock_transfers/imprimir', 'Stock_transfers::imprimir');
         $routes->get('stock_transfers/exportar/(:alpha)', 'Stock_transfers::exportar/$1');
+        // Compras e Estoque > Requisições (material para consumo, movinterno TIPO_MOV 'Q')
+        $routes->get('stock_requisitions', 'Stock_requisitions::index');
+        $routes->get('stock_requisitions/create', 'Stock_requisitions::create');
+        $routes->get('stock_requisitions/edit/(:num)', 'Stock_requisitions::edit/$1');
+        $routes->get('stock_requisitions/view/(:num)', 'Stock_requisitions::view/$1');
+        $routes->get('stock_requisitions/abrir/(:num)', 'Stock_requisitions::abrir/$1');
+        $routes->get('stock_requisitions/imprimir', 'Stock_requisitions::imprimir');
+        $routes->get('stock_requisitions/exportar/(:alpha)', 'Stock_requisitions::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');

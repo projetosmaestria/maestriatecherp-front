@@ -718,6 +718,7 @@
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Stock_transfers",
+				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
 			]);
 			?>
@@ -771,6 +772,12 @@
 						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_transfers") ? 'active' : '' ?>">
 							<i class="fas fa-exchange-alt nav-icon"></i>
 							<p>Transferências entre setores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_requisitions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_requisitions") ? 'active' : '' ?>">
+							<i class="fas fa-dolly nav-icon"></i>
+							<p>Requisições</p>
 						</a>
 					</li>
 					<li class="nav-item">
