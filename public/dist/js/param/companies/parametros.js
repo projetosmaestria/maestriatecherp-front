@@ -70,10 +70,10 @@ async function carregarRegras(id) {
         : login ? `No SAX Web, neste login, valem os parâmetros da empresa ${login}.` : "");
 }
 
-/** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou. */
+/** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou, ou o que gravou. */
 async function gravarRegras(id) {
     const corpo = regras.mudancas();
-    if (!Object.keys(corpo).length) return true;
+    if (!Object.keys(corpo).length) return {};
     const aviso = avisoPermissao("empresa");
     if (aviso) {
         await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
@@ -84,7 +84,7 @@ async function gravarRegras(id) {
         await avisarErroApi(r, "Não foi possível gravar as regras da empresa");
         return false;
     }
-    return true;
+    return corpo;
 }
 let listaStatusGlobal = [];
 let statusSeparacaoGrid = [];
@@ -456,7 +456,8 @@ async function salvarParametrosCompletos(empresaId) {
 
     try {
         // 0. Regras das telas (parâmetros do desktop por empresa): sem permissão ou com erro, não grava o resto
-        if (!(await gravarRegras(empresaId))) {
+        const regrasGravadas = await gravarRegras(empresaId);
+        if (!regrasGravadas) {
             btn.prop("disabled", false).html(textoOriginal);
             return;
         }
@@ -474,6 +475,14 @@ async function salvarParametrosCompletos(empresaId) {
             foto_obrigatoria_faturamento_entrada: $("#foto_obrigatoria_faturamento_entrada").is(":checked") ? 'S' : 'N',
             ...dadosWhatsapp()
         };
+        // O carrinho obrigatório e os status disponíveis também estão nas Regras das telas: o que foi mudado lá
+        // prevalece (senão esta aba gravaria de volta o valor antigo)
+        if (regrasGravadas.habilitar_separacao_caixa !== undefined) {
+            dadosApp.habilitar_separacao_caixa = regrasGravadas.habilitar_separacao_caixa;
+        }
+        if (regrasGravadas.status_separacao !== undefined) {
+            dadosApp.status_separacao = String(regrasGravadas.status_separacao || "").split(",").filter(Boolean).map(Number);
+        }
 
         // A API devolve o motivo (403 com o caminho da permissão 315.03, 404 se a empresa não está liberada, 422 nos campos)
         const salvarApp = await api_requisicao("POST", "/empresa_parametros", dadosApp);

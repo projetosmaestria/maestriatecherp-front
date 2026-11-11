@@ -221,7 +221,7 @@
                                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                                         <div>
                                                             <h6 class="font-weight-bold text-dark mb-1">
-                                                                <i class="fas fa-box text-success mr-1"></i> Habilitar Separação por Caixa
+                                                                <i class="fas fa-box text-success mr-1"></i> Separação com carrinho obrigatória
                                                             </h6>
                                                             <span class="badge badge-light border text-muted">Vínculo de Logística</span>
                                                         </div>
@@ -231,7 +231,7 @@
                                                         </div>
                                                     </div>
                                                     <p class="text-muted small mb-0">
-                                                        Quando <b>habilitado</b>, exige a leitura do QR Code do caixa ou carrinho antes de iniciar a separação, vinculando o recipiente ao usuário logado e ao pedido com registro de histórico completo.
+                                                        <b>Sim:</b> o separador precisa ler o carrinho (caixa) no aplicativo de celular para começar a separação, e a conferência e a embalagem no SAX Separação começam pela leitura desse carrinho. <b>Não:</b> separa sem carrinho — o aplicativo não pede nem vincula carrinho e o SAX Separação separa pelo número do pedido.
                                                     </p>
                                                 </div>
                                             </div>
@@ -309,14 +309,14 @@
                                                 <div class="card-header bg-light py-2">
                                                     <div class="d-flex justify-content-between align-items-center">
                                                         <h6 class="font-weight-bold text-dark mb-0">
-                                                            <i class="fas fa-list-ol text-primary mr-1"></i> Status Visíveis para Separação no Aplicativo
+                                                            <i class="fas fa-list-ol text-primary mr-1"></i> Status disponíveis para separação (aplicativo e SAX Separação)
                                                         </h6>
                                                         <span class="badge badge-primary" id="badge_total_status_separacao">0 configurados</span>
                                                     </div>
                                                 </div>
                                                 <div class="card-body">
                                                     <p class="text-muted small mb-3">
-                                                        Defina abaixo quais status de pedidos devem ser mostrados na lista de separação do aplicativo. Se a lista estiver vazia, todos os pedidos liberados serão exibidos.
+                                                        Status dos pedidos que aparecem para separar na lista do aplicativo de celular e do SAX Separação. Se a lista estiver vazia, todos os pedidos liberados aparecem. No SAX Separação, F4 mostra também os outros status; separar um deles exige a permissão 580.04 (Separar pedido fora dos status disponíveis).
                                                     </p>
                                                     
                                                     <div class="row align-items-end mb-3">

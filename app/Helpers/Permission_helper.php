@@ -779,6 +779,15 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
                 ],
             ],
+            // Separação de pedidos (SAX Separação no Windows e aplicativo): 580.04 é do SAX Web (script_separacao_fora_status_permissao.sql)
+            '580' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 580 - Separação de Produtos',
+                'objeto' => 'a separação de pedidos',
+                'funcoes' => [
+                    '02' => ['encerrar a separação sem separar todos os produtos', 'Finalizar a separação de mercadorias sem separar todos os produtos do pedido'],
+                    '04' => ['separar pedidos fora dos status disponíveis para separação', 'Separar pedido fora dos status disponíveis'],
+                ],
+            ],
             // Vendas > Relatórios gerenciais > Ocorrências da separação (log da aplicação SAX Separação)
             '1017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1017 - Ocorrências da separação',
