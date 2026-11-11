@@ -413,6 +413,8 @@ class Auth extends BaseController
                     'prefixo' => $body->empresa->prefixo ?? $this->dadosEmpresa->prefixo ?? '',
                     'api' => $salva['api'],
                     'token' => $salva['token'],
+                    // API própria com várias empresas (devolveu a empresa no login): as URLs levam /cnpj/<cnpj>
+                    'api_cnpj' => $salva['api'] !== '' && !empty($body->empresa->cnpj),
                     // Conferência periódica do servidor da empresa (empresa_conferir_sessao no AuthFilter)
                     'conferida_em' => time(),
                 ]);

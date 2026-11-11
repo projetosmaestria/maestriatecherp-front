@@ -9,7 +9,9 @@
  *   - na URL: API_URL/cnpj/<cnpj>/rota (vale também para imagens e links da API no navegador);
  *   - no header x-empresa (curl_opts() em Curl_helper.php).
  * Cliente com servidor próprio (url_node na Xkey, temporário até migrar): a API e o token-api-sax dele vêm
- * da consulta do CNPJ, e todas as chamadas vão para a API dele, sem o /cnpj/<cnpj>.
+ * da consulta do CNPJ, e todas as chamadas vão para a API dele, com o header x-empresa. O /cnpj/<cnpj> só vai
+ * quando a API dele atende várias empresas (o login devolveu a empresa: 'api_cnpj' na sessão); a API antiga,
+ * de banco único, não entende o /cnpj/.
  * Com MULTI_EMPRESA = N (banco único, legado) tudo funciona como numa instalação por cliente.
  */
 
@@ -211,13 +213,14 @@ function empresa_cnpj(): string
 /**
  * URL da API com a empresa: api_url_empresa() para o servidor (API_URL) e api_url_empresa(true)
  * para o navegador (API_URL_PUBLICA, quando o endereço visto pelo navegador é outro).
- * Cliente com servidor próprio: a URL da API dele (url_node), igual para o servidor e o navegador.
+ * Cliente com servidor próprio: a URL da API dele (url_node), igual para o servidor e o navegador, com o
+ * /cnpj/<cnpj> quando ela atende várias empresas (fotos e links abertos no navegador não levam o x-empresa).
  */
 function api_url_empresa(bool $navegador = false): string
 {
     $empresa = multi_empresa() ? empresa_atual() : null;
     if (!empty($empresa['api'])) {
-        return $empresa['api'];
+        return !empty($empresa['api_cnpj']) ? $empresa['api'] . '/cnpj/' . $empresa['cnpj'] : $empresa['api'];
     }
     $base = $navegador ? (getenv('API_URL_PUBLICA') ?: getenv('API_URL')) : getenv('API_URL');
     $base = rtrim((string) $base, '/');
