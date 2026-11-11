@@ -746,7 +746,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['ver o custo no relatório da requisição e da transferência', 'Visualizar relatório com o custo médio do produto'],
                     '09' => ['ver o preço de venda no relatório da requisição e da transferência', 'Visualizar relatório com o preço de venda do produto'],
                     '11' => ['efetuar a transferência sendo o responsável', 'Efetuar transferência sendo o Responsável'],
-                    '12' => ['transferir sem informar a ordem de produção', 'Obrigatório informar ordem de produção para efetuar transferência entre setores'],
+                    '12' => ['transferir sem informar a ordem de produção', 'Não Obrigatório informar ordem de produção para efetuar transferência entre setores'],
                 ],
             ],
             '051' => [
