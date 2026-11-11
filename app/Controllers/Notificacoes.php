@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ArquivosGerados;
+use App\Libraries\CurlExportacao;
 use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -159,6 +160,9 @@ class Notificacoes extends BaseController
             // Os mesmos filtros da tela, como se a exportação fosse aberta pelo navegador
             $this->request->setGlobal('get', (array) ($n->parametros->query ?? []));
             Exportacao::$destinoPadrao = $caminho;
+            // A tela pega o cliente compartilhado (Services::curlrequest): aqui ele espera a API sem o limite de 120 s
+            // do download na hora (o $this->curl desta classe continua o de antes)
+            \Config\Services::injectMock('curlrequest', CurlExportacao::criar(curl_opts()));
             $controller = new $classe();
             $controller->initController($this->request, service('response'), service('logger'));
             $retorno = $controller->{$metodo}(...$argumentos);
@@ -171,7 +175,11 @@ class Notificacoes extends BaseController
         } catch (\Throwable $e) {
             Exportacao::$destinoPadrao = null;
             log_message('error', 'Exportação em segundo plano ({id}): {erro}', ['id' => $id, 'erro' => $e->getMessage()]);
-            $erro = 'Erro inesperado ao gerar o arquivo. Tente novamente com mais filtros.';
+            $erro = stripos($e->getMessage(), 'timed out') !== false
+                ? 'O servidor demorou demais para enviar os dados. Tente novamente com mais filtros.'
+                : 'Erro inesperado ao gerar o arquivo. Tente novamente com mais filtros.';
+        } finally {
+            \Config\Services::resetSingle('curlrequest');
         }
 
         if ($erro === null) {
