@@ -71,7 +71,7 @@ class Dashboard extends BaseController
 
     private function prepararAtalhos(): void
     {
-        $rotas = service('routes')->getRoutes('get');
+        $rotas = service('routes')->getRoutes('GET');
         $this->context['atalhos'] = array_values(array_filter(self::ATALHOS, fn($a) => array_key_exists($a[0], $rotas)));
         // Com a tela de Ordens de produção, a lista "Precisa de atenção" abre a OP; sem ela, o Painel de operações filtrado
         $this->context['tem_ordens'] = (bool) preg_grep('#^ppcp/production_orders/view/#', array_keys($rotas));
