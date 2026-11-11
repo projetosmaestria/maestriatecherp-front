@@ -1,4 +1,4 @@
-import { GetListSpan } from "./helper.js"
+import { GetListSpan, DecimalToFloat } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
@@ -125,33 +125,28 @@ function SetParcelas(){
     ParcelasEventos()
 }
 
+// Parcelas em centavos; a última absorve o arredondamento para a soma bater com o total (a API confere: ±0,05)
 function CalculaValorParcelas(start = 0){
     let strct = $('#forma_pagamento').text().split(' ')[0].split('/')
     
     if(strct != 'DIAS'){
-        let total = $('#total_geral').val().replace('.','').replace(',','.')
+        const total = DecimalToFloat($('#total_geral').val()) || 0
+        const arredonda = (v) => Math.round((v + Number.EPSILON) * 100) / 100
+        const formata = (v) => v.toFixed(2).replace('.', ',')
         
         if(start < strct.length){
-            if(start == 0){
-                let valor = parseFloat(total)/(strct.length)
-                for(let i = 0; i < strct.length; i++){
-                    $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-                }    
-            }else{
-                let fixos = 0
-                for(let i = 0; i < start; i++){
-                    fixos += parseFloat($('#valor_parcela_'+i).val().replace('.','').replace(',','.'))
-                }
-
-                let valor = parseFloat(total-fixos)/(strct.length - start)
-                for(let i = start; i < strct.length; i++){
-                    $('#valor_parcela_'+i).val(valor.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-                }
-
-                let ajuste = $('#valor_parcela_'+(start-1)).val()
-                ajuste = parseFloat(ajuste.replace('.','').replace(',','.')).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
-                
-                $('#valor_parcela_'+(start-1)).val(ajuste)
+            let fixos = 0
+            for(let i = 0; i < start; i++){
+                fixos += DecimalToFloat($('#valor_parcela_'+i).val()) || 0
+            }
+            const restante = arredonda(total - fixos)
+            const quantidade = strct.length - start
+            const valor = arredonda(restante / quantidade)
+            let acumulado = 0
+            for(let i = start; i < strct.length; i++){
+                const parcela = i === strct.length - 1 ? arredonda(restante - acumulado) : valor
+                acumulado = arredonda(acumulado + parcela)
+                $('#valor_parcela_'+i).val(formata(parcela))
             }
         }
     }
@@ -184,4 +179,4 @@ async function ParcelasEventos(){
     }
 }
 
-export { GetFormaPagamento }
+export { GetFormaPagamento, CalculaValorParcelas }

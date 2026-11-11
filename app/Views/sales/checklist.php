@@ -69,6 +69,11 @@
                                     
                                     <input type="hidden" id="filial_id" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>">
                                     <input type="hidden" id="cliente_id" name="cliente_id" value="<?= (isset($venda->cliente)) ? $venda->cliente->codigo : '' ?>">
+                                    <?php // Cálculo dos impostos (POST /fiscal/impostos) com a transação, o consumidor final e a presença gravados no pedido ?>
+                                    <input type="hidden" id="transacao_gravada" value="<?= !empty($registro->transacao) ? (int) $registro->transacao->codigo : '' ?>">
+                                    <input type="hidden" id="filial_gravada" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>">
+                                    <input type="hidden" id="consumidor_final" value="<?= esc($registro->consumidor_final ?? '') ?>">
+                                    <input type="hidden" id="indicador_presenca" value="<?= esc((string) ($registro->indicador_presenca ?? '')) ?>">
 
                                     <input type="hidden" id="tecnico_id" value="<?= session()->get('user_data')['id'] ?>">
                                     

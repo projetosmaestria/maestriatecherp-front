@@ -5,6 +5,15 @@
 <script>
     window.api_url = "<?= $baseURI ?>";
 </script>
+<?php
+// Etapa 6 do cálculo de impostos: transação, consumidor final e presença (código da NF-e) de GET /pedidos_venda/:id
+// ($registro, na edição); o GET /pedido/:id antigo traz a presença no índice do desktop (6 = 9)
+$transacaoGravada = isset($registro) && !empty($registro->transacao) ? $registro->transacao : null;
+$consumidorFinal = isset($registro) ? ($registro->consumidor_final ?? 'N') : '';
+$presencaAtual = isset($registro) && isset($registro->indicador_presenca) ? $registro->indicador_presenca
+    : (isset($venda) ? ((int) ($venda->indicador_presenca ?? -1) === 6 ? 9 : ($venda->indicador_presenca ?? null)) : null);
+$presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual === $codigo) ? 'selected' : '';
+?>
 
 <style>
     video, canvas {
@@ -346,6 +355,22 @@
                                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                                 </div>
 
+                                <!-- Transação (oculta quando a empresa tem a transação padrão) -->
+                                <div class="form-group" id="grupo_transacao">
+                                    <label for="transacao">Transação</label>
+                                    <select class="form-control" id="transacao">
+                                        <option value="">Sem transação (escolha antes de finalizar)</option>
+                                        <?php if ($transacaoGravada): ?>
+                                            <option value="<?= (int) $transacaoGravada->codigo ?>" selected><?= esc($transacaoGravada->codigo . ' - ' . $transacaoGravada->nome) ?></option>
+                                        <?php endif ?>
+                                    </select>
+                                    <input type="hidden" id="transacao_parametro" value="">
+                                    <input type="hidden" id="transacao_gravada" value="<?= $transacaoGravada ? (int) $transacaoGravada->codigo : '' ?>" data-nome="<?= esc($transacaoGravada->nome ?? '') ?>">
+                                    <input type="hidden" id="filial_gravada" value="<?= isset($venda->filial) ? esc((string) $venda->filial->codigo) : '' ?>">
+                                    <input type="hidden" id="tipo_venda" value="<?= esc($tipoVenda ?? '1') ?>">
+                                    <small class="ajuda d-block" id="transacao_ajuda"></small>
+                                </div>
+
                                 <!-- Data de Prev. Entrega -->
                                 <div class="form-group has-error">
                                     <label for="previsao_entrega">Data de Prev. Entrega</label>
@@ -468,7 +493,7 @@
                                                     <div class="col-3 border-right px-1" style="overflow: hidden;">
                                                         <span class="text-muted d-block small text-truncate" style="font-size: 0.75rem;">Desc.</span>
                                                         <span class="text-danger d-block" style="font-size: 0.82rem; line-height: 1.2;">
-                                                            <span class="produtos_desc font-weight-bold d-block text-truncate"><?= number_format($desconto_unit, isset($venda->filial) ? $venda->filial->decimal_prod_unit_vendas : 2, ",", ".") ?></span>
+                                                            <span class="produtos_desc font-weight-bold d-block text-truncate"><?= number_format((float) ($produto->desconto ?? 0), 2, ",", ".") ?></span>
                                                             <span class="d-block text-muted text-truncate" style="font-size: 0.72rem;">(<span class="produtos_p_desc"><?= number_format($per_desc, 2, ",", ".") ?></span>%)</span>
                                                         </span>
                                                     </div>
@@ -616,7 +641,7 @@
                                 <div class="panel-group">
                                     <div class="panel panel-default card">
                                         <div class="panel-heading card-header">
-                                            <h5 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações <span id="iColObservacoes"><i class="fas fa-angle-down"></i></span></a></h5>
+                                            <h5 class="panel-title"><a data-toggle="collapse" href="#collapseObservacoes">Observações, consumidor final e presença <span id="iColObservacoes"><i class="fas fa-angle-down"></i></span></a></h5>
                                         </div>
                                         <div id="collapseObservacoes" class="panel-collapse collapse card-body">
                                             <div class="panel-body">
@@ -634,14 +659,24 @@
                                                 <div class="form-group has-error">
                                                     <label for="indicador_presenca">Indicador de presença do comprador</label>
                                                     <select class="form-control" id="indicador_presenca">
-                                                        <option value="0" <?= (isset($venda)) ? ($venda->indicador_presenca == 0 ? 'selected' : '') : '' ?>>0 - Não se aplica</option>
-                                                        <option value="1" <?= (isset($venda)) ? ($venda->indicador_presenca == 1 ? 'selected' : '') : '' ?>>1 - Operação presencial</option>
-                                                        <option value="2" <?= (isset($venda)) ? ($venda->indicador_presenca == 2 ? 'selected' : '') : '' ?>>2 - Operação não presencial, pela internet</option>
-                                                        <option value="3" <?= (isset($venda)) ? ($venda->indicador_presenca == 3 ? 'selected' : '') : '' ?>>3 - Operação não presencial, Teleatendimento</option>
-                                                        <option value="4" <?= (isset($venda)) ? ($venda->indicador_presenca == 4 ? 'selected' : '') : '' ?>>4 - NFC-e em operação com entrega a domicílio</option>
-                                                        <option value="5" <?= (isset($venda)) ? ($venda->indicador_presenca == 5 ? 'selected' : '') : '' ?>>5 - Operação presencial, fora do estabelecimento</option>
-                                                        <option value="9" <?= (isset($venda)) ? ($venda->indicador_presenca == 9 ? 'selected' : '') : '' ?>>9 - Operação não presenvial, outros</option>
+                                                        <option value="0" <?= $presencaSel(0) ?>>0 - Não se aplica</option>
+                                                        <option value="1" <?= $presencaSel(1) ?>>1 - Operação presencial</option>
+                                                        <option value="2" <?= $presencaSel(2) ?>>2 - Operação não presencial, pela internet</option>
+                                                        <option value="3" <?= $presencaSel(3) ?>>3 - Operação não presencial, teleatendimento</option>
+                                                        <option value="4" <?= $presencaSel(4) ?>>4 - NFC-e em operação com entrega a domicílio</option>
+                                                        <option value="5" <?= $presencaSel(5) ?>>5 - Operação presencial, fora do estabelecimento</option>
+                                                        <option value="9" <?= $presencaSel(9) ?>>9 - Operação não presencial, outros</option>
                                                     </select>
+                                                </div>
+
+                                                <!-- Consumidor final (padrão do cadastro do cliente) -->
+                                                <div class="form-group">
+                                                    <label for="consumidor_final">Consumidor final</label>
+                                                    <select class="form-control" id="consumidor_final" data-segmentos>
+                                                        <option value="S" <?= $consumidorFinal === 'S' ? 'selected' : '' ?>>Sim</option>
+                                                        <option value="N" <?= $consumidorFinal !== 'S' ? 'selected' : '' ?>>Não</option>
+                                                    </select>
+                                                    <small class="ajuda d-block">Vem do cadastro do cliente. Muda o cálculo dos impostos (ex.: IPI na base do ICMS, DIFAL).</small>
                                                 </div>
 
                                                 <div class="parametro_campo" id="campo_intermediador_marketplace">
@@ -1237,10 +1272,17 @@
                                 </div>
                             <?php endif ?>
 
+                            <!-- Total com os impostos calculados pela API e os avisos do cálculo -->
+                            <div class="border rounded p-2 mb-2 bg-light">
+                                <div class="d-flex justify-content-between"><span class="text-muted">Impostos e retenções</span><span>R$ <span id="impostos_total_texto">0,00</span></span></div>
+                                <div class="d-flex justify-content-between"><strong>Total</strong><strong>R$ <span id="total_geral_barra"><?= isset($venda) ? number_format($venda->total_geral, 2, ',', '.') : '0,00' ?></span></strong></div>
+                            </div>
+                            <div id="avisos_impostos" class="alert alert-warning small d-none" role="status" aria-live="polite"></div>
+
                             <button type="button" id="salvar_btn" class="btn btn-primary mr-2">Salvar</button>
 
                             <?php if (session()->get('user_data')['tipo'] != "T"): ?>
-                                <button type="button" id="salvar_finalizar_btn" class="btn btn-secondary">Salvar e Finalizar</button>
+                                <button type="button" id="salvar_finalizar_btn" class="btn btn-secondary" <?= bloqueio_permissao('017.11') ?>>Salvar e finalizar</button>
                             <?php endif ?>
                         </form>
                     </div>

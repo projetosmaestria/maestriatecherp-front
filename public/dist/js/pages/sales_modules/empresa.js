@@ -1,4 +1,5 @@
 import { GetListSpan } from "./helper.js"
+import { definirPresenca } from "./campos_fiscais.js";
 import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
@@ -30,7 +31,7 @@ async function GetEmpresaId(){
 
             // Indicador de presença
             if(!$('#indicador_presenca').val() || !$('#cliente_id').val()){
-                $('#indicador_presenca').val(response.indicador_presenca)
+                definirPresenca(response.indicador_presenca)
             }
             
             // Carregar séries da empresa

@@ -2,7 +2,11 @@ import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 import { api_put } from "../helpers/api/put.js";
-import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
+import { Impostos, definirTotal, modalImpostosProduto, ativarCalculo } from "./sales_modules/impostos.js";
+import { iniciarCamposFiscais, carregarTransacoes } from "./sales_modules/campos_fiscais.js";
+
+// Impostos pela API (POST /fiscal/impostos) nesta tela
+ativarCalculo();
 import { GetEmpresaId, GetEmpresaMobile } from "./sales_modules/empresa.js";
 import { GetClienteMobile } from "./sales_modules/cliente.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
@@ -61,11 +65,11 @@ let vendedor_id = "";
 
 async function Background() {
   while (true) {
-    // Empresa
+    // Empresa: séries e transações da empresa (o fim da carga recalcula os impostos)
     if (filial_id != $("#filial_id").val()) {
       filial_id = $("#filial_id").val();
       GetSerie();
-      Impostos();
+      carregarTransacoes();
     }
 
     // Cliente
@@ -459,7 +463,9 @@ async function BuscarFotos() {
   let codigoPedido = $("#codigo").val();
 
   try {
-    const response = await api_get("/pedido/" + codigoPedido);
+    // Leitura nova (GET /pedidos_venda/:id?formulario=1): tipo no registro, fotos em formulario.caminho_fotos
+    const registro = await api_get("/pedidos_venda/" + codigoPedido, { formulario: 1 });
+    const response = { tipo: String(registro.tipo), caminho_fotos: (registro.formulario && registro.formulario.caminho_fotos) || "" };
 
     if (response.tipo !== "3") {
       $("#caminho_fotos").html(
@@ -529,12 +535,18 @@ async function BuscarFotos() {
 }
 
 $(document).ready(() => {
+  // Total do celular (depois de todos os módulos: o helper_form_sale.js carregado à parte também define um)
+  definirTotal(TotalGeral);
+  // Impostos calculados pela API: os campos de tributos são só para conferência
+  $("#dvTributos input[type=text]").prop("readonly", true);
+  iniciarCamposFiscais();
+
   GetEmpresaId();
   GetSerie();
   GetParametros();
 
-  Impostos();
   ProdutoTotais();
+  Impostos();
   //ServicoTotais(false)
   BuscarFotos();
   Background();
@@ -618,20 +630,21 @@ $(document).ready(() => {
     CalculaValoresProdutos(e.currentTarget.id);
   });
 
+  // Ações do item pela linha (o mesmo produto pode estar em mais de uma); impostos pela sequência
   $("#lista-produtos").on("click", (e) => {
     let target = e.target.closest ? e.target.closest("a") : (e.target.nodeName == "A" ? e.target : null);
     if (target && target.id) {
       let strct = target.id.split("-");
+      const linha = $(target).closest(".produto_tr");
       switch (strct[0]) {
         case "editar_produto":
-          ModalProduto(strct[1]);
+          ModalProduto(strct[1], $(".produto_tr").index(linha));
           break;
         case "remover_produto":
-          ProdutoRemover(strct[1]);
+          ProdutoRemover(linha[0] || strct[1]);
           break;
         case "impostos_produto":
-          GetImpostos(strct[1]);
-          $("#modal-impostos").modal("show");
+          modalImpostosProduto(linha.find(".produtos_seq").val());
           break;
       }
     }

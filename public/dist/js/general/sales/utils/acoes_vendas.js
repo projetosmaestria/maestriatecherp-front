@@ -14,14 +14,33 @@ const ACOES = {
     cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo SAX Web.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
 };
 
+const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/**
+ * Aprovar pela listagem/visualização não exige transação (decisão de 11/11/2026), mas avisa: sem transação gravada e
+ * sem a transação padrão da empresa, os impostos ficam sem CFOP e sem as regras que dependem dela. Falha = sem aviso.
+ */
+async function avisoSemTransacao(codigo) {
+    try {
+        const r = await api_requisicao("GET", `/pedidos_venda/${codigo}`);
+        if (!r.ok || !r.dados || r.dados.transacao) return "";
+        const t = await api_requisicao("GET", `/pedidos_venda/transacoes?filial=${encodeURIComponent(r.dados.filial)}`);
+        if (t.ok && t.dados && t.dados.parametro) return "";
+        return "Este registro está sem transação: os impostos ficam calculados sem CFOP e sem as regras que dependem da transação. Para escolher a transação, edite o registro antes de aprovar.";
+    } catch (e) {
+        return "";
+    }
+}
+
 export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null) {
     const a = ACOES[acao];
+    const aviso = acao === "aprovar" ? await avisoSemTransacao(codigo) : "";
     // MOTIVO_EXCLUIR_REPROVAR_ORC: a reprovação exige um motivo com pelo menos 10 caracteres (a API confere de novo)
     const minimo = acao === "reprovar" && regras && regras.motivo_exclusao_reprovacao ? 10 : 1;
     const resposta = await Swal.fire({
         icon: "question",
         title: a.titulo,
-        text: a.pergunta(tela, codigo),
+        html: `<p class="mb-0">${escapar(a.pergunta(tela, codigo))}</p>${aviso ? `<div class="alert alert-warning text-left small mt-3 mb-0">${escapar(aviso)}</div>` : ""}`,
         input: a.motivo ? "textarea" : undefined,
         inputLabel: a.motivo ? "Motivo" : undefined,
         inputPlaceholder: a.motivo ? "Explique o motivo (fica nas observações do registro)" : undefined,

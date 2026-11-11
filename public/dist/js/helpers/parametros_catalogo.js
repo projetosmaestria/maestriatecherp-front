@@ -22,7 +22,7 @@ function controle(nivel, c, valor) {
     }
     if (c.tipo === "lista") {
         return `<select class="form-control campo-parametro" ${attrs} aria-label="${escapar(c.rotulo)}">
-            ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(valor) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
+            ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
         </select>`;
     }
     if (c.tipo === "texto") {

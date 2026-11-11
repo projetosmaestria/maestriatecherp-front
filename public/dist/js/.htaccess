@@ -1,0 +1,10 @@
+# Módulos ES (<script type="module">): os imports internos ("./sales_modules/impostos.js") não levam o ?VERSION
+# do template, e sem Cache-Control o navegador reaproveita a cópia antiga por horas depois de uma publicação
+# (módulo novo importando função que o antigo não exporta = tela quebrada). "no-cache" não impede o cache:
+# o navegador revalida a cada carga (ETag/Last-Modified) e recebe 304 quando o arquivo não mudou.
+# Precisa do mod_headers no Apache (sem ele a regra é ignorada e vale só o ?VERSION dos <script>).
+<IfModule mod_headers.c>
+	<FilesMatch "\.(js|mjs)$">
+		Header set Cache-Control "no-cache"
+	</FilesMatch>
+</IfModule>
