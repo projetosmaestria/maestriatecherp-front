@@ -82,7 +82,14 @@ class Notificacoes extends BaseController
     {
         $corpo = $this->request->getJSON(true) ?? [];
         $rota = trim((string) ($corpo['rota'] ?? ''), '/');
+        // Instalação em subpasta ou endereço base diferente do da página: a rota pode chegar com um prefixo
+        // (ex.: "subpasta/general/clients/exportar/xlsx"); descarta os segmentos do começo até achar a exportação.
+        $recebida = $rota;
+        while (!$this->rotaExportacao($rota) && strpos($rota, '/') !== false) {
+            $rota = substr($rota, strpos($rota, '/') + 1);
+        }
         if (!$this->rotaExportacao($rota)) {
+            log_message('error', 'Exportação em segundo plano não reconhecida: rota recebida "{rota}"', ['rota' => mb_substr($recebida, 0, 300)]);
             return $this->response->setStatusCode(422)->setJSON(['message' => 'Exportação não reconhecida.']);
         }
         $formato = strtoupper(substr($rota, strrpos($rota, '/') + 1));

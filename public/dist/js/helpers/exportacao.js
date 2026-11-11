@@ -40,7 +40,15 @@ export async function abrirExportacao({ url, formato, tabela = null, total = nul
 
     const base = window.base_url || "";
     const endereco = new URL(url, location.href);
-    const rota = endereco.pathname.slice(new URL(base || "/", location.href).pathname.replace(/\/$/, "").length).replace(/^\/+/, "");
+    // Rota da exportação relativa ao endereço base (ex.: general/clients/exportar/xlsx). Quando a URL começa pelo
+    // base, basta tirá-lo; senão (base com outro host/esquema ou subpasta), tira o caminho do base. O servidor ainda
+    // descarta prefixos que sobrarem (Notificacoes::exportar).
+    const semConsulta = String(url).split("?")[0];
+    const caminhoBase = new URL(base || "/", location.href).pathname.replace(/\/$/, "");
+    const rota = (base && semConsulta.startsWith(base)
+        ? semConsulta.slice(base.length)
+        : endereco.pathname.startsWith(caminhoBase) ? endereco.pathname.slice(caminhoBase.length) : endereco.pathname
+    ).replace(/^\/+/, "");
     let resposta = null;
     try {
         resposta = await fetch(`${base}/notificacoes/exportar`, {
