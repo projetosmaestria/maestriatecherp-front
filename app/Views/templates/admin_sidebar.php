@@ -1711,7 +1711,8 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Param\Companies",
-				"\App\Controllers\Param\UserLog"
+				"\App\Controllers\Param\UserLog",
+				"\App\Controllers\Param\Label_models"
 			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1733,6 +1734,12 @@
 						<a href="<?= base_url('param/parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Parameters") ? 'active' : '' ?>">
 							<i class="fas fa-sliders-h nav-icon"></i>
 							<p>Parâmetros do sistema</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('085.01') ?> href="<?= base_url('param/label_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Label_models") ? 'active' : '' ?>">
+							<i class="fas fa-tags nav-icon"></i>
+							<p>Configurações de etiquetas</p>
 						</a>
 					</li>
 					<li class="nav-item">

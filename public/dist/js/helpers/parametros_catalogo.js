@@ -20,7 +20,11 @@ function controle(nivel, c, valor) {
             <label class="custom-control-label" for="${id}">${valor === "S" ? "Sim" : "Não"}</label>
         </div>`;
     }
-    if (c.tipo === "lista") {
+    // "transacao": transações da empresa vindas da API em `opcoes` (0 = em branco); sem `opcoes`, campo numérico
+    // "etiqueta_modelo": modelos de etiqueta de faturamento vindos da API em `opcoes` (0 = o modelo padrão)
+    const comLista = ["transacao", "etiqueta_modelo"].includes(c.tipo) && c.opcoes;
+    if (c.tipo === "lista" || comLista) {
+        const atual = comLista && (valor === null || valor === undefined || valor === "") ? "0" : valor;
         return `<select class="form-control campo-parametro" ${attrs} aria-label="${escapar(c.rotulo)}">
             ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
         </select>`;

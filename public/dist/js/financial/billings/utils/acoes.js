@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela, abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 
 /*
  * Menu "Mais ações" do faturamento (linha da listagem e rodapé da prévia), com as ações do menu de contexto da
@@ -32,6 +33,8 @@ export function itensMenu(f) {
             ...(situacaoDa(f) === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
             ["email", "fa-envelope", "Enviar a NF-e por e-mail"],
         ]],
+        // Etiquetas (Parâmetros > Configurações de etiquetas): DANFE simplificado, Correios...
+        ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"]]],
     ];
     return montarItens(grupos, { atributo: "acao-faturamento", codigo: f.codigo });
 }
@@ -172,6 +175,7 @@ export function ligarAcoesFaturamento() {
             case "xml": baixarXml(codigo, false); break;
             case "xml-cancelamento": baixarXml(codigo, true); break;
             case "email": enviarEmail(codigo); break;
+            case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;
             default: break;
         }
     });

@@ -10,6 +10,8 @@ $pedidos = $tela === 'pedidos';
 $aberta = !$pedidos;
 // Pedidos: sem 019.03 nem 019.04 a tela nem abre; sem uma delas a origem fica fixa
 $alterar = $pedidos ? '019.05' : '017.06';
+// Etiquetas (pedido e caixas da separação): 322.01 Etiquetas - Pedidos ou 017.27 Orçamentos > Etiquetas
+$avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27');
 ?>
 
 <div class="content-header">
@@ -23,6 +25,9 @@ $alterar = $pedidos ? '019.05' : '017.06';
                         <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                     </button>
                 <?php endif ?>
+                <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas dos registros selecionados (Parâmetros &gt; Configurações de etiquetas)">
+                    <i class="fas fa-tags mr-1"></i> Etiquetas
+                </button>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao($t['relatorios']) ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -54,7 +59,8 @@ $alterar = $pedidos ? '019.05' : '017.06';
     <?= bloqueio_permissao($pedidos ? '019.15' : '017.20', 'data-aviso-observacoes') ?>
     <?= bloqueio_permissao('017.12', 'data-aviso-duplicar') ?>
     <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
-    <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>>
+    <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>
+    <?= $avisoEtiquetas !== '' ? bloqueio_permissao('017.27', 'data-aviso-etiquetas') . ' ' . bloqueio_permissao('017.27', 'data-aviso-etiquetas-caixas') : '' ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

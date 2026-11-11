@@ -673,6 +673,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
 
         $routes->get('parameters', 'Parameters::index');
+        // Parâmetros > Configurações de etiquetas (modelos e editor; 085)
+        $routes->get('label_models', 'Label_models::index');
+        $routes->get('label_models/create', 'Label_models::create');
+        $routes->get('label_models/edit/(:num)', 'Label_models::edit/$1');
+        $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
+        $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
     });

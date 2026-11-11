@@ -1205,6 +1205,9 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <div class="dropdown-menu dropdown-menu-right">
                             <a class="dropdown-item" href="#" id="btnImprimir"><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
                             <a class="dropdown-item" href="#" id="btnEnviarEmail"><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
+                            <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
+                            <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
+                            <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>
                             <?php if ($registro->situacao !== 'CA'): ?>
                                 <a class="dropdown-item" href="#" data-acao="status" <?= bloqueio_permissao('017.53') ?>><i class="fas fa-tag fa-fw mr-2"></i>Alterar status</a>
                             <?php endif ?>

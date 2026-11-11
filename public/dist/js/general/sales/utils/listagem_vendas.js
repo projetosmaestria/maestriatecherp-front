@@ -8,6 +8,7 @@ import { abrirExportacao } from "../../../helpers/exportacao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
 import { menuVenda, ligarAcoesVenda } from "./mais_acoes_vendas.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { carregarResumo, desenharResumo, definirTela } from "./detalhe_vendas.js";
 
 /*
@@ -290,6 +291,7 @@ export function iniciarListagemVendas() {
             const qtd = selecionados().length;
             $("#btnRemover:not([data-sem-permissao])").prop("disabled", qtd === 0);
             $("#btnRemover").html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+            $("#btnEtiquetas").html(`<i class="fas fa-tags mr-1"></i> Etiquetas${qtd ? ` (${qtd})` : ""}`);
         };
 
         // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -400,6 +402,13 @@ export function iniciarListagemVendas() {
         // Remover selecionados (orçamentos e OS): tudo ou nada
         $("#datatable-list-vendas").on("change", "#datatable-vendas input[type=checkbox]", () => setTimeout(atualizarRemover));
         $("#btnRemover[data-sem-permissao]").prop("disabled", false);
+        // Etiquetas dos selecionados (helpers/etiquetas.js; a API confere 322.01 ou 017.27)
+        $("#btnEtiquetas").on("click", function () {
+            if ($(this).is("[data-sem-permissao]")) return;
+            const ids = selecionados();
+            if (!ids.length) return toastr["info"]("Marque na grid os registros para imprimir as etiquetas.");
+            abrirGeracaoEtiquetas({ origem: "PEDIDO", ids });
+        });
         $("#btnRemover").on("click", async function () {
             if ($(this).is("[data-sem-permissao]")) return;
             const ids = selecionados();

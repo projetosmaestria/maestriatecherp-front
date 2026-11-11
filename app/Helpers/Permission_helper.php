@@ -548,7 +548,21 @@ if (!function_exists('permissoes_grupos')) {
                     '20' => ['transmitir, baixar o XML ou enviar por e-mail a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
                     '17' => ['ver faturamentos de outros compradores/vendedores', 'Ver Faturamentos de outros compradores/vendedores'],
                     '43' => ['excluir faturamentos lançados antes de um balanço', 'Excluir Faturamento Lançado Anterior Ao Balanço'],
+                    '11' => ['imprimir etiquetas de faturamentos', 'Etiquetas'],
                 ],
+            ],
+            // Etiquetas (Parâmetros > Configurações de etiquetas e geração a partir de pedidos, faturamentos e caixas)
+            '085' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
+                'objeto' => 'modelos de etiqueta',
+            ],
+            '322' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 322 - Pedidos',
+                'funcoes' => ['01' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Acessar']],
+            ],
+            '112' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 112 - Faturamentos',
+                'funcoes' => ['01' => ['imprimir etiquetas de faturamentos', 'Acessar']],
             ],
             // Pagamentos (contas a pagar)
             '115' => [
@@ -629,6 +643,7 @@ if (!function_exists('permissoes_grupos')) {
                     '72' => ['vender abaixo do custo', 'Permitir venda abaixo do custo'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
+                    '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
                 ],
             ],
             // Vendas > Pedidos (cad_orca aprovados em diante)

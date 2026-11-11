@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { executarAcao, alterarStatus, statusDaFase } from "./utils/acoes_vendas.js";
 import { imprimirVenda } from "./utils/imprimir_venda.js";
+import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import "./utils/separacao.js";
 
 /*
@@ -97,6 +98,9 @@ $(async function () {
     });
     $("#btnImprimir").on("click", (e) => { e.preventDefault(); imprimirVenda(dados.codigo); });
     $("#btnEnviarEmail").on("click", (e) => { e.preventDefault(); enviarEmail(); });
+    // Etiquetas do pedido e das caixas da separação (helpers/etiquetas.js; a API confere 322.01 ou 017.27)
+    $("#btnEtiquetas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [dados.codigo] }); });
+    $("#btnEtiquetasCaixas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [dados.codigo], titulo: "Etiquetas das caixas da separação" }); });
 
     $(document).on("click", ".foto-os", function () {
         $("#lightbox-img").attr("src", $(this).data("src"));
