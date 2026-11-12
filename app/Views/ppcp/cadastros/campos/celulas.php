@@ -20,6 +20,13 @@
                     <div class="ajuda">Externa: etapa feita fora da empresa (ex.: pintura terceirizada).</div>
                 </div>
             </div>
+            <div class="col-12 col-md-6" id="grupo_departamento">
+                <div class="form-group">
+                    <label for="departamento">Departamento</label>
+                    <select id="departamento" class="form-control" <?= $bloqueio ?>><option value="">Sem departamento</option></select>
+                    <div class="ajuda">Departamento do SAX (cadastro de departamentos). No Food, agrupa as estações da cozinha e define o que cada usuário vê na tela da cozinha.</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

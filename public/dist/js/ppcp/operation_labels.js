@@ -233,7 +233,9 @@ $(document).ready(function () {
       });
       const titulo = pedido.modo === "op" ? `Produção ${ordem.id}` : `Produção ${ordem.id} (${plural(pedido.etiquetas, "etiqueta", "etiquetas")})`;
       if (r.ok) {
-        registrar(true, titulo, (r.dados && r.dados.message) || `${copias} etiqueta(s) enviada(s).`);
+        const d = r.dados || {};
+        const origem = d.origem_codigo === "etapa" ? ` Código de barras: etapa da sua célula (${d.codigo_barras}).` : d.codigo_barras ? ` Código de barras: ID da OP (${d.codigo_barras}).` : "";
+        registrar(true, titulo, (d.message || `${copias} etiqueta(s) enviada(s).`) + origem);
         toastr["success"](impressora && impressora.impressora_tipo === "API"
           ? `Produção ${ordem.id}: ${plural(pedido.etiquetas, "etiqueta", "etiquetas")} na fila do serviço de impressão.`
           : `Produção ${ordem.id}: ${plural(pedido.etiquetas, "etiqueta", "etiquetas")} enviada(s) para a impressora da célula.`, "Etiquetas");
