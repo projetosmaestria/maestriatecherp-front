@@ -12,6 +12,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/login.js');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#375265">
+    <?= $this->include('includes/tema_escuro') ?>
     <link rel="icon" href="<?= base_url('xkey-05.png') ?>">
     <title>Entrar · SAX Web</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap">

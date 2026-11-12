@@ -21,6 +21,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= view('includes/tamanho_fonte_head') ?>
+    <?= view('includes/tema_escuro') ?>
     <link rel="icon" href="<?= base_url('xkey-05.png') ?>">
     <title>Início · SAX Web</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap">
@@ -70,6 +71,9 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
             <a class="topo-botao" href="https://www.xkeysti.com.br/wiki/" target="_blank" rel="noopener" title="Ajuda / Wiki (abre em outra aba)">
                 <i class="fas fa-question-circle" aria-hidden="true"></i><span class="rotulo-largo">Ajuda</span>
             </a>
+            <button type="button" class="topo-botao" data-acao="alternar-tema" title="Tema claro ativo: clique para usar o tema escuro" aria-label="Tema claro ativo: clique para usar o tema escuro">
+                <i class="fas fa-sun" aria-hidden="true"></i>
+            </button>
             <button type="button" class="topo-botao" id="btn_ir_notificacoes" title="Notificações">
                 <i class="far fa-bell" aria-hidden="true"></i><span class="rotulo-largo">Notificações</span>
                 <span class="contador" id="topo_qtd_notificacoes" hidden></span>
