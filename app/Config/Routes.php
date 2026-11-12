@@ -333,6 +333,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('fcp_rules/view/(:num)', 'Fcp_rules::view/$1');
         $routes->get('fcp_rules/duplicate/(:num)', 'Fcp_rules::duplicate/$1');
         $routes->get('fcp_rules/exportar/(:alpha)', 'Fcp_rules::exportar/$1');
+        $routes->get('ipi_rules', 'Ipi_rules::index');
+        $routes->get('ipi_rules/create', 'Ipi_rules::create');
+        $routes->get('ipi_rules/edit/(:num)', 'Ipi_rules::edit/$1');
+        $routes->get('ipi_rules/view/(:num)', 'Ipi_rules::view/$1');
+        $routes->get('ipi_rules/exportar/(:alpha)', 'Ipi_rules::exportar/$1');
 
         $routes->get('anp_table', 'Anp_table::index');
         $routes->get('anp_table/create', 'Anp_table::create');
