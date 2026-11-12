@@ -112,6 +112,7 @@ class UserLog extends BaseController
         'classificacao_produto' => ['nome' => 'Classificação de produtos', 'tela' => 'general/product_classifications/view/'],
         'caracteristicas' => ['nome' => 'Características de produtos', 'tela' => 'general/characteristics/view/'],
         'regras_comis' => ['nome' => 'Regras de comissão', 'tela' => 'general/commission_rules/view/'],
+        'regras_desconto' => ['nome' => 'Regras de desconto', 'tela' => 'general/discount_rules/view/'],
         'obs_prod' => ['nome' => 'Histórico (observações) do produto', 'tela' => 'general/products/view/'],
         'producoes' => ['nome' => 'Ordens de produção', 'tela' => 'ppcp/production_orders/view/'],
         'cad_lote' => ['nome' => 'Lotes de montagem', 'tela' => 'purchase/assembly_batch/view/'],

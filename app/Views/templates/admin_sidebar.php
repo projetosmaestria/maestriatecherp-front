@@ -74,6 +74,7 @@
 				"\App\Controllers\General\Distribution_centers",
 				"\App\Controllers\General\Boxes",
 				"\App\Controllers\General\Commission_rules",
+				"\App\Controllers\General\Discount_rules",
 				"\App\Controllers\General\Localities",
 			]);
 			?>
@@ -141,6 +142,12 @@
 						<a <?= bloqueio_permissao('360.01') ?> href="<?= base_url('general/commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Commission_rules") ? 'active' : '' ?>">
 							<i class="fas fa-percent nav-icon"></i>
 							<p>Regras de comissão</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('487.01') ?> href="<?= base_url('general/discount_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Discount_rules") ? 'active' : '' ?>">
+							<i class="fas fa-tags nav-icon"></i>
+							<p>Regras de desconto</p>
 						</a>
 					</li>
 					<li class="nav-item">

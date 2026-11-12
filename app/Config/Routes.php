@@ -194,6 +194,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('commission_rules/edit/(:num)', 'Commission_rules::edit/$1');
         $routes->get('commission_rules/view/(:num)', 'Commission_rules::view/$1');
         $routes->get('commission_rules/exportar/(:alpha)', 'Commission_rules::exportar/$1');
+        $routes->get('discount_rules', 'Discount_rules::index');
+        $routes->get('discount_rules/create', 'Discount_rules::create');
+        $routes->get('discount_rules/edit/(:num)', 'Discount_rules::edit/$1');
+        $routes->get('discount_rules/view/(:num)', 'Discount_rules::view/$1');
+        $routes->get('discount_rules/exportar/(:alpha)', 'Discount_rules::exportar/$1');
         $routes->get('characteristics', 'Characteristics::index');
         $routes->get('characteristics/create', 'Characteristics::create');
         $routes->get('characteristics/edit/(:num)', 'Characteristics::edit/$1');
